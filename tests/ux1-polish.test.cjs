@@ -168,7 +168,8 @@ test("payroll cells: the pending excuse is «Ждёт» (short form of «Ждё�
   const legend = H.SHEET_LEGEND.find((item) => item.key === "pending");
   assert.equal(legend.mark, cell.label, "the legend names exactly what the cell says");
   assert.match(legend.text, /уважительная/);
-  assert.ok(read("src/components/payroll/sheet-table.tsx").includes("SHEET_LEGEND.map"), "the sheet shows the legend");
+  // the legend of BOTH bases keeps the explanation of the pending excuse (the sheet draws `sheetLegend(held)`; what it shows on the screen: tests/dom-payroll-basis-held)
+  for (const held of [false, true]) assert.equal(H.sheetLegend(held).find((item) => item.key === "pending").mark, cell.label, `the legend of held=${held} names what the cell says`);
 });
 
 // ── 6 and 7. the payments banner on a phone and the counter of the menu ──────────────────────────────

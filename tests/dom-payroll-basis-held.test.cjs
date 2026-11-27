@@ -51,6 +51,9 @@ test("held, the preview of a calculation: no column «Без оплаты», no 
   assert.equal(await page.locator(`${section} .border-dashed`).filter({ hasText: /^1/ }).count(), 0);
   const body = await text(page, section);
   assert.doesNotMatch(body, UNPAID_WORDS);
+  const legend = plain(await page.locator(`${section} ul[aria-label="Обозначения"]`).innerText());
+  assert.match(legend, /Ждёт — уважительная, решение ещё не принято/, "the legend explains the pending mark on the screen");
+  assert.doesNotMatch(legend, /не оплачен/, "held: no unpaid mark in the legend");
   assert.equal(plain(await page.textContent('[data-testid="payroll-total"]')), "756 250 сум");
   const facts = plain(await page.textContent('[data-testid="payroll-facts"]'));
   assert.doesNotMatch(facts, /без оплаты/);
