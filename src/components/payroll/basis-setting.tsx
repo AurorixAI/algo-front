@@ -9,7 +9,7 @@ import { ModalActions } from "@/components/ui/modal-actions";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
 import { payrollErrorText, type PayrollErrorLike } from "@/lib/payroll";
 import {
-  BASIS_CANCEL_PENDING, BASIS_CHANGE_BUTTON, BASIS_LABEL, BASIS_LOAD_FAILED, BASIS_WINDOW_TITLE, basisChangeButton, basisNowLine, basisRowText,
+  BASIS_STEP_WHY, BASIS_CANCEL_PENDING, BASIS_CHANGE_BUTTON, BASIS_LABEL, BASIS_LOAD_FAILED, BASIS_WINDOW_TITLE, basisChangeButton, basisNowLine, basisRowText,
   type PayBasis, type PayrollBasisInfo,
 } from "@/lib/payroll-basis";
 import { BasisChoiceCards } from "./basis-cards";
@@ -98,7 +98,7 @@ export function PayrollBasisSetting() {
       {info.pending && (
         <p data-testid="basis-pending" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700">
           <span className="min-w-0">{info.pending.text}</span>
-          <Button type="button" variant="ghost" size="sm" onClick={() => void cancelPending()} disabled={saving} data-testid="basis-pending-cancel">{BASIS_CANCEL_PENDING}</Button>
+          <Button type="button" variant="ghost" size="sm" className="max-sm:-ml-3" onClick={() => void cancelPending()} disabled={saving} data-testid="basis-pending-cancel">{BASIS_CANCEL_PENDING}</Button>
         </p>
       )}
       {rowError && <p role="alert" data-testid="basis-row-error" className="mt-2 text-sm font-medium text-rose-700">{rowError}</p>}
@@ -116,7 +116,7 @@ export function PayrollBasisSetting() {
             primary={returning ? "Оставить как сейчас" : basisChangeButton(info)}
             onPrimary={() => void submit()}
             disabled={unchanged}
-            why={unchanged ? "Выберите другой вариант" : null}
+            why={unchanged ? (choice === null ? BASIS_STEP_WHY : "Выберите другой вариант") : null}
             busy={saving}
             onCancel={closeWindow}
             testId="basis-window-submit"

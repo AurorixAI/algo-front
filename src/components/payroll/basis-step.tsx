@@ -67,11 +67,11 @@ export function PayrollBasisStep({ onChosen }: { onChosen: (info: PayrollBasisIn
 
           <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <p data-testid="basis-step-later" className="min-w-0 text-sm text-slate-600 md:max-w-xl">{BASIS_STEP_LATER}</p>
-            <div className="flex flex-col items-stretch gap-1.5 md:items-end">
+            <div className="flex flex-col items-stretch gap-1.5 md:shrink-0 md:items-end">
               <Button type="button" variant="primary" size="md" onClick={() => void submit()} disabled={!choice} loading={saving} aria-describedby={choice ? undefined : whyId} data-testid="basis-step-continue">
                 {BASIS_STEP_BUTTON}
               </Button>
-              {!choice && <p id={whyId} data-testid="basis-step-why" className="text-xs text-slate-600 md:text-right">{BASIS_STEP_WHY}</p>}
+              {!choice && <p id={whyId} data-testid="basis-step-why" className="text-xs text-slate-600 md:whitespace-nowrap md:text-right">{BASIS_STEP_WHY}</p>}
             </div>
           </div>
           {error && <p role="alert" data-testid="basis-step-error" className="mt-3 text-sm font-medium text-rose-700">{error}</p>}

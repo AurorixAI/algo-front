@@ -94,6 +94,7 @@ test("nothing is written for the payroll yet: the window says the server's «Н�
   assert.equal(await dialog.locator('input[type="radio"]:checked').count(), 0);
   assert.equal(plain(await dialog.locator('[data-testid="basis-change-text"]').textContent()), "Начнёт действовать сразу: по зарплате ещё ничего не записано.");
   assert.equal(await dialog.getByRole("button", { name: "Изменить", exact: true }).isDisabled(), true);
+  assert.equal(plain(await dialog.locator('[data-testid="confirm-why"]').textContent()), "Выберите один из вариантов", "nothing is chosen: not «другой»");
   await dialog.getByRole("radio", { name: /^За все проведённые уроки/ }).check();
   await dialog.getByRole("button", { name: "Изменить", exact: true }).click();
   await page.waitForFunction(() => document.querySelector('[data-testid="basis-row"]')?.textContent?.startsWith("За все"));
