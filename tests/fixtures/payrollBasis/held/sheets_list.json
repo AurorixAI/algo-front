@@ -1,0 +1,17 @@
+[
+ {
+  "id": "aad2433d-f448-4122-8735-49dc197e37a8",
+  "month": "2026-11",
+  "pay_basis": "held",
+  "pay_basis_words": "за все проведённые уроки",
+  "revision": 1,
+  "stale": false,
+  "teacher_first_name": "Камол",
+  "teacher_id": "9563dd6d-8dce-5246-9104-b71cd42ee62f",
+  "teacher_last_name": "Эргашев",
+  "teacher_name": "Камол Эргашев",
+  "total_amount": 756250,
+  "updated_at": "2026-11-26T07:00:00",
+  "updated_by_name": "Рустам Валиев"
+ }
+]

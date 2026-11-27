@@ -142,6 +142,7 @@ import {
 import { loadAllPages, type PagedResponse } from "./diagnostics-list";
 import { withTimeLimit } from "./request-limit";
 import { normalizeMyMonth, normalizeMyMonths } from "./my-payroll";
+import type { PayBasis, PayrollBasisInfo } from "./payroll-basis";
 
 import type {
   ArchiveGroupBody,
@@ -2013,6 +2014,11 @@ export const orgApi = {
   // ── Payroll (owner only; every route answers 403 to anyone else) ───────
   // Errors: `detail: {code, message, ...}` - ApiError.message is `detail.message`, ApiError.code is `detail.code`.
   getPayrollSettings: () => api<PayrollSettings>("/auth/org/payroll/settings"),
+
+  /** PAYROLL-MONTH B1: what the centre pays the teacher for (the owner's); `PUT` sets it ({basis}: `paid` | `held`) and answers the same document. Setting the value in force again withdraws a waiting change. */
+  getPayrollBasis: () => api<PayrollBasisInfo>("/auth/org/payroll/basis"),
+
+  setPayrollBasis: (basis: PayBasis) => api<PayrollBasisInfo>("/auth/org/payroll/basis", { method: "PUT", body: { basis } }),
   /** Rates of the teachers (UX-2): by type, in force in `month` (YYYY-MM), and the ones scheduled for later. */
   getPayrollRates: (month: string) =>
     api<PayrollRatesResponse>(`/auth/org/payroll/rates?month=${encodeURIComponent(month)}`),

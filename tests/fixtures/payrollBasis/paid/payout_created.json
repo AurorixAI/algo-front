@@ -1,0 +1,51 @@
+{
+ "payout": {
+  "amount": 300000,
+  "created_at": "2026-11-26T07:00:00",
+  "created_by_name": "Рустам Валиев",
+  "id": "63b57170-187b-4e44-96b6-82868fd1a0db",
+  "method": "cash",
+  "month": "2026-11",
+  "note": null,
+  "paid_on": "2026-11-26",
+  "sheet_id": "03ca1643-a478-4597-8ee7-2acbfee7e56c",
+  "sheet_revision": 1,
+  "sheet_total": 718750,
+  "teacher_id": "579d2524-edf0-5f41-9502-1e0fa1692c60",
+  "void_reason": null,
+  "voided_at": null
+ },
+ "state": {
+  "advance_out": 0,
+  "balance": 418750,
+  "basis": "fresh",
+  "carry_in": 0,
+  "carry_used": 0,
+  "change_text": null,
+  "changed_by": 0,
+  "fresh_total": 718750,
+  "items": [
+   {
+    "amount": 300000,
+    "created_at": "2026-11-26T07:00:00",
+    "created_by_name": "Рустам Валиев",
+    "id": "63b57170-187b-4e44-96b6-82868fd1a0db",
+    "method": "cash",
+    "month": "2026-11",
+    "note": null,
+    "paid_on": "2026-11-26",
+    "sheet_id": "03ca1643-a478-4597-8ee7-2acbfee7e56c",
+    "sheet_revision": 1,
+    "sheet_total": 718750,
+    "teacher_id": "579d2524-edf0-5f41-9502-1e0fa1692c60",
+    "void_reason": null,
+    "voided_at": null
+   }
+  ],
+  "paid": 300000,
+  "saved_total": 718750,
+  "state": "due",
+  "target": 718750,
+  "text": "Месяц открыт: начислено сейчас 718 750 сум, выплачено 300 000 сум, к выплате 418 750 сум"
+ }
+}

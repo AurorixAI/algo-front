@@ -80,6 +80,8 @@ import { SheetSummaryCard } from "./sheet-summary";
 import { SheetTodoBlock } from "./sheet-todo";
 import { ConflictBanner, PayrollForbidden, RateRequiredNotice, SaveBar, usePrintWithDates } from "./sheet-controls";
 import { Button } from "@/components/ui/button";
+import { isBasisRequired } from "@/lib/payroll-basis";
+import { PayrollBasisStep } from "./basis-step";
 
 /**
  * The columns of the list (UX pack §5.2): Преподаватель | Зарплата, сум | Выплачено | Остаток | Статус | действие.  The identity on the left (under the name, quiet: the rates and the lessons), the three
@@ -155,6 +157,8 @@ function PayrollMonthContent() {
   const [periods, setPeriods] = useState<PayrollPeriods | null>(null);
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<Failure | null>(null);
+  /** PAYROLL-MONTH B1: the centre has not chosen what it pays for (409 `PAYROLL_BASIS_REQUIRED` of any payroll route): the page is the step «Как вы платите преподавателям?», not an error. */
+  const [basisRequired, setBasisRequired] = useState(false);
   /** The teachers being calculated (a row's button or «Рассчитать всех»): their buttons wait. */
   const [calculating, setCalculating] = useState<ReadonlySet<string> | "all" | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -186,6 +190,7 @@ function PayrollMonthContent() {
       setPeriods(state);
     } catch (cause) {
       if (!loads.current.isCurrent(token)) return;
+      if (isBasisRequired(cause as PayrollErrorLike)) { setBasisRequired(true); return; }
       if (silent) showToast(payrollErrorText(cause as PayrollErrorLike), "error");
       else setFailure(failureOf(cause));
     } finally {
@@ -264,6 +269,7 @@ function PayrollMonthContent() {
       window.setTimeout(() => previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch (cause) {
       if (!calcs.current.isCurrent(token) || monthRef.current !== requestedMonth) return;
+      if (isBasisRequired(cause as PayrollErrorLike)) { setBasisRequired(true); return; }
       showToast(payrollErrorText(cause as PayrollErrorLike), "error");
       // the table said the rate was there and the server says it is not: read the month again
       if (isRateRequired(cause as PayrollErrorLike)) void load(true);
@@ -327,6 +333,7 @@ function PayrollMonthContent() {
     } catch (cause) {
       if (monthRef.current !== requestedMonth) return;
       const error = cause as PayrollErrorLike;
+      if (isBasisRequired(error)) { setBasisRequired(true); return; }
       if (isLineNotFound(error)) { patchPreview(teacherId, { saving: false, error: LINE_NOT_FOUND_TEXT }); void load(true); }
       else if (isRevisionConflict(error)) patchPreview(teacherId, { saving: false, conflict: true });
       else if (isDataChanged(error)) patchPreview(teacherId, { saving: false, dataChanged: payrollErrorText(error) });
@@ -366,7 +373,8 @@ function PayrollMonthContent() {
       const file = await orgApi.downloadPayrollMonth(month, monthFileName(month));
       saveBlobAs(file.blob, file.filename);
     } catch (cause) {
-      showToast(payrollErrorText(cause as PayrollErrorLike), "error");
+      if (isBasisRequired(cause as PayrollErrorLike)) setBasisRequired(true);
+      else showToast(payrollErrorText(cause as PayrollErrorLike), "error");
     } finally {
       setExporting(false);
     }
@@ -378,6 +386,16 @@ function PayrollMonthContent() {
   };
 
   if (denied || failure?.forbidden) return <PayrollForbidden />;
+
+  // B1 (frames N1 / N1m): nothing is chosen yet - the step instead of the list; the choice acts for all the months and the page reads its data again
+  if (basisRequired) {
+    return (
+      <div className="mx-auto w-full min-w-0 max-w-[1400px] space-y-5">
+        <h1 className="text-xl font-bold text-slate-900 md:text-2xl">Зарплата</h1>
+        <PayrollBasisStep onChosen={() => { setBasisRequired(false); void load(); }} />
+      </div>
+    );
+  }
 
   const previewList = Object.values(previews);
   const active = activeId ? previews[activeId] : undefined;

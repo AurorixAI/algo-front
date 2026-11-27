@@ -1,0 +1,45 @@
+{
+ "canChangeRole": false,
+ "canRemove": false,
+ "futureSubstitutions": {
+  "count": 0
+ },
+ "groups": [
+  {
+   "id": "ccc8ce3d-503f-5c55-b997-ffefbb5a75c7",
+   "name": "Азизов (индивидуально)",
+   "nextLesson": {
+    "date": "2026-11-04",
+    "startTime": "16:00"
+   },
+   "status": "active",
+   "studentCount": 1
+  },
+  {
+   "id": "3d815697-91a0-5a79-b192-70dd7c9acc9c",
+   "name": "Математика 7",
+   "nextLesson": {
+    "date": "2026-11-02",
+    "startTime": "17:00"
+   },
+   "status": "active",
+   "studentCount": 9
+  }
+ ],
+ "inProgressLessons": [],
+ "memberId": "627d758e-7f8c-502a-898d-29ea058ae375",
+ "missedLessons": {
+  "count": 5
+ },
+ "name": "Эргашев К.",
+ "orgRole": "teacher",
+ "payroll": {
+  "text": "",
+  "unpaid_months": [],
+  "unsaved_months": []
+ },
+ "pendingSubstitutionRequests": {
+  "count": 0
+ },
+ "userId": "e9b3dea5-b9fe-58d4-ae25-798549d296b0"
+}

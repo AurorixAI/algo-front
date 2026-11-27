@@ -1,0 +1,6 @@
+{
+ "detail": {
+  "code": "PAYROLL_BASIS_REQUIRED",
+  "message": "Выберите, за что платите преподавателям"
+ }
+}

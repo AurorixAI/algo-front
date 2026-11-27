@@ -1,0 +1,55 @@
+{
+ "items": [
+  {
+   "actor_id": "1689b0c8-7484-5563-9d0d-14ae4110cbd5",
+   "actor_name": "Валиев Рустам",
+   "at": "2026-11-01T04:00:00",
+   "details": {
+    "after": "paid",
+    "before": "held",
+    "from": "min",
+    "key": "payroll_basis",
+    "kind": "corrected",
+    "section": "payroll",
+    "text": "За что платим преподавателю: за все проведённые уроки → за оплаченные уроки (исправлен первый выбор)"
+   },
+   "id": "f306a1fa-38e2-43db-a290-ca6f69818b21",
+   "key": "payroll_basis",
+   "text": "За что платим преподавателю: за все проведённые уроки → за оплаченные уроки (исправлен первый выбор)"
+  },
+  {
+   "actor_id": "1689b0c8-7484-5563-9d0d-14ae4110cbd5",
+   "actor_name": "Валиев Рустам",
+   "at": "2026-11-01T04:00:00",
+   "details": {
+    "after": "held",
+    "before": null,
+    "from": "min",
+    "key": "payroll_basis",
+    "kind": "first",
+    "section": "payroll",
+    "text": "За что платим преподавателю: не выбрано → за все проведённые уроки"
+   },
+   "id": "d69b7a17-16f8-44e8-b5ce-e4e20ba5bccb",
+   "key": "payroll_basis",
+   "text": "За что платим преподавателю: не выбрано → за все проведённые уроки"
+  },
+  {
+   "actor_id": "1689b0c8-7484-5563-9d0d-14ae4110cbd5",
+   "actor_name": "Валиев Рустам",
+   "at": "2026-11-01T04:00:00",
+   "details": {
+    "after": "paid",
+    "before": null,
+    "from": "min",
+    "key": "payroll_basis",
+    "kind": "first",
+    "section": "payroll",
+    "text": "За что платим преподавателю: не выбрано → за оплаченные уроки"
+   },
+   "id": "1c541ec7-bd2a-43b3-993f-830de90b9100",
+   "key": "payroll_basis",
+   "text": "За что платим преподавателю: не выбрано → за оплаченные уроки"
+  }
+ ]
+}

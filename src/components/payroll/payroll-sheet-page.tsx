@@ -55,6 +55,8 @@ import { SheetPayoutBlock } from "./payout-block";
 import { PayrollSheetTable } from "./sheet-table";
 import { SheetSummaryCard } from "./sheet-summary";
 import { SheetTodoBlock } from "./sheet-todo";
+import { isBasisRequired } from "@/lib/payroll-basis";
+import { PayrollBasisStep } from "./basis-step";
 import { BackLink, ConflictBanner, PayrollForbidden, RateRequiredNotice, RevisionList, SaveBar, usePrintWithDates } from "./sheet-controls";
 import { Button } from "@/components/ui/button";
 
@@ -99,6 +101,8 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<Failure | null>(null);
+  /** PAYROLL-MONTH B1: the centre has not chosen what it pays for (409 `PAYROLL_BASIS_REQUIRED`): the step instead of an error. */
+  const [basisRequired, setBasisRequired] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
@@ -175,6 +179,7 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
       void loadDiff();
     } catch (cause) {
       if (!loads.current.isCurrent(token)) return;
+      if (isBasisRequired(cause as PayrollErrorLike)) { setBasisRequired(true); return; }
       const status = (cause as { status?: number } | null)?.status;
       if (silent && status !== 403) {
         showToast(payrollErrorText(cause as PayrollErrorLike), "error");
@@ -299,6 +304,7 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
     } catch (cause) {
       if (sheetIdRef.current !== requestedFor) return;
       const error = cause as PayrollErrorLike;
+      if (isBasisRequired(error)) { setBasisRequired(true); return; }
       if (isLineNotFound(error)) { setSaveError(LINE_NOT_FOUND_TEXT); void load(true); }
       else if (isRevisionConflict(error)) setConflict(true);
       else if (isDataChanged(error)) setDataChanged({ message: payrollErrorText(error), fingerprint: freshFingerprintOf(error), acknowledged: false });
@@ -318,13 +324,22 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
       saveBlobAs(file.blob, file.filename);
       if (dirty) showToast("В файле сохранённая версия: несохранённые правки в него не вошли", "warning");
     } catch (cause) {
-      showToast(payrollErrorText(cause as PayrollErrorLike), "error");
+      if (isBasisRequired(cause as PayrollErrorLike)) setBasisRequired(true);
+      else showToast(payrollErrorText(cause as PayrollErrorLike), "error");
     } finally {
       setExporting(false);
     }
   };
 
   if (denied || failure?.forbidden) return <PayrollForbidden />;
+  if (basisRequired) {
+    return (
+      <div className="mx-auto w-full min-w-0 max-w-[1400px] space-y-5">
+        <h1 className="text-xl font-bold text-slate-900 md:text-2xl">Зарплата</h1>
+        <PayrollBasisStep onChosen={() => { setBasisRequired(false); void load(); }} />
+      </div>
+    );
+  }
 
   const backHref = sheet?.month ? `/owner/payroll?month=${sheet.month}` : "/owner/payroll";
   const views = sheet ? buildLineViews(sheet, edits) : [];

@@ -1,0 +1,34 @@
+{
+ "items": [
+  {
+   "balance": 0,
+   "carry_in": 0,
+   "lessons_counted": 0,
+   "month": "2026-12",
+   "month_label": "2026-12",
+   "paid": 0,
+   "pay_basis": "held",
+   "pay_basis_words": "за все проведённые уроки",
+   "preliminary": true,
+   "state": "open_preliminary",
+   "text": "Предварительно: сумма может измениться до сохранения зарплаты",
+   "total": 0,
+   "updated_at": null
+  },
+  {
+   "balance": 418750,
+   "carry_in": 0,
+   "lessons_counted": 9,
+   "month": "2026-11",
+   "month_label": "2026-11",
+   "paid": 300000,
+   "pay_basis": "paid",
+   "pay_basis_words": "за оплаченные уроки",
+   "preliminary": true,
+   "state": "open_preliminary",
+   "text": "Предварительно: сумма может измениться до сохранения зарплаты",
+   "total": 718750,
+   "updated_at": "2026-11-26T07:00:00"
+  }
+ ]
+}

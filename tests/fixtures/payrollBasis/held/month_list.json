@@ -1,0 +1,106 @@
+{
+ "divisor": 12,
+ "lessons_without_teacher": 0,
+ "month": "2026-11",
+ "month_open": true,
+ "pay_basis": "held",
+ "pay_basis_words": "за все проведённые уроки",
+ "period_end": "2026-11-30",
+ "period_start": "2026-11-01",
+ "teachers": [
+  {
+   "advance_only": false,
+   "carry_in": 0,
+   "lesson_types": [
+    {
+     "groups": 1,
+     "lesson_type": "group",
+     "suggested_percent": null
+    },
+    {
+     "groups": 1,
+     "lesson_type": "individual",
+     "suggested_percent": null
+    }
+   ],
+   "lessons_count": 9,
+   "member_active": true,
+   "missing_rates": [],
+   "payout": null,
+   "rates": {
+    "group": "50",
+    "individual": "60"
+   },
+   "sheet": null,
+   "teacher_first_name": "Камол",
+   "teacher_id": "9563dd6d-8dce-5246-9104-b71cd42ee62f",
+   "teacher_last_name": "Эргашев",
+   "teacher_name": "Камол Эргашев",
+   "undecided_lessons": 1,
+   "warnings": {
+    "no_fee": 0,
+    "open_lesson_items": [
+     {
+      "groupId": "cf7f5e13-c56c-5fd1-ac0d-1ed83f312c74",
+      "groupName": "Математика 7",
+      "kind": "missed",
+      "lessonDate": "2026-11-20",
+      "lessonId": "lesson-fri",
+      "teacherId": "9563dd6d-8dce-5246-9104-b71cd42ee62f"
+     }
+    ],
+    "open_lessons": 1,
+    "open_lessons_unknown": false,
+    "pending_excused": 0,
+    "unconfirmed_cancellations": 1,
+    "unconfirmed_items": [
+     {
+      "ageDays": 3,
+      "groupId": "cf7f5e13-c56c-5fd1-ac0d-1ed83f312c74",
+      "groupName": "Математика 7",
+      "lessonDate": "2026-11-23",
+      "lessonId": "lesson-mon",
+      "teacherId": "9563dd6d-8dce-5246-9104-b71cd42ee62f"
+     }
+    ],
+    "unpaid": 0,
+    "unpaid_students": 0
+   }
+  },
+  {
+   "advance_only": false,
+   "carry_in": 0,
+   "lesson_types": [
+    {
+     "groups": 1,
+     "lesson_type": "group",
+     "suggested_percent": null
+    }
+   ],
+   "lessons_count": 1,
+   "member_active": true,
+   "missing_rates": [],
+   "payout": null,
+   "rates": {
+    "group": "50"
+   },
+   "sheet": null,
+   "teacher_first_name": "Сергей",
+   "teacher_id": "14af7dc6-c953-5f69-9ada-f1798e59435d",
+   "teacher_last_name": "Ли",
+   "teacher_name": "Сергей Ли",
+   "undecided_lessons": 0,
+   "warnings": {
+    "no_fee": 0,
+    "open_lesson_items": [],
+    "open_lessons": 0,
+    "open_lessons_unknown": false,
+    "pending_excused": 0,
+    "unconfirmed_cancellations": 0,
+    "unconfirmed_items": [],
+    "unpaid": 0,
+    "unpaid_students": 0
+   }
+  }
+ ]
+}

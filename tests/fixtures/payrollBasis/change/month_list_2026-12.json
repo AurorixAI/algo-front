@@ -1,0 +1,11 @@
+{
+ "divisor": 12,
+ "lessons_without_teacher": 0,
+ "month": "2026-12",
+ "month_open": true,
+ "pay_basis": "held",
+ "pay_basis_words": "за все проведённые уроки",
+ "period_end": "2026-12-31",
+ "period_start": "2026-12-01",
+ "teachers": []
+}
