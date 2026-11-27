@@ -94,6 +94,41 @@ function named(state, long) {
         await page.getByRole("radio", { name: tag === "paid" ? /^За все проведённые уроки/ : /^За оплаченные уроки/ }).check();
         await shot(page, `E3-window-${tag}-chosen`);
       }
+      if (tag === "pending") {          // the window over a waiting change: the value in force chosen = «Оставить как сейчас», no «Начнёт действовать…»
+        await page.click('[data-testid="basis-change"]');
+        await page.getByRole("dialog").waitFor();
+        await page.getByRole("radio", { name: /^За оплаченные уроки/ }).check();
+        await page.waitForTimeout(300);
+        await check(page, errors, `Э3 window keep ${width}`, '[role="dialog"]');
+        await shot(page, "E3-window-pending-keep");
+      }
+      await page.close();
+    }
+    // Э3 (pack 2): a STALE write (409 PAYROLL_BASIS_CHANGED, the real answer): the window stays, the server's sentence, the new state
+    {
+      const state = { mode: "paid", basisFile: "unset/first_choice_corrected", putRefused: "change/put_stale_immediate_409" };
+      const { page, errors } = await open(state, "settings", OWNER, { search: "section=payroll" });
+      await page.waitForSelector('[data-testid="basis-setting"]');
+      await page.click('[data-testid="basis-change"]');
+      const dialog = page.getByRole("dialog");
+      await dialog.waitFor();
+      await dialog.getByRole("radio", { name: /^За все проведённые уроки/ }).check();
+      await dialog.getByRole("button", { name: "Изменить", exact: true }).click();
+      await dialog.locator('[data-testid="basis-window-error"]').waitFor();
+      await page.waitForTimeout(300);
+      await check(page, errors, `Э3 window stale ${width}`, '[role="dialog"]');
+      await shot(page, "E3-window-stale");
+      await page.close();
+    }
+    // Э1 (pack 2): the step when another owner has chosen already (409 PAYROLL_BASIS_CHANGED)
+    {
+      const { page, errors } = await open({ mode: "unset", putRefused: "unset/put_step_already_chosen_409" }, "monthPage", OWNER, { search: "month=2026-11" });
+      await page.waitForSelector('[data-testid="basis-card-held"]');
+      await page.getByRole("radio", { name: "За оплаченные уроки", exact: true }).check();
+      await page.getByRole("button", { name: "Продолжить" }).click();
+      await page.waitForSelector('[data-testid="basis-step-error"]');
+      await check(page, errors, `Э1 step already chosen ${width}`);
+      await shot(page, "E1-step-already-chosen");
       await page.close();
     }
     // Э4: the month list and the preview and the saved sheet on `held` (and `paid` for the contrast), ordinary and long names
