@@ -13,7 +13,7 @@ import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
  * «Как считается зарплата»: the formula in one line (with the centre's name of the price), the rules in words and one worked
  * example (static numbers, so nothing on the screen is invented).  Pure content: the dialog below shows it on request.
  */
-export function PayrollHowItWorksBody({ divisor, priceLabel, held = false }: { divisor: number; priceLabel?: string; held?: boolean }) {
+export function PayrollHowItWorksBody({ divisor, priceLabel, held }: { divisor: number; priceLabel?: string; held: boolean }) {
   const example = payrollExample(divisor);
   return (
     <div className="space-y-3 text-sm text-slate-600">
@@ -31,7 +31,7 @@ export function PayrollHowItWorksBody({ divisor, priceLabel, held = false }: { d
 }
 
 /** The explanation in the common dialog (scroll lock, focus, Esc); it replaces the accordion that used to sit over the table. */
-export function PayrollHowItWorksDialog({ open, divisor, held = false, onClose }: { open: boolean; divisor: number; held?: boolean; onClose: () => void }) {
+export function PayrollHowItWorksDialog({ open, divisor, held, onClose }: { open: boolean; divisor: number; held: boolean; onClose: () => void }) {
   // what the price is called in the centre: the formula speaks the same words
   const priceLabel = priceLabelOf(usePaymentsSummary((state) => state.periodMode));
   return (

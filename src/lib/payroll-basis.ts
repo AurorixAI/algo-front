@@ -42,7 +42,39 @@ export interface PayrollBasisInfo {
   /** The sentence of the window of a change, ready (the server tells whether it acts at once or from the next month). */
   change_text: string;
   change_immediate: boolean;
+  /** «За все проведённые уроки · действует с ноября 2026» / «Не выбрано» - the whole line of the setting. */
+  since_line: string;
+  /** «С декабря 2026: за оплаченные уроки»; null: nothing waits. */
+  pending_line: string | null;
+  /** «Отменить смену с декабря 2026»; null: nothing waits. */
+  cancel_label: string | null;
+  /** «Изменить можно позже в настройках.» - under the cards of the first choice. */
+  step_hint: string;
   options: PayrollBasisOption[];
+}
+
+/** What the owner SAW when he chose (`expected` of `PUT /org/payroll/basis`): the server writes only if the setting is still so, otherwise 409 `PAYROLL_BASIS_CHANGED`. */
+export interface PayrollBasisSeen {
+  basis: PayBasis | null;
+  /** "YYYY-MM" of the waiting change, null: none. */
+  pending_from: string | null;
+  change_immediate: boolean;
+}
+
+/** The state of the setting the owner is looking at, as `expected` of the write. */
+export function seenOf(info: Pick<PayrollBasisInfo, "basis" | "pending" | "change_immediate">): PayrollBasisSeen {
+  return { basis: info.basis, pending_from: info.pending?.from_month ?? null, change_immediate: info.change_immediate };
+}
+
+/** 409 `PAYROLL_BASIS_CHANGED`: the setting is not what the owner saw (another tab or owner chose, the first sheet was saved, the waiting change has started). */
+export function isBasisChanged(error: { code?: string | null } | null | undefined): boolean {
+  return error?.code === "PAYROLL_BASIS_CHANGED";
+}
+
+/** The CURRENT state of the setting that comes with 409 `PAYROLL_BASIS_CHANGED` (`detail.current`: the whole reading); null when the answer has none. */
+export function basisChangedState(error: { detail?: unknown } | null | undefined): PayrollBasisInfo | null {
+  const detail = error?.detail as { current?: PayrollBasisInfo } | null | undefined;
+  return detail && typeof detail === "object" && detail.current && typeof detail.current === "object" ? detail.current : null;
 }
 
 /** The refusal of every payroll route while the centre has not chosen: 409 `PAYROLL_BASIS_REQUIRED` («Выберите, за что платите преподавателям» / for a teacher «Центр ещё не настроил расчёт зарплаты»). */
@@ -62,7 +94,6 @@ export const sentenceCase = (words: string): string => words.charAt(0).toLocaleU
 
 export const BASIS_STEP_TITLE = "Как вы платите преподавателям?";
 export const BASIS_STEP_LEDE = "Выберите один раз — от этого зависит весь расчёт зарплаты.";
-export const BASIS_STEP_LATER = "Изменить можно позже в настройках: новое правило начнёт действовать со следующего месяца.";
 export const BASIS_STEP_BUTTON = "Продолжить";
 export const BASIS_STEP_WHY = "Выберите один из вариантов";
 export const BASIS_STEP_FAILED = "Не удалось загрузить варианты.";
@@ -86,6 +117,13 @@ export const BASIS_ORDER: ReadonlyArray<PayBasis> = ["held", "paid"];
 
 export const BASIS_LABEL = "За что платим преподавателю";
 export const BASIS_CHANGE_BUTTON = "Изменить…";
+export const BASIS_PICK_BUTTON = "Выбрать…";
+/** The window of a choice that has not been made yet: the main button. */
+export const BASIS_PICK_PRIMARY = "Выбрать";
+export const BASIS_KEEP_BUTTON = "Оставить как сейчас";
+export const BASIS_PICK_OTHER = "Выберите другой вариант";
+/** The legend of the cards inside the window (the window itself carries the title once). */
+export const BASIS_OPTIONS_LEGEND = "Варианты";
 export const BASIS_WINDOW_TITLE = "За что платим преподавателю?";
 export const BASIS_CANCEL_PENDING = "Отменить";
 export const BASIS_LOAD_FAILED = "Не удалось загрузить основу зарплаты.";
@@ -93,14 +131,8 @@ export const BASIS_LOAD_FAILED = "Не удалось загрузить осн�
 /** «Сейчас: за все проведённые уроки» - the line under the title of the window. */
 export const basisNowLine = (words: string | null): string => (words ? `Сейчас: ${words}` : "Сейчас: не выбрано");
 
-/** The main button of the window: «Изменить с декабря» (the month of `change_from_text`, «декабря 2026», without the year); a change that acts at once: «Изменить». */
-export function basisChangeButton(info: Pick<PayrollBasisInfo, "change_immediate" | "change_from_text">): string {
-  if (info.change_immediate) return "Изменить";
-  return `Изменить с ${info.change_from_text.replace(/\s+\d{4}$/, "")}`;
-}
-
-/** «За все проведённые уроки · действует с самого начала» - what stands in the row of the setting. */
-export function basisRowText(info: Pick<PayrollBasisInfo, "words" | "since_text">): string {
-  const words = info.words ? sentenceCase(info.words) : "Не выбрано";
-  return info.since_text ? `${words} · действует ${info.since_text}` : words;
+/** The main button of the window: «Изменить с декабря 2026» (the month of the server's `change_from_text`); a change that acts at once: «Изменить»; nothing chosen yet: «Выбрать». */
+export function basisChangeButton(info: Pick<PayrollBasisInfo, "chosen" | "change_immediate" | "change_from_text">): string {
+  if (!info.chosen) return BASIS_PICK_PRIMARY;
+  return info.change_immediate ? "Изменить" : `Изменить с ${info.change_from_text}`;
 }

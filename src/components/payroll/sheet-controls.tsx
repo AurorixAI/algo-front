@@ -223,7 +223,7 @@ const STATUS_LABEL: Record<PayrollDiffLine["status"], string> = {
  * «Что изменилось» of a sheet whose data moved: the reasons in words (the rate, a price taken from «Цены групп»), then the
  * lines.  Closed by default - the card above already says how much the total moves.
  */
-export function DiffDetails({ diff, held = false }: { diff: PayrollDiff; held?: boolean }) {
+export function DiffDetails({ diff, held }: { diff: PayrollDiff; held: boolean }) {
   const reasons = diffReasons(diff);
   // a line whose only change is the rate with no money moved (a student who has nothing counted) is noise: the reason above says it
   const moved = diff.lines.filter((line) => line.delta_amount !== 0 || line.status !== "changed");

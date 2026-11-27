@@ -9,17 +9,19 @@ import { ModalActions } from "@/components/ui/modal-actions";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
 import { payrollErrorText, type PayrollErrorLike } from "@/lib/payroll";
 import {
-  BASIS_STEP_WHY, BASIS_CANCEL_PENDING, BASIS_CHANGE_BUTTON, BASIS_LABEL, BASIS_LOAD_FAILED, BASIS_WINDOW_TITLE, basisChangeButton, basisNowLine, basisRowText,
-  type PayBasis, type PayrollBasisInfo,
+  BASIS_CANCEL_PENDING, BASIS_CHANGE_BUTTON, BASIS_KEEP_BUTTON, BASIS_LABEL, BASIS_LOAD_FAILED, BASIS_OPTIONS_LEGEND, BASIS_PICK_BUTTON, BASIS_PICK_OTHER, BASIS_STEP_WHY, BASIS_WINDOW_TITLE,
+  basisChangedState, basisChangeButton, basisNowLine, isBasisChanged, seenOf, type PayBasis, type PayrollBasisInfo,
 } from "@/lib/payroll-basis";
 import { BasisChoiceCards } from "./basis-cards";
 
 const labelClasses = "block text-sm font-semibold text-slate-700 mb-1.5";
 
 /**
- * PAYROLL-MONTH B1, frames H2 / H2o «Настройки → Зарплата»: the row «За что платим преподавателю: … · действует с …» with «Изменить…», the window of a change and - when a change is waiting - its
- * line with «Отменить».  Everything said comes from the server (`text` parts, `change_text`, `pending.text`): the window tells whether the choice acts at once (nothing is written for the payroll yet) or
- * from the next month.  Setting the value in force again withdraws a waiting change (that is what «Отменить» sends).  The divisor below it is another block and does not change.
+ * PAYROLL-MONTH B1, frames H2 / H2o «Настройки → Зарплата»: the row (`since_line`: «За все проведённые уроки · действует с самого начала»), the waiting change (`pending_line` and «Отменить» named by `cancel_label`),
+ * «Изменить…» after them, the window of a change.  Every phrase is the server's; the window tells whether the choice acts at once or from the next month (`change_text`).  A write carries what this screen SAW
+ * (`expected`); when the setting is not that any more (another tab, the first sheet saved, the change started) the server answers 409 `PAYROLL_BASIS_CHANGED` with the current state: the screen shows it and
+ * the sentence of the server and the owner chooses again - the window never closes silently.  A waiting change is withdrawn by its own call (`DELETE .../pending?from=`), not by writing the value in force.
+ * The divisor below it is another block and does not change.
  */
 export function PayrollBasisSetting() {
   const [info, setInfo] = useState<PayrollBasisInfo | null>(null);
@@ -56,52 +58,61 @@ export function PayrollBasisSetting() {
   const target: PayBasis | null = info.pending?.basis ?? info.basis;
   const openWindow = () => { setChoice(target); setError(null); setOpen(true); };
   const closeWindow = () => { if (!saving) setOpen(false); };
+  const keeping = choice !== null && choice === info.basis;          // the value in force chosen again: with a waiting change that is its withdrawal, without one there is nothing to do
+  const returning = keeping && info.pending !== null;
   const unchanged = choice === null || choice === target;
-  const returning = info.pending !== null && choice === info.basis;
+
+  /** 409 `PAYROLL_BASIS_CHANGED`: take the current state of the server in, say its sentence; returns whether it was that answer. */
+  const refusedAsChanged = (cause: unknown, say: (text: string) => void): boolean => {
+    if (!isBasisChanged(cause as PayrollErrorLike)) return false;
+    const current = basisChangedState(cause as { detail?: unknown });
+    if (current) setInfo(current);
+    setChoice(null);
+    say(payrollErrorText(cause as PayrollErrorLike));
+    return true;
+  };
 
   const submit = async () => {
     if (choice === null || unchanged || saving) return;
     setSaving(true);
     setError(null);
     try {
-      setInfo(await orgApi.setPayrollBasis(choice));
+      setInfo(returning && info.pending ? await orgApi.cancelPayrollBasisPending(info.pending.from_month) : await orgApi.setPayrollBasis(choice, seenOf(info)));
       setOpen(false);
     } catch (cause) {
-      setError(payrollErrorText(cause as PayrollErrorLike));
+      if (!refusedAsChanged(cause, setError)) setError(payrollErrorText(cause as PayrollErrorLike));
     } finally {
       setSaving(false);
     }
   };
 
   const cancelPending = async () => {
-    if (!info.basis || saving) return;
+    if (!info.pending || saving) return;
     setSaving(true);
     setRowError(null);
     try {
-      setInfo(await orgApi.setPayrollBasis(info.basis));
+      setInfo(await orgApi.cancelPayrollBasisPending(info.pending.from_month));
     } catch (cause) {
-      setRowError(payrollErrorText(cause as PayrollErrorLike));
+      if (!refusedAsChanged(cause, setRowError)) setRowError(payrollErrorText(cause as PayrollErrorLike));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div data-testid="basis-setting">
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
-          <p className={labelClasses}>{BASIS_LABEL}</p>
-          <p data-testid="basis-row" className="text-sm text-slate-900">{basisRowText(info)}</p>
-        </div>
-        <Button type="button" variant="secondary" size="md" onClick={openWindow} data-testid="basis-change">{info.chosen ? BASIS_CHANGE_BUTTON : "Выбрать…"}</Button>
+    <div data-testid="basis-setting" className="md:flex md:items-start md:justify-between md:gap-4">
+      <div className="min-w-0">
+        <p className={labelClasses}>{BASIS_LABEL}</p>
+        <p data-testid="basis-row" className="text-sm text-slate-900">{info.since_line}</p>
+        {info.pending && (
+          <p data-testid="basis-pending" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700">
+            <span className="min-w-0">{info.pending_line}</span>
+            <Button type="button" variant="ghost" size="sm" className="max-sm:-ml-3" onClick={() => void cancelPending()} disabled={saving} aria-label={info.cancel_label ?? undefined} data-testid="basis-pending-cancel">{BASIS_CANCEL_PENDING}</Button>
+          </p>
+        )}
+        {rowError && <p role="alert" data-testid="basis-row-error" className="mt-2 text-sm font-medium text-rose-700">{rowError}</p>}
       </div>
-      {info.pending && (
-        <p data-testid="basis-pending" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700">
-          <span className="min-w-0">{info.pending.text}</span>
-          <Button type="button" variant="ghost" size="sm" className="max-sm:-ml-3" onClick={() => void cancelPending()} disabled={saving} data-testid="basis-pending-cancel">{BASIS_CANCEL_PENDING}</Button>
-        </p>
-      )}
-      {rowError && <p role="alert" data-testid="basis-row-error" className="mt-2 text-sm font-medium text-rose-700">{rowError}</p>}
+      <Button type="button" variant="secondary" size="md" className="mt-3 md:mt-0 md:shrink-0" onClick={openWindow} data-testid="basis-change">{info.chosen ? BASIS_CHANGE_BUTTON : BASIS_PICK_BUTTON}</Button>
 
       <Modal
         open={open}
@@ -113,10 +124,10 @@ export function PayrollBasisSetting() {
         footerClassName={MODAL_ACTIONS_FOOTER_CLASS}
         footer={(
           <ModalActions
-            primary={returning ? "Оставить как сейчас" : basisChangeButton(info)}
+            primary={returning ? BASIS_KEEP_BUTTON : basisChangeButton(info)}
             onPrimary={() => void submit()}
             disabled={unchanged}
-            why={unchanged ? (choice === null ? BASIS_STEP_WHY : "Выберите другой вариант") : null}
+            why={unchanged ? (choice === null ? BASIS_STEP_WHY : BASIS_PICK_OTHER) : null}
             busy={saving}
             onCancel={closeWindow}
             testId="basis-window-submit"
@@ -124,8 +135,8 @@ export function PayrollBasisSetting() {
         )}
       >
         <div className="space-y-3">
-          <BasisChoiceCards options={info.options} choice={choice} onChoice={(value) => { setChoice(value); setError(null); }} name={name} legend={BASIS_WINDOW_TITLE} columns={1} disabled={saving} />
-          <p data-testid="basis-change-text" className="text-sm text-slate-700">{info.change_text}</p>
+          <BasisChoiceCards options={info.options} choice={choice} onChoice={(value) => { setChoice(value); setError(null); }} name={name} legend={BASIS_OPTIONS_LEGEND} columns={1} disabled={saving} />
+          {!keeping && <p data-testid="basis-change-text" className="text-sm text-slate-700">{info.change_text}</p>}
           {error && <p role="alert" data-testid="basis-window-error" className="text-sm font-medium text-rose-700">{error}</p>}
         </div>
       </Modal>

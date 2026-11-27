@@ -142,7 +142,7 @@ import {
 import { loadAllPages, type PagedResponse } from "./diagnostics-list";
 import { withTimeLimit } from "./request-limit";
 import { normalizeMyMonth, normalizeMyMonths } from "./my-payroll";
-import type { PayBasis, PayrollBasisInfo } from "./payroll-basis";
+import type { PayBasis, PayrollBasisInfo, PayrollBasisSeen } from "./payroll-basis";
 
 import type {
   ArchiveGroupBody,
@@ -2015,10 +2015,12 @@ export const orgApi = {
   // Errors: `detail: {code, message, ...}` - ApiError.message is `detail.message`, ApiError.code is `detail.code`.
   getPayrollSettings: () => api<PayrollSettings>("/auth/org/payroll/settings"),
 
-  /** PAYROLL-MONTH B1: what the centre pays the teacher for (the owner's); `PUT` sets it ({basis}: `paid` | `held`) and answers the same document. Setting the value in force again withdraws a waiting change. */
+  /** PAYROLL-MONTH B1: what the centre pays the teacher for (the owner's); `PUT` sets it ({basis: `paid` | `held`, expected: what the owner saw}) and answers the same document; 409 `PAYROLL_BASIS_CHANGED` carries the current state. */
   getPayrollBasis: () => api<PayrollBasisInfo>("/auth/org/payroll/basis"),
 
-  setPayrollBasis: (basis: PayBasis) => api<PayrollBasisInfo>("/auth/org/payroll/basis", { method: "PUT", body: { basis } }),
+  setPayrollBasis: (basis: PayBasis, expected: PayrollBasisSeen) => api<PayrollBasisInfo>("/auth/org/payroll/basis", { method: "PUT", body: { basis, expected } }),
+  /** Withdraws the waiting change that starts in `from` ("YYYY-MM"); it is gone already (started / withdrawn): 409 `PAYROLL_BASIS_CHANGED` with the current state in `detail.current`. */
+  cancelPayrollBasisPending: (from: string) => api<PayrollBasisInfo>(`/auth/org/payroll/basis/pending?from=${encodeURIComponent(from)}`, { method: "DELETE" }),
   /** Rates of the teachers (UX-2): by type, in force in `month` (YYYY-MM), and the ones scheduled for later. */
   getPayrollRates: (month: string) =>
     api<PayrollRatesResponse>(`/auth/org/payroll/rates?month=${encodeURIComponent(month)}`),
