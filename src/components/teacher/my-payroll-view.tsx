@@ -7,10 +7,11 @@ import { orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
 import { formatMoney } from "@/lib/payments";
 import {
-  MY_PAYROLL_BACK, MY_PAYROLL_EMPTY_HINT, MY_PAYROLL_EMPTY_TITLE, MY_PAYROLL_LOAD_FAILED, MY_PAYROLL_NO_MONTH, MY_PAYROLL_PAST, MY_PAYROLL_TITLE, PRELIMINARY_NOW,
+  MY_PAYROLL_BACK, NOT_CONFIGURED_TEXT, MY_PAYROLL_EMPTY_HINT, MY_PAYROLL_EMPTY_TITLE, MY_PAYROLL_LOAD_FAILED, MY_PAYROLL_NO_MONTH, MY_PAYROLL_PAST, MY_PAYROLL_TITLE, PRELIMINARY_NOW,
   ADVANCE_LINE, advanceTaken, balanceView, hasNumbers, isEmptyList, listLine, listState, myMonthChip, myMonthParam, stateLine,
   type MyMonth,
 } from "@/lib/my-payroll";
+import { isBasisRequired } from "@/lib/payroll-basis";
 import { Button } from "@/components/ui/button";
 import { StatusChip } from "@/components/ui/chip";
 import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
@@ -26,7 +27,8 @@ export function MyPayrollView() {
   );
 }
 
-type Loaded = { months: MyMonth[] } | { failed: string } | null;
+/** `notConfigured`: the centre has not chosen what it pays for (409 `PAYROLL_BASIS_REQUIRED`) - the server's own words, for the teacher (frame N3): it is not a failure of the screen. */
+type Loaded = { months: MyMonth[] } | { failed: string } | { notConfigured: string } | null;
 
 function MyPayrollContent() {
   const router = useRouter();
@@ -44,7 +46,8 @@ function MyPayrollContent() {
       const months = await orgApi.getMyPayrollMonths();
       if (mine === sequence.current) setLoaded(months ? { months } : { failed: MY_PAYROLL_LOAD_FAILED });
     } catch (cause) {
-      if (mine === sequence.current) setLoaded({ failed: getDataLoadErrorMessage(cause) });
+      if (mine !== sequence.current) return;
+      setLoaded(isBasisRequired(cause as { code?: string }) ? { notConfigured: (cause as Error).message || NOT_CONFIGURED_TEXT } : { failed: getDataLoadErrorMessage(cause) });
     }
   }, []);
   useEffect(() => { void load(); return () => { sequence.current += 1; }; }, [load]);
@@ -63,6 +66,7 @@ function MyPayrollContent() {
       if (mine === singleSeq.current) setSingle({ month, item, error: item ? null : MY_PAYROLL_LOAD_FAILED });
     } catch (cause) {
       const status = (cause as { status?: number })?.status;
+      if (mine === singleSeq.current && isBasisRequired(cause as { code?: string })) { setLoaded({ notConfigured: (cause as Error).message || NOT_CONFIGURED_TEXT }); return; }
       if (mine === singleSeq.current) setSingle({ month, item: null, error: status === 422 ? MY_PAYROLL_NO_MONTH : getDataLoadErrorMessage(cause) });
     }
   }, [month]);
@@ -84,6 +88,8 @@ function MyPayrollContent() {
 
       {loaded === null ? (
         <SkeletonRows count={3} label="Загружаем зарплату…" testId="my-payroll-loading" />
+      ) : "notConfigured" in loaded ? (
+        <EmptyState icon={Banknote} title={loaded.notConfigured} testId="my-payroll-not-configured" />
       ) : "failed" in loaded ? (
         <DataLoadError title={MY_PAYROLL_LOAD_FAILED} message={loaded.failed} onRetry={() => void load()} />
       ) : isEmptyList(loaded.months) && month === current ? (

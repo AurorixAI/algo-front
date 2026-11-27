@@ -89,6 +89,8 @@ export const MY_PAYROLL_PAST = "Прошлые месяцы";
 export const MY_PAYROLL_BACK = "К текущему месяцу";
 export const MY_PAYROLL_NO_MONTH = "Этого месяца ещё нет";
 export const MY_PAYROLL_LOAD_FAILED = "Не удалось загрузить зарплату";
+/** The words of the server for a teacher while the centre has not chosen what it pays for (409 `PAYROLL_BASIS_REQUIRED`); the screen takes the answer's own message, this stands only when it is empty. */
+export const NOT_CONFIGURED_TEXT = "Центр ещё не настроил расчёт зарплаты";
 export const PRELIMINARY_CHIP = "Предварительно";
 export const PRELIMINARY_NOW = "на сегодня";
 
