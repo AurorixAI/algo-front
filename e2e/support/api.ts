@@ -305,7 +305,12 @@ export class Org {
    * rate is only the set-up of another check.
    */
   async setPayrollBasis(basis: "paid" | "held") {
-    return this.owner.api.put("/auth/org/payroll/basis", { basis });
+    // the way the screen writes: with what the owner SAW (`expected`), read just before
+    const seen = await this.owner.api.get("/auth/org/payroll/basis");
+    return this.owner.api.put("/auth/org/payroll/basis", {
+      basis,
+      expected: { basis: seen.basis, pending_from: seen.pending?.from_month ?? null, change_immediate: seen.change_immediate },
+    });
   }
 
   async setPayrollRate(teacherId: string, percents: Record<string, string>, validFrom: string = businessNow().date.slice(0, 7)) {

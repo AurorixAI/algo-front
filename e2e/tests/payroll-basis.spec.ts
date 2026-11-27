@@ -40,7 +40,7 @@ test("no basis: the step and the sentence -> held -> the list and the calculatio
   await expect(step.getByRole("heading", { name: "Как вы платите преподавателям?" })).toBeVisible();
   await expect(step.getByRole("radio", { checked: true })).toHaveCount(0);
   await expect(step.getByRole("button", { name: "Продолжить" })).toBeDisabled();
-  await expect(step).toContainText("Изменить можно позже в настройках: новое правило начнёт действовать со следующего месяца.");
+  await expect(step).toContainText("Изменить можно позже в настройках.");
   await expect(ownerPage.getByTestId("month-list")).toHaveCount(0);
   const teacherPage = await signIn(teacher);
   await teacherPage.goto("/teacher/payroll");
@@ -78,17 +78,20 @@ test("no basis: the step and the sentence -> held -> the list and the calculatio
   await ownerPage.goto("/owner/settings?section=payroll");
   await expect(ownerPage.getByTestId("basis-row")).toHaveText("За все проведённые уроки · действует с самого начала");
   await expect(ownerPage.locator("#payroll-divisor")).toHaveValue("12");
+  // the first sheet is saved: the setting is read again (it was «сразу» before) - now a change acts from the next month and the server says so
+  const afterSheet = await org.owner.api.get("/auth/org/payroll/basis");
+  expect(afterSheet.change_immediate).toBe(false);
+  expect(afterSheet.change_text).toContain(`с ${afterSheet.change_from_text}`);
   await ownerPage.getByRole("button", { name: "Изменить…" }).click();
   const changeWindow = ownerPage.getByRole("dialog", { name: "За что платим преподавателю?" });
-  expect(basis.change_immediate).toBe(false);
-  await expect(changeWindow.getByTestId("basis-change-text")).toHaveText(basis.change_text);
+  await expect(changeWindow.getByTestId("basis-change-text")).toHaveText(afterSheet.change_text);
   const submit = changeWindow.getByRole("button", { name: /^Изменить с / });
   await expect(submit).toBeDisabled();
   await changeWindow.getByRole("radio", { name: /^За оплаченные уроки/ }).check();
   await submit.click();
   const waiting = await org.owner.api.get("/auth/org/payroll/basis");
   expect(waiting.pending).toMatchObject({ basis: "paid", words: PAID });
-  await expect(ownerPage.getByTestId("basis-pending")).toContainText(waiting.pending.text);
+  await expect(ownerPage.getByTestId("basis-pending")).toContainText(waiting.pending_line);
   await expect(ownerPage.getByTestId("basis-row")).toHaveText("За все проведённые уроки · действует с самого начала");
 
   // --- the month in work is still «за все проведённые уроки» and the sum is the same
@@ -98,9 +101,9 @@ test("no basis: the step and the sentence -> held -> the list and the calculatio
   expect(overview).toMatchObject({ pay_basis: "held", pay_basis_words: HELD });
   expect(paid).toBeLessThan(held);   // sanity of the oracle: the debtor's lesson is what `held` adds
 
-  // --- «Отменить» sets the value in force again: the waiting line goes
+  // --- «Отменить смену с …» withdraws the waiting change by its own call: the waiting line goes, the value in force stays
   await ownerPage.goto("/owner/settings?section=payroll");
-  await ownerPage.getByRole("button", { name: "Отменить" }).click();
+  await ownerPage.getByRole("button", { name: waiting.cancel_label }).click();
   await expect(ownerPage.getByTestId("basis-pending")).toHaveCount(0);
   expect((await org.owner.api.get("/auth/org/payroll/basis")).pending).toBeNull();
 });

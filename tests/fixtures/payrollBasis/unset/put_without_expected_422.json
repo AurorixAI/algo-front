@@ -1,0 +1,15 @@
+{
+ "detail": [
+  {
+   "input": {
+    "basis": "held"
+   },
+   "loc": [
+    "body",
+    "expected"
+   ],
+   "msg": "Field required",
+   "type": "missing"
+  }
+ ]
+}

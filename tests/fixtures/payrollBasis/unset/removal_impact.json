@@ -6,7 +6,7 @@
  },
  "groups": [
   {
-   "id": "ccc8ce3d-503f-5c55-b997-ffefbb5a75c7",
+   "id": "5eda82cc-dcc6-5bed-b8c4-064313ad1d57",
    "name": "Азизов (индивидуально)",
    "nextLesson": {
     "date": "2026-11-04",
@@ -16,7 +16,7 @@
    "studentCount": 1
   },
   {
-   "id": "3d815697-91a0-5a79-b192-70dd7c9acc9c",
+   "id": "13e645a0-a873-57b5-86e6-a6132421f68d",
    "name": "Математика 7",
    "nextLesson": {
     "date": "2026-11-02",
@@ -27,7 +27,7 @@
   }
  ],
  "inProgressLessons": [],
- "memberId": "627d758e-7f8c-502a-898d-29ea058ae375",
+ "memberId": "739331c6-eda2-5c4c-a3ee-9500d24b443b",
  "missedLessons": {
   "count": 5
  },
@@ -41,5 +41,5 @@
  "pendingSubstitutionRequests": {
   "count": 0
  },
- "userId": "e9b3dea5-b9fe-58d4-ae25-798549d296b0"
+ "userId": "bd894d5a-4ec7-5a63-9453-620467832a7a"
 }

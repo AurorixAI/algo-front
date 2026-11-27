@@ -1,5 +1,6 @@
 {
  "basis": "held",
+ "cancel_label": null,
  "change_from": "2026-12",
  "change_from_text": "декабря 2026",
  "change_immediate": false,
@@ -17,8 +18,11 @@
   }
  ],
  "pending": null,
+ "pending_line": null,
  "since": null,
+ "since_line": "За все проведённые уроки · действует с самого начала",
  "since_text": "с самого начала",
+ "step_hint": "Изменить можно позже в настройках.",
  "text": "За что платим преподавателю: за все проведённые уроки",
  "words": "за все проведённые уроки"
 }
