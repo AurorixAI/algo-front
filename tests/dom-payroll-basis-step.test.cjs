@@ -145,6 +145,7 @@ test("another owner has chosen already (409 PAYROLL_BASIS_CHANGED of the real an
   assert.equal(await page.getByRole("button", { name: "Продолжить" }).isDisabled(), true);
   state.putRefused = null;
   state.putAnswers = { paid: "unset/first_choice_corrected" };
+  state.mode = "paid";                                  // the server now has a basis: the list of the month opens after the choice
   await page.getByRole("radio", { name: "За оплаченные уроки", exact: true }).check();
   await page.getByRole("button", { name: "Продолжить" }).click();
   await page.waitForSelector('[data-testid="month-list"]');

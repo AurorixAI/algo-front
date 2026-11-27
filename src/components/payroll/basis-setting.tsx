@@ -136,7 +136,7 @@ export function PayrollBasisSetting() {
       >
         <div className="space-y-3">
           <BasisChoiceCards options={info.options} choice={choice} onChoice={(value) => { setChoice(value); setError(null); }} name={name} legend={BASIS_OPTIONS_LEGEND} columns={1} disabled={saving} />
-          {!keeping && <p data-testid="basis-change-text" className="text-sm text-slate-700">{info.change_text}</p>}
+          {!returning && <p data-testid="basis-change-text" className="text-sm text-slate-700">{info.change_text}</p>}
           {error && <p role="alert" data-testid="basis-window-error" className="text-sm font-medium text-rose-700">{error}</p>}
         </div>
       </Modal>

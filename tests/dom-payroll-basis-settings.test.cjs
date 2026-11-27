@@ -91,12 +91,12 @@ test("a window opened over a waiting change starts from the waiting value; choos
   await page.close();
 });
 
-test("the value in force chosen WITHOUT a waiting change: the button stays off («Выберите другой вариант») and the phrase «Начнёт действовать…» is not shown", async () => {
+test("the value in force chosen WITHOUT a waiting change: the button stays off («Выберите другой вариант»); the phrase still says when a change would start (nothing is withdrawn)", async () => {
   const { page } = await open({ mode: "paid" });
   await page.getByRole("button", { name: "Изменить…" }).click();
   const dialog = page.getByRole("dialog");
   assert.equal(await dialog.getByRole("radio", { name: /^За оплаченные уроки/ }).isChecked(), true);
-  assert.equal(await dialog.locator('[data-testid="basis-change-text"]').count(), 0);
+  assert.match(plain(await dialog.locator('[data-testid="basis-change-text"]').textContent()), /^Начнёт действовать с декабря 2026/);
   assert.equal(await dialog.getByRole("button", { name: /^Изменить с/ }).isDisabled(), true);
   assert.equal(plain(await dialog.locator('[data-testid="confirm-why"]').textContent()), "Выберите другой вариант");
   await page.close();
