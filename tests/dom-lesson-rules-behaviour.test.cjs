@@ -86,7 +86,7 @@ test("the network breaks on the press: the window STAYS, says it in words, no to
   await page.close();
 });
 
-test("the preview answers 200 `changed: false` with no preview (somebody decided meanwhile): «Отмена уже решена», no outcome offered, no sums invented, the list is read again", async () => {
+test("FORM CHECK (the server no longer answers a preview so; the shape is still read): the preview answers 200 `changed: false` with no preview (somebody decided meanwhile): «Отмена уже решена», no outcome offered, no sums invented, the list is read again", async () => {
   const run = await open(centreServer((r) => (r.method === "PUT" && KIND_PATH.test(r.path) && isDry(r) ? { json: { ok: true, changed: false, from: "centre", to: "centre", cancellationKind: "centre" } } : null)));
   const { page, calls } = run;
   const before = reads(calls, (c) => LIST.test(c.path));
@@ -180,15 +180,10 @@ test("the journal: 409 from «Решить» - the window says who and when, the
   }, { width: 1280, height: 900, today: WORLD_DAY });
   await run.page.evaluate(([user, props]) => window.mount("journal", user, props), [OWNER, { groupId: JOURNAL.groupId, students, adminMode: true }]);
   await run.page.waitForSelector('th[data-lesson-key="2026-11-23_lesson-mon"]');
-  // the journal draws twice (the first draw and a second reading): a menu opened between them is closed by the second one - press until the item stays
   await until(() => journalReads >= 1, "the journal was read");
-  let pressed = false;
-  for (let attempt = 0; attempt < 20 && !pressed; attempt += 1) {
-    await run.page.evaluate(() => { if (!document.querySelector('[data-testid="menu-decide-waiting"]')) document.querySelector('th[data-lesson-key="2026-11-23_lesson-mon"] [data-column-menu-trigger]')?.click(); });
-    pressed = await run.page.evaluate(() => { const item = document.querySelector('[data-testid="menu-decide-waiting"]'); if (item) item.click(); return Boolean(item); });
-    if (!pressed) await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  assert.ok(pressed, "«Решить» was in the menu of the lesson");
+  // an ordinary press, once: the menu stays (a scroll or a second reading does not close it), «Решить» is in it
+  await run.page.click('th[data-lesson-key="2026-11-23_lesson-mon"] [data-column-menu-trigger]');
+  await run.page.click('[data-testid="menu-decide-waiting"]');
   await run.page.waitForSelector('[data-testid="waiting-decided"]');
   assert.equal(plain(await run.page.textContent('[data-testid="waiting-decided"]')), ALREADY.detail.message);
   await until(() => journalReads > readsAtRefusal, "the journal is read again after «уже решено»");
@@ -198,7 +193,7 @@ test("the journal: 409 from «Решить» - the window says who and when, the
 
 test("the withdraw fails (409 ALREADY_DECIDED / a broken network): the teacher reads WHY in words, the block is read again, the button of the other lesson is untouched", async () => {
   const mine = answer("mine_teacher");
-  for (const [label, result] of [["409", { status: 409, json: ALREADY }], ["500", { status: 500, json: { detail: { code: "INTERNAL", message: "Сервис временно недоступен" } } }]]) {
+  for (const [label, result] of [["409", { status: 409, json: ALREADY }], ["500", { status: 500, json: { detail: "Internal Server Error" } }]]) {
     let mineReads = 0;
     const run = await openPage(ctx.browser, "lesson-rules.entry.tsx", (r) => {
       if (r.path === "/auth/org/substitutions/mine") { mineReads += 1; return { json: mine }; }
@@ -210,8 +205,8 @@ test("the withdraw fails (409 ALREADY_DECIDED / a broken network): the teacher r
     await run.page.click('[data-testid="withdraw-cancellation"]');
     await run.page.waitForSelector('section[aria-label] p[role="alert"]');
     const said = plain(await run.page.textContent('section[aria-label] p[role="alert"]'));
-    assert.ok(said.length > 10, `${label}: the person is told`);
-    if (label === "409") assert.equal(said, ALREADY.detail.message);
+    // the exact words: the 409 - the sentence of the server; a 500 with no code (the real 500) - the one phrase of the withdraw
+    assert.equal(said, label === "409" ? ALREADY.detail.message : "Не удалось отозвать отмену. Проверьте соединение и повторите попытку.", `${label}: the person is told`);
     assert.ok(mineReads >= 2, `${label}: the block is read again`);
     assert.equal(await run.page.locator('[data-testid="withdraw-cancellation"]').count(), 1, `${label}: the cancellation is still his to take back`);
     assert.equal(await run.page.evaluate(() => window.__log.includes("changed")), false, `${label}: the dashboard is not told «changed»`);
