@@ -11,9 +11,9 @@ const ctx = setup(test);
 const OWNER = { role: "owner", org_role: "owner" };
 
 
-async function open(state, { name = "monthPage", user = OWNER, width = 1280, extra = null, search = "month=2026-11" } = {}) {
+async function open(state, { name = "monthPage", user = OWNER, width = 1280, extra = null, search = "month=2026-11", sheetId } = {}) {
   const run = await openPage(ctx.browser, "payroll-basis.entry.tsx", payrollServer(state, extra), { width, height: width === 375 ? 812 : 900, today: WORLD_DAY });
-  await run.page.evaluate(([n, u, p]) => window.mount(n, u, p), [name, user, { search }]);
+  await run.page.evaluate(([n, u, p]) => window.mount(n, u, p), [name, user, { search, sheetId }]);
   return run;
 }
 
@@ -33,7 +33,8 @@ for (const width of [1280, 1024, 375]) {
     const button = page.getByRole("button", { name: "Продолжить" });
     assert.equal(await button.isDisabled(), true);
     assert.equal(plain(await page.textContent('[data-testid="basis-step-why"]')), "Выберите один из вариантов");
-    assert.equal(plain(await page.textContent('[data-testid="basis-step-later"]')), "Изменить можно позже в настройках: новое правило начнёт действовать со следующего месяца.");
+    assert.equal(plain(await page.textContent('[data-testid="basis-step-later"]')), answer("unset/basis").step_hint);
+    assert.equal(answer("unset/basis").step_hint, "Изменить можно позже в настройках.", "the hint is the server's phrase");
     // nothing of the list: no month switcher, no table, no summary, no «Рассчитать всех»
     for (const gone of ['[data-testid="month-list"]', '[data-testid="payroll-month-summary"]', 'nav[aria-label="Месяц"]']) assert.equal(await page.locator(gone).count(), 0, gone);
     assert.equal(await page.getByRole("button", { name: "Рассчитать всех" }).count(), 0);
@@ -68,7 +69,7 @@ test("«Продолжить»: ONE PUT with the chosen basis, then the page rea
   await page.getByRole("radio", { name: /^За все проведённые уроки/ }).check();
   await page.getByRole("button", { name: "Продолжить" }).click();
   await page.waitForSelector('[data-testid="month-list"]');
-  assert.deepEqual(state.puts, [{ basis: "held" }]);
+  assert.deepEqual(state.puts, [{ basis: "held", expected: { basis: null, pending_from: null, change_immediate: true } }]);
   assert.equal(calls.filter((call) => call.method === "PUT").length, 1);
   assert.equal(await page.locator('[data-testid="basis-step"]').count(), 0);
   const months = calls.filter((call) => call.path === "/auth/org/payroll/months/2026-11").length;
@@ -85,7 +86,7 @@ test("a refused choice stays on the step with the server's words and the button 
   await page.getByRole("radio", { name: /^За оплаченные уроки/ }).check();
   await page.getByRole("button", { name: "Продолжить" }).click();
   await page.waitForSelector('[data-testid="basis-step-error"]');
-  assert.equal(plain(await page.textContent('[data-testid="basis-step-error"]')), "Не удалось сохранить выбор");
+  assert.equal(plain(await page.textContent('[data-testid="basis-step-error"]')), answer("unset/put_value_invalid_422").detail.message, "the real 422 POLICY_VALUE_INVALID: the server's words");
   assert.equal(await page.getByRole("button", { name: "Продолжить" }).isEnabled(), true);
   assert.equal(await page.locator('[data-testid="basis-step"]').count(), 1);
   await page.close();
@@ -110,6 +111,77 @@ test("a basis that disappears under an open page (409 of «Рассчитать 
   await page.waitForSelector('[data-testid="month-list"]');
   state.mode = "unset";
   await page.getByRole("button", { name: "Рассчитать всех" }).click();
+  await page.waitForSelector('[data-testid="basis-step"]');
+  assert.equal(await page.locator('[data-testid="month-list"]').count(), 0);
+  assert.equal(await page.locator('[role="alert"]').count(), 0, "no error notice");
+  await page.close();
+});
+
+test("the step is named once: the heading says the title, the group has its own legend; the NAME of a radio is its card's title, the text and the example describe it", async () => {
+  const { page } = await open({ mode: "unset" });
+  await page.waitForSelector('[data-testid="basis-card-held"]');
+  assert.equal(await page.getByText("Как вы платите преподавателям?", { exact: true }).count(), 1);
+  assert.equal(await page.getByRole("heading", { name: "Как вы платите преподавателям?" }).count(), 1);
+  assert.equal(await page.getByRole("region", { name: "Как вы платите преподавателям?" }).count(), 0, "the section does not repeat the title as its own name");
+  assert.equal(await page.getByRole("group", { name: "Как вы платите преподавателям?" }).count(), 0);
+  const radio = page.getByRole("radio", { name: "За оплаченные уроки", exact: true });
+  assert.equal(await radio.count(), 1);
+  const described = await radio.evaluate((node) => node.getAttribute("aria-describedby").split(" ").map((id) => document.getElementById(id).innerText.replace(/\s+/g, " ").trim()));
+  assert.match(described[0], /^Преподаватель получает только за учеников, у которых урок оплачен/);
+  assert.match(described[1], /^9 учеников, один не оплатил: 8 × 18/);
+  await page.close();
+});
+
+test("another owner has chosen already (409 PAYROLL_BASIS_CHANGED of the real answers): the step stays, says the server's sentence and what is chosen now, nothing is chosen; the next choice is written under THAT state", async () => {
+  const state = { mode: "unset", putRefused: "unset/put_step_already_chosen_409" };
+  const { page } = await open(state);
+  await page.waitForSelector('[data-testid="basis-card-held"]');
+  await page.getByRole("radio", { name: "За оплаченные уроки", exact: true }).check();
+  await page.getByRole("button", { name: "Продолжить" }).click();
+  await page.waitForSelector('[data-testid="basis-step-error"]');
+  assert.equal(plain(await page.textContent('[data-testid="basis-step-error"]')), "Настройку уже изменили: проверьте и выберите ещё раз");
+  assert.equal(plain(await page.textContent('[data-testid="basis-step-current"]')), `Сейчас выбрано: ${answer("unset/put_step_already_chosen_409").detail.current.since_line}`);
+  assert.equal(await page.locator('input[type="radio"]:checked').count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Продолжить" }).isDisabled(), true);
+  state.putRefused = null;
+  state.putAnswers = { paid: "unset/first_choice_corrected" };
+  await page.getByRole("radio", { name: "За оплаченные уроки", exact: true }).check();
+  await page.getByRole("button", { name: "Продолжить" }).click();
+  await page.waitForSelector('[data-testid="month-list"]');
+  assert.deepEqual(state.puts.map((put) => put.expected), [
+    { basis: null, pending_from: null, change_immediate: true },
+    { basis: "held", pending_from: null, change_immediate: true },
+  ], "the second write carries the state the owner saw after the refusal");
+  await page.close();
+});
+
+test("the SHEET page of a centre without a basis shows the step (not an error); after the choice it reads the sheet again", async () => {
+  const state = { mode: "unset" };
+  const { page } = await open(state, { name: "sheetPage", search: "", sheetId: answer("held/sheet_get").id });
+  await page.waitForSelector('[data-testid="basis-step"]');
+  assert.equal(plain(await page.textContent("h1")), "Зарплата");
+  assert.equal(await page.locator('[role="alert"]').count(), 0);
+  await page.close();
+});
+
+test("the Excel of a SHEET (409 PAYROLL_BASIS_REQUIRED of the download, the basis gone meanwhile) shows the step, not a toast", async () => {
+  const state = { mode: "held", sheetSaved: true };
+  const { page } = await open(state, { name: "sheetPage", search: "", sheetId: answer("held/sheet_get").id });
+  await page.waitForSelector('[data-testid="payroll-total"]');
+  state.mode = "unset";
+  await page.getByRole("button", { name: "Скачать Excel" }).click();
+  await page.waitForSelector('[data-testid="basis-step"]');
+  assert.equal(await page.locator('[data-testid="payroll-total"]').count(), 0);
+  assert.equal(await page.locator('[role="alert"]').count(), 0, "no error notice");
+  await page.close();
+});
+
+test("the Excel of the month (409 PAYROLL_BASIS_REQUIRED of the download, the basis gone meanwhile) shows the step, not a toast", async () => {
+  const state = { mode: "held", sheetSaved: true };
+  const { page } = await open(state);
+  await page.waitForSelector('[data-testid="month-list"]');
+  state.mode = "unset";
+  await page.getByRole("button", { name: "Скачать Excel" }).click();
   await page.waitForSelector('[data-testid="basis-step"]');
   assert.equal(await page.locator('[data-testid="month-list"]').count(), 0);
   assert.equal(await page.locator('[role="alert"]').count(), 0, "no error notice");

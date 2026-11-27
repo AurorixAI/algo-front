@@ -13,18 +13,28 @@ const refused = (name) => ({ status: 409, json: answer(name) });
  * The routes of the payroll screens by `state.mode` (`unset` | `paid` | `held`): a centre without a basis refuses every payroll route with 409 `PAYROLL_BASIS_REQUIRED` (the real refusals), `PUT /org/payroll/basis`
  * makes the first choice (the real answers of the first choice; the mode follows it).  `state.puts` lists the bodies of the PUTs; `state.basisFile` is the real answer of `GET /org/payroll/basis` (default: the one of the mode) and
  * `state.putAnswers` maps the chosen basis to the real file a PUT answers with (the later GET then gives the same file).  `extra(request)` answers first.
+ * B1 pack 2: `state.putRefused` (a real file) makes the PUT answer 409 with it (`PAYROLL_BASIS_CHANGED`), `state.putFails` the real 422 `POLICY_VALUE_INVALID`; `DELETE /org/payroll/basis/pending` lists its
+ * query in `state.deletes` and answers `state.deleteAnswer` (the later GET gives the same file) or 409 `state.deleteRefused`.
  */
 function payrollServer(state, extra = null) {
   state.puts = state.puts || [];
+  state.deletes = state.deletes || [];
   return (request) => {
     if (extra) { const out = extra(request); if (out) return out; }
     const mode = state.mode;
     const unset = mode === "unset";
     const path = request.path;
+    if (path === "/auth/org/payroll/basis/pending" && request.method === "DELETE") {
+      state.deletes.push(request.query);
+      if (state.deleteRefused) return refused(state.deleteRefused);
+      state.basisFile = state.deleteAnswer;
+      return { json: answer(state.deleteAnswer) };
+    }
     if (path === "/auth/org/payroll/basis") {
       if (request.method === "PUT") {
         state.puts.push(request.body);
-        if (state.putFails) return { status: 422, json: { detail: { code: "POLICY_VALUE_INVALID", message: "Не удалось сохранить выбор" } } };
+        if (state.putFails) return { status: 422, json: answer("unset/put_value_invalid_422") };
+        if (state.putRefused) return refused(state.putRefused);
         if (state.putAnswers) { const file = state.putAnswers[request.body.basis]; state.basisFile = file; return { json: answer(file) }; }
         if (unset) { state.mode = request.body.basis; return { json: answer(request.body.basis === "held" ? "unset/first_choice" : "unset/first_choice_corrected") }; }
         return { json: answer(`${mode}/basis`) };
@@ -33,6 +43,8 @@ function payrollServer(state, extra = null) {
       return { json: answer(state.basisFile || `${mode}/basis`) };
     }
     if (path === "/auth/org/payroll/months/2026-11") return unset ? refused("unset/month_list") : { json: answer(state.sheetSaved ? `${mode}/month_list_with_sheet` : `${mode}/month_list`) };
+    if (/^\/auth\/org\/payroll\/sheets\/[^/]+\/export\.xlsx$/.test(path)) return unset ? refused("unset/month_excel") : null;
+    if (path === "/auth/org/payroll/months/2026-11/export.xlsx") return unset ? refused("unset/month_excel") : null;
     if (path === "/auth/org/payroll/months/2026-11/calculate") {
       if (unset) return refused("unset/calculate");
       const ids = (request.body && request.body.teacher_ids) || [];

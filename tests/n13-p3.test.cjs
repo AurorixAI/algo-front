@@ -581,12 +581,12 @@ test("the warnings, the diff details and the history render the real shapes", ()
       { membership_id: "m3", student_name: "Ушёл", group_name: "Алгебра 8А", status: "removed", changes: [], saved: brief({}), fresh: null, delta_amount: -50000 },
     ],
   };
-  const details = text(React.createElement(DiffDetails, { diff }));
+  const details = text(React.createElement(DiffDetails, { diff, held: false }));
   for (const part of ["Что изменилось", "ставка 50% → 45%", "цена из «Цен групп» вместо ручной 450 000", "Абдуллаев", "изменилось: засчитано, начислено", "новая строка", "строки больше нет", "+12 500 сум", "−50 000 сум", "Без оплаты"]) {
     assert.ok(details.includes(part), `the details show «${part}»`);
   }
-  assert.match(renderToStaticMarkup(React.createElement(DiffDetails, { diff })), /<details/); // closed until asked
-  assert.equal(renderToStaticMarkup(React.createElement(DiffDetails, { diff: { ...diff, reasons: [], lines: [] } })), "");
+  assert.match(renderToStaticMarkup(React.createElement(DiffDetails, { diff, held: false })), /<details/); // closed until asked
+  assert.equal(renderToStaticMarkup(React.createElement(DiffDetails, { diff: { ...diff, reasons: [], lines: [] }, held: false })), "");
   const revisions = text(React.createElement(RevisionList, { currentRevision: 3, revisions: [
     { revision: 3, total_amount: 150, percents: { group: "50" }, line_count: 4, changed_by: "u", changed_by_name: "Владелец", changed_at: "2026-10-15T08:55:00", change_note: "после справки" },
     { revision: 2, total_amount: 100, percents: {}, line_count: 4, changed_by: "u", changed_by_name: null, changed_at: null, change_note: null },
@@ -637,7 +637,6 @@ test("the month page: latest answer wins, a month switch drops previews, leaving
   assert.match(month, /Скачать Excel/);
   assert.match(month, /disabled=\{savedCount === 0 \|\| exporting\}/);
   assert.match(month, /<PayrollMonthSummary totals=\{totals\} month=\{month\} open=\{monthOpen\} \/>/);
-  assert.match(month, /<PayrollPageMenu divisor=\{overview\.divisor\} held=\{isHeld\(overview\)\} \/>/);
   assert.match(month, /aria-label=\{`\$\{action\.label\}: \$\{teacher\.teacher_name\}`\}/);
   assert.doesNotMatch(month, /type="checkbox"|Процент для|sanitizePercentTyping/); // no selection, no percent field
   assert.equal((month.match(/<RowMenu/g) || []).length, 0); // one button per row and no «⋯» (owner 22.10): «Отметить выплату» lives on the sheet card; Excel of a sheet is inside the sheet

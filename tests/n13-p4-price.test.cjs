@@ -481,13 +481,21 @@ test("«Как считается зарплата»: the formula in words and o
   assert.equal(example.amount, R.lineAmount({ fee: 600000, percentHundredths: 5000, divisor: 12, lessons: 3 }));
   assert.equal(plain(example.text), "600 000 сум × 50 % ÷ 12 × 3 урока = 75 000 сум");
   assert.equal(H.payrollExample(8).amount, 112500);
-  const lines = H.howItWorksLines(12);
+  const lines = H.howItWorksLines(12, false);
   assert.ok(lines.length >= 4);
   assert.match(lines[0], /÷ 12/);
   assert.ok(lines.some((line) => /пунктирная «1»/.test(line)));
   assert.ok(lines.some((line) => /день каждого урока/.test(line)));
   assert.ok(lines.some((line) => /«начислить»/.test(line)));
-  assert.match(H.howItWorksLines(10)[0], /÷ 10/);
+  assert.match(H.howItWorksLines(10, false)[0], /÷ 10/);
+  // a month paid for ALL the held lessons: the same formula, the price and the rate, no payment condition and no «начислить»; the lines both modes share are the same sentences
+  const held = H.howItWorksLines(12, true);
+  assert.equal(held[0], lines[0]);
+  assert.ok(held.some((line) => /Оплатил ученик или нет — на зарплату не влияет/.test(line)));
+  assert.ok(!held.some((line) => /пунктирная «1»|«начислить»|покрыт оплатой/.test(line)));
+  assert.deepEqual(held.filter((line) => lines.includes(line)).length, 4, "the formula, the price, the rate and the cancelled lesson are said once for both modes");
+  assert.equal(new Set(lines).size, lines.length);
+  assert.equal(new Set(held).size, held.length);
 });
 
 // ── rendered screens ────────────────────────────────────────────────────────────────────────────────────────
@@ -696,7 +704,7 @@ test("the month list: a status chip with its explanation, warnings in one line w
   // an action that is running disables the buttons of the others
   assert.match(render({}, true), /disabled=""/);
   // the formula with the example: the body of the dialog «Как считается зарплата» (UX-1 C: no accordion over the table any more)
-  const how = renderToStaticMarkup(React.createElement(PayrollHowItWorksBody, { divisor: 12 }));
+  const how = renderToStaticMarkup(React.createElement(PayrollHowItWorksBody, { divisor: 12, held: false }));
   assert.doesNotMatch(how, /<details/);
   assert.ok(textOf(how).includes("Цена в месяц × % ÷ 12 × засчитанные уроки"));
   assert.ok(textOf(how).includes("600 000 сум × 50 % ÷ 12 × 3 урока = 75 000 сум"));
@@ -776,7 +784,6 @@ test("the payroll warnings and tooltips are wired to the screens", () => {
   assert.match(controls, /<StatusChip status=\{status\}|export function StatusChip\(\{ status, hint \}/);
   assert.match(read("src/components/payroll/payroll-month-page.tsx"), /<RowStatus status=\{status\} hint=\{advance \? advanceHint\(.*\) : statusHint\(teacher\.sheet\)\} name=\{teacher\.teacher_name \?\? ""\} \/>/);   // Money-1 V: the row of an advance has its own hint
   assert.match(read("src/components/payroll/payroll-month-page.tsx"), /<PayrollMonthSummary totals=\{totals\} month=\{month\} open=\{monthOpen\} \/>/);
-  assert.match(read("src/components/payroll/payroll-sheet-page.tsx"), /<PayrollPageMenu divisor=\{sheet\.divisor_default\} held=\{isHeld\(sheet\)\} \/>/);
   assert.match(read("src/components/payroll/month-status.tsx"), /<PayrollHowItWorksDialog open=\{helpOpen\} divisor=\{divisor\}/);
   assert.match(controls, /<Hint text=\{views\.map\(\(item\) => `\$\{item\.text\}\\n\$\{item\.hint\}`\)/);
   // the saved-revision banner is one line

@@ -39,11 +39,18 @@ for (const [mode, total, rest] of [["held", "756 250", "456 250"], ["paid", "718
   }
 }
 
-test("the answers behind it: both modes carry the month's own `pay_basis`, the numbers differ by the two lessons of the student who has not paid (37 500), the lesson count is the same", () => {
-  const held = answer("held/my_payroll_month");
-  const paid = answer("paid/my_payroll_month");
-  assert.deepEqual([held.pay_basis, paid.pay_basis], ["held", "paid"]);
+test("on the SCREEN the two modes differ by the two lessons of the student who has not paid (37 500) in the sum and in the rest to pay; the lesson count is the same", async () => {
+  const read = async (mode) => {
+    const { page } = await open(mode, 1280);
+    const lines = Object.fromEntries(await page.locator('[data-testid="my-month-card"] dl > div').evaluateAll((nodes) => nodes.map((node) => [node.getAttribute("data-testid"), node.innerText.replace(/[\s\u00a0]+/g, " ").trim()])));
+    await page.close();
+    const money = (line) => Number(line.replace(/\D+(\d[\d ]*) сум$/, "$1").replace(/ /g, ""));
+    return { lessons: lines["my-lessons"], total: money(lines["my-total"]), rest: money(lines["my-rest"]) };
+  };
+  const held = await read("held");
+  const paid = await read("paid");
+  assert.deepEqual([held.total, paid.total], [756250, 718750]);
   assert.equal(held.total - paid.total, 37500);
-  assert.equal(held.lessons_counted, paid.lessons_counted);
-  assert.equal(held.balance - paid.balance, 37500);
+  assert.equal(held.rest - paid.rest, 37500);
+  assert.equal(held.lessons, paid.lessons);
 });

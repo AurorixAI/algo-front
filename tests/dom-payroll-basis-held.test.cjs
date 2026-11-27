@@ -134,3 +134,33 @@ test("the saved sheet of a month on `paid` keeps its column and its words «за
   assert.ok(await page.locator('th:has-text("Без оплаты")').count() > 0);
   await page.close();
 });
+
+// «Как считается» follows the basis of THE MONTH on the screen (it replaces the checks of the source text: which basis the menu is given is what the owner reads in the dialog)
+const HELD_LINE = /Оплатил ученик или нет — на зарплату не влияет/;
+const PAID_LINE = /пунктирная «1», столбец «Без оплаты»/;
+async function explanation(page) {
+  await page.getByRole("button", { name: "Ещё: как считается, делитель" }).click();
+  await page.getByRole("menuitem", { name: "Как считается" }).click();
+  const dialog = page.getByRole("dialog", { name: "Как считается зарплата" });
+  await dialog.waitFor();
+  return plain(await dialog.innerText());
+}
+for (const [mode, yes, no] of [["held", HELD_LINE, PAID_LINE], ["paid", PAID_LINE, HELD_LINE]]) {
+  test(`${mode}: the month page explains the calculation of THIS basis («Как считается»)`, async () => {
+    const { page } = await open({ mode });
+    await page.waitForSelector('[data-testid="month-list"]');
+    const body = await explanation(page);
+    assert.match(body, yes);
+    assert.doesNotMatch(body, no);
+    assert.equal(/«начислить»/.test(body), mode === "paid");
+    await page.close();
+  });
+  test(`${mode}: the saved sheet explains the calculation of its OWN basis («Как считается»)`, async () => {
+    const { page } = await open({ mode, sheetSaved: true }, { name: "sheetPage", search: "", sheetId: answer(`${mode}/sheet_get`).id });
+    await page.waitForSelector('[data-testid="payroll-total"]');
+    const body = await explanation(page);
+    assert.match(body, yes);
+    assert.doesNotMatch(body, no);
+    await page.close();
+  });
+}

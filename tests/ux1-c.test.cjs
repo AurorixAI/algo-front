@@ -75,10 +75,10 @@ test("PayrollMonthSummary (UX pack §5.2): the tiles and ONE calm line «Окт�
 
 test("«Как считается»: the formula (with the centre's name of the price), the rules and the example in one dialog body", () => {
   const { PayrollHowItWorksBody } = require(path.join(root, "src/components/payroll/how-it-works.tsx"));
-  const body = textOf(renderToStaticMarkup(React.createElement(PayrollHowItWorksBody, { divisor: 12, priceLabel: "Цена в месяц" })));
+  const body = textOf(renderToStaticMarkup(React.createElement(PayrollHowItWorksBody, { divisor: 12, priceLabel: "Цена в месяц", held: false })));
   assert.ok(body.includes("Цена в месяц × % ÷ 12 × засчитанные уроки"));
   assert.ok(body.includes("600 000 сум × 50 % ÷ 12 × 3 урока = 75 000 сум"));
-  const pack = textOf(renderToStaticMarkup(React.createElement(PayrollHowItWorksBody, { divisor: 8, priceLabel: "Цена пакета" })));
+  const pack = textOf(renderToStaticMarkup(React.createElement(PayrollHowItWorksBody, { divisor: 8, priceLabel: "Цена пакета", held: false })));
   assert.ok(pack.includes("Цена пакета × % ÷ 8 × засчитанные уроки"));
   const dialog = read("src/components/payroll/how-it-works.tsx");
   assert.match(dialog, /import \{ Modal \} from "@\/components\/ui\/modal"/); // the common dialog

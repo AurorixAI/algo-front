@@ -40,3 +40,14 @@ test("the teacher reads only his own routes while the basis is empty: no call of
   assert.equal(await page.locator('[data-testid="basis-step"]').count(), 0);
   await page.close();
 });
+
+test("a month the list does not have, asked on its own, is refused 409 PAYROLL_BASIS_REQUIRED (the basis is gone meanwhile): the server's sentence in the empty frame, not an error with «Повторить»", async () => {
+  const refusedMonth = (request) => (request.path === "/auth/org/me/payroll" ? { status: 409, json: answer("unset/my_payroll_month") } : null);
+  const { page, errors } = await open({ mode: "held" }, { name: "myPayroll", user: TEACHER, search: "month=2026-03", extra: refusedMonth });
+  await page.waitForSelector('[data-testid="my-payroll-not-configured"]');
+  assert.equal(plain(await page.textContent('[data-testid="my-payroll-not-configured"]')), answer("unset/my_payroll_month").detail.message);
+  assert.equal(await page.getByRole("button", { name: "Повторить" }).count(), 0);
+  assert.equal(await page.locator('[data-testid="my-month-card"]').count(), 0);
+  assert.deepEqual(errors.filter((text) => !/Failed to load resource: the server responded with a status of 40[49]/.test(text)), []);
+  await page.close();
+});
