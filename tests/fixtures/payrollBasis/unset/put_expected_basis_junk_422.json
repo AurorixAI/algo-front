@@ -1,0 +1,17 @@
+{
+ "detail": [
+  {
+   "ctx": {
+    "expected": "'paid' or 'held'"
+   },
+   "input": "junk",
+   "loc": [
+    "body",
+    "expected",
+    "basis"
+   ],
+   "msg": "Input should be 'paid' or 'held'",
+   "type": "literal_error"
+  }
+ ]
+}

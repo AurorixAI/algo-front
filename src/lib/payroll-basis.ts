@@ -1,8 +1,8 @@
 /**
  * PAYROLL-MONTH B1 «Основа зарплаты»: what the centre pays the teacher for - the types of the answers `GET/PUT /auth/org/payroll/basis` and the words of the screens.
  *
- * The rule and its words live on the server (LESSONS 143): the name of a basis («за все проведённые уроки»), the sentence of the window of a change (`change_text`), the line of a waiting change
- * (`pending.text`) come as they are; this module only names the fields and holds the words of the MOCK (the two cards of the first choice).  The basis of a MONTH is `pay_basis` of the answer of
+ * The rule and its words live on the server (LESSONS 143): the name of a basis («за все проведённые уроки»), the sentence of the window of a change (`change_text`), the lines of the row and of a waiting change
+ * (`since_line`, `pending_line`) come as they are; this module only names the fields and holds the words of the MOCK (the two cards of the first choice).  The basis of a MONTH is `pay_basis` of the answer of
  * that month (a list, a calculation, a sheet, «Моя зарплата»), never the setting: November stays on its own basis after a change «с декабря».  `payout.basis` (`fresh` | `saved`) is another thing.
  */
 
@@ -15,13 +15,12 @@ export interface PayrollBasisOption {
   words: string;
 }
 
-/** A change that has not started yet: `text` = «с декабря 2026: за оплаченные уроки». */
+/** A change that has not started yet (its line is `pending_line` of the answer: «С декабря 2026: за оплаченные уроки»). */
 export interface PayrollBasisPending {
   basis: PayBasis;
   words: string;
   from_month: string;
   from_text: string;
-  text: string;
 }
 
 /** `GET /org/payroll/basis`; `chosen: false` - nothing is chosen (`basis` / `words` / `since` are null) and the payroll does not work. */
@@ -29,8 +28,6 @@ export interface PayrollBasisInfo {
   chosen: boolean;
   basis: PayBasis | null;
   words: string | null;
-  /** «За что платим преподавателю: за оплаченные уроки» - the whole line of the setting. */
-  text: string;
   since: string | null;
   /** «с самого начала» / «с ноября 2026» - after «действует». */
   since_text: string | null;

@@ -5,7 +5,7 @@
  "divisor_default": 12,
  "groups": [
   {
-   "block_key": "62a4437a-9e57-541b-9dce-22dace6cb277",
+   "block_key": "1519d3b7-51e2-5599-9407-88040ccae655",
    "counted": 4,
    "dates": [
     {
@@ -22,14 +22,14 @@
     },
     {
      "date": "2026-11-24",
-     "lesson_id": "one-off-1548f3eb94464469"
+     "lesson_id": "one-off-82a9e27fe5164826"
     },
     {
      "date": "2026-11-26",
-     "lesson_id": "one-off-d1b17db30e224c60"
+     "lesson_id": "one-off-668119f1a29b40cd"
     }
    ],
-   "group_id": "62a4437a-9e57-541b-9dce-22dace6cb277",
+   "group_id": "1519d3b7-51e2-5599-9407-88040ccae655",
    "group_name": "Азизов (индивидуально)",
    "lesson_time": "09:00–10:00, 15:00–16:00, 16:00–17:00",
    "lesson_type": "individual",
@@ -39,7 +39,7 @@
    "unpaid": 0
   },
   {
-   "block_key": "b480a466-79e1-572c-b9af-1027b37198aa",
+   "block_key": "745eea95-a1b1-5123-a266-8f5308b6627e",
    "counted": 35,
    "dates": [
     {
@@ -59,7 +59,7 @@
      "lesson_id": "lesson-fri"
     }
    ],
-   "group_id": "b480a466-79e1-572c-b9af-1027b37198aa",
+   "group_id": "745eea95-a1b1-5123-a266-8f5308b6627e",
    "group_name": "Математика 7",
    "lesson_time": "17:00–18:00",
    "lesson_type": "group",
@@ -69,7 +69,7 @@
    "unpaid": 0
   }
  ],
- "id": "5634043f-49a4-4b97-82eb-f651c8df5d8f",
+ "id": "31f48edb-b5af-4e91-ad9d-dd3a5707b7fa",
  "lines": [
   {
    "amount": 100000,
@@ -77,12 +77,12 @@
    "display_id": null,
    "divisor": 12,
    "fee_overridden": false,
-   "group_id": "62a4437a-9e57-541b-9dce-22dace6cb277",
+   "group_id": "1519d3b7-51e2-5599-9407-88040ccae655",
    "group_name": "Азизов (индивидуально)",
    "include_unpaid": false,
    "lesson_time": "09:00–10:00, 15:00–16:00, 16:00–17:00",
    "lesson_type": "individual",
-   "line_key": "ec197820-76d6-4e05-ad55-4d51c30bde33",
+   "line_key": "b84d2110-b85f-449c-965e-724018d08d84",
    "marks": [
     {
      "cover": null,
@@ -118,7 +118,7 @@
      "cover": null,
      "date": "2026-11-24",
      "divisor": 12,
-     "lesson_id": "one-off-1548f3eb94464469",
+     "lesson_id": "one-off-82a9e27fe5164826",
      "mark": 1,
      "price": 500000,
      "price_source": "day",
@@ -128,14 +128,14 @@
      "cover": null,
      "date": "2026-11-26",
      "divisor": null,
-     "lesson_id": "one-off-d1b17db30e224c60",
+     "lesson_id": "one-off-668119f1a29b40cd",
      "mark": 0,
      "price": null,
      "price_source": null,
      "state": "undecided"
     }
    ],
-   "membership_id": "ec197820-76d6-4e05-ad55-4d51c30bde33",
+   "membership_id": "b84d2110-b85f-449c-965e-724018d08d84",
    "monthly_fee": 500000,
    "no_pay": 0,
    "no_price_lessons": 0,
@@ -145,7 +145,7 @@
    "price_source": "group",
    "price_steps": [],
    "source_fee": 500000,
-   "student_id": "835c0ead-c208-5948-9d98-2dd2f35e6ee7",
+   "student_id": "ed22be53-c2a1-5338-aab1-f4ef6c205d6b",
    "student_name": "Азизов Фарход",
    "undecided": 1,
    "unpaid": 0,
@@ -159,12 +159,12 @@
    "display_id": null,
    "divisor": 12,
    "fee_overridden": false,
-   "group_id": "b480a466-79e1-572c-b9af-1027b37198aa",
+   "group_id": "745eea95-a1b1-5123-a266-8f5308b6627e",
    "group_name": "Математика 7",
    "include_unpaid": false,
    "lesson_time": "17:00–18:00",
    "lesson_type": "group",
-   "line_key": "d19d4da8-188f-4a48-b546-e838511ba8b5",
+   "line_key": "096fe966-e1fc-47be-b118-62b896ffb0d5",
    "marks": [
     {
      "cover": null,
@@ -207,7 +207,7 @@
      "state": "counted"
     }
    ],
-   "membership_id": "d19d4da8-188f-4a48-b546-e838511ba8b5",
+   "membership_id": "096fe966-e1fc-47be-b118-62b896ffb0d5",
    "monthly_fee": 450000,
    "no_pay": 0,
    "no_price_lessons": 0,
@@ -217,7 +217,7 @@
    "price_source": "group",
    "price_steps": [],
    "source_fee": 450000,
-   "student_id": "d258cd47-85f2-58a1-af17-3974357d0510",
+   "student_id": "1f171987-269b-59d6-ab06-591f6db57394",
    "student_name": "Абдуллаев Азиз",
    "undecided": 0,
    "unpaid": 0,
@@ -231,12 +231,12 @@
    "display_id": null,
    "divisor": 12,
    "fee_overridden": false,
-   "group_id": "b480a466-79e1-572c-b9af-1027b37198aa",
+   "group_id": "745eea95-a1b1-5123-a266-8f5308b6627e",
    "group_name": "Математика 7",
    "include_unpaid": false,
    "lesson_time": "17:00–18:00",
    "lesson_type": "group",
-   "line_key": "97fa924a-95c5-4a77-8e2b-a9bbe9ca4c3f",
+   "line_key": "61c1527c-426c-4b7c-8d1c-443e1cece5c7",
    "marks": [
     {
      "cover": null,
@@ -279,7 +279,7 @@
      "state": "counted"
     }
    ],
-   "membership_id": "97fa924a-95c5-4a77-8e2b-a9bbe9ca4c3f",
+   "membership_id": "61c1527c-426c-4b7c-8d1c-443e1cece5c7",
    "monthly_fee": 450000,
    "no_pay": 0,
    "no_price_lessons": 0,
@@ -289,7 +289,7 @@
    "price_source": "group",
    "price_steps": [],
    "source_fee": 450000,
-   "student_id": "708604c5-df2d-573f-bf92-271ca98b0fcd",
+   "student_id": "6f181d28-05c2-5971-b45c-66735be67ad6",
    "student_name": "Бекова Мадина",
    "undecided": 0,
    "unpaid": 0,
@@ -303,12 +303,12 @@
    "display_id": null,
    "divisor": 12,
    "fee_overridden": false,
-   "group_id": "b480a466-79e1-572c-b9af-1027b37198aa",
+   "group_id": "745eea95-a1b1-5123-a266-8f5308b6627e",
    "group_name": "Математика 7",
    "include_unpaid": false,
    "lesson_time": "17:00–18:00",
    "lesson_type": "group",
-   "line_key": "9d1aad4a-2d4b-4480-bd40-d1ba5376ca13",
+   "line_key": "f7318e1d-61f3-46d3-a47a-b4dbf28018c1",
    "marks": [
     {
      "cover": null,
@@ -351,7 +351,7 @@
      "state": "counted"
     }
    ],
-   "membership_id": "9d1aad4a-2d4b-4480-bd40-d1ba5376ca13",
+   "membership_id": "f7318e1d-61f3-46d3-a47a-b4dbf28018c1",
    "monthly_fee": 450000,
    "no_pay": 0,
    "no_price_lessons": 0,
@@ -361,7 +361,7 @@
    "price_source": "group",
    "price_steps": [],
    "source_fee": 450000,
-   "student_id": "b720d40f-3578-50b4-89fb-2c5455ce388a",
+   "student_id": "095fa835-fcaa-5502-bfef-cf574e76691a",
    "student_name": "Валиев Тимур",
    "undecided": 0,
    "unpaid": 0,
@@ -375,12 +375,12 @@
    "display_id": null,
    "divisor": 12,
    "fee_overridden": false,
-   "group_id": "b480a466-79e1-572c-b9af-1027b37198aa",
+   "group_id": "745eea95-a1b1-5123-a266-8f5308b6627e",
    "group_name": "Математика 7",
    "include_unpaid": false,
    "lesson_time": "17:00–18:00",
    "lesson_type": "group",
-   "line_key": "abbc2b10-e85d-47bf-9911-8cb99e5c81c8",
+   "line_key": "a5451f1c-9652-417b-aae9-9240000f20c0",
    "marks": [
     {
      "cover": null,
@@ -423,7 +423,7 @@
      "state": "counted"
     }
    ],
-   "membership_id": "abbc2b10-e85d-47bf-9911-8cb99e5c81c8",
+   "membership_id": "a5451f1c-9652-417b-aae9-9240000f20c0",
    "monthly_fee": 450000,
    "no_pay": 0,
    "no_price_lessons": 0,
@@ -433,7 +433,7 @@
    "price_source": "group",
    "price_steps": [],
    "source_fee": 450000,
-   "student_id": "ee1b637d-8365-5697-b802-821eeab6c5dc",
+   "student_id": "a7417cae-2362-5d88-aa96-490a13d10caa",
    "student_name": "Гафурова Лола",
    "undecided": 0,
    "unpaid": 0,
@@ -447,12 +447,12 @@
    "display_id": null,
    "divisor": 12,
    "fee_overridden": false,
-   "group_id": "b480a466-79e1-572c-b9af-1027b37198aa",
+   "group_id": "745eea95-a1b1-5123-a266-8f5308b6627e",
    "group_name": "Математика 7",
    "include_unpaid": false,
    "lesson_time": "17:00–18:00",
    "lesson_type": "group",
-   "line_key": "6b4c13a8-6d27-4da4-a90f-5a9ef21f4a6d",
+   "line_key": "116af75a-7037-4dab-8a75-f516fe75ead3",
    "marks": [
     {
      "cover": null,
@@ -495,7 +495,7 @@
      "state": "counted"
     }
    ],
-   "membership_id": "6b4c13a8-6d27-4da4-a90f-5a9ef21f4a6d",
+   "membership_id": "116af75a-7037-4dab-8a75-f516fe75ead3",
    "monthly_fee": 450000,
    "no_pay": 0,
    "no_price_lessons": 0,
@@ -505,7 +505,7 @@
    "price_source": "group",
    "price_steps": [],
    "source_fee": 450000,
-   "student_id": "85d07f4d-e240-5b6b-a65a-e77a69fdee32",
+   "student_id": "3f30f0e9-64dc-59e9-8255-bfcb54cd9cb7",
    "student_name": "Давронов Санжар",
    "undecided": 0,
    "unpaid": 0,
@@ -519,12 +519,12 @@
    "display_id": null,
    "divisor": 12,
    "fee_overridden": false,
-   "group_id": "b480a466-79e1-572c-b9af-1027b37198aa",
+   "group_id": "745eea95-a1b1-5123-a266-8f5308b6627e",
    "group_name": "Математика 7",
    "include_unpaid": false,
    "lesson_time": "17:00–18:00",
    "lesson_type": "group",
-   "line_key": "4f359026-19d7-4bec-8c2a-02954c8d3709",
+   "line_key": "9032da4a-0e6a-43cb-917c-68c29f25613a",
    "marks": [
     {
      "cover": null,
@@ -567,7 +567,7 @@
      "state": "counted"
     }
    ],
-   "membership_id": "4f359026-19d7-4bec-8c2a-02954c8d3709",
+   "membership_id": "9032da4a-0e6a-43cb-917c-68c29f25613a",
    "monthly_fee": 450000,
    "no_pay": 0,
    "no_price_lessons": 0,
@@ -577,7 +577,7 @@
    "price_source": "group",
    "price_steps": [],
    "source_fee": 450000,
-   "student_id": "e87b57e7-5ccf-5083-a6a2-0613e346f3c2",
+   "student_id": "0f467abe-301f-520c-a4df-97ddf05c0721",
    "student_name": "Ерматова Нодира",
    "undecided": 0,
    "unpaid": 0,
@@ -591,12 +591,12 @@
    "display_id": null,
    "divisor": 12,
    "fee_overridden": false,
-   "group_id": "b480a466-79e1-572c-b9af-1027b37198aa",
+   "group_id": "745eea95-a1b1-5123-a266-8f5308b6627e",
    "group_name": "Математика 7",
    "include_unpaid": false,
    "lesson_time": "17:00–18:00",
    "lesson_type": "group",
-   "line_key": "aa0d1e02-d28e-442f-b323-cded07e837ed",
+   "line_key": "0b988058-7362-418c-86e0-1b398d0495d5",
    "marks": [
     {
      "cover": null,
@@ -639,7 +639,7 @@
      "state": "counted"
     }
    ],
-   "membership_id": "aa0d1e02-d28e-442f-b323-cded07e837ed",
+   "membership_id": "0b988058-7362-418c-86e0-1b398d0495d5",
    "monthly_fee": 450000,
    "no_pay": 0,
    "no_price_lessons": 0,
@@ -649,7 +649,7 @@
    "price_source": "group",
    "price_steps": [],
    "source_fee": 450000,
-   "student_id": "50c7139b-8464-5baa-b762-a6f5e4dd7e88",
+   "student_id": "3c6dea6c-6df2-5ffc-9bbd-a614ed4583c3",
    "student_name": "Жураев Санжар",
    "undecided": 0,
    "unpaid": 0,
@@ -663,12 +663,12 @@
    "display_id": null,
    "divisor": 12,
    "fee_overridden": false,
-   "group_id": "b480a466-79e1-572c-b9af-1027b37198aa",
+   "group_id": "745eea95-a1b1-5123-a266-8f5308b6627e",
    "group_name": "Математика 7",
    "include_unpaid": false,
    "lesson_time": "17:00–18:00",
    "lesson_type": "group",
-   "line_key": "0b4d75f4-efe8-44b7-ae40-0566b1919a24",
+   "line_key": "507a4b75-e3e8-4584-9ce7-ca8df17a2a37",
    "marks": [
     {
      "cover": null,
@@ -711,7 +711,7 @@
      "state": "counted"
     }
    ],
-   "membership_id": "0b4d75f4-efe8-44b7-ae40-0566b1919a24",
+   "membership_id": "507a4b75-e3e8-4584-9ce7-ca8df17a2a37",
    "monthly_fee": 450000,
    "no_pay": 0,
    "no_price_lessons": 0,
@@ -721,7 +721,7 @@
    "price_source": "group",
    "price_steps": [],
    "source_fee": 450000,
-   "student_id": "88d5f984-a7fa-5f9c-b30e-54c41796ca68",
+   "student_id": "45cbce09-b9b3-5627-be69-4b9676ce3f6e",
    "student_name": "Исмоилов Бобур",
    "undecided": 0,
    "unpaid": 0,
@@ -735,12 +735,12 @@
    "display_id": null,
    "divisor": 12,
    "fee_overridden": false,
-   "group_id": "b480a466-79e1-572c-b9af-1027b37198aa",
+   "group_id": "745eea95-a1b1-5123-a266-8f5308b6627e",
    "group_name": "Математика 7",
    "include_unpaid": false,
    "lesson_time": "17:00–18:00",
    "lesson_type": "group",
-   "line_key": "a1bbb44f-dac2-4f0d-acff-931081093d0d",
+   "line_key": "97b3bc6f-55ea-42af-a74c-2e00d15ff0b2",
    "marks": [
     {
      "cover": null,
@@ -783,7 +783,7 @@
      "state": "counted"
     }
    ],
-   "membership_id": "a1bbb44f-dac2-4f0d-acff-931081093d0d",
+   "membership_id": "97b3bc6f-55ea-42af-a74c-2e00d15ff0b2",
    "monthly_fee": 450000,
    "no_pay": 0,
    "no_price_lessons": 0,
@@ -793,7 +793,7 @@
    "price_source": "group",
    "price_steps": [],
    "source_fee": 450000,
-   "student_id": "228f6438-f0f1-56c8-a07b-e3f597f4215a",
+   "student_id": "7ce62801-e65e-525b-b822-ffe4b14adcd4",
    "student_name": "Каримова Зарина",
    "undecided": 0,
    "unpaid": 0,
@@ -832,10 +832,10 @@
  "period_start": "2026-11-01",
  "revision": 1,
  "saved": true,
- "source_fingerprint": "70043ab17bb5e38531b31914ab0885eda952b86f10b51d5230cd840f16a413db",
+ "source_fingerprint": "d0d1be56e681d56a58a3712623bcf0591ae6b7ae6807f313693f4c763d8a5912",
  "stale": false,
  "teacher_first_name": "Камол",
- "teacher_id": "e450c01b-b6c7-523f-8530-44c52ff13d9f",
+ "teacher_id": "ad32c32c-1e48-50de-bb08-b983a59bf21a",
  "teacher_last_name": "Эргашев",
  "teacher_name": "Камол Эргашев",
  "total_amount": 756250,

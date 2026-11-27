@@ -40,15 +40,15 @@
       "amount": 300000,
       "created_at": "2026-11-26T07:00:00",
       "created_by_name": "Рустам Валиев",
-      "id": "bf8f1f41-935a-40e2-9205-0744e23f2629",
+      "id": "c2353d72-0bfd-4d44-9020-2d352f53d01f",
       "method": "cash",
       "month": "2026-11",
       "note": null,
       "paid_on": "2026-11-26",
-      "sheet_id": "bf4f59de-17d8-4e6f-a5d0-51a23f9b3ca5",
+      "sheet_id": "425810b1-0891-492c-8501-6ba93847b818",
       "sheet_revision": 1,
       "sheet_total": 718750,
-      "teacher_id": "62497dea-4869-5a52-bc04-fd4ff37efd73",
+      "teacher_id": "805e8144-122a-5eb8-9688-66e26469f9df",
       "void_reason": null,
       "voided_at": null
      }
@@ -64,14 +64,14 @@
     "individual": "60"
    },
    "sheet": {
-    "id": "bf4f59de-17d8-4e6f-a5d0-51a23f9b3ca5",
+    "id": "425810b1-0891-492c-8501-6ba93847b818",
     "revision": 1,
     "stale": false,
     "total_amount": 718750,
     "updated_at": "2026-11-26T07:00:00"
    },
    "teacher_first_name": "Камол",
-   "teacher_id": "62497dea-4869-5a52-bc04-fd4ff37efd73",
+   "teacher_id": "805e8144-122a-5eb8-9688-66e26469f9df",
    "teacher_last_name": "Эргашев",
    "teacher_name": "Камол Эргашев",
    "undecided_lessons": 1,
@@ -79,36 +79,36 @@
     "no_fee": 0,
     "open_lesson_items": [
      {
-      "groupId": "76d6d53f-ea1d-5cc5-967a-dff2ed2ece0d",
+      "groupId": "2b1c02c3-11b0-5d72-950f-5ecb3d9d2ddc",
       "groupName": "Математика 7",
       "kind": "missed",
       "lessonDate": "2026-11-20",
       "lessonId": "lesson-fri",
-      "teacherId": "62497dea-4869-5a52-bc04-fd4ff37efd73"
+      "teacherId": "805e8144-122a-5eb8-9688-66e26469f9df"
      },
      {
-      "groupId": "76d6d53f-ea1d-5cc5-967a-dff2ed2ece0d",
+      "groupId": "2b1c02c3-11b0-5d72-950f-5ecb3d9d2ddc",
       "groupName": "Математика 7",
       "kind": "missed",
       "lessonDate": "2026-11-27",
       "lessonId": "lesson-fri",
-      "teacherId": "62497dea-4869-5a52-bc04-fd4ff37efd73"
+      "teacherId": "805e8144-122a-5eb8-9688-66e26469f9df"
      },
      {
-      "groupId": "957816fb-93ab-5a69-a9ed-a2ad21e4c865",
+      "groupId": "d2a34505-b95d-5781-9a22-4039780f9bfc",
       "groupName": "Азизов (индивидуально)",
       "kind": "missed",
       "lessonDate": "2026-11-27",
-      "lessonId": "one-off-5a631568a288423c",
-      "teacherId": "62497dea-4869-5a52-bc04-fd4ff37efd73"
+      "lessonId": "one-off-b3e24e39fa104d97",
+      "teacherId": "805e8144-122a-5eb8-9688-66e26469f9df"
      },
      {
-      "groupId": "76d6d53f-ea1d-5cc5-967a-dff2ed2ece0d",
+      "groupId": "2b1c02c3-11b0-5d72-950f-5ecb3d9d2ddc",
       "groupName": "Математика 7",
       "kind": "missed",
       "lessonDate": "2026-11-30",
       "lessonId": "lesson-mon",
-      "teacherId": "62497dea-4869-5a52-bc04-fd4ff37efd73"
+      "teacherId": "805e8144-122a-5eb8-9688-66e26469f9df"
      }
     ],
     "open_lessons": 4,
@@ -118,11 +118,11 @@
     "unconfirmed_items": [
      {
       "ageDays": 9,
-      "groupId": "76d6d53f-ea1d-5cc5-967a-dff2ed2ece0d",
+      "groupId": "2b1c02c3-11b0-5d72-950f-5ecb3d9d2ddc",
       "groupName": "Математика 7",
       "lessonDate": "2026-11-23",
       "lessonId": "lesson-mon",
-      "teacherId": "62497dea-4869-5a52-bc04-fd4ff37efd73"
+      "teacherId": "805e8144-122a-5eb8-9688-66e26469f9df"
      }
     ],
     "unpaid": 2,
@@ -148,7 +148,7 @@
    },
    "sheet": null,
    "teacher_first_name": "Сергей",
-   "teacher_id": "18f38f22-8093-55c6-b195-fa976a502265",
+   "teacher_id": "d200d961-6096-54ec-9c7a-4ad056107148",
    "teacher_last_name": "Ли",
    "teacher_name": "Сергей Ли",
    "undecided_lessons": 0,

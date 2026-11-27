@@ -33,7 +33,7 @@
    },
    "sheet": null,
    "teacher_first_name": "Камол",
-   "teacher_id": "e450c01b-b6c7-523f-8530-44c52ff13d9f",
+   "teacher_id": "ad32c32c-1e48-50de-bb08-b983a59bf21a",
    "teacher_last_name": "Эргашев",
    "teacher_name": "Камол Эргашев",
    "undecided_lessons": 1,
@@ -41,12 +41,12 @@
     "no_fee": 0,
     "open_lesson_items": [
      {
-      "groupId": "b480a466-79e1-572c-b9af-1027b37198aa",
+      "groupId": "745eea95-a1b1-5123-a266-8f5308b6627e",
       "groupName": "Математика 7",
       "kind": "missed",
       "lessonDate": "2026-11-20",
       "lessonId": "lesson-fri",
-      "teacherId": "e450c01b-b6c7-523f-8530-44c52ff13d9f"
+      "teacherId": "ad32c32c-1e48-50de-bb08-b983a59bf21a"
      }
     ],
     "open_lessons": 1,
@@ -56,11 +56,11 @@
     "unconfirmed_items": [
      {
       "ageDays": 3,
-      "groupId": "b480a466-79e1-572c-b9af-1027b37198aa",
+      "groupId": "745eea95-a1b1-5123-a266-8f5308b6627e",
       "groupName": "Математика 7",
       "lessonDate": "2026-11-23",
       "lessonId": "lesson-mon",
-      "teacherId": "e450c01b-b6c7-523f-8530-44c52ff13d9f"
+      "teacherId": "ad32c32c-1e48-50de-bb08-b983a59bf21a"
      }
     ],
     "unpaid": 0,
@@ -86,7 +86,7 @@
    },
    "sheet": null,
    "teacher_first_name": "Сергей",
-   "teacher_id": "b162cf5e-288c-5396-b48a-85b207c3d7df",
+   "teacher_id": "3853989a-0fa7-5a49-9bab-ee726c3967b4",
    "teacher_last_name": "Ли",
    "teacher_name": "Сергей Ли",
    "undecided_lessons": 0,

@@ -1,13 +1,13 @@
 [
  {
-  "id": "5634043f-49a4-4b97-82eb-f651c8df5d8f",
+  "id": "31f48edb-b5af-4e91-ad9d-dd3a5707b7fa",
   "month": "2026-11",
   "pay_basis": "held",
   "pay_basis_words": "за все проведённые уроки",
   "revision": 1,
   "stale": false,
   "teacher_first_name": "Камол",
-  "teacher_id": "e450c01b-b6c7-523f-8530-44c52ff13d9f",
+  "teacher_id": "ad32c32c-1e48-50de-bb08-b983a59bf21a",
   "teacher_last_name": "Эргашев",
   "teacher_name": "Камол Эргашев",
   "total_amount": 756250,
