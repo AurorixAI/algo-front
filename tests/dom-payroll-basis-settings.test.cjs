@@ -175,6 +175,46 @@ test("«Отменить» of a change that has started already: 409 PAYROLL_BAS
   await page.close();
 });
 
+test("the error of the ROW («Настройку уже изменили…» after a refused «Отменить») is gone when the window opens and stays gone after a successful write", async () => {
+  const state = { mode: "paid", basisFile: "change/basis_pending", deleteRefused: "change/cancel_after_change_409", putAnswers: { paid: "change/basis_pending" } };
+  const { page } = await open(state);
+  await page.getByRole("button", { name: "Отменить смену с декабря 2026", exact: true }).click();
+  await page.locator('[data-testid="basis-row-error"]').waitFor();
+  await page.getByRole("button", { name: "Изменить…" }).click();
+  const dialog = page.getByRole("dialog");
+  assert.equal(await page.locator('[data-testid="basis-row-error"]').count(), 0, "the sentence of the old refusal does not wait behind the window");
+  await dialog.getByRole("radio", { name: /^За оплаченные уроки/ }).check();
+  await dialog.getByRole("button", { name: /^Изменить/ }).click();
+  await page.waitForSelector('[role="dialog"]', { state: "detached" });
+  assert.equal(await page.locator('[data-testid="basis-row-error"]').count(), 0);
+  assert.equal(state.puts.length, 1);
+  await page.close();
+});
+
+test("after a 409 of the window the NEXT action goes with the state of the server (`expected` = `detail.current`) and the row shows the line of `current`", async () => {
+  const stale = answer("change/put_stale_immediate_409");
+  const state = { mode: "paid", basisFile: "unset/first_choice_corrected", putRefused: "change/put_stale_immediate_409" };
+  const { page } = await open(state);
+  await page.getByRole("button", { name: "Изменить…" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("radio", { name: /^За все проведённые уроки/ }).check();
+  await dialog.getByRole("button", { name: "Изменить", exact: true }).click();
+  await dialog.locator('[data-testid="basis-window-error"]').waitFor();
+  assert.equal(await row(page), stale.detail.current.since_line, "the row behind the window shows the line of `current`");
+  state.putRefused = null;
+  state.putAnswers = { held: "change/basis_pending" };
+  await dialog.getByRole("radio", { name: /^За все проведённые уроки/ }).check();
+  await dialog.getByRole("button", { name: "Изменить с декабря 2026" }).click();
+  await page.waitForSelector('[role="dialog"]', { state: "detached" });
+  const { basis, change_immediate: immediate } = stale.detail.current;
+  assert.deepEqual(state.puts.map((put) => put.expected), [
+    { basis: "paid", pending_from: null, change_immediate: true },
+    { basis, pending_from: null, change_immediate: immediate },
+  ], "the second write carries what the 409 told, not what the screen saw first");
+  assert.equal(immediate, false);
+  await page.close();
+});
+
 test("the words of the radios: the NAME of a card is its title, the text and the example are its description; the window's title is said once", async () => {
   const { page } = await open({ mode: "paid" });
   await page.getByRole("button", { name: "Изменить…" }).click();

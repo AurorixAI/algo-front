@@ -56,7 +56,7 @@ export function PayrollBasisSetting() {
 
   // what the window starts from: a waiting change is what the centre has chosen next, otherwise the value in force
   const target: PayBasis | null = info.pending?.basis ?? info.basis;
-  const openWindow = () => { setChoice(target); setError(null); setOpen(true); };
+  const openWindow = () => { setChoice(target); setError(null); setRowError(null); setOpen(true); };
   const closeWindow = () => { if (!saving) setOpen(false); };
   const keeping = choice !== null && choice === info.basis;          // the value in force chosen again: with a waiting change that is its withdrawal, without one there is nothing to do
   const returning = keeping && info.pending !== null;
@@ -78,6 +78,7 @@ export function PayrollBasisSetting() {
     setError(null);
     try {
       setInfo(returning && info.pending ? await orgApi.cancelPayrollBasisPending(info.pending.from_month) : await orgApi.setPayrollBasis(choice, seenOf(info)));
+      setRowError(null);
       setOpen(false);
     } catch (cause) {
       if (!refusedAsChanged(cause, setError)) setError(payrollErrorText(cause as PayrollErrorLike));
