@@ -4,12 +4,11 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { orgApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { DataLoadError } from "@/components/ui/data-load-error";
-import { Radio } from "@/components/ui/radio";
 import { SkeletonRows } from "@/components/ui/skeleton";
+import { BasisChoiceCards } from "./basis-cards";
 import { payrollErrorText, type PayrollErrorLike } from "@/lib/payroll";
 import {
-  BASIS_CARDS, BASIS_ORDER, BASIS_STEP_BUTTON, BASIS_STEP_FAILED, BASIS_STEP_LATER, BASIS_STEP_LEDE, BASIS_STEP_TITLE, BASIS_STEP_WHY, sentenceCase,
-  type PayBasis, type PayrollBasisInfo,
+  BASIS_STEP_BUTTON, BASIS_STEP_FAILED, BASIS_STEP_LATER, BASIS_STEP_LEDE, BASIS_STEP_TITLE, BASIS_STEP_WHY, type PayBasis, type PayrollBasisInfo,
 } from "@/lib/payroll-basis";
 
 /**
@@ -49,7 +48,6 @@ export function PayrollBasisStep({ onChosen }: { onChosen: (info: PayrollBasisIn
     }
   };
 
-  const options = info ? BASIS_ORDER.map((value) => info.options.find((option) => option.value === value)).filter((option) => option !== undefined) : [];
   const whyId = `${name}-why`;
 
   return (
@@ -63,28 +61,9 @@ export function PayrollBasisStep({ onChosen }: { onChosen: (info: PayrollBasisIn
         <div className="mt-4"><SkeletonRows count={2} label="Загружаем варианты…" testId="basis-step-loading" /></div>
       ) : (
         <>
-          <fieldset className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2" disabled={saving}>
-            <legend className="sr-only">{BASIS_STEP_TITLE}</legend>
-            {options.map((option) => {
-              const card = BASIS_CARDS[option.value];
-              const selected = choice === option.value;
-              return (
-                <label
-                  key={option.value}
-                  data-testid={`basis-card-${option.value}`}
-                  data-selected={selected ? "true" : "false"}
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500/40 ${selected ? "border-primary-400 bg-primary-50" : "border-slate-200 bg-white hover:bg-slate-50"}`}
-                >
-                  <Radio name={name} value={option.value} checked={selected} onChange={() => { setChoice(option.value); setError(null); }} className="mt-0.5" />
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-slate-900">{sentenceCase(option.words)}</span>
-                    <span className="mt-1 block text-sm leading-5 text-slate-700">{card.text}</span>
-                    <span data-testid={`basis-example-${option.value}`} className="mt-2 block text-xs tabular-nums text-slate-600">{card.example}</span>
-                  </span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <div className="mt-4">
+            <BasisChoiceCards options={info.options} choice={choice} onChoice={(value) => { setChoice(value); setError(null); }} name={name} legend={BASIS_STEP_TITLE} disabled={saving} />
+          </div>
 
           <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <p data-testid="basis-step-later" className="min-w-0 text-sm text-slate-600 md:max-w-xl">{BASIS_STEP_LATER}</p>
