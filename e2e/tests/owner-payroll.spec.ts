@@ -29,6 +29,8 @@ const MONTHS_RU = ["Январь", "Февраль", "Март", "Апрель",
 let org: Org;
 test.beforeAll(async () => {
   org = await Org.create("Зарплата");
+  // B1: the payroll does not work until the centre has chosen what it pays for; this scenario is about the rule «за оплаченные уроки»
+  await org.setPayrollBasis("paid");
 });
 
 test("rate in «Сотрудники» -> «Рассчитать всех» -> total by the formula -> save -> «начислить» -> version 2 -> history -> new rate -> «Пересохранить»", async ({ signIn }) => {

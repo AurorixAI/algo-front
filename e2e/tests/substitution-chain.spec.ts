@@ -12,6 +12,8 @@ import { groupedDigits, lessonMenuItem } from "../support/ui";
 let org: Org;
 test.beforeAll(async () => {
   org = await Org.create("Замена");
+  // B1: the payroll does not work until the centre has chosen what it pays for; this scenario is about the rule «за оплаченные уроки»
+  await org.setPayrollBasis("paid");
 });
 
 const statusOf = async (call: Promise<unknown>): Promise<number> => {

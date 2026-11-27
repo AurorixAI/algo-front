@@ -304,6 +304,10 @@ export class Org {
    * (YYYY-MM, the current month by default).  The specs set it through the page «Сотрудники» once, and through here when the
    * rate is only the set-up of another check.
    */
+  async setPayrollBasis(basis: "paid" | "held") {
+    return this.owner.api.put("/auth/org/payroll/basis", { basis });
+  }
+
   async setPayrollRate(teacherId: string, percents: Record<string, string>, validFrom: string = businessNow().date.slice(0, 7)) {
     return this.owner.api.put(`/auth/org/payroll/rates/${teacherId}`, { valid_from: validFrom, percents });
   }

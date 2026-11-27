@@ -33,6 +33,8 @@ async function shot(page: Page, project: string, name: string) {
 let org: Org;
 test.beforeAll(async () => {
   org = await Org.create("Выплата сверх остатка");
+  // B1: the payroll does not work until the centre has chosen what it pays for; this scenario is about the rule «за оплаченные уроки»
+  await org.setPayrollBasis("paid");
 });
 
 test("an OPEN month: a payout above what is accrued - the window asks, «Отмена» writes nothing, «Записать выплату вперёд» writes it, the sheet says what the server says, nothing is carried on @mobile", async ({ signIn }, info) => {

@@ -11,6 +11,8 @@ import { expectNoHorizontalScroll, money } from "../support/ui";
 let org: Org;
 test.beforeAll(async () => {
   org = await Org.create("Моя зарплата");
+  // B1: the payroll does not work until the centre has chosen what it pays for; this scenario is about the rule «за оплаченные уроки»
+  await org.setPayrollBasis("paid");
 });
 
 const pastMonth = (date: string) => {
