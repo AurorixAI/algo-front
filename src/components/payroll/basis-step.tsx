@@ -8,7 +8,7 @@ import { SkeletonRows } from "@/components/ui/skeleton";
 import { BasisChoiceCards } from "./basis-cards";
 import { payrollErrorText, type PayrollErrorLike } from "@/lib/payroll";
 import {
-  BASIS_OPTIONS_LEGEND, BASIS_STEP_BUTTON, BASIS_STEP_FAILED, BASIS_STEP_LEDE, BASIS_STEP_TITLE, BASIS_STEP_WHY, basisChangedState, isBasisChanged, seenOf, type PayBasis, type PayrollBasisInfo,
+  BASIS_OPTIONS_LEGEND, BASIS_STEP_BUTTON, BASIS_STEP_FAILED, BASIS_STEP_LEDE, BASIS_STEP_TITLE, BASIS_STEP_WHY, basisChangedState, basisChosenNowLine, isBasisChanged, seenOf, type PayBasis, type PayrollBasisInfo,
 } from "@/lib/payroll-basis";
 
 /**
@@ -68,7 +68,7 @@ export function PayrollBasisStep({ onChosen }: { onChosen: (info: PayrollBasisIn
             <BasisChoiceCards options={info.options} choice={choice} onChoice={(value) => { setChoice(value); setError(null); }} name={name} legend={BASIS_OPTIONS_LEGEND} disabled={saving} />
           </div>
 
-          {info.chosen && <p data-testid="basis-step-current" className="mt-3 text-sm font-medium text-slate-800">Сейчас выбрано: {info.since_line}</p>}
+          {info.chosen && <p data-testid="basis-step-current" className="mt-3 text-sm font-medium text-slate-800">{basisChosenNowLine(info.since_line)}</p>}
           <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <p data-testid="basis-step-later" className="min-w-0 text-sm text-slate-600 md:max-w-xl">{info.step_hint}</p>
             <div className="flex flex-col items-stretch gap-1.5 md:shrink-0 md:items-end">

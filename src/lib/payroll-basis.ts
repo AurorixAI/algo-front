@@ -125,6 +125,9 @@ export const BASIS_WINDOW_TITLE = "За что платим преподават
 export const BASIS_CANCEL_PENDING = "Отменить";
 export const BASIS_LOAD_FAILED = "Не удалось загрузить основу зарплаты.";
 
+/** «Сейчас выбрано: За все проведённые уроки · действует с самого начала» - what is chosen now, on the step after a refusal (the part after the colon is the server's `since_line`). */
+export const basisChosenNowLine = (sinceLine: string): string => `Сейчас выбрано: ${sinceLine}`;
+
 /** «Сейчас: за все проведённые уроки» - the line under the title of the window. */
 export const basisNowLine = (words: string | null): string => (words ? `Сейчас: ${words}` : "Сейчас: не выбрано");
 
