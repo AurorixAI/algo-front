@@ -23,10 +23,11 @@ export function statusHint(sheet: Pick<PayrollMonthSheetRef, "revision" | "stale
 }
 
 /** The compact line over a preview of a teacher who already has a saved sheet. */
-export function savedRevisionLine(revision: number): { text: string; hint: string } {
+export function savedRevisionLine(revision: number, held = false): { text: string; hint: string } {
   return {
     text: `Уже сохранена: ${versionLabel(revision)}. Новое сохранение создаст версию ${revision + 1}.`,
-    hint: "Прежние отметки «начислить» сохранятся. Прежняя версия останется в истории.",
+    // a month paid for all the held lessons has no «начислить» marks to keep
+    hint: held ? "Прежняя версия останется в истории." : "Прежние отметки «начислить» сохранятся. Прежняя версия останется в истории.",
   };
 }
 
@@ -43,6 +44,10 @@ export const UNPAID_HEADER_HINT =
 
 export const COUNTED_HEADER_HINT =
   "Посещения ученика, которые идут в расчёт: урок проведён, ученик был (или пропустил без подтверждённой уважительной причины) и урок оплачен.";
+
+/** The same column in a month paid for all the held lessons: the payment of the student does not decide (the word of the month is the server's `pay_basis_words`). */
+export const COUNTED_HEADER_HINT_HELD =
+  "Посещения ученика, которые идут в расчёт: урок проведён, ученик был (или пропустил без подтверждённой уважительной причины). Оплата ученика на зарплату не влияет.";
 
 export const PRICE_HEADER_HINT =
   "Цена ученика на день каждого урока: цена его группы или индивидуальная. Здесь она не меняется — её задают в «Оплаты → Цены групп» и в карточке ученика.";
@@ -61,6 +66,11 @@ export const SHEET_LEGEND: ReadonlyArray<{ key: string; mark: string; text: stri
   { key: "undecided", mark: "?", text: "дополнительный урок ждёт решения — не входит в сумму" },
   { key: "no_pay", mark: "без", text: "дополнительный урок не входит в зарплату — 0" },
 ];
+
+/** The legend of the date grid; in a month paid for all the held lessons the dashed «1» of an unpaid lesson does not exist. */
+export function sheetLegend(held: boolean): ReadonlyArray<{ key: string; mark: string; text: string }> {
+  return held ? SHEET_LEGEND.filter((item) => item.key !== "unpaid") : SHEET_LEGEND;
+}
 
 export const SHEET_INCLUDE_NOTE = "Неоплаченные уроки входят в сумму строки, только если отметить «начислить».";
 
@@ -89,7 +99,18 @@ export function payrollExample(divisor: number = 12): PayrollExample {
 }
 
 /** The formula in words, one sentence per line. */
-export function howItWorksLines(divisor: number = 12): string[] {
+export function howItWorksLines(divisor: number = 12, held = false): string[] {
+  if (held) {
+    // a month paid for all the held lessons: the payment of a student is not a condition and there is no «начислить»
+    return [
+      `За каждый засчитанный урок ученика преподаватель получает цену ученика × свою ставку ÷ ${divisor}. Строка ученика — это сумма по всем его засчитанным урокам месяца.`,
+      "Засчитывается урок, который проведён и на котором ученик был (или пропустил без подтверждённой уважительной причины). Оплатил ученик или нет — на зарплату не влияет.",
+      "Не входят в сумму уроки с подтверждённой уважительной причиной («0»). Уважительная причина, которая ждёт решения, пока засчитывается.",
+      "Цена берётся на день каждого урока: цена группы или индивидуальная цена ученика. Если цену подняли с 15-го числа, месяц считается по двум ценам. Цену не правят в зарплате: её задают в «Оплаты → Цены групп» и в карточке ученика.",
+      "Ставка преподавателя (процент по видам занятий) задаётся в «Сотрудниках» и действует с выбранного месяца; сохранённые суммы она не меняет.",
+      CANCELLED_LESSON_TEXT,
+    ];
+  }
   return [
     `За каждый засчитанный урок ученика преподаватель получает цену ученика × свою ставку ÷ ${divisor}. Строка ученика — это сумма по всем его засчитанным урокам месяца.`,
     "Засчитывается урок, который проведён, на котором ученик был (или пропустил без подтверждённой уважительной причины) и который покрыт оплатой.",

@@ -80,7 +80,7 @@ import { SheetSummaryCard } from "./sheet-summary";
 import { SheetTodoBlock } from "./sheet-todo";
 import { ConflictBanner, PayrollForbidden, RateRequiredNotice, SaveBar, usePrintWithDates } from "./sheet-controls";
 import { Button } from "@/components/ui/button";
-import { isBasisRequired } from "@/lib/payroll-basis";
+import { isBasisRequired, isHeld } from "@/lib/payroll-basis";
 import { PayrollBasisStep } from "./basis-step";
 
 /**
@@ -410,7 +410,11 @@ function PayrollMonthContent() {
 
       <div className="min-w-0 print:hidden">
         <h1 className="text-xl font-bold text-slate-900 md:text-2xl">Зарплата</h1>
-        <p className="text-sm text-slate-600" data-testid="payroll-page-subtitle">{monthSubtitle(month, overview ? teachers.filter((teacher) => !isAdvanceRow(teacher)).length : null)}</p>
+        <p className="text-sm text-slate-600" data-testid="payroll-page-subtitle">
+          {monthSubtitle(month, overview ? teachers.filter((teacher) => !isAdvanceRow(teacher)).length : null)}
+          {/* B1: what this month is paid for - the server's words of THIS month (a later change of the setting does not touch it); quiet */}
+          {overview?.pay_basis_words && <span data-testid="payroll-basis-words" className="text-slate-500"> · {overview.pay_basis_words}</span>}
+        </p>
       </div>
 
       <div className="space-y-2 print:hidden">
@@ -458,7 +462,7 @@ function PayrollMonthContent() {
               {calculating === "all" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calculator className="h-4 w-4" />}
               Рассчитать всех
             </Button>
-            {overview && <PayrollPageMenu divisor={overview.divisor} />}
+            {overview && <PayrollPageMenu divisor={overview.divisor} held={isHeld(overview)} />}
           </div>
         </div>
 
@@ -569,8 +573,8 @@ function PayrollMonthContent() {
           </header>
 
           {activeExisting && (
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-700 print:hidden" title={savedRevisionLine(activeExisting.revision).hint}>
-              <span>{savedRevisionLine(activeExisting.revision).text}</span>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-700 print:hidden" title={savedRevisionLine(activeExisting.revision, isHeld(active.sheet)).hint}>
+              <span>{savedRevisionLine(activeExisting.revision, isHeld(active.sheet)).text}</span>
               <Link href={`/owner/payroll/${encodeURIComponent(activeExisting.id)}`} className="inline-flex items-center gap-1 font-medium text-primary-700 hover:underline">
                 Открыть сохранённую <ExternalLink className="h-3.5 w-3.5" />
               </Link>

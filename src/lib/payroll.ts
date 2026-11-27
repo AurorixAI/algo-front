@@ -26,6 +26,7 @@ import { groupPriceHref, pricesBaseOf, type PriceSource } from "./group-price";
 import type { PluralForms } from "./plural";
 import type { DivisorRow, PayoutState } from "./payroll-logica";
 import { CHIP_TONE_CLASS, type ChipTone } from "./chip-tone";
+import { isHeld, type PayBasis } from "./payroll-basis";
 
 // ── Lesson types ────────────────────────────────────────────────────────────
 
@@ -367,6 +368,9 @@ export interface PayrollSheetWarnings {
 }
 
 export interface PayrollSheet {
+  /** B1: the basis of THIS month (`paid`: за оплаченные уроки, `held`: за все проведённые уроки) and its words, both the server's and always there; a sheet keeps the basis it was saved with. `payout.basis` is another thing. */
+  pay_basis: PayBasis;
+  pay_basis_words: string;
   /** null: a preview, nothing is written. */
   id: string | null;
   saved: boolean;
@@ -408,6 +412,8 @@ export interface PayrollSheet {
 }
 
 export interface PayrollCalculateResponse {
+  pay_basis: PayBasis;
+  pay_basis_words: string;
   month: string;
   month_open: boolean;
   sheets: PayrollSheet[];
@@ -478,6 +484,9 @@ export interface PayrollMonthTeacher {
 }
 
 export interface PayrollMonthOverview {
+  /** B1: the basis of this month (the server's words in `pay_basis_words`); the screen never reads it from the settings. */
+  pay_basis: PayBasis;
+  pay_basis_words: string;
   month: string;
   period_start: string;
   period_end: string;
@@ -844,10 +853,12 @@ export interface LineView {
 }
 
 export function buildLineViews(sheet: PayrollSheet, edits: SheetEdits): LineView[] {
+  // a month paid for ALL the held lessons has no unpaid lessons and no «начислить»: nothing is edited, nothing is included (the server refuses `include_unpaid` there)
+  const held = isHeld(sheet);
   return sheet.lines.map((line) => {
     const id = lineKeyOf(line);
-    const edited = id in edits.include;
-    const include = edited ? edits.include[id] : line.include_unpaid;
+    const edited = !held && id in edits.include;
+    const include = held ? false : edited ? edits.include[id] : line.include_unpaid;
     return {
       line,
       include,
@@ -1451,12 +1462,12 @@ export function visitsText(count: number, forms: PluralForms = ["посещен�
 }
 
 /** The one line under the total: rate · counted · unpaid (accrued).  Parts with nothing to say are left out. */
-export function sheetFactsParts(sheet: Pick<PayrollSheet, "lines" | "percents" | "counted_total" | "unpaid_total"> & { undecided_total?: number; warnings?: Pick<PayrollSheetWarnings, "unpaid_students"> }, accrued: number, now?: RatesNow | null): string[] {
+export function sheetFactsParts(sheet: Pick<PayrollSheet, "lines" | "percents" | "counted_total" | "unpaid_total"> & { pay_basis?: PayBasis } & { undecided_total?: number; warnings?: Pick<PayrollSheetWarnings, "unpaid_students"> }, accrued: number, now?: RatesNow | null): string[] {
   const parts: string[] = [];
   const rate = sheetRateLine(sheet, now);
   if (rate) parts.push(rate);
   parts.push(`засчитано ${visitsText(sheet.counted_total)}`);
-  if (sheet.unpaid_total > 0) {
+  if (sheet.unpaid_total > 0 && !isHeld(sheet)) {
     const students = sheet.warnings?.unpaid_students;
     const who = students ? ` у ${students} ${pluralRu(students, ["ученика", "учеников", "учеников"])}` : "";
     parts.push(`без оплаты ${visitsText(sheet.unpaid_total)}${who}${accrued > 0 ? ` (начислено ${accrued})` : ""}`);

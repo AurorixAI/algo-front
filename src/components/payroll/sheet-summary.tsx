@@ -15,6 +15,7 @@ import {
 } from "@/lib/payroll";
 import { RESAVE_LABEL, sheetHeadline, sheetVersionLine, sheetPrintTotals, sheetWrittenOffLessons, splitSavedFacts, writtenOffText } from "@/lib/payroll-logica";
 import { CLOSE_MONTH_LABEL, REOPEN_BUTTON, type PeriodView } from "@/lib/closed-period";
+import { isHeld } from "@/lib/payroll-basis";
 import { DiffDetails } from "./sheet-controls";
 import { PeriodChip } from "./period-chip";
 import { Button } from "@/components/ui/button";
@@ -182,10 +183,10 @@ export function SheetSummaryCard({
         <details data-testid="sheet-changes" className="mt-3 text-sm text-slate-700 print:hidden">
           <summary className="cursor-pointer select-none font-semibold text-slate-800">Что изменилось</summary>
           <p className="mt-1 text-slate-600" data-testid="sheet-saved-facts">Сохранённая версия: {splitSavedFacts(facts).counted.join(", ")}</p>
-          {changed && diff && <DiffDetails diff={diff} />}
+          {changed && diff && <DiffDetails diff={diff} held={isHeld(sheet)} />}
         </details>
       )}
-      {changed && diff && !(headline.saved && splitSavedFacts(facts).counted.length > 0) && <DiffDetails diff={diff} />}
+      {changed && diff && !(headline.saved && splitSavedFacts(facts).counted.length > 0) && <DiffDetails diff={diff} held={isHeld(sheet)} />}
     </section>
   );
 }

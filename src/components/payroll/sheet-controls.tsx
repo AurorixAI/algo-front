@@ -223,7 +223,7 @@ const STATUS_LABEL: Record<PayrollDiffLine["status"], string> = {
  * «Что изменилось» of a sheet whose data moved: the reasons in words (the rate, a price taken from «Цены групп»), then the
  * lines.  Closed by default - the card above already says how much the total moves.
  */
-export function DiffDetails({ diff }: { diff: PayrollDiff }) {
+export function DiffDetails({ diff, held = false }: { diff: PayrollDiff; held?: boolean }) {
   const reasons = diffReasons(diff);
   // a line whose only change is the rate with no money moved (a student who has nothing counted) is noise: the reason above says it
   const moved = diff.lines.filter((line) => line.delta_amount !== 0 || line.status !== "changed");
@@ -244,7 +244,7 @@ export function DiffDetails({ diff }: { diff: PayrollDiff }) {
               <tr className="border-b border-amber-200 text-xs text-amber-900/70">
                 <th scope="col" className="py-1.5 pr-3 text-left font-semibold">Ученик</th>
                 <th scope="col" className="px-3 py-1.5 text-center font-semibold">Засчитано</th>
-                <th scope="col" className="px-3 py-1.5 text-center font-semibold">Без оплаты</th>
+                {!held && <th scope="col" className="px-3 py-1.5 text-center font-semibold">Без оплаты</th>}
                 <th scope="col" className="py-1.5 text-right font-semibold">Заработано</th>
               </tr>
             </thead>
@@ -258,7 +258,7 @@ export function DiffDetails({ diff }: { diff: PayrollDiff }) {
                     {line.changes.length > 0 && <span className="block font-normal text-amber-900/70">изменилось: {line.changes.join(", ")}</span>}
                   </th>
                   <td className="px-3 py-1.5 text-center tabular-nums">{change(line.saved?.counted, line.fresh?.counted)}</td>
-                  <td className="px-3 py-1.5 text-center tabular-nums">{change(line.saved?.unpaid, line.fresh?.unpaid)}</td>
+                  {!held && <td className="px-3 py-1.5 text-center tabular-nums">{change(line.saved?.unpaid, line.fresh?.unpaid)}</td>}
                   <td className="whitespace-nowrap py-1.5 text-right tabular-nums">
                     {change(line.saved?.amount, line.fresh?.amount, formatMoney)}
                     {line.delta_amount !== 0 && <span className="block text-amber-900/70">{formatSignedMoney(line.delta_amount)}</span>}

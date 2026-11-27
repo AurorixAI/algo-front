@@ -776,13 +776,13 @@ test("the payroll warnings and tooltips are wired to the screens", () => {
   assert.match(controls, /<StatusChip status=\{status\}|export function StatusChip\(\{ status, hint \}/);
   assert.match(read("src/components/payroll/payroll-month-page.tsx"), /<RowStatus status=\{status\} hint=\{advance \? advanceHint\(.*\) : statusHint\(teacher\.sheet\)\} name=\{teacher\.teacher_name \?\? ""\} \/>/);   // Money-1 V: the row of an advance has its own hint
   assert.match(read("src/components/payroll/payroll-month-page.tsx"), /<PayrollMonthSummary totals=\{totals\} month=\{month\} open=\{monthOpen\} \/>/);
-  assert.match(read("src/components/payroll/payroll-sheet-page.tsx"), /<PayrollPageMenu divisor=\{sheet\.divisor_default\} \/>/);
+  assert.match(read("src/components/payroll/payroll-sheet-page.tsx"), /<PayrollPageMenu divisor=\{sheet\.divisor_default\} held=\{isHeld\(sheet\)\} \/>/);
   assert.match(read("src/components/payroll/month-status.tsx"), /<PayrollHowItWorksDialog open=\{helpOpen\} divisor=\{divisor\}/);
   assert.match(controls, /<Hint text=\{views\.map\(\(item\) => `\$\{item\.text\}\\n\$\{item\.hint\}`\)/);
   // the saved-revision banner is one line
   const month = read("src/components/payroll/payroll-month-page.tsx");
   const banner = month.slice(month.indexOf("{activeExisting && ("), month.indexOf("{active.conflict && ("));
-  assert.match(banner, /savedRevisionLine\(activeExisting\.revision\)\.text/);
+  assert.match(banner, /savedRevisionLine\(activeExisting\.revision, isHeld\(active\.sheet\)\)\.text/);
   assert.doesNotMatch(banner, /сохранение создаст новую редакцию, прежние правки/);
 });
 

@@ -23,6 +23,7 @@ import {
 } from "@/lib/payroll";
 import {
   COUNTED_HEADER_HINT,
+  COUNTED_HEADER_HINT_HELD,
   INCLUDE_DONE_LABEL,
   INCLUDE_HINT,
   INCLUDE_LABEL,
@@ -30,13 +31,14 @@ import {
   PRICE_HEADER_HINT,
   priceColumnLabel,
   SHEET_INCLUDE_NOTE,
-  SHEET_LEGEND,
+  sheetLegend,
   UNPAID_HEADER_HINT,
 } from "@/lib/payroll-help";
 import { Hint } from "@/components/ui/hint";
 import { groupPriceHref, priceLabelOf } from "@/lib/group-price";
 import { splitLayout } from "@/lib/payroll-logica";
 import { usePaymentsSummary } from "@/lib/payments-summary";
+import { isHeld } from "@/lib/payroll-basis";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -115,7 +117,7 @@ function IncludeCell({
 }
 
 /** The legend of the date grid: what the marks mean (the dashed «1» is the one the owner asks about most). */
-function SheetLegend() {
+function SheetLegend({ held }: { held: boolean }) {
   const looks: Record<string, string> = {
     counted: "font-semibold text-slate-800",
     zero: "font-bold text-rose-600 print:text-black",
@@ -126,7 +128,7 @@ function SheetLegend() {
   };
   return (
     <ul aria-label="Обозначения" className="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 px-4 py-2 text-xs text-slate-600 print:flex-nowrap print:gap-x-2 print:whitespace-nowrap print:px-1 print:text-[10px]">
-      {SHEET_LEGEND.map((item) => (
+      {sheetLegend(held).map((item) => (
         <li key={item.key}>
           <span className={looks[item.key]}>{item.mark}</span> — {item.text}
         </li>
@@ -159,6 +161,8 @@ export function PayrollSheetTable({
   /** UX pack №3 / №19: what the table is, in its head - «Показана сохранённая версия — 120 834 сум» (a changed sheet; it prints too). */
   caption?: string | null;
 }) {
+  // B1: a month paid for ALL the held lessons has no unpaid lessons: no column «Без оплаты», no «начислить», no grey cells (the server's `pay_basis` of THIS month)
+  const held = isHeld(sheet);
   const views = useMemo(() => buildLineViews(sheet, edits), [sheet, edits]);
   const blocks = useMemo(() => buildBlocks(sheet, views), [sheet, views]);
   const canEdit = editable && Boolean(onEdits);
@@ -241,11 +245,13 @@ export function PayrollSheetTable({
                       </th>
                     ))}
                     <th scope="col" aria-label="Засчитано" className={`${HEAD} text-center`}>
-                      <Hint text={COUNTED_HEADER_HINT} className="max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">Засчитано</Hint>
+                      <Hint text={held ? COUNTED_HEADER_HINT_HELD : COUNTED_HEADER_HINT} className="max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">Засчитано</Hint>
                     </th>
-                    <th scope="col" aria-label="Без оплаты" className={`${HEAD} text-center`}>
-                      <Hint text={UNPAID_HEADER_HINT} className="max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">Без оплаты</Hint>
-                    </th>
+                    {!held && (
+                      <th scope="col" aria-label="Без оплаты" className={`${HEAD} text-center`}>
+                        <Hint text={UNPAID_HEADER_HINT} className="max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">Без оплаты</Hint>
+                      </th>
+                    )}
                     <th scope="col" className={`${HEAD} text-right`}>Заработано</th>
                   </tr>
                 </thead>
@@ -303,13 +309,15 @@ export function PayrollSheetTable({
                           );
                         })}
                         <td className={`${CELL} text-center font-semibold tabular-nums text-slate-900`}>{line.counted}</td>
-                        <td className={`${CELL} text-center`}>
-                          <IncludeCell
-                            view={view}
-                            editable={canEdit}
-                            onChange={(include) => onEdits?.((previous) => setIncludeEdit(previous, sheet, lineKeyOf(line), include))}
-                          />
-                        </td>
+                        {!held && (
+                          <td className={`${CELL} text-center`}>
+                            <IncludeCell
+                              view={view}
+                              editable={canEdit}
+                              onChange={(include) => onEdits?.((previous) => setIncludeEdit(previous, sheet, lineKeyOf(line), include))}
+                            />
+                          </td>
+                        )}
                         <td className={`${CELL} whitespace-nowrap text-right font-semibold tabular-nums text-slate-900`}>
                           {formatMoney(view.amount)}
                         </td>
@@ -323,17 +331,17 @@ export function PayrollSheetTable({
                     <td className={`${CELL} max-sm:hidden`} />
                     {showDates && <td colSpan={block.columns.length} />}
                     <td className={`${CELL} text-center tabular-nums`}>{block.counted}</td>
-                    <td className={`${CELL} text-center tabular-nums`}>{block.unpaid > 0 ? block.unpaid : <span className="font-normal text-slate-300">—</span>}</td>
+                    {!held && <td className={`${CELL} text-center tabular-nums`}>{block.unpaid > 0 ? block.unpaid : <span className="font-normal text-slate-300">—</span>}</td>}
                     <td className={`${CELL} whitespace-nowrap text-right tabular-nums text-slate-900`}>{formatMoney(block.amount)}</td>
                   </tr>
                 </tfoot>
               </table>
             </div>
-            {showDates && <SheetLegend />}
+            {showDates && <SheetLegend held={held} />}
           </section>
         );
       })}
-      {blocks.some((block) => block.unpaid > 0) && <p className="text-xs text-slate-500 print:hidden">{SHEET_INCLUDE_NOTE}</p>}
+      {!held && blocks.some((block) => block.unpaid > 0) && <p className="text-xs text-slate-500 print:hidden">{SHEET_INCLUDE_NOTE}</p>}
     </div>
   );
 }

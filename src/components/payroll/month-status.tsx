@@ -35,7 +35,7 @@ export function PayrollMonthSummary({ totals, month, open }: { totals: MonthTota
  * «⋯» of the payroll pages: «Как считается» (the explanation in a dialog) and «Делитель в настройках».  The two links used to
  * float next to the text; one quiet menu keeps them in reach and out of the way.
  */
-export function PayrollPageMenu({ divisor }: { divisor: number }) {
+export function PayrollPageMenu({ divisor, held = false }: { divisor: number; held?: boolean }) {
   const router = useRouter();
   const [helpOpen, setHelpOpen] = useState(false);
   return (
@@ -48,7 +48,7 @@ export function PayrollPageMenu({ divisor }: { divisor: number }) {
           { key: "divisor", label: "Делитель в настройках", icon: Settings2, onSelect: () => router.push("/owner/settings?section=payroll") },
         ]}
       />
-      <PayrollHowItWorksDialog open={helpOpen} divisor={divisor} onClose={() => setHelpOpen(false)} />
+      <PayrollHowItWorksDialog open={helpOpen} divisor={divisor} held={held} onClose={() => setHelpOpen(false)} />
     </>
   );
 }

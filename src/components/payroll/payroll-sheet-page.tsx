@@ -55,7 +55,7 @@ import { SheetPayoutBlock } from "./payout-block";
 import { PayrollSheetTable } from "./sheet-table";
 import { SheetSummaryCard } from "./sheet-summary";
 import { SheetTodoBlock } from "./sheet-todo";
-import { isBasisRequired } from "@/lib/payroll-basis";
+import { isBasisRequired, isHeld } from "@/lib/payroll-basis";
 import { PayrollBasisStep } from "./basis-step";
 import { BackLink, ConflictBanner, PayrollForbidden, RateRequiredNotice, RevisionList, SaveBar, usePrintWithDates } from "./sheet-controls";
 import { Button } from "@/components/ui/button";
@@ -380,7 +380,7 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
           <ArrowLeft className="h-4 w-4" />
           Зарплата{sheet?.month ? ` · ${monthTitle(sheet.month)}` : ""}
         </BackLink>
-        {sheet && <PayrollPageMenu divisor={sheet.divisor_default} />}
+        {sheet && <PayrollPageMenu divisor={sheet.divisor_default} held={isHeld(sheet)} />}
       </div>
 
       {loading ? (
@@ -403,6 +403,8 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
             <p className="mt-0.5 text-sm text-slate-500">
               Ведомость за {monthTitle(sheet.month).toLowerCase()}
               {monthNote ? ` · ${monthNote}` : ""}
+              {/* B1: what this sheet is paid for - the server's words of the month of the sheet; quiet */}
+              {sheet.pay_basis_words && <span data-testid="payroll-basis-words" className="text-slate-500"> · {sheet.pay_basis_words}</span>}
             </p>
             <p className="mt-1 hidden text-xs text-slate-500 print:block">Сформировано {formatBusinessDate().split("-").reverse().join(".")}</p>
           </header>

@@ -637,7 +637,7 @@ test("the month page: latest answer wins, a month switch drops previews, leaving
   assert.match(month, /Скачать Excel/);
   assert.match(month, /disabled=\{savedCount === 0 \|\| exporting\}/);
   assert.match(month, /<PayrollMonthSummary totals=\{totals\} month=\{month\} open=\{monthOpen\} \/>/);
-  assert.match(month, /<PayrollPageMenu divisor=\{overview\.divisor\} \/>/);
+  assert.match(month, /<PayrollPageMenu divisor=\{overview\.divisor\} held=\{isHeld\(overview\)\} \/>/);
   assert.match(month, /aria-label=\{`\$\{action\.label\}: \$\{teacher\.teacher_name\}`\}/);
   assert.doesNotMatch(month, /type="checkbox"|Процент для|sanitizePercentTyping/); // no selection, no percent field
   assert.equal((month.match(/<RowMenu/g) || []).length, 0); // one button per row and no «⋯» (owner 22.10): «Отметить выплату» lives on the sheet card; Excel of a sheet is inside the sheet
@@ -1135,7 +1135,7 @@ test("the data moved after the preview / the diff: the fingerprint is sent, a 40
   const month = read("src/components/payroll/payroll-month-page.tsx");
   assert.match(month, /isDataChanged\(error\)\) patchPreview\(teacherId, \{ saving: false, dataChanged: payrollErrorText\(error\) \}\)/);
   assert.match(month, /actionLabel="Пересчитать"/);
-  assert.match(month, /savedRevisionLine\(activeExisting\.revision\)/); // one compact line (#104); the words are tested in n13-p4-price
+  assert.match(month, /savedRevisionLine\(activeExisting\.revision, isHeld\(active\.sheet\)\)/); // one compact line (#104); the words are tested in n13-p4-price
   const page = read("src/components/payroll/payroll-sheet-page.tsx");
   assert.match(page, /isDataChanged\(error\)\) setDataChanged/);
   assert.match(page, /expectedFingerprint: fingerprint/);
