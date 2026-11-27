@@ -15,7 +15,7 @@ import {
  * PAYROLL-MONTH B1, frames N1 / N1m: «Как вы платите преподавателям?» - the one step the owner makes while the centre has no basis (every payroll route answers 409 `PAYROLL_BASIS_REQUIRED`):
  * two cards, NONE chosen beforehand, «Продолжить» is off until one is.  The names of the choices are the server's (`options[].words`); the explanations and the example are the words of the mock.
  * The choice acts for all the months (the first one); the screen then reads its own data again (`onChosen`).  The write carries what this screen SAW (`expected`): when another owner or tab has chosen in the
- * meantime the server answers 409 `PAYROLL_BASIS_CHANGED` - the step shows the server's sentence and what is chosen now (`since_line`) and the owner picks again under the new state.
+ * meantime the server answers 409 `PAYROLL_BASIS_CHANGED` - the step shows the server's sentence and what is chosen now (`since_line`) and «Продолжить» opens the list: the basis is changed in the settings only, the step offers no second choice.
  */
 export function PayrollBasisStep({ onChosen }: { onChosen: (info: PayrollBasisInfo) => void }) {
   const [info, setInfo] = useState<PayrollBasisInfo | null>(null);
@@ -24,6 +24,7 @@ export function PayrollBasisStep({ onChosen }: { onChosen: (info: PayrollBasisIn
   const [choice, setChoice] = useState<PayBasis | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [taken, setTaken] = useState<PayrollBasisInfo | null>(null);   // another owner has chosen meanwhile: what the server has now (no second choice here)
   const name = useId();
   const sequence = useRef(0);
 
@@ -45,7 +46,8 @@ export function PayrollBasisStep({ onChosen }: { onChosen: (info: PayrollBasisIn
       onChosen(saved);
     } catch (cause) {
       const current = isBasisChanged(cause as PayrollErrorLike) ? basisChangedState(cause as { detail?: unknown }) : null;
-      if (current) { setInfo(current); setChoice(null); }
+      if (current?.chosen) setTaken(current);
+      else if (current) { setInfo(current); setChoice(null); }
       setError(payrollErrorText(cause as PayrollErrorLike));
       setSaving(false);
     }
@@ -56,10 +58,18 @@ export function PayrollBasisStep({ onChosen }: { onChosen: (info: PayrollBasisIn
   return (
     <section data-testid="basis-step" className="rounded-card border border-slate-200 bg-white p-4 md:p-6">
       <h2 className="text-lg font-bold text-slate-900">{BASIS_STEP_TITLE}</h2>
-      <p className="mt-1 text-sm text-slate-600">{BASIS_STEP_LEDE}</p>
+      {!taken && <p className="mt-1 text-sm text-slate-600">{BASIS_STEP_LEDE}</p>}
 
       {failed ? (
         <DataLoadError compact className="mt-4" title={BASIS_STEP_FAILED} message={null} onRetry={() => setAttempt((n) => n + 1)} />
+      ) : taken ? (
+        <>
+          {error && <p role="alert" data-testid="basis-step-error" className="mt-4 text-sm font-medium text-rose-700">{error}</p>}
+          <p data-testid="basis-step-current" className="mt-3 text-sm font-medium text-slate-800">{basisChosenNowLine(taken.since_line)}</p>
+          <div className="mt-5 flex md:justify-end">
+            <Button type="button" variant="primary" size="md" className="max-md:w-full" onClick={() => onChosen(taken)} data-testid="basis-step-continue">{BASIS_STEP_BUTTON}</Button>
+          </div>
+        </>
       ) : info === null ? (
         <div className="mt-4"><SkeletonRows count={2} label="Загружаем варианты…" testId="basis-step-loading" /></div>
       ) : (

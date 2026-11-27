@@ -132,27 +132,28 @@ test("the step is named once: the heading says the title, the group has its own 
   await page.close();
 });
 
-test("another owner has chosen already (409 PAYROLL_BASIS_CHANGED of the real answers): the step stays, says the server's sentence and what is chosen now, nothing is chosen; the next choice is written under THAT state", async () => {
+test("another owner has chosen already (409 PAYROLL_BASIS_CHANGED of the real answers): the step says the server's sentence and what is chosen now, offers NO second choice (the basis is changed in the settings only); «Продолжить» opens the list under the current state without another write", async () => {
+  const stale = answer("unset/put_step_already_chosen_409");
   const state = { mode: "unset", putRefused: "unset/put_step_already_chosen_409" };
-  const { page } = await open(state);
+  const { page, calls } = await open(state);
   await page.waitForSelector('[data-testid="basis-card-held"]');
   await page.getByRole("radio", { name: "За оплаченные уроки", exact: true }).check();
   await page.getByRole("button", { name: "Продолжить" }).click();
   await page.waitForSelector('[data-testid="basis-step-error"]');
   assert.equal(plain(await page.textContent('[data-testid="basis-step-error"]')), "Настройку уже изменили: проверьте и выберите ещё раз");
-  assert.equal(plain(await page.textContent('[data-testid="basis-step-current"]')), `Сейчас выбрано: ${answer("unset/put_step_already_chosen_409").detail.current.since_line}`);
-  assert.equal(await page.locator('input[type="radio"]:checked').count(), 0);
-  assert.equal(await page.getByRole("button", { name: "Продолжить" }).isDisabled(), true);
+  assert.equal(plain(await page.textContent('[data-testid="basis-step-current"]')), `Сейчас выбрано: ${stale.detail.current.since_line}`);
+  assert.equal(stale.detail.current.since_line, "За все проведённые уроки · действует с самого начала", "the real answer: held is chosen");
+  assert.equal(await page.locator('[data-testid^="basis-card-"]').count(), 0, "no cards: the second choice is not offered");
+  assert.equal(await page.locator('input[type="radio"]').count(), 0);
+  assert.equal(await page.locator('[data-testid="basis-step-why"]').count(), 0, "nothing is left to choose, so no reason for a switched-off button");
+  assert.equal(await page.getByRole("button", { name: "Продолжить" }).isEnabled(), true);
   state.putRefused = null;
-  state.putAnswers = { paid: "unset/first_choice_corrected" };
-  state.mode = "paid";                                  // the server now has a basis: the list of the month opens after the choice
-  await page.getByRole("radio", { name: "За оплаченные уроки", exact: true }).check();
+  state.mode = "held";                                  // the server has a basis: the list of the month opens
   await page.getByRole("button", { name: "Продолжить" }).click();
   await page.waitForSelector('[data-testid="month-list"]');
-  assert.deepEqual(state.puts.map((put) => put.expected), [
-    { basis: null, pending_from: null, change_immediate: true },
-    { basis: "held", pending_from: null, change_immediate: true },
-  ], "the second write carries the state the owner saw after the refusal");
+  assert.deepEqual(state.puts.map((put) => put.expected), [{ basis: null, pending_from: null, change_immediate: true }], "ONE write only, the refused one: «Продолжить» writes nothing");
+  assert.equal(calls.filter((call) => call.method === "PUT").length, 1);
+  assert.equal(await page.locator('[data-testid="basis-step"]').count(), 0);
   await page.close();
 });
 
