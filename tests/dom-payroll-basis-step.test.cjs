@@ -47,6 +47,7 @@ for (const width of [1280, 1024, 375]) {
 
 test("LESSON-TAILS Э9: the line under the title does not argue with «Изменить можно позже в настройках.»: it says only WHAT depends on the choice", async () => {
   const { page } = await open({ mode: "unset" });
+  await page.waitForSelector('[data-testid="basis-step-later"]');   // the hint under the cards is the server's answer: it comes after the step itself (LESSONS 197 - read the result after its visible consequence)
   await page.waitForSelector('[data-testid="basis-step-lede"]');
   assert.equal(plain(await page.textContent('[data-testid="basis-step-lede"]')), "От этого зависит весь расчёт зарплаты.");
   const step = plain(await page.textContent('[data-testid="basis-step"]'));
