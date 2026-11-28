@@ -22,7 +22,7 @@ export function useRestorePreview(target: { groupId: string; lessonId: string; l
   });
 }
 
-export function RestoreConsequences({ preview, onRetry, aboveLessonPanel = false }: { preview: EffectsPreview; onRetry: () => void; aboveLessonPanel?: boolean }) {
+export function RestoreConsequences({ preview, onRetry, aboveLessonPanel = false, noneText }: { preview: EffectsPreview; onRetry: () => void; aboveLessonPanel?: boolean; noneText?: string }) {
   const deductions = preview.status === "ready" ? deductionsOf(preview.answer) : [];
   // re-audit В4: ONE block «Что изменится» - the students' recalculation (a table: name, sum) and the pay of the teacher under it; the deductions that go away are money, so «деньги не изменятся» is never said next to them
   if (preview.status === "ready" && deductions.length > 0) {
@@ -48,5 +48,5 @@ export function RestoreConsequences({ preview, onRetry, aboveLessonPanel = false
       </section>
     );
   }
-  return <MoneyEffectsBlock preview={preview} onRetry={onRetry} aboveLessonPanel={aboveLessonPanel} />;
+  return <MoneyEffectsBlock preview={preview} onRetry={onRetry} aboveLessonPanel={aboveLessonPanel} noneText={noneText} />;
 }

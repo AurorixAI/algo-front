@@ -231,7 +231,8 @@ test("«Вернуть на отметку»: deductions that go away are money 
   await none.page.evaluate(() => window.mount("review"));
   await none.page.waitForSelector('[data-testid="money-effects"][data-state="ready"], [data-testid="money-effects-none"]');
   assert.equal(await none.page.locator('[data-testid="return-review-deductions"]').count(), 0);
-  assert.match(await none.page.textContent('[data-testid="money-effects-none"]'), /^Деньги не изменятся$/, "one grey line, no block");
+  assert.match(await none.page.textContent('[data-testid="money-effects-none"]'), /^Счета учеников и сохранённые ведомости не изменятся\.$/, "LESSON-TAILS Э4: one grey line with its own words (not the common «Деньги не изменятся»), no block");
+  assert.doesNotMatch(await none.page.textContent('[role="dialog"]'), /Деньги не изменятся/);
   await none.page.close();
 });
 

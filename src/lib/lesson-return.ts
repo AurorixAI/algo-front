@@ -7,6 +7,7 @@
  * Pure: no React, no network.
  */
 import { formatWeekdayDate } from "./business-time";
+import { MONTHS_NOMINATIVE } from "./ru-calendar";
 import { formatMoney, REASON_MAX, REASON_MIN } from "./payments";
 
 export const RETURN_LESSON_LABEL = "Вернуть урок";
@@ -52,6 +53,16 @@ export function deductionsSentence(lines: ReadonlyArray<DeductionLine>): string 
   if (lines.length === 0) return "";
   const total = lines.reduce((all, line) => all + line.amount, 0);
   return `${DEDUCTIONS_TITLE}: ${lines.map(deductionText).join(", ")}${lines.length > 1 ? `, всего ${formatMoney(total)}` : ""}.`;
+}
+/**
+ * LESSON-TAILS Э4: when the dry run moves NO money the common «Деньги не изменятся» says too little: the person asks «а ученики? а зарплата?».  The two windows say what stays and what does not
+ * (the screen's own sentences for the case «the block is empty», the numbers stay the server's).
+ */
+export const RETURN_REVIEW_NONE_TEXT = "Счета учеников и сохранённые ведомости не изменятся.";
+/** «…Из расчёта зарплаты за ноябрь урок выйдет, пока его не проведут заново.» - the month of the LESSON (`YYYY-MM-DD`). */
+export function returnLessonNoneText(lessonDate: string): string {
+  const month = MONTHS_NOMINATIVE[Number(lessonDate.slice(5, 7)) - 1];
+  return `${RETURN_REVIEW_NONE_TEXT} Из расчёта зарплаты ${month ? `за ${month.toLowerCase()} ` : ""}урок выйдет, пока его не проведут заново.`;
 }
 export const RETURN_REVIEW_PAY = "В зарплату преподавателя урок войдёт, когда его проведут.";
 
