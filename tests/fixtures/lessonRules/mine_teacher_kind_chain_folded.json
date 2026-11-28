@@ -1,0 +1,142 @@
+{
+  "items": [
+    {
+      "id": "34322b43-3233-430d-a3c6-6b4914a9bef2",
+      "batchId": "3b938a0f-b9d8-491c-928f-bfde2b311fa7",
+      "status": "closed",
+      "origin": "system",
+      "group": {
+        "id": "58de5949-97cb-57cb-8a09-bb726a7810a6",
+        "name": "Г",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-mon",
+        "date": "2026-11-23",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-23T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "e95ed328-7565-5a0c-a4d0-af44a1799724",
+        "name": "Иванов И.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": null,
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:30:00",
+      "minutesToStart": -4470,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "closed",
+        "by": {
+          "id": null,
+          "name": null,
+          "role": "owner"
+        },
+        "at": "2026-11-26T07:30:00",
+        "via": "reason_change",
+        "note": null,
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": "KIND_CHANGED",
+        "closedReasonText": "Вид отмены изменён"
+      },
+      "previous": {
+        "id": "52d36b2e-29c3-4528-bbf1-de2f014a2c85",
+        "status": "closed",
+        "teacherName": "Иванов И.",
+        "substituteName": null
+      },
+      "trigger": "manager_reason_change",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "kind_changed",
+      "lastActivityAt": "2026-11-26T07:30:00.000001",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": null,
+      "teacherCanMark": null,
+      "canWithdraw": null,
+      "kindChange": null,
+      "closedTrigger": "manager_reason_change"
+    },
+    {
+      "id": "8d02f547-ff6e-4959-b36c-cee4c0e60743",
+      "batchId": "a1fb11ae-582c-4157-97ff-c8bb3b769ba7",
+      "status": "cancelled",
+      "origin": "system",
+      "group": {
+        "id": "58de5949-97cb-57cb-8a09-bb726a7810a6",
+        "name": "Г",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-mon",
+        "date": "2026-11-23",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-23T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "e95ed328-7565-5a0c-a4d0-af44a1799724",
+        "name": "Иванов И.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": null,
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:00:00",
+      "minutesToStart": -4470,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "cancel",
+        "by": {
+          "id": "e95ed328-7565-5a0c-a4d0-af44a1799724",
+          "name": "Иванов И.",
+          "role": "teacher"
+        },
+        "at": "2026-11-26T07:00:00",
+        "via": "teacher_cancel",
+        "note": "Урока не было",
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": null,
+        "closedReasonText": null
+      },
+      "previous": null,
+      "trigger": "teacher_cancel",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "cancelled_holiday",
+      "lastActivityAt": "2026-11-26T07:05:00",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": null,
+      "teacherCanMark": null,
+      "canWithdraw": null,
+      "kindChange": null,
+      "closedTrigger": null
+    }
+  ],
+  "pendingTotal": 0,
+  "assignedToMe": [],
+  "clearedForMe": []
+}

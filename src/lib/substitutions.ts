@@ -541,9 +541,9 @@ export function foldRequests(rows: SubstitutionItem[]): { shown: SubstitutionIte
 export const ASSIGNED_TITLE = "Вам назначена замена";
 export const MY_REQUESTS_TITLE = "Запросы и изменения уроков";
 
-/** «пн, 23.11 · Математика 7» - the lesson of a row of the block «Запросы и изменения уроков» (the day and the group; the hour is in the lesson itself). */
+/** «пн, 23.11 · 10:00 · Математика 7» - the lesson of a row of the block «Запросы и изменения уроков»: the day, the start of the lesson (a teacher with two lessons of a group in a day tells them apart; the same line names the button «Отозвать»), the group. */
 export function myRequestLine(item: Pick<SubstitutionItem, "group" | "lesson">): string {
-  return `${dayAndDateLabel(item.lesson.date)} · ${item.group.name}`;
+  return [dayAndDateLabel(item.lesson.date), item.lesson.startTime, item.group.name].filter(Boolean).join(" · ");
 }
 export const NEW_REQUEST_LINK = "Новый запрос";
 

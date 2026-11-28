@@ -1,0 +1,293 @@
+{
+  "items": [
+    {
+      "id": "34322b43-3233-430d-a3c6-6b4914a9bef2",
+      "batchId": "3b938a0f-b9d8-491c-928f-bfde2b311fa7",
+      "status": "closed",
+      "origin": "system",
+      "group": {
+        "id": "58de5949-97cb-57cb-8a09-bb726a7810a6",
+        "name": "Г",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-mon",
+        "date": "2026-11-23",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-23T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "e95ed328-7565-5a0c-a4d0-af44a1799724",
+        "name": "Иванов И.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": "Праздник",
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:30:00",
+      "minutesToStart": -4470,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "closed",
+        "by": {
+          "id": "f238208d-c923-555d-9119-5b45942a43d5",
+          "name": "Усманов У.",
+          "role": "owner"
+        },
+        "at": "2026-11-26T07:30:00",
+        "via": "reason_change",
+        "note": null,
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": "KIND_CHANGED",
+        "closedReasonText": "Вид отмены изменён: Г, 23.11 10:00–11:30: по вине центра → праздник. Причина: Праздник. Изменил: Усманов У."
+      },
+      "previous": {
+        "id": "52d36b2e-29c3-4528-bbf1-de2f014a2c85",
+        "status": "closed",
+        "teacherName": "Иванов И.",
+        "substituteName": null
+      },
+      "trigger": "manager_reason_change",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "kind_changed",
+      "lastActivityAt": "2026-11-26T07:30:00.000001",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": null,
+      "teacherCanMark": null,
+      "canWithdraw": null,
+      "kindChange": "по вине центра → праздник",
+      "closedTrigger": "manager_reason_change",
+      "source": "request"
+    },
+    {
+      "id": "52d36b2e-29c3-4528-bbf1-de2f014a2c85",
+      "batchId": "4e8d8390-e7a9-4807-8334-8a966798facb",
+      "status": "closed",
+      "origin": "system",
+      "group": {
+        "id": "58de5949-97cb-57cb-8a09-bb726a7810a6",
+        "name": "Г",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-mon",
+        "date": "2026-11-23",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-23T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "e95ed328-7565-5a0c-a4d0-af44a1799724",
+        "name": "Иванов И.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": "Праздник",
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:20:00",
+      "minutesToStart": -4470,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "closed",
+        "by": {
+          "id": "f238208d-c923-555d-9119-5b45942a43d5",
+          "name": "Усманов У.",
+          "role": "owner"
+        },
+        "at": "2026-11-26T07:20:00",
+        "via": "reason_change",
+        "note": null,
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": "KIND_CHANGED",
+        "closedReasonText": "Вид отмены изменён: Г, 23.11 10:00–11:30: праздник → по вине центра. Причина: Праздник. Изменил: Усманов У."
+      },
+      "previous": {
+        "id": "8acc917c-b7b6-41ff-b162-bb0f5512f883",
+        "status": "closed",
+        "teacherName": "Иванов И.",
+        "substituteName": null
+      },
+      "trigger": "manager_reason_change",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "kind_changed",
+      "lastActivityAt": "2026-11-26T07:20:00.000001",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": null,
+      "teacherCanMark": null,
+      "canWithdraw": null,
+      "kindChange": "праздник → по вине центра",
+      "closedTrigger": "manager_reason_change",
+      "source": "request"
+    },
+    {
+      "id": "8acc917c-b7b6-41ff-b162-bb0f5512f883",
+      "batchId": "cdd80f93-d906-4fad-92a9-7a8fc0dfcb91",
+      "status": "closed",
+      "origin": "system",
+      "group": {
+        "id": "58de5949-97cb-57cb-8a09-bb726a7810a6",
+        "name": "Г",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-mon",
+        "date": "2026-11-23",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-23T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "e95ed328-7565-5a0c-a4d0-af44a1799724",
+        "name": "Иванов И.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": "Праздник",
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:10:00",
+      "minutesToStart": -4470,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "closed",
+        "by": {
+          "id": "f238208d-c923-555d-9119-5b45942a43d5",
+          "name": "Усманов У.",
+          "role": "owner"
+        },
+        "at": "2026-11-26T07:10:00",
+        "via": "reason_change",
+        "note": null,
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": "KIND_CHANGED",
+        "closedReasonText": "Вид отмены изменён: Г, 23.11 10:00–11:30: по вине центра → праздник. Причина: Праздник. Изменил: Усманов У."
+      },
+      "previous": {
+        "id": "8d02f547-ff6e-4959-b36c-cee4c0e60743",
+        "status": "cancelled",
+        "teacherName": "Иванов И.",
+        "substituteName": null
+      },
+      "trigger": "manager_reason_change",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "kind_changed",
+      "lastActivityAt": "2026-11-26T07:10:00.000001",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": null,
+      "teacherCanMark": null,
+      "canWithdraw": null,
+      "kindChange": "по вине центра → праздник",
+      "closedTrigger": "manager_reason_change",
+      "source": "request"
+    },
+    {
+      "id": "8d02f547-ff6e-4959-b36c-cee4c0e60743",
+      "batchId": "a1fb11ae-582c-4157-97ff-c8bb3b769ba7",
+      "status": "cancelled",
+      "origin": "system",
+      "group": {
+        "id": "58de5949-97cb-57cb-8a09-bb726a7810a6",
+        "name": "Г",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-mon",
+        "date": "2026-11-23",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-23T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "e95ed328-7565-5a0c-a4d0-af44a1799724",
+        "name": "Иванов И.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": null,
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:00:00",
+      "minutesToStart": -4470,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "cancel",
+        "by": {
+          "id": "e95ed328-7565-5a0c-a4d0-af44a1799724",
+          "name": "Иванов И.",
+          "role": "teacher"
+        },
+        "at": "2026-11-26T07:00:00",
+        "via": "teacher_cancel",
+        "note": "Урока не было",
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": null,
+        "closedReasonText": null
+      },
+      "previous": null,
+      "trigger": "teacher_cancel",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "cancelled_holiday",
+      "lastActivityAt": "2026-11-26T07:05:00",
+      "needsDecision": false,
+      "confirmedBy": {
+        "id": "f238208d-c923-555d-9119-5b45942a43d5",
+        "name": "Усманов У.",
+        "role": "owner"
+      },
+      "confirmedAt": "2026-11-26T07:05:00",
+      "waitingDays": null,
+      "teacherCanMark": null,
+      "canWithdraw": null,
+      "kindChange": null,
+      "closedTrigger": null,
+      "source": "request"
+    }
+  ],
+  "total": 4,
+  "pendingTotal": 0,
+  "urgentTotal": 0,
+  "expiringTotal": 0,
+  "unconfirmedTotal": 0,
+  "waitingTotal": 0
+}

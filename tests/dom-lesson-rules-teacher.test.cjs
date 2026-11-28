@@ -34,14 +34,14 @@ for (const width of [375, 1280]) {
     await page.click('[data-testid="my-requests-toggle"]');
     assert.equal(await rows.count(), 9, "9 records of the answer (two of them the one-off lessons): one per lesson, every one is a row");
     const texts = (await rows.allTextContents()).map(plain);
-    assert.match(texts[0], /ср, 18\.11 · Математика 7/);
+    assert.match(texts[0], /ср, 18\.11 · 10:00 · Математика 7/);
     assert.match(texts[0], /Отмена ждёт подтверждения/);
     assert.ok(!texts[0].includes("Отозвать"), "canWithdraw is false (the lesson is older than the window): no button");
-    assert.match(texts[1], /пн, 23\.11 · Математика 7/);
+    assert.match(texts[1], /пн, 23\.11 · 10:00 · Математика 7/);
     assert.match(texts[1], /Отмена ждёт подтверждения/);
     assert.match(texts[1], /Отозвать/);
     for (const chip of ["Отменён: праздник", "Отменён: по вине центра", "Включён в зарплату", "Разовый урок"]) assert.ok(texts.some((t) => t.includes(chip)), chip);
-    assert.equal(await page.locator('button[aria-label="Отозвать отмену урока: пн, 23.11 · Математика 7"]').count(), 1);
+    assert.equal(await page.locator('button[aria-label="Отозвать отмену урока: пн, 23.11 · 10:00 · Математика 7"]').count(), 1);
     assert.equal(await page.locator('[data-testid="withdraw-cancellation"]').count(), 1, "only the one with canWithdraw true");
     assert.equal(await page.locator("text=Новый запрос").count(), 1);
     const link = await page.evaluate(() => { const el = [...document.querySelectorAll("button")].find((b) => /Новый запрос/.test(b.textContent)); const range = document.createRange(); range.selectNodeContents(el); return { lines: new Set([...range.getClientRects()].map((r) => Math.round((r.top + r.bottom) / 8))).size, right: Math.round(el.getBoundingClientRect().right), viewport: window.innerWidth }; });

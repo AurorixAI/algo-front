@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "dry_run": true,
+  "changed": true,
+  "from": "unconfirmed",
+  "to": "centre",
+  "students": 9,
+  "per_student": 50000,
+  "total": 450000,
+  "deductions": [
+    {
+      "studentId": "0d6f5e12-c12c-5ee5-a200-ea487509ef54",
+      "amount": 50000,
+      "name": "Ученик2 Тест"
+    },
+    {
+      "studentId": "0ea1f97a-94e7-576b-a9c0-f544a3449abb",
+      "amount": 50000,
+      "name": "Ученик7 Тест"
+    },
+    {
+      "studentId": "0ef39719-f6d7-58df-8fab-d73d79c66e93",
+      "amount": 50000,
+      "name": "Ученик9 Тест"
+    },
+    {
+      "studentId": "10cf0d14-39ce-54a2-892c-0a0b49f29027",
+      "amount": 50000,
+      "name": "Ученик8 Тест"
+    },
+    {
+      "studentId": "14813a2c-1461-5b8f-b9cb-f2c77db6343f",
+      "amount": 50000,
+      "name": "Ученик5 Тест"
+    },
+    {
+      "studentId": "1a3a157d-a1c3-5d27-93a4-1fdf4bae98d6",
+      "amount": 50000,
+      "name": "Ученик6 Тест"
+    },
+    {
+      "studentId": "2b770964-41a8-5a74-bf66-423e017ba39d",
+      "amount": 50000,
+      "name": "Ученик4 Тест"
+    },
+    {
+      "studentId": "7f871821-0334-511b-b6a9-7891ea8a861f",
+      "amount": 50000,
+      "name": "Ученик3 Тест"
+    },
+    {
+      "studentId": "8861dec2-114d-5918-91e5-68229a4ca723",
+      "amount": 50000,
+      "name": "Ученик1 Тест"
+    }
+  ],
+  "recalc_off": false,
+  "zero_reason": null,
+  "zero_text": null,
+  "restore_allowed": true,
+  "age_days": 3,
+  "window_days": 7,
+  "teacher_can_mark": true,
+  "centre_text": "Перерасчёт 9 ученикам по 50 000 сум, всего 450 000 сум. Преподавателю урок не оплачивается.",
+  "holiday_text": "Ученикам: без перерасчёта. Преподавателю урок не оплачивается.",
+  "held_text": "Отмена снимается, урок отметит Петров П. Деньги считаются как за обычный урок."
+}

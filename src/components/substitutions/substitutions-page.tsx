@@ -41,7 +41,7 @@ import { LessonReturnDialog, type ReturnLessonTarget } from "@/components/groups
 import { Notice } from "@/components/ui/notice";
 import { WaitingTableRow } from "@/components/substitutions/waiting-rows";
 import { WaitingCancelDialog } from "@/components/substitutions/waiting-cancel-dialog";
-import { DeadlineBadge, DetailsButton, LessonCell, OutcomeChip, PeopleCell, ReasonCell, WhenCell, hasReason } from "@/components/substitutions/journal-cells";
+import { DeadlineBadge, DetailsButton, KindChangeLine, LessonCell, OutcomeChip, PeopleCell, ReasonCell, WhenCell, hasReason } from "@/components/substitutions/journal-cells";
 import { SubstitutionPanel } from "@/components/substitutions/substitution-panel";
 import { filterLabel } from "@/lib/cascading-filter";
 import { staffDisplayName } from "@/lib/staff-name";
@@ -604,7 +604,7 @@ function SubstitutionsContent({ role }: { role: "owner" | "admin" }) {
                       /* a phone: ONE row «[итог] [Причина] когда» (the chip first); the wide table: the cells in their columns */
                       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 xl:contents">
                         {showReason && <div className="min-w-0 max-xl:order-2"><ReasonCell item={item} /></div>}
-                        <div className="min-w-0 max-xl:order-1"><OutcomeChip item={item} /></div>
+                        <div className="min-w-0 max-xl:order-1 max-xl:flex max-xl:flex-wrap max-xl:items-center max-xl:gap-x-2"><OutcomeChip item={item} /><KindChangeLine item={item} /></div>
                         <div className="min-w-0 max-xl:order-3 max-xl:ml-auto"><WhenCell item={item} /></div>
                       </div>
                     )}

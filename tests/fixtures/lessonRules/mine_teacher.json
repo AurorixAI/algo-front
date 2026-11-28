@@ -1,396 +1,12 @@
 {
   "items": [
     {
-      "id": "44034f12-5178-4f69-b90b-a19cb0c4b55b",
-      "batchId": "bab000c2-6571-4411-b021-ad27802e6614",
+      "id": "3d4b7097-0f07-4ec3-bcf7-5d813e114289",
+      "batchId": "9bfcc722-4acf-488a-a8e4-71a8136f7b8b",
       "status": "cancelled",
       "origin": "system",
       "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
-        "name": "Математика 7",
-        "studentCount": 9
-      },
-      "lesson": {
-        "lessonId": "lesson-wed",
-        "date": "2026-11-18",
-        "startTime": "10:00",
-        "endTime": "11:30",
-        "room": null,
-        "format": "offline",
-        "startsAtUtc": "2026-11-18T05:00:00",
-        "exists": true
-      },
-      "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-        "name": "Эргашев К.",
-        "role": "teacher"
-      },
-      "reasonCode": "other",
-      "reasonLabel": "Другое",
-      "comment": null,
-      "suggestedTeacher": null,
-      "createdAt": "2026-11-26T07:00:00",
-      "minutesToStart": -11640,
-      "urgent": false,
-      "overdue": false,
-      "decision": {
-        "kind": "cancel",
-        "by": {
-          "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-          "name": "Эргашев К.",
-          "role": "teacher"
-        },
-        "at": "2026-11-26T07:00:00",
-        "via": "teacher_cancel",
-        "note": "Отключили свет",
-        "substitute": null,
-        "movedTo": null,
-        "closedReason": null,
-        "closedReasonText": null
-      },
-      "previous": null,
-      "trigger": "teacher_cancel",
-      "clearedAt": null,
-      "clearedBy": null,
-      "clearedTo": null,
-      "clearedTrigger": null,
-      "outcome": "cancel_waiting",
-      "lastActivityAt": "2026-11-26T07:00:00.000001",
-      "needsDecision": false,
-      "confirmedBy": null,
-      "confirmedAt": null,
-      "waitingDays": 0,
-      "teacherCanMark": null,
-      "canWithdraw": false,
-      "closedTrigger": null
-    },
-    {
-      "id": "5abc4b8e-081e-430a-9725-725f55ab1f37",
-      "batchId": "cde76e18-9fc8-4df4-a2b0-395efbc3a2e2",
-      "status": "cancelled",
-      "origin": "system",
-      "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
-        "name": "Математика 7",
-        "studentCount": 9
-      },
-      "lesson": {
-        "lessonId": "lesson-mon",
-        "date": "2026-11-16",
-        "startTime": "10:00",
-        "endTime": "11:30",
-        "room": null,
-        "format": "offline",
-        "startsAtUtc": "2026-11-16T05:00:00",
-        "exists": true
-      },
-      "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-        "name": "Эргашев К.",
-        "role": "teacher"
-      },
-      "reasonCode": "other",
-      "reasonLabel": "Другое",
-      "comment": null,
-      "suggestedTeacher": null,
-      "createdAt": "2026-11-26T07:00:00",
-      "minutesToStart": -14520,
-      "urgent": false,
-      "overdue": false,
-      "decision": {
-        "kind": "cancel",
-        "by": {
-          "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-          "name": "Эргашев К.",
-          "role": "teacher"
-        },
-        "at": "2026-11-26T07:00:00",
-        "via": "teacher_cancel",
-        "note": "Отключили свет",
-        "substitute": null,
-        "movedTo": null,
-        "closedReason": null,
-        "closedReasonText": null
-      },
-      "previous": null,
-      "trigger": "teacher_cancel",
-      "clearedAt": null,
-      "clearedBy": null,
-      "clearedTo": null,
-      "clearedTrigger": null,
-      "outcome": "cancelled_holiday",
-      "lastActivityAt": "2026-11-26T07:00:00.000002",
-      "needsDecision": false,
-      "confirmedBy": null,
-      "confirmedAt": null,
-      "waitingDays": null,
-      "teacherCanMark": null,
-      "canWithdraw": null,
-      "closedTrigger": null
-    },
-    {
-      "id": "6bbec637-29b4-4c33-9dea-d430866e3aed",
-      "batchId": "14d53cb2-8cce-4e33-89d9-8b339af1c46f",
-      "status": "cancelled",
-      "origin": "system",
-      "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
-        "name": "Математика 7",
-        "studentCount": 9
-      },
-      "lesson": {
-        "lessonId": "lesson-wed",
-        "date": "2026-11-11",
-        "startTime": "10:00",
-        "endTime": "11:30",
-        "room": null,
-        "format": "offline",
-        "startsAtUtc": "2026-11-11T05:00:00",
-        "exists": true
-      },
-      "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-        "name": "Эргашев К.",
-        "role": "teacher"
-      },
-      "reasonCode": "other",
-      "reasonLabel": "Другое",
-      "comment": null,
-      "suggestedTeacher": null,
-      "createdAt": "2026-11-26T07:00:00",
-      "minutesToStart": -21720,
-      "urgent": false,
-      "overdue": false,
-      "decision": {
-        "kind": "cancel",
-        "by": {
-          "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-          "name": "Эргашев К.",
-          "role": "teacher"
-        },
-        "at": "2026-11-26T07:00:00",
-        "via": "teacher_cancel",
-        "note": "Отключили свет",
-        "substitute": null,
-        "movedTo": null,
-        "closedReason": null,
-        "closedReasonText": null
-      },
-      "previous": null,
-      "trigger": "teacher_cancel",
-      "clearedAt": null,
-      "clearedBy": null,
-      "clearedTo": null,
-      "clearedTrigger": null,
-      "outcome": "cancelled_centre",
-      "lastActivityAt": "2026-11-26T07:00:00.000002",
-      "needsDecision": false,
-      "confirmedBy": null,
-      "confirmedAt": null,
-      "waitingDays": null,
-      "teacherCanMark": null,
-      "canWithdraw": null,
-      "closedTrigger": null
-    },
-    {
-      "id": "7fa83503-f0c9-4ce1-990d-b037782f8583",
-      "batchId": "7478abfe-9028-4204-a558-265aa72ab2d7",
-      "status": "cancelled",
-      "origin": "system",
-      "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
-        "name": "Математика 7",
-        "studentCount": 9
-      },
-      "lesson": {
-        "lessonId": "lesson-mon",
-        "date": "2026-11-23",
-        "startTime": "10:00",
-        "endTime": "11:30",
-        "room": null,
-        "format": "offline",
-        "startsAtUtc": "2026-11-23T05:00:00",
-        "exists": true
-      },
-      "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-        "name": "Эргашев К.",
-        "role": "teacher"
-      },
-      "reasonCode": "other",
-      "reasonLabel": "Другое",
-      "comment": null,
-      "suggestedTeacher": null,
-      "createdAt": "2026-11-26T07:00:00",
-      "minutesToStart": -4440,
-      "urgent": false,
-      "overdue": false,
-      "decision": {
-        "kind": "cancel",
-        "by": {
-          "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-          "name": "Эргашев К.",
-          "role": "teacher"
-        },
-        "at": "2026-11-26T07:00:00",
-        "via": "teacher_cancel",
-        "note": "Отключили свет",
-        "substitute": null,
-        "movedTo": null,
-        "closedReason": null,
-        "closedReasonText": null
-      },
-      "previous": null,
-      "trigger": "teacher_cancel",
-      "clearedAt": null,
-      "clearedBy": null,
-      "clearedTo": null,
-      "clearedTrigger": null,
-      "outcome": "cancel_waiting",
-      "lastActivityAt": "2026-11-26T07:00:00.000001",
-      "needsDecision": false,
-      "confirmedBy": null,
-      "confirmedAt": null,
-      "waitingDays": 0,
-      "teacherCanMark": null,
-      "canWithdraw": true,
-      "closedTrigger": null
-    },
-    {
-      "id": "ada8b62b-4dae-4051-b02f-e94ca7c71b9b",
-      "batchId": "6063f68c-3a62-4fa1-9539-4fdc24d5f67c",
-      "status": "cancelled",
-      "origin": "system",
-      "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
-        "name": "Математика 7",
-        "studentCount": 9
-      },
-      "lesson": {
-        "lessonId": "lesson-wed",
-        "date": "2026-11-25",
-        "startTime": "10:00",
-        "endTime": "11:30",
-        "room": null,
-        "format": "offline",
-        "startsAtUtc": "2026-11-25T05:00:00",
-        "exists": true
-      },
-      "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-        "name": "Эргашев К.",
-        "role": "teacher"
-      },
-      "reasonCode": "other",
-      "reasonLabel": "Другое",
-      "comment": null,
-      "suggestedTeacher": null,
-      "createdAt": "2026-11-26T07:00:00",
-      "minutesToStart": -1560,
-      "urgent": false,
-      "overdue": false,
-      "decision": {
-        "kind": "cancel",
-        "by": {
-          "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-          "name": "Эргашев К.",
-          "role": "teacher"
-        },
-        "at": "2026-11-26T07:00:00",
-        "via": "teacher_cancel",
-        "note": "Отключили свет",
-        "substitute": null,
-        "movedTo": null,
-        "closedReason": null,
-        "closedReasonText": null
-      },
-      "previous": null,
-      "trigger": "teacher_cancel",
-      "clearedAt": null,
-      "clearedBy": null,
-      "clearedTo": null,
-      "clearedTrigger": null,
-      "outcome": "lesson_restored",
-      "lastActivityAt": "2026-11-26T07:00:00.000002",
-      "needsDecision": false,
-      "confirmedBy": null,
-      "confirmedAt": null,
-      "waitingDays": null,
-      "teacherCanMark": true,
-      "canWithdraw": null,
-      "closedTrigger": null
-    },
-    {
-      "id": "d9c542bb-2dde-40b9-974a-f07ff6c1972c",
-      "batchId": "ecbd7321-1e10-4159-8ff4-cfadaf254bd2",
-      "status": "cancelled",
-      "origin": "system",
-      "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
-        "name": "Математика 7",
-        "studentCount": 9
-      },
-      "lesson": {
-        "lessonId": "lesson-mon",
-        "date": "2026-11-09",
-        "startTime": "10:00",
-        "endTime": "11:30",
-        "room": null,
-        "format": "offline",
-        "startsAtUtc": "2026-11-09T05:00:00",
-        "exists": true
-      },
-      "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-        "name": "Эргашев К.",
-        "role": "teacher"
-      },
-      "reasonCode": "other",
-      "reasonLabel": "Другое",
-      "comment": null,
-      "suggestedTeacher": null,
-      "createdAt": "2026-11-26T07:00:00",
-      "minutesToStart": -24600,
-      "urgent": false,
-      "overdue": false,
-      "decision": {
-        "kind": "cancel",
-        "by": {
-          "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-          "name": "Эргашев К.",
-          "role": "teacher"
-        },
-        "at": "2026-11-26T07:00:00",
-        "via": "teacher_cancel",
-        "note": "Отключили свет",
-        "substitute": null,
-        "movedTo": null,
-        "closedReason": null,
-        "closedReasonText": null
-      },
-      "previous": null,
-      "trigger": "teacher_cancel",
-      "clearedAt": null,
-      "clearedBy": null,
-      "clearedTo": null,
-      "clearedTrigger": null,
-      "outcome": "lesson_restored",
-      "lastActivityAt": "2026-11-26T07:00:00.000002",
-      "needsDecision": false,
-      "confirmedBy": null,
-      "confirmedAt": null,
-      "waitingDays": null,
-      "teacherCanMark": false,
-      "canWithdraw": null,
-      "closedTrigger": null
-    },
-    {
-      "id": "f28757c0-e188-4b31-8b34-1485d4146b33",
-      "batchId": "9dc73aa4-b94c-4b13-af5b-dd36cfdab55f",
-      "status": "cancelled",
-      "origin": "system",
-      "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
         "name": "Математика 7",
         "studentCount": 9
       },
@@ -405,7 +21,7 @@
         "exists": true
       },
       "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -420,7 +36,7 @@
       "decision": {
         "kind": "cancel",
         "by": {
-          "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+          "id": "4e09a116-7295-5400-b571-00559e7bfbff",
           "name": "Эргашев К.",
           "role": "teacher"
         },
@@ -446,20 +62,411 @@
       "waitingDays": null,
       "teacherCanMark": false,
       "canWithdraw": null,
+      "kindChange": null,
       "closedTrigger": null
     },
     {
-      "id": "e9f48b95-2be2-4a68-8ed0-2fa573627363",
-      "batchId": "7c9391cd-54c0-44d2-9ee2-0db8d5556e85",
-      "status": "closed",
+      "id": "566a13e0-6bf6-4666-8061-09cae169fe4f",
+      "batchId": "a65582a6-8ea5-4341-b14f-d9e30796224b",
+      "status": "cancelled",
       "origin": "system",
       "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
         "name": "Математика 7",
         "studentCount": 9
       },
       "lesson": {
-        "lessonId": "one-off-dfdd5e18555b4b03",
+        "lessonId": "lesson-wed",
+        "date": "2026-11-11",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-11T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+        "name": "Эргашев К.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": null,
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:00:00",
+      "minutesToStart": -21720,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "cancel",
+        "by": {
+          "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+          "name": "Эргашев К.",
+          "role": "teacher"
+        },
+        "at": "2026-11-26T07:00:00",
+        "via": "teacher_cancel",
+        "note": "Отключили свет",
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": null,
+        "closedReasonText": null
+      },
+      "previous": null,
+      "trigger": "teacher_cancel",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "cancelled_centre",
+      "lastActivityAt": "2026-11-26T07:00:00.000002",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": null,
+      "teacherCanMark": null,
+      "canWithdraw": null,
+      "kindChange": null,
+      "closedTrigger": null
+    },
+    {
+      "id": "639d838b-7f9e-466f-99e1-e6a25e2fcc6f",
+      "batchId": "f9d6a9a7-1065-4c70-acae-3c5c57e5a326",
+      "status": "cancelled",
+      "origin": "system",
+      "group": {
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
+        "name": "Математика 7",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-wed",
+        "date": "2026-11-18",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-18T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+        "name": "Эргашев К.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": null,
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:00:00",
+      "minutesToStart": -11640,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "cancel",
+        "by": {
+          "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+          "name": "Эргашев К.",
+          "role": "teacher"
+        },
+        "at": "2026-11-26T07:00:00",
+        "via": "teacher_cancel",
+        "note": "Отключили свет",
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": null,
+        "closedReasonText": null
+      },
+      "previous": null,
+      "trigger": "teacher_cancel",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "cancel_waiting",
+      "lastActivityAt": "2026-11-26T07:00:00.000001",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": 0,
+      "teacherCanMark": null,
+      "canWithdraw": false,
+      "kindChange": null,
+      "closedTrigger": null
+    },
+    {
+      "id": "73e9aff7-d635-4cc7-859d-22a094ba3299",
+      "batchId": "112c8c58-3263-4fb3-8252-8ad4d160d152",
+      "status": "cancelled",
+      "origin": "system",
+      "group": {
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
+        "name": "Математика 7",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-mon",
+        "date": "2026-11-23",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-23T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+        "name": "Эргашев К.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": null,
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:00:00",
+      "minutesToStart": -4440,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "cancel",
+        "by": {
+          "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+          "name": "Эргашев К.",
+          "role": "teacher"
+        },
+        "at": "2026-11-26T07:00:00",
+        "via": "teacher_cancel",
+        "note": "Отключили свет",
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": null,
+        "closedReasonText": null
+      },
+      "previous": null,
+      "trigger": "teacher_cancel",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "cancel_waiting",
+      "lastActivityAt": "2026-11-26T07:00:00.000001",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": 0,
+      "teacherCanMark": null,
+      "canWithdraw": true,
+      "kindChange": null,
+      "closedTrigger": null
+    },
+    {
+      "id": "742f9f59-281d-4e92-9c89-c17896e184a3",
+      "batchId": "11e2c503-4602-4bfd-aad5-7ef6d7a05155",
+      "status": "cancelled",
+      "origin": "system",
+      "group": {
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
+        "name": "Математика 7",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-mon",
+        "date": "2026-11-16",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-16T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+        "name": "Эргашев К.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": null,
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:00:00",
+      "minutesToStart": -14520,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "cancel",
+        "by": {
+          "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+          "name": "Эргашев К.",
+          "role": "teacher"
+        },
+        "at": "2026-11-26T07:00:00",
+        "via": "teacher_cancel",
+        "note": "Отключили свет",
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": null,
+        "closedReasonText": null
+      },
+      "previous": null,
+      "trigger": "teacher_cancel",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "cancelled_holiday",
+      "lastActivityAt": "2026-11-26T07:00:00.000002",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": null,
+      "teacherCanMark": null,
+      "canWithdraw": null,
+      "kindChange": null,
+      "closedTrigger": null
+    },
+    {
+      "id": "7edc3827-7f93-4006-af82-85cbfd8fd288",
+      "batchId": "676e5dcb-a30e-4a33-b564-4656f2c9f4cc",
+      "status": "cancelled",
+      "origin": "system",
+      "group": {
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
+        "name": "Математика 7",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-wed",
+        "date": "2026-11-25",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-25T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+        "name": "Эргашев К.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": null,
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:00:00",
+      "minutesToStart": -1560,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "cancel",
+        "by": {
+          "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+          "name": "Эргашев К.",
+          "role": "teacher"
+        },
+        "at": "2026-11-26T07:00:00",
+        "via": "teacher_cancel",
+        "note": "Отключили свет",
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": null,
+        "closedReasonText": null
+      },
+      "previous": null,
+      "trigger": "teacher_cancel",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "lesson_restored",
+      "lastActivityAt": "2026-11-26T07:00:00.000002",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": null,
+      "teacherCanMark": true,
+      "canWithdraw": null,
+      "kindChange": null,
+      "closedTrigger": null
+    },
+    {
+      "id": "e2107e95-73bd-4d23-afd2-5d2b4d87fdc9",
+      "batchId": "f5be79c6-e734-47ff-8243-3a3d936db4bd",
+      "status": "cancelled",
+      "origin": "system",
+      "group": {
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
+        "name": "Математика 7",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-mon",
+        "date": "2026-11-09",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-09T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+        "name": "Эргашев К.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": null,
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:00:00",
+      "minutesToStart": -24600,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "cancel",
+        "by": {
+          "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+          "name": "Эргашев К.",
+          "role": "teacher"
+        },
+        "at": "2026-11-26T07:00:00",
+        "via": "teacher_cancel",
+        "note": "Отключили свет",
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": null,
+        "closedReasonText": null
+      },
+      "previous": null,
+      "trigger": "teacher_cancel",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "lesson_restored",
+      "lastActivityAt": "2026-11-26T07:00:00.000002",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": null,
+      "teacherCanMark": false,
+      "canWithdraw": null,
+      "kindChange": null,
+      "closedTrigger": null
+    },
+    {
+      "id": "0f225500-b022-4cdb-a359-d7cc1eb3fdf7",
+      "batchId": "9e37b5f5-1bc4-446d-b258-8976834899a5",
+      "status": "closed",
+      "origin": "system",
+      "group": {
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
+        "name": "Математика 7",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "one-off-7fad196c1e43482a",
         "date": "2026-11-17",
         "startTime": "12:00",
         "endTime": "13:00",
@@ -469,7 +476,7 @@
         "exists": true
       },
       "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -506,20 +513,21 @@
       "waitingDays": null,
       "teacherCanMark": null,
       "canWithdraw": null,
+      "kindChange": null,
       "closedTrigger": "teacher_one_off"
     },
     {
-      "id": "485b6f3f-4d63-4c96-bdd4-16ae5f098586",
-      "batchId": "2a6e81be-cd9c-449f-a730-36c060972795",
+      "id": "190736fb-e42b-43f1-bb83-1b347d89ed32",
+      "batchId": "e5ea55a4-a9bb-460b-b41a-94f0c967f90c",
       "status": "closed",
       "origin": "system",
       "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
         "name": "Математика 7",
         "studentCount": 9
       },
       "lesson": {
-        "lessonId": "one-off-4355b83c525e47b9",
+        "lessonId": "one-off-6b3c557203f0449d",
         "date": "2026-11-14",
         "startTime": "12:00",
         "endTime": "13:00",
@@ -529,7 +537,7 @@
         "exists": true
       },
       "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -566,6 +574,7 @@
       "waitingDays": null,
       "teacherCanMark": null,
       "canWithdraw": null,
+      "kindChange": null,
       "closedTrigger": "teacher_one_off"
     }
   ],

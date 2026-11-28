@@ -1,11 +1,11 @@
 {
   "item": {
-    "id": "6bbec637-29b4-4c33-9dea-d430866e3aed",
-    "batchId": "14d53cb2-8cce-4e33-89d9-8b339af1c46f",
+    "id": "566a13e0-6bf6-4666-8061-09cae169fe4f",
+    "batchId": "a65582a6-8ea5-4341-b14f-d9e30796224b",
     "status": "cancelled",
     "origin": "system",
     "group": {
-      "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
+      "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
       "name": "Математика 7",
       "studentCount": 9
     },
@@ -20,7 +20,7 @@
       "exists": true
     },
     "teacher": {
-      "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+      "id": "4e09a116-7295-5400-b571-00559e7bfbff",
       "name": "Эргашев К.",
       "role": "teacher"
     },
@@ -35,7 +35,7 @@
     "decision": {
       "kind": "cancel",
       "by": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -57,7 +57,7 @@
     "lastActivityAt": "2026-11-26T07:00:00.000002",
     "needsDecision": false,
     "confirmedBy": {
-      "id": "89c9e3cd-6f24-5bab-8dcb-dd47eb00c21d",
+      "id": "275b388e-e47c-5ab6-a031-df5c73120d2f",
       "name": "Валиев Р.",
       "role": "owner"
     },
@@ -65,6 +65,7 @@
     "waitingDays": null,
     "teacherCanMark": null,
     "canWithdraw": null,
+    "kindChange": null,
     "closedTrigger": null
   },
   "chain": [],
@@ -72,10 +73,10 @@
   "truncated": false,
   "events": [
     {
-      "requestId": "6bbec637-29b4-4c33-9dea-d430866e3aed",
+      "requestId": "566a13e0-6bf6-4666-8061-09cae169fe4f",
       "action": "requested",
       "actor": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -88,10 +89,10 @@
       "mergedRequestId": null
     },
     {
-      "requestId": "6bbec637-29b4-4c33-9dea-d430866e3aed",
+      "requestId": "566a13e0-6bf6-4666-8061-09cae169fe4f",
       "action": "cancelled",
       "actor": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -104,10 +105,10 @@
       "mergedRequestId": null
     },
     {
-      "requestId": "6bbec637-29b4-4c33-9dea-d430866e3aed",
+      "requestId": "566a13e0-6bf6-4666-8061-09cae169fe4f",
       "action": "confirmed",
       "actor": {
-        "id": "89c9e3cd-6f24-5bab-8dcb-dd47eb00c21d",
+        "id": "275b388e-e47c-5ab6-a031-df5c73120d2f",
         "name": "Валиев Р.",
         "role": "owner"
       },

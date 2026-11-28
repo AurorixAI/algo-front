@@ -1,81 +1,12 @@
 {
   "items": [
     {
-      "id": "5abc4b8e-081e-430a-9725-725f55ab1f37",
-      "batchId": "cde76e18-9fc8-4df4-a2b0-395efbc3a2e2",
+      "id": "566a13e0-6bf6-4666-8061-09cae169fe4f",
+      "batchId": "a65582a6-8ea5-4341-b14f-d9e30796224b",
       "status": "cancelled",
       "origin": "system",
       "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
-        "name": "Математика 7",
-        "studentCount": 9
-      },
-      "lesson": {
-        "lessonId": "lesson-mon",
-        "date": "2026-11-16",
-        "startTime": "10:00",
-        "endTime": "11:30",
-        "room": null,
-        "format": "offline",
-        "startsAtUtc": "2026-11-16T05:00:00",
-        "exists": true
-      },
-      "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-        "name": "Эргашев К.",
-        "role": "teacher"
-      },
-      "reasonCode": "other",
-      "reasonLabel": "Другое",
-      "comment": null,
-      "suggestedTeacher": null,
-      "createdAt": "2026-11-26T07:00:00",
-      "minutesToStart": -14520,
-      "urgent": false,
-      "overdue": false,
-      "decision": {
-        "kind": "cancel",
-        "by": {
-          "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-          "name": "Эргашев К.",
-          "role": "teacher"
-        },
-        "at": "2026-11-26T07:00:00",
-        "via": "teacher_cancel",
-        "note": "Отключили свет",
-        "substitute": null,
-        "movedTo": null,
-        "closedReason": null,
-        "closedReasonText": null
-      },
-      "previous": null,
-      "trigger": "teacher_cancel",
-      "clearedAt": null,
-      "clearedBy": null,
-      "clearedTo": null,
-      "clearedTrigger": null,
-      "outcome": "cancelled_holiday",
-      "lastActivityAt": "2026-11-26T07:00:00.000002",
-      "needsDecision": false,
-      "confirmedBy": {
-        "id": "89c9e3cd-6f24-5bab-8dcb-dd47eb00c21d",
-        "name": "Валиев Р.",
-        "role": "owner"
-      },
-      "confirmedAt": "2026-11-26T07:00:00.000002",
-      "waitingDays": null,
-      "teacherCanMark": null,
-      "canWithdraw": null,
-      "closedTrigger": null,
-      "source": "request"
-    },
-    {
-      "id": "6bbec637-29b4-4c33-9dea-d430866e3aed",
-      "batchId": "14d53cb2-8cce-4e33-89d9-8b339af1c46f",
-      "status": "cancelled",
-      "origin": "system",
-      "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
         "name": "Математика 7",
         "studentCount": 9
       },
@@ -90,7 +21,7 @@
         "exists": true
       },
       "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -105,7 +36,7 @@
       "decision": {
         "kind": "cancel",
         "by": {
-          "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+          "id": "4e09a116-7295-5400-b571-00559e7bfbff",
           "name": "Эргашев К.",
           "role": "teacher"
         },
@@ -127,7 +58,7 @@
       "lastActivityAt": "2026-11-26T07:00:00.000002",
       "needsDecision": false,
       "confirmedBy": {
-        "id": "89c9e3cd-6f24-5bab-8dcb-dd47eb00c21d",
+        "id": "275b388e-e47c-5ab6-a031-df5c73120d2f",
         "name": "Валиев Р.",
         "role": "owner"
       },
@@ -135,156 +66,87 @@
       "waitingDays": null,
       "teacherCanMark": null,
       "canWithdraw": null,
+      "kindChange": null,
       "closedTrigger": null,
       "source": "request"
     },
     {
-      "id": "45203187-36c1-474b-b889-c41ca98d9c10",
-      "batchId": "56c91213-defe-4ce0-8ea1-e27d974b8860",
-      "status": "closed",
+      "id": "742f9f59-281d-4e92-9c89-c17896e184a3",
+      "batchId": "11e2c503-4602-4bfd-aad5-7ef6d7a05155",
+      "status": "cancelled",
       "origin": "system",
       "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
         "name": "Математика 7",
         "studentCount": 9
       },
       "lesson": {
         "lessonId": "lesson-mon",
-        "date": "2026-11-02",
+        "date": "2026-11-16",
         "startTime": "10:00",
         "endTime": "11:30",
         "room": null,
         "format": "offline",
-        "startsAtUtc": "2026-11-02T05:00:00",
+        "startsAtUtc": "2026-11-16T05:00:00",
         "exists": true
       },
       "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
       "reasonCode": "other",
       "reasonLabel": "Другое",
-      "comment": "Урок был",
+      "comment": null,
       "suggestedTeacher": null,
       "createdAt": "2026-11-26T07:00:00",
-      "minutesToStart": -34680,
+      "minutesToStart": -14520,
       "urgent": false,
       "overdue": false,
       "decision": {
-        "kind": "closed",
+        "kind": "cancel",
         "by": {
-          "id": "89c9e3cd-6f24-5bab-8dcb-dd47eb00c21d",
-          "name": "Валиев Р.",
-          "role": "owner"
+          "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+          "name": "Эргашев К.",
+          "role": "teacher"
         },
         "at": "2026-11-26T07:00:00",
-        "via": "manager_restore",
-        "note": null,
+        "via": "teacher_cancel",
+        "note": "Отключили свет",
         "substitute": null,
         "movedTo": null,
-        "closedReason": "LESSON_RESTORED",
-        "closedReasonText": "Урок возвращён"
+        "closedReason": null,
+        "closedReasonText": null
       },
-      "previous": {
-        "id": "f28757c0-e188-4b31-8b34-1485d4146b33",
-        "status": "cancelled",
-        "teacherName": "Эргашев К.",
-        "substituteName": null
-      },
-      "trigger": "manager_restore",
+      "previous": null,
+      "trigger": "teacher_cancel",
       "clearedAt": null,
       "clearedBy": null,
       "clearedTo": null,
       "clearedTrigger": null,
-      "outcome": "lesson_restored",
-      "lastActivityAt": "2026-11-26T07:00:00.000001",
+      "outcome": "cancelled_holiday",
+      "lastActivityAt": "2026-11-26T07:00:00.000002",
       "needsDecision": false,
-      "confirmedBy": null,
-      "confirmedAt": null,
+      "confirmedBy": {
+        "id": "275b388e-e47c-5ab6-a031-df5c73120d2f",
+        "name": "Валиев Р.",
+        "role": "owner"
+      },
+      "confirmedAt": "2026-11-26T07:00:00.000002",
       "waitingDays": null,
       "teacherCanMark": null,
       "canWithdraw": null,
-      "closedTrigger": "manager_restore",
+      "kindChange": null,
+      "closedTrigger": null,
       "source": "request"
     },
     {
-      "id": "55f755b5-fb67-4f5b-aae5-a6df64722fc3",
-      "batchId": "1dd32847-0a75-4993-bbb3-cf829935ad8e",
+      "id": "35c9866a-eb51-4e9e-92ac-67b8bc7d7477",
+      "batchId": "c7f11552-5792-4cb4-9b70-889723c46ee1",
       "status": "closed",
       "origin": "system",
       "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
-        "name": "Математика 7",
-        "studentCount": 9
-      },
-      "lesson": {
-        "lessonId": "lesson-mon",
-        "date": "2026-11-09",
-        "startTime": "10:00",
-        "endTime": "11:30",
-        "room": null,
-        "format": "offline",
-        "startsAtUtc": "2026-11-09T05:00:00",
-        "exists": true
-      },
-      "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-        "name": "Эргашев К.",
-        "role": "teacher"
-      },
-      "reasonCode": "other",
-      "reasonLabel": "Другое",
-      "comment": "Урок был",
-      "suggestedTeacher": null,
-      "createdAt": "2026-11-26T07:00:00",
-      "minutesToStart": -24600,
-      "urgent": false,
-      "overdue": false,
-      "decision": {
-        "kind": "closed",
-        "by": {
-          "id": "89c9e3cd-6f24-5bab-8dcb-dd47eb00c21d",
-          "name": "Валиев Р.",
-          "role": "owner"
-        },
-        "at": "2026-11-26T07:00:00",
-        "via": "manager_restore",
-        "note": null,
-        "substitute": null,
-        "movedTo": null,
-        "closedReason": "LESSON_RESTORED",
-        "closedReasonText": "Урок возвращён"
-      },
-      "previous": {
-        "id": "d9c542bb-2dde-40b9-974a-f07ff6c1972c",
-        "status": "cancelled",
-        "teacherName": "Эргашев К.",
-        "substituteName": null
-      },
-      "trigger": "manager_restore",
-      "clearedAt": null,
-      "clearedBy": null,
-      "clearedTo": null,
-      "clearedTrigger": null,
-      "outcome": "lesson_restored",
-      "lastActivityAt": "2026-11-26T07:00:00.000001",
-      "needsDecision": false,
-      "confirmedBy": null,
-      "confirmedAt": null,
-      "waitingDays": null,
-      "teacherCanMark": null,
-      "canWithdraw": null,
-      "closedTrigger": "manager_restore",
-      "source": "request"
-    },
-    {
-      "id": "5c6d0684-ae47-4bb4-8d6d-c30f352a30e5",
-      "batchId": "6883e093-8043-43f9-9895-6298a1da0a67",
-      "status": "closed",
-      "origin": "system",
-      "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
         "name": "Математика 7",
         "studentCount": 9
       },
@@ -299,7 +161,7 @@
         "exists": true
       },
       "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -314,7 +176,7 @@
       "decision": {
         "kind": "closed",
         "by": {
-          "id": "89c9e3cd-6f24-5bab-8dcb-dd47eb00c21d",
+          "id": "275b388e-e47c-5ab6-a031-df5c73120d2f",
           "name": "Валиев Р.",
           "role": "owner"
         },
@@ -327,7 +189,7 @@
         "closedReasonText": "Урок возвращён"
       },
       "previous": {
-        "id": "ada8b62b-4dae-4051-b02f-e94ca7c71b9b",
+        "id": "7edc3827-7f93-4006-af82-85cbfd8fd288",
         "status": "cancelled",
         "teacherName": "Эргашев К.",
         "substituteName": null
@@ -345,109 +207,159 @@
       "waitingDays": null,
       "teacherCanMark": null,
       "canWithdraw": null,
+      "kindChange": null,
+      "closedTrigger": "manager_restore",
+      "source": "request"
+    },
+    {
+      "id": "680748d9-bdbf-4c6a-aeaf-fb36892fa6ea",
+      "batchId": "abb27ab9-f318-4d49-8fa9-8b74ef5c0a82",
+      "status": "closed",
+      "origin": "system",
+      "group": {
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
+        "name": "Математика 7",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-mon",
+        "date": "2026-11-02",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-02T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+        "name": "Эргашев К.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": "Урок был",
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:00:00",
+      "minutesToStart": -34680,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "closed",
+        "by": {
+          "id": "275b388e-e47c-5ab6-a031-df5c73120d2f",
+          "name": "Валиев Р.",
+          "role": "owner"
+        },
+        "at": "2026-11-26T07:00:00",
+        "via": "manager_restore",
+        "note": null,
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": "LESSON_RESTORED",
+        "closedReasonText": "Урок возвращён"
+      },
+      "previous": {
+        "id": "3d4b7097-0f07-4ec3-bcf7-5d813e114289",
+        "status": "cancelled",
+        "teacherName": "Эргашев К.",
+        "substituteName": null
+      },
+      "trigger": "manager_restore",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "lesson_restored",
+      "lastActivityAt": "2026-11-26T07:00:00.000001",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": null,
+      "teacherCanMark": null,
+      "canWithdraw": null,
+      "kindChange": null,
+      "closedTrigger": "manager_restore",
+      "source": "request"
+    },
+    {
+      "id": "f5d2f78e-e105-4dc2-b258-b9288f30ffa9",
+      "batchId": "71885a13-de7c-4ab5-aed1-bd0a01db0ef7",
+      "status": "closed",
+      "origin": "system",
+      "group": {
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
+        "name": "Математика 7",
+        "studentCount": 9
+      },
+      "lesson": {
+        "lessonId": "lesson-mon",
+        "date": "2026-11-09",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "room": null,
+        "format": "offline",
+        "startsAtUtc": "2026-11-09T05:00:00",
+        "exists": true
+      },
+      "teacher": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+        "name": "Эргашев К.",
+        "role": "teacher"
+      },
+      "reasonCode": "other",
+      "reasonLabel": "Другое",
+      "comment": "Урок был",
+      "suggestedTeacher": null,
+      "createdAt": "2026-11-26T07:00:00",
+      "minutesToStart": -24600,
+      "urgent": false,
+      "overdue": false,
+      "decision": {
+        "kind": "closed",
+        "by": {
+          "id": "275b388e-e47c-5ab6-a031-df5c73120d2f",
+          "name": "Валиев Р.",
+          "role": "owner"
+        },
+        "at": "2026-11-26T07:00:00",
+        "via": "manager_restore",
+        "note": null,
+        "substitute": null,
+        "movedTo": null,
+        "closedReason": "LESSON_RESTORED",
+        "closedReasonText": "Урок возвращён"
+      },
+      "previous": {
+        "id": "e2107e95-73bd-4d23-afd2-5d2b4d87fdc9",
+        "status": "cancelled",
+        "teacherName": "Эргашев К.",
+        "substituteName": null
+      },
+      "trigger": "manager_restore",
+      "clearedAt": null,
+      "clearedBy": null,
+      "clearedTo": null,
+      "clearedTrigger": null,
+      "outcome": "lesson_restored",
+      "lastActivityAt": "2026-11-26T07:00:00.000001",
+      "needsDecision": false,
+      "confirmedBy": null,
+      "confirmedAt": null,
+      "waitingDays": null,
+      "teacherCanMark": null,
+      "canWithdraw": null,
+      "kindChange": null,
       "closedTrigger": "manager_restore",
       "source": "request"
     },
     {
       "source": "audit",
-      "id": "8a82e5c1-c660-4fef-a5d8-e0dfbdc266b5",
-      "kind": "corrected",
-      "at": "2026-11-26T07:00:00",
-      "group": {
-        "id": "8e241d36-c4e9-59b0-a54f-0d39fb77468e",
-        "name": "Физика 8",
-        "studentCount": 3
-      },
-      "lesson": {
-        "lessonId": "lesson-tue",
-        "date": "2026-11-17",
-        "startTime": "14:00",
-        "endTime": "15:30"
-      },
-      "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-        "name": "Эргашев К.",
-        "role": null
-      },
-      "by": {
-        "id": "89c9e3cd-6f24-5bab-8dcb-dd47eb00c21d",
-        "name": "Валиев Р.",
-        "role": "owner"
-      },
-      "lateDays": 9,
-      "reason": "Ошибся в отметках",
-      "text": "Отметки исправлены: Ошибся в отметках",
-      "canReturn": true
-    },
-    {
-      "source": "audit",
-      "id": "b8e0e877-5cd2-4003-8cfd-2b79e2310df3",
+      "id": "295f2966-5d22-4dd3-a005-2d9e862c82c6",
       "kind": "backdated",
       "at": "2026-11-26T07:00:00",
       "group": {
-        "id": "8e241d36-c4e9-59b0-a54f-0d39fb77468e",
-        "name": "Физика 8",
-        "studentCount": 3
-      },
-      "lesson": {
-        "lessonId": "lesson-thu",
-        "date": "2026-11-12",
-        "startTime": "14:00",
-        "endTime": "15:30"
-      },
-      "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-        "name": "Эргашев К.",
-        "role": null
-      },
-      "by": {
-        "id": "89c9e3cd-6f24-5bab-8dcb-dd47eb00c21d",
-        "name": "Валиев Р.",
-        "role": "owner"
-      },
-      "lateDays": 14,
-      "reason": null,
-      "text": "Урок оформлен задним числом: на 14 дней позже даты урока",
-      "canReturn": true
-    },
-    {
-      "source": "audit",
-      "id": "c5c0e74d-f930-4e4f-8709-dc19b9350032",
-      "kind": "lesson_added",
-      "at": "2026-11-26T07:00:00",
-      "group": {
-        "id": "8e241d36-c4e9-59b0-a54f-0d39fb77468e",
-        "name": "Физика 8",
-        "studentCount": 3
-      },
-      "lesson": {
-        "lessonId": "lesson-3e72bcb020",
-        "date": "2026-11-27",
-        "startTime": "16:00",
-        "endTime": "17:00"
-      },
-      "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-        "name": "Эргашев К.",
-        "role": null
-      },
-      "by": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
-        "name": "Эргашев К.",
-        "role": "teacher"
-      },
-      "lateDays": null,
-      "reason": null,
-      "text": "Добавил урок в расписание",
-      "canReturn": null
-    },
-    {
-      "source": "audit",
-      "id": "f26413b4-cf1f-480c-b5f6-31a03879558b",
-      "kind": "backdated",
-      "at": "2026-11-26T07:00:00",
-      "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
         "name": "Математика 7",
         "studentCount": 9
       },
@@ -458,27 +370,27 @@
         "endTime": "11:30"
       },
       "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": null
       },
       "by": {
-        "id": "89c9e3cd-6f24-5bab-8dcb-dd47eb00c21d",
+        "id": "275b388e-e47c-5ab6-a031-df5c73120d2f",
         "name": "Валиев Р.",
         "role": "owner"
       },
       "lateDays": 24,
       "reason": null,
-      "text": "Урок оформлен задним числом: на 24 дня позже даты урока",
+      "text": "Урок оформлен задним числом: на 24 дня позже даты урока; оформление: Валиев Р.",
       "canReturn": true
     },
     {
       "source": "audit",
-      "id": "5c365ca9-42fc-4041-9bf7-ffe92fbb032e",
-      "kind": "backdated",
-      "at": "2026-11-19T07:00:00",
+      "id": "9a6c7fd6-553f-4242-9ba0-705c0e7bc0bf",
+      "kind": "corrected",
+      "at": "2026-11-26T07:00:00",
       "group": {
-        "id": "8e241d36-c4e9-59b0-a54f-0d39fb77468e",
+        "id": "9e40c6cc-009e-5086-b0ab-cdce639c96a6",
         "name": "Физика 8",
         "studentCount": 3
       },
@@ -489,12 +401,105 @@
         "endTime": "15:30"
       },
       "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": null
       },
       "by": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "275b388e-e47c-5ab6-a031-df5c73120d2f",
+        "name": "Валиев Р.",
+        "role": "owner"
+      },
+      "lateDays": 9,
+      "reason": "Ошибся в отметках",
+      "text": "Отметки исправлены: Ошибся в отметках",
+      "canReturn": true
+    },
+    {
+      "source": "audit",
+      "id": "a37a05e7-b816-4adc-a810-4f9c20f62528",
+      "kind": "backdated",
+      "at": "2026-11-26T07:00:00",
+      "group": {
+        "id": "9e40c6cc-009e-5086-b0ab-cdce639c96a6",
+        "name": "Физика 8",
+        "studentCount": 3
+      },
+      "lesson": {
+        "lessonId": "lesson-thu",
+        "date": "2026-11-12",
+        "startTime": "14:00",
+        "endTime": "15:30"
+      },
+      "teacher": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+        "name": "Эргашев К.",
+        "role": null
+      },
+      "by": {
+        "id": "275b388e-e47c-5ab6-a031-df5c73120d2f",
+        "name": "Валиев Р.",
+        "role": "owner"
+      },
+      "lateDays": 14,
+      "reason": null,
+      "text": "Урок оформлен задним числом: на 14 дней позже даты урока; оформление: Валиев Р.",
+      "canReturn": true
+    },
+    {
+      "source": "audit",
+      "id": "e1e93416-d320-4faf-90e5-288cee4a1a82",
+      "kind": "lesson_added",
+      "at": "2026-11-26T07:00:00",
+      "group": {
+        "id": "9e40c6cc-009e-5086-b0ab-cdce639c96a6",
+        "name": "Физика 8",
+        "studentCount": 3
+      },
+      "lesson": {
+        "lessonId": "lesson-2d1208ab10",
+        "date": "2026-11-27",
+        "startTime": "16:00",
+        "endTime": "17:00"
+      },
+      "teacher": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+        "name": "Эргашев К.",
+        "role": null
+      },
+      "by": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+        "name": "Эргашев К.",
+        "role": "teacher"
+      },
+      "lateDays": null,
+      "reason": null,
+      "text": "Добавил урок в расписание",
+      "canReturn": null
+    },
+    {
+      "source": "audit",
+      "id": "4034d622-8782-4900-8ebe-eae913fe840e",
+      "kind": "backdated",
+      "at": "2026-11-19T07:00:00",
+      "group": {
+        "id": "9e40c6cc-009e-5086-b0ab-cdce639c96a6",
+        "name": "Физика 8",
+        "studentCount": 3
+      },
+      "lesson": {
+        "lessonId": "lesson-tue",
+        "date": "2026-11-17",
+        "startTime": "14:00",
+        "endTime": "15:30"
+      },
+      "teacher": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
+        "name": "Эргашев К.",
+        "role": null
+      },
+      "by": {
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -505,11 +510,11 @@
     },
     {
       "source": "audit",
-      "id": "6a3f20cd-c4d4-4ff8-a94a-3bf2cf23bab2",
+      "id": "fd0f88b2-8cc0-4e31-b3db-08e3c121cf84",
       "kind": "backdated",
       "at": "2026-11-16T07:00:00",
       "group": {
-        "id": "8e241d36-c4e9-59b0-a54f-0d39fb77468e",
+        "id": "9e40c6cc-009e-5086-b0ab-cdce639c96a6",
         "name": "Физика 8",
         "studentCount": 3
       },
@@ -520,12 +525,12 @@
         "endTime": "15:30"
       },
       "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": null
       },
       "by": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -536,11 +541,11 @@
     },
     {
       "source": "audit",
-      "id": "c636b21c-a856-4368-a1d8-814efdb1a0b9",
+      "id": "ea282240-74a8-4da1-abf7-9a21d06c34f7",
       "kind": "backdated",
       "at": "2026-11-15T07:00:00",
       "group": {
-        "id": "8e241d36-c4e9-59b0-a54f-0d39fb77468e",
+        "id": "9e40c6cc-009e-5086-b0ab-cdce639c96a6",
         "name": "Физика 8",
         "studentCount": 3
       },
@@ -551,12 +556,12 @@
         "endTime": "15:30"
       },
       "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": null
       },
       "by": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -566,17 +571,17 @@
       "canReturn": true
     },
     {
-      "id": "e9f48b95-2be2-4a68-8ed0-2fa573627363",
-      "batchId": "7c9391cd-54c0-44d2-9ee2-0db8d5556e85",
+      "id": "0f225500-b022-4cdb-a359-d7cc1eb3fdf7",
+      "batchId": "9e37b5f5-1bc4-446d-b258-8976834899a5",
       "status": "closed",
       "origin": "system",
       "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
         "name": "Математика 7",
         "studentCount": 9
       },
       "lesson": {
-        "lessonId": "one-off-dfdd5e18555b4b03",
+        "lessonId": "one-off-7fad196c1e43482a",
         "date": "2026-11-17",
         "startTime": "12:00",
         "endTime": "13:00",
@@ -586,7 +591,7 @@
         "exists": true
       },
       "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -623,21 +628,22 @@
       "waitingDays": null,
       "teacherCanMark": null,
       "canWithdraw": null,
+      "kindChange": null,
       "closedTrigger": "teacher_one_off",
       "source": "request"
     },
     {
-      "id": "485b6f3f-4d63-4c96-bdd4-16ae5f098586",
-      "batchId": "2a6e81be-cd9c-449f-a730-36c060972795",
+      "id": "190736fb-e42b-43f1-bb83-1b347d89ed32",
+      "batchId": "e5ea55a4-a9bb-460b-b41a-94f0c967f90c",
       "status": "closed",
       "origin": "system",
       "group": {
-        "id": "ecdf2e15-b2f4-535c-b19a-fd1ee29cc7e2",
+        "id": "00d8ff27-59b1-53d1-a32b-e48eb7b82540",
         "name": "Математика 7",
         "studentCount": 9
       },
       "lesson": {
-        "lessonId": "one-off-4355b83c525e47b9",
+        "lessonId": "one-off-6b3c557203f0449d",
         "date": "2026-11-14",
         "startTime": "12:00",
         "endTime": "13:00",
@@ -647,7 +653,7 @@
         "exists": true
       },
       "teacher": {
-        "id": "d643aac6-30cd-507d-a769-fd14de4438a8",
+        "id": "4e09a116-7295-5400-b571-00559e7bfbff",
         "name": "Эргашев К.",
         "role": "teacher"
       },
@@ -684,6 +690,7 @@
       "waitingDays": null,
       "teacherCanMark": null,
       "canWithdraw": null,
+      "kindChange": null,
       "closedTrigger": "teacher_one_off",
       "source": "request"
     }

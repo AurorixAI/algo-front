@@ -113,7 +113,7 @@ test("«Праздник, выходной»: no recalculation, the button names
   assert.equal(plain(await page.textContent('[data-testid="waiting-confirm"]')), "Подтвердить: праздник, выходной");
   await page.click('[data-testid="waiting-outcome-held"]');
   await page.waitForFunction(() => /Отмена снимается/.test(document.querySelector('[data-testid="waiting-caption"]')?.textContent ?? ""));
-  assert.equal(plain(await page.textContent('[data-testid="waiting-caption"]')), "Отмена снимается, преподаватель отметит посещаемость. Деньги считаются как за обычный урок.");
+  assert.equal(plain(await page.textContent('[data-testid="waiting-caption"]')), "Отмена снимается, урок отметит Эргашев К. Деньги считаются как за обычный урок.");
   assert.equal(plain(await page.textContent('[data-testid="waiting-confirm"]')), "Вернуть урок на отметку");
   await page.click('[data-testid="waiting-confirm"]');
   await page.waitForSelector('[role="dialog"]', { state: "detached" });
@@ -208,5 +208,17 @@ test("an administrator WITHOUT the money right who cancelled the past lesson him
   await page.waitForFunction(() => document.querySelectorAll('[data-testid="waiting-reported-row"]').length === 0);
   const sent = calls.filter((c) => c.method === "POST" && /withdraw-cancellation$/.test(c.path));
   assert.deepEqual(sent.map((c) => [c.path.includes(item.group.id), c.body]), [[true, { lessonId: item.lesson.lessonId, lessonDate: item.lesson.date, expectedKind: "unconfirmed" }]]);
+  await page.close();
+});
+
+test("LESSON-TAILS С9: «Урок был» of a lesson a SUBSTITUTE leads names the substitute (the real answer dry_run_confirm_substitute_leads): the window shows the server's sentence as it is", async () => {
+  const led = answer("dry_run_confirm_substitute_leads");
+  assert.equal(led.held_text, "Отмена снимается, урок отметит Петров П. Деньги считаются как за обычный урок.");
+  const run = await open(listServer({ extra: (r) => (r.method === "PUT" && KIND_PATH.test(r.path) && isDry(r) ? { json: led } : null) }));
+  const { page } = run;
+  await page.click(MON);
+  await page.click('[data-testid="waiting-outcome-held"]');
+  await page.waitForFunction((text) => (document.querySelector('[data-testid="waiting-caption"]')?.textContent ?? "").includes(text), "Петров П.", { timeout: 5000 });
+  assert.equal(plain(await page.textContent('[data-testid="waiting-caption"]')), led.held_text);
   await page.close();
 });

@@ -116,7 +116,12 @@ test("outcomes of a waiting cancellation: the sentence of the chosen outcome is 
   // by hand: 9 students × 50 000 = 450 000
   assert.equal(cap("centre", dry), "Перерасчёт 9 ученикам по 50 000 сум, всего 450 000 сум. Преподавателю урок не оплачивается.");
   assert.equal(cap("holiday", dry), "Ученикам: без перерасчёта. Преподавателю урок не оплачивается.");
-  assert.equal(cap("held", dry), "Отмена снимается, преподаватель отметит посещаемость. Деньги считаются как за обычный урок.");
+  assert.equal(cap("held", dry), "Отмена снимается, урок отметит Эргашев К. Деньги считаются как за обычный урок.", "LESSON-TAILS С9: the sentence NAMES who marks the lesson");
+  // with a substitute the one who leads the lesson is named (the real answer): the screen shows the field as it is
+  const led = answers("dry_run_confirm_substitute_leads");
+  assert.match(led.held_text, /^Отмена снимается, урок отметит \S+ \S+\. Деньги считаются как за обычный урок\.$/);
+  assert.notEqual(led.held_text, dry.held_text, "another person leads the lesson: another name");
+  assert.equal(cap("held", led), led.held_text);
   // every other real shape: the caption of each outcome is EXACTLY the field of the answer (no copy of a rule on the screen)
   for (const name of ["dry_run_confirm_centre", "dry_run_confirm_holiday", "dry_run_confirm_old_lesson", "dry_run_confirm_different_sums", "dry_run_confirm_recalc_off", "dry_run_confirm_archived",
     "dry_run_zero_packages", "dry_run_zero_nobody_charged", "dry_run_zero_one_off"]) {
@@ -258,7 +263,7 @@ test("the teacher's block: the waiting cancellations first (the nearest lesson),
     "Урок был — отметьте посещаемость", "Урок был — отметит администратор", "Отменён: праздник", "Разовый урок", "Разовый урок",
   ].sort());
   assert.deepEqual(ordered.filter((i) => i.outcome === "cancel_waiting").map((i) => i.canWithdraw), [false, true], "«Отозвать» only where the server says so");
-  assert.equal(Subs.myRequestLine(ordered[1]), "пн, 23.11 · Математика 7");
+  assert.equal(Subs.myRequestLine(ordered[1]), "пн, 23.11 · 10:00 · Математика 7");
   assert.equal(Subs.MY_REQUESTS_TITLE, "Запросы и изменения уроков");
   // a returned lesson: the teacher marks it (the window of the centre says so) or the administrator does
   const cancelOf = (date) => mine.items.find((i) => i.lesson.date === date && i.status === "cancelled");

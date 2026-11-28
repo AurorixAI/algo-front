@@ -124,6 +124,12 @@ export function OutcomeChip({ item, audience = "manager" }: { item: Substitution
   return <Chip tone={outcome.tone} testId="outcome-chip">{outcome.text}</Chip>;
 }
 
+/** LESSON-TAILS Э5: under (a phone: next to) the chip «Вид отмены изменён» - WHAT changed into what, as the server said it («по вине центра → праздник»); nothing without the phrase. */
+export function KindChangeLine({ item }: { item: SubstitutionItem }) {
+  if (!item.kindChange) return null;
+  return <p data-testid="kind-change" className="min-w-0 break-words text-xs text-slate-500 xl:mt-0.5">{item.kindChange}</p>;
+}
+
 /** «Когда»: the moment of the last event of the row, grey, one line. */
 export function WhenCell({ item }: { item: SubstitutionItem }) {
   return <span data-testid="when-cell" className="whitespace-nowrap text-xs text-slate-500">{lastActivityLabel(item)}</span>;

@@ -223,7 +223,7 @@ test("the names of the two «Отозвать» of the block are different: the 
   const names = await run.page.locator("button").evaluateAll((list) => list.map((b) => b.getAttribute("aria-label") || "").filter((name) => /^Отозвать/.test(name)));
   assert.equal(names.length, 2);
   assert.ok(names.some((n) => /^Отозвать запрос на замену: /.test(n)), names.join(" | "));
-  assert.ok(names.some((n) => /^Отозвать отмену урока: пн, 23\.11 · Математика 7$/.test(n)), names.join(" | "));
+  assert.ok(names.some((n) => /^Отозвать отмену урока: пн, 23\.11 · 10:00 · Математика 7$/.test(n)), names.join(" | "));
   assert.equal(new Set(names).size, 2);
   await run.page.close();
 });
