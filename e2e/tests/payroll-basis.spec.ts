@@ -89,6 +89,8 @@ test("no basis: the step and the sentence -> held -> the list and the calculatio
   await expect(submit).toBeDisabled();
   await changeWindow.getByRole("radio", { name: /^За оплаченные уроки/ }).check();
   await submit.click();
+  // the consequence on the screen first: the request of the window is done when the waiting line is shown
+  await expect(ownerPage.getByTestId("basis-pending")).toBeVisible();
   const waiting = await org.owner.api.get("/auth/org/payroll/basis");
   expect(waiting.pending).toMatchObject({ basis: "paid", words: PAID });
   await expect(ownerPage.getByTestId("basis-pending")).toContainText(waiting.pending_line);
