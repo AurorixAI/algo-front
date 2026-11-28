@@ -79,9 +79,9 @@ import {
 } from "@/components/attendance/attendance-ops-dialogs";
 import { LessonTeacherDialog, type LessonTeacherTarget } from "@/components/groups/lesson-teacher-dialog";
 import { LessonChips } from "@/components/substitutions/lesson-chips";
-import { UNDO_DECISION_LABEL, canUndoDecision, groupsBaseOf, purposeMarks, undoToastText } from "@/lib/one-off";
+import { UNDO_DECISION_LABEL, canUndoDecision, groupsBaseOf, undoToastText } from "@/lib/one-off";
 import { useAuthStore } from "@/lib/store";
-import { LESSON_CANCELLED_LABEL, assignmentNotes, directAssignToast, lessonLabel, lessonMarks, substitutionsHref, substitutionsPathFor } from "@/lib/substitutions";
+import { LESSON_CANCELLED_LABEL, assignmentNotes, directAssignToast, lessonLabel, substitutionsHref, substitutionsPathFor } from "@/lib/substitutions";
 import {
   conflictHeadline,
   examSyncNotice,
@@ -113,7 +113,7 @@ import { RETURN_LESSON_LABEL, RETURN_TO_REVIEW_LABEL, returnDoneText, returnRevi
 import { RECONCILE_DONE_TEXT } from "@/lib/lesson-reconcile";
 import { BACKDATED_LABEL, backdatedHintLines, correctionChipLabel, correctionHintLines } from "@/lib/attendance-corrections";
 import { nobodyCameQuestion } from "@/lib/attendance-ops";
-import { COLUMN_ACTION_HINT, headerChipPlan } from "@/lib/journal-chips";
+import { COLUMN_ACTION_HINT, headerChipPlan, headerMarkGroups } from "@/lib/journal-chips";
 import { ConfirmFooter } from "@/components/money/dialog-footer";
 import { LessonReturnDialog, ReturnToReviewDialog, type ReturnLessonTarget } from "@/components/groups/lesson-return-dialogs";
 import { missedCancelToast } from "@/lib/teacher-cancel";
@@ -1633,8 +1633,11 @@ export function GroupAttendanceJournal({
                     const teacherInfo = attendanceData?.lessonTeachers?.[key];
                     const teacherLabel = substituteLabel(teacherInfo);
                     // UX pack №26: at most two chips in the head of a column, the rest behind «ещё N»
+                    // LESSON-TAILS Э8: the weight order, the usual money of an extra lesson («входит в зарплату») is not a chip of the head
+                    const markGroups = headerMarkGroups({ request: attendanceData?.substitutionRequests?.[key], outcome: lesson.substitutionOutcome, lesson, manager: adminMode, link: { groupsBase: groupsBaseOf(user?.org_role), groupId } });
                     const chipPlan = headerChipPlan({
-                      marks: [...lessonMarks(attendanceData?.substitutionRequests?.[key], lesson.substitutionOutcome, { manager: adminMode }).filter((mark) => !(lessonStatus === "cancelled" && mark.text === LESSON_CANCELLED_LABEL)), ...purposeMarks(lesson, { groupsBase: groupsBaseOf(user?.org_role), groupId })],
+                      ...markGroups,
+                      state: markGroups.state.filter((mark) => !(lessonStatus === "cancelled" && mark.text === LESSON_CANCELLED_LABEL)),   // a cancelled lesson says it by the coloured line under the chips
                       teacherLabel: teacherLabel || null,
                       correctionLabel: correction && lessonStatus === "completed" ? correctionChipLabel(correction) : null,
                       backdatedLabel: attendanceData?.backdated?.[key] ? BACKDATED_LABEL : null,

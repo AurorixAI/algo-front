@@ -1,10 +1,25 @@
 /**
- * The chips in the head of a column of the group journal (UX pack №26): at most TWO - the ones that matter most - the rest is behind «ещё N» (a hint with their words).  The order of weight:
- * the marks of a lesson (the decision about an additional lesson, a substitution, a request) → who held it (a substitute) → «исправлен» → «задним числом».  Pure: no React.
+ * The chips in the head of a column of the group journal (UX pack №26, LESSON-TAILS Э8): at most TWO - the ones that matter most - the rest is behind «ещё N» (a hint with their words).  The order of weight:
+ * (1) what asks for an ACTION (the waiting request «Ждёт замены» / «Вы запросили замену», the money «ждёт решения» / «решите после урока» / «решит владелец») →
+ * (2) the state of the lesson («Урок перенесён на …», «Урок отменён») → (3) the kind of the lesson («Дополнительный», «Отработка …», «Отработан → …») → (4) who held it («Замена: …») →
+ * (5) the other exceptions of the pay («не входит в зарплату») → (6) «исправлен» → (7) «задним числом».
+ * What is the USUAL case is not a chip of the head: the money of an additional lesson that is IN the salary (`money === "paid"`) - the schedule and the cards of the lesson still say it.
+ * Pure: no React; every decision is made on the CODE of the server (`money`, the kind of the mark), never on its words.
  */
 import type { LessonMark } from "./substitutions";
+import { lessonMarks } from "./substitutions";
+import { purposeMarks, type LessonPurposeFields, type PurposeMark } from "./one-off";
+import type { SubstitutionOutcome, SubstitutionRequestMark } from "./substitution-types";
 
 export const JOURNAL_HEAD_CHIPS_MAX = 2;
+
+/** The marks of one lesson by their weight (see above); `payment` = the exceptions of the pay (the usual «входит в зарплату» is not among them). */
+export interface HeaderMarkGroups {
+  action: LessonMark[];
+  state: LessonMark[];
+  kind: LessonMark[];
+  payment: LessonMark[];
+}
 
 export interface HeaderChipPlan {
   marks: LessonMark[];
@@ -15,22 +30,56 @@ export interface HeaderChipPlan {
   hidden: string[];
 }
 
-export function headerChipPlan(input: { marks: ReadonlyArray<LessonMark>; teacherLabel: string | null; correctionLabel: string | null; backdatedLabel: string | null; max?: number }): HeaderChipPlan {
+/**
+ * Sorts the marks of a lesson into the groups of the weight.  The marks of the request and of the outcome come from `lessonMarks` (asked apart: the request is an action, the outcome is a state);
+ * the marks of the purpose come from `purposeMarks` (not changed) and are told by WHICH FIELD of the lesson they were made from: `purposeLabel` / `madeUpBy` = the kind, `moneyLabel` = the money,
+ * whose CODE (`money`) decides: `wait` asks for an action, `paid` is the usual case (dropped), `none` is an exception of the pay.
+ */
+export function headerMarkGroups(input: {
+  request: SubstitutionRequestMark | null | undefined;
+  outcome: SubstitutionOutcome | null | undefined;
+  lesson: LessonPurposeFields | null | undefined;
+  manager: boolean;
+  link?: { groupsBase?: string | null; groupId?: string | null };
+}): HeaderMarkGroups {
+  const groups: HeaderMarkGroups = { action: [], state: [], kind: [], payment: [] };
+  groups.action.push(...lessonMarks(input.request, null, { manager: input.manager }));
+  groups.state.push(...lessonMarks(null, input.outcome, { manager: input.manager }));
+  const lesson = input.lesson;
+  const moneyText = (lesson?.moneyLabel ?? "").trim();
+  for (const mark of purposeMarks(lesson, input.link ?? {}) as PurposeMark[]) {
+    if (moneyText && lesson?.money && mark.text === moneyText) {
+      if (lesson.money === "wait") groups.action.push(mark);
+      else if (lesson.money !== "paid") groups.payment.push(mark);
+      continue;
+    }
+    groups.kind.push(mark);
+  }
+  return groups;
+}
+
+export function headerChipPlan(input: HeaderMarkGroups & { teacherLabel: string | null; correctionLabel: string | null; backdatedLabel: string | null; max?: number }): HeaderChipPlan {
   const max = input.max ?? JOURNAL_HEAD_CHIPS_MAX;
   let room = max;
-  const marks = input.marks.slice(0, room);
-  room -= marks.length;
-  const hidden = input.marks.slice(marks.length).map((mark) => mark.text);
-  const take = (label: string | null): boolean => {
-    if (!label) return false;
-    if (room > 0) { room -= 1; return true; }
-    hidden.push(label);
-    return false;
+  const shown: LessonMark[] = [];
+  const hidden: string[] = [];
+  let teacher = false;
+  let correction = false;
+  let backdated = false;
+  const take = (label: string | null, accept: () => void): void => {
+    if (!label) return;
+    if (room > 0) { room -= 1; accept(); } else hidden.push(label);
   };
-  const teacher = take(input.teacherLabel);
-  const correction = take(input.correctionLabel);
-  const backdated = take(input.backdatedLabel);
-  return { marks: [...marks], teacher, correction, backdated, hidden };
+  // the weight order is the order of these calls
+  const marks = (list: readonly LessonMark[]): void => { for (const mark of list) take(mark.text, () => shown.push(mark)); };
+  marks(input.action);
+  marks(input.state);
+  marks(input.kind);
+  take(input.teacherLabel, () => { teacher = true; });
+  marks(input.payment);
+  take(input.correctionLabel, () => { correction = true; });
+  take(input.backdatedLabel, () => { backdated = true; });
+  return { marks: shown, teacher, correction, backdated, hidden };
 }
 
 /**

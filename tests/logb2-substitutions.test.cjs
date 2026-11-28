@@ -745,7 +745,8 @@ test("[T1] the lesson panels carry the control and the teacher's dashboard carri
   assert.match(read("src/lib/lesson-panel-data.ts"), /journal\?\.substitutionRequests\?\.\[key\]/);
   assert.match(schedule, /occurrenceChips\(l, user\?\.id, \{ groupsBase: groupsBaseOf\(user\?\.org_role\) \}\)/);
   // the journal and the schedule overview of the owner / administrator carry the marks
-  assert.match(read("src/components/groups/group-attendance-journal.tsx"), /lessonMarks\(attendanceData\?\.substitutionRequests\?\.\[key\]/);
+  assert.match(read("src/components/groups/group-attendance-journal.tsx"), /headerMarkGroups\(\{ request: attendanceData\?\.substitutionRequests\?\.\[key\]/);   // LESSON-TAILS Э8: the marks of the request are read by the weight of the head
+  assert.match(read("src/lib/journal-chips.ts"), /lessonMarks\(input\.request, null,/);
   assert.match(read("src/components/groups/group-schedule-overview.tsx"), /lessonMarks\(attendance\?\.substitutionRequests\?\.\[key\]/);
   assert.match(read("src/components/students/student-profile-view.tsx"), /<StudentLessonsList lessons=\{attendanceSummary\.lessons\} notices=\{attendanceSummary\.notices\}/);
 });

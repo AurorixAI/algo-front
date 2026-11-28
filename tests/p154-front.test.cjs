@@ -405,7 +405,10 @@ test("A: the chips of a lesson - the purpose, the money (by the role's own words
   // the teacher's schedule, the dashboard, the group page, the journal and the card of a student all use it
   const chips = S.occurrenceChips({ groupName: "7-А", purpose: "extra", purposeLabel: "Дополнительный", money: "none", moneyLabel: "без оплаты" }, "u1");
   assert.deepEqual(chips.map((c) => c.text), ["Дополнительный", "без оплаты"]);
-  for (const file of ["src/components/groups/group-schedule-overview.tsx", "src/components/groups/group-attendance-journal.tsx"]) assert.match(read(file), /purposeMarks\(lesson, \{ groupsBase: groupsBaseOf\(/, file);
+  assert.match(read("src/components/groups/group-schedule-overview.tsx"), /purposeMarks\(lesson, \{ groupsBase: groupsBaseOf\(/);
+  // LESSON-TAILS Э8: the journal reads the purpose marks (with the same link of the make-up) through the weight of the head (`headerMarkGroups` calls `purposeMarks`)
+  assert.match(read("src/components/groups/group-attendance-journal.tsx"), /headerMarkGroups\(\{[^\n]*lesson, manager: adminMode, link: \{ groupsBase: groupsBaseOf\(/);
+  assert.match(read("src/lib/journal-chips.ts"), /purposeMarks\(lesson, input\.link \?\? \{\}\)/);
   const rows = S.studentLessonRows([{ lesson_id: "l1", date: "2026-11-05", group_name: "7-А", status: "present", purpose: "makeup", purposeLabel: "Отработка за пн 02.11", money: "paid" }], [], () => "Был");
   assert.equal(rows[0].purposeText, "Отработка за пн 02.11");
   assert.match(read("src/components/students/student-lessons-list.tsx"), /row\.purposeText/);
