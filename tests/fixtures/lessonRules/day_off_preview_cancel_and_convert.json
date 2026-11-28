@@ -1,0 +1,67 @@
+{
+  "dateFrom": "2026-11-23",
+  "dateTo": "2026-11-30",
+  "cancellable": [
+    {
+      "groupId": "0721733b-e316-54e2-add2-56e48748bd87",
+      "groupName": "Г",
+      "lessonId": "lesson-mon",
+      "date": "2026-11-30",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "reason": null,
+      "code": null
+    },
+    {
+      "groupId": "8723ce56-7d25-5dcf-b607-e71ab3a03e4c",
+      "groupName": "Г2",
+      "lessonId": "lesson-mon2",
+      "date": "2026-11-30",
+      "startTime": "14:00",
+      "endTime": "15:30",
+      "reason": null,
+      "code": null
+    }
+  ],
+  "blocked": [
+    {
+      "groupId": "0721733b-e316-54e2-add2-56e48748bd87",
+      "groupName": "Г",
+      "lessonId": "lesson-wed",
+      "date": "2026-11-25",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "reason": "Урок уже прошёл или идёт: закройте его в журнале (отметьте посещаемость или «Урока не было»)",
+      "code": null
+    }
+  ],
+  "convertible": [
+    {
+      "groupId": "0721733b-e316-54e2-add2-56e48748bd87",
+      "groupName": "Г",
+      "lessonId": "lesson-mon",
+      "date": "2026-11-23",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "reason": null,
+      "code": null
+    },
+    {
+      "groupId": "8723ce56-7d25-5dcf-b607-e71ab3a03e4c",
+      "groupName": "Г2",
+      "lessonId": "lesson-mon2",
+      "date": "2026-11-23",
+      "startTime": "14:00",
+      "endTime": "15:30",
+      "reason": null,
+      "code": null
+    }
+  ],
+  "alreadyCancelled": 0,
+  "groups": 2,
+  "examServiceDown": false,
+  "text": "Будут отменены 2 урока в 2 группах: Г, Г2",
+  "substitutesNote": null,
+  "title": "Будут отменены 2 урока в 2 группах",
+  "examsNote": "Экзамены, снятые с уроков, при отмене выходного не вернутся — назначьте заново"
+}

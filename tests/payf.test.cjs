@@ -213,8 +213,7 @@ test("2. the words: the span, the line of the journal, the warning of a new less
   assert.equal(F.dayOffWarning({ reason: "Хайит" }), "Это выходной день центра («Хайит»). Урок всё равно можно добавить.");
   assert.equal(F.dayOffWarning(null), null);
   assert.equal(plain(F.dayOffLessonLine({ groupId: "g", groupName: "Группа 5", lessonId: "l", date: "2026-10-21", startTime: "10:00", endTime: "11:00", reason: "У урока идёт экзамен" })), "ср, 21 октября · 10:00–11:00 · Группа 5 — У урока идёт экзамен");
-  assert.equal(F.dayOffSummary({ text: "Будут отменены 4 урока в 4 группах: Группа 1, Группа 2, Группа 3, Группа 4" }), "Будут отменены 4 урока в 4 группах");
-  assert.equal(F.dayOffSummary({ text: "Уроков для отмены нет" }), "Уроков для отмены нет");
+  assert.equal(F.dayOffSummary, undefined, "LESSON-TAILS Э2: the sentence over the list is the server's `title`; the screen does not cut the text by the colon");
 });
 
 test("2. the student's card says «Урок отменён: выходной (Хайит)»; any other cancellation still has no reason", () => {

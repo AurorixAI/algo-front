@@ -6,7 +6,7 @@ import { orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
 import { REASON_MIN } from "@/lib/payments";
 import { REASON_LIMITS } from "@/lib/reason-rules";
-import { DAY_OFF_LIST_PREVIEW, DAY_OFF_MONEY_LINE, EXAMS_NOTE, dayOffBody, dayOffDatesError, dayOffError, dayOffLessonLine, dayOffPreviewBody, dayOffSummary, sortDayOffLessons, type DayOffApplied, type DayOffForm, type DayOffPlan } from "@/lib/payf";
+import { DAY_OFF_LIST_PREVIEW, DAY_OFF_MONEY_LINE, EXAMS_NOTE, dayOffBody, dayOffDatesError, dayOffError, dayOffLessonLine, dayOffPreviewBody, sortDayOffLessons, type DayOffApplied, type DayOffForm, type DayOffPlan } from "@/lib/payf";
 import { DateInput } from "@/components/ui/date-input";
 import { Modal } from "@/components/ui/modal";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
@@ -159,10 +159,11 @@ export function DayOffDialog({ open, onClose, onDone }: { open: boolean; onClose
           {checking && <p className="flex items-center gap-1.5 text-xs text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" />Проверяем уроки…</p>}
           {!checking && plan && (
             <>
-              <p className="text-sm font-medium text-slate-900" data-testid="day-off-plan-text">{dayOffSummary(plan)}</p>
+              <p className="text-sm font-medium text-slate-900" data-testid="day-off-plan-text">{plan.title}</p>
               {plan.alreadyCancelled > 0 && <p className="text-xs text-slate-500">Уже отменено раньше: {plan.alreadyCancelled}</p>}
               <DayOffLessonList title="Будут отменены" lessons={plan.cancellable} tone="ok" testId="day-off-cancellable" hideTitle />
               <DayOffLessonList title="Отмена будет переведена в праздник" lessons={plan.convertible ?? []} tone="ok" testId="day-off-convertible" />
+              {plan.substitutesNote && <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900" data-testid="day-off-substitutes-note">{plan.substitutesNote}</p>}
               <DayOffLessonList title="Не будут отменены" lessons={plan.blocked} tone="warn" testId="day-off-blocked" />
               {plan.cancellable.length + (plan.convertible ?? []).length > 0 && <p className="text-xs text-slate-700" data-testid="day-off-money">{DAY_OFF_MONEY_LINE}</p>}
               <p className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700" data-testid="day-off-exams-note"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />{plan.examsNote ?? EXAMS_NOTE}</p>

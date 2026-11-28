@@ -1,0 +1,61 @@
+{
+  "dayOff": {
+    "id": "6e29ce41-1b3d-480f-9d7c-b3ad46724799",
+    "dateFrom": "2026-11-23",
+    "dateTo": "2026-11-30",
+    "reason": "Хайит",
+    "createdAt": "2026-11-26T07:00:00",
+    "createdByName": "Усманов Улугбек",
+    "voidedAt": null,
+    "active": true,
+    "incomplete": false
+  },
+  "restored": [
+    {
+      "groupId": "0721733b-e316-54e2-add2-56e48748bd87",
+      "groupName": "Г",
+      "lessonId": "lesson-mon",
+      "date": "2026-11-30",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "reason": null,
+      "code": null
+    },
+    {
+      "groupId": "8723ce56-7d25-5dcf-b607-e71ab3a03e4c",
+      "groupName": "Г2",
+      "lessonId": "lesson-mon2",
+      "date": "2026-11-30",
+      "startTime": "14:00",
+      "endTime": "15:30",
+      "reason": null,
+      "code": null
+    }
+  ],
+  "kept": [
+    {
+      "groupId": "0721733b-e316-54e2-add2-56e48748bd87",
+      "groupName": "Г",
+      "lessonId": "lesson-mon",
+      "date": "2026-11-23",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "reason": "Ручная отмена: вернулась в «Ждут решения»",
+      "code": "waiting_again"
+    },
+    {
+      "groupId": "8723ce56-7d25-5dcf-b607-e71ab3a03e4c",
+      "groupName": "Г2",
+      "lessonId": "lesson-mon2",
+      "date": "2026-11-23",
+      "startTime": "14:00",
+      "endTime": "15:30",
+      "reason": "Ручная отмена: вид «по вине центра» возвращён",
+      "code": "centre_again"
+    }
+  ],
+  "dryRun": true,
+  "summary": "Вернём в расписание: 2 урока; снова будут ждать решения: 1 урок; останутся отменёнными: 1 урок",
+  "examsNote": "Если с этих уроков снимались экзамены — назначьте их заново",
+  "warnings": []
+}

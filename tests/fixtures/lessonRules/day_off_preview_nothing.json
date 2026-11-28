@@ -1,0 +1,25 @@
+{
+  "dateFrom": "2026-11-25",
+  "dateTo": "2026-11-25",
+  "cancellable": [],
+  "blocked": [
+    {
+      "groupId": "45f3ca20-69d5-5c84-8efb-e8473c9cd91e",
+      "groupName": "Г",
+      "lessonId": "lesson-wed",
+      "date": "2026-11-25",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "reason": "Урок уже проведён",
+      "code": null
+    }
+  ],
+  "convertible": [],
+  "alreadyCancelled": 0,
+  "groups": 0,
+  "examServiceDown": false,
+  "text": "Уроков для отмены нет",
+  "substitutesNote": null,
+  "title": "Уроков для отмены нет",
+  "examsNote": "Экзамены, снятые с уроков, при отмене выходного не вернутся — назначьте заново"
+}

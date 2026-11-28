@@ -1,0 +1,25 @@
+{
+  "dateFrom": "2026-11-30",
+  "dateTo": "2026-11-30",
+  "cancellable": [
+    {
+      "groupId": "7be7fd7c-3445-5210-9d8b-edb6c55aa52a",
+      "groupName": "Г",
+      "lessonId": "lesson-mon",
+      "date": "2026-11-30",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "reason": null,
+      "code": null
+    }
+  ],
+  "blocked": [],
+  "convertible": [],
+  "alreadyCancelled": 0,
+  "groups": 1,
+  "examServiceDown": false,
+  "text": "Будет отменён 1 урок в 1 группе: Г",
+  "substitutesNote": "Замены на отменяемых уроках снимутся и при отмене выходного не вернутся: 1 (30.11 · Г · 10:00–11:30 · Петров П.)",
+  "title": "Будет отменён 1 урок в 1 группе",
+  "examsNote": "Экзамены, снятые с уроков, при отмене выходного не вернутся — назначьте заново"
+}

@@ -43,9 +43,9 @@ test("[2] the dialog «Преподаватель урока»: only teachers ar
 });
 
 test("[5] the dry run of a day off: the sentence, then the lessons «группа · дата · время»; the blocked ones apart with the reason", () => {
-  assert.equal(F.dayOffSummary({ text: "Будут отменены 4 урока в 4 группах: А, Б, В, Г" }), "Будут отменены 4 урока в 4 группах");
+  assert.equal(F.dayOffSummary, undefined, "the sentence is the server's `title`: no cutting of the text by the colon on the screen");
   const dialog = read("src/components/schedule/day-off-dialog.tsx");
-  assert.match(dialog, /dayOffSummary\(plan\)/);
+  assert.match(dialog, /\{plan\.title\}/);
   assert.match(dialog, /title="Будут отменены" lessons=\{plan\.cancellable\}/);
   assert.match(dialog, /title="Не будут отменены" lessons=\{plan\.blocked\}/);
   assert.equal(F.dayOffLessonLine({ groupId: "g", groupName: "Группа 3", lessonId: "l", date: "2026-11-04", startTime: "10:00", endTime: "11:00", reason: null }), "ср, 4 ноября · 10:00⁠–⁠11:00 · Группа 3");

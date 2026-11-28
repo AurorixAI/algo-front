@@ -127,7 +127,12 @@ export interface DayOffLesson {
   endTime: string | null;
   /** Why a lesson is not cancelled / not given back. */
   reason: string | null;
+  /** The reason of a lesson that stays cancelled after «Отменить выходной» as a code (`KEPT_*`): the screen groups by it, never by the words of `reason`. */
+  code?: DayOffKeptCode | null;
 }
+
+/** `kept[].code` of the server: why a lesson stays cancelled after «Отменить выходной» (`waiting_again`: it is back in «Ждут решения», so it is NOT «останется отменённым»). */
+export type DayOffKeptCode = "waiting_again" | "centre_again" | "other_day_off" | "started" | "not_restorable";
 
 export interface DayOffPlan {
   dateFrom: string;
@@ -140,8 +145,12 @@ export interface DayOffPlan {
   groups: number;
   /** Exam-service did not answer: the lessons after the first one are not checked (listed as «сервис экзаменов недоступен»). */
   examServiceDown?: boolean;
-  /** «Будут отменены 4 урока в 4 группах: …» */
+  /** «Будут отменены 4 урока в 4 группах: …» (the names of the groups after the colon; the screen shows `title`). */
   text: string;
+  /** The server's sentence over the list: «Будут отменены 4 урока в 4 группах» / «Новых отмен не будет» / «Уроков для отмены нет». */
+  title: string;
+  /** «Замены на отменяемых уроках снимутся и при отмене выходного не вернутся: N (…)»; `null` when no lesson has a substitute. */
+  substitutesNote?: string | null;
   /** «Экзамены, снятые с уроков, при отмене выходного не вернутся — назначьте заново» (the server's words). */
   examsNote?: string;
 }
@@ -168,6 +177,8 @@ export interface DayOffApplied {
   alreadyCancelled: number;
   /** false: exam-service stopped the loop; «Продолжить» (`apply`) finishes it. */
   complete?: boolean;
+  /** The server's sum: «Выходной назначен: отменено уроков 2, отмена переведена в праздник: 2, не отменены 1.» */
+  summary: string;
 }
 
 export interface DayOffVoided {
@@ -175,6 +186,8 @@ export interface DayOffVoided {
   restored: DayOffLesson[];
   kept: DayOffLesson[];
   dryRun: boolean;
+  /** The server's sum («Вернём в расписание: 2 урока; снова будут ждать решения: 1 урок; останутся отменёнными: 1 урок» / «Выходной отменён. В расписание вернулось: …»). */
+  summary: string;
   examsNote?: string;
   /** W1: `SUBSTITUTE_NOT_RESTORED` - a lesson that came back WITHOUT the substitute the day off had taken off it (the administrator assigns again). */
   warnings?: DayOffWarning[];
@@ -273,71 +286,50 @@ export function sortDayOffLessons<T extends Pick<DayOffLesson, "date" | "startTi
   return [...lessons].sort((a, b) => a.date.localeCompare(b.date) || (a.startTime ?? "").localeCompare(b.startTime ?? "") || (a.groupName ?? "").localeCompare(b.groupName ?? "", "ru"));
 }
 
-/** What a lesson kept cancelled says about itself, in the singular and the plural («1 урок уже начался» / «2 урока уже начались»). */
-const KEPT_REASONS: ReadonlyArray<{ test: RegExp; one: string; many: string }> = [
-  { test: /начал/i, one: "уже начался", many: "уже начались" },
-  { test: /изменён после|изменен после/i, one: "изменён после выходного", many: "изменены после выходного" },
-  { test: /в прошлом|прошёл|прошел/i, one: "уже прошёл", many: "уже прошли" },
-  { test: /групп\S* закрыт|в архиве/i, one: "в закрытой группе", many: "в закрытой группе" },
-  { test: /другой выходной/i, one: "входит в другой выходной", many: "входят в другой выходной" },
-  { test: /ручн/i, one: "отменён вручную", many: "отменены вручную" },
-];
+/** What a lesson kept cancelled says about itself, by the CODE of the server, in the singular and the plural («1 урок уже начался» / «2 урока уже начались»).  `not_restorable` has no entry: its reason differs per lesson, the server's sentence is shown as it is. */
+const KEPT_SHORT: Partial<Record<DayOffKeptCode, { one: string; many: string }>> = {
+  started: { one: "уже начался", many: "уже начались" },
+  other_day_off: { one: "входит в другой выходной", many: "входят в другой выходной" },
+  centre_again: { one: "отменён вручную", many: "отменены вручную" },
+};
 
-/** The server's reason of a lesson that stays cancelled, put shortly; `null` when it adds nothing to the title «Останутся отменёнными». */
-export function keptReasonShort(reason: string | null | undefined, plural = false): string | null {
-  const text = (reason ?? "").trim();
-  if (!text) return null;
-  const known = KEPT_REASONS.find((entry) => entry.test.test(text));
+/** The reason of a lesson that stays cancelled, put shortly by its code; the server's own sentence for a code without a short form; `null` when there is nothing to add to «Останутся отменёнными». */
+export function keptReasonShort(lesson: Pick<DayOffLesson, "reason" | "code">, plural = false): string | null {
+  const known = lesson.code ? KEPT_SHORT[lesson.code] : undefined;
   if (known) return plural ? known.many : known.one;
-  const rest = text.replace(/[:—–-]?\s*остаётся отменённым\.?$/i, "").replace(/\.$/, "").trim();
-  return !rest || /^(остаётся|остается|отменён|отменен)/i.test(rest) ? null : rest;
+  return (lesson.reason ?? "").trim() || null;
 }
 
 export const KEPT_TITLE = "Останутся отменёнными";
+/** The lessons that come back to «Ждут решения» after «Отменить выходной» are a list of their own: they do not stay «отменёнными». */
+export const WAITING_AGAIN_TITLE = "Снова будут ждать решения";
+
+/** The lessons of «Отменить выходной» that stay as they are: the ones that wait for a decision again (`waiting_again`) and the ones that stay cancelled. */
+export function keptSplit(kept: readonly DayOffLesson[]): { waiting: DayOffLesson[]; cancelled: DayOffLesson[] } {
+  return { waiting: kept.filter((lesson) => lesson.code === "waiting_again"), cancelled: kept.filter((lesson) => lesson.code !== "waiting_again") };
+}
 
 /**
- * The block «Останутся отменёнными»: when EVERY lesson has the same short reason it moves into the title («Останутся отменёнными — отменены вручную») and the lines have no suffix;
- * different reasons stay on their lines.
+ * The block «Останутся отменёнными» (without the lessons that wait for a decision again): when EVERY lesson has the same short reason it moves into the title
+ * («Останутся отменёнными — отменены вручную») and the lines have no suffix; different reasons stay on their lines.
  */
 export function keptBlock(kept: readonly DayOffLesson[]): { title: string; lessons: DayOffLesson[] } {
-  const lessons = keptLessonsForList(kept);
-  const reasons = new Set(lessons.map((lesson) => lesson.reason));
-  const common = lessons.length > 0 && reasons.size === 1 ? keptReasonShort(kept[0].reason, true) : null;
+  const cancelled = keptSplit(kept).cancelled;
+  const lessons = keptLessonsForList(cancelled);
+  const codes = new Set(cancelled.map((lesson) => lesson.code ?? null));
+  const common = cancelled.length > 0 && codes.size === 1 && cancelled[0].code && KEPT_SHORT[cancelled[0].code] ? keptReasonShort(cancelled[0], true) : null;
   if (!common) return { title: KEPT_TITLE, lessons };
   return { title: `${KEPT_TITLE} — ${common}`, lessons: lessons.map((lesson) => ({ ...lesson, reason: null })) };
 }
 
-/** The lessons of «Останутся отменёнными» with the reason put shortly (and dropped when it only repeats the title). */
+/** The lessons of «Останутся отменёнными» with the reason put shortly. */
 export function keptLessonsForList(kept: readonly DayOffLesson[]): DayOffLesson[] {
-  return kept.map((lesson) => ({ ...lesson, reason: keptReasonShort(lesson.reason) }));
+  return kept.map((lesson) => ({ ...lesson, reason: keptReasonShort(lesson) }));
 }
 
 /** «1 урок» / «2 урока» / «5 уроков». */
 export function lessonsCount(count: number): string {
   return `${count} ${pluralRu(count, ["урок", "урока", "уроков"])}`;
-}
-
-/**
- * The sum of «Отменить выходной» in words: «Вернём в расписание 22 урока.» and, per reason, «1 урок уже начался — останется отменённым.»
- * (the form of the word follows the number: 1 урок … останется / 2 урока … останутся).
- */
-export function voidSummary(plan: Pick<DayOffVoided, "restored" | "kept">): string {
-  const lesson = lessonsCount;
-  const restored = plan.restored.length;
-  const parts = [restored > 0 ? `Вернём в расписание ${lesson(restored)}.` : "В расписание не вернётся ни один урок."];
-  const groups = new Map<string, { count: number; entry: (typeof KEPT_REASONS)[number] | null }>();
-  for (const item of plan.kept) {
-    const entry = KEPT_REASONS.find((candidate) => candidate.test.test(item.reason ?? "")) ?? null;
-    const key = entry ? entry.one : "";
-    const found = groups.get(key);
-    if (found) found.count += 1; else groups.set(key, { count: 1, entry });
-  }
-  for (const { count, entry } of groups.values()) {
-    const single = pluralRu(count, ["1", "2", "2"]) === "1";
-    const verb = single ? "останется отменённым" : "останутся отменёнными";
-    parts.push(entry ? `${lesson(count)} ${single ? entry.one : entry.many} — ${verb}.` : `${lesson(count)} — ${verb}.`);
-  }
-  return parts.join(" ");
 }
 
 /**
@@ -357,13 +349,6 @@ export function dayOffNotRestoredLine(warning: DayOffWarning, lessons: readonly 
   });
   const who = (warning.substituteName ?? "").trim();
   return `${line ? `${line} — ` : ""}${who ? `была замена: ${who}` : "была замена"}`;
-}
-
-/** The sentence of a dry run without the names of the groups after the colon («Будут отменены 4 урока в 4 группах»): the lessons are listed under it one by one. */
-export function dayOffSummary(plan: Pick<DayOffPlan, "text">): string {
-  const text = plan.text ?? "";
-  const colon = text.indexOf(":");
-  return colon > 0 ? text.slice(0, colon) : text;
 }
 
 /** R3 #1 (I-6): a day off cancels the lessons of every group at once - deductions of the students and the pay of the teachers move with it: the owner and an administrator with the money right give and cancel it. */

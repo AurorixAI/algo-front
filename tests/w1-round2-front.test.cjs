@@ -76,30 +76,26 @@ test("#155 (2): a list of more than five shows five and «Показать вс�
   assert.equal(F.DAY_OFF_LIST_PREVIEW, 5);
 });
 
-test("#155 (3): the sum says «Вернём в расписание 22 урока.» with the right form of the word, and the kept ones by their reason", () => {
-  const kept = (reason) => ({ ...lesson(9), reason });
-  assert.equal(F.voidSummary({ restored: Array(22).fill(lesson(1)), kept: [] }), "Вернём в расписание 22 урока.");
-  assert.equal(F.voidSummary({ restored: [lesson(1)], kept: [] }), "Вернём в расписание 1 урок.");
-  assert.equal(F.voidSummary({ restored: Array(5).fill(lesson(1)), kept: [] }), "Вернём в расписание 5 уроков.");
-  assert.equal(F.voidSummary({ restored: Array(21).fill(lesson(1)), kept: [] }), "Вернём в расписание 21 урок.");
-  assert.equal(F.voidSummary({ restored: Array(11).fill(lesson(1)), kept: [] }), "Вернём в расписание 11 уроков.");
-  assert.equal(F.voidSummary({ restored: [], kept: [] }), "В расписание не вернётся ни один урок.");
-  assert.equal(F.voidSummary({ restored: Array(22).fill(lesson(1)), kept: [kept("Урок сегодня уже начался: остаётся отменённым")] }), "Вернём в расписание 22 урока. 1 урок уже начался — останется отменённым.");
-  assert.equal(F.voidSummary({ restored: [lesson(1)], kept: [kept("Урок изменён после выходного"), kept("Урок уже изменён после выходного")] }), "Вернём в расписание 1 урок. 2 урока изменены после выходного — останутся отменёнными.");
-  assert.equal(F.voidSummary({ restored: [], kept: [kept("Урок уже в прошлом"), kept("Группа закрыта")] }), "В расписание не вернётся ни один урок. 1 урок уже прошёл — останется отменённым. 1 урок в закрытой группе — останется отменённым.");
-  assert.equal(F.voidSummary({ restored: [], kept: [kept("что-то своё")] }).endsWith("1 урок — останется отменённым."), true, "an unknown reason is not invented");
+test("#155 (3) / LESSON-TAILS Э3: the sum of «Отменить выходной» is the SERVER's sentence (`summary`); the screen has no sum of its own", () => {
+  assert.equal(F.voidSummary, undefined, "the words of the sum (the form of «урок», «останется / останутся») live on the server");
+  const { VoidPlanBody } = require(path.join(root, "src/components/schedule/days-off-panel.tsx"));
+  const draw = (plan) => text(renderToStaticMarkup(React.createElement(VoidPlanBody, { plan: { warnings: [], ...plan } })));
+  assert.match(draw({ summary: "Вернём в расписание: 22 урока", restored: Array(22).fill(lesson(1)), kept: [] }), /^Вернём в расписание: 22 урока /);
+  assert.match(draw({ summary: "В расписание не вернётся ни один урок", restored: [], kept: [] }), /^В расписание не вернётся ни один урок$/);
 });
 
-test("#155 (2): the reason in «Останутся отменёнными» is short and only when it differs from the title", () => {
-  assert.equal(F.keptReasonShort("Урок сегодня уже начался: остаётся отменённым"), "уже начался");
-  assert.equal(F.keptReasonShort("Урок изменён после выходного"), "изменён после выходного");
-  assert.equal(F.keptReasonShort("Дата входит в другой выходной"), "входит в другой выходной");
-  assert.equal(F.keptReasonShort("Ручная отмена: вид «по вине центра» возвращён"), "отменён вручную");
-  assert.equal(F.keptReasonShort("Остаётся отменённым"), null, "it repeats the title");
-  assert.equal(F.keptReasonShort(null), null);
-  assert.equal(F.keptReasonShort("Нужно проверить"), "Нужно проверить");
+test("#155 (2) / LESSON-TAILS Э3: the reason in «Останутся отменёнными» is short BY THE CODE of the server and only when it differs from the title", () => {
+  const code = (value, reason) => ({ reason, code: value });
+  assert.equal(F.keptReasonShort(code("started", "Урок сегодня уже начался: остаётся отменённым")), "уже начался");
+  assert.equal(F.keptReasonShort(code("other_day_off", "Дата входит в другой выходной")), "входит в другой выходной");
+  assert.equal(F.keptReasonShort(code("centre_again", "Ручная отмена: вид «по вине центра» возвращён")), "отменён вручную");
+  assert.equal(F.keptReasonShort(code("started", "any other words"), true), "уже начались", "the code decides, not the words");
+  assert.equal(F.keptReasonShort(code("not_restorable", "Урок изменён после выходного")), "Урок изменён после выходного", "no short form: the server's sentence");
+  assert.equal(F.keptReasonShort(code("not_restorable", "Группа закрыта")), "Группа закрыта");
+  assert.equal(F.keptReasonShort({ reason: null, code: "not_restorable" }), null);
+  assert.equal(F.keptReasonShort({ reason: null }), null);
   const { VoidPlanBody } = require(path.join(root, "src/components/schedule/days-off-panel.tsx"));
-  const html = text(renderToStaticMarkup(React.createElement(VoidPlanBody, { plan: { restored: [lesson(1)], kept: [{ ...lesson(2), reason: "Урок сегодня уже начался: остаётся отменённым" }], warnings: [] } })));
+  const html = text(renderToStaticMarkup(React.createElement(VoidPlanBody, { plan: { summary: "s", restored: [lesson(1)], kept: [{ ...lesson(2), reason: "Урок сегодня уже начался: остаётся отменённым", code: "started" }], warnings: [] } })));
   assert.match(html, /Останутся отменёнными — уже начались ср, 28 октября · 10:00–10:45 · Группа 2(?! —)/, "one reason for all: it is in the title, the line has no suffix");
 });
 
@@ -138,7 +134,8 @@ test("#155: the notice after the cancellation of a day off names the lessons wit
   const source = read("src/components/schedule/days-off-panel.tsx");
   assert.match(source, /setNoticeLines\(notRestoredLines\(result\)\.map\(\(line\) => line\.text\)\)/);
   assert.match(source, /setNoticeLabel\(`\$\{NOT_RESTORED_TITLE\}:`\)/);
-  assert.match(source, /lessonsCount\(result\.restored\.length\)/);
+  assert.equal((source.match(/setNotice\(result\.summary\)/g) ?? []).length, 2, "LESSON-TAILS Э2 / Э3: both notices (given, cancelled) are the server's `summary`");
+  assert.doesNotMatch(source, /lessonsCount|остались отменёнными|Выходной назначен/, "no sentence of the sum on the screen");
   assert.equal(F.lessonsCount(22), "22 урока");
 });
 
@@ -331,20 +328,22 @@ test("R3 9: the types follow the server: `clearedTrigger` names role_changed, th
   assert.doesNotMatch(read("src/lib/ops-b-types.ts"), /canChangeRole/);
 });
 
-test("R4 1: one and the same short reason of all kept lessons goes into the title; different reasons stay on their lines", () => {
-  const kept = (n, reason) => lesson(n, { reason });
-  const same = F.keptBlock([kept(1, "Ручная отмена: вид «по вине центра» возвращён"), kept(2, "Ручная отмена: вид «по вине центра» возвращён")]);
+test("R4 1 / LESSON-TAILS Э3: one and the same CODE of all kept lessons goes into the title; different codes stay on their lines; a lesson that waits again is not «отменён»", () => {
+  const kept = (n, code, reason) => lesson(n, { code, reason });
+  const same = F.keptBlock([kept(1, "centre_again", "Ручная отмена: вид «по вине центра» возвращён"), kept(2, "centre_again", "Ручная отмена: вид «по вине центра» возвращён")]);
   assert.equal(same.title, "Останутся отменёнными — отменены вручную");
   assert.deepEqual(same.lessons.map((item) => item.reason), [null, null]);
-  assert.equal(F.keptBlock([kept(1, "Урок сегодня уже начался: остаётся отменённым")]).title, "Останутся отменёнными — уже начались");
-  const mixed = F.keptBlock([kept(1, "Урок сегодня уже начался: остаётся отменённым"), kept(2, "Урок изменён после выходного")]);
+  assert.equal(F.keptBlock([kept(1, "started", "Урок сегодня уже начался: остаётся отменённым")]).title, "Останутся отменёнными — уже начались");
+  const mixed = F.keptBlock([kept(1, "started", "Урок сегодня уже начался: остаётся отменённым"), kept(2, "not_restorable", "Урок изменён после выходного")]);
   assert.equal(mixed.title, "Останутся отменёнными");
-  assert.deepEqual(mixed.lessons.map((item) => item.reason), ["уже начался", "изменён после выходного"]);
-  assert.equal(F.keptBlock([kept(1, "Остаётся отменённым")]).title, "Останутся отменёнными", "a reason that only repeats the title adds nothing");
+  assert.deepEqual(mixed.lessons.map((item) => item.reason), ["уже начался", "Урок изменён после выходного"]);
   assert.equal(F.keptBlock([]).title, "Останутся отменёнными");
+  const withWaiting = F.keptBlock([kept(1, "waiting_again", "Ручная отмена: вернулась в «Ждут решения»"), kept(2, "centre_again", "x")]);
+  assert.deepEqual(withWaiting.lessons.map((item) => item.lessonId), ["l2"], "the one that waits again is not in the block of the cancelled");
+  assert.equal(withWaiting.title, "Останутся отменёнными — отменены вручную");
   const { VoidPlanBody } = require(path.join(root, "src/components/schedule/days-off-panel.tsx"));
-  const html = text(renderToStaticMarkup(React.createElement(VoidPlanBody, { plan: { restored: [], kept: [kept(1, "Урок изменён после выходного"), kept(2, "Урок изменён после выходного")], warnings: [] } })));
-  assert.match(html, /Останутся отменёнными — изменены после выходного ср, 28 октября · 10:00–10:45 · Группа 1 ср, 28 октября · 10:00–10:45 · Группа 2/);
+  const html = text(renderToStaticMarkup(React.createElement(VoidPlanBody, { plan: { summary: "s", restored: [], kept: [kept(1, "not_restorable", "Урок изменён после выходного"), kept(2, "not_restorable", "Урок изменён после выходного")], warnings: [] } })));
+  assert.match(html, /Останутся отменёнными ср, 28 октября · 10:00–10:45 · Группа 1 — Урок изменён после выходного ср, 28 октября · 10:00–10:45 · Группа 2 — Урок изменён после выходного/);
 });
 
 test("R4 2: a waiting request for a lesson TODAY that is not over says «Пока нет решения — урок проводите вы»; no other request does", () => {

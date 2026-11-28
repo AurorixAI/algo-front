@@ -14,6 +14,7 @@ import { sheetTodoItems } from "@/lib/payroll";
 import { GroupAttendanceJournal } from "@/components/groups/group-attendance-journal";
 import { lessonFromAttendanceAction, useTeacherLessonPanel } from "@/lib/use-teacher-lesson-panel";
 import { TeacherLessonPanelView } from "@/components/teacher/lesson-panel";
+import { DaysOffPanel } from "@/components/schedule/days-off-panel";
 
 /** The panel of a lesson of the schedule of a teacher (the one hook and the one picture of the dashboard and of the schedule), opened on `props.lesson`; the lessons come from the real answer of the schedule. */
 function PanelProbe({ lesson, groups, user, missedAction = null }: { lesson: any; groups: any[]; user: any; missedAction?: any }) {
@@ -89,6 +90,9 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
       break;
     case "sheet-todo":
       root.render(<div className="mx-auto max-w-3xl p-4"><SheetTodoBlock items={sheetTodoItems({ counts: props.counts })} /></div>);
+      break;
+    case "days-off":
+      root.render(<div className="mx-auto max-w-3xl p-4"><DaysOffPanel /></div>);
       break;
     default:
       throw new Error(`unknown mount ${name}`);

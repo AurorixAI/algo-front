@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarOff, Loader2 } from "lucide-react";
 import { orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
-import { DAY_OFF_NO_RIGHT_TEXT, NOT_RESTORED_TITLE, VOID_EXAMS_NOTE, dayOffLessonLine, dayOffLine, dayOffNotRestoredLine, dayOffSpan, keptBlock, lessonsCount, sortDayOffLessons, splitDaysOff, voidSummary, type DayOffApplied, type DayOffOut, type DayOffVoided } from "@/lib/payf";
+import { DAY_OFF_NO_RIGHT_TEXT, NOT_RESTORED_TITLE, VOID_EXAMS_NOTE, WAITING_AGAIN_TITLE, dayOffLessonLine, dayOffLine, dayOffNotRestoredLine, dayOffSpan, keptBlock, keptSplit, sortDayOffLessons, splitDaysOff, type DayOffApplied, type DayOffOut, type DayOffVoided } from "@/lib/payf";
 import { Modal } from "@/components/ui/modal";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
 import { canManageMoney } from "@/lib/money-effects";
@@ -24,10 +24,12 @@ function notRestoredLines(result: Pick<DayOffVoided, "restored" | "warnings">): 
 /** What «Отменить выходной» would do, in words: the sum, the lessons that come back, the ones that stay, the substitutes that do not return, the note about exams (only when something comes back). */
 export function VoidPlanBody({ plan }: { plan: DayOffVoided }) {
   const kept = keptBlock(plan.kept);
+  const { waiting } = keptSplit(plan.kept);
   return (
     <>
-      <p className="text-sm font-medium text-slate-900" data-testid="day-off-void-text">{voidSummary(plan)}</p>
+      <p className="text-sm font-medium text-slate-900" data-testid="day-off-void-text">{plan.summary}</p>
       <DayOffLessonList title="Вернутся в расписание" lessons={plan.restored} tone="ok" testId="day-off-restored" />
+      <DayOffLessonList title={WAITING_AGAIN_TITLE} lessons={waiting.map((lesson) => ({ ...lesson, reason: null }))} tone="warn" testId="day-off-waiting-again" />
       <DayOffLessonList title={kept.title} lessons={kept.lessons} tone="warn" testId="day-off-kept" />
       {(plan.warnings ?? []).length > 0 && (
         <div data-testid="day-off-not-restored" className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
@@ -127,11 +129,10 @@ export function DaysOffPanel() {
   const [continuing, setContinuing] = useState(false);
   const continuingRef = useRef(false);        // a second press in the same tick sees the state of the first one (rule 27)
   const created = (result: DayOffApplied) => {
-    const converted = result.converted?.length ?? 0;
     // W1: the lessons that were NOT cancelled are named with their reasons (started, held, a one-off set on purpose…), not only counted
     setNoticeLines(result.blocked.map(dayOffLessonLine));
     setNoticeLabel("Не отменены:");
-    setNotice(`Выходной назначен: отменено уроков ${result.cancelled.length}${converted > 0 ? `, отмена переведена в праздник: ${converted}` : ""}${result.blocked.length > 0 ? `, не отменены ${result.blocked.length}` : ""}.`);
+    setNotice(result.summary);
     setUnfinished(result.complete === false ? result.dayOff : null);
     void load();
   };
@@ -152,7 +153,7 @@ export function DaysOffPanel() {
   const voided = (result: DayOffVoided) => {
     setNoticeLines(notRestoredLines(result).map((line) => line.text));
     setNoticeLabel(`${NOT_RESTORED_TITLE}:`);
-    setNotice(`Выходной отменён. В расписание вернулось: ${lessonsCount(result.restored.length)}${result.kept.length > 0 ? `; остались отменёнными: ${result.kept.length}` : ""}.`);
+    setNotice(result.summary);
     void load();
   };
 
