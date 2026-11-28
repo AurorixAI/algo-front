@@ -33,7 +33,7 @@ for (const width of [1280, 375]) {
     assert.ok(!/тменён/i.test(plain(await card.textContent())), "the card of the lesson says neither «Отменён» nor the chip «Урок отменён» (it would contradict the waiting)");
     const name = await card.locator("p").first().evaluate((el) => [el.scrollWidth, el.clientWidth]);
     assert.ok(name[0] <= name[1], `the name of the group is not cut by the label (${name})`);
-    assert.match(await page.getAttribute('[data-testid="cancellation-waiting"]', "class"), /amber/);
+    assert.match(await page.getAttribute('[data-testid="cancellation-waiting"]', "class"), /bg-warning-50/, "the amber (warn) tone of the design system: somebody has to act");
     const probe = await page.evaluate(layoutProbe, "body");
     // the card «Ближайшее действие» cuts its long title with an ellipsis by design (not a part of this task): the rest of the page must not leave its box
     assert.deepEqual([probe.bad.filter((line) => !/next-action-card/.test(line)), probe.scroll > 0], [[], false], `nothing leaves its box at ${width}`);
