@@ -6,6 +6,7 @@
  * Pure functions: no React, no network, the clock comes in as `nowMinutes` (business time).
  */
 import { outOfPlan } from "./schedule-plan";
+import { OUTCOME_CHIP } from "./substitution-outcome";
 
 export type LifecycleStatus = "scheduled" | "in_progress" | "completed" | "cancelled";
 
@@ -38,7 +39,7 @@ export function onAgenda(lesson: Pick<AgendaLessonLike, "replacedBy" | "substitu
  * in_progress - started, not closed;
  * to_start    - the time has come (from the minute of the start to the minute of the end), not started;
  * upcoming    - before the start;
- * missed      - the end has passed and the lesson was never started (the server returns it as «Разобрать пропущенный урок»).
+ * missed      - the minute of the end has come (or gone) and the lesson was never started (the server returns it as «Разобрать пропущенный урок»).
  */
 export type AgendaPhase = "done" | "in_progress" | "to_start" | "upcoming" | "missed";
 
@@ -64,7 +65,7 @@ function phaseOf(status: LifecycleStatus, startMinutes: number | null, endMinute
   if (status === "completed") return "done";
   if (status === "in_progress") return "in_progress";
   if (startMinutes !== null && nowMinutes < startMinutes) return "upcoming";
-  if (endMinutes !== null && nowMinutes > endMinutes) return "missed";
+  if (endMinutes !== null && nowMinutes >= endMinutes) return "missed";   // from the MINUTE of the end, as the server counts it (LESSON-TAILS С4): at 11:30 a 10:00–11:30 lesson is «Разобрать пропущенный», not «Начать»
   return "to_start";
 }
 
@@ -213,6 +214,15 @@ export function formatCountdown(seconds: number) {
   return hours > 0
     ? `${String(hours).padStart(2, "0")}:${String(restMinutes).padStart(2, "0")}:${String(restSeconds).padStart(2, "0")}`
     : `${String(restMinutes).padStart(2, "0")}:${String(restSeconds).padStart(2, "0")}`;
+}
+
+/**
+ * LESSON-TAILS Э6: a cancelled lesson whose cancellation WAITS for the owner is not «Отменён» yet: the card says the server's word of the state («Отмена ждёт подтверждения»).  The decision is made on
+ * the CODE of the kind (`unconfirmed`) the server puts into the state of the lesson, never on the words; null = nothing to say (the usual «Отменён» stands).
+ */
+export function waitingCancellationLabel(state: { cancellationKind?: string | null; stateLabel?: string | null } | null | undefined): string | null {
+  if (state?.cancellationKind !== "unconfirmed") return null;
+  return (state.stateLabel ?? "").trim() || OUTCOME_CHIP.cancel_waiting.text;
 }
 
 /** «Ведёт замена: Иванов А.» - the grey word on a lesson of the main teacher that a substitute leads (the lesson sheet says the same). */

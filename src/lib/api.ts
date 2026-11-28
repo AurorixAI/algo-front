@@ -749,6 +749,10 @@ export interface TeacherDashboardLessonAttendanceState {
   groupId: string;
   status: LessonAttendanceStatus | null;
   hasSavedRecords: boolean;
+  /** LESSON-TAILS С7: the kind of the cancellation of a cancelled lesson (`unconfirmed` = it WAITS for the decision of the owner); null for a lesson that is not cancelled. */
+  cancellationKind?: string | null;
+  /** LESSON-TAILS С7: the server's word for the state of a lesson whose cancellation waits («Отмена ждёт подтверждения»); null otherwise. */
+  stateLabel?: string | null;
 }
 
 /** One consistent teacher-only operational dashboard snapshot. */

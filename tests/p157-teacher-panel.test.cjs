@@ -53,7 +53,9 @@ test("#158: the phases follow the clock: before the start, from the minute of th
   assert.equal(agendaOf([l], {}, "14:59").entries[0].phase, "upcoming");
   assert.equal(agendaOf([l], {}, "14:20").entries[0].minutesToStart, 40);
   assert.equal(agendaOf([l], {}, "15:00").entries[0].phase, "to_start");
-  assert.equal(agendaOf([l], {}, "15:45").entries[0].phase, "to_start");
+  assert.equal(agendaOf([l], {}, "15:44").entries[0].phase, "to_start");
+  // LESSON-TAILS С4: from the MINUTE of the end (the server lets «Разобрать пропущенный урок» in from it: `_has_ended`), not a minute later
+  assert.equal(agendaOf([l], {}, "15:45").entries[0].phase, "missed");
   assert.equal(agendaOf([l], {}, "15:46").entries[0].phase, "missed");
   assert.equal(agendaOf([l], { a: "in_progress" }, "17:00").entries[0].phase, "in_progress");
   assert.equal(agendaOf([l], { a: "completed" }, "17:00").entries[0].phase, "done");

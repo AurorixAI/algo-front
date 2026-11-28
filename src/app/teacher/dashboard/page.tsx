@@ -15,7 +15,7 @@ import { Users, GraduationCap, Calendar as CalendarIcon, ArrowRight, Plus, Clock
 import Link from "next/link";
 import { todayPendingHintForLesson } from "@/lib/schedule-card-actions";
 import { lessonActionTarget } from "@/lib/lesson-actions";
-import { formatCountdown, ledByText, lessonsTodayTile, nextLessonAhead, todayAgenda, type LifecycleStatus } from "@/lib/teacher-agenda";
+import { formatCountdown, ledByText, lessonsTodayTile, nextLessonAhead, todayAgenda, waitingCancellationLabel, type LifecycleStatus } from "@/lib/teacher-agenda";
 import { openTodayActions, orderedTodayActions, scheduledTodayActions, todayNextStep } from "@/lib/today-actions";
 import { dashboardExamState, laterLessonStatus, scheduledExamLabel } from "@/lib/exam-lobby";
 import { useTodayLessonStatuses } from "@/lib/use-exam-lessons";
@@ -36,7 +36,7 @@ import { useToast } from "@/components/ui/toast";
 import { RequestDialog } from "@/components/substitutions/request-dialog";
 import { TeacherRequestsBlock } from "@/components/substitutions/teacher-requests-block";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Tag } from "@/components/ui/chip";
+import { StatusChip, Tag } from "@/components/ui/chip";
 import { classLabel } from "@/lib/class-label";
 
 interface LessonSummary {
@@ -110,6 +110,8 @@ export default function TeacherDashboardPage() {
   const [lessonAttendanceMap, setLessonAttendanceMap] = useState<Record<string, boolean>>({});
   const [completedLessonsMap, setCompletedLessonsMap] = useState<Record<string, boolean>>({});
   const [lessonStatusMap, setLessonStatusMap] = useState<Record<string, LessonAttendanceStatus>>({});
+  /** LESSON-TAILS Э6: the lessons whose cancellation WAITS for the owner -> the server's word of the state (the card says it instead of «Отменён»). */
+  const [waitingLabelMap, setWaitingLabelMap] = useState<Record<string, string>>({});
   const [openAttendanceActions, setOpenAttendanceActions] = useState<OpenAttendanceAction[]>([]);
   const [openAttendanceActionsAvailable, setOpenAttendanceActionsAvailable] = useState<boolean | null>(null);
   const [attendanceSnapshotAvailable, setAttendanceSnapshotAvailable] = useState<boolean | null>(null);
@@ -300,7 +302,10 @@ export default function TeacherDashboardPage() {
         const attendanceMap: Record<string, boolean> = {};
         const completedMap: Record<string, boolean> = {};
         const statuses: Record<string, LessonAttendanceStatus> = {};
+        const waitingLabels: Record<string, string> = {};
         for (const state of summary.attendanceStates) {
+          const waiting = waitingCancellationLabel(state);
+          if (waiting) waitingLabels[state.lessonId] = waiting;
           if (state.hasSavedRecords) attendanceMap[state.lessonId] = true;
           if (state.status) statuses[state.lessonId] = state.status;
           if (state.status === "completed") completedMap[state.lessonId] = true;
@@ -309,6 +314,7 @@ export default function TeacherDashboardPage() {
         setLessonAttendanceMap(attendanceMap);
         setCompletedLessonsMap(completedMap);
         setLessonStatusMap(statuses);
+        setWaitingLabelMap(waitingLabels);
         setAttendanceSnapshotAvailable(true);
       } catch (err) {
         console.error("Failed to load teacher stats:", err);
@@ -903,10 +909,11 @@ export default function TeacherDashboardPage() {
                           : "bg-slate-50/70 border-slate-200/60 opacity-75 hover:opacity-100 hover:bg-white border-l-4 border-l-slate-300"
                       }`}
                     >
-                      <div className="flex items-center justify-between text-xs mb-1.5">
-                        <p className="font-bold text-sm text-slate-900 truncate group-hover:text-primary-600 transition-colors">
+                      <div className="flex flex-wrap items-center justify-between gap-y-1 text-xs mb-1.5">
+                        <p className="min-w-0 max-w-full font-bold text-sm text-slate-900 truncate group-hover:text-primary-600 transition-colors">
                           {l.groupName}
-                          {!ledByOtherTeacher && <LessonChips marks={occurrenceChips(l, user?.id, { groupsBase: "/teacher/groups" })} className="ml-2 align-middle" />}
+                          {/* a lesson whose cancellation WAITS says one thing («Отмена ждёт подтверждения»): the chip «Урок отменён» next to it would contradict it */}
+                          {!ledByOtherTeacher && !waitingLabelMap[l.id] && <LessonChips marks={occurrenceChips(l, user?.id, { groupsBase: "/teacher/groups" })} className="ml-2 align-middle" />}
                         </p>
                         <div className="flex items-center gap-1.5 shrink-0 ml-2">
                           {attendanceStatusUnknown ? (
@@ -921,6 +928,8 @@ export default function TeacherDashboardPage() {
                               <AlertCircle className="h-3 w-3 text-amber-600" />
                               Статус не проверен · Повторить
                             </button>
+                          ) : isCancelled && waitingLabelMap[l.id] ? (
+                            <StatusChip tone="warn" testId="cancellation-waiting">{waitingLabelMap[l.id]}</StatusChip>
                           ) : isCancelled ? (
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200/60 shadow-card">
                               <X className="w-3 h-3" />

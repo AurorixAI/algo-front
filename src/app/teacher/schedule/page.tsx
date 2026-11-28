@@ -22,7 +22,8 @@ import { pluralRu } from "@/lib/payments";
 import { DAYS, classCountLabel, completedLessonsProgressLabel, getLessonTimeStatus } from "@/lib/schedule-time";
 import { Modal, useScrollLock } from "@/components/ui/modal";
 import { ICON_TONE, NEXT_STEP_SURFACE, nextStepIcon, nextStepView } from "@/components/teacher/next-action-card";
-import { todayAgenda } from "@/lib/teacher-agenda";
+import { ledByText, onAgenda, todayAgenda } from "@/lib/teacher-agenda";
+import { StatusChip } from "@/components/ui/chip";
 import { openTodayActions, orderedTodayActions, scheduledTodayActions, todayNextStep } from "@/lib/today-actions";
 import { lessonActionTarget } from "@/lib/lesson-actions";
 import { openLessonAccess } from "@/lib/attendance-ops";
@@ -707,6 +708,7 @@ export default function TeacherSchedulePage() {
     let needsCompletion = 0;
     let notStarted = 0;
     let cancelled = 0;
+    let ledByOther = 0;
     let attendanceMarked = 0;
     let attendanceNeeded = 0;
 
@@ -714,9 +716,10 @@ export default function TeacherSchedulePage() {
     // temporary group filter. They are an operational summary for the teacher.
     for (const lesson of todayOccurrences) {
       const lessonStatus = lessonStatusMap[lesson.id] || (completedLessonsMap[lesson.id] ? "completed" : "scheduled");
-      // a lesson moved away is not in the plan of the day, whatever its status has reached the page
-      if (lessonStatus === "cancelled" || isMovedAway(lesson.substitutionOutcome)) {
-        cancelled += 1;
+      // the ONE rule of the plan (`onAgenda`, as in the dashboard): a lesson moved away, cancelled or led today by a SUBSTITUTE (LESSON-TAILS Э7) is not in the plan of the main teacher;
+      // the one led by a substitute is neither «planned» nor «cancelled» for him - it is the substitute's lesson today (his own list has it without `replacedBy`)
+      if (!onAgenda(lesson, lessonStatus)) {
+        if (lesson.replacedBy) ledByOther += 1; else cancelled += 1;
         continue;
       }
       const hasAttendance = Boolean(lessonAttendanceMap[lesson.id]) || lessonStatus === "completed";
@@ -745,7 +748,7 @@ export default function TeacherSchedulePage() {
     }
 
     return {
-      planned: todayOccurrences.length - cancelled,
+      planned: todayOccurrences.length - cancelled - ledByOther,
       live,
       upcoming,
       completed,
@@ -1423,7 +1426,8 @@ export default function TeacherSchedulePage() {
               {todayLessons.map((l) => {
                 const isAttSaved = !!lessonAttendanceMap[l.id];
                 const lessonStatus = lessonStatusMap[l.id] || (completedLessonsMap[l.id] ? "completed" : "scheduled");
-                const subsequentLesson = lessonStatus === "scheduled" ? lessonPanel.getSubsequentStartedLesson(l) : null;
+                const ledByOtherTeacher = lessonStatus !== "cancelled" && Boolean(l.replacedBy);   // a substitute leads it today: nothing to start or mark, grey (as in the dashboard)
+                const subsequentLesson = lessonStatus === "scheduled" && !ledByOtherTeacher ? lessonPanel.getSubsequentStartedLesson(l) : null;
                 const status = getLessonTimeStatus(l, todayDayOfWeek, isAttSaved, lessonStatus === "completed");
                 const colorStyle = COLOR_CLASSES[l.color] || COLOR_CLASSES.blue;
 
@@ -1432,7 +1436,7 @@ export default function TeacherSchedulePage() {
                     key={l.id}
                     onClick={() => openLesson(l, "today")}
                     className={`rounded-2xl p-5 border transition-all cursor-pointer group flex flex-col justify-between ${
-                      lessonStatus === "cancelled"
+                      lessonStatus === "cancelled" || ledByOtherTeacher
                         ? "bg-slate-50 border-slate-200/60 opacity-75 border-l-4 border-l-slate-400"
                       : lessonStatus === "completed"
                         ? "bg-slate-50/70 border-slate-200/60 opacity-75 hover:opacity-100 hover:bg-white hover:shadow-card border-l-4 border-l-slate-300"
@@ -1474,6 +1478,8 @@ export default function TeacherSchedulePage() {
                         <div>
                           {lessonStatus === "cancelled" ? (
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200"><X className="w-3 h-3" />{isMovedAway(l.substitutionOutcome) ? "Перенесён" : "Отменён"}</span>
+                          ) : ledByOtherTeacher ? (
+                            <StatusChip tone="neutral" testId="led-by-substitute">{ledByText(l.replacedBy?.name)}</StatusChip>
                           ) : lessonStatus === "completed" ? (
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200/60 shadow-card"><CheckCircle2 className="w-3 h-3 text-slate-400" />Завершён</span>
                           ) : subsequentLesson ? (
@@ -1555,7 +1561,7 @@ export default function TeacherSchedulePage() {
                           ? "Отменить урок"
                           : lessonStatus === "in_progress" && !isAttSaved
                           ? "Отметить посещаемость"
-                          : lessonStatus === "scheduled" && status.type === "live"
+                          : lessonStatus === "scheduled" && status.type === "live" && !ledByOtherTeacher
                           ? "Начать урок"
                           : "Детали"} <ArrowRight className="w-3.5 h-3.5" />
                       </span>
