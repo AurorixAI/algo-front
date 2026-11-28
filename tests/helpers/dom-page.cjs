@@ -20,6 +20,10 @@ async function openPage(browser, entry, answer = () => null, { width = 1280, hei
   if (today) await page.clock.setFixedTime(new Date(`${today}T07:00:00Z`));
   // runs BEFORE the page's own scripts (a phone that gives no animation frames, a shortened limit)
   if (initScript) await page.addInitScript(initScript);
+  // DOM_CPU_THROTTLE=6: a slow machine on demand (CDP), to show that a test does not depend on the speed of the computer; off by default
+  // DOM_CPU_SLOW=6 is the same switch under the name of the load probe (LESSONS 190)
+  const slow = Number(process.env.DOM_CPU_SLOW) || Number(process.env.DOM_CPU_THROTTLE) || 0;
+  if (slow > 1) await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: slow });
   const calls = [];
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
@@ -32,6 +36,8 @@ async function openPage(browser, entry, answer = () => null, { width = 1280, hei
     const record = { method: request.method(), path: url.pathname.replace(/^\/api\/v1/, ""), query: url.search.replace(/^\?/, ""), headers: request.headers(), body: request.postData() ? JSON.parse(request.postData()) : undefined };
     calls.push(record);
     const result = (await answer(record)) || { status: 404, json: { detail: { code: "NOT_FOUND", message: "no answer in the test" } } };
+    // DOM_ANSWER_DELAY_MS=400: every answer of the stand comes late, to show that a test waits for the consequence of the answer; 0 (off) by default
+    if (Number(process.env.DOM_ANSWER_DELAY_MS) > 0) await new Promise((resolve) => setTimeout(resolve, Number(process.env.DOM_ANSWER_DELAY_MS)));
     return route.fulfill({ status: result.status ?? 200, contentType: "application/json", headers: { "access-control-allow-origin": ORIGIN, "access-control-allow-credentials": "true" }, body: JSON.stringify(result.json ?? {}) });
   });
   await page.goto(`${ORIGIN}/__dom`);

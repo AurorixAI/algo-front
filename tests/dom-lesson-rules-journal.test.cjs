@@ -140,6 +140,7 @@ for (const width of [1280, 375]) {
     assert.deepEqual(sent[0].body, { lessonId: "lesson-mon", lessonDate: "2026-11-23", expectedKind: "unconfirmed" });
     await until(() => calls.filter((c) => /\/attendance$/.test(c.path) && c.method === "GET").length > before);
     assert.ok(calls.filter((c) => /\/attendance$/.test(c.path) && c.method === "GET").length > before, "the journal is read again");
+    await until(() => calls.some((c) => /\/substitutions\/summary/.test(c.path)));   // the badge is read after the answer of the road, not at the same moment
     assert.ok(calls.some((c) => /\/substitutions\/summary/.test(c.path)), "the badge of «Замены» is read again");
     await page.close();
   });
@@ -245,3 +246,74 @@ for (const width of [1280, 375]) {
     await page.close();
   });
 }
+
+// FIX4-B1: «Запланирован» / «Не отмечен» of a lesson of TODAY follow the END of the lesson in the clock of the centre (12:00 here), not the date
+for (const width of [1280, 375]) {
+  test(`${width}: a lesson of today that is over (09:00–10:00) is «Не отмечен», one that is not over (11:00–12:30 and 14:00–15:00) is «Запланирован»; the minute of the end is still not over`, async () => {
+    const journal = JSON.parse(JSON.stringify(JOURNAL));
+    const mk = (id, start, end) => ({ ...journal.lessons.find((l) => l.id === "lesson-mon" && l.date === "2026-11-30"), id, instanceKey: `${WORLD_DAY}_${id}`, date: WORLD_DAY, startTime: start, endTime: end, status: "scheduled" });
+    journal.lessons.push(mk("lesson-over", "09:00", "10:00"), mk("lesson-later", "14:00", "15:00"), mk("lesson-running", "11:00", "12:30"));
+    const run = await openPage(ctx.browser, "lesson-rules.entry.tsx", (request) => (/\/attendance(\?|$)/.test(request.path + (request.query ? `?${request.query}` : "")) ? { json: journal } : null), { width, height: width === 375 ? 800 : 900, today: WORLD_DAY });
+    const { page, errors } = run;
+    await page.evaluate(([user, props]) => window.mount("journal", user, props), [{ id: WORLD_TEACHER_ID, role: "teacher", org_role: "teacher" }, { groupId: journal.groupId, students: STUDENTS, adminMode: false }]);
+    await page.waitForSelector(`th[data-lesson-key="${WORLD_DAY}_lesson-over"]`);
+    const head = async (id) => plain(await page.textContent(`th[data-lesson-key="${WORLD_DAY}_${id}"]`));
+    assert.match(await head("lesson-over"), /Не отмечен/);
+    assert.doesNotMatch(await head("lesson-over"), /Запланирован/);
+    assert.match(await head("lesson-later"), /Запланирован/);
+    assert.doesNotMatch(await head("lesson-later"), /Не отмечен/);
+    assert.match(await head("lesson-running"), /Запланирован/, "11:00–12:30 at 12:00: not over");
+    assert.match(plain(await page.textContent(`th[data-lesson-key="2026-11-25_lesson-wed"]`)), /Не отмечен/, "a past day is as before");
+    assert.deepEqual(noise(errors), []);
+    await page.close();
+  });
+}
+
+// the clock of the page: a lesson of today that ends while the page is open turns from «Запланирован» to «Не отмечен» WITHOUT a reload
+test("a lesson of today (11:00–12:00) is «Запланирован» at 12:00, «Не отмечен» after the common 30-second clock passes 12:01 - no reload", async () => {
+  const journal = JSON.parse(JSON.stringify(JOURNAL));
+  journal.lessons.push({ ...journal.lessons.find((l) => l.id === "lesson-mon" && l.date === "2026-11-30"), id: "lesson-ends", instanceKey: `${WORLD_DAY}_lesson-ends`, date: WORLD_DAY, startTime: "11:00", endTime: "12:00", status: "scheduled" });
+  const run = await openPage(ctx.browser, "lesson-rules.entry.tsx", (request) => (/\/attendance(\?|$)/.test(request.path + (request.query ? `?${request.query}` : "")) ? { json: journal } : null), { width: 1280, height: 900 });
+  const { page, calls, errors } = run;
+  await page.clock.install({ time: new Date(`${WORLD_DAY}T07:00:00Z`) });   // 12:00 in Tashkent
+  await page.evaluate(([user, props]) => window.mount("journal", user, props), [TEACHER, { groupId: journal.groupId, students: STUDENTS, adminMode: false }]);
+  const key = `th[data-lesson-key="${WORLD_DAY}_lesson-ends"]`;
+  await page.waitForSelector(key);
+  const reads = () => calls.filter((c) => /\/attendance(\?|$)/.test(c.path)).length;
+  const before = reads();
+  assert.match(plain(await page.textContent(key)), /Запланирован/);
+  await page.clock.runFor(31_000);   // 12:00:31 - the minute of the end is still not over
+  assert.match(plain(await page.textContent(key)), /Запланирован/);
+  await page.clock.runFor(31_000);   // 12:01:02
+  assert.match(plain(await page.textContent(key)), /Не отмечен/);
+  assert.doesNotMatch(plain(await page.textContent(key)), /Запланирован/);
+  assert.equal(reads(), before, "the word changed by the clock, the journal was not read again");
+  assert.deepEqual(noise(errors), []);
+  await page.close();
+});
+
+// the common clock ticks only while the shown period holds today: a past period is not redrawn every 30 seconds
+test("the 30-second clock of the journal runs for the week of today and is off for the week before (and on again when it is back)", async () => {
+  const run = await openPage(ctx.browser, "lesson-rules.entry.tsx", serve(), { width: 1280, height: 900 });
+  const { page, errors } = run;
+  await page.clock.install({ time: new Date(`${WORLD_DAY}T07:00:00Z`) });
+  await page.evaluate(() => {
+    const active = new Set(); const set = window.setInterval.bind(window); const clear = window.clearInterval.bind(window);
+    window.__ticks = active;
+    window.setInterval = (fn, delay, ...rest) => { const id = set(fn, delay, ...rest); if (delay === 30000) active.add(id); return id; };
+    window.clearInterval = (id) => { active.delete(id); return clear(id); };
+  });
+  await page.evaluate(([user, props]) => window.mount("journal", user, props), [TEACHER, { groupId: JOURNAL.groupId, students: STUDENTS, adminMode: false }]);
+  await page.waitForSelector("th[data-lesson-key]");
+  await page.waitForSelector('[aria-label^="Предыдущ"]');
+  const ticks = () => page.evaluate(() => window.__ticks.size);
+  const now = await ticks();
+  assert.ok(now >= 1, "this week holds today: the clock runs");
+  await page.click('[aria-label^="Предыдущ"]');
+  await page.waitForFunction(() => window.__ticks.size >= 0);
+  assert.equal(await ticks(), now - 1, "the week before: the clock of the journal is off");
+  await page.click('[aria-label^="Следующ"]');
+  assert.equal(await ticks(), now, "back to this week: on again");
+  assert.deepEqual(noise(errors), []);
+  await page.close();
+});

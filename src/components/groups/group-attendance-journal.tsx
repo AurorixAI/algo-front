@@ -101,7 +101,8 @@ import {
   notYourLessonText,
   substituteLabel,
 } from "@/lib/lesson-teacher";
-import { assignActionLabel, cancelLessonLabel, CORRECT_MARKS_LABEL, FINISH_LESSON_LABEL, lessonHasStarted, MARK_LESSON_LABEL, pastMarkLockReason, pastSubstituteLockReason } from "@/lib/schedule-card-actions";
+import { useNow } from "@/lib/use-now";
+import { assignActionLabel, cancelLessonLabel, CORRECT_MARKS_LABEL, FINISH_LESSON_LABEL, lessonHasEnded, lessonHasStarted, MARK_LESSON_LABEL, pastMarkLockReason, pastSubstituteLockReason } from "@/lib/schedule-card-actions";
 import type { LiveExamItem } from "@/lib/ops-b-types";
 import { askConfirm } from "@/lib/confirm-dialog";
 import { canManageMoney, movedByOf, toastWithEffects } from "@/lib/money-effects";
@@ -357,7 +358,7 @@ function formatMembershipEvent(event: MembershipEvent): string {
   return `Переведён${event.source_group_name ? ` из «${event.source_group_name}»` : " в эту группу"}${date ? ` · ${date}` : ""}`;
 }
 
-function lessonStatusPresentation(status: string, lessonDate: string, today: string, cancelKind: string | null = null, lesson: Pick<Lesson, "reportedBy" | "reportedByRole"> | null = null) {
+function lessonStatusPresentation(status: string, lessonDate: string, today: string, cancelKind: string | null = null, lesson: Pick<Lesson, "reportedBy" | "reportedByRole" | "endTime"> | null = null) {
   if (status === "completed") {
     return {
       label: "Завершён",
@@ -384,7 +385,8 @@ function lessonStatusPresentation(status: string, lessonDate: string, today: str
       description: "Урок начат: отметки можно вносить",
     };
   }
-  if (lessonDate < today) {
+  // the border is the END of the lesson in the clock of the centre (`lessonHasEnded`, the rule of «Урока не было»), not the date
+  if (lessonHasEnded({ date: lessonDate, today, endTime: lesson?.endTime })) {
     return {
       label: "Не отмечен",
       className: "text-slate-500",
@@ -519,6 +521,8 @@ export function GroupAttendanceJournal({
 
   const today = formatBusinessDate();
   const period = useMemo(() => journalPeriod(anchorDate, viewMode), [anchorDate, viewMode]);
+  // the common 30-second clock ticks only while the shown period holds today: a lesson of today that ends while the page is open changes its word without a reload; a past month is not redrawn
+  useNow(30_000, period.start <= today && today <= period.end);
 
   const loadAttendance = useCallback(async (silent = false) => {
     if (!groupId) return;
