@@ -45,6 +45,16 @@ for (const width of [1280, 1024, 375]) {
   });
 }
 
+test("LESSON-TAILS Э9: the line under the title does not argue with «Изменить можно позже в настройках.»: it says only WHAT depends on the choice", async () => {
+  const { page } = await open({ mode: "unset" });
+  await page.waitForSelector('[data-testid="basis-step-lede"]');
+  assert.equal(plain(await page.textContent('[data-testid="basis-step-lede"]')), "От этого зависит весь расчёт зарплаты.");
+  const step = plain(await page.textContent('[data-testid="basis-step"]'));
+  assert.ok(!/один раз/.test(step), "«Выберите один раз» is gone: the hint under the cards says it can be changed");
+  assert.match(step, /Изменить можно позже в настройках\./);
+  await page.close();
+});
+
 test("the cards are radios with names; choosing one switches «Продолжить» on and takes the reason away; the 1280 cards stand side by side, the 375 cards one under another", async () => {
   for (const width of [1280, 375]) {
     const { page } = await open({ mode: "unset" }, { width });
