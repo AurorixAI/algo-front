@@ -34,7 +34,7 @@ export function minutesOfTime(time: string | null | undefined): number | null {
 }
 
 /** ONE border of «the lesson has ended»: from the MINUTE of the end (11:30 for a 10:00–11:30 lesson), as the server counts it (`business_clock.lesson_has_ended`).
- *  The agenda, the panel, the schedule and the date-based `lessonHasEnded` of the card actions all ask this and nothing else. */
+ *  The agenda, the panel and the schedule ask this; the date-based `lessonHasEnded` of the card actions compares the instant of the end with `now` (the same minute border, no `today` of the caller). */
 export function endMinuteReached(nowMinutes: number, endMinutes: number): boolean {
   return nowMinutes >= endMinutes;
 }

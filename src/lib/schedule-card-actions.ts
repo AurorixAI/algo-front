@@ -2,8 +2,7 @@ import { ASSIGN_TEACHER_ACTION, REPLACE_TEACHER_ACTION, canReplaceTeacher } from
 import { OPEN_LESSONS_NO_RIGHT_RULE } from "./open-lessons";
 import { canReturnHeld, canReturnToReview } from "./lesson-return";
 import { UNDO_DECISION_LABEL } from "./one-off";
-import { businessTimeMinutes, businessWallTimeToInstant } from "./business-time";
-import { endMinuteReached, minutesOfTime } from "./schedule-time";
+import { businessWallTimeToInstant } from "./business-time";
 import { roomWithPrefix } from "./lesson-slot-form";
 import { GROUP_ARCHIVED_SCHEDULE_TEXT, dayAndDateLabel, opsErrorCode, opsErrorDetail } from "./ops-errors";
 import { examDraftCancelText, examDraftMoveText, examRunningText, movedFromLabel, substitutionErrorText } from "./substitutions";
@@ -100,9 +99,10 @@ export function lessonHasStarted(input: { date: string; today: string; startTime
 export function lessonHasEnded(input: { date: string; today: string; endTime?: string | null; now?: Date }): boolean {
   if (input.date < input.today) return true;
   if (input.date > input.today) return false;
-  const end = minutesOfTime(input.endTime);
-  // from the MINUTE of the end (LESSON-TAILS С4): the same border as the server, the agenda and the panel
-  return end !== null && endMinuteReached(businessTimeMinutes(input.now ?? new Date()), end);
+  // LESSON-TAILS-2 Э5: like `lessonHasStarted` - the end of the lesson is an INSTANT, compared with the `now` that was given; the `today` of the caller is only «is the day past», so a stale `today`
+  // (a lesson of yesterday, `today` = yesterday, `now` = 00:00) does not make the lesson «not over».  From the MINUTE of the end (LESSON-TAILS С4), as the server, the agenda and the panel.
+  const end = businessWallTimeToInstant(input.date, input.endTime);
+  return end !== null && end.getTime() <= (input.now ?? new Date()).getTime();
 }
 
 /** Under «Ждёт решения» of a request for a lesson of TODAY that is not over: nobody has decided yet, so the teacher leads it. */
