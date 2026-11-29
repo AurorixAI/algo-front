@@ -22,6 +22,12 @@ export function useRestorePreview(target: { groupId: string; lessonId: string; l
   });
 }
 
+/**
+ * LESSON-TAILS-2 ЭФ4: the block «Что изменится» is drawn WITH numbers (the answer is here and the server could work them out; rows or «не изменятся») - it says what the general sentence of the panel of the lesson would say
+ * («перерасчёт у учеников исчезнет»), so that sentence is shown only while the answer is awaited, did not come, or has no numbers (`unavailable`).
+ */
+export const restoreBlockSpeaks = (preview: EffectsPreview): boolean => preview.status === "ready" && preview.effects !== null && !preview.effects.unavailable;
+
 export function RestoreConsequences({ preview, onRetry, aboveLessonPanel = false, noneText, noneClassName }: { preview: EffectsPreview; onRetry: () => void; aboveLessonPanel?: boolean; noneText?: string; noneClassName?: string }) {
   const deductions = preview.status === "ready" ? deductionsOf(preview.answer) : [];
   // re-audit В4: ONE block «Что изменится» - the students' recalculation (a table: name, sum) and the pay of the teacher under it; the deductions that go away are money, so «деньги не изменятся» is never said next to them

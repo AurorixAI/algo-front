@@ -25,7 +25,7 @@ import { RESTORE_NOTE, RESTORE_NOTE_CENTRE, RESTORE_REASON_LABEL } from "@/lib/l
 import { returnDoneText, returnReviewDoneText } from "@/lib/lesson-return";
 import { movedByOf, toastWithEffects } from "@/lib/money-effects";
 import { LessonReturnDialog, ReturnToReviewDialog } from "./lesson-return-dialogs";
-import { RestoreConsequences, useRestorePreview } from "./restore-consequences";
+import { RestoreConsequences, restoreBlockSpeaks, useRestorePreview } from "./restore-consequences";
 import { effectsAllowConfirm } from "@/lib/money-preview";
 import { UndoDecisionDialog } from "./undo-decision-dialog";
 import { undoToastText } from "@/lib/one-off";
@@ -135,7 +135,6 @@ export function LessonActionSheet({
   // R3 K2: «Вернуть урок» of a cancelled lesson shows whose deduction goes away and what it does to the sheets BEFORE the button (the dry run of the same request)
   const restorePreview = useRestorePreview(mode === "restore" && lesson ? { groupId, lessonId: lesson.id, lessonDate: lesson.date } : null);
   const restoreWaits = mode === "restore" && !effectsAllowConfirm(restorePreview.preview);
-  const restoreBlockShown = restorePreview.preview.status === "ready" && restorePreview.preview.effects !== null && !restorePreview.preview.effects.unavailable;   // the block «Что изменится» is drawn with numbers: it says what the general sentence of the note would say (the numbers that could not be worked out do not)
 
   const lessonStart = lesson ? lesson.startTime || lesson.start_time || "" : "";
   const lessonEnd = lesson?.endTime || "";
@@ -402,8 +401,7 @@ export function LessonActionSheet({
                 <label htmlFor="sheet-reason" className={LABEL}>{RESTORE_REASON_LABEL}</label>
                 <textarea id="sheet-reason" rows={2} value={reason} onChange={(event) => { setError(null); setReason(event.target.value); }} className={`${FIELD} resize-none`} />
               </div>
-              {/* ЭФ4: the general sentence about the recalculation is said only while the block below cannot say it (the answer is awaited or did not come); once «Что изменится» is drawn (rows, or «не изменятся») it speaks for itself */}
-              <p data-testid="restore-note" className="text-xs leading-relaxed text-slate-500">{cancellationKind === "centre" && !restoreBlockShown ? RESTORE_NOTE_CENTRE : RESTORE_NOTE}</p>
+              <p data-testid="restore-note" className="text-xs leading-relaxed text-slate-500">{cancellationKind === "centre" && !restoreBlockSpeaks(restorePreview.preview) ? RESTORE_NOTE_CENTRE : RESTORE_NOTE}</p>
               <RestoreConsequences preview={restorePreview.preview} onRetry={restorePreview.retry} aboveLessonPanel={aboveLessonPanel} />
             </div>
           )}
