@@ -8,7 +8,7 @@ import { SkeletonRows } from "@/components/ui/skeleton";
 import { BasisChoiceCards } from "./basis-cards";
 import { payrollErrorText, type PayrollErrorLike } from "@/lib/payroll";
 import {
-  BASIS_OPTIONS_LEGEND, BASIS_STEP_BUTTON, BASIS_STEP_FAILED, BASIS_STEP_LEDE, BASIS_STEP_TITLE, BASIS_STEP_WHY, basisChangedState, basisChosenNowLine, isBasisChanged, seenOf, type PayBasis, type PayrollBasisInfo,
+  BASIS_OPTIONS_LEGEND, BASIS_STEP_BUTTON, BASIS_STEP_FAILED, BASIS_STEP_TITLE, BASIS_STEP_WHY, basisChangedState, basisChosenNowLine, isBasisChanged, seenOf, type PayBasis, type PayrollBasisInfo,
 } from "@/lib/payroll-basis";
 
 /**
@@ -58,7 +58,6 @@ export function PayrollBasisStep({ onChosen }: { onChosen: (info: PayrollBasisIn
   return (
     <section data-testid="basis-step" className="rounded-card border border-slate-200 bg-white p-4 md:p-6">
       <h2 className="text-lg font-bold text-slate-900">{BASIS_STEP_TITLE}</h2>
-      {!taken && <p data-testid="basis-step-lede" className="mt-1 text-sm text-slate-600">{BASIS_STEP_LEDE}</p>}
 
       {failed ? (
         <DataLoadError compact className="mt-4" title={BASIS_STEP_FAILED} message={null} onRetry={() => setAttempt((n) => n + 1)} />

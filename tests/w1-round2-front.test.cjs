@@ -80,7 +80,10 @@ test("#155 (3) / LESSON-TAILS Э3: the sum of «Отменить выходно�
   assert.equal(F.voidSummary, undefined, "the words of the sum (the form of «урок», «останется / останутся») live on the server");
   const { VoidPlanBody } = require(path.join(root, "src/components/schedule/days-off-panel.tsx"));
   const draw = (plan) => text(renderToStaticMarkup(React.createElement(VoidPlanBody, { plan: { warnings: [], ...plan } })));
-  assert.match(draw({ summary: "Вернём в расписание: 22 урока", restored: Array(22).fill(lesson(1)), kept: [] }), /^Вернём в расписание: 22 урока /);
+  // LESSON-TAILS ЭФ11: with a block below, the sentence of the server is NOT drawn over it - the number goes into the title of the block (the length of the list)
+  const withBlock = draw({ summary: "Вернём в расписание: 22 урока", restored: Array(22).fill(lesson(1)), kept: [] });
+  assert.match(withBlock, /^Вернутся в расписание · 22 /);
+  assert.doesNotMatch(withBlock, /Вернём в расписание/);
   assert.match(draw({ summary: "В расписание не вернётся ни один урок", restored: [], kept: [] }), /^В расписание не вернётся ни один урок$/);
 });
 
@@ -96,7 +99,7 @@ test("#155 (2) / LESSON-TAILS Э3: the reason in «Останутся отмен
   assert.equal(F.keptReasonShort({ reason: null }), null);
   const { VoidPlanBody } = require(path.join(root, "src/components/schedule/days-off-panel.tsx"));
   const html = text(renderToStaticMarkup(React.createElement(VoidPlanBody, { plan: { summary: "s", restored: [lesson(1)], kept: [{ ...lesson(2), reason: "Урок сегодня уже начался: остаётся отменённым", code: "started" }], warnings: [] } })));
-  assert.match(html, /Останутся отменёнными — уже начались ср, 28 октября · 10:00–10:45 · Группа 2(?! —)/, "one reason for all: it is in the title, the line has no suffix");
+  assert.match(html, /Останутся отменёнными — уже начались · 1 ср, 28 октября · 10:00–10:45 · Группа 2(?! —)/, "one reason for all: it is in the title, the line has no suffix");
 });
 
 test("#155 (4): the substitutes that do not return: the block's title says it once, the line is built from the fields (not the server's message)", () => {
@@ -136,7 +139,6 @@ test("#155: the notice after the cancellation of a day off names the lessons wit
   assert.match(source, /setNoticeLabel\(`\$\{NOT_RESTORED_TITLE\}:`\)/);
   assert.equal((source.match(/setNotice\(result\.summary\)/g) ?? []).length, 2, "LESSON-TAILS Э2 / Э3: both notices (given, cancelled) are the server's `summary`");
   assert.doesNotMatch(source, /lessonsCount|остались отменёнными|Выходной назначен/, "no sentence of the sum on the screen");
-  assert.equal(F.lessonsCount(22), "22 урока");
 });
 
 // ── part 2: «Вам назначена замена» in one row ────────────────────────────────────────────────────────────────────
@@ -343,7 +345,7 @@ test("R4 1 / LESSON-TAILS Э3: one and the same CODE of all kept lessons goes in
   assert.equal(withWaiting.title, "Останутся отменёнными — отменены вручную");
   const { VoidPlanBody } = require(path.join(root, "src/components/schedule/days-off-panel.tsx"));
   const html = text(renderToStaticMarkup(React.createElement(VoidPlanBody, { plan: { summary: "s", restored: [], kept: [kept(1, "not_restorable", "Урок изменён после выходного"), kept(2, "not_restorable", "Урок изменён после выходного")], warnings: [] } })));
-  assert.match(html, /Останутся отменёнными ср, 28 октября · 10:00–10:45 · Группа 1 — Урок изменён после выходного ср, 28 октября · 10:00–10:45 · Группа 2 — Урок изменён после выходного/);
+  assert.match(html, /Останутся отменёнными · 2 ср, 28 октября · 10:00–10:45 · Группа 1 — Урок изменён после выходного ср, 28 октября · 10:00–10:45 · Группа 2 — Урок изменён после выходного/);
 });
 
 test("R4 2: a waiting request for a lesson TODAY that is not over says «Пока нет решения — урок проводите вы»; no other request does", () => {
@@ -354,7 +356,8 @@ test("R4 2: a waiting request for a lesson TODAY that is not over says «Пок�
   const at = (hhmm) => new Date(`2026-10-28T${hhmm}:00+05:00`);          // business time (Tashkent)
   assert.equal(A.todayPendingHint(item(), "2026-10-28", at("09:00")), A.TODAY_PENDING_HINT);
   assert.equal(A.todayPendingHint(item(), "2026-10-28", at("10:30")), A.TODAY_PENDING_HINT, "the lesson has begun, not ended");
-  assert.equal(A.todayPendingHint(item(), "2026-10-28", at("11:00")), A.TODAY_PENDING_HINT, "the minute of the end is still not over");
+  assert.equal(A.todayPendingHint(item(), "2026-10-28", at("10:59")), A.TODAY_PENDING_HINT, "the last minute of the lesson is not over");
+  assert.equal(A.todayPendingHint(item(), "2026-10-28", at("11:00")), null, "LESSON-TAILS ЭФ1: from the MINUTE of the end it is over (the border of the server)");
   assert.equal(A.todayPendingHint(item(), "2026-10-28", at("11:01")), null, "over");
   assert.equal(A.todayPendingHint(item({}, { date: "2026-10-29" }), "2026-10-28", at("09:00")), null, "tomorrow");
   assert.equal(A.todayPendingHint(item({}, { date: "2026-10-27" }), "2026-10-28", at("09:00")), null, "yesterday");

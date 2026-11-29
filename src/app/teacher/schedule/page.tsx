@@ -749,6 +749,7 @@ export default function TeacherSchedulePage() {
 
     return {
       planned: todayOccurrences.length - cancelled - ledByOther,
+      ledByOther,
       live,
       upcoming,
       completed,
@@ -770,6 +771,7 @@ export default function TeacherSchedulePage() {
           || (lesson.occurrenceDate === businessDate ? lessonStatusMap[lesson.id] : undefined)
           || "scheduled",
         outcome: lesson.substitutionOutcome,
+        replacedBy: lesson.replacedBy,
       })),
       businessDate,
     );
@@ -789,6 +791,9 @@ export default function TeacherSchedulePage() {
         }
         if (isMovedAway(lesson.substitutionOutcome)) {
           return { lesson, lifecycle, label: "Перенесён", tone: "slate" as const };
+        }
+        if (lesson.replacedBy) {
+          return { lesson, lifecycle, label: "Ведёт замена", tone: "slate" as const };
         }
         if (lifecycle === "cancelled") {
           return { lesson, lifecycle, label: "Отменён", tone: "slate" as const };
@@ -851,7 +856,7 @@ export default function TeacherSchedulePage() {
 
   const weekKpiDescription = weekPlanDescription(weekKpi, completedLessonsProgressLabel);
   const todayKpiDescription = todayKpi.planned === 0
-    ? "На сегодня занятий нет"
+    ? (todayKpi.ledByOther > 0 ? `Ведёт замена: ${todayKpi.ledByOther}` : "На сегодня занятий нет")
     : todayKpi.completed === todayKpi.planned
       ? "На сегодня все уроки завершены"
       : completedLessonsProgressLabel(todayKpi.completed, todayKpi.planned);
@@ -1404,7 +1409,9 @@ export default function TeacherSchedulePage() {
                   {formatBusinessDateLabel({ day: "numeric", month: "long" })}
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
-                  Всего запланировано {classCountLabel(todayKpi.planned)}
+                  {todayKpi.ledByOther > 0
+                    ? `Вы ведёте ${classCountLabel(todayKpi.planned)} · ведёт замена: ${todayKpi.ledByOther}`
+                    : `Всего запланировано ${classCountLabel(todayKpi.planned)}`}
                 </p>
               </div>
               <Button variant="secondary" onClick={() => switchViewMode("week")} className="self-start sm:self-auto">

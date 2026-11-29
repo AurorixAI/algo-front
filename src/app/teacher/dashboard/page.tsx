@@ -912,8 +912,8 @@ export default function TeacherDashboardPage() {
                       <div className="flex flex-wrap items-center justify-between gap-y-1 text-xs mb-1.5">
                         <p className="min-w-0 max-w-full font-bold text-sm text-slate-900 truncate group-hover:text-primary-600 transition-colors">
                           {l.groupName}
-                          {/* a lesson whose cancellation WAITS says one thing («Отмена ждёт подтверждения»): the chip «Урок отменён» next to it would contradict it */}
-                          {!ledByOtherTeacher && !waitingLabelMap[l.id] && <LessonChips marks={occurrenceChips(l, user?.id, { groupsBase: "/teacher/groups" })} className="ml-2 align-middle" />}
+                          {/* a lesson whose cancellation WAITS says one thing («Отмена ждёт подтверждения»): only the chip «Урок отменён» is dropped (it would contradict it), «Дополнительный» and «Замена …» stay */}
+                          {!ledByOtherTeacher && <LessonChips marks={occurrenceChips(waitingLabelMap[l.id] ? { ...l, substitutionOutcome: null } : l, user?.id, { groupsBase: "/teacher/groups" })} className="ml-2 align-middle" />}
                         </p>
                         <div className="flex items-center gap-1.5 shrink-0 ml-2">
                           {attendanceStatusUnknown ? (

@@ -13,12 +13,12 @@ const plain = (text) => String(text ?? "").replace(/[\s ]+/g, " ").trim();
 const RETURN_PATH = "/auth/org/groups/g1/attendance/return";
 const RESTORE_PATH = "/auth/org/groups/g1/lessons/restore";
 
-test("Э4: «Вернуть урок» with an empty block: students' accounts and saved sheets stay; the lesson leaves the salary of ITS month (the date of the window is 28.10 - October) until it is held again", async () => {
+test("Э4 / ЭФ10: «Вернуть урок» with an empty block: ONE sentence - students' accounts and saved sheets stay (the salary is said once, by the line of the pay: a lesson that was not in the salary is not promised to leave it)", async () => {
   const { page } = await openPage(browser, "money.entry.tsx", (r) => (r.path === RETURN_PATH ? { json: { ok: true, changed: true, version: 4, status: "completed", dryRun: true, moneyEffects: EMPTY_EFFECTS } } : null));
   await page.evaluate(() => window.mount("return"));
   await page.waitForSelector('[data-testid="money-effects-none"]');
-  assert.equal(plain(await page.textContent('[data-testid="money-effects-none"]')), "Счета учеников и сохранённые ведомости не изменятся. Из расчёта зарплаты за октябрь урок выйдет, пока его не проведут заново.");
-  assert.doesNotMatch(await page.textContent('[role="dialog"]'), /Деньги не изменятся/);
+  assert.equal(plain(await page.textContent('[data-testid="money-effects-none"]')), "Счета учеников и сохранённые ведомости не изменятся.");
+  assert.doesNotMatch(await page.textContent('[role="dialog"]'), /Деньги не изменятся|Из расчёта зарплаты/);
   await page.close();
 });
 

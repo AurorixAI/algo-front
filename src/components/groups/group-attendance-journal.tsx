@@ -1618,7 +1618,7 @@ export function GroupAttendanceJournal({
                 <tr className="border-b border-slate-200 bg-slate-50">
                   <th
                     scope="col"
-                    className="sticky left-0 z-20 w-[148px] min-w-[148px] max-w-[148px] border-r border-slate-200 bg-slate-50 px-3 py-3.5 text-[13px] font-semibold text-slate-500 sm:w-auto sm:min-w-[235px] sm:max-w-none sm:px-5"
+                    className="sticky left-0 z-20 w-[148px] min-w-[148px] max-w-[148px] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-slate-200 after:content-[''] bg-slate-50 px-3 py-3.5 text-[13px] font-semibold text-slate-500 sm:w-auto sm:min-w-[235px] sm:max-w-none sm:px-5"
                   >
                     Ученик ({activeStudents.length})
                   </th>
@@ -1684,23 +1684,23 @@ export function GroupAttendanceJournal({
                           {lesson.isRescheduled && (
                             <div className="text-[10px] font-semibold text-amber-700">Перенесён</div>
                           )}
-                          {teacherLabel && chipPlan.teacher && (
-                            <div className="mx-auto w-fit max-w-[120px] truncate rounded-md bg-violet-50 px-1.5 py-0.5 text-[10px] font-semibold text-violet-800" title={teacherLabel}>{teacherLabel}</div>
-                          )}
+                          <div className={`text-[10px] font-semibold ${presentation.className}`}>
+                            {presentation.label}
+                          </div>
                           <LessonChips
                             marks={chipPlan.marks}
                             requestHref={adminMode ? (requestId) => substitutionsHref(substitutionsPathFor(user), requestId) : undefined}
                             className="justify-center"
                           />
+                          {teacherLabel && chipPlan.teacher && (
+                            <div className="mx-auto w-fit max-w-[120px] truncate rounded-md bg-violet-50 px-1.5 py-0.5 text-[10px] font-semibold text-violet-800" title={teacherLabel}>{teacherLabel}</div>
+                          )}
                           {lessonIsOthers(key) && (
                             <div className="mx-auto max-w-[120px] text-[10px] font-medium leading-tight text-slate-500">{notYourLessonText(teacherInfo)}</div>
                           )}
                           {lacksTeacher(teacherInfo) && adminMode && (
                             <div className="text-[10px] font-semibold text-amber-700">{NO_LESSON_TEACHER_TEXT}</div>
                           )}
-                          <div className={`text-[10px] font-semibold ${presentation.className}`}>
-                            {presentation.label}
-                          </div>
                           {correction && lessonStatus === "completed" && chipPlan.correction && (
                             <div>
                               <Hint
@@ -1765,7 +1765,7 @@ export function GroupAttendanceJournal({
                   const stickyCellClassName = "bg-white group-hover:bg-slate-50";
                   return (
                     <tr key={student.id} className={rowClassName}>
-                      <td className={`sticky left-0 z-10 w-[148px] max-w-[148px] border-r border-slate-200 px-3 py-3 sm:w-auto sm:max-w-none sm:px-5 ${stickyCellClassName}`}>
+                      <td className={`sticky left-0 z-10 w-[148px] max-w-[148px] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-slate-200 after:content-[''] px-3 py-3 sm:w-auto sm:max-w-none sm:px-5 ${stickyCellClassName}`}>
                         {studentProfileHref ? (
                           <Link href={studentProfileHref} title="Открыть профиль ученика" className="flex items-center gap-3 rounded-lg outline-none transition-colors hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-100 text-xs font-bold text-primary-700">
@@ -1973,7 +1973,7 @@ export function GroupAttendanceJournal({
             <table className="min-w-max w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50">
-                  <th scope="col" className="sticky left-0 z-20 w-[148px] min-w-[148px] max-w-[148px] border-r border-slate-200 bg-slate-50 px-3 py-3.5 text-[13px] font-semibold text-slate-500 sm:w-auto sm:min-w-[235px] sm:max-w-none sm:px-5">
+                  <th scope="col" className="sticky left-0 z-20 w-[148px] min-w-[148px] max-w-[148px] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-slate-200 after:content-[''] bg-slate-50 px-3 py-3.5 text-[13px] font-semibold text-slate-500 sm:w-auto sm:min-w-[235px] sm:max-w-none sm:px-5">
                     Ученик
                   </th>
                   {lessons.map((lesson) => {
@@ -2000,7 +2000,7 @@ export function GroupAttendanceJournal({
                   const studentProfileHref = studentProfileBasePath ? `${studentProfileBasePath}/${student.id}` : null;
                   return (
                     <tr key={student.id} className="bg-white">
-                      <td className="sticky left-0 z-10 w-[148px] max-w-[148px] border-r border-slate-200 bg-white px-3 py-3 sm:w-auto sm:max-w-none sm:px-5">
+                      <td className="sticky left-0 z-10 w-[148px] max-w-[148px] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-slate-200 after:content-[''] bg-white px-3 py-3 sm:w-auto sm:max-w-none sm:px-5">
                         {studentProfileHref ? (
                           <Link href={studentProfileHref} title="Открыть профиль ученика" className="flex items-center gap-3 rounded-lg outline-none transition-colors hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
                             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-xs font-bold text-slate-600">{fullName[0]}</span>

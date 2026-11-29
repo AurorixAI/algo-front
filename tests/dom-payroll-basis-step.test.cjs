@@ -45,12 +45,12 @@ for (const width of [1280, 1024, 375]) {
   });
 }
 
-test("LESSON-TAILS Э9: the line under the title does not argue with «Изменить можно позже в настройках.»: it says only WHAT depends on the choice", async () => {
+test("LESSON-TAILS Э9 / ЭФ14: there is NO line under the title (a general phrase adds nothing); «Изменить можно позже в настройках.» stays under the cards, nothing argues with it", async () => {
   const { page } = await open({ mode: "unset" });
   await page.waitForSelector('[data-testid="basis-step-later"]');   // the hint under the cards is the server's answer: it comes after the step itself (LESSONS 197 - read the result after its visible consequence)
-  await page.waitForSelector('[data-testid="basis-step-lede"]');
-  assert.equal(plain(await page.textContent('[data-testid="basis-step-lede"]')), "От этого зависит весь расчёт зарплаты.");
+  assert.equal(await page.locator('[data-testid="basis-step-lede"]').count(), 0, "no line under the title");
   const step = plain(await page.textContent('[data-testid="basis-step"]'));
+  assert.ok(!/От этого зависит/.test(step), "the general phrase is gone");
   assert.ok(!/один раз/.test(step), "«Выберите один раз» is gone: the hint under the cards says it can be changed");
   assert.match(step, /Изменить можно позже в настройках\./);
   await page.close();

@@ -5,9 +5,11 @@ import { CalendarOff, Loader2 } from "lucide-react";
 import { orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
 import { DAY_OFF_NO_RIGHT_TEXT, NOT_RESTORED_TITLE, VOID_EXAMS_NOTE, WAITING_AGAIN_TITLE, dayOffLessonLine, dayOffLine, dayOffNotRestoredLine, dayOffSpan, keptBlock, keptSplit, sortDayOffLessons, splitDaysOff, type DayOffApplied, type DayOffOut, type DayOffVoided } from "@/lib/payf";
+import Link from "next/link";
 import { Modal } from "@/components/ui/modal";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
 import { canManageMoney } from "@/lib/money-effects";
+import { substitutionsPathFor } from "@/lib/substitutions";
 import { useAuthStore } from "@/lib/store";
 import { DAY_OFF_TITLE, DayOffDialog, DayOffLessonList } from "./day-off-dialog";
 import { Button } from "@/components/ui/button";
@@ -25,12 +27,14 @@ function notRestoredLines(result: Pick<DayOffVoided, "restored" | "warnings">): 
 export function VoidPlanBody({ plan }: { plan: DayOffVoided }) {
   const kept = keptBlock(plan.kept);
   const { waiting } = keptSplit(plan.kept);
+  // the sentence of the server over the blocks is shown only when there is no block below it: otherwise the number goes into the title of the block (the length of the list, the words are not read)
+  const hasBlocks = plan.restored.length > 0 || waiting.length > 0 || kept.lessons.length > 0;
   return (
     <>
-      <p className="text-sm font-medium text-slate-900" data-testid="day-off-void-text">{plan.summary}</p>
-      <DayOffLessonList title="Вернутся в расписание" lessons={plan.restored} tone="ok" testId="day-off-restored" />
-      <DayOffLessonList title={WAITING_AGAIN_TITLE} lessons={waiting.map((lesson) => ({ ...lesson, reason: null }))} tone="warn" testId="day-off-waiting-again" />
-      <DayOffLessonList title={kept.title} lessons={kept.lessons} tone="warn" testId="day-off-kept" />
+      {!hasBlocks && <p className="text-sm font-medium text-slate-900" data-testid="day-off-void-text">{plan.summary}</p>}
+      <DayOffLessonList title={`Вернутся в расписание · ${plan.restored.length}`} lessons={plan.restored} tone="ok" testId="day-off-restored" />
+      <DayOffLessonList title={`${WAITING_AGAIN_TITLE} · ${waiting.length}`} lessons={waiting.map((lesson) => ({ ...lesson, reason: null }))} tone="warn" testId="day-off-waiting-again" />
+      <DayOffLessonList title={`${kept.title} · ${kept.lessons.length}`} lessons={kept.lessons} tone="ok" testId="day-off-kept" />
       {(plan.warnings ?? []).length > 0 && (
         <div data-testid="day-off-not-restored" className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
           <p className="font-semibold">{NOT_RESTORED_TITLE}</p>
@@ -85,8 +89,8 @@ function VoidDialog({ day, onClose, onDone }: { day: DayOffOut | null; onClose: 
       busy={busy}
       footerClassName={CONFIRM_FOOTER_CLASS}
       footer={(
-        // the main button is «Отменить выходной» (UX pack №12): the secondary one is «Не отменять»; off - with the line «почему»
-        <ConfirmFooter primary="Отменить выходной" onPrimary={() => void submit()} busy={busy} disabled={!plan} why="Проверяем уроки…" whyId="day-off-void-why" onCancel={onClose} testId="day-off-void-apply" />
+        // the main button is «Отменить выходной» (UX pack №12): the secondary one is «Закрыть» (LESSON-TAILS ЭФ11: nothing is cancelled by it); off - with the line «почему»
+        <ConfirmFooter primary="Отменить выходной" onPrimary={() => void submit()} busy={busy} disabled={!plan} why="Проверяем уроки…" whyId="day-off-void-why" onCancel={onClose} cancelLabel="Закрыть" testId="day-off-void-apply" />
       )}
     >
       <div className="space-y-3 pb-2" aria-live="polite">
@@ -112,6 +116,9 @@ export function DaysOffPanel() {
   /** What the cancellation of a day off left to do: the lessons that came back without their substitute. */
   const [noticeLines, setNoticeLines] = useState<string[]>([]);
   const [noticeLabel, setNoticeLabel] = useState("");
+  /** Some lesson is back in «Ждут решения» (the CODE `waiting_again` of the server): the notice is amber and leads to the requests of the role. */
+  const [noticeWaiting, setNoticeWaiting] = useState(false);
+  const user = useAuthStore((state) => state.user);
 
   const load = useCallback(async () => {
     try {
@@ -132,6 +139,7 @@ export function DaysOffPanel() {
     // W1: the lessons that were NOT cancelled are named with their reasons (started, held, a one-off set on purpose…), not only counted
     setNoticeLines(result.blocked.map(dayOffLessonLine));
     setNoticeLabel("Не отменены:");
+    setNoticeWaiting(false);
     setNotice(result.summary);
     setUnfinished(result.complete === false ? result.dayOff : null);
     void load();
@@ -153,6 +161,7 @@ export function DaysOffPanel() {
   const voided = (result: DayOffVoided) => {
     setNoticeLines(notRestoredLines(result).map((line) => line.text));
     setNoticeLabel(`${NOT_RESTORED_TITLE}:`);
+    setNoticeWaiting(result.kept.some((lesson) => lesson.code === "waiting_again"));
     setNotice(result.summary);
     void load();
   };
@@ -162,13 +171,14 @@ export function DaysOffPanel() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="days-off-title" className="flex items-center gap-2 text-base font-bold text-slate-900"><CalendarOff className="h-4 w-4 text-slate-500" aria-hidden />{DAY_OFF_TITLE}</h2>
-          <p className="mt-0.5 text-xs text-slate-600" data-testid={moneyRight ? undefined : "day-off-no-right"}>{moneyRight ? "Праздник или день, когда центр не работает: уроки всех групп отменяются сразу, перерасчёта ученикам не будет." : DAY_OFF_NO_RIGHT_TEXT}</p>
+          <p className="mt-0.5 text-xs text-slate-600" data-testid={moneyRight ? undefined : "day-off-no-right"}>{moneyRight ? "Праздник или день, когда центр не работает: уроки всех групп отменяются сразу." : DAY_OFF_NO_RIGHT_TEXT}</p>
         </div>
         {moneyRight && <Button type="button" onClick={() => setCreating(true)} data-testid="day-off-new" variant="primary" size="md">Назначить выходной</Button>}
       </div>
       {notice && (
-        <div role="status" className={`space-y-1 rounded-xl px-3 py-2 text-xs font-medium ${noticeLines.length > 0 ? "bg-amber-50 text-amber-900" : "bg-emerald-50 text-emerald-800"}`}>
+        <div role="status" className={`space-y-1 rounded-xl px-3 py-2 text-xs font-medium ${noticeLines.length > 0 || noticeWaiting ? "bg-amber-50 text-amber-900" : "bg-emerald-50 text-emerald-800"}`}>
           <p>{notice}</p>
+          {noticeWaiting && <p><Link href={substitutionsPathFor(user)} data-testid="day-off-notice-substitutions" className="font-semibold underline underline-offset-2 hover:no-underline">Открыть в „Заменах“</Link></p>}
           {noticeLines.length > 0 && <p className="font-semibold">{noticeLabel}</p>}
           {noticeLines.length > 0 && <ul data-testid="day-off-notice-lines" className="list-disc space-y-0.5 pl-4">{noticeLines.map((line) => <li key={line}>{line}</li>)}</ul>}
         </div>

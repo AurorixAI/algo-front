@@ -15,7 +15,6 @@ import {
   RETURN_REVIEW_NONE_TEXT,
   RETURN_TO_REVIEW_LABEL,
   returnErrorText,
-  returnLessonNoneText,
   returnTitle,
   validateReturnReason,
 } from "@/lib/lesson-return";
@@ -120,7 +119,7 @@ export function LessonReturnDialog({
     >
       <form id="lesson-return-form" onSubmit={(event) => { event.preventDefault(); event.stopPropagation(); void submit(); }} className="space-y-3 pb-2" noValidate>
         <p className="text-sm leading-6 text-slate-700">{RETURN_LESSON_EXPLAIN}</p>
-        <MoneyEffectsBlock preview={preview} onRetry={retry} aboveLessonPanel={aboveLessonPanel} noneText={target ? returnLessonNoneText(target.lessonDate) : undefined} />
+        <MoneyEffectsBlock preview={preview} onRetry={retry} aboveLessonPanel={aboveLessonPanel} noneText={RETURN_REVIEW_NONE_TEXT} />
         <ReasonField id="lesson-return-reason" value={reason} onChange={(text) => { setReason(text); setReasonError(null); setError(null); }} disabled={busy} />
         {reasonError && <p role="alert" className="text-xs font-medium text-rose-700">{reasonError}</p>}
         <DialogError error={error} closed={closed} text={returnErrorText} onReopened={() => { setError(null); retry(); }} aboveLessonPanel={aboveLessonPanel} />

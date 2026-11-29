@@ -120,6 +120,55 @@ test("Э7: the main teacher with one lesson of his own and one led by a substitu
   const lessons = [lessonOf(1), lessonOf(2, { replacedBy: { id: "s1", name: "Каримов Н." } })];
   const { page } = await openSchedule(lessons);
   assert.match(await attendanceTile(page), /0 \/ 1/);
-  assert.match(plain(await page.textContent("body")), /Всего запланировано 1 занятие/);
+  assert.match(plain(await page.textContent("body")), /Вы ведёте 1 занятие · ведёт замена: 1/, "ЭФ3: the line of the day says both numbers when a substitute leads some");
+  assert.doesNotMatch(plain(await page.textContent("body")), /Всего запланировано/);
   await page.close();
+});
+
+// ── ЭФ2 / ЭФ3: ONE rule on the whole page - a lesson a substitute leads is in no counter of «my» lessons, and the page SAYS who leads it ──
+const tab = async (page, name) => plain(await page.locator("button", { hasText: name }).filter({ has: page.locator("span.rounded-full") }).first().textContent());
+const tile = async (page, title) => plain(await page.locator(`p:text-is('${title}')`).locator("xpath=..").textContent());
+for (const width of [1280, 375]) {
+  test(`ЭФ2 / ЭФ3 (${width}): three lessons a SUBSTITUTE leads: the tile «Сегодня» 0 with «Ведёт замена: 3» (not «На сегодня занятий нет»), the tabs 0 / 0, «План недели» 0, the line of the day «Вы ведёте 0 занятий · ведёт замена: 3»; the cards stay in the order of the time with the mark; the SUBSTITUTE has 3 / 3`, async () => {
+    const lessons = [1, 2, 3].map((n) => lessonOf(n, { replacedBy: { id: "s1", name: "Каримов Н." } }));
+    const { page, errors } = await openSchedule(lessons, {}, width);
+    await page.waitForSelector('[data-testid="led-by-substitute"]');
+    const today = await tile(page, "Сегодня");
+    assert.match(today, /^Сегодня\s*0\s*уроков/);
+    assert.match(today, /Ведёт замена: 3/);
+    assert.doesNotMatch(today, /На сегодня занятий нет/);
+    assert.match(await tile(page, "План недели"), /^План недели\s*0\s*уроков.*Ведёт замена: 3/, "the plan of the week counts none of them");
+    assert.match(await tab(page, "Сегодня"), /Сегодня\s*0$/);
+    assert.match(await tab(page, "На неделю"), /На неделю\s*0$/);
+    assert.match(plain(await page.textContent("body")), /Вы ведёте 0 занятий · ведёт замена: 3/);
+    const starts = await page.locator('[data-testid="led-by-substitute"]').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top) * 10000 + Math.round(el.getBoundingClientRect().left)));
+    assert.deepEqual([...starts].sort((x, y) => x - y), starts, "the cards stay in the order of the time");
+    assert.deepEqual(noise(errors), []);
+    await page.close();
+    const sub = await openSchedule([1, 2, 3].map((n) => lessonOf(n, { isSubstitution: true, replacedBy: null })), Object.fromEntries([1, 2, 3].map((n) => [`${DAY}_lesson-${n}`, "completed"])), width);
+    assert.match(await tab(sub.page, "Сегодня"), /Сегодня\s*3$/);
+    assert.match(await tab(sub.page, "На неделю"), /На неделю\s*3$/);
+    assert.match(await tile(sub.page, "План недели"), /^План недели\s*3\s*урока/);
+    assert.match(plain(await sub.page.textContent("body")), /Всего запланировано 3 занятия/, "M = 0: the line as before");
+    await sub.page.close();
+  });
+}
+
+// ── ЭФ6: the waiting cancellation says only the server's word; only the chip «Урок отменён» is dropped ──
+test("ЭФ6: a waiting EXTRA lesson on the dashboard: «Отмена ждёт подтверждения» AND «Дополнительный» are both seen, «Урок отменён» is not; a waiting kind WITHOUT the server's word says no mark of our own", async () => {
+  const summary = answer("teacher_dashboard_waiting_cancellation");
+  const extra = { ...summary, todayLessons: summary.todayLessons.map((l) => ({ ...l, purpose: "extra", purposeLabel: "Дополнительный", substitutionOutcome: { kind: "cancelled" } })) };
+  const one = await openDashboard(extra);
+  await one.page.waitForSelector('[data-testid="cancellation-waiting"]');
+  const card = one.page.locator('[data-testid="cancellation-waiting"]').locator("xpath=ancestor::div[contains(@class,'rounded-2xl')][1]");
+  const text = plain(await card.textContent());
+  assert.match(text, /Отмена ждёт подтверждения/);
+  assert.match(text, /Дополнительный/);
+  assert.doesNotMatch(text, /Урок отменён/);
+  await one.page.close();
+  const noWord = { ...extra, attendanceStates: extra.attendanceStates.map((s) => ({ ...s, stateLabel: null })) };
+  const two = await openDashboard(noWord);
+  await two.page.waitForSelector("text=Отменён");
+  assert.equal(await two.page.locator('[data-testid="cancellation-waiting"]').count(), 0, "no field - no mark; the screen has no copy of the words");
+  await two.page.close();
 });

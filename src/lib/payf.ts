@@ -10,7 +10,6 @@ import type { MembershipPaymentRow } from "./payments";
 import { daysBetweenInclusive, formatDateRu, formatDayMonthRu, formatLessonWhen } from "./business-time";
 import { formatMoney } from "./money-format";
 import { reasonProblemFor } from "./reason-rules";
-import { pluralRu } from "./plural";
 
 const MINUS = "−";
 
@@ -145,8 +144,6 @@ export interface DayOffPlan {
   groups: number;
   /** Exam-service did not answer: the lessons after the first one are not checked (listed as «сервис экзаменов недоступен»). */
   examServiceDown?: boolean;
-  /** «Будут отменены 4 урока в 4 группах: …» (the names of the groups after the colon; the screen shows `title`). */
-  text: string;
   /** The server's sentence over the list: «Будут отменены 4 урока в 4 группах» / «Новых отмен не будет» / «Уроков для отмены нет». */
   title: string;
   /** «Замены на отменяемых уроках снимутся и при отмене выходного не вернутся: N (…)»; `null` when no lesson has a substitute. */
@@ -325,11 +322,6 @@ export function keptBlock(kept: readonly DayOffLesson[]): { title: string; lesso
 /** The lessons of «Останутся отменёнными» with the reason put shortly. */
 export function keptLessonsForList(kept: readonly DayOffLesson[]): DayOffLesson[] {
   return kept.map((lesson) => ({ ...lesson, reason: keptReasonShort(lesson) }));
-}
-
-/** «1 урок» / «2 урока» / «5 уроков». */
-export function lessonsCount(count: number): string {
-  return `${count} ${pluralRu(count, ["урок", "урока", "уроков"])}`;
 }
 
 /**

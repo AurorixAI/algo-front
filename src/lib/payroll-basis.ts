@@ -90,7 +90,6 @@ export const sentenceCase = (words: string): string => words.charAt(0).toLocaleU
 // ── the first choice (frames N1 / N1m of the mock) ───────────────────────────
 
 export const BASIS_STEP_TITLE = "Как вы платите преподавателям?";
-export const BASIS_STEP_LEDE = "От этого зависит весь расчёт зарплаты.";
 export const BASIS_STEP_BUTTON = "Продолжить";
 export const BASIS_STEP_WHY = "Выберите один из вариантов";
 export const BASIS_STEP_FAILED = "Не удалось загрузить варианты.";
