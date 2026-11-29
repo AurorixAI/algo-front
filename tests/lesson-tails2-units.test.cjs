@@ -62,3 +62,15 @@ test("Э6: the words of the restore note are «перерасчёт» (the dicti
   const hits = walk(path.join(__dirname, "..", "src")).filter((file) => /\.(ts|tsx)$/.test(file)).filter((file) => /[Вв]ычет/.test(fs.readFileSync(file, "utf8")));
   assert.deepEqual(hits.map((file) => path.relative(path.join(__dirname, ".."), file)), []);
 });
+
+test("Э8: a substitute's lesson that was CANCELLED is in no counter of the plan of the week: 4 led + 1 cancelled with a substitute -> «Ведёт замена: 4», cancelled 0", () => {
+  const led = [1, 2, 3, 4].map((n) => ({ date: `2026-11-2${n}`, status: "scheduled", replacedBy: { id: "s1", name: "Каримов Н." } }));
+  const gone = { date: "2026-11-25", status: "cancelled", replacedBy: { id: "s1", name: "Каримов Н." } };
+  const p = Plan.weekPlan([...led, gone], "2026-11-25");
+  assert.deepEqual([p.planned, p.ledByOther, p.cancelled, p.moved], [0, 4, 0, 0]);
+  assert.equal(Plan.weekPlanDescription(p, (a, b) => `${a}/${b}`), "Ведёт замена: 4");
+  const moved = Plan.weekPlan([{ date: "2026-11-25", status: "scheduled", outcome: { kind: "rescheduled" }, replacedBy: { id: "s1", name: "К" } }], "2026-11-25");
+  assert.deepEqual([moved.ledByOther, moved.moved, moved.cancelled], [0, 0, 0]);
+  const own = Plan.weekPlan([{ date: "2026-11-25", status: "cancelled" }], "2026-11-25");
+  assert.deepEqual([own.cancelled, own.ledByOther], [1, 0], "a cancelled lesson of his own stays «отменено»");
+});

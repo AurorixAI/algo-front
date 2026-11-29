@@ -55,8 +55,9 @@ export function weekPlan(items: PlanItem[], businessDate: string): WeekPlan {
   const out: WeekPlan = { planned: 0, completed: 0, cancelled: 0, moved: 0, ledByOther: 0, needsCompletion: 0, notStarted: 0, remaining: 0 };
   for (const item of items) {
     // the ONE rule of the page: a lesson that another teacher leads is in no counter of «my» lessons (as `onAgenda`)
-    if (item.replacedBy) { out.ledByOther += 1; continue; }
     const reason = outOfPlan({ status: item.status, outcome: item.outcome });
+    // LESSON-TAILS-2 Э8: a lesson of a substitute that was CANCELLED (or moved away) is nobody's «ведёт замена»: it is in no counter of the main teacher (the card says «Урок отменён»)
+    if (item.replacedBy) { if (reason === null) out.ledByOther += 1; continue; }
     if (reason === "moved") { out.moved += 1; continue; }
     if (reason === "cancelled") { out.cancelled += 1; continue; }
     out.planned += 1;

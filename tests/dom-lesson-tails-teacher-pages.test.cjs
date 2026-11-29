@@ -176,3 +176,56 @@ test("ЭФ6: a waiting EXTRA lesson on the dashboard: «Отмена ждёт п
   assert.equal(await two.page.locator('[data-testid="cancellation-waiting"]').count(), 0, "no field - no mark; the screen has no copy of the words");
   await two.page.close();
 });
+
+// ── LESSON-TAILS-2 Э8: the counters say the number of the cards «Ведёт замена» ──
+for (const width of [1280, 375]) {
+  test(`Э8 (${width}): 4 lessons a substitute leads + 1 he was to lead but it is cancelled: «Ведёт замена: 4» on the tiles and in the line of the day = the 4 cards with the mark; the fifth says «Отменён», in no counter`, async () => {
+    const who = { id: "s1", name: "Каримов Н." };
+    const lessons = [1, 2, 3, 4, 5].map((n) => lessonOf(n, { replacedBy: who }));
+    const { page, errors } = await openSchedule(lessons, { [`${DAY}_lesson-5`]: "cancelled" }, width);
+    await page.waitForSelector('[data-testid="led-by-substitute"]');
+    await weekNumberShown(page);
+    assert.equal(await page.locator('[data-testid="led-by-substitute"]').count(), 4, "four cards with the mark");
+    assert.match(await tile(page, "Сегодня"), /^Сегодня\s*0\s*уроков.*Ведёт замена: 4$/);
+    assert.match(await tile(page, "План недели"), /^План недели\s*0\s*уроков.*Ведёт замена: 4$/);
+    assert.match(plain(await page.textContent("body")), /Вы ведёте 0 занятий · ведёт замена: 4/);
+    assert.doesNotMatch(plain(await page.textContent("body")), /ведёт замена: 5/);
+    assert.match(plain(await page.textContent("body")), /Отменён/);
+    assert.deepEqual(noise(errors), []);
+    await page.close();
+  });
+}
+
+// ── LESSON-TAILS-2 Э7: the marks of the card of the dashboard are SEEN (geometry), not only in the DOM: the name of the group is cut by itself, the marks stand under it ──
+const LONG_GROUP_NAME = "Индивидуальный курс подготовки к олимпиаде по математике М23П З Замена";
+for (const [label, width, column] of [["column 254", 1280, 254], ["phone", 375, null]]) {
+  test(`Э7 (${label}): a waiting EXTRA lesson with a long name of the group - the mark «Дополнительный» is seen whole: inside the card, not covered, its parent is not cut; the name alone is cut`, async () => {
+    const summary = answer("teacher_dashboard_waiting_cancellation");
+    const extra = { ...summary, todayLessons: summary.todayLessons.map((l) => ({ ...l, groupName: LONG_GROUP_NAME, purpose: "extra", purposeLabel: "Дополнительный", substitutionOutcome: { kind: "cancelled" } })) };
+    const { page, errors } = await openDashboard(extra, width);
+    await page.waitForSelector('[data-testid="cancellation-waiting"]');
+    const card = page.locator('[data-testid="cancellation-waiting"]').locator("xpath=ancestor::div[contains(@class,'rounded-2xl')][1]");
+    if (column) await card.evaluate((el, w) => { el.style.width = `${w}px`; el.style.maxWidth = `${w}px`; }, column);
+    const chip = card.locator("span", { hasText: /^Дополнительный$/ }).first();
+    await chip.waitFor();
+    await chip.scrollIntoViewIfNeeded();
+    const geo = await chip.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const card = el.closest("div.rounded-2xl").getBoundingClientRect();
+      const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      let cutByAncestor = false;
+      for (let node = el.parentElement; node && !node.classList.contains("rounded-2xl"); node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (node.scrollWidth > node.clientWidth + 1 && style.overflow !== "visible") cutByAncestor = true;
+        if (/truncate|line-clamp/.test(node.className)) cutByAncestor = true;
+      }
+      return { inside: rect.left >= card.left - 0.5 && rect.right <= card.right + 0.5 && rect.top >= card.top && rect.bottom <= card.bottom, uncovered: top === el || el.contains(top), cutByAncestor, width: rect.width, scroll: [el.parentElement.scrollWidth, el.parentElement.clientWidth], text: el.scrollWidth <= el.clientWidth };
+    });
+    assert.deepEqual([geo.inside, geo.uncovered, geo.cutByAncestor, geo.text], [true, true, false, true], JSON.stringify(geo));
+    assert.ok(geo.scroll[0] <= geo.scroll[1], `the parent of the mark is not cut (${geo.scroll})`);
+    const name = await card.locator("p.truncate").first().evaluate((el) => [el.scrollWidth, el.clientWidth, el.textContent]);
+    assert.ok(name[0] > name[1] && name[2] === LONG_GROUP_NAME, "the name of the group is cut by itself (and holds no mark)");
+    assert.deepEqual(noise(errors), []);
+    await page.close();
+  });
+}

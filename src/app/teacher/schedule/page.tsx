@@ -709,6 +709,7 @@ export default function TeacherSchedulePage() {
     let notStarted = 0;
     let cancelled = 0;
     let ledByOther = 0;
+    let replacedAway = 0;
     let attendanceMarked = 0;
     let attendanceNeeded = 0;
 
@@ -719,7 +720,8 @@ export default function TeacherSchedulePage() {
       // the ONE rule of the plan (`onAgenda`, as in the dashboard): a lesson moved away, cancelled or led today by a SUBSTITUTE (LESSON-TAILS Э7) is not in the plan of the main teacher;
       // the one led by a substitute is neither «planned» nor «cancelled» for him - it is the substitute's lesson today (his own list has it without `replacedBy`)
       if (!onAgenda(lesson, lessonStatus)) {
-        if (lesson.replacedBy) ledByOther += 1; else cancelled += 1;
+        // LESSON-TAILS-2 Э8: only a lesson that is STILL led by the substitute is «ведёт замена»; his cancelled one (the card says «Урок отменён») is in no counter
+        if (lesson.replacedBy) { if (outOfPlan({ status: lessonStatus, outcome: lesson.substitutionOutcome }) === null) ledByOther += 1; else replacedAway += 1; } else cancelled += 1;
         continue;
       }
       const hasAttendance = Boolean(lessonAttendanceMap[lesson.id]) || lessonStatus === "completed";
@@ -748,7 +750,7 @@ export default function TeacherSchedulePage() {
     }
 
     return {
-      planned: todayOccurrences.length - cancelled - ledByOther,
+      planned: todayOccurrences.length - cancelled - ledByOther - replacedAway,
       ledByOther,
       live,
       upcoming,
@@ -792,7 +794,7 @@ export default function TeacherSchedulePage() {
         if (isMovedAway(lesson.substitutionOutcome)) {
           return { lesson, lifecycle, label: "Перенесён", tone: "slate" as const };
         }
-        if (lesson.replacedBy) {
+        if (lesson.replacedBy && lifecycle !== "cancelled") {
           return { lesson, lifecycle, label: "Ведёт замена", tone: "slate" as const };
         }
         if (lifecycle === "cancelled") {

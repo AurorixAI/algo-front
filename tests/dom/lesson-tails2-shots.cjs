@@ -149,6 +149,18 @@ const scheduleServer = (lessons, week, statuses = {}) => (r) => {
       await shot(page, `E4-plan-mixed-window-${tag}`, false);
       await page.close();
     }
+    // Э7: the card of the dashboard - the marks under the name, ordinary and long names of the group (waiting extra; a lesson led by a substitute)
+    for (const [tag, group] of [["ordinary", null], ["long", "Индивидуальный курс подготовки к олимпиаде по математике М23П З Замена"]]) {
+      const summary = answer("teacher_dashboard_waiting_cancellation");
+      const extra = { ...summary, todayLessons: summary.todayLessons.map((l) => ({ ...l, ...(group ? { groupName: group } : {}), purpose: "extra", purposeLabel: "Дополнительный", substitutionOutcome: { kind: "cancelled" } })) };
+      const server = (r) => (/\/teacher\/dashboard\/summary$/.test(r.path) ? { json: extra } : r.path === "/exams/live-summary" ? { json: [] } : null);
+      const { page, errors } = await openPage(browser, "lesson-tails.entry.tsx", server, { ...size, today: summary.businessDate });
+      await page.evaluate(() => window.mount("dashboard"));
+      await page.waitForSelector('[data-testid="cancellation-waiting"]');
+      await check(page, errors, `Э7 dashboard ${tag} ${width}`);
+      await shot(page, `dash-waiting-extra-${tag}`, true);
+      await page.close();
+    }
   }
   await browser.close();
   console.log(suspicious.length ? `SUSPICIOUS (${suspicious.length}):\n${suspicious.join("\n")}` : "no suspicious shot");
