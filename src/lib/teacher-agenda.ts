@@ -7,6 +7,7 @@
  */
 import { outOfPlan } from "./schedule-plan";
 import { endMinuteReached, minutesOfTime } from "./schedule-time";
+import type { SubstitutionOutcome } from "./substitution-types";
 
 export type LifecycleStatus = "scheduled" | "in_progress" | "completed" | "cancelled";
 
@@ -24,8 +25,20 @@ export interface AgendaLessonLike {
 
 export { minutesOfTime };
 
+/** The lesson of the main teacher as the rules below read it: who replaces him and how it ended (the cancellation / the move is `substitutionOutcome`). */
+type AgendaRuleLesson = { replacedBy?: { id: string; name: string } | null; substitutionOutcome?: Pick<SubstitutionOutcome, "kind"> | null };
+
+/**
+ * LESSON-TAILS-2 ЭФ15: «a substitute LEADS this lesson» - the ONE rule of the teacher's pages (the tile and the line of the day, the plan of the week and its window, the week grid, the card of the
+ * dashboard).  It has a substitute and it is neither cancelled nor moved away: a cancellation is stronger than a replacement (ЭФ14) - his cancelled lesson is «Отменён» and in «отменено» of HIS plan,
+ * a lesson already HELD by the substitute is still his lesson led by another (a list says «Проведён», the counter «ведёт замена»).
+ */
+export function substituteLeads(lesson: AgendaRuleLesson, status: LifecycleStatus | string | null | undefined): boolean {
+  return Boolean(lesson.replacedBy) && outOfPlan({ status, outcome: lesson.substitutionOutcome }) === null;
+}
+
 /** A lesson of the teacher's plan: not cancelled, not moved away, not led by a substitute (he has nothing to start in it). */
-export function onAgenda(lesson: Pick<AgendaLessonLike, "replacedBy" | "substitutionOutcome">, status: LifecycleStatus): boolean {
+export function onAgenda(lesson: AgendaRuleLesson, status: LifecycleStatus): boolean {
   if (lesson.replacedBy) return false;
   return outOfPlan({ status, outcome: lesson.substitutionOutcome }) === null;
 }

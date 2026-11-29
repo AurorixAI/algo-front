@@ -14,7 +14,7 @@ import { scheduleDateParam, weekOffsetForDate } from "@/lib/teacher-schedule-lin
 import { attendanceMapsOfToday, groupIdsOfLessons } from "@/lib/schedule-attendance";
 import { browserVisiblePollEnv, startVisiblePolling } from "@/lib/visible-polling";
 import { examsApi, orgApi, type OpenAttendanceAction, type GroupInfo, type LessonAttendanceStatus, type LessonEvent, type LiveExamDashboardSummary, type ScheduleOccurrence } from "@/lib/api";
-import { isMovedAway, movedAwayChip, outOfPlan, placeText, timeRange, WEEK_NOT_LOADED_WORD, WEEK_NOT_REFRESHED_WORD, WEEK_NUMBER_DASH, weekDataWord, weekPlan, weekPlanDescription } from "@/lib/schedule-plan";
+import { isMovedAway, movedAwayChip, outOfPlan, placeText, timeRange, WEEK_LOADING_WORD, WEEK_NOT_LOADED_WORD, WEEK_NOT_REFRESHED_WORD, WEEK_NUMBER_DASH, weekDataWord, weekPlan, weekPlanDescription } from "@/lib/schedule-plan";
 import { businessDateWithOffset, businessDayOfWeek, businessTimeMinutes, businessWeekdayDate, capitalizeFirst, formatBusinessDate, isoDateDayOfWeek, formatBusinessDateLabel, formatIsoDateLabel, formatMinutesUntil } from "@/lib/business-time";
 import Link from "next/link";
 import { Calendar as CalendarIcon, Clock, Plus, MapPin, Video, ChevronLeft, ChevronRight, ChevronDown, Check, Sparkles, ArrowRight, X, CheckCircle2, AlertCircle, Play, CheckCheck, Radio } from "lucide-react";
@@ -22,7 +22,7 @@ import { pluralRu } from "@/lib/payments";
 import { DAYS, classCountLabel, completedLessonsProgressLabel, getLessonTimeStatus } from "@/lib/schedule-time";
 import { Modal, useScrollLock } from "@/components/ui/modal";
 import { ICON_TONE, NEXT_STEP_SURFACE, nextStepIcon, nextStepView } from "@/components/teacher/next-action-card";
-import { ledByText, onAgenda, todayAgenda } from "@/lib/teacher-agenda";
+import { ledByText, onAgenda, substituteLeads, todayAgenda } from "@/lib/teacher-agenda";
 import { StatusChip } from "@/components/ui/chip";
 import { openTodayActions, orderedTodayActions, scheduledTodayActions, todayNextStep } from "@/lib/today-actions";
 import { lessonActionTarget } from "@/lib/lesson-actions";
@@ -709,7 +709,6 @@ export default function TeacherSchedulePage() {
     let notStarted = 0;
     let cancelled = 0;
     let ledByOther = 0;
-    let replacedAway = 0;
     let attendanceMarked = 0;
     let attendanceNeeded = 0;
 
@@ -717,13 +716,10 @@ export default function TeacherSchedulePage() {
     // temporary group filter. They are an operational summary for the teacher.
     for (const lesson of todayOccurrences) {
       const lessonStatus = lessonStatusMap[lesson.id] || (completedLessonsMap[lesson.id] ? "completed" : "scheduled");
-      // the ONE rule of the plan (`onAgenda`, as in the dashboard): a lesson moved away, cancelled or led today by a SUBSTITUTE (LESSON-TAILS Э7) is not in the plan of the main teacher;
-      // the one led by a substitute is neither «planned» nor «cancelled» for him - it is the substitute's lesson today (his own list has it without `replacedBy`)
-      if (!onAgenda(lesson, lessonStatus)) {
-        // LESSON-TAILS-2 Э8: only a lesson that is STILL led by the substitute is «ведёт замена»; his cancelled one (the card says «Урок отменён») is in no counter
-        if (lesson.replacedBy) { if (outOfPlan({ status: lessonStatus, outcome: lesson.substitutionOutcome }) === null) ledByOther += 1; else replacedAway += 1; } else cancelled += 1;
-        continue;
-      }
+      // the ONE rule (`substituteLeads`, as in the dashboard): a lesson that a SUBSTITUTE leads is in no counter of the main teacher (it is the substitute's lesson today - his own list has it without `replacedBy`);
+      // a lesson moved away or cancelled is «отменено» of HIS plan with or without a substitute (a cancellation is stronger than a replacement, ЭФ14)
+      if (substituteLeads(lesson, lessonStatus)) { ledByOther += 1; continue; }
+      if (!onAgenda(lesson, lessonStatus)) { cancelled += 1; continue; }
       const hasAttendance = Boolean(lessonAttendanceMap[lesson.id]) || lessonStatus === "completed";
       if (hasAttendance) attendanceMarked += 1;
       const time = getLessonTimeStatus(
@@ -750,7 +746,7 @@ export default function TeacherSchedulePage() {
     }
 
     return {
-      planned: todayOccurrences.length - cancelled - ledByOther - replacedAway,
+      planned: todayOccurrences.length - cancelled - ledByOther,
       ledByOther,
       live,
       upcoming,
@@ -794,10 +790,11 @@ export default function TeacherSchedulePage() {
         if (isMovedAway(lesson.substitutionOutcome)) {
           return { lesson, lifecycle, label: "Перенесён", tone: "slate" as const };
         }
-        if (lesson.replacedBy && lifecycle !== "cancelled") {
+        if (substituteLeads(lesson, lifecycle)) {
           return { lesson, lifecycle, label: "Ведёт замена", tone: "slate" as const };
         }
-        if (lifecycle === "cancelled") {
+        // the word of the row is the word of the counter: a cancelled lesson (its status or the outcome of the cancellation) is «Отменён», with a substitute too (ЭФ14)
+        if (outOfPlan({ status: lifecycle, outcome: lesson.substitutionOutcome }) === "cancelled") {
           return { lesson, lifecycle, label: "Отменён", tone: "slate" as const };
         }
         if (lifecycle === "in_progress") {
@@ -859,7 +856,17 @@ export default function TeacherSchedulePage() {
   // LESSON-TAILS-2 Э3: ONE flag «the lessons of the shown week are here» (`weekLoading` is its opposite); without them every number of the week is a dash with the word why, never «0 уроков» / «уроков нет»
   const weekWord = weekDataWord({ weekLoading, loadFailed: Boolean(weekLoadError) });
   const weekCount = weekWord === null ? String(weekKpi.planned) : WEEK_NUMBER_DASH;
-  const weekKpiDescription = weekWord ?? weekPlanDescription(weekKpi, completedLessonsProgressLabel);
+  // ЭФ6: a FAILED load is said once, by the banner on top (with «Повторить»); the tile has a dash and no line.  While the week is awaited (no banner) the tile says «Загружаем…».
+  const weekAwaited = weekWord === WEEK_LOADING_WORD;
+  const weekKpiDescription = weekWord === null ? weekPlanDescription(weekKpi, completedLessonsProgressLabel) : weekAwaited ? WEEK_LOADING_WORD : null;
+  // the tiles of the window «План недели»: the three of the plan, a fourth and a fifth only when something is there (a number of `weekPlan`, not a new count)
+  const weekTiles = [
+    { id: "planned", title: "По плану", count: weekKpi.planned, surface: "bg-white ring-slate-100", label: "text-slate-500", value: "text-slate-900" },
+    { id: "completed", title: "Проведено", count: weekKpi.completed, surface: "bg-emerald-50 ring-emerald-100", label: "text-emerald-700", value: "text-emerald-800" },
+    { id: "cancelled", title: "Отменено", count: weekKpi.cancelled, surface: "bg-slate-100 ring-slate-200", label: "text-slate-600", value: "text-slate-700" },
+    ...(weekKpi.moved > 0 ? [{ id: "moved", title: "Перенесено", count: weekKpi.moved, surface: "bg-slate-100 ring-slate-200", label: "text-slate-600", value: "text-slate-700" }] : []),
+    ...(weekKpi.ledByOther > 0 ? [{ id: "led", title: "Ведёт замена", count: weekKpi.ledByOther, surface: "bg-white ring-slate-200", label: "text-slate-600", value: "text-slate-700" }] : []),
+  ];
   const todayKpiDescription = todayKpi.planned === 0
     ? (todayKpi.ledByOther > 0 ? `Ведёт замена: ${todayKpi.ledByOther}` : "На сегодня занятий нет")
     : todayKpi.completed === todayKpi.planned
@@ -990,9 +997,11 @@ export default function TeacherSchedulePage() {
               {weekCount}
               {weekWord === null && <span className="text-xs font-medium text-slate-500 ml-1.5">{pluralRu(weekKpi.planned, "урок", "урока", "уроков")}</span>}
             </p>
-            <p className={`text-xs mt-1.5 leading-5 ${weekWord === null && weekKpi.completionTarget > 0 && weekKpi.completed === weekKpi.completionTarget ? "text-emerald-700 font-semibold" : "text-slate-500"}`}>
-              {weekKpiDescription}
-            </p>
+            {weekKpiDescription !== null && (
+              <p className={`text-xs mt-1.5 leading-5 ${weekWord === null && weekKpi.completionTarget > 0 && weekKpi.completed === weekKpi.completionTarget ? "text-emerald-700 font-semibold" : "text-slate-500"}`}>
+                {weekKpiDescription}
+              </p>
+            )}
           </div>
           </div>
         </button>
@@ -1261,6 +1270,8 @@ export default function TeacherSchedulePage() {
             </div>
           </div>
 
+          {/* ЭФ6: while the week is awaited ONE line says so; a failed load is said by the banner on top, the columns do not repeat it */}
+          {weekAwaited && <p data-testid="week-grid-loading" role="status" className="px-1 text-sm text-slate-500">{WEEK_LOADING_WORD}</p>}
           <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
           {DAYS.map((day) => {
             const dayLessons = filteredWeekLessons
@@ -1271,7 +1282,7 @@ export default function TeacherSchedulePage() {
             return (
               <div
                 key={day.id}
-                className={`rounded-2xl border transition-all flex flex-col min-h-[360px] ${
+                className={`rounded-2xl border transition-all flex flex-col ${weekWord === null ? "min-h-[360px]" : ""} ${
                   isToday
                     ? "bg-primary-50/20 border-primary-300 shadow-sm"
                     : "bg-white border-slate-100 shadow-card"
@@ -1292,9 +1303,11 @@ export default function TeacherSchedulePage() {
                 {/* Day Lessons List */}
                 <div className="p-2 space-y-2 flex-1">
                   {dayLessons.length === 0 ? (
-                    <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-300">
-                      <p className="text-xs">{weekWord ?? "Нет занятий"}</p>
-                    </div>
+                    weekWord === null && (
+                      <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-300">
+                        <p className="text-xs">Нет занятий</p>
+                      </div>
+                    )
                   ) : (
                     dayLessons.map((l) => {
                       const colorStyle = COLOR_CLASSES[l.color] || COLOR_CLASSES.blue;
@@ -1387,8 +1400,10 @@ export default function TeacherSchedulePage() {
                 {/* Quick add for this day */}
                 <div className="p-2 border-t border-slate-50">
                   <button
+                    type="button"
+                    disabled={scheduleDataUnavailable}
                     onClick={() => openAddModal(day.id)}
-                    className="w-full py-1 text-[11px] text-slate-500 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors flex items-center justify-center gap-1 font-medium"
+                    className="w-full py-1 text-[11px] text-slate-500 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors flex items-center justify-center gap-1 font-medium disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-slate-500"
                   >
                     <Plus className="w-3 h-3" /> Добавить
                   </button>
@@ -1438,7 +1453,7 @@ export default function TeacherSchedulePage() {
               {todayLessons.map((l) => {
                 const isAttSaved = !!lessonAttendanceMap[l.id];
                 const lessonStatus = lessonStatusMap[l.id] || (completedLessonsMap[l.id] ? "completed" : "scheduled");
-                const ledByOtherTeacher = lessonStatus !== "cancelled" && Boolean(l.replacedBy);   // a substitute leads it today: nothing to start or mark, grey (as in the dashboard)
+                const ledByOtherTeacher = substituteLeads(l, lessonStatus);   // a substitute leads it today: nothing to start or mark, grey (as in the dashboard)
                 const subsequentLesson = lessonStatus === "scheduled" && !ledByOtherTeacher ? lessonPanel.getSubsequentStartedLesson(l) : null;
                 const status = getLessonTimeStatus(l, todayDayOfWeek, isAttSaved, lessonStatus === "completed");
                 const colorStyle = COLOR_CLASSES[l.color] || COLOR_CLASSES.blue;
@@ -1597,20 +1612,17 @@ export default function TeacherSchedulePage() {
         footer={<ModalActions primary={null} onCancel={() => setIsWeekPlanOpen(false)} />}
       >
         <div className="pb-2">
-      <div className="grid grid-cols-3 gap-2 pb-4">
-        <div className="rounded-xl bg-white px-3 py-2.5 text-center ring-1 ring-slate-100">
-          <p className="text-xs font-semibold text-slate-500">По плану</p>
-          <p className="mt-1 text-lg font-bold text-slate-900">{weekCount}</p>
+      {/* ЭФ8: without the data of the week there are no numbers at all - the ONE empty state below says why; ЭФ9: the tiles add up to the rows of the list (по плану + отменено + перенесено + ведёт замена) */}
+      {weekWord === null && (
+        <div className={`grid gap-2 pb-4 ${weekTiles.length <= 3 ? "grid-cols-3" : weekTiles.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2 sm:grid-cols-5"}`} data-testid="week-plan-tiles">
+          {weekTiles.map((tileItem, index) => (
+            <div key={tileItem.id} data-testid={`week-plan-tile-${tileItem.id}`} className={`rounded-xl px-3 py-2.5 text-center ring-1 ${tileItem.surface} ${weekTiles.length === 5 && index === 4 ? "col-span-2 sm:col-span-1" : ""}`}>
+              <p className={`text-xs font-semibold ${tileItem.label}`}>{tileItem.title}</p>
+              <p className={`mt-1 text-lg font-bold ${tileItem.value}`}>{tileItem.count}</p>
+            </div>
+          ))}
         </div>
-        <div className="rounded-xl bg-emerald-50 px-3 py-2.5 text-center ring-1 ring-emerald-100">
-          <p className="text-xs font-semibold text-emerald-700">Проведено</p>
-          <p className="mt-1 text-lg font-bold text-emerald-800">{weekWord === null ? weekKpi.completed : WEEK_NUMBER_DASH}</p>
-        </div>
-        <div className="rounded-xl bg-slate-100 px-3 py-2.5 text-center ring-1 ring-slate-200">
-          <p className="text-xs font-semibold text-slate-600">Отменено</p>
-          <p className="mt-1 text-lg font-bold text-slate-700">{weekWord === null ? weekKpi.cancelled : WEEK_NUMBER_DASH}</p>
-        </div>
-      </div>
+      )}
 
       <div>
         {weekWord !== null ? (
@@ -1639,21 +1651,24 @@ export default function TeacherSchedulePage() {
                   }}
                   className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 text-left transition-colors hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                 >
-                  <div className="min-w-[116px]">
-                    <p className="text-xs font-bold text-slate-800">
-                      {capitalizeFirst(formatIsoDateLabel(row.lesson.occurrenceDate, { weekday: "long", day: "numeric", month: "short" }))}
-                    </p>
-                    <p className={`mt-0.5 text-xs ${row.label === "Перенесён" || row.label === "Отменён" ? "text-slate-500 line-through" : "text-slate-500"}`}>{timeRange(row.lesson.startTime, row.lesson.endTime)}</p>
+                  {/* ЭФ10: on a phone the row is two lines - the date, the time and the status, and under them the WHOLE name of the group (it wraps, nothing cuts it); from `sm` - four columns as before */}
+                  <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[116px_minmax(0,1fr)_132px]" data-testid="week-plan-row">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-800">
+                        {capitalizeFirst(formatIsoDateLabel(row.lesson.occurrenceDate, { weekday: "long", day: "numeric", month: "short" }))}
+                      </p>
+                      <p className={`mt-0.5 text-xs ${row.label === "Перенесён" || row.label === "Отменён" ? "text-slate-500 line-through" : "text-slate-500"}`}>{timeRange(row.lesson.startTime, row.lesson.endTime)}</p>
+                    </div>
+                    <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:border-l sm:border-slate-100 sm:pl-3" data-testid="week-plan-row-group">
+                      <p className="break-words text-sm font-bold text-slate-900">{row.lesson.groupName}</p>
+                      <p className="mt-0.5 break-words text-xs text-slate-500">
+                        {[`${row.lesson.classLevel} класс`, placeText(row.lesson)].filter(Boolean).join(" · ")}
+                      </p>
+                    </div>
+                    <span className={`inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3 text-xs font-medium sm:col-start-3 sm:row-start-1 sm:w-[132px] ${statusClass}`} data-testid="week-plan-row-status">
+                      {row.label}
+                    </span>
                   </div>
-                  <div className="min-w-0 flex-1 border-l border-slate-100 pl-3">
-                    <p className="truncate text-sm font-bold text-slate-900">{row.lesson.groupName}</p>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
-                      {[`${row.lesson.classLevel} класс`, placeText(row.lesson)].filter(Boolean).join(" · ")}
-                    </p>
-                  </div>
-                  <span className={`inline-flex h-8 w-[132px] shrink-0 items-center justify-center rounded-full border px-3 text-xs font-medium ${statusClass}`}>
-                    {row.label}
-                  </span>
                   <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-600" />
                 </button>
               );

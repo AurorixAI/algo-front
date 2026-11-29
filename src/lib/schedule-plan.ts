@@ -9,6 +9,7 @@
 import type { SubstitutionMovedTo, SubstitutionOutcome } from "./substitution-types";
 import { movedToLabel } from "./substitutions";
 import { roomWithPrefix } from "./lesson-slot-form";
+import { substituteLeads } from "./teacher-agenda";
 
 /** The original of a move: the server's outcome says it («rescheduled»); the status of such an original is «cancelled», but the outcome is the proof. */
 export function isMovedAway(outcome: Pick<SubstitutionOutcome, "kind"> | null | undefined): boolean {
@@ -43,7 +44,7 @@ export interface WeekPlan {
   /** Cancelled lessons (a moved one is not «cancelled»). */
   cancelled: number;
   moved: number;
-  /** Lessons of the main teacher that a SUBSTITUTE leads: not his plan, not «cancelled» (LESSON-TAILS ЭФ2). */
+  /** Lessons of the main teacher that a SUBSTITUTE leads (`substituteLeads`): not his plan, not «cancelled» - his cancelled lesson with a substitute is in `cancelled` (LESSON-TAILS-2 ЭФ14). */
   ledByOther: number;
   needsCompletion: number;
   notStarted: number;
@@ -54,10 +55,9 @@ export interface WeekPlan {
 export function weekPlan(items: PlanItem[], businessDate: string): WeekPlan {
   const out: WeekPlan = { planned: 0, completed: 0, cancelled: 0, moved: 0, ledByOther: 0, needsCompletion: 0, notStarted: 0, remaining: 0 };
   for (const item of items) {
-    // the ONE rule of the page: a lesson that another teacher leads is in no counter of «my» lessons (as `onAgenda`)
+    // the ONE rule (`substituteLeads`): a lesson that another teacher leads is in no counter of «my» lessons; a CANCELLED or moved one is stronger than the replacement (ЭФ14) and is counted below
+    if (substituteLeads({ replacedBy: item.replacedBy, substitutionOutcome: item.outcome }, item.status)) { out.ledByOther += 1; continue; }
     const reason = outOfPlan({ status: item.status, outcome: item.outcome });
-    // LESSON-TAILS-2 Э8: a lesson of a substitute that was CANCELLED (or moved away) is nobody's «ведёт замена»: it is in no counter of the main teacher (the card says «Урок отменён»)
-    if (item.replacedBy) { if (reason === null) out.ledByOther += 1; continue; }
     if (reason === "moved") { out.moved += 1; continue; }
     if (reason === "cancelled") { out.cancelled += 1; continue; }
     out.planned += 1;
