@@ -43,9 +43,9 @@ function PayrollTable({ table }: { table: EffectTable }) {
               <div className="flex items-baseline justify-between gap-3"><dt className="text-slate-600">Было</dt><dd className={NUM} data-testid="effect-before">{formatMoney(single.before as number)}</dd></div>
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="font-semibold text-slate-900">Станет</dt>
-                <dd className={`${NUM} font-semibold text-slate-900`} data-testid="effect-after">
-                  {single.delta !== null && single.delta !== 0 && <span className={`mr-2 text-xs font-medium ${deltaClass(single.delta)}`} data-testid="effect-delta">{formatSignedMoney(single.delta)}</span>}{" "}
-                  {formatMoney(single.after as number)}
+                <dd className={`${NUM} flex items-baseline justify-end gap-2 font-semibold text-slate-900`} data-testid="effect-after">
+                  {single.delta !== null && single.delta !== 0 && <span className={`text-xs font-medium ${deltaClass(single.delta)}`} data-testid="effect-delta">{formatSignedMoney(single.delta)}</span>}{" "}
+                  <span>{formatMoney(single.after as number)}</span>
                 </dd>
               </div>
             </>
@@ -74,9 +74,9 @@ function PayrollTable({ table }: { table: EffectTable }) {
               <div className="flex items-baseline justify-between gap-3"><dt className="text-slate-600">Было</dt><dd className={NUM}>{row.before === null ? "—" : formatMoney(row.before)}</dd></div>
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="font-semibold text-slate-900">Станет</dt>
-                <dd className={`${NUM} font-semibold text-slate-900`}>
-                  {row.delta !== null && row.delta !== 0 && <span className={`mr-2 text-xs font-medium ${deltaClass(row.delta)}`}>{formatSignedMoney(row.delta)}</span>}{" "}
-                  {row.after === null ? "—" : formatMoney(row.after)}
+                <dd className={`${NUM} flex items-baseline justify-end gap-2 font-semibold text-slate-900`}>
+                  {row.delta !== null && row.delta !== 0 && <span className={`text-xs font-medium ${deltaClass(row.delta)}`}>{formatSignedMoney(row.delta)}</span>}{" "}
+                  <span>{row.after === null ? "—" : formatMoney(row.after)}</span>
                 </dd>
               </div>
             </dl>
@@ -197,7 +197,7 @@ function EffectsSkeleton() {
  *  - A payment, a write-off and a refund do not draw it (UX pack §5.1-тер, owner 05.11: about the student only); the cancel and the correction of a payment do since Money-1 Г - with `serverText`, the sentence of the server about the debt in another group and the pay of the teachers.
  */
 export function MoneyEffectsBlock({
-  preview, onRetry, aboveLessonPanel = false, variant = "lesson", noneText, className = "", closedPurpose, withPaid = false, teacherName = null, serverText = false, bare = false,
+  preview, onRetry, aboveLessonPanel = false, variant = "lesson", noneText, noneClassName = "", className = "", closedPurpose, withPaid = false, teacherName = null, serverText = false, bare = false,
 }: {
   preview: EffectsPreview;
   onRetry: () => void;
@@ -205,6 +205,8 @@ export function MoneyEffectsBlock({
   variant?: EffectsVariant;
   /** What «nothing moves» says when the action has a sense of its own (a decision «Включить в зарплату» in a month without a saved sheet), instead of the common line. */
   noneText?: string;
+  /** Room around the grey line «nothing changes» only (the block has the padding of its own; the bare line must stand as far from the next field as the block's text does - LESSON-TAILS-2 ЭФ5). */
+  noneClassName?: string;
   className?: string;
   closedPurpose?: ClosedPurpose;
   /** A decision about the pay of a lesson also says what is paid already («Уже выплачено … — до новой суммы останется …», owner only). */
@@ -227,7 +229,7 @@ export function MoneyEffectsBlock({
   if (none) {
     if ((variant === "quiet" || serverText) && !noneText) return null;
     const text = noneText ?? EFFECTS_NONE_TEXT;
-    return <p data-testid="money-effects-none" data-state="ready" className={`text-sm text-slate-600 ${className}`}>{text}</p>;
+    return <p data-testid="money-effects-none" data-state="ready" className={`text-sm text-slate-600 ${className} ${noneClassName}`}>{text}</p>;
   }
   const amber = warn || failed;
   const body = (
