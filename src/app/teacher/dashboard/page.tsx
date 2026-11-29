@@ -15,7 +15,7 @@ import { Users, GraduationCap, Calendar as CalendarIcon, ArrowRight, Plus, Clock
 import Link from "next/link";
 import { todayPendingHintForLesson } from "@/lib/schedule-card-actions";
 import { lessonActionTarget } from "@/lib/lesson-actions";
-import { formatCountdown, ledByText, lessonsTodayTile, nextLessonAhead, todayAgenda, waitingCancellationLabel, type LifecycleStatus } from "@/lib/teacher-agenda";
+import { formatCountdown, ledByText, lessonsTodayTile, nextLessonAhead, substituteLeads, todayAgenda, waitingCancellationLabel, type LifecycleStatus } from "@/lib/teacher-agenda";
 import { openTodayActions, orderedTodayActions, scheduledTodayActions, todayNextStep } from "@/lib/today-actions";
 import { dashboardExamState, laterLessonStatus, scheduledExamLabel } from "@/lib/exam-lobby";
 import { useTodayLessonStatuses } from "@/lib/use-exam-lessons";
@@ -26,6 +26,7 @@ import { formatExamQueueCount, getLessonTimeStatus } from "@/lib/schedule-time";
 import { staffDisplayName } from "@/lib/staff-name";
 import { useScrollLock } from "@/components/ui/modal";
 import { roomLabel } from "@/lib/schedule-slots";
+import { placeText } from "@/lib/schedule-plan";
 import { openLessonAccess } from "@/lib/attendance-ops";
 import { LESSON_TOO_OLD_HINT, lessonTooOldText } from "@/lib/ops-errors";
 import { cancelToastTitle } from "@/lib/teacher-cancel";
@@ -883,7 +884,7 @@ export default function TeacherDashboardPage() {
                   const attendanceStatusUnknown = attendanceSnapshotAvailable === false;
                   const isFinished = instanceStatus === "completed";
                   const isCancelled = instanceStatus === "cancelled";
-                  const ledByOtherTeacher = !isCancelled && Boolean(l.replacedBy);   // a substitute leads it: nothing to start, grey
+                  const ledByOtherTeacher = substituteLeads(l, instanceStatus);   // a substitute leads it: nothing to start, grey (the ONE rule, ЭФ15)
                   const subsequentLesson = instanceStatus === "scheduled" ? getSubsequentStartedLesson(l) : null;
                   const status = getLessonTimeStatus(l, todayDayOfWeek, isAttSaved, isFinished);
 
@@ -909,11 +910,11 @@ export default function TeacherDashboardPage() {
                           : "bg-slate-50/70 border-slate-200/60 opacity-75 hover:opacity-100 hover:bg-white border-l-4 border-l-slate-300"
                       }`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-y-1 text-xs mb-1.5">
-                        <p className="min-w-0 max-w-full font-bold text-sm text-slate-900 truncate group-hover:text-primary-600 transition-colors">
-                          {l.groupName}
-                        </p>
-                        <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                      {/* ЭФ11 / ЭФ12: the name of the group (two lines, the whole of it in `title`), and UNDER it ONE wrapping line: the chip of the state first, the marks of the lesson after it - one left edge with the name and the rows below */}
+                      <p title={l.groupName} className="min-w-0 max-w-full break-words font-bold text-sm text-slate-900 line-clamp-2 group-hover:text-primary-600 transition-colors">
+                        {l.groupName}
+                      </p>
+                      <div data-testid="today-lesson-state-row" className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs empty:hidden">
                           {attendanceStatusUnknown ? (
                             <button
                               type="button"
@@ -994,23 +995,24 @@ export default function TeacherDashboardPage() {
                               </span>
                             )
                           ) : null}
+                          {/* a lesson whose cancellation WAITS says one thing («Отмена ждёт подтверждения»): only the chip «Урок отменён» is dropped (it would contradict it), «Дополнительный» and «Замена …» stay */}
+                          {!ledByOtherTeacher && <LessonChips marks={occurrenceChips(waitingLabelMap[l.id] ? { ...l, substitutionOutcome: null } : l, user?.id, { groupsBase: "/teacher/groups" })} />}
+                      </div>
+                      {/* ЭФ13: no room - no line (a teacher does not assign a room, there is nothing for him to decide); the other readers of `roomLabel` are not this card */}
+                      {placeText(l) && (
+                        <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1.5">
+                          {l.format === "online" ? (
+                            <span className="flex items-center gap-1.5 text-purple-600 font-medium">
+                              <Video className="w-3.5 h-3.5" /> Zoom
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-1.5">
+                              <MapPin className="w-3.5 h-3.5 text-slate-400" /> {roomLabel(l)}
+                            </span>
+                          )}
                         </div>
-                      </div>
-                      {/* LESSON-TAILS-2 Э7: the marks of the lesson stand on their own line UNDER the name (they wrap, nothing cuts them); only the name of the group is cut by itself */}
-                      {/* a lesson whose cancellation WAITS says one thing («Отмена ждёт подтверждения»): only the chip «Урок отменён» is dropped (it would contradict it), «Дополнительный» and «Замена …» stay */}
-                      {!ledByOtherTeacher && <LessonChips marks={occurrenceChips(waitingLabelMap[l.id] ? { ...l, substitutionOutcome: null } : l, user?.id, { groupsBase: "/teacher/groups" })} className="mb-1.5" />}
-                      <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1">
-                        {l.format === "online" ? (
-                          <span className="flex items-center gap-1.5 text-purple-600 font-medium">
-                            <Video className="w-3.5 h-3.5" /> Zoom
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-slate-400" /> {roomLabel(l)}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mt-1">
+                      )}
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mt-1.5">
                         <Clock className="w-3.5 h-3.5 text-slate-400" />
                         {l.startTime} — {l.endTime}
                       </div>
