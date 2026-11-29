@@ -1,0 +1,30 @@
+{
+  "dayOff": {
+    "id": "14112030-4a94-41a6-8ef5-f14da31ffaf7",
+    "dateFrom": "2026-11-30",
+    "dateTo": "2026-11-30",
+    "reason": "Хайит",
+    "createdAt": "2026-11-26T07:00:00",
+    "createdByName": "Усманов Улугбек",
+    "voidedAt": "2026-11-26T07:00:00",
+    "active": false,
+    "incomplete": false
+  },
+  "restored": [],
+  "kept": [
+    {
+      "groupId": "71577a57-5130-5845-9836-53363346f606",
+      "groupName": "Г",
+      "lessonId": "lesson-mon",
+      "date": "2026-11-30",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "reason": "Отмена по вине центра: вернулась как была",
+      "code": "centre_back"
+    }
+  ],
+  "dryRun": false,
+  "summary": "Выходной отменён. Остались отменёнными: 1 урок.",
+  "examsNote": "",
+  "warnings": []
+}

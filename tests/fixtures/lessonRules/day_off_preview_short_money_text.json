@@ -3,7 +3,7 @@
   "dateTo": "2026-12-07",
   "cancellable": [
     {
-      "groupId": "42e5e77c-8a38-530c-b0f7-135272ca2838",
+      "groupId": "6374d20d-0713-5b7b-bf12-d41f418c1e00",
       "groupName": "Г",
       "lessonId": "lesson-mon",
       "date": "2026-12-07",
@@ -13,7 +13,7 @@
       "code": null
     },
     {
-      "groupId": "bba4a165-40bf-551f-8993-fb7f62d12dfb",
+      "groupId": "c9027430-4650-5e28-9439-79634432a2be",
       "groupName": "Г2",
       "lessonId": "lesson-mon2",
       "date": "2026-12-07",
@@ -26,6 +26,7 @@
   "blocked": [],
   "convertible": [],
   "keptCentre": [],
+  "keptWaiting": [],
   "alreadyCancelled": 0,
   "groups": 2,
   "examServiceDown": false,

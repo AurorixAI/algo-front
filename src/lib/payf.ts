@@ -131,9 +131,9 @@ export interface DayOffLesson {
 }
 
 /** `kept[].code` of the server: why a lesson stays cancelled after «Отменить выходной» (`waiting_again`: it is back in «Ждут решения», so it is NOT «останется отменённым»). */
-export type DayOffKeptCode = "waiting_again" | "other_day_off" | "started" | "not_restorable" | "period_closed";
+export type DayOffKeptCode = "waiting_again" | "other_day_off" | "started" | "not_restorable" | "period_closed" | "centre_back";
 
-/** `blocked[].code` of the server: a waiting cancellation of a ONE-OFF lesson (a make-up, an extra one) is not turned into a holiday - it keeps waiting for the owner's decision; its reason is the server's sentence. */
+/** `keptWaiting[].code` of the server: a waiting cancellation of a ONE-OFF lesson (a make-up, an extra one) is not turned into a holiday - it keeps waiting for the owner's decision; its reason is the server's sentence. (Not in `blocked` any more.) */
 export type DayOffBlockedCode = "one_off_waiting";
 
 export interface DayOffPlan {
@@ -145,6 +145,8 @@ export interface DayOffPlan {
   convertible?: DayOffLesson[];
   /** DAYOFF-1: cancelled «по вине центра» and confirmed: the lesson stays as it is (the day off does not touch it). */
   keptCentre?: DayOffLesson[];
+  /** DAYOFF-1 FIX1 СФ5: a waiting cancellation of a ONE-OFF lesson: it is already cancelled and stays waiting for the owner's decision; it is NOT «не будут отменены». */
+  keptWaiting?: DayOffLesson[];
   alreadyCancelled: number;
   groups: number;
   /** Exam-service did not answer: the lessons after the first one are not checked (listed as «сервис экзаменов недоступен»). */
@@ -179,14 +181,13 @@ export interface DayOffApplied {
   blocked: DayOffLesson[];
   /** «отмена переведена в праздник» */
   converted?: DayOffLesson[];
-  keptCentre?: DayOffLesson[];
+  /** DAYOFF-1 FIX1 СФ5: waiting one-off cancellations that stayed waiting (the result has no `keptCentre` / `moneyText` / `payrollText`: the preview says them). */
+  keptWaiting?: DayOffLesson[];
   alreadyCancelled: number;
   /** false: exam-service stopped the loop; «Продолжить» (`apply`) finishes it. */
   complete?: boolean;
   /** The server's sum: «Выходной назначен: отменено уроков 2, отмена переведена в праздник: 2, не отменены 1.» */
   summary: string;
-  moneyText?: string;
-  payrollText?: string;
 }
 
 export interface DayOffVoided {
@@ -324,6 +325,8 @@ export function keptReasonShort(lesson: Pick<DayOffLesson, "reason" | "code">, p
 export const KEPT_TITLE = "Останутся отменёнными";
 /** The block of the window «Назначить выходной» with the lessons cancelled «по вине центра» and confirmed: the day off does not touch them (the words about the money are the server's `moneyText`). */
 export const KEPT_CENTRE_TITLE = "Остаются отменёнными по вине центра";
+/** DAYOFF-1 FIX1 СФ5 / ЭФ1: the one-off lessons whose cancellation already waits for the owner: the day off does not change them (a calm block, the number = the rows). */
+export const KEPT_WAITING_TITLE = "Ждут решения — выходной их не меняет";
 /** The lessons that come back to «Ждут решения» after «Отменить выходной» are a list of their own: they do not stay «отменёнными». */
 export const WAITING_AGAIN_TITLE = "Снова будут ждать решения";
 

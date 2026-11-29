@@ -28,6 +28,7 @@ const LONG = ["Подготовка к олимпиаде по математи�
 const longer = (lessons) => lessons.map((lesson, index) => ({ ...lesson, groupName: LONG[index % LONG.length] }));
 const KEPT = answer("day_off_preview_kept_converted_cancel_with_money_text");
 const SHORT = answer("day_off_preview_short_money_text");
+const WAITING_ONLY = answer("day_off_preview_kept_waiting_only_remaining");
 const NO_RECALC = answer("day_off_preview_kept_without_recalculation");
 const VOID_CLOSED = answer("day_off_void_period_closed");
 const VOID_CLOSED_DRY = answer("day_off_void_dry_run_period_closed");
@@ -126,15 +127,22 @@ test("Э1: no kept lesson - no block at all (an empty frame is not left)", async
 });
 
 test("Э2 / ЭФ3: the sentences about the money are `moneyText` and `payrollText` of the server as they are, each on its OWN line (both variants); no copy on the screen", async () => {
-  for (const preview of [KEPT, SHORT, NO_RECALC]) {
+  for (const preview of [KEPT, SHORT, NO_RECALC, WAITING_ONLY]) {
     const { page } = await openGive(server({ preview }));
     assert.equal(plain(await page.textContent('[data-testid="day-off-money-text"]')), plain(preview.moneyText));
-    assert.equal(plain(await page.textContent('[data-testid="day-off-payroll-text"]')), plain(preview.payrollText));
-    const [first, second] = await Promise.all(["day-off-money-text", "day-off-payroll-text"].map((id) => page.$eval(`[data-testid="${id}"]`, (el) => { const box = el.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, display: getComputedStyle(el).display }; })));
-    assert.ok(second.top >= first.bottom - 0.5, `ЭФ3: the payroll line starts under the money line (${first.bottom} / ${second.top})`);
-    assert.equal(first.display, "block");
+    if (!preview.payrollText) {
+      // FIX1 СФ4: the server says nothing about the payroll when nothing is cancelled - the screen has NO second line (and no empty one)
+      assert.equal(await page.locator('[data-testid="day-off-payroll-text"]').count(), 0);
+      assert.equal(await page.locator('[data-testid="day-off-money"] p').count(), 1);
+    } else {
+      assert.equal(plain(await page.textContent('[data-testid="day-off-payroll-text"]')), plain(preview.payrollText));
+      const [first, second] = await Promise.all(["day-off-money-text", "day-off-payroll-text"].map((id) => page.$eval(`[data-testid="${id}"]`, (el) => { const box = el.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, display: getComputedStyle(el).display }; })));
+      assert.ok(second.top >= first.bottom - 0.5, `ЭФ3: the payroll line starts under the money line (${first.bottom} / ${second.top})`);
+      assert.equal(first.display, "block");
+    }
     await page.close();
   }
+  assert.equal(NO_RECALC.payrollText, "", "the real answer: an empty payrollText");
   assert.notEqual(KEPT.moneyText, SHORT.moneyText, "the two variants of the server differ and the screen follows each");
   assert.match(KEPT.moneyText, /сохраняется/);
   assert.doesNotMatch(SHORT.moneyText, /сохраняется/);
@@ -197,14 +205,60 @@ test("Э4: the subtitle of the window says only what the day off does; no «уч
 });
 
 for (const width of [1280, 375]) {
-  test(`Э1 / one_off_waiting (${width}): a waiting cancellation of a one-off lesson is in «Не будут отменены · N» with the server's reason; long names are seen`, async () => {
-    const waiting = { ...KEPT.blocked[0], lessonId: "oneoff", groupName: LONG[0], date: "2026-11-24", reason: "Разовый урок: отмена ждёт решения владельца", code: "one_off_waiting" };
-    const preview = { ...KEPT, blocked: longer([...KEPT.blocked, waiting]) };
+  test(`ЭФ1 (${width}): the waiting cancellations of one-off lessons (the server's \`keptWaiting\`) are a calm block «Ждут решения — выходной их не меняет · N» of their own, NOT in «Не будут отменены»; the blocks go in the order of the spec; long names are seen`, async () => {
+    const waiting = KEPT.blocked[0];
+    const keptWaiting = longer([0, 1, 2].map((n) => ({ ...WAITING_ONLY.keptWaiting[0], lessonId: `w${n}`, date: `2026-11-2${3 + n}`, groupName: "x" })));
+    const preview = { ...KEPT, cancellable: longer(KEPT.cancellable), convertible: longer(KEPT.convertible), blocked: longer([waiting]), keptCentre: longer(KEPT.keptCentre), keptWaiting };
+    assert.equal(WAITING_ONLY.keptWaiting[0].code, "one_off_waiting");
     const { page, errors } = await openGive(server({ preview }), width);
-    assert.equal(await head(page, "day-off-blocked"), "Не будут отменены · 2");
-    assert.equal(await rows(page, "day-off-blocked"), 2);
-    assert.ok(plain(await page.textContent('[data-testid="day-off-blocked"]')).includes("Разовый урок: отмена ждёт решения владельца"), "the server's sentence of the reason");
-    assert.deepEqual(await rowsVisible(page, "day-off-blocked"), []);
+    assert.equal(await head(page, "day-off-kept-waiting"), "Ждут решения — выходной их не меняет · 3");
+    assert.equal(await rows(page, "day-off-kept-waiting"), 3, "the number = the rows");
+    assert.equal(await head(page, "day-off-blocked"), "Не будут отменены · 1", "the waiting ones are not counted here");
+    assert.equal(await page.$eval('[data-testid="day-off-kept-waiting"]', (el) => /amber/.test(el.className)), false, "a calm block: nothing is wrong, the lessons are cancelled already");
+    assert.ok(plain(await page.textContent('[data-testid="day-off-kept-waiting"]')).includes(WAITING_ONLY.keptWaiting[0].reason), "the server's sentence of the reason");
+    const order = await page.$$eval('[data-testid="day-off-plan"] > [data-testid]', (nodes) => nodes.map((n) => n.getAttribute("data-testid")));
+    const ids = ["day-off-cancellable", "day-off-convertible", "day-off-blocked", "day-off-kept-waiting", "day-off-kept-centre", "day-off-money", "day-off-exams-note"];
+    assert.deepEqual(order.filter((id) => ids.includes(id)), ids, "cancelled -> become a holiday -> not cancelled (amber) -> wait, unchanged -> stay by the fault of the centre");
+    assert.deepEqual(await rowsVisible(page, "day-off-kept-waiting"), []);
+    const probe = await page.evaluate(layoutProbe, '[role="dialog"]');
+    assert.deepEqual([probe.bad, probe.scroll > 0], [[], false], `nothing leaves its box at ${width}`);
+    assert.deepEqual(noise(errors), []);
+    await page.close();
+  });
+}
+
+test("ЭФ1: the real answer with only a waiting one-off lesson left: the block, the title of the server «Новых отмен не будет», no «Не будут отменены», only the money sentence of the server", async () => {
+  const { page } = await openGive(server({ preview: WAITING_ONLY }));
+  assert.equal(await head(page, "day-off-kept-waiting"), "Ждут решения — выходной их не меняет · 1");
+  assert.equal(await rows(page, "day-off-kept-waiting"), 1);
+  assert.equal(plain(await page.textContent('[data-testid="day-off-plan-text"]')), WAITING_ONLY.title);
+  for (const id of ["day-off-blocked", "day-off-cancellable", "day-off-convertible", "day-off-kept-centre"]) assert.equal(await page.locator(`[data-testid="${id}"]`).count(), 0, `${id}: no empty frame`);
+  await page.close();
+});
+
+test("ЭФ1: an answer without `keptWaiting` (an empty list) has no such block; no mixed quotes „ “ anywhere in the window, only «ёлочки»", async () => {
+  const { page } = await openGive(server({ preview: KEPT }));
+  assert.deepEqual(KEPT.keptWaiting, []);
+  assert.equal(await page.locator('[data-testid="day-off-kept-waiting"]').count(), 0);
+  assert.doesNotMatch(plain(await page.textContent('[role="dialog"]')), /[„“”]/);
+  await page.close();
+});
+
+for (const width of [1280, 375]) {
+  test(`ЭФ5 (${width}): the notice after «Назначить выходной» counts only what the server sent: the lines are \`blocked\`, the sum is the server's; the waiting one-off lessons (\`keptWaiting\`) are not «Не отменены»`, async () => {
+    const applied = { ...APPLIED, blocked: longer(APPLIED.blocked), keptWaiting: longer(WAITING_ONLY.keptWaiting) };
+    const srv = (r) => (r.method === "POST" && r.path === "/auth/org/days-off" ? { json: applied } : server({})(r));
+    const { page, errors } = await openGive(srv, width);
+    await page.fill("#day-off-reason", "Хайит");
+    await page.waitForFunction(() => !document.querySelector('[data-testid="day-off-apply"]')?.disabled, null, { timeout: 5000 });
+    await page.click('[data-testid="day-off-apply"]');
+    await page.waitForSelector('[role="status"]');
+    assert.equal(plain(await page.textContent('[role="status"] > p:first-child')), APPLIED.summary);
+    assert.equal(await page.locator('[data-testid="day-off-notice-lines"] li').count(), APPLIED.blocked.length, "the lines = what `blocked` has");
+    assert.equal(APPLIED.blocked.length, 1);
+    assert.ok(!plain(await page.textContent('[data-testid="day-off-notice-lines"]')).includes(WAITING_ONLY.keptWaiting[0].reason), "a waiting one-off lesson is not in «Не отменены»");
+    assert.deepEqual(APPLIED.keptWaiting, []);
+    assert.equal("moneyText" in APPLIED || "payrollText" in APPLIED || "keptCentre" in APPLIED, false, "the real result has no removed fields");
     assert.deepEqual(noise(errors), []);
     await page.close();
   });
@@ -398,3 +452,14 @@ for (const width of [1280, 375]) {
     await page.close();
   });
 }
+
+test("Э3 / FIX1 СФ7: the old «по вине центра» row that came back as it was (`centre_back`, the server's own answer): «Останутся отменёнными · 1» with the server's sentence; the number = the rows", async () => {
+  const back = answer("day_off_void_old_centre_row_back");
+  assert.equal(back.kept[0].code, "centre_back");
+  const { page } = await openVoid(server({ voidDry: { ...back, dryRun: true } }));
+  assert.equal(await head(page, "day-off-kept"), "Останутся отменёнными · 1");
+  assert.equal(await rows(page, "day-off-kept"), 1);
+  assert.ok(plain(await page.textContent('[data-testid="day-off-kept"]')).includes(back.kept[0].reason));
+  assert.equal(await page.locator('[data-testid="day-off-waiting-again"]').count(), 0);
+  await page.close();
+});

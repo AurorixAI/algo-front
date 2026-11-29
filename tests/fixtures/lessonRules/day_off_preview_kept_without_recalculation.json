@@ -6,7 +6,7 @@
   "convertible": [],
   "keptCentre": [
     {
-      "groupId": "f2ac780f-96aa-5048-a432-4d9e0a9ec89a",
+      "groupId": "257d97e0-c13c-5931-abf4-4afa23dac9da",
       "groupName": "Г",
       "lessonId": "lesson-mon",
       "date": "2026-11-23",
@@ -16,12 +16,13 @@
       "code": null
     }
   ],
+  "keptWaiting": [],
   "alreadyCancelled": 0,
   "groups": 0,
   "examServiceDown": false,
   "substitutesNote": null,
-  "title": "Уроков для отмены нет",
+  "title": "Новых отмен не будет",
   "examsNote": "Экзамены, снятые с уроков, при отмене выходного не вернутся — назначьте заново",
   "moneyText": "Деньги учеников не изменятся: за выходной перерасчёта нет.",
-  "payrollText": "В зарплату преподавателей отменённые уроки не войдут."
+  "payrollText": ""
 }

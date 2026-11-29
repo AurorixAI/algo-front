@@ -6,7 +6,7 @@ import { orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
 import { REASON_MIN } from "@/lib/payments";
 import { REASON_LIMITS } from "@/lib/reason-rules";
-import { DAY_OFF_LIST_PREVIEW, EXAMS_NOTE, KEPT_CENTRE_TITLE, dayOffBody, dayOffDatesError, dayOffError, dayOffLessonParts, dayOffMoneyLines, dayOffPreviewBody, sortDayOffLessons, type DayOffApplied, type DayOffForm, type DayOffPlan } from "@/lib/payf";
+import { DAY_OFF_LIST_PREVIEW, EXAMS_NOTE, KEPT_CENTRE_TITLE, KEPT_WAITING_TITLE, dayOffBody, dayOffDatesError, dayOffError, dayOffLessonParts, dayOffMoneyLines, dayOffPreviewBody, sortDayOffLessons, type DayOffApplied, type DayOffForm, type DayOffPlan } from "@/lib/payf";
 import { DateInput } from "@/components/ui/date-input";
 import { Modal } from "@/components/ui/modal";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
@@ -33,14 +33,14 @@ export function DayOffLessonList({ title, lessons, tone, testId, hideTitle = fal
       <p className={hideTitle ? "sr-only" : "font-semibold"}>{title}</p>
       {/* DAYOFF-1: one sentence of the server for the whole list (the same reason of every line) stands once under the title */}
       {note && <p className="mt-0.5" data-testid={`${testId}-note`}>{note}</p>}
-      <ul className={`${hideTitle ? "" : "mt-1 "}space-y-1`} aria-label={title}>
+      <ul className={`${hideTitle ? "" : "mt-1 "}space-y-2`} aria-label={title}>
         {shown.map((lesson) => {
           // ЭФ2: «дата · время · группа» on the first line, the reason under it (never one wall of text); a word longer than the line is broken, not pushed out of the window
           const { head, reason } = dayOffLessonParts(lesson);
           return (
             <li key={`${lesson.groupId}-${lesson.lessonId}-${lesson.date}`} className="[overflow-wrap:anywhere]">
               <span className="block">{head}</span>
-              {reason && <span className={`block ${tone === "warn" ? "text-amber-800" : "text-slate-600"}`} data-testid="day-off-lesson-reason">{reason}</span>}
+              {reason && <span className={`mt-0.5 block border-l-2 pl-2 ${tone === "warn" ? "border-amber-300 text-amber-800" : "border-slate-300 text-slate-500"}`} data-testid="day-off-lesson-reason">{reason}</span>}
             </li>
           );
         })}
@@ -177,6 +177,8 @@ export function DayOffDialog({ open, onClose, onDone }: { open: boolean; onClose
               <DayOffLessonList title={`Ждут решения — станут праздником · ${(plan.convertible ?? []).length}`} lessons={plan.convertible ?? []} tone="ok" testId="day-off-convertible" />
               {plan.substitutesNote && <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900" data-testid="day-off-substitutes-note">{plan.substitutesNote}</p>}
               <DayOffLessonList title={`Не будут отменены · ${plan.blocked.length}`} lessons={plan.blocked} tone="warn" testId="day-off-blocked" />
+              {/* ЭФ1 (СФ5): the one-off lessons whose cancellation already waits for the owner - the day off does not change them; the list is the server's `keptWaiting`, not a part of `blocked` */}
+              <DayOffLessonList title={`${KEPT_WAITING_TITLE} · ${(plan.keptWaiting ?? []).length}`} lessons={plan.keptWaiting ?? []} tone="ok" testId="day-off-kept-waiting" />
               <DayOffLessonList title={`${KEPT_CENTRE_TITLE} · ${(plan.keptCentre ?? []).length}`} lessons={plan.keptCentre ?? []} tone="ok" testId="day-off-kept-centre" />
               {moneyLines.length > 0 && (
                 // ЭФ3: the server's two sentences, each on its own line, with air from the frames around
