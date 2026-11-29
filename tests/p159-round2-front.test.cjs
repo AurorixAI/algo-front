@@ -91,7 +91,7 @@ test("E4: a click on «Запланированы» sets the period to «Все�
 });
 
 test("E6: the note of the make-up form and the chip of today before the lesson", () => {
-  assert.equal(O.MAKEUP_MONEY_NOTE, "Отработка — обычный урок. Вычет за отменённый урок снимается; кто не пришёл — урок засчитан, как пропуск обычного урока. С подтверждённой уважительной причиной вычет остаётся.");
+  assert.equal(O.MAKEUP_MONEY_NOTE, "Отработка — обычный урок. Перерасчёт за отменённый урок снимается; кто не пришёл — урок засчитан, как пропуск обычного урока. С подтверждённой уважительной причиной перерасчёт остаётся.");
   assert.equal(L.scheduledExamLabel("today", "чт, 29 окт."), "Запланирован · сегодня");
   assert.equal(L.lobbyExamLabel("today", ""), "Запланирован · сегодня");
   assert.equal(L.lobbyExamLabel("upcoming", "вт, 3 нояб."), "Запланирован · вт, 3 нояб.");

@@ -6,6 +6,7 @@
  * What is the USUAL case is not a chip of the head: the money of an additional lesson that is IN the salary (`money === "paid"`) - the schedule and the cards of the lesson still say it.
  * Pure: no React; every decision is made on the CODE of the server (`money`, the kind of the mark), never on its words.
  */
+import type { StoredCancellationKind } from "./payf";
 import type { LessonMark } from "./substitutions";
 import { lessonMarks } from "./substitutions";
 import { purposeMarks, type LessonPurposeFields } from "./one-off";
@@ -93,7 +94,14 @@ export const COLUMN_ACTION_HINT = {
   correct: "Зарплата и оплата учеников пересчитаются — покажем до сохранения.",
   return: "Урок станет «не проведён» и выйдет из зарплаты.",
   undo_decision: "Урок выйдет из зарплаты — пока месяц не закрыт.",
+  /** A cancellation «по вине центра» has a recalculation of the students; a holiday one has none. */
   return_review: "Урок снова ждёт отметки; перерасчёт ученикам снимется.",
+  return_review_plain: "Урок снова ждёт отметки.",
   decide_waiting: "Отмена урока ждёт решения: подтвердите, чья вина, — или верните урок на отметку.",
   withdraw: "Отмена снимается: урок снова ждёт отметки.",
 } as const;
+
+/** LESSON-TAILS-2 Э2: the grey line of «Вернуть на отметку» by the kind of the cancellation of the column (`cancellationKinds` of the attendance): the recalculation is promised only to «по вине центра»; a holiday and an unknown kind (null) get the plain line. */
+export function returnReviewHint(kind: StoredCancellationKind | null | undefined): string {
+  return kind === "centre" ? COLUMN_ACTION_HINT.return_review : COLUMN_ACTION_HINT.return_review_plain;
+}

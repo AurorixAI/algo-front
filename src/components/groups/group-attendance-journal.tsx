@@ -113,7 +113,7 @@ import { RETURN_LESSON_LABEL, RETURN_TO_REVIEW_LABEL, returnDoneText, returnRevi
 import { RECONCILE_DONE_TEXT } from "@/lib/lesson-reconcile";
 import { BACKDATED_LABEL, backdatedHintLines, correctionChipLabel, correctionHintLines } from "@/lib/attendance-corrections";
 import { nobodyCameQuestion } from "@/lib/attendance-ops";
-import { COLUMN_ACTION_HINT, headerChipPlan, headerMarkGroups } from "@/lib/journal-chips";
+import { COLUMN_ACTION_HINT, headerChipPlan, headerMarkGroups, returnReviewHint } from "@/lib/journal-chips";
 import { ConfirmFooter } from "@/components/money/dialog-footer";
 import { LessonReturnDialog, ReturnToReviewDialog, type ReturnLessonTarget } from "@/components/groups/lesson-return-dialogs";
 import { missedCancelToast } from "@/lib/teacher-cancel";
@@ -2193,7 +2193,7 @@ export function GroupAttendanceJournal({
             {actions.includes("return_review") && (
               <button type="button" role="menuitem" data-testid="menu-return-review" onClick={() => void runColumnAction("return_review", lesson)} className="flex w-full items-start gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50">
                 <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
-                <span className="min-w-0"><span className="block">{RETURN_TO_REVIEW_LABEL}</span><MenuHint text={COLUMN_ACTION_HINT.return_review} /></span>
+                <span className="min-w-0"><span className="block">{RETURN_TO_REVIEW_LABEL}</span><MenuHint text={returnReviewHint(attendanceData?.cancellationKinds?.[columnMenu.key] ?? null)} /></span>
               </button>
             )}
           </FloatingMenu>

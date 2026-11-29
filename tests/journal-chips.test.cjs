@@ -58,10 +58,12 @@ test("LESSON-TAILS Э8 (а): the money of an extra lesson that IS in the salary 
 });
 
 test("every item of the menu of a column that moves money has its grey line, in the words of the dictionary; the journal draws them and caps the head", () => {
-  assert.deepEqual(Object.keys(J.COLUMN_ACTION_HINT).sort(), ["cancel_missed", "cancel_missed_no_choice", "correct", "decide_waiting", "reconcile", "return", "return_review", "undo_decision", "withdraw"]);
+  assert.deepEqual(Object.keys(J.COLUMN_ACTION_HINT).sort(), ["cancel_missed", "cancel_missed_no_choice", "correct", "decide_waiting", "reconcile", "return", "return_review", "return_review_plain", "undo_decision", "withdraw"]);
   for (const [key, text] of Object.entries(J.COLUMN_ACTION_HINT)) assert.ok((key === "cancel_missed_no_choice" || /[.]$/.test(text)) && !/Вычет|вычет|оплатит|разбор/.test(text), text);
   const journal = fs.readFileSync(path.join(root, "src/components/groups/group-attendance-journal.tsx"), "utf8");
-  for (const action of Object.keys(J.COLUMN_ACTION_HINT)) assert.match(journal, new RegExp(`COLUMN_ACTION_HINT\\.${action}\\b`), action);
+  // LESSON-TAILS-2 Э2: the two lines of «Вернуть на отметку» are chosen by the kind of the cancellation (`returnReviewHint`), the journal does not name them
+  for (const action of Object.keys(J.COLUMN_ACTION_HINT).filter((key) => !/^return_review/.test(key))) assert.match(journal, new RegExp(`COLUMN_ACTION_HINT\\.${action}\\b`), action);
+  assert.match(journal, /returnReviewHint\(/);
   assert.match(journal, /const chipPlan = headerChipPlan\(/);
   assert.match(journal, /marks=\{chipPlan\.marks\}/);
   assert.match(journal, /headerMarkGroups\(/, "the head reads the marks by their weight");

@@ -29,7 +29,8 @@ export function RestoreConsequences({ preview, onRetry, aboveLessonPanel = false
     // the same student is named ONCE: what happens to his lesson is a quiet tail of his row, not a second line with his name
     const sameStudent = (a: { studentId: string; name: string | null }, b: { studentId: string; name: string | null }) => a.studentId === b.studentId || (Boolean(a.name) && a.name === b.name);
     const packOf = (line: { studentId: string; name: string }) => { const found = (preview.effects?.students ?? []).find((student) => sameStudent(student, line)); return found ? studentEffectText(found).replace(/^[^:]*:\s*/, "") : null; };
-    const rest = preview.effects ? { ...preview.effects, students: preview.effects.students.filter((student) => !deductions.some((line) => sameStudent(student, line))) } : null;
+    // LESSON-TAILS-2 Э1: the server's own sentence (`text`) is the fallback of `effectLines` when no other line is left; the student rows above already say it, so it is not repeated under them
+    const rest = preview.effects ? { ...preview.effects, text: "", students: preview.effects.students.filter((student) => !deductions.some((line) => sameStudent(student, line))) } : null;
     const lines = effectLines(rest);
     const total = deductions.reduce((all, line) => all + line.amount, 0);
     return (

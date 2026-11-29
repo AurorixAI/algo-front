@@ -25,9 +25,9 @@ const DEDUCTIONS = [{ studentId: "st1", name: "Иванов Иван", amount: 4
 const RESTORE_DRY = { ok: true, restored: true, dryRun: true, returnedToReview: true, lessonId: "b", lessonDate: TODAY, previousKind: "centre", deductions: DEDUCTIONS,
   moneyEffects: { students: [], payroll: [{ month: "2026-11", state: "open" }], text: "У 1 ученика исчезнет вычет за этот урок: 40 000 сум", dryRun: true } };
 
-async function open(user, answer) {
+async function open(user, answer, extra = {}) {
   const run = await openPage(browser, "money.entry.tsx", (request) => {
-    if (request.method === "GET" && /\/auth\/org\/groups\/g1\/attendance$/.test(request.path)) return { json: attendance() };
+    if (request.method === "GET" && /\/auth\/org\/groups\/g1\/attendance$/.test(request.path)) return { json: attendance(extra) };
     return answer ? answer(request) : null;
   });
   await run.page.clock.setFixedTime(NOW);
@@ -101,3 +101,20 @@ test("UX pack №26: under the item of the menu of a column stands ONE grey line
   assert.deepEqual(hints, ["Урок снова ждёт отметки; перерасчёт ученикам снимется."]);
   await page.close();
 });
+
+// LESSON-TAILS-2 Э2: the recalculation of the students is promised only to a cancellation «по вине центра»; a holiday one has none, and a kind the answer does not carry says only what is sure
+for (const [name, kinds, expected] of [
+  ["centre", Object.fromEntries(LESSONS.map((item) => [item.instanceKey, "centre"])), "Урок снова ждёт отметки; перерасчёт ученикам снимется."],
+  ["holiday", Object.fromEntries(LESSONS.map((item) => [item.instanceKey, "holiday"])), "Урок снова ждёт отметки."],
+  ["kind unknown (null)", {}, "Урок снова ждёт отметки."],
+]) {
+  test(`Э2: the grey line under «Вернуть на отметку» - ${name}`, async () => {
+    const { page } = await open({ role: "owner", org_role: "owner" }, null, { cancellationKinds: kinds });
+    await page.waitForSelector("table");
+    await page.locator('button[aria-label="Действия с уроком 05.11.2026"]').first().click();
+    await page.waitForSelector('[role="menuitem"]');
+    const hints = (await page.locator('[role="menuitem"] [data-testid="menu-hint"]').allTextContents()).map((text) => text.replace(/\s+/g, " ").trim());
+    assert.deepEqual(hints, [expected]);
+    await page.close();
+  });
+}

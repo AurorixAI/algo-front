@@ -176,7 +176,7 @@ test("F3: «Вернуть урок» - the owner / administrator, a cancelled l
 test("F3: the words and the call of «Вернуть урок»; every RESTORE_* refusal in plain language", () => {
   const R = require(path.join(root, "src/lib/lesson-restore.ts"));
   assert.equal(R.RESTORE_REASON_LABEL, "Причина возврата");
-  assert.match(R.RESTORE_NOTE_CENTRE, /вычет у учеников \(если он был\) исчезнет/);
+  assert.match(R.RESTORE_NOTE_CENTRE, /перерасчёт у учеников \(если он был\) исчезнет/);
   assert.match(R.RESTORE_NOTE, /Экзамены, снятые с него при отмене, не вернутся/);
   const text = (code, message) => S.substitutionErrorText(coded(code, message));
   assert.match(text("RESTORE_NOT_CANCELLED"), /уже не отменён/);
