@@ -177,8 +177,8 @@ export function DayOffDialog({ open, onClose, onDone }: { open: boolean; onClose
               <DayOffLessonList title={`Ждут решения — станут праздником · ${(plan.convertible ?? []).length}`} lessons={plan.convertible ?? []} tone="ok" testId="day-off-convertible" />
               {plan.substitutesNote && <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900" data-testid="day-off-substitutes-note">{plan.substitutesNote}</p>}
               <DayOffLessonList title={`Не будут отменены · ${plan.blocked.length}`} lessons={plan.blocked} tone="warn" testId="day-off-blocked" />
-              {/* ЭФ1 (СФ5): the one-off lessons whose cancellation already waits for the owner - the day off does not change them; the list is the server's `keptWaiting`, not a part of `blocked` */}
-              <DayOffLessonList title={`${KEPT_WAITING_TITLE} · ${(plan.keptWaiting ?? []).length}`} lessons={plan.keptWaiting ?? []} tone="ok" testId="day-off-kept-waiting" />
+              {/* ЭФ1 (СФ5; Э2-2: no reason under a line - the title already says it): the one-off lessons whose cancellation already waits for the owner - the day off does not change them; the list is the server's `keptWaiting`, not a part of `blocked` */}
+              <DayOffLessonList title={`${KEPT_WAITING_TITLE} · ${(plan.keptWaiting ?? []).length}`} lessons={(plan.keptWaiting ?? []).map((lesson) => ({ ...lesson, reason: null }))} tone="ok" testId="day-off-kept-waiting" />
               <DayOffLessonList title={`${KEPT_CENTRE_TITLE} · ${(plan.keptCentre ?? []).length}`} lessons={plan.keptCentre ?? []} tone="ok" testId="day-off-kept-centre" />
               {moneyLines.length > 0 && (
                 // ЭФ3: the server's two sentences, each on its own line, with air from the frames around
@@ -186,7 +186,8 @@ export function DayOffDialog({ open, onClose, onDone }: { open: boolean; onClose
                   {moneyLines.map((line, index) => <p key={index} data-testid={index === 0 && plan?.moneyText?.trim() ? "day-off-money-text" : "day-off-payroll-text"}>{line}</p>)}
                 </div>
               )}
-              <p className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700" data-testid="day-off-exams-note"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />{plan.examsNote ?? EXAMS_NOTE}</p>
+              {/* Э2-3: exams are taken off only from the lessons that are cancelled; with none to cancel the note would warn about nothing */}
+              {plan.cancellable.length > 0 && <p className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700" data-testid="day-off-exams-note"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />{plan.examsNote ?? EXAMS_NOTE}</p>}
             </>
           )}
         </div>

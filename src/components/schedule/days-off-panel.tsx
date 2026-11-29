@@ -201,7 +201,7 @@ export function DaysOffPanel() {
         // Э7: «отменён» and the button are decided by the SERVER's `active`, not by the date: a day off that has passed is still live for the server (it cancels it on request)
         const row = (day: DayOffOut) => (
           <li key={day.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-            <span className={!day.active ? "text-slate-500 line-through" : day.dateTo < today ? "text-slate-600" : "text-slate-900"}>{dayOffLine(day, today)}</span>
+            <span className={!day.active ? "text-slate-500 line-through" : day.dateTo < today ? "text-slate-600" : "text-slate-900"}>{/* Э2-4: inside «Прошедшие» / «Отменённые» the section title says the state; a struck-through row keeps the word for the screen reader only */}{dayOffLine(day, today, false)}{!day.active && <span className="sr-only"> · отменён</span>}</span>
             {moneyRight && day.active && <button type="button" onClick={() => setVoiding(day)} aria-label={`Отменить выходной: ${day.reason}, ${dayOffSpan(day)}`} className="text-xs font-semibold text-primary-700 hover:underline">Отменить выходной</button>}
           </li>
         );

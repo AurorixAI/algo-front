@@ -215,7 +215,10 @@ for (const width of [1280, 375]) {
     assert.equal(await rows(page, "day-off-kept-waiting"), 3, "the number = the rows");
     assert.equal(await head(page, "day-off-blocked"), "Не будут отменены · 1", "the waiting ones are not counted here");
     assert.equal(await page.$eval('[data-testid="day-off-kept-waiting"]', (el) => /amber/.test(el.className)), false, "a calm block: nothing is wrong, the lessons are cancelled already");
-    assert.ok(plain(await page.textContent('[data-testid="day-off-kept-waiting"]')).includes(WAITING_ONLY.keptWaiting[0].reason), "the server's sentence of the reason");
+    // Э2-2: the title already says why they wait; no reason is repeated under every line (only «дата · время · группа»)
+    assert.equal(await page.locator('[data-testid="day-off-kept-waiting"] [data-testid="day-off-lesson-reason"]').count(), 0, "no reason under the lines");
+    assert.equal(plain(await page.textContent('[data-testid="day-off-kept-waiting"]')).includes("отмена остаётся ждать решения"), false, "the sentence of the reason is not repeated");
+    assert.ok(await page.locator('[data-testid="day-off-blocked"] [data-testid="day-off-lesson-reason"]').count() > 0, "the amber block keeps the reason of each line");
     const order = await page.$$eval('[data-testid="day-off-plan"] > [data-testid]', (nodes) => nodes.map((n) => n.getAttribute("data-testid")));
     const ids = ["day-off-cancellable", "day-off-convertible", "day-off-blocked", "day-off-kept-waiting", "day-off-kept-centre", "day-off-money", "day-off-exams-note"];
     assert.deepEqual(order.filter((id) => ids.includes(id)), ids, "cancelled -> become a holiday -> not cancelled (amber) -> wait, unchanged -> stay by the fault of the centre");
@@ -233,6 +236,20 @@ test("ЭФ1: the real answer with only a waiting one-off lesson left: the block,
   assert.equal(await rows(page, "day-off-kept-waiting"), 1);
   assert.equal(plain(await page.textContent('[data-testid="day-off-plan-text"]')), WAITING_ONLY.title);
   for (const id of ["day-off-blocked", "day-off-cancellable", "day-off-convertible", "day-off-kept-centre"]) assert.equal(await page.locator(`[data-testid="${id}"]`).count(), 0, `${id}: no empty frame`);
+  await page.close();
+});
+
+test("Э2-3: the note about exams is shown only when the day off cancels some lesson: not with «Новых отмен не будет» (both real answers), yes with the ordinary preview", async () => {
+  for (const preview of [WAITING_ONLY, NO_RECALC]) {
+    assert.equal(preview.cancellable.length, 0);
+    const { page } = await openGive(server({ preview }));
+    assert.equal(await page.locator('[data-testid="day-off-exams-note"]').count(), 0, preview.title);
+    assert.equal(plain(await page.textContent('[data-testid="day-off-plan"]')).includes("назначьте заново"), false);
+    await page.close();
+  }
+  const { page } = await openGive(server({ preview: KEPT }));
+  assert.ok(KEPT.cancellable.length > 0);
+  assert.match(plain(await page.textContent('[data-testid="day-off-exams-note"]')), /назначьте заново/);
   await page.close();
 });
 
@@ -345,13 +362,16 @@ for (const width of [1280, 375]) {
     const rowOf = (text) => page.locator("li", { hasText: text });
     const lineThrough = (text) => rowOf(text).locator("span").first().evaluate((el) => getComputedStyle(el).textDecorationLine);
     assert.equal(await lineThrough("Хайит прошлой недели"), "none", "live: not struck through");
-    assert.match(plain(await rowOf("Хайит прошлой недели").locator("span").first().textContent()), /Хайит прошлой недели · 24\.11\.2026–25\.11\.2026 · прошёл$/);
+    assert.match(plain(await rowOf("Хайит прошлой недели").locator("span").first().textContent()), /^Хайит прошлой недели · 24\.11\.2026–25\.11\.2026$/, "Э2-4: the section says «Прошедшие»: no «прошёл» tail");
     assert.equal(await rowOf("Хайит прошлой недели").locator("button", { hasText: "Отменить выходной" }).count(), 1, "the button is there");
     assert.equal(await lineThrough("Отменённый праздник"), "line-through");
-    assert.match(plain(await rowOf("Отменённый праздник").locator("span").first().textContent()), /· отменён$/);
+    // Э2-4: the title says «Отменённые», the line is struck through; the word stays for the screen reader only
+    assert.equal(plain(await rowOf("Отменённый праздник").locator("span").first().evaluate((el) => { const c = el.cloneNode(true); c.querySelectorAll(".sr-only").forEach((n) => n.remove()); return c.textContent; })), "Отменённый праздник · 10.11.2026", "no «отменён» tail in the sight");
+    assert.equal(plain(await rowOf("Отменённый праздник").locator("span .sr-only").textContent()).trim(), "· отменён", "the screen reader still hears «отменён»");
     assert.equal(await rowOf("Отменённый праздник").locator("button").count(), 0, "a cancelled one has no button");
     assert.equal(await lineThrough("Навруз"), "none");
     assert.equal(await rowOf("Навруз").locator("span").first().textContent().then((t) => /прошёл|отменён/.test(t)), false, "a coming one has no mark");
+    assert.equal(await rowOf("Хайит прошлой недели").locator("span").first().textContent().then((t) => /прошёл|отменён/.test(t)), false, "Э2-4: a past live one has no mark either");
     assert.equal(plain(await page.textContent('[data-testid="days-off-past"] summary')), "Прошедшие (2)");
     assert.equal(await rows(page, "days-off-past-list"), 2, "the number = the rows");
     assert.equal(plain(await page.textContent('[data-testid="days-off-cancelled"] summary')), "Отменённые (1)");
@@ -460,6 +480,7 @@ test("Э3 / FIX1 СФ7: the old «по вине центра» row that came bac
   assert.equal(await head(page, "day-off-kept"), "Останутся отменёнными · 1");
   assert.equal(await rows(page, "day-off-kept"), 1);
   assert.ok(plain(await page.textContent('[data-testid="day-off-kept"]')).includes(back.kept[0].reason));
+  assert.equal(back.kept[0].reason, "Остаётся отменённым по вине центра", "the fixture is the current answer of the server (Э2-1)");
   assert.equal(await page.locator('[data-testid="day-off-waiting-again"]').count(), 0);
   await page.close();
 });

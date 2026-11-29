@@ -287,9 +287,9 @@ export function splitDaysOff<T extends Pick<DayOffOut, "dateFrom" | "dateTo" | "
 }
 
 /** «Хайит · 21.10: 4 урока отменено, 1 нельзя» for the journal. */
-export function dayOffLine(day: DayOffOut, today?: string): string {
+export function dayOffLine(day: DayOffOut, today?: string, withState = true): string {
   // Э7: «отменён» is what the SERVER says (`active`); a live day off whose date has passed is only marked «прошёл» (the server still cancels it on request)
-  return `${day.reason} · ${dayOffSpan(day)}${!day.active ? " · отменён" : today && day.dateTo < today ? " · прошёл" : ""}`;
+  return `${day.reason} · ${dayOffSpan(day)}${!withState ? "" : !day.active ? " · отменён" : today && day.dateTo < today ? " · прошёл" : ""}`;
 }
 
 /** «ср, 21 октября · 10:00–11:00 · Группа 5» (+ « — идёт экзамен» for a lesson that is not cancelled): the ONE line of a lesson in every list of the two day-off windows (rule 48; re-audit С14: the one date utility). */
