@@ -66,7 +66,8 @@ test("the cards are radios with names; choosing one switches «Продолжи�
     assert.equal(await page.getByRole("button", { name: "Продолжить" }).isEnabled(), true);
     assert.equal(await page.locator('[data-testid="basis-step-why"]').count(), 0);
     assert.equal(await page.locator('[data-testid="basis-card-paid"]').getAttribute("data-selected"), "true");
-    const [a, b] = await Promise.all(["held", "paid"].map((key) => page.locator(`[data-testid="basis-card-${key}"]`).boundingBox()));
+    await page.evaluate(() => document.fonts.ready);
+    const [a, b] = await page.evaluate((qs) => qs.map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }), ["held", "paid"].map((key) => `[data-testid="basis-card-${key}"]`));   // one frame
     if (width === 1280) assert.ok(Math.abs(a.y - b.y) < 2 && b.x > a.x, "side by side");
     else assert.ok(b.y > a.y + a.height - 1 && Math.abs(a.x - b.x) < 2, "one under another");
     await page.close();

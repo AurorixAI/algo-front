@@ -18,6 +18,11 @@ async function open(state, width = 1280) {
   await run.page.waitForSelector('[data-testid="basis-setting"]');
   return run;
 }
+// one frame: the boxes of several elements read in ONE evaluate (separate boundingBox() calls may land in different states of a page that is still settling: fonts, a line drawn late)
+async function boxes(page, selectors) {
+  await page.evaluate(() => document.fonts.ready);
+  return page.evaluate((qs) => qs.map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }), selectors);
+}
 const row = async (page) => plain(await page.textContent('[data-testid="basis-row"]'));
 
 test("the row says what is chosen and since when (the server's words); «Изменить…» beside it; the divisor block stays where it was", async () => {
@@ -30,7 +35,7 @@ test("the row says what is chosen and since when (the server's words); «Изм�
   assert.equal(await page.locator("#payroll-divisor").inputValue(), "12");
   assert.equal(await page.locator('[data-testid="divisor-change"]').count(), 1);
   // the row stands ABOVE the divisor
-  const [a, b] = await Promise.all([page.locator('[data-testid="basis-setting"]').boundingBox(), page.locator("#payroll-divisor").boundingBox()]);
+  const [a, b] = await boxes(page, ['[data-testid="basis-setting"]', "#payroll-divisor"]);
   assert.ok(a.y < b.y);
   assert.deepEqual(errors.filter((text) => !NOISE.test(text)), []);
   await page.close();
@@ -234,7 +239,9 @@ for (const width of [1280, 1024, 375]) {
     // the tab bar of the sections is its own scroll box on a phone (not this package): the probe looks at the setting and at the window
     let probe = await page.evaluate(layoutProbe, '[data-testid="basis-setting"]');
     assert.deepEqual([probe.bad, probe.scroll > 0], [[], false], "the setting with a waiting line");
-    const [rowBox, pendingBox, cancelBox, changeBox] = await Promise.all(['[data-testid="basis-row"]', '[data-testid="basis-pending"]', '[data-testid="basis-pending-cancel"]', '[data-testid="basis-change"]'].map((q) => page.locator(q).boundingBox()));
+    await page.locator('[data-testid="basis-pending"]').waitFor();
+    await page.locator('[data-testid="basis-pending-cancel"]').waitFor();
+    const [rowBox, pendingBox, cancelBox, changeBox] = await boxes(page, ['[data-testid="basis-row"]', '[data-testid="basis-pending"]', '[data-testid="basis-pending-cancel"]', '[data-testid="basis-change"]']);
     assert.ok(cancelBox.y >= pendingBox.y - 1 && cancelBox.y + cancelBox.height <= pendingBox.y + pendingBox.height + 1, "«Отменить» stands in the line of the waiting change");
     if (width === 375) assert.ok(changeBox.y >= pendingBox.y + pendingBox.height - 1 && changeBox.y > rowBox.y, "on a phone «Изменить…» comes AFTER the row of the basis and the waiting change");
     else assert.ok(changeBox.x > rowBox.x + 200, "on a wide screen «Изменить…» stands to the right");
