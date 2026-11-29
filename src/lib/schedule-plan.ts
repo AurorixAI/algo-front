@@ -70,10 +70,24 @@ export function weekPlan(items: PlanItem[], businessDate: string): WeekPlan {
   return out;
 }
 
-/** The line under «План недели»: the plan is empty because everything was moved or cancelled, or because nothing is planned. */
+/**
+ * LESSON-TAILS-2 Э3: what the numbers of the week say while the lessons of THAT week are not here (`weekLoading` of the page: the loaded week is not the shown one): a number would be a lie («0 уроков», «уроков нет»),
+ * so every number of the week is a dash and ONE word says why - «Загружаем…» while the answer is awaited, «Неделя не загружена» when it did not come.  null: the data of the week is here, the numbers are real.
+ */
+export const WEEK_NUMBER_DASH = "—";
+export const WEEK_LOADING_WORD = "Загружаем…";
+export const WEEK_NOT_LOADED_WORD = "Неделя не загружена";
+export const WEEK_NOT_REFRESHED_WORD = "Неделя не обновлена";
+export function weekDataWord(input: { weekLoading: boolean; loadFailed: boolean }): string | null {
+  if (!input.weekLoading) return null;
+  return input.loadFailed ? WEEK_NOT_LOADED_WORD : WEEK_LOADING_WORD;
+}
+
+/** The line under «План недели»: the plan is empty because everything was moved or cancelled, or because nothing is planned; a substitute leads some of it («Ведёт замена: 3», the words of the tile «Сегодня»). */
 export function weekPlanDescription(plan: Pick<WeekPlan, "planned" | "completed" | "cancelled" | "moved"> & { ledByOther?: number }, progress: (completed: number, total: number) => string): string {
-  if (plan.planned === 0 && plan.ledByOther && plan.cancelled + plan.moved === 0) return `Ведёт замена: ${plan.ledByOther}`;
-  if (plan.planned === 0) return plan.cancelled + plan.moved > 0 ? "Все занятия недели отменены или перенесены" : "На эту неделю уроков нет";
+  const away = plan.cancelled + plan.moved;
+  if (plan.planned === 0 && plan.ledByOther) return away === 0 ? `Ведёт замена: ${plan.ledByOther}` : `Ведёт замена: ${plan.ledByOther} · отменено или перенесено: ${away}`;
+  if (plan.planned === 0) return away > 0 ? "Все занятия недели отменены или перенесены" : "На эту неделю уроков нет";
   return plan.completed === plan.planned ? "План недели выполнен" : progress(plan.completed, plan.planned);
 }
 

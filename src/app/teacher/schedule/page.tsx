@@ -14,7 +14,7 @@ import { scheduleDateParam, weekOffsetForDate } from "@/lib/teacher-schedule-lin
 import { attendanceMapsOfToday, groupIdsOfLessons } from "@/lib/schedule-attendance";
 import { browserVisiblePollEnv, startVisiblePolling } from "@/lib/visible-polling";
 import { examsApi, orgApi, type OpenAttendanceAction, type GroupInfo, type LessonAttendanceStatus, type LessonEvent, type LiveExamDashboardSummary, type ScheduleOccurrence } from "@/lib/api";
-import { isMovedAway, movedAwayChip, outOfPlan, placeText, timeRange, weekPlan, weekPlanDescription } from "@/lib/schedule-plan";
+import { isMovedAway, movedAwayChip, outOfPlan, placeText, timeRange, WEEK_NOT_LOADED_WORD, WEEK_NOT_REFRESHED_WORD, WEEK_NUMBER_DASH, weekDataWord, weekPlan, weekPlanDescription } from "@/lib/schedule-plan";
 import { businessDateWithOffset, businessDayOfWeek, businessTimeMinutes, businessWeekdayDate, capitalizeFirst, formatBusinessDate, isoDateDayOfWeek, formatBusinessDateLabel, formatIsoDateLabel, formatMinutesUntil } from "@/lib/business-time";
 import Link from "next/link";
 import { Calendar as CalendarIcon, Clock, Plus, MapPin, Video, ChevronLeft, ChevronRight, ChevronDown, Check, Sparkles, ArrowRight, X, CheckCircle2, AlertCircle, Play, CheckCheck, Radio } from "lucide-react";
@@ -854,7 +854,10 @@ export default function TeacherSchedulePage() {
     [liveExams],
   );
 
-  const weekKpiDescription = weekPlanDescription(weekKpi, completedLessonsProgressLabel);
+  // LESSON-TAILS-2 Э3: ONE flag «the lessons of the shown week are here» (`weekLoading` is its opposite); without them every number of the week is a dash with the word why, never «0 уроков» / «уроков нет»
+  const weekWord = weekDataWord({ weekLoading, loadFailed: Boolean(weekLoadError) });
+  const weekCount = weekWord === null ? String(weekKpi.planned) : WEEK_NUMBER_DASH;
+  const weekKpiDescription = weekWord ?? weekPlanDescription(weekKpi, completedLessonsProgressLabel);
   const todayKpiDescription = todayKpi.planned === 0
     ? (todayKpi.ledByOther > 0 ? `Ведёт замена: ${todayKpi.ledByOther}` : "На сегодня занятий нет")
     : todayKpi.completed === todayKpi.planned
@@ -950,7 +953,7 @@ export default function TeacherSchedulePage() {
       {weekLoadError && (
         <DataLoadError
           compact
-          title="Неделя не обновлена"
+          title={weekLoading ? WEEK_NOT_LOADED_WORD : WEEK_NOT_REFRESHED_WORD}
           message={weekLoading ? weekLoadError : `${weekLoadError} Показаны последние успешно загруженные данные недели.`}
           onRetry={() => setWeekRefreshNonce((current) => current + 1)}
         />
@@ -982,10 +985,10 @@ export default function TeacherSchedulePage() {
           <div className="min-w-0">
             <p className="text-xs text-slate-500 font-semibold">План недели</p>
             <p className="text-2xl font-bold tracking-tight text-slate-900 mt-1">
-              {weekKpi.planned}
-              <span className="text-xs font-medium text-slate-500 ml-1.5">{pluralRu(weekKpi.planned, "урок", "урока", "уроков")}</span>
+              {weekCount}
+              {weekWord === null && <span className="text-xs font-medium text-slate-500 ml-1.5">{pluralRu(weekKpi.planned, "урок", "урока", "уроков")}</span>}
             </p>
-            <p className={`text-xs mt-1.5 leading-5 ${weekKpi.completionTarget > 0 && weekKpi.completed === weekKpi.completionTarget ? "text-emerald-700 font-semibold" : "text-slate-500"}`}>
+            <p className={`text-xs mt-1.5 leading-5 ${weekWord === null && weekKpi.completionTarget > 0 && weekKpi.completed === weekKpi.completionTarget ? "text-emerald-700 font-semibold" : "text-slate-500"}`}>
               {weekKpiDescription}
             </p>
           </div>
@@ -1115,7 +1118,7 @@ export default function TeacherSchedulePage() {
                   : "bg-slate-200/80 text-slate-600"
               }`}
             >
-              {weekKpi.planned}
+              {weekCount}
             </span>
           </button>
         </div>
@@ -1288,7 +1291,7 @@ export default function TeacherSchedulePage() {
                 <div className="p-2 space-y-2 flex-1">
                   {dayLessons.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-300">
-                      <p className="text-xs">{weekLoading ? (weekLoadError ? "Неделя не загружена" : "Загружаем…") : "Нет занятий"}</p>
+                      <p className="text-xs">{weekWord ?? "Нет занятий"}</p>
                     </div>
                   ) : (
                     dayLessons.map((l) => {
@@ -1595,20 +1598,22 @@ export default function TeacherSchedulePage() {
       <div className="grid grid-cols-3 gap-2 pb-4">
         <div className="rounded-xl bg-white px-3 py-2.5 text-center ring-1 ring-slate-100">
           <p className="text-xs font-semibold text-slate-500">По плану</p>
-          <p className="mt-1 text-lg font-bold text-slate-900">{weekKpi.planned}</p>
+          <p className="mt-1 text-lg font-bold text-slate-900">{weekCount}</p>
         </div>
         <div className="rounded-xl bg-emerald-50 px-3 py-2.5 text-center ring-1 ring-emerald-100">
           <p className="text-xs font-semibold text-emerald-700">Проведено</p>
-          <p className="mt-1 text-lg font-bold text-emerald-800">{weekKpi.completed}</p>
+          <p className="mt-1 text-lg font-bold text-emerald-800">{weekWord === null ? weekKpi.completed : WEEK_NUMBER_DASH}</p>
         </div>
         <div className="rounded-xl bg-slate-100 px-3 py-2.5 text-center ring-1 ring-slate-200">
           <p className="text-xs font-semibold text-slate-600">Отменено</p>
-          <p className="mt-1 text-lg font-bold text-slate-700">{weekKpi.cancelled}</p>
+          <p className="mt-1 text-lg font-bold text-slate-700">{weekWord === null ? weekKpi.cancelled : WEEK_NUMBER_DASH}</p>
         </div>
       </div>
 
       <div>
-        {weekPlanRows.length === 0 ? (
+        {weekWord !== null ? (
+          <EmptyState icon={CalendarIcon} title={weekWord} testId="week-plan-unknown" action={weekLoadError ? <Button variant="secondary" size="sm" onClick={() => setWeekRefreshNonce((current) => current + 1)}>Повторить</Button> : undefined} />
+        ) : weekPlanRows.length === 0 ? (
           <EmptyState icon={CalendarIcon} title="На эту неделю занятий нет" hint="Добавьте урок, и он появится здесь." action={<Button variant="secondary" size="sm" onClick={() => { setIsWeekPlanOpen(false); setIsAddModalOpen(true); }}>Добавить урок</Button>} />
         ) : (
           <div className="space-y-2.5">

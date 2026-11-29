@@ -276,7 +276,7 @@ test("the teacher's schedule page is wired to it: the muted card, the counts fro
   assert.match(card, /role="button"/);
   assert.match(card, /opacity-75/, "and stays muted");
   assert.match(card, /line-through/);
-  assert.match(page, /weekPlanDescription\(weekKpi, completedLessonsProgressLabel\)/);
+  assert.match(page, /weekWord \?\? weekPlanDescription\(weekKpi, completedLessonsProgressLabel\)/);
   assert.match(page, /isMovedAway\(lesson\.substitutionOutcome\)\) \{\s*return \{ lesson, lifecycle, label: "Перенесён"/);
   assert.doesNotMatch(page, /roomLabel\(/, "the room only when it is set");
   assert.doesNotMatch(page, /\{l\.startTime\} - \{l\.endTime\}|\{l\.startTime\} — \{l\.endTime\}|\{row\.lesson\.startTime\} — /, "an en dash without spaces");

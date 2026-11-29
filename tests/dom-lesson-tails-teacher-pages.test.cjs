@@ -128,11 +128,14 @@ test("Э7: the main teacher with one lesson of his own and one led by a substitu
 // ── ЭФ2 / ЭФ3: ONE rule on the whole page - a lesson a substitute leads is in no counter of «my» lessons, and the page SAYS who leads it ──
 const tab = async (page, name) => plain(await page.locator("button", { hasText: name }).filter({ has: page.locator("span.rounded-full") }).first().textContent());
 const tile = async (page, title) => plain(await page.locator(`p:text-is('${title}')`).locator("xpath=..").textContent());
+// LESSON-TAILS-2 Э3 (LESSONS 197): the numbers of the WEEK are a dash until the week is read - wait for the VISIBLE number of the tile, not for the page
+const weekNumberShown = (page) => page.locator("p:text-is('План недели')").locator("xpath=..").getByText(/^\d+\s*урок/).first().waitFor();
 for (const width of [1280, 375]) {
   test(`ЭФ2 / ЭФ3 (${width}): three lessons a SUBSTITUTE leads: the tile «Сегодня» 0 with «Ведёт замена: 3» (not «На сегодня занятий нет»), the tabs 0 / 0, «План недели» 0, the line of the day «Вы ведёте 0 занятий · ведёт замена: 3»; the cards stay in the order of the time with the mark; the SUBSTITUTE has 3 / 3`, async () => {
     const lessons = [1, 2, 3].map((n) => lessonOf(n, { replacedBy: { id: "s1", name: "Каримов Н." } }));
     const { page, errors } = await openSchedule(lessons, {}, width);
     await page.waitForSelector('[data-testid="led-by-substitute"]');
+    await weekNumberShown(page);
     const today = await tile(page, "Сегодня");
     assert.match(today, /^Сегодня\s*0\s*уроков/);
     assert.match(today, /Ведёт замена: 3/);
@@ -146,6 +149,7 @@ for (const width of [1280, 375]) {
     assert.deepEqual(noise(errors), []);
     await page.close();
     const sub = await openSchedule([1, 2, 3].map((n) => lessonOf(n, { isSubstitution: true, replacedBy: null })), Object.fromEntries([1, 2, 3].map((n) => [`${DAY}_lesson-${n}`, "completed"])), width);
+    await weekNumberShown(sub.page);
     assert.match(await tab(sub.page, "Сегодня"), /Сегодня\s*3$/);
     assert.match(await tab(sub.page, "На неделю"), /На неделю\s*3$/);
     assert.match(await tile(sub.page, "План недели"), /^План недели\s*3\s*урока/);

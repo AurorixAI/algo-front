@@ -164,5 +164,7 @@ test("the teacher's week grid never shows the cards of another week while the ne
   assert.match(page, /const weekLoading = loadedWeek\?\.start !== weekPeriod\.start;/);
   assert.match(page, /loadedWeek && !weekLoading \? loadedWeek\.lessons : \[\]/);
   assert.doesNotMatch(page, /setWeekOccurrences/, "the lessons of a week are always stored with their week");
-  assert.match(page, /weekLoading \? \(weekLoadError \? "Неделя не загружена" : "Загружаем…"\) : "Нет занятий"/);
+  // LESSON-TAILS-2 Э3: the words of «no data of this week» are ONE helper (`weekDataWord`), shared by the grid, the tile, the tab and the window of the plan
+  assert.match(page, /weekDataWord\(\{ weekLoading, loadFailed: Boolean\(weekLoadError\) \}\)/);
+  assert.match(page, /\{weekWord \?\? "Нет занятий"\}/);
 });
