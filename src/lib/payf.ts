@@ -127,11 +127,14 @@ export interface DayOffLesson {
   /** Why a lesson is not cancelled / not given back. */
   reason: string | null;
   /** The reason of a lesson that stays cancelled after «Отменить выходной» as a code (`KEPT_*`): the screen groups by it, never by the words of `reason`. */
-  code?: DayOffKeptCode | null;
+  code?: DayOffKeptCode | DayOffBlockedCode | null;
 }
 
 /** `kept[].code` of the server: why a lesson stays cancelled after «Отменить выходной» (`waiting_again`: it is back in «Ждут решения», so it is NOT «останется отменённым»). */
-export type DayOffKeptCode = "waiting_again" | "centre_again" | "other_day_off" | "started" | "not_restorable";
+export type DayOffKeptCode = "waiting_again" | "other_day_off" | "started" | "not_restorable" | "period_closed";
+
+/** `blocked[].code` of the server: a waiting cancellation of a ONE-OFF lesson (a make-up, an extra one) is not turned into a holiday - it keeps waiting for the owner's decision; its reason is the server's sentence. */
+export type DayOffBlockedCode = "one_off_waiting";
 
 export interface DayOffPlan {
   dateFrom: string;
@@ -140,6 +143,8 @@ export interface DayOffPlan {
   blocked: DayOffLesson[];
   /** Cancelled by hand «по вине центра» on these dates: they would be turned into holidays. */
   convertible?: DayOffLesson[];
+  /** DAYOFF-1: cancelled «по вине центра» and confirmed: the lesson stays as it is (the day off does not touch it). */
+  keptCentre?: DayOffLesson[];
   alreadyCancelled: number;
   groups: number;
   /** Exam-service did not answer: the lessons after the first one are not checked (listed as «сервис экзаменов недоступен»). */
@@ -150,6 +155,9 @@ export interface DayOffPlan {
   substitutesNote?: string | null;
   /** «Экзамены, снятые с уроков, при отмене выходного не вернутся — назначьте заново» (the server's words). */
   examsNote?: string;
+  /** DAYOFF-1: what the day off means for the money of the students / for the payroll of the teachers - the server's own sentences, said only to a role that has the money right; absent or empty: the screen says nothing about it (LESSONS 204). */
+  moneyText?: string;
+  payrollText?: string;
 }
 
 export interface DayOffOut {
@@ -171,11 +179,14 @@ export interface DayOffApplied {
   blocked: DayOffLesson[];
   /** «отмена переведена в праздник» */
   converted?: DayOffLesson[];
+  keptCentre?: DayOffLesson[];
   alreadyCancelled: number;
   /** false: exam-service stopped the loop; «Продолжить» (`apply`) finishes it. */
   complete?: boolean;
   /** The server's sum: «Выходной назначен: отменено уроков 2, отмена переведена в праздник: 2, не отменены 1.» */
   summary: string;
+  moneyText?: string;
+  payrollText?: string;
 }
 
 export interface DayOffVoided {
@@ -204,8 +215,10 @@ export interface DayOffWarning {
 }
 
 /** Said in the dialogs of a day off when the server did not send its own sentence. */
-/** Re-audit С8: what a day off means for the money (a holiday: no recalculation for the students, the lessons are not in the salary of the teachers). */
-export const DAY_OFF_MONEY_LINE = "Ученикам перерасчёта нет, в зарплату преподавателей эти уроки не войдут.";
+/** DAYOFF-1 / LESSONS 143, 204: the sentence of the dialog about the money and the payroll is the server's (`moneyText`, `payrollText`) and nothing else; no field - no line. */
+export function dayOffMoneyLine(plan: Pick<DayOffPlan, "moneyText" | "payrollText">): string | null {
+  return [plan.moneyText, plan.payrollText].map((part) => (part ?? "").trim()).filter(Boolean).join(" ") || null;
+}
 export const EXAMS_NOTE = "Экзамены, снятые с уроков, при отмене выходного не вернутся — назначьте заново";
 /**
  * «Отменить выходной»: the server does not know whether the day off took exams off the lessons, so the sentence is conditional - and shown only when some lessons come back (rule 48).
@@ -268,8 +281,9 @@ export function splitDaysOff<T extends Pick<DayOffOut, "dateFrom" | "dateTo" | "
 }
 
 /** «Хайит · 21.10: 4 урока отменено, 1 нельзя» for the journal. */
-export function dayOffLine(day: DayOffOut): string {
-  return `${day.reason} · ${dayOffSpan(day)}${day.active ? "" : " · отменён"}`;
+export function dayOffLine(day: DayOffOut, today?: string): string {
+  // Э7: «отменён» is what the SERVER says (`active`); a live day off whose date has passed is only marked «прошёл» (the server still cancels it on request)
+  return `${day.reason} · ${dayOffSpan(day)}${!day.active ? " · отменён" : today && day.dateTo < today ? " · прошёл" : ""}`;
 }
 
 /** «ср, 21 октября · 10:00–11:00 · Группа 5» (+ « — идёт экзамен» for a lesson that is not cancelled): the ONE line of a lesson in every list of the two day-off windows (rule 48; re-audit С14: the one date utility). */
@@ -284,10 +298,9 @@ export function sortDayOffLessons<T extends Pick<DayOffLesson, "date" | "startTi
 }
 
 /** What a lesson kept cancelled says about itself, by the CODE of the server, in the singular and the plural («1 урок уже начался» / «2 урока уже начались»).  `not_restorable` has no entry: its reason differs per lesson, the server's sentence is shown as it is. */
-const KEPT_SHORT: Partial<Record<DayOffKeptCode, { one: string; many: string }>> = {
+const KEPT_SHORT: Partial<Record<DayOffKeptCode | DayOffBlockedCode, { one: string; many: string }>> = {
   started: { one: "уже начался", many: "уже начались" },
   other_day_off: { one: "входит в другой выходной", many: "входят в другой выходной" },
-  centre_again: { one: "отменён вручную", many: "отменены вручную" },
 };
 
 /** The reason of a lesson that stays cancelled, put shortly by its code; the server's own sentence for a code without a short form; `null` when there is nothing to add to «Останутся отменёнными». */
@@ -298,6 +311,8 @@ export function keptReasonShort(lesson: Pick<DayOffLesson, "reason" | "code">, p
 }
 
 export const KEPT_TITLE = "Останутся отменёнными";
+/** The block of the window «Назначить выходной» with the lessons cancelled «по вине центра» and confirmed: the day off does not touch them (the words about the money are the server's `moneyText`). */
+export const KEPT_CENTRE_TITLE = "Остаются «по вине центра»";
 /** The lessons that come back to «Ждут решения» after «Отменить выходной» are a list of their own: they do not stay «отменёнными». */
 export const WAITING_AGAIN_TITLE = "Снова будут ждать решения";
 
@@ -310,13 +325,18 @@ export function keptSplit(kept: readonly DayOffLesson[]): { waiting: DayOffLesso
  * The block «Останутся отменёнными» (without the lessons that wait for a decision again): when EVERY lesson has the same short reason it moves into the title
  * («Останутся отменёнными — отменены вручную») and the lines have no suffix; different reasons stay on their lines.
  */
-export function keptBlock(kept: readonly DayOffLesson[]): { title: string; lessons: DayOffLesson[] } {
+export function keptBlock(kept: readonly DayOffLesson[]): { title: string; lessons: DayOffLesson[]; note: string | null } {
   const cancelled = keptSplit(kept).cancelled;
   const lessons = keptLessonsForList(cancelled);
   const codes = new Set(cancelled.map((lesson) => lesson.code ?? null));
-  const common = cancelled.length > 0 && codes.size === 1 && cancelled[0].code && KEPT_SHORT[cancelled[0].code] ? keptReasonShort(cancelled[0], true) : null;
-  if (!common) return { title: KEPT_TITLE, lessons };
-  return { title: `${KEPT_TITLE} — ${common}`, lessons: lessons.map((lesson) => ({ ...lesson, reason: null })) };
+  const first = cancelled[0];
+  const common = cancelled.length > 0 && codes.size === 1 && first.code && KEPT_SHORT[first.code] ? keptReasonShort(first, true) : null;
+  if (common) return { title: `${KEPT_TITLE} — ${common}`, lessons: lessons.map((lesson) => ({ ...lesson, reason: null })), note: null };
+  // DAYOFF-1 `period_closed` (the closed month of the teacher): one sentence of the server for the whole block (a day off over a week gives many such lines) - ONCE under the title, not on every line
+  const reasons = new Set(lessons.map((lesson) => lesson.reason));
+  const same = lessons.length > 1 && codes.size === 1 && first.code === "period_closed" && reasons.size === 1 ? lessons[0].reason : null;
+  if (same) return { title: KEPT_TITLE, lessons: lessons.map((lesson) => ({ ...lesson, reason: null })), note: same };
+  return { title: KEPT_TITLE, lessons, note: null };
 }
 
 /** The lessons of «Останутся отменёнными» with the reason put shortly. */

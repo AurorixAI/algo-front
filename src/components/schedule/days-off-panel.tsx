@@ -34,7 +34,7 @@ export function VoidPlanBody({ plan }: { plan: DayOffVoided }) {
       {!hasBlocks && <p className="text-sm font-medium text-slate-900" data-testid="day-off-void-text">{plan.summary}</p>}
       <DayOffLessonList title={`Вернутся в расписание · ${plan.restored.length}`} lessons={plan.restored} tone="ok" testId="day-off-restored" />
       <DayOffLessonList title={`${WAITING_AGAIN_TITLE} · ${waiting.length}`} lessons={waiting.map((lesson) => ({ ...lesson, reason: null }))} tone="warn" testId="day-off-waiting-again" />
-      <DayOffLessonList title={`${kept.title} · ${kept.lessons.length}`} lessons={kept.lessons} tone="ok" testId="day-off-kept" />
+      <DayOffLessonList title={`${kept.title} · ${kept.lessons.length}`} lessons={kept.lessons} tone="ok" testId="day-off-kept" note={kept.note} />
       {(plan.warnings ?? []).length > 0 && (
         <div data-testid="day-off-not-restored" className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
           <p className="font-semibold">{NOT_RESTORED_TITLE}</p>
@@ -193,11 +193,13 @@ export function DaysOffPanel() {
       {days === null && !error && <p className="flex items-center gap-1.5 text-xs text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" />Загрузка…</p>}
       {days !== null && days.length === 0 && <p className="text-sm text-slate-500">Выходных пока нет.</p>}
       {days !== null && days.length > 0 && (() => {
-        const { current, past } = splitDaysOff(days, formatBusinessDate());
+        const today = formatBusinessDate();
+        const { current, past } = splitDaysOff(days, today);
+        // Э7: «отменён» and the button are decided by the SERVER's `active`, not by the date: a day off that has passed is still live for the server (it cancels it on request)
         const row = (day: DayOffOut) => (
           <li key={day.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-            <span className={day.active && day.dateTo >= formatBusinessDate() ? "text-slate-900" : "text-slate-500 line-through"}>{dayOffLine(day)}</span>
-            {moneyRight && day.active && day.dateTo >= formatBusinessDate() && <button type="button" onClick={() => setVoiding(day)} className="text-xs font-semibold text-primary-700 hover:underline">Отменить выходной</button>}
+            <span className={!day.active ? "text-slate-500 line-through" : day.dateTo < today ? "text-slate-600" : "text-slate-900"}>{dayOffLine(day, today)}</span>
+            {moneyRight && day.active && <button type="button" onClick={() => setVoiding(day)} className="text-xs font-semibold text-primary-700 hover:underline">Отменить выходной</button>}
           </li>
         );
         return (

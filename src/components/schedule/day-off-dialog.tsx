@@ -6,7 +6,7 @@ import { orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
 import { REASON_MIN } from "@/lib/payments";
 import { REASON_LIMITS } from "@/lib/reason-rules";
-import { DAY_OFF_LIST_PREVIEW, DAY_OFF_MONEY_LINE, EXAMS_NOTE, dayOffBody, dayOffDatesError, dayOffError, dayOffLessonLine, dayOffPreviewBody, sortDayOffLessons, type DayOffApplied, type DayOffForm, type DayOffPlan } from "@/lib/payf";
+import { DAY_OFF_LIST_PREVIEW, EXAMS_NOTE, KEPT_CENTRE_TITLE, dayOffBody, dayOffDatesError, dayOffError, dayOffLessonLine, dayOffMoneyLine, dayOffPreviewBody, sortDayOffLessons, type DayOffApplied, type DayOffForm, type DayOffPlan } from "@/lib/payf";
 import { DateInput } from "@/components/ui/date-input";
 import { Modal } from "@/components/ui/modal";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
@@ -21,7 +21,7 @@ export const DAY_OFF_TITLE = "Выходной день центра";
  * Lessons in a quiet list, by date and time, one line each («28.10 · 10:00–10:45 · Группа»); `tone` says whether they are cancelled («amber» = not).  A long list shows the first
  * five and «Показать все N» opens the rest - no hidden scrolling inside the window.
  */
-export function DayOffLessonList({ title, lessons, tone, testId, hideTitle = false }: { title: string; lessons: DayOffPlan["blocked"]; tone: "ok" | "warn"; testId: string; hideTitle?: boolean }) {
+export function DayOffLessonList({ title, lessons, tone, testId, hideTitle = false, note = null }: { title: string; lessons: DayOffPlan["blocked"]; tone: "ok" | "warn"; testId: string; hideTitle?: boolean; note?: string | null }) {
   const [all, setAll] = useState(false);
   if (lessons.length === 0) return null;
   const sorted = sortDayOffLessons(lessons);
@@ -31,6 +31,8 @@ export function DayOffLessonList({ title, lessons, tone, testId, hideTitle = fal
     <div className={`rounded-xl border px-3.5 py-2.5 text-xs ${tone === "warn" ? "border-amber-200 bg-amber-50 text-amber-900" : "border-slate-200 bg-slate-50 text-slate-700"}`} data-testid={testId}>
       {/* re-audit С8: the sentence over the list («Будет отменён 1 урок в 1 группе») is its title - no second heading */}
       <p className={hideTitle ? "sr-only" : "font-semibold"}>{title}</p>
+      {/* DAYOFF-1: one sentence of the server for the whole list (the same reason of every line) stands once under the title */}
+      {note && <p className="mt-0.5" data-testid={`${testId}-note`}>{note}</p>}
       <ul className={`${hideTitle ? "" : "mt-1 "}space-y-0.5`} aria-label={title}>
         {shown.map((lesson) => <li key={`${lesson.groupId}-${lesson.lessonId}-${lesson.date}`}>{dayOffLessonLine(lesson)}</li>)}
       </ul>
@@ -67,6 +69,7 @@ export function DayOffDialog({ open, onClose, onDone }: { open: boolean; onClose
   }, [open, today]);
 
   const problem = dayOffError(form);
+  const moneyLine = plan ? dayOffMoneyLine(plan) : null;
   // re-audit С8: the short reason is told UNDER ITS FIELD once the field was left (the line over the button says it for the button)
   const reasonShort = reasonTouched && form.reason.trim().length < REASON_MIN;
   // the dry run depends on the DATES only: typing the reason does not ask the server again
@@ -109,7 +112,7 @@ export function DayOffDialog({ open, onClose, onDone }: { open: boolean; onClose
     <Modal
       open={open}
       title={DAY_OFF_TITLE}
-      description="Уроки этих дней отменятся у всех групп центра; ученики увидят причину."
+      description="Уроки этих дней отменятся у всех групп центра."
       onClose={onClose}
       busy={busy}
       footerClassName={CONFIRM_FOOTER_CLASS}
@@ -162,10 +165,11 @@ export function DayOffDialog({ open, onClose, onDone }: { open: boolean; onClose
               <p className="text-sm font-medium text-slate-900" data-testid="day-off-plan-text">{plan.title}</p>
               {plan.alreadyCancelled > 0 && <p className="text-xs text-slate-500">Уже отменено раньше: {plan.alreadyCancelled}</p>}
               <DayOffLessonList title="Будут отменены" lessons={plan.cancellable} tone="ok" testId="day-off-cancellable" hideTitle />
-              <DayOffLessonList title="Отмена будет переведена в праздник" lessons={plan.convertible ?? []} tone="ok" testId="day-off-convertible" />
+              <DayOffLessonList title={`Ждут решения — станут „праздник“ · ${(plan.convertible ?? []).length}`} lessons={plan.convertible ?? []} tone="ok" testId="day-off-convertible" />
               {plan.substitutesNote && <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900" data-testid="day-off-substitutes-note">{plan.substitutesNote}</p>}
-              <DayOffLessonList title="Не будут отменены" lessons={plan.blocked} tone="warn" testId="day-off-blocked" />
-              {plan.cancellable.length + (plan.convertible ?? []).length > 0 && <p className="text-xs text-slate-700" data-testid="day-off-money">{DAY_OFF_MONEY_LINE}</p>}
+              <DayOffLessonList title={`Не будут отменены · ${plan.blocked.length}`} lessons={plan.blocked} tone="warn" testId="day-off-blocked" />
+              <DayOffLessonList title={`${KEPT_CENTRE_TITLE} · ${(plan.keptCentre ?? []).length}`} lessons={plan.keptCentre ?? []} tone="ok" testId="day-off-kept-centre" />
+              {moneyLine && <p className="text-xs text-slate-700" data-testid="day-off-money">{moneyLine}</p>}
               <p className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700" data-testid="day-off-exams-note"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />{plan.examsNote ?? EXAMS_NOTE}</p>
             </>
           )}

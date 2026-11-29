@@ -313,13 +313,14 @@ export function substitutionErrorText(error: unknown, fallback = "Не удал�
     case "EXAMS_NEED_CONFIRMATION": return "К урокам, которые сдвинутся, привязаны экзамены: подтвердите, что они вернутся в черновики";
     case "LESSON_TOO_OLD": return lessonTooOldText((opsErrorDetail(error) as { windowDays?: number } | null)?.windowDays);
     case "SERIES_ENDED": return detail?.message?.trim() || "Постоянный урок прекращается раньше этой даты: перенесите на более раннюю дату";
-    case "CANCELLED_BY_DAY_OFF": return "Урок отменён выходным днём: чтобы изменить причину, измените сам выходной";
+    // DAYOFF-1: whether the lesson still belongs to a LIVE day off is the server's call - its sentence as it is; without one the screen does not state a cause
+    case "CANCELLED_BY_DAY_OFF": return detail?.message?.trim() || fallback;
     case "REASON_CHANGE_TOO_OLD": return "Причину можно изменить только у недавней отмены: урок вне окна уроков без отметки";
     // «Вернуть урок» (S5)
     case "RESTORE_NOT_CANCELLED": return "Урок уже не отменён. Обновите страницу";
     case "RESTORE_MOVED": return detail?.message?.trim() || "Урок перенесён: чтобы вернуть его, отмените урок на новой дате и перенесите его обратно";
     case "RESTORE_PAST": return "Урок уже должен был начаться: вернуть его нельзя";
-    case "RESTORE_DAY_OFF": return "Урок отменён выходным днём: чтобы вернуть его, отмените сам выходной";
+    case "RESTORE_DAY_OFF": return detail?.message?.trim() || fallback;
     // #154: a lesson with a make-up is neither returned nor given another kind of cancellation until the make-up is cancelled
     case "MAKEUP_EXISTS": return MAKEUP_EXISTS_TEXT;
     case "RESTORE_MAKEUP_TARGET": return RESTORE_MAKEUP_TARGET_TEXT;
