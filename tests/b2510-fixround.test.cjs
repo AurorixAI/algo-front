@@ -53,12 +53,15 @@ test("[5] the dry run of a day off: the sentence, then the lessons «групп�
 
 test("[6] the days off: the live ones first, the cancelled and gone by ones apart", () => {
   const day = (id, dateFrom, dateTo, active) => ({ id, dateFrom, dateTo, active, reason: id, createdAt: null, createdByName: null, voidedAt: null });
-  const { current, past } = F.splitDaysOff([day("old", "2026-10-01", "2026-10-01", true), day("later", "2026-12-01", "2026-12-01", true), day("soon", "2026-11-03", "2026-11-04", true), day("void", "2026-11-10", "2026-11-10", false), day("today", "2026-10-26", "2026-10-26", true)], "2026-10-26");
+  const { current, past, cancelled } = F.splitDaysOff([day("old", "2026-10-01", "2026-10-01", true), day("later", "2026-12-01", "2026-12-01", true), day("soon", "2026-11-03", "2026-11-04", true), day("void", "2026-11-10", "2026-11-10", false), day("today", "2026-10-26", "2026-10-26", true)], "2026-10-26");
   assert.deepEqual(current.map((d) => d.id), ["today", "soon", "later"]);
-  assert.deepEqual(past.map((d) => d.id), ["void", "old"]);
+  // ЭФ4: the gone by LIVE day off and the cancelled one are two lists (a live one has its button, a cancelled one has none)
+  assert.deepEqual(past.map((d) => d.id), ["old"]);
+  assert.deepEqual(cancelled.map((d) => d.id), ["void"]);
   const panel = read("src/components/schedule/days-off-panel.tsx");
   assert.match(panel, /Действующие/);
-  assert.match(panel, /Отменённые и прошедшие/);
+  assert.match(panel, /Прошедшие \(\$\{past\.length\}\)/);
+  assert.match(panel, /Отменённые \(\$\{cancelled\.length\}\)/);
   assert.match(panel, /<details/);
 });
 

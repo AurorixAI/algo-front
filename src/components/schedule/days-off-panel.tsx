@@ -112,6 +112,8 @@ export function DaysOffPanel() {
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [voiding, setVoiding] = useState<DayOffOut | null>(null);
+  /** ЭФ4: «Прошедшие» opens by itself when a day off for a PAST date was just given in this session (the person must see where it went). */
+  const [pastOpen, setPastOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   /** What the cancellation of a day off left to do: the lessons that came back without their substitute. */
   const [noticeLines, setNoticeLines] = useState<string[]>([]);
@@ -142,6 +144,7 @@ export function DaysOffPanel() {
     setNoticeWaiting(false);
     setNotice(result.summary);
     setUnfinished(result.complete === false ? result.dayOff : null);
+    if (result.dayOff.active && result.dayOff.dateTo < formatBusinessDate()) setPastOpen(true);
     void load();
   };
   // exam-service did not answer: the rest of the lessons waits; «Продолжить» tries again (the server skips what is cancelled)
@@ -194,12 +197,12 @@ export function DaysOffPanel() {
       {days !== null && days.length === 0 && <p className="text-sm text-slate-500">Выходных пока нет.</p>}
       {days !== null && days.length > 0 && (() => {
         const today = formatBusinessDate();
-        const { current, past } = splitDaysOff(days, today);
+        const { current, past, cancelled } = splitDaysOff(days, today);
         // Э7: «отменён» and the button are decided by the SERVER's `active`, not by the date: a day off that has passed is still live for the server (it cancels it on request)
         const row = (day: DayOffOut) => (
           <li key={day.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
             <span className={!day.active ? "text-slate-500 line-through" : day.dateTo < today ? "text-slate-600" : "text-slate-900"}>{dayOffLine(day, today)}</span>
-            {moneyRight && day.active && <button type="button" onClick={() => setVoiding(day)} className="text-xs font-semibold text-primary-700 hover:underline">Отменить выходной</button>}
+            {moneyRight && day.active && <button type="button" onClick={() => setVoiding(day)} aria-label={`Отменить выходной: ${day.reason}, ${dayOffSpan(day)}`} className="text-xs font-semibold text-primary-700 hover:underline">Отменить выходной</button>}
           </li>
         );
         return (
@@ -211,9 +214,16 @@ export function DaysOffPanel() {
                 : <ul className="divide-y divide-slate-100" data-testid="days-off-list">{current.map(row)}</ul>}
             </div>
             {past.length > 0 && (
-              <details className="group" data-testid="days-off-past">
-                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500">Отменённые и прошедшие ({past.length})</summary>
+              // ЭФ4: a day off whose date has passed is still live for the server: its own folded section, each row with its button; open when one was just given for a past date in this session
+              <details className="group" data-testid="days-off-past" open={pastOpen} onToggle={(event) => setPastOpen(event.currentTarget.open)}>
+                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500">{`Прошедшие (${past.length})`}</summary>
                 <ul className="divide-y divide-slate-100" data-testid="days-off-past-list">{past.map(row)}</ul>
+              </details>
+            )}
+            {cancelled.length > 0 && (
+              <details className="group" data-testid="days-off-cancelled">
+                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500">{`Отменённые (${cancelled.length})`}</summary>
+                <ul className="divide-y divide-slate-100" data-testid="days-off-cancelled-list">{cancelled.map(row)}</ul>
               </details>
             )}
           </>

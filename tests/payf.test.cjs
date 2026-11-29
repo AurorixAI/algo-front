@@ -331,7 +331,9 @@ test("2. the dry run of a day off asks for the dates only; the dialog's lists an
   const list = renderToStaticMarkup(React.createElement(DayOffLessonList, { title: "Не будут отменены", tone: "warn", testId: "x", lessons: [{ groupId: "g", groupName: "Группа 5", lessonId: "l", date: "2026-10-21", startTime: "10:00", endTime: "11:00", reason: "У урока идёт экзамен" }] }));
   assert.doesNotMatch(list, /tabindex|overflow-y-auto/, "W1 round 2: no hidden scrolling inside the window");
   assert.match(list, /aria-label="Не будут отменены"/);
-  assert.match(list.replace(/\u2060/g, "").replace(/\u00a0/g, " "), /ср, 21 октября · 10:00(–11:00)? · Группа 5 — У урока идёт экзамен/);          // the date and the time are held together by non-breaking spaces
+  const flat = list.replace(/\u2060/g, "").replace(/\u00a0/g, " ");
+  assert.match(flat, /<span class="block">ср, 21 октября · 10:00(–11:00)? · Группа 5<\/span>/, "ЭФ2: the head is a line of its own");
+  assert.match(flat, /data-testid="day-off-lesson-reason">У урока идёт экзамен<\/span>/, "ЭФ2: the reason is under it, not glued with a dash");          // the date and the time are held together by non-breaking spaces
 });
 
 test("4. the names are the frozen contract with the server: PAYMENT_MODELS = tests/fixtures/payf-mode-names.json (a copy of auth's mode_names.json)", () => {

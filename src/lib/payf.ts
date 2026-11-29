@@ -215,9 +215,9 @@ export interface DayOffWarning {
 }
 
 /** Said in the dialogs of a day off when the server did not send its own sentence. */
-/** DAYOFF-1 / LESSONS 143, 204: the sentence of the dialog about the money and the payroll is the server's (`moneyText`, `payrollText`) and nothing else; no field - no line. */
-export function dayOffMoneyLine(plan: Pick<DayOffPlan, "moneyText" | "payrollText">): string | null {
-  return [plan.moneyText, plan.payrollText].map((part) => (part ?? "").trim()).filter(Boolean).join(" ") || null;
+/** DAYOFF-1 / LESSONS 143, 204: the sentences of the dialog about the money and about the payroll are the server's (`moneyText`, `payrollText`), each on its own line, and nothing else; no field - no line (ЭФ3). */
+export function dayOffMoneyLines(plan: Pick<DayOffPlan, "moneyText" | "payrollText">): string[] {
+  return [plan.moneyText, plan.payrollText].map((part) => (part ?? "").trim()).filter(Boolean);
 }
 export const EXAMS_NOTE = "Экзамены, снятые с уроков, при отмене выходного не вернутся — назначьте заново";
 /**
@@ -273,11 +273,16 @@ export function dayOffWarning(day: Pick<DayOffOut, "reason"> | null | undefined)
   return day ? `Это выходной день центра («${day.reason}»). Урок всё равно можно добавить.` : null;
 }
 
-/** The days off of the journal in two lists: the live ones (today and later, by date) and the cancelled / gone by ones (newest first). */
-export function splitDaysOff<T extends Pick<DayOffOut, "dateFrom" | "dateTo" | "active">>(days: ReadonlyArray<T>, today: string): { current: T[]; past: T[] } {
+/**
+ * The days off of the journal in three lists (ЭФ4): the live ones (today and later, by date), the ones that have PASSED but are still live for the server (`active`, the date is gone: it can be cancelled on request),
+ * and the cancelled ones (`!active`); the last two newest first.
+ */
+export function splitDaysOff<T extends Pick<DayOffOut, "dateFrom" | "dateTo" | "active">>(days: ReadonlyArray<T>, today: string): { current: T[]; past: T[]; cancelled: T[] } {
+  const newestFirst = (a: T, b: T) => b.dateFrom.localeCompare(a.dateFrom);
   const current = days.filter((day) => day.active && day.dateTo >= today).sort((a, b) => a.dateFrom.localeCompare(b.dateFrom));
-  const past = days.filter((day) => !(day.active && day.dateTo >= today)).sort((a, b) => b.dateFrom.localeCompare(a.dateFrom));
-  return { current, past };
+  const past = days.filter((day) => day.active && day.dateTo < today).sort(newestFirst);
+  const cancelled = days.filter((day) => !day.active).sort(newestFirst);
+  return { current, past, cancelled };
 }
 
 /** «Хайит · 21.10: 4 урока отменено, 1 нельзя» for the journal. */
@@ -288,8 +293,14 @@ export function dayOffLine(day: DayOffOut, today?: string): string {
 
 /** «ср, 21 октября · 10:00–11:00 · Группа 5» (+ « — идёт экзамен» for a lesson that is not cancelled): the ONE line of a lesson in every list of the two day-off windows (rule 48; re-audit С14: the one date utility). */
 export function dayOffLessonLine(lesson: DayOffLesson): string {
+  const { head, reason } = dayOffLessonParts(lesson);
+  return `${head}${reason ? ` — ${reason}` : ""}`;
+}
+
+/** DAYOFF-1 ЭФ2: the line of a lesson in two parts - «дата · время · группа» and the reason (the server's sentence, or the short form by its code) - so a list can put the reason under the head, not into one wall of text. */
+export function dayOffLessonParts(lesson: DayOffLesson): { head: string; reason: string | null } {
   const head = [formatLessonWhen({ date: lesson.date, startTime: lesson.startTime, endTime: lesson.endTime }), lesson.groupName].filter(Boolean).join(" · ");
-  return `${head}${lesson.reason ? ` — ${lesson.reason}` : ""}`;
+  return { head, reason: lesson.reason ? lesson.reason : null };
 }
 
 /** By date, then by the start of the lesson, then by the group; a new array. */
@@ -312,7 +323,7 @@ export function keptReasonShort(lesson: Pick<DayOffLesson, "reason" | "code">, p
 
 export const KEPT_TITLE = "Останутся отменёнными";
 /** The block of the window «Назначить выходной» with the lessons cancelled «по вине центра» and confirmed: the day off does not touch them (the words about the money are the server's `moneyText`). */
-export const KEPT_CENTRE_TITLE = "Остаются «по вине центра»";
+export const KEPT_CENTRE_TITLE = "Остаются отменёнными по вине центра";
 /** The lessons that come back to «Ждут решения» after «Отменить выходной» are a list of their own: they do not stay «отменёнными». */
 export const WAITING_AGAIN_TITLE = "Снова будут ждать решения";
 

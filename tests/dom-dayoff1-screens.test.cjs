@@ -81,15 +81,15 @@ async function rowsVisible(page, id) {
 }
 
 for (const width of [1280, 375]) {
-  test(`Э1 (${width}): «Остаются „по вине центра“ · N»: the confirmed «по вине центра» lessons in a calm block, a line as everywhere, the number = the rows; long names are seen`, async () => {
+  test(`Э1 (${width}): «Остаются отменёнными по вине центра · N»: the confirmed «по вине центра» lessons in a calm block, a line as everywhere, the number = the rows; long names are seen`, async () => {
     assert.equal(KEPT.keptCentre.length, 1);
     const preview = { ...KEPT, cancellable: longer(KEPT.cancellable), convertible: longer(KEPT.convertible), blocked: longer(KEPT.blocked), keptCentre: longer([...KEPT.keptCentre, { ...KEPT.keptCentre[0], lessonId: "x2", date: "2026-11-24", groupName: "Г".repeat(40) }]) };
     const { page, errors } = await openGive(server({ preview }), width);
-    assert.equal(await head(page, "day-off-kept-centre"), "Остаются «по вине центра» · 2");
+    assert.equal(await head(page, "day-off-kept-centre"), "Остаются отменёнными по вине центра · 2");
     assert.equal(await rows(page, "day-off-kept-centre"), 2, "the number under the title = the rows");
     assert.match(plain(await page.textContent('[data-testid="day-off-kept-centre"] li')), /^пн, 23 ноября · 14:00–15:30 · Подготовка к олимпиаде|^пн, 23 ноября · 14:00–15:30 · /);
     assert.equal(await page.$eval('[data-testid="day-off-kept-centre"]', (el) => /amber/.test(el.className)), false, "a calm block: the lessons stay as they are, nothing is wrong");
-    assert.equal(await head(page, "day-off-convertible"), "Ждут решения — станут „праздник“ · 1", "Р2-10: the owner sees that the day off closes his queue");
+    assert.equal(await head(page, "day-off-convertible"), "Ждут решения — станут праздником · 1", "Р2-10: the owner sees that the day off closes his queue");
     assert.equal(await rows(page, "day-off-convertible"), 1);
     assert.equal(await head(page, "day-off-blocked"), "Не будут отменены · 1");
     assert.equal(await rows(page, "day-off-blocked"), 1);
@@ -105,7 +105,7 @@ for (const width of [1280, 375]) {
 test("Э1: a long list of the kept lessons folds as every list does: «Показать все N» opens the rest, the number stays", async () => {
   const many = Array.from({ length: 7 }, (_, index) => ({ ...KEPT.keptCentre[0], lessonId: `k${index}`, date: `2026-11-${String(23 + (index % 3)).padStart(2, "0")}`, startTime: `${10 + index}:00` }));
   const { page } = await openGive(server({ preview: { ...KEPT, keptCentre: many } }));
-  assert.equal(await head(page, "day-off-kept-centre"), "Остаются «по вине центра» · 7");
+  assert.equal(await head(page, "day-off-kept-centre"), "Остаются отменёнными по вине центра · 7");
   assert.equal(await rows(page, "day-off-kept-centre"), 5);
   assert.equal(plain(await page.textContent('[data-testid="day-off-kept-centre-toggle"]')), "Показать все 7");
   await page.click('[data-testid="day-off-kept-centre-toggle"]');
@@ -125,16 +125,38 @@ test("Э1: no kept lesson - no block at all (an empty frame is not left)", async
   await again.page.close();
 });
 
-test("Э2: the sentence about the money is `moneyText` + `payrollText` of the server as they are (both variants); no copy on the screen", async () => {
+test("Э2 / ЭФ3: the sentences about the money are `moneyText` and `payrollText` of the server as they are, each on its OWN line (both variants); no copy on the screen", async () => {
   for (const preview of [KEPT, SHORT, NO_RECALC]) {
     const { page } = await openGive(server({ preview }));
-    assert.equal(plain(await page.textContent('[data-testid="day-off-money"]')), plain(`${preview.moneyText} ${preview.payrollText}`));
+    assert.equal(plain(await page.textContent('[data-testid="day-off-money-text"]')), plain(preview.moneyText));
+    assert.equal(plain(await page.textContent('[data-testid="day-off-payroll-text"]')), plain(preview.payrollText));
+    const [first, second] = await Promise.all(["day-off-money-text", "day-off-payroll-text"].map((id) => page.$eval(`[data-testid="${id}"]`, (el) => { const box = el.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, display: getComputedStyle(el).display }; })));
+    assert.ok(second.top >= first.bottom - 0.5, `ЭФ3: the payroll line starts under the money line (${first.bottom} / ${second.top})`);
+    assert.equal(first.display, "block");
     await page.close();
   }
   assert.notEqual(KEPT.moneyText, SHORT.moneyText, "the two variants of the server differ and the screen follows each");
   assert.match(KEPT.moneyText, /сохраняется/);
   assert.doesNotMatch(SHORT.moneyText, /сохраняется/);
 });
+
+for (const width of [1280, 375]) {
+  test(`ЭФ3 (${width}): the money block has air from the frames around it (it is not glued to the neighbours), the two lines do not touch`, async () => {
+    const { page } = await openGive(server({ preview: KEPT }), width);
+    const gap = await page.evaluate(() => {
+      const money = document.querySelector('[data-testid="day-off-money"]');
+      const box = money.getBoundingClientRect();
+      const before = money.previousElementSibling.getBoundingClientRect();
+      const after = money.nextElementSibling.getBoundingClientRect();
+      const [one, two] = [...money.querySelectorAll("p")].map((p) => p.getBoundingClientRect());
+      return { above: box.top - before.bottom, below: after.top - box.bottom, between: two.top - one.bottom, count: money.querySelectorAll("p").length };
+    });
+    assert.equal(gap.count, 2);
+    assert.ok(gap.above >= 6 && gap.below >= 6, `air above and below the block: ${JSON.stringify(gap)}`);
+    assert.ok(gap.between >= 3, `the two lines are apart: ${gap.between}`);
+    await page.close();
+  });
+}
 
 test("Э2 (LESSONS 204): the answer has no `moneyText` (an old answer / a role that was not told) - no sentence about the money at all, not «не изменятся»", async () => {
   const bare = { ...KEPT };
@@ -147,6 +169,8 @@ test("Э2 (LESSONS 204): the answer has no `moneyText` (an old answer / a role t
   const half = { ...KEPT, moneyText: "", payrollText: "В зарплату преподавателей отменённые уроки не войдут." };
   const second = await openGive(server({ preview: half }));
   assert.equal(plain(await second.page.textContent('[data-testid="day-off-money"]')), half.payrollText, "only the part the server said");
+  assert.equal(await second.page.locator('[data-testid="day-off-money"] p').count(), 1, "ЭФ3: an empty field - no second line, no empty line");
+  assert.equal(await second.page.locator('[data-testid="day-off-money-text"]').count(), 0);
   await second.page.close();
 });
 
@@ -253,13 +277,17 @@ test("Э6 / Р2-12 / Р2-11: a row of a voided day off (the server gave it back 
 });
 
 for (const width of [1280, 375]) {
-  test(`Э7 (${width}): a live day off whose date has passed has «Отменить выходной» (by the server's \`active\`), is not struck through and is marked «прошёл»; a cancelled one is struck through without a button`, async () => {
+  test(`Э7 / ЭФ4 (${width}): two folded sections: «Прошедшие (N)» - live days off whose date has passed (not struck through, marked «прошёл», each with «Отменить выходной» and a name for the screen reader), «Отменённые (N)» - struck through, no button; the number = the rows`, async () => {
     const past = { ...DAY, id: "past-live", reason: "Хайит прошлой недели", dateFrom: "2026-11-24", dateTo: "2026-11-25", active: true };
+    const past2 = { ...DAY, id: "past-live2", reason: "Навруз прошлого года", dateFrom: "2026-11-02", dateTo: "2026-11-02", active: true };
     const cancelled = { ...DAY, id: "voided", reason: "Отменённый праздник", dateFrom: "2026-11-10", dateTo: "2026-11-10", active: false, voidedAt: "2026-11-11T07:00:00" };
     const future = { ...DAY, id: "future", reason: "Навруз", dateFrom: "2026-12-01", dateTo: "2026-12-01", active: true };
-    const { page, calls, errors } = await open(server({ days: [past, cancelled, future] }), width);
+    const { page, calls, errors } = await open(server({ days: [past, past2, cancelled, future] }), width);
     await page.waitForSelector('[data-testid="days-off-past"]');
+    assert.equal(await page.$eval('[data-testid="days-off-past"]', (el) => el.open), false, "folded at the start");
+    assert.equal(await page.$eval('[data-testid="days-off-cancelled"]', (el) => el.open), false, "folded at the start");
     await page.click('[data-testid="days-off-past"] summary');
+    await page.click('[data-testid="days-off-cancelled"] summary');
     const rowOf = (text) => page.locator("li", { hasText: text });
     const lineThrough = (text) => rowOf(text).locator("span").first().evaluate((el) => getComputedStyle(el).textDecorationLine);
     assert.equal(await lineThrough("Хайит прошлой недели"), "none", "live: not struck through");
@@ -270,12 +298,102 @@ for (const width of [1280, 375]) {
     assert.equal(await rowOf("Отменённый праздник").locator("button").count(), 0, "a cancelled one has no button");
     assert.equal(await lineThrough("Навруз"), "none");
     assert.equal(await rowOf("Навруз").locator("span").first().textContent().then((t) => /прошёл|отменён/.test(t)), false, "a coming one has no mark");
-    assert.equal(plain(await page.textContent('[data-testid="days-off-past"] summary')), `Отменённые и прошедшие (${await rows(page, "days-off-past-list")})`, "the number = the rows");
+    assert.equal(plain(await page.textContent('[data-testid="days-off-past"] summary')), "Прошедшие (2)");
+    assert.equal(await rows(page, "days-off-past-list"), 2, "the number = the rows");
+    assert.equal(plain(await page.textContent('[data-testid="days-off-cancelled"] summary')), "Отменённые (1)");
+    assert.equal(await rows(page, "days-off-cancelled-list"), 1);
+    assert.equal(await page.locator('[data-testid="days-off-past-list"] button').count(), 2, "every past live day off has its button");
+    assert.equal(await page.locator('[data-testid="days-off-cancelled-list"] button').count(), 0);
+    // a name for the screen reader: the date and the reason of THIS day off
+    const label = await rowOf("Хайит прошлой недели").locator("button").getAttribute("aria-label");
+    assert.equal(plain(label), "Отменить выходной: Хайит прошлой недели, 24.11.2026–25.11.2026");
+    const labels = await page.locator('[data-testid="days-off-past-list"] button').evaluateAll((list) => list.map((b) => b.getAttribute("aria-label")));
+    assert.equal(new Set(labels).size, 2, "the names differ");
     const probe = await page.evaluate(layoutProbe, '[data-testid="days-off-panel"]');
     assert.deepEqual([probe.bad, probe.scroll > 0], [[], false]);
     await rowOf("Хайит прошлой недели").locator("button", { hasText: "Отменить выходной" }).click();
     await page.waitForSelector('[role="dialog"] [data-testid="day-off-kept"]');
     assert.ok(calls.some((call) => VOID.test(call.path) && /dry_run=true/.test(call.query) && call.path.includes("past-live")), "the window asks the server for the dry run of THIS day off");
+    assert.deepEqual(noise(errors), []);
+    await page.close();
+  });
+}
+
+test("ЭФ4: no past live day off - no «Прошедшие»; no cancelled one - no «Отменённые» (no empty section is left)", async () => {
+  const future = { ...DAY, id: "future", reason: "Навруз", dateFrom: "2026-12-01", dateTo: "2026-12-01", active: true };
+  const { page } = await open(server({ days: [future] }));
+  await page.waitForSelector('[data-testid="days-off-list"]');
+  assert.equal(await page.locator('[data-testid="days-off-past"]').count(), 0);
+  assert.equal(await page.locator('[data-testid="days-off-cancelled"]').count(), 0);
+  await page.close();
+});
+
+test("ЭФ4: a day off just given for a PAST date opens «Прошедшие» by itself and its button is seen; a day off for a coming date leaves the section folded", async () => {
+  const gone = { ...DAY, id: "gone", reason: "Прошедший", dateFrom: "2026-11-20", dateTo: "2026-11-20", active: true };
+  for (const [created, expectOpen] of [[gone, true], [{ ...DAY, id: "soon", dateFrom: "2026-12-01", dateTo: "2026-12-01" }, false]]) {
+    const days = [DAY, { ...DAY, id: "old", reason: "Старый", dateFrom: "2026-11-02", dateTo: "2026-11-02", active: true }];
+    const applied = { ...APPLIED, dayOff: created };
+    const srv = (r) => (r.method === "POST" && r.path === "/auth/org/days-off" ? { json: applied } : server({ days })(r));
+    const { page } = await openGive(srv);
+    await page.fill("#day-off-reason", "Прошедший день");
+    await page.waitForFunction(() => !document.querySelector('[data-testid="day-off-apply"]')?.disabled, null, { timeout: 5000 });
+    days.push(created);
+    await page.click('[data-testid="day-off-apply"]');
+    await page.waitForSelector('[role="status"]');
+    assert.equal(await page.$eval('[data-testid="days-off-past"]', (el) => el.open), expectOpen);
+    if (expectOpen) {
+      await page.waitForFunction(() => document.querySelectorAll('[data-testid="days-off-past-list"] li').length === 2);
+      const button = page.locator('[data-testid="days-off-past-list"] li', { hasText: "Прошедший" }).locator("button");
+      assert.equal(await button.isVisible(), true, "the button is seen, nothing to open first");
+      assert.equal(plain(await page.textContent('[data-testid="days-off-past"] summary')), "Прошедшие (2)");
+    }
+    await page.close();
+  }
+});
+
+for (const width of [1280, 375]) {
+  test(`ЭФ2 (${width}): «Не будут отменены · N»: the line «дата · время · группа», the reason UNDER it on its own line; words are not cut in the middle, only a word longer than the line breaks; the number = the rows`, async () => {
+    const base = KEPT.blocked[0];
+    const blocked = [
+      { ...base, lessonId: "b1", date: "2026-11-23", groupName: LONG[0], reason: "Разовый урок: отмена ждёт решения владельца, поэтому выходной её не трогает", code: "one_off_waiting" },
+      { ...base, lessonId: "b2", date: "2026-11-24", groupName: LONG[1], reason: "У урока идёт экзамен: сначала снимите экзамен с урока в разделе экзаменов", code: null },
+      { ...base, lessonId: "b3", date: "2026-11-25", groupName: "Г".repeat(60), reason: "Урок уже начался", code: "started" },
+    ];
+    const { page, errors } = await openGive(server({ preview: { ...KEPT, blocked } }), width);
+    assert.equal(await head(page, "day-off-blocked"), "Не будут отменены · 3");
+    assert.equal(await rows(page, "day-off-blocked"), 3);
+    const info = await page.evaluate(() => {
+      const out = [];
+      for (const li of document.querySelectorAll('[data-testid="day-off-blocked"] li')) {
+        const [first, second] = li.children;
+        const a = first.getBoundingClientRect();
+        const b = second.getBoundingClientRect();
+        const cut = [];
+        for (const node of [first, second]) {
+          const text = node.firstChild;
+          const box = node.getBoundingClientRect();
+          let at = 0;
+          for (const word of text.textContent.split(/(\s+)/)) {
+            if (word.trim() && word.length < 25) {
+              const range = document.createRange();
+              range.setStart(text, at); range.setEnd(text, at + word.length);
+              if (range.getClientRects().length > 1) cut.push(word);
+            }
+            at += word.length;
+          }
+        }
+        out.push({ under: b.top >= a.bottom - 0.5, wide: li.scrollWidth > li.clientWidth + 1, cut, reasonColor: getComputedStyle(second).color });
+      }
+      return out;
+    });
+    for (const row of info) {
+      assert.equal(row.under, true, "the reason is under the line");
+      assert.equal(row.wide, false, "nothing sticks out of the row (a 60-letter word breaks)");
+      assert.deepEqual(row.cut, [], "ordinary words are not cut in the middle");
+    }
+    assert.deepEqual(await rowsVisible(page, "day-off-blocked"), []);
+    const probe = await page.evaluate(layoutProbe, '[role="dialog"]');
+    assert.deepEqual([probe.bad, probe.scroll > 0], [[], false], `nothing leaves its box at ${width}`);
     assert.deepEqual(noise(errors), []);
     await page.close();
   });

@@ -169,10 +169,10 @@ test("a day off: the dry run lists the lessons «группа · дата · в�
   await page.getByTestId("day-off-void-apply").click();
   await expect(page.getByTestId("days-off-list")).not.toContainText("Хайит");
   await expect(page.getByText("Действующие")).toBeVisible();
-  const past = page.getByTestId("days-off-past");
-  await expect(past).toContainText("Отменённые и прошедшие (1)");
-  await past.getByText(/Отменённые и прошедшие/).click();
-  await expect(page.getByTestId("days-off-past-list")).toContainText("Хайит");
+  const cancelled = page.getByTestId("days-off-cancelled");
+  await expect(cancelled).toContainText("Отменённые (1)");
+  await cancelled.getByText(/Отменённые/).click();
+  await expect(page.getByTestId("days-off-cancelled-list")).toContainText("Хайит");
   await expectNoHorizontalScroll(page);
   await shot(page, `20-days-off-two-lists-${project}`);
 });

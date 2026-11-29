@@ -348,8 +348,11 @@ test("R4 1 / LESSON-TAILS Э3: one and the same CODE of all kept lessons goes in
   assert.deepEqual(withWaiting.lessons.map((item) => item.lessonId), ["l2"], "the one that waits again is not in the block of the cancelled");
   assert.equal(withWaiting.title, "Останутся отменёнными — входят в другой выходной");
   const { VoidPlanBody } = require(path.join(root, "src/components/schedule/days-off-panel.tsx"));
-  const html = text(renderToStaticMarkup(React.createElement(VoidPlanBody, { plan: { summary: "s", restored: [], kept: [kept(1, "not_restorable", "Урок изменён после выходного"), kept(2, "not_restorable", "Урок изменён после выходного")], warnings: [] } })));
-  assert.match(html, /Останутся отменёнными · 2 ср, 28 октября · 10:00–10:45 · Группа 1 — Урок изменён после выходного ср, 28 октября · 10:00–10:45 · Группа 2 — Урок изменён после выходного/);
+  const rawHtml = renderToStaticMarkup(React.createElement(VoidPlanBody, { plan: { summary: "s", restored: [], kept: [kept(1, "not_restorable", "Урок изменён после выходного"), kept(2, "not_restorable", "Урок изменён после выходного")], warnings: [] } }));
+  const html = text(rawHtml);
+  // ЭФ2: the reason is NOT glued to the line with a dash: it is under the head, in an element of its own (the same words)
+  assert.match(html, /Останутся отменёнными · 2 ср, 28 октября · 10:00–10:45 · Группа 1 Урок изменён после выходного ср, 28 октября · 10:00–10:45 · Группа 2 Урок изменён после выходного/);
+  assert.equal((rawHtml.match(/data-testid="day-off-lesson-reason"/g) || []).length, 2, "one reason element per line");
 });
 
 test("R4 2: a waiting request for a lesson TODAY that is not over says «Пока нет решения — урок проводите вы»; no other request does", () => {
