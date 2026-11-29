@@ -784,14 +784,15 @@ export default function TeacherSchedulePage() {
           || (lesson.occurrenceDate === businessDate ? lessonStatusMap[lesson.id] : undefined)
           || "scheduled";
 
-        if (lifecycle === "completed") {
-          return { lesson, lifecycle, label: "Проведён", tone: "emerald" as const };
+        // Э2Ф2: the order of the rows is the order of the counters (`weekPlan`): a lesson a substitute LEADS is checked first - held by him it is «Провела замена» (counted in «Ведёт замена», not in «Проведено»), not a green «Проведён»
+        if (substituteLeads(lesson, lifecycle)) {
+          return { lesson, lifecycle, label: lifecycle === "completed" ? "Провела замена" : "Ведёт замена", tone: "slate" as const };
         }
         if (isMovedAway(lesson.substitutionOutcome)) {
           return { lesson, lifecycle, label: "Перенесён", tone: "slate" as const };
         }
-        if (substituteLeads(lesson, lifecycle)) {
-          return { lesson, lifecycle, label: "Ведёт замена", tone: "slate" as const };
+        if (lifecycle === "completed") {
+          return { lesson, lifecycle, label: "Проведён", tone: "emerald" as const };
         }
         // the word of the row is the word of the counter: a cancelled lesson (its status or the outcome of the cancellation) is «Отменён», with a substitute too (ЭФ14)
         if (outOfPlan({ status: lifecycle, outcome: lesson.substitutionOutcome }) === "cancelled") {

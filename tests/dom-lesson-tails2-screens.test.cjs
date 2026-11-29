@@ -23,8 +23,6 @@ const restoreServer = (list, effects = {}) => (request) => {
   if (request.path !== "/auth/org/groups/g1/lessons/restore") return null;
   return { json: { ok: true, restored: false, dryRun: true, returnedToReview: true, moneyEffects: { students: [], payroll: [], text: PHRASE, dryRun: true, ...effects }, deductions: deductions(list) } };
 };
-// a student that has BOTH a recalculation and a line of a pack in the answer: the tail «что будет с его уроком» under his name (the server may give it; the tail is the layout case of ЭФ1)
-const withTails = (list) => restoreServer(list, { students: list.map((name, i) => ({ studentId: `s${i + 1}`, name, delta: -1 })) });
 const openWindow = async (server, width) => {
   const run = await openPage(ctx.browser, "money.entry.tsx", server, { width, height: width === 375 ? 800 : 900 });
   await run.page.evaluate(() => window.mount("review"));
@@ -39,22 +37,22 @@ const openPanel = async (server, width, { kind = "centre" } = {}) => {
   await run.page.waitForSelector('[data-testid="return-review-deductions"]');
   return run;
 };
-/** The rows of the block as they are DRAWN: the box of the row, of the name, of the sum, of the tail (geometry, LESSONS 203). */
+/** The rows of the block as they are DRAWN: the box of the row, of the name, of the sum (geometry, LESSONS 203). */
 const rowGeometry = (page) => page.evaluate(() => {
   const section = document.querySelector('[data-testid="return-review-deductions"]');
   const pad = parseFloat(getComputedStyle(section).paddingRight);
   const inner = section.getBoundingClientRect().right - pad;
   return [...section.querySelectorAll('[data-testid="return-review-deduction-rows"] > li[data-testid="return-review-deduction-row"]')].map((li) => {
-    const [name, sum, tail] = [...li.children];
+    const [name, sum] = [...li.children];
     const box = li.getBoundingClientRect();
     const nameBox = name.getBoundingClientRect();
     const sumBox = sum.getBoundingClientRect();
-    const tailBox = tail && tail.hasAttribute("data-testid") ? tail.getBoundingClientRect() : null;
+
     const firstLine = parseFloat(getComputedStyle(name).lineHeight) || nameBox.height;
     return {
       text: name.textContent, sumText: sum.textContent, sumRightToRow: Math.round((box.right - sumBox.right) * 10) / 10, rowRightToInner: Math.round((inner - box.right) * 10) / 10,
       sumAboveFirstLineEnd: sumBox.top >= nameBox.top - 1 && sumBox.bottom <= nameBox.top + firstLine + 2, nameCut: name.scrollWidth > name.clientWidth + 1,
-      nameLines: Math.round(nameBox.height / firstLine), tail: tailBox ? { left: Math.round(tailBox.left - nameBox.left), below: tailBox.top >= nameBox.bottom - 1, text: tail.textContent } : null,
+      nameLines: Math.round(nameBox.height / firstLine),
       sumInside: sumBox.right <= box.right + 1 && sumBox.left >= box.left,
     };
   });
@@ -72,9 +70,9 @@ for (const [place, open] of [["window", openWindow], ["panel of the lesson", ope
       assert.deepEqual(noise(errors), []);
       await page.close();
     });
-    // ЭФ1: the row is two columns - the name (wraps, never cut) and the sum on the right at the level of the FIRST line of the name; the tail under the name, no «·»; the same on 1280 and 375
-    test(`ЭФ1 (${place}, ${width}): names of 40+ signs - the sum of every row stands at the right edge of the block at the level of the first line of the name; the tail is under the name, without «·»`, async () => {
-      const { page, errors } = await open(withTails(LONG), width);
+    // ЭФ1: the row is two columns - the name (wraps, never cut) and the sum on the right at the level of the FIRST line of the name; the same on 1280 and 375
+    test(`ЭФ1 (${place}, ${width}): names of 40+ signs - the sum of every row stands at the right edge of the block at the level of the first line of the name`, async () => {
+      const { page, errors } = await open(restoreServer(LONG), width);
       const rows = await rowGeometry(page);
       assert.equal(rows.length, 3);
       for (const row of rows) {
@@ -82,8 +80,6 @@ for (const [place, open] of [["window", openWindow], ["panel of the lesson", ope
         assert.ok(Math.abs(row.sumRightToRow) <= 1 && Math.abs(row.rowRightToInner) <= 1, `the sum is at the right edge of the block (±1 px): ${JSON.stringify(row)}`);
         assert.ok(row.sumAboveFirstLineEnd, `the sum is on the level of the first line of the name: ${JSON.stringify(row)}`);
         assert.ok(row.sumInside && !row.nameCut, JSON.stringify(row));
-        assert.ok(row.tail && row.tail.left === 0 && row.tail.below, `the tail is under the name, from its left edge: ${JSON.stringify(row)}`);
-        assert.ok(!/^·|·/.test(row.tail.text), `no dot in the tail: ${row.tail.text}`);
         assert.equal(plain(row.sumText), "15 000 сум");
       }
       if (width === 375) assert.ok(rows.every((row) => row.nameLines >= 2), "at 375 the long names wrap into lines, they are not cut");
@@ -171,6 +167,47 @@ test("ЭФ4: the panel of the lesson - the sentence «…перерасчёт у
   const unavailable = await openPanel(restoreServer(names, { unavailable: true }), 1280);
   assert.match(await noteOf(unavailable.page), GENERAL, "the numbers could not be worked out: the general sentence stays");
   await unavailable.page.close();
+});
+
+// Э2Ф1: the REAL answer of `lessons/restore` (dry run) for a lesson of the FUTURE cancelled «по вине центра» (`lesson_cancel.py` `_restore_locked`): a person WITHOUT the money right gets an EMPTY block
+// (no rows, no `text`, no `deductions`: the server does not work the recalculation out for him); the owner gets the sentence `deduction_text` («… не изменится; урок снова в расписании»).
+const FUTURE_NONE = "Перерасчёт учеников за этот урок не изменится; урок снова в расписании";
+const futureRestore = (text) => (request) => (request.path === "/auth/org/groups/g1/lessons/restore"
+  ? { json: { ok: true, restored: false, lessonId: "l1", lessonDate: "2026-11-20", previousKind: "centre", examsNote: "Экзамены не вернутся", warnings: [], moneyEffects: { students: [], payroll: [], text, dryRun: true } } }
+  : null);
+const ADMIN_NO_MONEY = { role: "admin", org_role: "admin", payments_access: false };
+for (const width of [1280, 375]) {
+  test(`Э2Ф1 (${width}): administrator WITHOUT the money right, a cancellation «по вине центра»: the panel does not say «не изменятся» - it says the general sentence (the recalculation, if there was one, goes away); the owner with the same answer reads «не изменятся» and no general sentence`, async () => {
+    const GENERAL = /перерасчёт у учеников \(если он был\) исчезнет/;
+    const admin = await openPage(ctx.browser, "money.entry.tsx", futureRestore(""), { width, height: width === 375 ? 800 : 900 });
+    await admin.page.evaluate((who) => window.mount("sheet", who), ADMIN_NO_MONEY);
+    await admin.page.click('[data-testid="sheet-restore"]');
+    await admin.page.waitForSelector('[data-testid="restore-note"]');
+    await admin.page.waitForTimeout(500);
+    assert.equal(await admin.page.locator('[data-testid="restore-note"]').count(), 1);
+    assert.match(plain(await admin.page.textContent('[data-testid="restore-note"]')), GENERAL, "the general sentence about the recalculation is there");
+    const body = plain(await admin.page.textContent("body"));
+    assert.doesNotMatch(body, /не изменятся|не изменится|Деньги не/, "no claim that nothing changes");
+    assert.equal(await admin.page.locator('[data-testid="money-effects-none"]').count(), 0);
+    assert.deepEqual(noise(admin.errors), []);
+    await admin.page.close();
+    const owner = await openPage(ctx.browser, "money.entry.tsx", futureRestore(FUTURE_NONE), { width, height: width === 375 ? 800 : 900 });
+    await owner.page.evaluate(() => window.mount("sheet"));
+    await owner.page.click('[data-testid="sheet-restore"]');
+    await owner.page.waitForSelector('[data-testid="money-effects-none"]');
+    assert.match(plain(await owner.page.textContent('[data-testid="money-effects-none"]')), /не изменятся/, "the owner: the block says «не изменятся»");
+    assert.doesNotMatch(plain(await owner.page.textContent('[data-testid="restore-note"]')), GENERAL, "the block speaks - no general sentence");
+    await owner.page.close();
+  });
+}
+// the holiday cancellation moves no money for anybody: the person without the right keeps the line «Деньги не изменятся» (the rule is not about this kind)
+test("Э2Ф1: a cancellation for a HOLIDAY - the administrator without the money right still reads «Деньги не изменятся» (nothing is said that is not known)", async () => {
+  const run = await openPage(ctx.browser, "money.entry.tsx", futureRestore(""), { width: 1280, height: 900 });
+  await run.page.evaluate((who) => window.mount("sheet", who, { kind: "holiday" }), ADMIN_NO_MONEY);
+  await run.page.click('[data-testid="sheet-restore"]');
+  await run.page.waitForSelector('[data-testid="money-effects-none"]');
+  assert.doesNotMatch(plain(await run.page.textContent('[data-testid="restore-note"]')), /перерасчёт/);
+  await run.page.close();
 });
 
 test("Э1: 0 rows - the grey line of the window (`RETURN_REVIEW_NONE_TEXT`), no block of the students", async () => {
@@ -342,6 +379,41 @@ const labels = async (page) => (await page.locator('[data-testid="week-plan-row-
 const count = (list, word) => list.filter((x) => x === word).length;
 const cancelledStatus = (...ls) => Object.fromEntries(ls.map((l) => [`${DAY}_${l.id}`, "cancelled"]));
 
+// Э2Ф3: the panel of a lesson the teacher opens from the day list.  «Этот урок ведёт … Отметки, перенос и отмена — у него» is said while the substitute LEADS; a CANCELLED lesson with a substitute is «Отменён» on the card
+// and has nothing to mark, move or cancel - the panel does not say it.  Only the phrase moves: the buttons of the panel are the same as before (the flag of the rights `ledByOther` is not touched).
+const openLessonPanel = async (lesson, status, width) => {
+  const server = (r) => {
+    if (/\/auth\/org\/groups\/[^/]+$/.test(r.path)) return { json: { ...world.groups[0], students: [{ id: "st1", first_name: "Иван", last_name: "Иванов", full_name: "Иванов Иван" }] } };
+    return planServer([lesson], { [`${DAY}_${lesson.id}`]: status })(r);
+  };
+  const run = await openPage(ctx.browser, "lesson-tails.entry.tsx", server, { width, height: width === 375 ? 800 : 900, today: DAY });
+  await run.page.evaluate(() => window.mount("schedule", { id: "u1", role: "teacher", org_role: "teacher" }));
+  await run.page.waitForSelector("text=Посещаемость сегодня");
+  await shownNumber(run.page);
+  await run.page.locator("div.cursor-pointer", { hasText: lesson.groupName }).first().click();
+  await run.page.waitForSelector('[role="dialog"]');
+  await run.page.waitForTimeout(600);
+  const panel = await run.page.evaluate(() => ({ led: document.querySelectorAll('[data-testid="led-by-other"]').length,
+    buttons: [...document.querySelectorAll('[role="dialog"] button')].map((b) => (b.getAttribute("aria-label") || b.textContent).trim()), text: document.querySelector('[role="dialog"]').textContent }));
+  return { ...run, panel };
+};
+for (const width of [1280, 375]) {
+  test(`Э2Ф3 (${width}): a CANCELLED lesson with a substitute - the panel does not say «Урок ведёт … у него» and has the same buttons; the lesson the substitute LEADS says it, with its menu`, async () => {
+    const gone = await openLessonPanel(lessonOf(1, { replacedBy: WHO }), "cancelled", width);
+    assert.equal(gone.panel.led, 0, "no phrase");
+    assert.doesNotMatch(plain(gone.panel.text), /у него|ведёт Каримов/);
+    assert.deepEqual(gone.panel.buttons, ["Закрыть"], "the buttons of the panel are what they were: only «Закрыть» (no action is added or taken)");
+    await gone.page.close();
+    const leads = await openLessonPanel(lessonOf(1, { replacedBy: WHO }), "scheduled", width);
+    assert.equal(leads.panel.led, 1);
+    assert.match(plain(leads.panel.text), /Этот урок ведёт Каримов Н\. Отметки, перенос и отмена — у него\./);
+    assert.deepEqual(leads.panel.buttons, ["Закрыть", "Дополнительные действия с уроком"]);
+    await leads.page.close();
+    const byOutcome = await openLessonPanel(lessonOf(1, { replacedBy: WHO, substitutionOutcome: { kind: "cancelled", movedTo: null } }), "scheduled", width);
+    assert.equal(byOutcome.panel.led, 0, "cancelled by the outcome of the cancellation (the status of the day is not yet «cancelled») - no phrase either");
+    await byOutcome.page.close();
+  });
+}
 for (const width of [1280, 375]) {
   test(`ЭФ9 (${width}): 0 of his own + 3 led by a substitute + 2 cancelled -> the tiles 0 / 0 / 2 and «Ведёт замена 3»; the five rows are the sum`, async () => {
     const led = [1, 2, 3].map((n) => lessonOf(n, { replacedBy: WHO }));
@@ -383,12 +455,39 @@ for (const width of [1280, 375]) {
     assert.match(await tab(page, "На неделю"), new RegExp(`На неделю\\s*${t.planned}$`));
     await page.close();
   });
-  test(`ЭФ15 (${width}): a lesson already HELD by the substitute: «Проведён» in the list, «ведёт замена» in the counter - one function; it is not his «проведено»`, async () => {
+  test(`ЭФ15 / Э2Ф2 (${width}): a lesson already HELD by the substitute: «Провела замена» in the list (grey), «ведёт замена» in the counter - one rule; it is not his «Проведено» and not a green «Проведён»`, async () => {
     const held = lessonOf(1, { replacedBy: WHO });
     const mine = lessonOf(2);
     const { page } = await openPlanWindow([held, mine], { [`${DAY}_${held.id}`]: "completed" }, width);
     assert.deepEqual(await tiles(page), { planned: 1, completed: 0, cancelled: 0, led: 1 });
-    assert.deepEqual((await labels(page)).sort(), ["Запланирован", "Проведён"].sort());
+    assert.deepEqual((await labels(page)).sort(), ["Запланирован", "Провела замена"].sort());
+    const cls = await page.locator('[data-testid="week-plan-row-status"]').evaluateAll((els) => els.map((el) => [el.textContent.trim().replace(/\s+/g, " "), el.className]));
+    const heldClass = cls.find(([word]) => word === "Провела замена")[1];
+    assert.match(heldClass, /bg-slate-100/, "neutral grey like «Ведёт замена», not green");
+    assert.doesNotMatch(heldClass, /emerald/);
+    await page.close();
+  });
+  // Э2Ф2: the number under EVERY tile is the number of the rows whose words it is made of (a tile per word set)
+  test(`Э2Ф2 (${width}): the number under each tile = the rows of its words: По плану = Проведён + Идёт + Не отмечен + Запланирован; Проведено = Проведён; Отменено = Отменён; Перенесено = Перенесён; Ведёт замена = Ведёт замена + Провела замена`, async () => {
+    const done = lessonOf(1);
+    const planned = lessonOf(2);
+    const heldBySub = lessonOf(3, { replacedBy: WHO });
+    const leadsSub = lessonOf(4, { replacedBy: WHO });
+    const gone = lessonOf(5);
+    const goneSub = lessonOf(6, { replacedBy: WHO });
+    const moved = lessonOf(7, { substitutionOutcome: { kind: "rescheduled", movedTo: { date: "2026-11-27", startTime: "10:00" } } });
+    const statuses = { ...cancelledStatus(gone, goneSub, moved), [`${DAY}_${done.id}`]: "completed", [`${DAY}_${heldBySub.id}`]: "completed" };
+    const { page } = await openPlanWindow([done, planned, heldBySub, leadsSub, gone, goneSub, moved], statuses, width);
+    const t = await tiles(page);
+    const list = await labels(page);
+    const rows = (...words) => words.reduce((sum, word) => sum + count(list, word), 0);
+    assert.deepEqual(t, { planned: 2, completed: 1, cancelled: 2, moved: 1, led: 2 }, JSON.stringify(t));
+    assert.equal(t.planned, rows("Проведён", "Идёт", "Не отмечен", "Запланирован"), "По плану");
+    assert.equal(t.completed, rows("Проведён"), "Проведено");
+    assert.equal(t.cancelled, rows("Отменён"), "Отменено");
+    assert.equal(t.moved, rows("Перенесён"), "Перенесено");
+    assert.equal(t.led, rows("Ведёт замена", "Провела замена"), "Ведёт замена");
+    assert.equal(list.length, 7);
     await page.close();
   });
   test(`ЭФ14 (${width}): 4 lessons led by a substitute + 1 cancelled with a substitute -> «Ведёт замена: 4» and «Отменено 1»; the day says the same`, async () => {

@@ -401,8 +401,8 @@ export function LessonActionSheet({
                 <label htmlFor="sheet-reason" className={LABEL}>{RESTORE_REASON_LABEL}</label>
                 <textarea id="sheet-reason" rows={2} value={reason} onChange={(event) => { setError(null); setReason(event.target.value); }} className={`${FIELD} resize-none`} />
               </div>
-              <p data-testid="restore-note" className="text-xs leading-relaxed text-slate-500">{cancellationKind === "centre" && !restoreBlockSpeaks(restorePreview.preview) ? RESTORE_NOTE_CENTRE : RESTORE_NOTE}</p>
-              <RestoreConsequences preview={restorePreview.preview} onRetry={restorePreview.retry} aboveLessonPanel={aboveLessonPanel} />
+              <p data-testid="restore-note" className="text-xs leading-relaxed text-slate-500">{cancellationKind === "centre" && !(moneyRight && restoreBlockSpeaks(restorePreview.preview)) ? RESTORE_NOTE_CENTRE : RESTORE_NOTE}</p>
+              <RestoreConsequences preview={restorePreview.preview} onRetry={restorePreview.retry} aboveLessonPanel={aboveLessonPanel} /* Э2Ф1: the block speaks («не изменятся» / the rows) only to the person with the money right: for the others the server sends an empty block, and an empty block is not «nothing changes» */ silentWhenNone={!moneyRight && cancellationKind === "centre"} />
             </div>
           )}
 

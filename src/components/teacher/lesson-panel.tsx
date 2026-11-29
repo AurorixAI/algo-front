@@ -31,7 +31,7 @@ import { lessonBelongsToOther, notYourLessonText } from "@/lib/lesson-teacher";
 import { movedToLabel, showsGroupLinks, substituteGroupLabel } from "@/lib/substitutions";
 import { NO_STUDENTS_FINISH_TEXT, NO_STUDENTS_START_TEXT } from "@/lib/ops-errors";
 import { roomLabel } from "@/lib/schedule-slots";
-import { isMovedAway, timeRange } from "@/lib/schedule-plan";
+import { isMovedAway, outOfPlan, timeRange } from "@/lib/schedule-plan";
 import { movedAwayLines } from "@/lib/schedule-card-actions";
 import { focusEntryAgain } from "@/lib/focus-entry";
 import { completedLessonNote } from "@/lib/lesson-panel-view";
@@ -359,9 +359,12 @@ export function TeacherLessonPanelView<L extends TeacherPanelLesson>({ panel, us
                 {/* Attendance Section */}
                 <div className="mb-6">
                   {ledByOther ? (
+                  // Э2Ф3: «Отметки, перенос и отмена — у него» is said while he LEADS the lesson; a cancelled or moved one has nothing to mark, move or cancel - the card beside it says «Отменён» (the flag of the rights `ledByOther` and the actions are not touched)
+                  outOfPlan({ status: activeInstanceStatus, outcome: activeLesson.substitutionOutcome }) === null && (
                   <p role="status" data-testid="led-by-other" className="rounded-2xl border border-violet-100 bg-violet-50/60 px-4 py-3 text-xs font-semibold text-violet-900">
                     {notYourLessonText(activeTeacherInfo ?? { teacherName: activeLesson.replacedBy?.name ?? null })} Отметки, перенос и отмена — у него.
                   </p>
+                  )
                 ) : loadingStudents ? (
                     <div className="py-8 text-center text-xs text-slate-500 animate-pulse">
                       Загрузка данных урока...

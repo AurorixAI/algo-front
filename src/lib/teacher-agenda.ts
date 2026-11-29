@@ -5,7 +5,7 @@
  * a lesson that is cancelled, moved away or led by a substitute is not a lesson of the teacher's day.
  * Pure functions: no React, no network, the clock comes in as `nowMinutes` (business time).
  */
-import { outOfPlan } from "./schedule-plan";
+import { outOfPlan } from "./lesson-out-of-plan";
 import { endMinuteReached, minutesOfTime } from "./schedule-time";
 import type { SubstitutionOutcome } from "./substitution-types";
 
@@ -31,7 +31,7 @@ type AgendaRuleLesson = { replacedBy?: { id: string; name: string } | null; subs
 /**
  * LESSON-TAILS-2 ЭФ15: «a substitute LEADS this lesson» - the ONE rule of the teacher's pages (the tile and the line of the day, the plan of the week and its window, the week grid, the card of the
  * dashboard).  It has a substitute and it is neither cancelled nor moved away: a cancellation is stronger than a replacement (ЭФ14) - his cancelled lesson is «Отменён» and in «отменено» of HIS plan,
- * a lesson already HELD by the substitute is still his lesson led by another (a list says «Проведён», the counter «ведёт замена»).
+ * a lesson already HELD by the substitute is still his lesson led by another (the window of the week says «Провела замена», the counter «ведёт замена»).
  */
 export function substituteLeads(lesson: AgendaRuleLesson, status: LifecycleStatus | string | null | undefined): boolean {
   return Boolean(lesson.replacedBy) && outOfPlan({ status, outcome: lesson.substitutionOutcome }) === null;

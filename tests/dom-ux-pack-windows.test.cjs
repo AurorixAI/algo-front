@@ -27,7 +27,7 @@ const colorOf = (page, selector) => page.evaluate((s) => getComputedStyle(docume
 const restoreServer = (request) => {
   if (request.path !== "/auth/org/groups/g1/lessons/restore") return null;
   return request.body.dryRun
-    ? { json: { ok: true, restored: false, dryRun: true, returnedToReview: true, moneyEffects: { ...OWNER_EFFECTS, payroll: [] }, deductions: [{ studentId: "s1", name: "Нематов Жасур", amount: 40000 }, { studentId: "s2", name: "Иванов Иван", amount: 80000 }] } }
+    ? { json: { ok: true, restored: false, dryRun: true, returnedToReview: true, moneyEffects: { ...OWNER_EFFECTS, students: [], payroll: [] }, deductions: [{ studentId: "s1", name: "Нематов Жасур", amount: 40000 }, { studentId: "s2", name: "Иванов Иван", amount: 80000 }] } }
     : { json: { ok: true, restored: true, lessonId: "l1", lessonDate: "2026-10-28", returnedToReview: true } };
 };
 
@@ -37,7 +37,7 @@ test("№20: «Вернуть на отметку» - ONE sentence «Учени�
   await page.waitForSelector('[data-testid="return-review-deductions"]');
   // re-audit В4: ONE block «Что изменится» - the students' recalculation as a table, each name once
   const block = plain(await page.textContent('[data-testid="return-review-deductions"]'));
-  assert.match(block, /^Что изменится\s*Ученикам снимем перерасчёт за этот урок\s*Нематов Жасур\s*40 000 сум\s*Иванов Иван\s*80 000 сум\s*занятие спишется из пакета\s*Всего\s*120 000 сум$/, "LESSON-TAILS-2 Э1: the block ends with «Всего» - the sentence of the server is not repeated under it");
+  assert.match(block, /^Что изменится\s*Ученикам снимем перерасчёт за этот урок\s*Нематов Жасур\s*40 000 сум\s*Иванов Иван\s*80 000 сум\s*Всего\s*120 000 сум$/, "LESSON-TAILS-2 Э1: the block ends with «Всего» - the sentence of the server is not repeated under it");
   assert.equal((block.match(/Иванов Иван/g) ?? []).length, 1, block);
   assert.equal((plain(await page.textContent('[role="dialog"]')).match(/Что изменится/g) ?? []).length, 1, "one title");
   assert.match(plain(await page.textContent('[role="dialog"]')), /В зарплату преподавателя урок войдёт, когда его проведут\./);

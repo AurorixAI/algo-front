@@ -22,8 +22,8 @@ const LONG_NAMES = ["Эргашев-Муртазаев Камолиддин Шу
 const LONG_GROUP = "Индивидуальный курс подготовки к олимпиаде по математике для учеников седьмых и восьмых классов";
 // the REAL shape of the answer of `lessons/restore` (`lesson_cancel.py`): `moneyEffects.students` is empty, `text` is `deduction_text`, `deductions` is a row per student with a recalculation (monthly payment)
 const DEDUCTION_TEXT = "Ученикам снимем перерасчёт за этот урок: всего 45 000 сум (3 ученика); урок снова ждёт отметки — в зарплату преподавателя он войдёт, когда его проведут";
-const restore = (names, { tails = false } = {}) => (r) => (r.path === "/auth/org/groups/g1/lessons/restore"
-  ? { json: { ok: true, restored: false, dryRun: true, returnedToReview: true, moneyEffects: { students: tails ? names.map((name, i) => ({ studentId: `s${i + 1}`, name, delta: -1 })) : [], payroll: [], text: DEDUCTION_TEXT, dryRun: true }, deductions: names.map((name, i) => ({ studentId: `s${i + 1}`, name, amount: 15000 })) } }
+const restore = (names) => (r) => (r.path === "/auth/org/groups/g1/lessons/restore"
+  ? { json: { ok: true, restored: false, dryRun: true, returnedToReview: true, moneyEffects: { students: [], payroll: [], text: DEDUCTION_TEXT, dryRun: true }, deductions: names.map((name, i) => ({ studentId: `s${i + 1}`, name, amount: 15000 })) } }
   : null);
 const restoreNone = (r) => (r.path === "/auth/org/groups/g1/lessons/restore" ? { json: { ok: true, restored: false, dryRun: true, moneyEffects: { students: [], payroll: [], text: "", dryRun: true }, deductions: [] } } : null);
 async function check(page, errors, label, selector = "body") {
@@ -62,9 +62,9 @@ const scheduleServer = (lessons, week, statuses = {}) => (r) => {
     const size = { width, height: heightOf(width) };
     const shot = async (page, name, full = true) => { await page.waitForTimeout(450); await page.screenshot({ path: path.join(out, `TAILS2-${name}-${width}.png`), fullPage: full }); };
     // Э1: the window and the panel of the lesson - 3 students (ordinary / long names), 0 rows
-    for (const [tag, names, tails] of [["ordinary", NAMES, false], ["long", LONG_NAMES, false], ["long-tails", LONG_NAMES, true]]) {
+    for (const [tag, names] of [["ordinary", NAMES], ["long", LONG_NAMES]]) {
       {
-        const { page, errors } = await openPage(browser, "money.entry.tsx", restore(names, { tails }), size);
+        const { page, errors } = await openPage(browser, "money.entry.tsx", restore(names), size);
         await page.evaluate(() => window.mount("review"));
         await page.waitForSelector('[data-testid="return-review-deductions"]');
         await check(page, errors, `Э1 window ${tag} ${width}`);
@@ -72,7 +72,7 @@ const scheduleServer = (lessons, week, statuses = {}) => (r) => {
         await page.close();
       }
       {
-        const { page, errors } = await openPage(browser, "money.entry.tsx", restore(names, { tails }), size);
+        const { page, errors } = await openPage(browser, "money.entry.tsx", restore(names), size);
         await page.evaluate(() => window.mount("sheet"));
         await page.click('[data-testid="sheet-restore"]');
         await page.fill("#sheet-reason", "центр работает, выходной отменили");
@@ -178,6 +178,49 @@ const scheduleServer = (lessons, week, statuses = {}) => (r) => {
       await page.waitForSelector('[data-testid="week-plan-row"]');
       await check(page, errors, `ЭФ9 window sum ${width}`, '[role="dialog"]');
       await shot(page, "E4-plan-sum-window", false);
+      await page.close();
+    }
+    // Э2Ф2: the window of the plan with a lesson HELD by the substitute («Провела замена», grey) next to his own held and planned ones
+    {
+      const who = { id: "s1", name: "Каримов Н." };
+      const all = [lessonOf(1, { groupName: "Математика 7-А" }), lessonOf(2, { groupName: "Физика 8-Б" }), lessonOf(3, { replacedBy: who }), lessonOf(4, { replacedBy: who })];
+      const statuses = { [`${DAY}_${all[0].id}`]: "completed", [`${DAY}_${all[2].id}`]: "completed" };
+      const { page, errors } = await openPage(browser, "lesson-tails.entry.tsx", scheduleServer(all, () => ({ json: all }), statuses), { ...size, today: DAY });
+      await page.evaluate(() => window.mount("schedule", { id: "u1", role: "teacher", org_role: "teacher" }));
+      await page.waitForSelector("text=Посещаемость сегодня");
+      await page.waitForSelector("text=/\\d+\\s*урок/");
+      await page.locator('button[aria-label="Открыть подробный план недели"]').click();
+      await page.waitForSelector('[data-testid="week-plan-row"]');
+      await check(page, errors, `Э2Ф2 window ${width}`, '[role="dialog"]');
+      await shot(page, "E2F2-plan-held-by-substitute-window", false);
+      await page.close();
+    }
+    // Э2Ф1: «Вернуть урок» of a lesson cancelled «по вине центра» - the administrator WITHOUT the money right (the empty block of the server) and the owner
+    for (const [tag, who] of [["admin-no-money", { role: "admin", org_role: "admin", payments_access: false }], ["owner", { role: "owner", org_role: "owner" }]]) {
+      const server = (r) => (r.path === "/auth/org/groups/g1/lessons/restore" ? { json: { ok: true, restored: false, lessonId: "l1", lessonDate: "2026-11-20", previousKind: "centre", examsNote: "x", warnings: [], moneyEffects: { students: [], payroll: [], text: tag === "owner" ? "Перерасчёт учеников за этот урок не изменится; урок снова в расписании" : "", dryRun: true } } } : null);
+      const { page, errors } = await openPage(browser, "money.entry.tsx", server, size);
+      await page.evaluate((u) => window.mount("sheet", u), who);
+      await page.click('[data-testid="sheet-restore"]');
+      await page.waitForSelector('[data-testid="restore-note"]');
+      await page.waitForTimeout(500);
+      await check(page, errors, `Э2Ф1 panel ${tag} ${width}`);
+      await shot(page, `E2F1-restore-${tag}`);
+      await page.close();
+    }
+    // Э2Ф3: the panel of a CANCELLED lesson with a substitute (no «Урок ведёт … у него»)
+    {
+      const l = lessonOf(1, { replacedBy: { id: "s1", name: "Каримов Н." } });
+      const base = scheduleServer([l], () => ({ json: [l] }), { [`${DAY}_${l.id}`]: "cancelled" });
+      const server = (r) => (/\/auth\/org\/groups\/[^/]+$/.test(r.path) ? { json: { ...world.groups[0], students: [{ id: "st1", first_name: "Иван", last_name: "Иванов", full_name: "Иванов Иван" }] } } : base(r));
+      const { page, errors } = await openPage(browser, "lesson-tails.entry.tsx", server, { ...size, today: DAY });
+      await page.evaluate(() => window.mount("schedule", { id: "u1", role: "teacher", org_role: "teacher" }));
+      await page.waitForSelector("text=Посещаемость сегодня");
+      await page.waitForSelector("text=/\\d+\\s*урок/");
+      await page.locator("div.cursor-pointer", { hasText: l.groupName }).first().click();
+      await page.waitForSelector('[role="dialog"]');
+      await page.waitForTimeout(600);
+      await check(page, errors, `Э2Ф3 panel ${width}`, '[role="dialog"]');
+      await shot(page, "E2F3-panel-cancelled-with-substitute", false);
       await page.close();
     }
     // Э7 / ЭФ11-ЭФ13: the card of the dashboard - the name in two lines, under it ONE row (the chip of the state, then the marks); ordinary and long names; the states: waiting extra, cancelled, led by a substitute, an ordinary one

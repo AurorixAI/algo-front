@@ -10,11 +10,9 @@ import type { SubstitutionMovedTo, SubstitutionOutcome } from "./substitution-ty
 import { movedToLabel } from "./substitutions";
 import { roomWithPrefix } from "./lesson-slot-form";
 import { substituteLeads } from "./teacher-agenda";
+import { isMovedAway, outOfPlan, type OutOfPlan } from "./lesson-out-of-plan";
 
-/** The original of a move: the server's outcome says it («rescheduled»); the status of such an original is «cancelled», but the outcome is the proof. */
-export function isMovedAway(outcome: Pick<SubstitutionOutcome, "kind"> | null | undefined): boolean {
-  return outcome?.kind === "rescheduled";
-}
+export { isMovedAway, outOfPlan, type OutOfPlan } from "./lesson-out-of-plan";
 
 /** «Перенесён на сб, 24.10, 14:00» (the chip of a muted card); «Перенесён» when the server did not say where. */
 export function movedAwayChip(movedTo: Pick<SubstitutionMovedTo, "date" | "startTime"> | null | undefined): string {
@@ -24,15 +22,6 @@ export function movedAwayChip(movedTo: Pick<SubstitutionMovedTo, "date" | "start
 /** «11:00–12:00». */
 export function timeRange(start: string | null | undefined, end: string | null | undefined): string {
   return `${(start ?? "").trim() || "—"}–${(end ?? "").trim() || "—"}`;
-}
-
-export type OutOfPlan = "moved" | "cancelled" | null;
-
-/** Why a lesson is not in the plan: moved away / cancelled; null for a lesson of the plan. */
-export function outOfPlan(input: { status?: string | null; outcome?: Pick<SubstitutionOutcome, "kind"> | null }): OutOfPlan {
-  if (isMovedAway(input.outcome)) return "moved";
-  if (input.status === "cancelled" || input.outcome?.kind === "cancelled") return "cancelled";
-  return null;
 }
 
 export interface PlanItem { date: string; status: string; outcome?: Pick<SubstitutionOutcome, "kind"> | null; replacedBy?: { id: string; name: string } | null }

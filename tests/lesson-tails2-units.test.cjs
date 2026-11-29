@@ -91,3 +91,20 @@ test("ЭФ14: the plan of the week - 4 led by a substitute + 1 cancelled with a 
   const own = Plan.weekPlan([{ date: "2026-11-25", status: "cancelled" }], "2026-11-25");
   assert.deepEqual([own.cancelled, own.ledByOther], [1, 0], "a cancelled lesson of his own stays «отменено»");
 });
+
+test("Э2Ф5: `schedule-plan` and `teacher-agenda` no longer import each other - both read `lesson-out-of-plan` (no imports of its own), the old path of `outOfPlan` / `isMovedAway` still works", () => {
+  const imports = (file) => [...read(file).matchAll(/^(?:import|export)[^;]*?from "([^"]+)"/gms)].map((m) => m[1]);
+  assert.ok(!imports("src/lib/teacher-agenda.ts").some((p) => /schedule-plan/.test(p)), "teacher-agenda does not read schedule-plan");
+  assert.ok(imports("src/lib/schedule-plan.ts").includes("./teacher-agenda"), "one direction: schedule-plan -> teacher-agenda");
+  assert.deepEqual(imports("src/lib/lesson-out-of-plan.ts"), ["./substitution-types"], "the small module reads only types");
+  const Mod = lib("lesson-out-of-plan.ts");
+  assert.equal(Plan.outOfPlan, Mod.outOfPlan);
+  assert.equal(Plan.isMovedAway, Mod.isMovedAway);
+  assert.equal(Plan.outOfPlan({ status: "cancelled" }), "cancelled");
+  assert.equal(Plan.outOfPlan({ outcome: { kind: "rescheduled" } }), "moved");
+});
+
+test("Э2Ф4: the row of a student of «Вернуть на отметку» is the name and the sum - no tail of a pack (the server sends `students: []` on this path)", () => {
+  const src = read("src/components/groups/restore-consequences.tsx");
+  assert.doesNotMatch(src, /packOf|sameStudent|deduction-tail|studentEffectText/);
+});
