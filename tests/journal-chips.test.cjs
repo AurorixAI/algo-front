@@ -12,16 +12,18 @@ const EMPTY = { action: [], state: [], kind: [], payment: [], teacherLabel: null
 const plan = (over) => J.headerChipPlan({ ...EMPTY, ...over });
 const shown = (p) => [...p.marks.map((m) => m.text), ...(p.teacher ? ["<teacher>"] : []), ...(p.correction ? ["<correction>"] : []), ...(p.backdated ? ["<backdated>"] : [])];
 
-test("LESSON-TAILS Э8 (б): at most two chips, by the weight: the action → the state of the lesson → the kind → who held it → the other exceptions of the pay → «исправлен» → «задним числом»; the rest is counted and named", () => {
+test("LESSON-TAILS Э8 (б): at most two chips, by the weight: the action → the state of the lesson → the exception of the pay (money, LESSON-TAILS ЭФ4) → the kind → who held it → «исправлен» → «задним числом»; the rest is counted and named", () => {
   const cases = [
     // [name, input, shown, hidden]
     ["the whole queue: only the first two survive", { action: [mark("Ждёт замены", "amber")], state: [mark("Урок отменён", "gray")], kind: [mark("Дополнительный")], teacherLabel: "Замена: Иванов И.", payment: [mark("не входит в зарплату", "gray")], correctionLabel: "исправлен", backdatedLabel: "Оформлен задним числом" },
-      ["Ждёт замены", "Урок отменён"], ["Дополнительный", "Замена: Иванов И.", "не входит в зарплату", "исправлен", "Оформлен задним числом"]],
+      ["Ждёт замены", "Урок отменён"], ["не входит в зарплату", "Дополнительный", "Замена: Иванов И.", "исправлен", "Оформлен задним числом"]],
     ["the case of the snapshot M23P: an extra lesson with a substitute - the kind and who held it, NO «ещё 1»", { kind: [mark("Дополнительный")], teacherLabel: "Замена: Валиев Р." },
       ["Дополнительный", "<teacher>"], []],
     ["an action beats the kind", { action: [mark("решите после урока", "amber")], kind: [mark("Дополнительный")], teacherLabel: "Замена: Иванов И." }, ["решите после урока", "Дополнительный"], ["Замена: Иванов И."]],
     ["the state of the lesson beats the kind and who held it", { state: [mark("Урок перенесён на пн 09.11", "blue")], kind: [mark("Отработка за пн 03.11")], teacherLabel: "Замена: Иванов И." }, ["Урок перенесён на пн 09.11", "Отработка за пн 03.11"], ["Замена: Иванов И."]],
-    ["who held it beats the exception of the pay", { kind: [mark("Дополнительный")], teacherLabel: "Замена: Иванов И.", payment: [mark("не входит в зарплату", "gray")] }, ["Дополнительный", "<teacher>"], ["не входит в зарплату"]],
+    ["ЭФ4: the exception of the pay beats the kind and who held it - «Дополнительный» + «Замена» + «не входит в зарплату»: the money and the kind are seen, «Замена: …» is behind «ещё 1»", { kind: [mark("Дополнительный")], teacherLabel: "Замена: Иванов И.", payment: [mark("не входит в зарплату", "gray")] }, ["не входит в зарплату", "Дополнительный"], ["Замена: Иванов И."]],
+    ["ЭФ4: the state of the lesson still beats the money", { state: [mark("Урок перенесён на пн 09.11", "blue")], kind: [mark("Дополнительный")], payment: [mark("не входит в зарплату", "gray")] }, ["Урок перенесён на пн 09.11", "не входит в зарплату"], ["Дополнительный"]],
+    ["ЭФ4: the money of a lesson held by a substitute and not extra: the money and who held it", { teacherLabel: "Замена: Иванов И.", payment: [mark("не входит в зарплату", "gray")] }, ["не входит в зарплату", "<teacher>"], []],
     ["the exception of the pay beats «исправлен» and «задним числом»", { payment: [mark("не входит в зарплату", "gray")], correctionLabel: "исправлен", backdatedLabel: "Оформлен задним числом" }, ["не входит в зарплату", "<correction>"], ["Оформлен задним числом"]],
     ["«исправлен» beats «задним числом»", { correctionLabel: "исправлен", backdatedLabel: "Оформлен задним числом" }, ["<correction>", "<backdated>"], []],
     ["nothing at all", {}, [], []],
@@ -63,4 +65,14 @@ test("every item of the menu of a column that moves money has its grey line, in 
   assert.match(journal, /const chipPlan = headerChipPlan\(/);
   assert.match(journal, /marks=\{chipPlan\.marks\}/);
   assert.match(journal, /headerMarkGroups\(/, "the head reads the marks by their weight");
+});
+
+test("LESSON-TAILS ЭФ5: `purposeMarks` says by WHICH FIELD every mark was made (`source`); the journal weighs the money by it and by the code `money`, never by the words - the same words in the kind are not money", () => {
+  const O = lib("one-off.ts");
+  const lesson = { purpose: "extra", purposeLabel: "не входит в зарплату", money: "none", moneyLabel: "не входит в зарплату", madeUpBy: { label: "Отработан → чт 06.11", lessonId: "l9", date: "2026-11-06" } };
+  assert.deepEqual(O.purposeMarks(lesson).map((m) => [m.text, m.source]), [["не входит в зарплату", "purpose"], ["не входит в зарплату", "money"], ["Отработан → чт 06.11", "madeUp"]]);
+  // equal words, different fields: the one made from the PURPOSE stays a kind, the one made from the money is the exception of the pay
+  const groups = J.headerMarkGroups({ request: null, outcome: null, lesson, manager: true });
+  assert.deepEqual([groups.kind.map((m) => m.source), groups.payment.map((m) => m.source)], [["purpose", "madeUp"], ["money"]]);
+  assert.doesNotMatch(fs.readFileSync(path.join(root, "src/lib/journal-chips.ts"), "utf8"), /mark\.text\s*===/, "no comparison of words");
 });

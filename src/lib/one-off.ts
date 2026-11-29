@@ -582,6 +582,8 @@ export interface PurposeMark {
   tone: "amber" | "blue" | "gray" | "violet" | "red";
   /** «Отработан → чт 06.11» leads to the make-up (the lesson in the journal of its group); the other marks are plain text. */
   href?: string;
+  /** WHICH FIELD of the lesson the mark was made from: the journal decides the weight by it (and by the code `money`), never by the words. */
+  source: "purpose" | "madeUp" | "money";
 }
 
 /** The groups of the role in the address: `/owner/groups`, `/admin/groups`, `/teacher/groups`; null for any other role (no link is offered, no role is guessed). */
@@ -608,14 +610,14 @@ export function purposeMarks(lesson: LessonPurposeFields | null | undefined, lin
   if (!lesson) return [];
   const marks: PurposeMark[] = [];
   const label = (lesson.purposeLabel ?? "").trim();
-  if (label && lesson.purpose !== "moved") marks.push({ text: label, tone: lesson.purpose === "makeup" ? "blue" : "violet" });
+  if (label && lesson.purpose !== "moved") marks.push({ text: label, tone: lesson.purpose === "makeup" ? "blue" : "violet", source: "purpose" });
   const money = (lesson.moneyLabel ?? "").trim();
-  if (money && lesson.money) marks.push({ text: money, tone: lesson.money === "wait" ? "amber" : "gray" });
+  if (money && lesson.money) marks.push({ text: money, tone: lesson.money === "wait" ? "amber" : "gray", source: "money" });
   const by = (lesson.madeUpBy?.label ?? "").trim();
   if (by) {
     const target = lesson.madeUpBy;
     const href = link.groupsBase && link.groupId && target?.lessonId && target.date ? lessonHref(link.groupsBase, link.groupId, { lessonId: target.lessonId, date: target.date }) : undefined;
-    marks.push(href ? { text: by, tone: "blue", href } : { text: by, tone: "blue" });
+    marks.push(href ? { text: by, tone: "blue", href, source: "madeUp" } : { text: by, tone: "blue", source: "madeUp" });
   }
   return marks;
 }

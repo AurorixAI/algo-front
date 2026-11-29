@@ -449,7 +449,7 @@ test("D2: the cancelled original on the card of a student says «Отработ�
     { lessonId: "l3", date: "2026-11-12", groupId: "g-1", groupName: "7-А", kind: "cancelled" },
   ];
   const rows = S.studentLessonRows([], notices, () => null, { groupsBase: "/owner/groups" });
-  assert.deepEqual(rows[0].madeUpMarks, [{ text: "Отработан → чт 06.11", tone: "blue", href: "/owner/groups/g-1?tab=attendance&month=2026-11&lesson=one-off-9&date=2026-11-06" }]);
+  assert.deepEqual(rows[0].madeUpMarks, [{ text: "Отработан → чт 06.11", tone: "blue", source: "madeUp", href: "/owner/groups/g-1?tab=attendance&month=2026-11&lesson=one-off-9&date=2026-11-06" }]);
   assert.deepEqual(rows[1].madeUpMarks, []);
   assert.deepEqual(rows[2].madeUpMarks, []);
   assert.equal(rows[0].noticeText, "Урок отменён");

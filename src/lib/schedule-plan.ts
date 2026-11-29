@@ -34,7 +34,7 @@ export function outOfPlan(input: { status?: string | null; outcome?: Pick<Substi
   return null;
 }
 
-export interface PlanItem { date: string; status: string; outcome?: Pick<SubstitutionOutcome, "kind"> | null }
+export interface PlanItem { date: string; status: string; outcome?: Pick<SubstitutionOutcome, "kind"> | null; replacedBy?: { id: string; name: string } | null }
 
 export interface WeekPlan {
   /** The lessons of the plan: not moved away, not cancelled. */
@@ -43,6 +43,8 @@ export interface WeekPlan {
   /** Cancelled lessons (a moved one is not «cancelled»). */
   cancelled: number;
   moved: number;
+  /** Lessons of the main teacher that a SUBSTITUTE leads: not his plan, not «cancelled» (LESSON-TAILS ЭФ2). */
+  ledByOther: number;
   needsCompletion: number;
   notStarted: number;
   remaining: number;
@@ -50,8 +52,10 @@ export interface WeekPlan {
 
 /** The numbers of the week: only the lessons of the plan are counted in `planned`, `completed` of `planned`. */
 export function weekPlan(items: PlanItem[], businessDate: string): WeekPlan {
-  const out: WeekPlan = { planned: 0, completed: 0, cancelled: 0, moved: 0, needsCompletion: 0, notStarted: 0, remaining: 0 };
+  const out: WeekPlan = { planned: 0, completed: 0, cancelled: 0, moved: 0, ledByOther: 0, needsCompletion: 0, notStarted: 0, remaining: 0 };
   for (const item of items) {
+    // the ONE rule of the page: a lesson that another teacher leads is in no counter of «my» lessons (as `onAgenda`)
+    if (item.replacedBy) { out.ledByOther += 1; continue; }
     const reason = outOfPlan({ status: item.status, outcome: item.outcome });
     if (reason === "moved") { out.moved += 1; continue; }
     if (reason === "cancelled") { out.cancelled += 1; continue; }
@@ -67,7 +71,8 @@ export function weekPlan(items: PlanItem[], businessDate: string): WeekPlan {
 }
 
 /** The line under «План недели»: the plan is empty because everything was moved or cancelled, or because nothing is planned. */
-export function weekPlanDescription(plan: Pick<WeekPlan, "planned" | "completed" | "cancelled" | "moved">, progress: (completed: number, total: number) => string): string {
+export function weekPlanDescription(plan: Pick<WeekPlan, "planned" | "completed" | "cancelled" | "moved"> & { ledByOther?: number }, progress: (completed: number, total: number) => string): string {
+  if (plan.planned === 0 && plan.ledByOther && plan.cancelled + plan.moved === 0) return `Ведёт замена: ${plan.ledByOther}`;
   if (plan.planned === 0) return plan.cancelled + plan.moved > 0 ? "Все занятия недели отменены или перенесены" : "На эту неделю уроков нет";
   return plan.completed === plan.planned ? "План недели выполнен" : progress(plan.completed, plan.planned);
 }

@@ -652,8 +652,9 @@ test("Ф-7 menu, the server's rule: without the right only a lesson that has END
   const today = { role: "admin", archived: false, state: "scheduled", date: "2026-11-14", today: "2026-11-14", hasTeacherInfo: true, startTime: "16:00", endTime: "17:00" };
   const at = (utc) => new Date(`2026-11-14T${utc}:00Z`);   // business time is Tashkent, UTC+5
   assert.deepEqual(scheduleCardActions({ ...today, moneyRight: false, now: at("11:10") }), ["mark", "assign"], "16:10 - begun, not over: no right is enough");
-  assert.deepEqual(scheduleCardActions({ ...today, moneyRight: false, now: at("12:00") }), ["mark", "assign"], "17:00 - the minute of the end is not over yet");
-  assert.equal(assignLockReason({ ...today, moneyRight: false, now: at("12:00") }), null);
+  assert.deepEqual(scheduleCardActions({ ...today, moneyRight: false, now: at("11:59") }), ["mark", "assign"], "16:59 - the last minute is not over yet");
+  assert.equal(assignLockReason({ ...today, moneyRight: false, now: at("11:59") }), null);
+  assert.ok(assignLockReason({ ...today, moneyRight: false, now: at("12:00") }), "LESSON-TAILS ЭФ1: 17:00 - from the MINUTE of the end it is over (the one border of the server)");
   assert.deepEqual(scheduleCardActions({ ...today, moneyRight: false, now: at("12:01") }), ["mark", "assign"], "17:01 - over: the item is off");
   assert.ok(assignLockReason({ ...today, moneyRight: false, now: at("12:01") }), "17:01 - over: the money right's");
   assert.deepEqual(scheduleCardActions({ ...today, moneyRight: true, now: at("12:30") }), ["mark", "assign"], "with the right - always");

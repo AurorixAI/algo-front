@@ -1,14 +1,14 @@
 /**
  * The chips in the head of a column of the group journal (UX pack №26, LESSON-TAILS Э8): at most TWO - the ones that matter most - the rest is behind «ещё N» (a hint with their words).  The order of weight:
  * (1) what asks for an ACTION (the waiting request «Ждёт замены» / «Вы запросили замену», the money «ждёт решения» / «решите после урока» / «решит владелец») →
- * (2) the state of the lesson («Урок перенесён на …», «Урок отменён») → (3) the kind of the lesson («Дополнительный», «Отработка …», «Отработан → …») → (4) who held it («Замена: …») →
- * (5) the other exceptions of the pay («не входит в зарплату») → (6) «исправлен» → (7) «задним числом».
+ * (2) the state of the lesson («Урок перенесён на …», «Урок отменён») → (3) the exception of the pay («не входит в зарплату»: money outweighs the words about the kind) →
+ * (4) the kind of the lesson («Дополнительный», «Отработка …», «Отработан → …») → (5) who held it («Замена: …») → (6) «исправлен» → (7) «задним числом».
  * What is the USUAL case is not a chip of the head: the money of an additional lesson that is IN the salary (`money === "paid"`) - the schedule and the cards of the lesson still say it.
  * Pure: no React; every decision is made on the CODE of the server (`money`, the kind of the mark), never on its words.
  */
 import type { LessonMark } from "./substitutions";
 import { lessonMarks } from "./substitutions";
-import { purposeMarks, type LessonPurposeFields, type PurposeMark } from "./one-off";
+import { purposeMarks, type LessonPurposeFields } from "./one-off";
 import type { SubstitutionOutcome, SubstitutionRequestMark } from "./substitution-types";
 
 export const JOURNAL_HEAD_CHIPS_MAX = 2;
@@ -46,9 +46,8 @@ export function headerMarkGroups(input: {
   groups.action.push(...lessonMarks(input.request, null, { manager: input.manager }));
   groups.state.push(...lessonMarks(null, input.outcome, { manager: input.manager }));
   const lesson = input.lesson;
-  const moneyText = (lesson?.moneyLabel ?? "").trim();
-  for (const mark of purposeMarks(lesson, input.link ?? {}) as PurposeMark[]) {
-    if (moneyText && lesson?.money && mark.text === moneyText) {
+  for (const mark of purposeMarks(lesson, input.link ?? {})) {
+    if (mark.source === "money" && lesson?.money) {
       if (lesson.money === "wait") groups.action.push(mark);
       else if (lesson.money !== "paid") groups.payment.push(mark);
       continue;
@@ -74,9 +73,9 @@ export function headerChipPlan(input: HeaderMarkGroups & { teacherLabel: string 
   const marks = (list: readonly LessonMark[]): void => { for (const mark of list) take(mark.text, () => shown.push(mark)); };
   marks(input.action);
   marks(input.state);
+  marks(input.payment);   // the exception of the pay («не входит в зарплату») is money: it outweighs the kind and the teacher (LESSON-TAILS ЭФ4)
   marks(input.kind);
   take(input.teacherLabel, () => { teacher = true; });
-  marks(input.payment);
   take(input.correctionLabel, () => { correction = true; });
   take(input.backdatedLabel, () => { backdated = true; });
   return { marks: shown, teacher, correction, backdated, hidden };

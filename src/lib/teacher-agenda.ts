@@ -6,7 +6,7 @@
  * Pure functions: no React, no network, the clock comes in as `nowMinutes` (business time).
  */
 import { outOfPlan } from "./schedule-plan";
-import { OUTCOME_CHIP } from "./substitution-outcome";
+import { endMinuteReached, minutesOfTime } from "./schedule-time";
 
 export type LifecycleStatus = "scheduled" | "in_progress" | "completed" | "cancelled";
 
@@ -22,11 +22,7 @@ export interface AgendaLessonLike {
   substitutionOutcome?: { kind: "rescheduled" | "cancelled" } | null;
 }
 
-/** «14:05» -> 845; null when the time cannot be read. */
-export function minutesOfTime(time: string | null | undefined): number | null {
-  const match = /^(\d{1,2}):(\d{2})/.exec((time ?? "").trim());
-  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
-}
+export { minutesOfTime };
 
 /** A lesson of the teacher's plan: not cancelled, not moved away, not led by a substitute (he has nothing to start in it). */
 export function onAgenda(lesson: Pick<AgendaLessonLike, "replacedBy" | "substitutionOutcome">, status: LifecycleStatus): boolean {
@@ -65,7 +61,7 @@ function phaseOf(status: LifecycleStatus, startMinutes: number | null, endMinute
   if (status === "completed") return "done";
   if (status === "in_progress") return "in_progress";
   if (startMinutes !== null && nowMinutes < startMinutes) return "upcoming";
-  if (endMinutes !== null && nowMinutes >= endMinutes) return "missed";   // from the MINUTE of the end, as the server counts it (LESSON-TAILS С4): at 11:30 a 10:00–11:30 lesson is «Разобрать пропущенный», not «Начать»
+  if (endMinutes !== null && endMinuteReached(nowMinutes, endMinutes)) return "missed";   // from the MINUTE of the end, as the server counts it (LESSON-TAILS С4): at 11:30 a 10:00–11:30 lesson is «Разобрать пропущенный», not «Начать»
   return "to_start";
 }
 
@@ -222,7 +218,7 @@ export function formatCountdown(seconds: number) {
  */
 export function waitingCancellationLabel(state: { cancellationKind?: string | null; stateLabel?: string | null } | null | undefined): string | null {
   if (state?.cancellationKind !== "unconfirmed") return null;
-  return (state.stateLabel ?? "").trim() || OUTCOME_CHIP.cancel_waiting.text;
+  return (state.stateLabel ?? "").trim() || null;   // the words are the server's alone: no field, no mark (LESSON-TAILS ЭФ6)
 }
 
 /** «Ведёт замена: Иванов А.» - the grey word on a lesson of the main teacher that a substitute leads (the lesson sheet says the same). */

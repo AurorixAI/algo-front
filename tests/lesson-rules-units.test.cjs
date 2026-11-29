@@ -401,13 +401,15 @@ test("FIX4-B3: foldRequests keeps every waiting row and the last 5 decided ones,
   assert.deepEqual(Subs.foldRequests(rows.slice(0, 4)), { shown: rows.slice(0, 4), folded: 0 });
 });
 
-test("FIX4-B1: ONE border of «Запланирован» / «Не отмечен» - the END of the lesson in the clock of the centre (the minute of the end is still not over)", () => {
+test("FIX4-B1: ONE border of «Запланирован» / «Не отмечен» - the END of the lesson in the clock of the centre (from the MINUTE of the end, as the server counts it - LESSON-TAILS ЭФ1)", () => {
   const C = require(path.join(root, "src/lib/schedule-card-actions.ts"));
   const at = (iso) => new Date(iso);   // 07:00Z = 12:00 in Tashkent
   const over = (endTime, now) => C.lessonHasEnded({ date: "2026-11-26", today: "2026-11-26", endTime, now: at(now) });
   assert.equal(over("10:00", "2026-11-26T07:00:00Z"), true, "today, after the end");
   assert.equal(over("15:00", "2026-11-26T07:00:00Z"), false, "today, before the end");
-  assert.equal(over("12:00", "2026-11-26T07:00:30Z"), false, "the minute of the end");
+  assert.equal(over("12:00", "2026-11-26T06:59:59Z"), false, "the last second before the end minute");
+  assert.equal(over("12:00", "2026-11-26T07:00:00Z"), true, "the minute of the end");
+  assert.equal(over("12:00", "2026-11-26T07:00:30Z"), true, "inside the minute of the end");
   assert.equal(over("12:00", "2026-11-26T07:01:00Z"), true, "the next minute");
   assert.equal(C.lessonHasEnded({ date: "2026-11-25", today: "2026-11-26", endTime: "23:00" }), true, "a past day");
   assert.equal(C.lessonHasEnded({ date: "2026-11-27", today: "2026-11-26", endTime: "08:00" }), false, "a later day");

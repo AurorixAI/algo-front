@@ -2,7 +2,8 @@ import { ASSIGN_TEACHER_ACTION, REPLACE_TEACHER_ACTION, canReplaceTeacher } from
 import { OPEN_LESSONS_NO_RIGHT_RULE } from "./open-lessons";
 import { canReturnHeld, canReturnToReview } from "./lesson-return";
 import { UNDO_DECISION_LABEL } from "./one-off";
-import { businessWallTimeToInstant } from "./business-time";
+import { businessTimeMinutes, businessWallTimeToInstant } from "./business-time";
+import { endMinuteReached, minutesOfTime } from "./schedule-time";
 import { roomWithPrefix } from "./lesson-slot-form";
 import { GROUP_ARCHIVED_SCHEDULE_TEXT, dayAndDateLabel, opsErrorCode, opsErrorDetail } from "./ops-errors";
 import { examDraftCancelText, examDraftMoveText, examRunningText, movedFromLabel, substitutionErrorText } from "./substitutions";
@@ -92,16 +93,16 @@ export function lessonHasStarted(input: { date: string; today: string; startTime
 }
 
 /**
- * «The lesson is over» (business time, Tashkent) - the rule of the server for a missed lesson (`_resolve_reconcilable_missed_occurrence`: a lesson of today is reconciled only when the
- * current MINUTE is later than the minute of its end).  A past day is over; a later day never is; a lesson of today without a readable end is not (the server has the last word).
+ * «The lesson is over» (business time, Tashkent) - the rule of the server for a missed lesson (`business_clock.lesson_has_ended`: a lesson of today is over from the
+ * MINUTE of its end).  A past day is over; a later day never is; a lesson of today without a readable end is not (the server has the last word).
  * ONE helper (rule 38): «Урока не было» of the teacher asks it, not `lessonHasStarted` (a lesson that has begun but not ended is the teacher's to start and hold).
  */
 export function lessonHasEnded(input: { date: string; today: string; endTime?: string | null; now?: Date }): boolean {
   if (input.date < input.today) return true;
   if (input.date > input.today) return false;
-  const end = businessWallTimeToInstant(input.date, input.endTime);
-  // the minute of the end is still «not over»: the first moment after it is the start of the next minute
-  return end !== null && end.getTime() + 60_000 <= (input.now ?? new Date()).getTime();
+  const end = minutesOfTime(input.endTime);
+  // from the MINUTE of the end (LESSON-TAILS С4): the same border as the server, the agenda and the panel
+  return end !== null && endMinuteReached(businessTimeMinutes(input.now ?? new Date()), end);
 }
 
 /** Under «Ждёт решения» of a request for a lesson of TODAY that is not over: nobody has decided yet, so the teacher leads it. */

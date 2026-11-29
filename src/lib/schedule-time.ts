@@ -27,6 +27,18 @@ const NO_TIME = {
   isPastEndTime: false,
 };
 
+/** «14:05» -> 845; null when the time cannot be read. */
+export function minutesOfTime(time: string | null | undefined): number | null {
+  const match = /^(\d{1,2}):(\d{2})/.exec((time ?? "").trim());
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+/** ONE border of «the lesson has ended»: from the MINUTE of the end (11:30 for a 10:00–11:30 lesson), as the server counts it (`business_clock.lesson_has_ended`).
+ *  The agenda, the panel, the schedule and the date-based `lessonHasEnded` of the card actions all ask this and nothing else. */
+export function endMinuteReached(nowMinutes: number, endMinutes: number): boolean {
+  return nowMinutes >= endMinutes;
+}
+
 export function getLessonTimeStatus(
   lesson?: { startTime?: string; endTime?: string; dayOfWeek?: number } | null,
   todayDayOfWeek?: number,
@@ -64,7 +76,7 @@ export function getLessonTimeStatus(
     canStart: true,
     startMinutes,
     endMinutes,
-    isPastEndTime: nowMinutes > endMinutes,
+    isPastEndTime: endMinuteReached(nowMinutes, endMinutes),
   };
 }
 

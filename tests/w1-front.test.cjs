@@ -724,7 +724,7 @@ test("stage 17: «Урока не было» only after the lesson END (business
   assert.equal(offer(at("09:59")), null, "before the start: nothing");
   assert.equal(offer(at("10:01")), null, "start + 1 min: the lesson is held, the teacher starts it as usual");
   assert.equal(offer(at("10:44")), null, "end - 1 min: still held");
-  assert.equal(offer(at("10:45")), null, "the minute of the end is not over yet (the server: current minute <= end minute is refused)");
+  assert.equal(offer(at("10:45"))?.route, "missed", "LESSON-TAILS ЭФ1: from the MINUTE of the end it is over (the server refuses only while the current minute is before the end minute)");
   assert.equal(offer(at("10:46"))?.route, "missed", "end + 1 min: «Урока не было»");
   assert.equal(offer(at("10:46"))?.label, "Урока не было");
   assert.equal(offer(at("10:01"), { endTime: null }), null, "no readable end today: nothing (the server decides)");
@@ -735,7 +735,8 @@ test("stage 17: «Урока не было» only after the lesson END (business
   assert.equal(offer(at("10:20"), { state: "in_progress", rosterEmpty: true })?.route, "attendance");
   assert.equal(offer(at("10:20"), { state: "in_progress", rosterEmpty: false }), null);
   // one helper for «ended» (rule 38), next to «started»
-  assert.equal(A.lessonHasEnded({ date: today, today, endTime: "10:45", now: at("10:45") }), false);
+  assert.equal(A.lessonHasEnded({ date: today, today, endTime: "10:45", now: at("10:44") }), false);
+  assert.equal(A.lessonHasEnded({ date: today, today, endTime: "10:45", now: at("10:45") }), true);
   assert.equal(A.lessonHasEnded({ date: today, today, endTime: "10:45", now: at("10:46") }), true);
   assert.equal(A.lessonHasEnded({ date: "2026-10-21", today, endTime: "10:45", now: at("00:00") }), true);
   assert.equal(A.lessonHasEnded({ date: "2026-10-23", today, endTime: "10:45", now: at("23:59") }), false);
