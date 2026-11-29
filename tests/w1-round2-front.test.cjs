@@ -91,7 +91,8 @@ test("#155 (2) / LESSON-TAILS Э3: the reason in «Останутся отмен
   const code = (value, reason) => ({ reason, code: value });
   assert.equal(F.keptReasonShort(code("started", "Урок сегодня уже начался: остаётся отменённым")), "уже начался");
   assert.equal(F.keptReasonShort(code("other_day_off", "Дата входит в другой выходной")), "входит в другой выходной");
-  assert.equal(F.keptReasonShort(code("centre_again", "Ручная отмена: вид «по вине центра» возвращён")), "отменён вручную");
+  assert.equal(F.keptReasonShort(code("period_closed", "Месяц зарплаты закрыт: отмена остаётся праздничной")), "Месяц зарплаты закрыт: отмена остаётся праздничной", "DAYOFF-1: a closed month has no short form - the server's sentence");
+  assert.equal(F.keptReasonShort(code("centre_again", "Ручная отмена")), "Ручная отмена", "the key «centre_again» is gone with the server's code: an old answer shows its sentence");
   assert.equal(F.keptReasonShort(code("started", "any other words"), true), "уже начались", "the code decides, not the words");
   assert.equal(F.keptReasonShort(code("not_restorable", "Урок изменён после выходного")), "Урок изменён после выходного", "no short form: the server's sentence");
   assert.equal(F.keptReasonShort(code("not_restorable", "Группа закрыта")), "Группа закрыта");
@@ -332,17 +333,20 @@ test("R3 9: the types follow the server: `clearedTrigger` names role_changed, th
 
 test("R4 1 / LESSON-TAILS Э3: one and the same CODE of all kept lessons goes into the title; different codes stay on their lines; a lesson that waits again is not «отменён»", () => {
   const kept = (n, code, reason) => lesson(n, { code, reason });
-  const same = F.keptBlock([kept(1, "centre_again", "Ручная отмена: вид «по вине центра» возвращён"), kept(2, "centre_again", "Ручная отмена: вид «по вине центра» возвращён")]);
-  assert.equal(same.title, "Останутся отменёнными — отменены вручную");
+  const same = F.keptBlock([kept(1, "other_day_off", "Дата входит в другой выходной"), kept(2, "other_day_off", "Дата входит в другой выходной")]);
+  assert.equal(same.title, "Останутся отменёнными — входят в другой выходной");
+  const closed = F.keptBlock([kept(1, "period_closed", "Месяц закрыт"), kept(2, "period_closed", "Месяц закрыт")]);
+  assert.deepEqual([closed.title, closed.note, closed.lessons.map((item) => item.reason)], ["Останутся отменёнными", "Месяц закрыт", [null, null]], "DAYOFF-1: the same server sentence of every line stands once under the title");
+  assert.equal(F.keptBlock([kept(1, "period_closed", "Месяц закрыт")]).note, null, "one line keeps its reason on the line");
   assert.deepEqual(same.lessons.map((item) => item.reason), [null, null]);
   assert.equal(F.keptBlock([kept(1, "started", "Урок сегодня уже начался: остаётся отменённым")]).title, "Останутся отменёнными — уже начались");
   const mixed = F.keptBlock([kept(1, "started", "Урок сегодня уже начался: остаётся отменённым"), kept(2, "not_restorable", "Урок изменён после выходного")]);
   assert.equal(mixed.title, "Останутся отменёнными");
   assert.deepEqual(mixed.lessons.map((item) => item.reason), ["уже начался", "Урок изменён после выходного"]);
   assert.equal(F.keptBlock([]).title, "Останутся отменёнными");
-  const withWaiting = F.keptBlock([kept(1, "waiting_again", "Ручная отмена: вернулась в «Ждут решения»"), kept(2, "centre_again", "x")]);
+  const withWaiting = F.keptBlock([kept(1, "waiting_again", "Ручная отмена: вернулась в «Ждут решения»"), kept(2, "other_day_off", "x")]);
   assert.deepEqual(withWaiting.lessons.map((item) => item.lessonId), ["l2"], "the one that waits again is not in the block of the cancelled");
-  assert.equal(withWaiting.title, "Останутся отменёнными — отменены вручную");
+  assert.equal(withWaiting.title, "Останутся отменёнными — входят в другой выходной");
   const { VoidPlanBody } = require(path.join(root, "src/components/schedule/days-off-panel.tsx"));
   const html = text(renderToStaticMarkup(React.createElement(VoidPlanBody, { plan: { summary: "s", restored: [], kept: [kept(1, "not_restorable", "Урок изменён после выходного"), kept(2, "not_restorable", "Урок изменён после выходного")], warnings: [] } })));
   assert.match(html, /Останутся отменёнными · 2 ср, 28 октября · 10:00–10:45 · Группа 1 — Урок изменён после выходного ср, 28 октября · 10:00–10:45 · Группа 2 — Урок изменён после выходного/);

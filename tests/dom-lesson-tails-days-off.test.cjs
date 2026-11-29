@@ -45,7 +45,7 @@ for (const [name, title] of [["day_off_preview_cancel_and_convert", "Будут 
     if (name === "day_off_preview_convert_only") {
       assert.equal(await page.locator('[data-testid="day-off-cancellable"]').count(), 0);
       assert.ok((await page.locator('[data-testid="day-off-convertible"] li').count()) > 0, "the lessons that turn into a holiday are listed");
-      assert.equal(await page.locator('[data-testid="day-off-money"]').count(), 1, "a holiday still says what it means for the money");
+      assert.equal(await page.locator('[data-testid="day-off-money"]').count(), 0, "DAYOFF-1 (LESSONS 204): this old answer has no `moneyText` - the screen says nothing about the money (the sentences of the server: tests/dom-dayoff1-screens)");
     }
     if (name === "day_off_preview_nothing") assert.equal(await page.locator('[data-testid="day-off-money"]').count(), 0);
     assert.equal(await page.locator('[data-testid="day-off-substitutes-note"]').count(), 0, "no substitute: no line about them");
@@ -87,7 +87,7 @@ test("Э2: the answer of the apply has `summary`: the notice shows it as it is (
 for (const width of [1280, 375]) {
   test(`Э3 (${width}): the cancellation of a day off, the dry run: the server's sum, the lesson that waits again is a block of its own and is NOT among «Останутся отменёнными»`, async () => {
     const dry = answer("day_off_void_dry_run_mixed");
-    assert.deepEqual(dry.kept.map((k) => k.code), ["waiting_again", "centre_again"]);
+    assert.deepEqual(dry.kept.map((k) => k.code), ["waiting_again", "other_day_off"]);
     const { page, errors } = await open(server(), width);
     await page.click("text=Отменить выходной >> nth=0");
     await page.waitForSelector('[data-testid="day-off-restored"]');
@@ -97,7 +97,7 @@ for (const width of [1280, 375]) {
     const waiting = plain(await page.textContent('[data-testid="day-off-waiting-again"]'));
     assert.match(waiting, /^Снова будут ждать решения · 1\s*пн, 23 ноября · 10:00–11:30 · Г$/, "the line of the lesson only: the title says why");
     const kept = plain(await page.textContent('[data-testid="day-off-kept"]'));
-    assert.match(kept, /^Останутся отменёнными — отменены вручную · 1\s*пн, 23 ноября · 14:00–15:30 · Г2$/, "the one kept lesson: its code says why, in the title");
+    assert.match(kept, /^Останутся отменёнными — входят в другой выходной · 1\s*пн, 23 ноября · 14:00–15:30 · Г2$/, "the one kept lesson: its code says why, in the title");
     assert.equal(await page.locator('[data-testid="day-off-kept"] li').count(), 1, "the waiting lesson is not in the block of the cancelled");
     assert.equal(plain(await page.textContent('[data-testid="day-off-restored"] p')), "Вернутся в расписание · 2");
     assert.equal(await page.locator('[data-testid="day-off-restored"] li').count(), 2);
@@ -179,6 +179,6 @@ test("Э3: the lesson that waits again is told by its CODE: the words of `reason
   await page.click("text=Отменить выходной >> nth=0");
   await page.waitForSelector('[data-testid="day-off-waiting-again"]');
   assert.equal(await page.locator('[data-testid="day-off-waiting-again"] li').count(), 1);
-  assert.match(plain(await page.textContent('[data-testid="day-off-kept"]')), /^Останутся отменёнными — отменены вручную/);
+  assert.match(plain(await page.textContent('[data-testid="day-off-kept"]')), /^Останутся отменёнными — входят в другой выходной/);
   await page.close();
 });

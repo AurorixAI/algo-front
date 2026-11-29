@@ -517,6 +517,6 @@ test("R3 item 4: the days off are given, cancelled and continued only with the m
     assert.match(markup, /Выходной день центра/, "the journal is there");
   }
   const src = read("src/components/schedule/days-off-panel.tsx");
-  assert.match(src, /\{moneyRight && day\.active && day\.dateTo >= formatBusinessDate\(\) && <button/, "no «Отменить» without the right");
+  assert.match(src, /\{moneyRight && day\.active && <button/, "no «Отменить» without the right (DAYOFF-1 Э7: by the server's `active`, not by the date; the DOM test: dom-dayoff1-screens)");
   assert.match(src, /\{moneyRight && <button type="button" onClick=\{\(\) => void proceed\(\)\}/, "no «Продолжить» without the right");
 });

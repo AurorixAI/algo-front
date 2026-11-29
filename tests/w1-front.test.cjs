@@ -183,7 +183,10 @@ test("F3: the words and the call of «Вернуть урок»; every RESTORE_*
   assert.match(text("RESTORE_MOVED", "Урок перенесён на 29.10: чтобы вернуть его, отмените урок на новой дате и перенесите его обратно"), /перенесён на 29\.10/);
   assert.match(text("RESTORE_MOVED"), /отмените урок на новой дате/);
   assert.match(text("RESTORE_PAST"), /вернуть его нельзя/);
-  assert.match(text("RESTORE_DAY_OFF"), /отмените сам выходной/);
+  // DAYOFF-1 (Р2-9): the sentence of the server as it is (it knows whether the lesson belongs to a LIVE day off); no cause of its own when the answer has none
+  assert.equal(text("RESTORE_DAY_OFF", "Урок на дату действующего выходного: отмените сам выходной"), "Урок на дату действующего выходного: отмените сам выходной");
+  assert.equal(S.substitutionErrorText(coded("RESTORE_DAY_OFF"), "Не удалось вернуть урок"), "Не удалось вернуть урок", "empty answer: the fallback of the caller, no statement about the cause");
+  assert.doesNotMatch(S.substitutionErrorText(coded("RESTORE_DAY_OFF")), /выходн/);
   assert.match(text("RESTORE_LESSON_GONE"), /больше нет в расписании/);
   assert.equal(text("REASON_REQUIRED"), "Укажите причину (не менее 3 символов)");
   assert.equal(text("TEACHER_BUSY", "Преподаватель занят").length > 0, true);
@@ -443,7 +446,8 @@ test("R3 round: an administrator's estimate is hidden (null / HIDDEN) - nothing 
   assert.deepEqual(T.candidateMoneyLines({ rateMissing: true, substitutePayEstimate: null, substitutePayEstimateReason: "HIDDEN" }, "admin"), [T.rateMissingText("admin")]);
   const own = { code: "STUDENT_BUSY", message: "У 2 учеников в это время другой урок: Иванов А., Петров Б." };
   assert.deepEqual(A.lessonMoveCheckLines({ ok: true, teacherConflicts: [], groupConflicts: [], warnings: [own] }).warnings, [own.message], "as is: no names of other groups are added or invented");
-  assert.equal(S.substitutionErrorText(coded("CANCELLED_BY_DAY_OFF")), "Урок отменён выходным днём: чтобы изменить причину, измените сам выходной");
+  assert.equal(S.substitutionErrorText(coded("CANCELLED_BY_DAY_OFF", "Урок отменён выходным днём центра: чтобы изменить причину, отмените сам выходной")), "Урок отменён выходным днём центра: чтобы изменить причину, отмените сам выходной", "DAYOFF-1 (Р2-9): the server's words as they are");
+  assert.equal(S.substitutionErrorText(coded("CANCELLED_BY_DAY_OFF"), "Не удалось изменить причину"), "Не удалось изменить причину", "empty answer: no cause is stated");
   assert.match(S.substitutionErrorText(coded("REASON_CHANGE_TOO_OLD")), /Причину можно изменить только у недавней отмены/);
   const sheet = read("src/components/groups/lesson-action-sheet.tsx");
   assert.match(sheet, /substitutionErrorText\(cause, mode === "restore"/, "the sheet words both through the one function");

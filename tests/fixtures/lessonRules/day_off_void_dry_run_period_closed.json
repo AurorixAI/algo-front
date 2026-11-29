@@ -1,0 +1,50 @@
+{
+  "dayOff": {
+    "id": "b98c9861-1d0f-4ec3-a3e2-b460b159910f",
+    "dateFrom": "2026-11-23",
+    "dateTo": "2026-11-30",
+    "reason": "Хайит",
+    "createdAt": "2026-11-26T07:00:00",
+    "createdByName": "Усманов Улугбек",
+    "voidedAt": null,
+    "active": true,
+    "incomplete": false
+  },
+  "restored": [],
+  "kept": [
+    {
+      "groupId": "42e5e77c-8a38-530c-b0f7-135272ca2838",
+      "groupName": "Г",
+      "lessonId": "lesson-mon",
+      "date": "2026-11-23",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "reason": "Месяц зарплаты закрыт: отмена остаётся праздничной",
+      "code": "period_closed"
+    },
+    {
+      "groupId": "42e5e77c-8a38-530c-b0f7-135272ca2838",
+      "groupName": "Г",
+      "lessonId": "lesson-mon",
+      "date": "2026-11-30",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "reason": "Урок уже в прошлом",
+      "code": "not_restorable"
+    },
+    {
+      "groupId": "bba4a165-40bf-551f-8993-fb7f62d12dfb",
+      "groupName": "Г2",
+      "lessonId": "lesson-mon2",
+      "date": "2026-11-30",
+      "startTime": "14:00",
+      "endTime": "15:30",
+      "reason": "Урок уже в прошлом",
+      "code": "not_restorable"
+    }
+  ],
+  "dryRun": true,
+  "summary": "Останутся отменёнными: 3 урока",
+  "examsNote": "",
+  "warnings": []
+}

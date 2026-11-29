@@ -50,8 +50,8 @@
       "date": "2026-11-23",
       "startTime": "14:00",
       "endTime": "15:30",
-      "reason": "Ручная отмена: вид «по вине центра» возвращён",
-      "code": "centre_again"
+      "reason": "Дата входит в другой выходной",
+      "code": "other_day_off"
     }
   ],
   "dryRun": false,

@@ -156,8 +156,12 @@ test("С7: the way of payment is one control in the payment, the payout and the 
 test("С8: the day off has ONE heading over its list, a line about the money and a neutral note about the exams", () => {
   const text = src("components/schedule/day-off-dialog.tsx");
   assert.match(text, /testId="day-off-cancellable" hideTitle/);
-  assert.match(text, /DAY_OFF_MONEY_LINE/);
-  assert.equal(F.DAY_OFF_MONEY_LINE, "Ученикам перерасчёта нет, в зарплату преподавателей эти уроки не войдут.");
+  // DAYOFF-1 (LESSONS 143, 204): the sentence about the money is the SERVER's (`moneyText` + `payrollText`); the screen keeps no copy and says nothing when the server did not
+  assert.match(text, /dayOffMoneyLine\(plan\)/);
+  assert.equal(F.DAY_OFF_MONEY_LINE, undefined, "the hard sentence of the screen is gone");
+  assert.doesNotMatch(text, /Ученикам перерасчёта нет|в зарплату преподавателей/, "no copy of the sentence in the dialog");
+  assert.equal(F.dayOffMoneyLine({ moneyText: "М.", payrollText: "З." }), "М. З.");
+  assert.equal(F.dayOffMoneyLine({ moneyText: "", payrollText: undefined }), null, "no field - no line");
   assert.match(text, /data-testid="day-off-exams-note"><Info/);
   assert.doesNotMatch(text, /\{problem && <p className="text-xs text-slate-500">/, "the reason is not said twice");
 });

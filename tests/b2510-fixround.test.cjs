@@ -47,7 +47,7 @@ test("[5] the dry run of a day off: the sentence, then the lessons «групп�
   const dialog = read("src/components/schedule/day-off-dialog.tsx");
   assert.match(dialog, /\{plan\.title\}/);
   assert.match(dialog, /title="Будут отменены" lessons=\{plan\.cancellable\}/);
-  assert.match(dialog, /title="Не будут отменены" lessons=\{plan\.blocked\}/);
+  assert.match(dialog, /title=\{`Не будут отменены · \$\{plan\.blocked\.length\}`\} lessons=\{plan\.blocked\}/, "DAYOFF-1: the number in the title = the rows of the block");
   assert.equal(F.dayOffLessonLine({ groupId: "g", groupName: "Группа 3", lessonId: "l", date: "2026-11-04", startTime: "10:00", endTime: "11:00", reason: null }), "ср, 4 ноября · 10:00⁠–⁠11:00 · Группа 3");
 });
 
