@@ -179,7 +179,7 @@ test("ЭФ6: a waiting EXTRA lesson on the dashboard: «Отмена ждёт п
 
 // ── LESSON-TAILS-2 Э8: the counters say the number of the cards «Ведёт замена» ──
 for (const width of [1280, 375]) {
-  test(`Э8 (${width}): 4 lessons a substitute leads + 1 he was to lead but it is cancelled: «Ведёт замена: 4» on the tiles and in the line of the day = the 4 cards with the mark; the fifth says «Отменён», in no counter`, async () => {
+  test(`Э8 (${width}): 4 lessons a substitute leads + 1 he was to lead but it is cancelled: «Ведёт замена: 4» on the tiles and in the line of the day = the 4 cards with the mark; the fifth says «Отменён», in «отменено» of his plan, not in «ведёт замена»`, async () => {
     const who = { id: "s1", name: "Каримов Н." };
     const lessons = [1, 2, 3, 4, 5].map((n) => lessonOf(n, { replacedBy: who }));
     const { page, errors } = await openSchedule(lessons, { [`${DAY}_lesson-5`]: "cancelled" }, width);
@@ -187,7 +187,8 @@ for (const width of [1280, 375]) {
     await weekNumberShown(page);
     assert.equal(await page.locator('[data-testid="led-by-substitute"]').count(), 4, "four cards with the mark");
     assert.match(await tile(page, "Сегодня"), /^Сегодня\s*0\s*уроков.*Ведёт замена: 4$/);
-    assert.match(await tile(page, "План недели"), /^План недели\s*0\s*уроков.*Ведёт замена: 4$/);
+    // LESSON-TAILS-2 ЭФ14: a cancellation is stronger than a replacement - the fifth is «отменено» of HIS plan (not «ведёт замена»), the line under the plan says both
+    assert.match(await tile(page, "План недели"), /^План недели\s*0\s*уроков.*Ведёт замена: 4 · отменено или перенесено: 1$/);
     assert.match(plain(await page.textContent("body")), /Вы ведёте 0 занятий · ведёт замена: 4/);
     assert.doesNotMatch(plain(await page.textContent("body")), /ведёт замена: 5/);
     assert.match(plain(await page.textContent("body")), /Отменён/);
@@ -196,36 +197,98 @@ for (const width of [1280, 375]) {
   });
 }
 
-// ── LESSON-TAILS-2 Э7: the marks of the card of the dashboard are SEEN (geometry), not only in the DOM: the name of the group is cut by itself, the marks stand under it ──
+// ── LESSON-TAILS-2 Э7 / ЭФ11 / ЭФ12: the marks of the card of the dashboard are SEEN (geometry), not only in the DOM: the name of the group (two lines), UNDER it ONE wrapping line - the chip of the state, then the marks ──
 const LONG_GROUP_NAME = "Индивидуальный курс подготовки к олимпиаде по математике М23П З Замена";
+const NAME_45 = "Подготовка к олимпиаде по математике Д-23 (4)";     // 45 signs
+assert.equal(NAME_45.length, 45);
+const cardOf = (page, selector) => page.locator(selector).locator("xpath=ancestor::div[contains(@class,'rounded-2xl')][1]");
+/** The geometry of the card of the dashboard: the left edges of its rows, the name, the chips; what is inside, uncovered, not cut. */
+const cardGeometry = (card) => card.evaluate((el) => {
+  const box = el.getBoundingClientRect();
+  const name = el.querySelector("p[title]");
+  const nameBox = name.getBoundingClientRect();
+  const row = el.querySelector('[data-testid="today-lesson-state-row"]');
+  const lineHeight = parseFloat(getComputedStyle(name).lineHeight);
+  const chips = row ? [...row.querySelectorAll("span")].filter((span) => span.children.length === 0 || span.hasAttribute("data-testid") || /rounded/.test(span.className)).map((span) => span.getBoundingClientRect()) : [];
+  const rows = [...el.children].filter((child) => child !== name && child.getBoundingClientRect().height > 0);
+  const lefts = [nameBox.left, ...rows.map((r) => r.getBoundingClientRect().left)].map((x) => Math.round(x * 10) / 10);
+  const cut = (node) => { for (let n = node; n && n !== el; n = n.parentElement) { if (/truncate|line-clamp/.test(n.className) && n !== name) return true; if (n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflow !== "visible") return true; } return false; };
+  const seen = (node) => { const rect = node.getBoundingClientRect(); const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2); return rect.left >= box.left - 0.5 && rect.right <= box.right + 0.5 && rect.top >= box.top && rect.bottom <= box.bottom && (top === node || node.contains(top)) && !cut(node) && node.scrollWidth <= node.clientWidth + 1; };
+  return { lefts, nameLines: Math.round(nameBox.height / lineHeight), nameTitle: name.getAttribute("title"), nameText: name.textContent, nameClamp: /line-clamp-2/.test(name.className), stateRow: row ? { left: Math.round(row.getBoundingClientRect().left * 10) / 10, top: row.getBoundingClientRect().top, nameBottom: nameBox.bottom } : null,
+    firstChipLeft: chips[0] ? Math.round(chips[0].left * 10) / 10 : null, seenAll: row ? [...row.querySelectorAll("span")].filter((n) => n.textContent.trim() && n.children.length === 0).every(seen) : true, rowTexts: row ? [...row.querySelectorAll("span")].filter((n) => n.children.length === 0 && n.textContent.trim()).map((n) => n.textContent.trim().replace(/\s+/g, " ")) : [] };
+});
 for (const [label, width, column] of [["column 254", 1280, 254], ["phone", 375, null]]) {
-  test(`Э7 (${label}): a waiting EXTRA lesson with a long name of the group - the mark «Дополнительный» is seen whole: inside the card, not covered, its parent is not cut; the name alone is cut`, async () => {
-    const summary = answer("teacher_dashboard_waiting_cancellation");
-    const extra = { ...summary, todayLessons: summary.todayLessons.map((l) => ({ ...l, groupName: LONG_GROUP_NAME, purpose: "extra", purposeLabel: "Дополнительный", substitutionOutcome: { kind: "cancelled" } })) };
-    const { page, errors } = await openDashboard(extra, width);
-    await page.waitForSelector('[data-testid="cancellation-waiting"]');
-    const card = page.locator('[data-testid="cancellation-waiting"]').locator("xpath=ancestor::div[contains(@class,'rounded-2xl')][1]");
-    if (column) await card.evaluate((el, w) => { el.style.width = `${w}px`; el.style.maxWidth = `${w}px`; }, column);
-    const chip = card.locator("span", { hasText: /^Дополнительный$/ }).first();
-    await chip.waitFor();
-    await chip.scrollIntoViewIfNeeded();
-    const geo = await chip.evaluate((el) => {
-      const rect = el.getBoundingClientRect();
-      const card = el.closest("div.rounded-2xl").getBoundingClientRect();
-      const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-      let cutByAncestor = false;
-      for (let node = el.parentElement; node && !node.classList.contains("rounded-2xl"); node = node.parentElement) {
-        const style = getComputedStyle(node);
-        if (node.scrollWidth > node.clientWidth + 1 && style.overflow !== "visible") cutByAncestor = true;
-        if (/truncate|line-clamp/.test(node.className)) cutByAncestor = true;
-      }
-      return { inside: rect.left >= card.left - 0.5 && rect.right <= card.right + 0.5 && rect.top >= card.top && rect.bottom <= card.bottom, uncovered: top === el || el.contains(top), cutByAncestor, width: rect.width, scroll: [el.parentElement.scrollWidth, el.parentElement.clientWidth], text: el.scrollWidth <= el.clientWidth };
+  for (const [nameLabel, groupName, lines] of [["45 signs", NAME_45, 2], ["68 signs", LONG_GROUP_NAME, 2]]) {
+    test(`ЭФ11 / ЭФ12 (${label}, ${nameLabel}): a waiting EXTRA lesson - the name in two lines (the whole one in the title), under it ONE line: «Отмена ждёт подтверждения», then «Дополнительный»; one left edge; all of it SEEN, not cut`, async () => {
+      const summary = answer("teacher_dashboard_waiting_cancellation");
+      const extra = { ...summary, todayLessons: summary.todayLessons.map((l) => ({ ...l, groupName, purpose: "extra", purposeLabel: "Дополнительный", substitutionOutcome: { kind: "cancelled" } })) };
+      const { page, errors } = await openDashboard(extra, width);
+      await page.waitForSelector('[data-testid="cancellation-waiting"]');
+      const card = cardOf(page, '[data-testid="cancellation-waiting"]');
+      if (column) await card.evaluate((el, w) => { el.style.width = `${w}px`; el.style.maxWidth = `${w}px`; }, column);
+      await card.scrollIntoViewIfNeeded();
+      const geo = await cardGeometry(card);
+      assert.deepEqual([geo.nameClamp, geo.nameTitle, geo.nameText], [true, groupName, groupName], "the name: two lines at most, the whole in the title");
+      assert.ok(geo.nameLines >= (groupName.length > 50 ? 2 : 1) && geo.nameLines <= lines, `the name takes ${geo.nameLines} lines`);
+      assert.deepEqual(geo.rowTexts, ["Отмена ждёт подтверждения", "Дополнительный"], "the chip of the state first, the mark after it, on ONE row");
+      assert.ok(geo.stateRow.top >= geo.stateRow.nameBottom - 1, `the row stands under the name ${JSON.stringify(geo.stateRow)}`);
+      assert.ok(geo.seenAll, `the chip and the mark are seen whole: ${JSON.stringify(geo)}`);
+      assert.ok(geo.lefts.every((x) => Math.abs(x - geo.lefts[0]) <= 1) && Math.abs(geo.firstChipLeft - geo.lefts[0]) <= 1, `one left edge: ${geo.lefts} / the chip ${geo.firstChipLeft}`);
+      assert.deepEqual(noise(errors), []);
+      await page.close();
     });
-    assert.deepEqual([geo.inside, geo.uncovered, geo.cutByAncestor, geo.text], [true, true, false, true], JSON.stringify(geo));
-    assert.ok(geo.scroll[0] <= geo.scroll[1], `the parent of the mark is not cut (${geo.scroll})`);
-    const name = await card.locator("p.truncate").first().evaluate((el) => [el.scrollWidth, el.clientWidth, el.textContent]);
-    assert.ok(name[0] > name[1] && name[2] === LONG_GROUP_NAME, "the name of the group is cut by itself (and holds no mark)");
-    assert.deepEqual(noise(errors), []);
-    await page.close();
-  });
+  }
 }
+// ЭФ11: the same rule for every state of the card - the chip of the state first and the marks after it on ONE row, the left edge of the name; none of them is cut
+test("ЭФ11: every state of the card (waiting, cancelled, led by a substitute, an ordinary one, an extra one) - the row of the state under the name starts at the left edge of the name; nothing is cut", async () => {
+  const summary = answer("teacher_dashboard_waiting_cancellation");
+  const base = summary.todayLessons[0];
+  const cases = [
+    ["waiting", { ...summary, todayLessons: [{ ...base, groupName: NAME_45, purpose: "extra", purposeLabel: "Дополнительный" }] }],
+    ["cancelled", { ...summary, attendanceStates: summary.attendanceStates.map((s) => ({ ...s, cancellationKind: "centre", stateLabel: null })), todayLessons: [{ ...base, groupName: NAME_45, waiting: false }] }],
+    ["led by a substitute", { ...summary, attendanceStates: [], todayLessons: [{ ...base, groupName: NAME_45, replacedBy: { id: "s1", name: "Каримов Н." }, substitutionOutcome: null }] }],
+    ["ordinary extra", { ...summary, attendanceStates: [], todayLessons: [{ ...base, groupName: NAME_45, substitutionOutcome: null, purpose: "extra", purposeLabel: "Дополнительный", waiting: false }] }],
+  ];
+  for (const width of [1280, 375]) {
+    for (const [label, data] of cases) {
+      const { page } = await openDashboard(data, width);
+      const card = page.locator("div.rounded-3xl", { has: page.locator("h2:text('Расписание на сегодня')") }).locator("div.rounded-2xl.cursor-pointer").first();
+      await card.waitFor();
+      await card.scrollIntoViewIfNeeded();
+      const geo = await cardGeometry(card);
+      assert.ok(geo.stateRow !== null, `${label} ${width}: the row of the state exists`);
+      assert.ok(geo.lefts.every((x) => Math.abs(x - geo.lefts[0]) <= 1), `${label} ${width}: one left edge ${geo.lefts}`);
+      assert.ok(geo.seenAll && geo.nameLines <= 2, `${label} ${width}: ${JSON.stringify(geo)}`);
+      if (label === "ordinary extra") assert.ok(geo.rowTexts.includes("Дополнительный"), `${label}: the mark is on the row (${geo.rowTexts})`);
+      await page.close();
+    }
+  }
+});
+// ЭФ13: «Кабинет не указан» is not said on the card of the dashboard (a teacher does not assign a room); a room and «Zoom» stay
+test("ЭФ13: no room - no line «Кабинет не указан» on the card of the dashboard; the room and the online place are still said", async () => {
+  const summary = answer("teacher_dashboard_waiting_cancellation");
+  const base = { ...summary, attendanceStates: [] };
+  const lesson = (over) => ({ ...summary.todayLessons[0], substitutionOutcome: null, waiting: false, ...over });
+  const none = await openDashboard({ ...base, todayLessons: [lesson({ room: null })] });
+  assert.doesNotMatch(plain(await none.page.textContent("body")), /Кабинет не указан/);
+  assert.equal(await none.page.locator("svg.lucide-map-pin").count(), 0, "no row of the place");
+  await none.page.close();
+  const blank = await openDashboard({ ...base, todayLessons: [lesson({ room: "   " })] });
+  assert.doesNotMatch(plain(await blank.page.textContent("body")), /Кабинет не указан/);
+  await blank.page.close();
+  const room = await openDashboard({ ...base, todayLessons: [lesson({ room: "204" })] });
+  const text = plain(await room.page.textContent("body")); assert.ok(text.includes("204"), text.slice(text.indexOf("Расписание на сегодня"), text.indexOf("Расписание на сегодня") + 300));
+  await room.page.close();
+  const online = await openDashboard({ ...base, todayLessons: [lesson({ format: "online", room: null })] });
+  assert.match(plain(await online.page.textContent("body")), /Zoom/);
+  await online.page.close();
+});
+// ЭФ14: his cancelled lesson with a substitute on the dashboard says «Отменён» (not «Ведёт замена»)
+test("ЭФ14: the card of a lesson the substitute was to lead but it is CANCELLED says «Отменён», not «Ведёт замена: …»", async () => {
+  const summary = answer("teacher_dashboard_waiting_cancellation");
+  const gone = { ...summary, attendanceStates: summary.attendanceStates.map((s) => ({ ...s, cancellationKind: "centre", stateLabel: null })), todayLessons: [{ ...summary.todayLessons[0], waiting: false, replacedBy: { id: "s1", name: "Каримов Н." }, substitutionOutcome: { kind: "cancelled", movedTo: null } }] };
+  const { page } = await openDashboard(gone);
+  await page.waitForSelector("text=Отменён");
+  assert.equal(await page.locator('[data-testid="led-by-substitute"]').count(), 0);
+  await page.close();
+});

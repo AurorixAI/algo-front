@@ -258,7 +258,7 @@ test("#158 r2 (3): a lesson a substitute leads is grey «Ведёт замена
   assert.equal(A.ledByText("Каримов Н."), "Ведёт замена: Каримов Н.");
   assert.equal(A.ledByText(""), "Ведёт замена");
   const page = read("src/app/teacher/dashboard/page.tsx");
-  assert.match(page, /const ledByOtherTeacher = !isCancelled && Boolean\(l\.replacedBy\)/);
+  assert.match(page, /const ledByOtherTeacher = substituteLeads\(l, instanceStatus\)/);   // LESSON-TAILS-2 ЭФ15: the one rule `substituteLeads` (a cancelled lesson is not led by anybody)
   assert.match(page, /isCancelled \|\| ledByOtherTeacher\s+\? "bg-slate-50/);
   assert.match(page, /\) : ledByOtherTeacher \? \(\s+<span data-testid="led-by-substitute"/);
   // the grey badge stands before every red / amber one

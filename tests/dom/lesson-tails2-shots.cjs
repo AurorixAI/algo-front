@@ -18,10 +18,12 @@ const { answer } = require("../helpers/lesson-rules-answers.cjs");
 const suspicious = [];
 const heightOf = (w) => (w === 375 ? 812 : 900);
 const NAMES = ["Иванов Иван", "Петрова Мария", "Сидоров Пётр"];
-const LONG_NAMES = ["Эргашев-Муртазаев Камолиддин Шухратович", "Абдурахмонова-Нурматова Дилрабо Шерзодовна", "Хасанов-Тураев Акмалжон Бахтиёрович"];
+const LONG_NAMES = ["Эргашев-Муртазаев Камолиддин Шухратович (мл.)", "Абдурахмонова-Нурматова Дилрабо Шерзодовна", "Хасанов-Тураев Акмалжон Бахтиёрович (ст.)"];
 const LONG_GROUP = "Индивидуальный курс подготовки к олимпиаде по математике для учеников седьмых и восьмых классов";
-const restore = (names) => (r) => (r.path === "/auth/org/groups/g1/lessons/restore"
-  ? { json: { ok: true, restored: false, dryRun: true, returnedToReview: true, moneyEffects: { students: names.map((name, i) => ({ studentId: `s${i + 1}`, name, delta: -1 })), payroll: [], text: "Ученикам снимем перерасчёт за урок: всего 45 000 сум", dryRun: true }, deductions: names.map((name, i) => ({ studentId: `s${i + 1}`, name, amount: 15000 })) } }
+// the REAL shape of the answer of `lessons/restore` (`lesson_cancel.py`): `moneyEffects.students` is empty, `text` is `deduction_text`, `deductions` is a row per student with a recalculation (monthly payment)
+const DEDUCTION_TEXT = "Ученикам снимем перерасчёт за этот урок: всего 45 000 сум (3 ученика); урок снова ждёт отметки — в зарплату преподавателя он войдёт, когда его проведут";
+const restore = (names, { tails = false } = {}) => (r) => (r.path === "/auth/org/groups/g1/lessons/restore"
+  ? { json: { ok: true, restored: false, dryRun: true, returnedToReview: true, moneyEffects: { students: tails ? names.map((name, i) => ({ studentId: `s${i + 1}`, name, delta: -1 })) : [], payroll: [], text: DEDUCTION_TEXT, dryRun: true }, deductions: names.map((name, i) => ({ studentId: `s${i + 1}`, name, amount: 15000 })) } }
   : null);
 const restoreNone = (r) => (r.path === "/auth/org/groups/g1/lessons/restore" ? { json: { ok: true, restored: false, dryRun: true, moneyEffects: { students: [], payroll: [], text: "", dryRun: true }, deductions: [] } } : null);
 async function check(page, errors, label, selector = "body") {
@@ -60,9 +62,9 @@ const scheduleServer = (lessons, week, statuses = {}) => (r) => {
     const size = { width, height: heightOf(width) };
     const shot = async (page, name, full = true) => { await page.waitForTimeout(450); await page.screenshot({ path: path.join(out, `TAILS2-${name}-${width}.png`), fullPage: full }); };
     // Э1: the window and the panel of the lesson - 3 students (ordinary / long names), 0 rows
-    for (const [tag, names] of [["ordinary", NAMES], ["long", LONG_NAMES]]) {
+    for (const [tag, names, tails] of [["ordinary", NAMES, false], ["long", LONG_NAMES, false], ["long-tails", LONG_NAMES, true]]) {
       {
-        const { page, errors } = await openPage(browser, "money.entry.tsx", restore(names), size);
+        const { page, errors } = await openPage(browser, "money.entry.tsx", restore(names, { tails }), size);
         await page.evaluate(() => window.mount("review"));
         await page.waitForSelector('[data-testid="return-review-deductions"]');
         await check(page, errors, `Э1 window ${tag} ${width}`);
@@ -70,7 +72,7 @@ const scheduleServer = (lessons, week, statuses = {}) => (r) => {
         await page.close();
       }
       {
-        const { page, errors } = await openPage(browser, "money.entry.tsx", restore(names), size);
+        const { page, errors } = await openPage(browser, "money.entry.tsx", restore(names, { tails }), size);
         await page.evaluate(() => window.mount("sheet"));
         await page.click('[data-testid="sheet-restore"]');
         await page.fill("#sheet-reason", "центр работает, выходной отменили");
@@ -89,7 +91,7 @@ const scheduleServer = (lessons, week, statuses = {}) => (r) => {
       await page.close();
     }
     {
-      const pay = (r) => (r.path === "/auth/org/groups/g1/lessons/restore" ? { json: { ok: true, restored: false, dryRun: true, moneyEffects: { ...OWNER_EFFECTS, students: [OWNER_EFFECTS.students[0]], text: "…" }, deductions: [{ studentId: "st1", name: "Иванов Иван", amount: 15000 }] } } : null);
+      const pay = (r) => (r.path === "/auth/org/groups/g1/lessons/restore" ? { json: { ok: true, restored: false, dryRun: true, moneyEffects: { ...OWNER_EFFECTS, students: [], text: DEDUCTION_TEXT }, deductions: [{ studentId: "st1", name: "Иванов Иван", amount: 15000 }, { studentId: "st2", name: "Петрова Мария", amount: 15000 }] } } : null);
       const { page, errors } = await openPage(browser, "money.entry.tsx", pay, size);
       await page.evaluate(() => window.mount("review"));
       await page.waitForSelector('[data-testid="return-review-deductions"]');
@@ -109,14 +111,14 @@ const scheduleServer = (lessons, week, statuses = {}) => (r) => {
       await shot(page, `E2-column-menu-${kind}`, false);
       await page.close();
     }
-    // Э3: the schedule with a week that is NOT here (failed) and one that is awaited; the window of the plan of the week
+    // Э3 / ЭФ6-ЭФ8: the schedule with a week that is NOT here (failed - ONE banner; awaited - «Загружаем…»); the window of the plan of the week
     {
       const lessons = [1, 2, 3].map((n) => lessonOf(n));
       const failed = scheduleServer(lessons, () => ({ status: 500, json: { detail: "boom" } }));
       const { page, errors } = await openPage(browser, "lesson-tails.entry.tsx", failed, { ...size, today: DAY });
       await page.evaluate(() => window.mount("schedule", { id: "u1", role: "teacher", org_role: "teacher" }));
       await page.waitForSelector("text=Посещаемость сегодня");
-      await page.waitForSelector("text=/Неделя не загружена/");
+      await page.waitForSelector('text="Неделя не загружена"');
       await check(page, errors, `Э3 tile ${width}`);
       await shot(page, "E3-week-not-loaded-tile", false);
       await page.locator('button[aria-label="Открыть подробный план недели"]').click();
@@ -126,15 +128,28 @@ const scheduleServer = (lessons, week, statuses = {}) => (r) => {
       await page.locator('[role="dialog"]').getByRole("button", { name: /Закрыть|Отмена/ }).last().click();
       await page.waitForSelector('[role="dialog"]', { state: "detached" });
       await page.locator("button", { hasText: "На неделю" }).first().click();
-      await page.waitForSelector("text=/Неделя не загружена/");
+      await page.waitForSelector('button:has-text("Добавить в расписание")');
       await check(page, errors, `Э3 grid ${width}`);
-      await shot(page, "E3-week-not-loaded-grid", false);
+      await shot(page, "E3-week-not-loaded-grid", true);
       await page.close();
     }
-    // Э4: the plan of the week - 0 mine, 3 led by a substitute, 2 cancelled; ordinary and long names of the groups in the window
+    {
+      let release; const hold = new Promise((resolve) => { release = resolve; });
+      const awaited = scheduleServer([1, 2, 3].map((n) => lessonOf(n)), () => hold.then(() => ({ json: [] })));
+      const { page, errors } = await openPage(browser, "lesson-tails.entry.tsx", awaited, { ...size, today: DAY });
+      await page.evaluate(() => window.mount("schedule", { id: "u1", role: "teacher", org_role: "teacher" }));
+      await page.waitForSelector("text=Посещаемость сегодня");
+      await page.locator("button", { hasText: "На неделю" }).first().click();
+      await page.waitForSelector('[data-testid="week-grid-loading"]');
+      await check(page, errors, `Э3 awaited grid ${width}`);
+      await shot(page, "E3-week-awaited-grid", true);
+      release();
+      await page.close();
+    }
+    // Э4 / ЭФ9 / ЭФ14: the plan of the week - 0 of his own, 3 led by a substitute, 2 cancelled (one of them WITH a substitute); ordinary and long names of the groups in the window
     for (const [tag, group] of [["ordinary", null], ["long", LONG_GROUP]]) {
       const led = [1, 2, 3].map((n) => lessonOf(n, { replacedBy: { id: "s1", name: "Каримов Н." }, ...(group ? { groupName: group } : {}) }));
-      const cancelled = [4, 5].map((n) => lessonOf(n, group ? { groupName: group } : {}));
+      const cancelled = [lessonOf(4, group ? { groupName: group } : {}), lessonOf(5, { replacedBy: { id: "s1", name: "Каримов Н." }, ...(group ? { groupName: group } : {}) })];
       const all = [...led, ...cancelled];
       const statuses = Object.fromEntries(cancelled.map((l) => [`${DAY}_${l.id}`, "cancelled"]));
       const { page, errors } = await openPage(browser, "lesson-tails.entry.tsx", scheduleServer(all, () => ({ json: all }), statuses), { ...size, today: DAY });
@@ -144,12 +159,28 @@ const scheduleServer = (lessons, week, statuses = {}) => (r) => {
       await check(page, errors, `Э4 tile ${tag} ${width}`);
       await shot(page, `E4-plan-mixed-tile-${tag}`, false);
       await page.locator('button[aria-label="Открыть подробный план недели"]').click();
-      await page.waitForSelector('[role="dialog"]');
+      await page.waitForSelector('[data-testid="week-plan-row"]');
       await check(page, errors, `Э4 window ${tag} ${width}`, '[role="dialog"]');
       await shot(page, `E4-plan-mixed-window-${tag}`, false);
       await page.close();
     }
-    // Э7: the card of the dashboard - the marks under the name, ordinary and long names of the group (waiting extra; a lesson led by a substitute)
+    // ЭФ9: a week of everything - the tiles (planned, held, cancelled, moved, led) add up to the rows
+    {
+      const who = { id: "s1", name: "Каримов Н." };
+      const all = [lessonOf(1, { groupName: "Математика 7-А" }), lessonOf(2, { groupName: "Физика 8-Б" }), lessonOf(3), lessonOf(4, { replacedBy: who }), lessonOf(5, { replacedBy: who }), lessonOf(6, { replacedBy: who }),
+        lessonOf(7, { substitutionOutcome: { kind: "rescheduled", movedTo: { date: "2026-11-27", startTime: "10:00" } } })];
+      const statuses = { ...Object.fromEntries([all[2], all[3]].map((l) => [`${DAY}_${l.id}`, "cancelled"])), [`${DAY}_${all[0].id}`]: "completed", [`${DAY}_${all[6].id}`]: "cancelled" };
+      const { page, errors } = await openPage(browser, "lesson-tails.entry.tsx", scheduleServer(all, () => ({ json: all }), statuses), { ...size, today: DAY });
+      await page.evaluate(() => window.mount("schedule", { id: "u1", role: "teacher", org_role: "teacher" }));
+      await page.waitForSelector("text=Посещаемость сегодня");
+      await page.waitForSelector("text=/\\d+\\s*урок/");
+      await page.locator('button[aria-label="Открыть подробный план недели"]').click();
+      await page.waitForSelector('[data-testid="week-plan-row"]');
+      await check(page, errors, `ЭФ9 window sum ${width}`, '[role="dialog"]');
+      await shot(page, "E4-plan-sum-window", false);
+      await page.close();
+    }
+    // Э7 / ЭФ11-ЭФ13: the card of the dashboard - the name in two lines, under it ONE row (the chip of the state, then the marks); ordinary and long names; the states: waiting extra, cancelled, led by a substitute, an ordinary one
     for (const [tag, group] of [["ordinary", null], ["long", "Индивидуальный курс подготовки к олимпиаде по математике М23П З Замена"]]) {
       const summary = answer("teacher_dashboard_waiting_cancellation");
       const extra = { ...summary, todayLessons: summary.todayLessons.map((l) => ({ ...l, ...(group ? { groupName: group } : {}), purpose: "extra", purposeLabel: "Дополнительный", substitutionOutcome: { kind: "cancelled" } })) };
@@ -159,6 +190,24 @@ const scheduleServer = (lessons, week, statuses = {}) => (r) => {
       await page.waitForSelector('[data-testid="cancellation-waiting"]');
       await check(page, errors, `Э7 dashboard ${tag} ${width}`);
       await shot(page, `dash-waiting-extra-${tag}`, true);
+      await page.close();
+    }
+    {
+      const summary = answer("teacher_dashboard_waiting_cancellation");
+      const base = summary.todayLessons[0];
+      const long = "Индивидуальный курс подготовки к олимпиаде по математике М23П З Замена";
+      const many = { ...summary, attendanceStates: [], todayLessons: [
+        { ...base, id: "a1", groupName: long, startTime: "09:00", endTime: "09:45", purpose: "extra", purposeLabel: "Дополнительный", substitutionOutcome: null, waiting: false, room: "204" },
+        { ...base, id: "a2", groupName: "Математика 7-А", startTime: "10:00", endTime: "10:45", substitutionOutcome: null, waiting: false, room: null },
+        { ...base, id: "a3", groupName: long, startTime: "11:00", endTime: "11:45", substitutionOutcome: null, waiting: false, replacedBy: { id: "s1", name: "Каримов Н." }, room: null },
+        { ...base, id: "a4", groupName: "Физика 8-Б", startTime: "12:00", endTime: "12:45", substitutionOutcome: { kind: "cancelled", movedTo: null }, waiting: false, replacedBy: { id: "s1", name: "Каримов Н." }, room: null },
+      ] };
+      const server = (r) => (/\/teacher\/dashboard\/summary$/.test(r.path) ? { json: { ...many, attendanceStates: [{ ...summary.attendanceStates[0], lessonId: "a4", cancellationKind: "centre", stateLabel: null }] } } : r.path === "/exams/live-summary" ? { json: [] } : null);
+      const { page, errors } = await openPage(browser, "lesson-tails.entry.tsx", server, { ...size, today: summary.businessDate });
+      await page.evaluate(() => window.mount("dashboard"));
+      await page.waitForSelector("text=Расписание на сегодня");
+      await check(page, errors, `ЭФ11 dashboard states ${width}`);
+      await page.locator("div.rounded-3xl", { has: page.locator("h2:text('Расписание на сегодня')") }).screenshot({ path: path.join(out, `TAILS2-dash-states-${width}.png`) });
       await page.close();
     }
   }
