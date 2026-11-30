@@ -5,6 +5,7 @@ import { errorMessageOf, parseErrorBody, readErrorBody } from "./error-body";
 import { recordClientError, resetClientErrors, type SupportCard, type SupportCreateBody, type SupportCreated, type SupportFileInfo, type SupportItem } from "./support";
 import { listQuery } from "./substitutions";
 import type { LessonRulesOut, WaitingPreview as ChangeKindPreview } from "./lesson-rules";
+import type { ConfirmDebt } from "./issued-debt";
 import { serviceApiV1 } from "./api-base";
 import type {
   CandidatesOut,
@@ -314,10 +315,27 @@ async function api<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
     // request itself and is handled below like any response - it must not look like a lost session.
   }
 
+  // AUTH-GATE Р2-19: the server of the cabinet answers 503 + Retry-After at once when it is busy (nothing was done): a READ is asked again by the screen itself, up to twice, after the time the server named;
+  // a change is never repeated here - the person reads the server's own sentence and the window stays open with what was typed
+  for (let repeats = 0; response.status === 503 && repeats < AUTH_READ_REPEATS && isReadMethod(method) && retryAfterSeconds(response) !== undefined; repeats += 1) {
+    await staffBusySleep(staffBusyDelayMs(retryAfterSeconds(response)));
+    if (signal?.aborted) throw new DOMException("The request was aborted", "AbortError");
+    try {
+      response = await fetch(`${AUTH_API_V1}${endpoint}`, { method, headers, credentials: "include", cache: "no-store", body: body ? JSON.stringify(body) : undefined, signal });
+    } catch (cause) {
+      if (signal?.aborted) throw cause;
+      throw new ApiError(0, "Не удалось подключиться к сервису. Проверьте соединение и повторите попытку.");
+    }
+  }
+
   if (!response.ok) throw await apiErrorOf(response, { method, endpoint, fallback: SERVICE_UNAVAILABLE_MESSAGE });
 
   return response.json();
 }
+
+/** AUTH-GATE Р2-19: how many times a read of the cabinet is asked again after a busy 503 (the first try is not counted). */
+const AUTH_READ_REPEATS = 2;
+const isReadMethod = (method: string) => method.toUpperCase() === "GET" || method.toUpperCase() === "HEAD";
 
 /** Shown when the session could not be renewed for a reason that does not end it (limiter, server, network). */
 export const REFRESH_UNAVAILABLE_MESSAGE = "Не удалось продлить вход — проверьте связь и повторите";
@@ -1055,6 +1073,8 @@ export interface GroupAttendance {
   cancellationReasons?: Record<string, string>; // instance_key -> teacher-provided reason
   /** PAY-F: instance_key -> `centre` | `holiday` | `day_off` (cancelled by a day off of the centre); a cancellation without a kind (old / a move) is absent. */
   cancellationKinds?: Record<string, StoredCancellationKind>;
+  /** DAYOFF-2А С7: instance_key -> the reason of the LIVE day off that cancelled the lesson (present only for `day_off`; an old cancellation of a day off that was voided is `holiday` with no name). */
+  cancellationDayOffs?: Record<string, string>;
   /** Roster frozen when the concrete lesson was started. */
   rosterStudentIds?: Record<string, string[]>;
   /** Transferred-out students with attendance in the selected period. */
@@ -1770,7 +1790,7 @@ export const orgApi = {
     api<{ consequence: string; waiting?: boolean }>(`/auth/org/groups/${encodePathId(groupId)}/lessons/cancel-consequence?${new URLSearchParams(params).toString()}`, { signal }),
 
   /** W1 F3 (S5): «Вернуть урок» - a cancelled lesson that has not started is planned again (owner / administrator). */
-  restoreLesson: (groupId: string, body: { lessonId: string; lessonDate: string; reason: string; dryRun?: boolean; expectedKind?: StoredCancellationKind }, signal?: AbortSignal) =>
+  restoreLesson: (groupId: string, body: { lessonId: string; lessonDate: string; reason: string; dryRun?: boolean; expectedKind?: StoredCancellationKind; confirmDebts?: ConfirmDebt[] }, signal?: AbortSignal) =>
     api<RestoreLessonResult>(`/auth/org/groups/${encodePathId(groupId)}/lessons/restore`, { method: "POST", body, signal }),
 
   /** Money-1 A2: «Вернуть урок» of a HELD lesson (completed -> not held); `dryRun`: only what it does to money.  Owner / administrator with the money right. */
@@ -1792,7 +1812,7 @@ export const orgApi = {
    */
   changeCancellationKind: (
     groupId: string,
-    body: { lessonDate: string; lessonId: string; cancellationKind: CancellationKind; reason?: string; expectedKind?: StoredCancellationKind },
+    body: { lessonDate: string; lessonId: string; cancellationKind: CancellationKind; reason?: string; expectedKind?: StoredCancellationKind; confirmDebts?: ConfirmDebt[] },
     options: { dryRun?: boolean; signal?: AbortSignal } = {},
   ) =>
     api<{ ok: boolean; changed: boolean; cancellationKind: CancellationKind; version: number } & Partial<ChangeKindPreview>>(

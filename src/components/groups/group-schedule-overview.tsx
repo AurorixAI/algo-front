@@ -540,6 +540,7 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
             marks={lesson ? [...lessonMarks(attendance?.substitutionRequests?.[key], null), ...purposeMarks(lesson, { groupsBase: groupsBaseOf(viewerRole), groupId })] : []}
             requestHref={(requestId) => substitutionsHref(substitutionsPathFor(user), requestId)}
             cancellationKind={lessonState === "cancelled" ? attendance?.cancellationKinds?.[key] ?? null : null}
+            dayOffName={lessonState === "cancelled" ? attendance?.cancellationDayOffs?.[key] ?? null : null}
             actions={actions}
             markLock={markLock}
             assignLock={assignLock}

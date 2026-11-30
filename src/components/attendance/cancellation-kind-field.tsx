@@ -12,7 +12,7 @@ import { useCancelConsequence, type CancelConsequenceTarget } from "@/lib/use-ca
  * «перерасчёт» or nothing; the teacher: not paid), so the person sees what each choice does before pressing the button.  One field for every cancel dialog.  Only the owner and the
  * administrator choose (`canChooseKind`): a teacher sees nothing and always cancels «по вине центра».
  */
-export function CancellationKindField({ value, onChange, canChooseKind, name = "cancellation-kind", disabled = false, help, consequence = null, known = null }: {
+export function CancellationKindField({ value, onChange, canChooseKind, name = "cancellation-kind", disabled = false, help, consequence = null, known = null, holidayLine, holidayExtra = null }: {
   value: CancellationKind;
   onChange: (next: CancellationKind) => void;
   canChooseKind: boolean;
@@ -24,6 +24,9 @@ export function CancellationKindField({ value, onChange, canChooseKind, name = "
   consequence?: CancelConsequenceTarget | null;
   /** The window already holds the sentence (the dry run of «Урока не было»): the same line, no second request. */
   known?: { loading: boolean; text: string | null } | null;
+  /** DAYOFF-2А Э1: «Праздник, выходной» of a lesson that HAS a recalculation: the line under it is the pay of the teacher alone («Ученикам: без перерасчёта» would be false - the recalculation is taken away), and the card of the students stands inside the option. */
+  holidayLine?: string;
+  holidayExtra?: React.ReactNode;
 }) {
   const base = useId();
   const asked = useCancelConsequence(canChooseKind && consequence && !known ? consequence : null);
@@ -43,21 +46,24 @@ export function CancellationKindField({ value, onChange, canChooseKind, name = "
               className={`flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2.5 ${selected ? "border-primary-400 bg-primary-50" : "border-slate-200 bg-white hover:bg-slate-50"}`}
             >
               <Radio name={name} checked={selected} onChange={() => onChange(option.key)} aria-describedby={lineId} className="mt-0.5" />
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-slate-900">{option.label}</span>
                 <span id={lineId} className="mt-0.5 block text-xs leading-snug text-slate-700">
                   {option.key === "centre"
                     ? (centre.loading
                       ? <span role="status" aria-label="Считаем последствия" data-testid="cancellation-kind-students-loading" className="flex h-4 items-center"><SkeletonLine className="w-2/3" /></span>
                       : <span data-testid="cancellation-kind-students" className="block">{centre.text ?? option.students}</span>)
-                    : <span data-testid="cancellation-kind-students" className="block">{option.students}</span>}
+                    : holidayLine !== undefined
+                      ? <span data-testid="cancellation-kind-teacher-inline" className="block">{holidayLine}</span>
+                      : <span data-testid="cancellation-kind-students" className="block">{option.students}</span>}
                 </span>
+                {option.key === "holiday" && selected && holidayExtra}
               </span>
             </label>
           );
         })}
       </div>
-      <p data-testid="cancellation-kind-teacher" className="text-xs text-slate-700">{CANCELLATION_TEACHER_LINE}</p>
+      {holidayLine === undefined && <p data-testid="cancellation-kind-teacher" className="text-xs text-slate-700">{CANCELLATION_TEACHER_LINE}</p>}
     </fieldset>
   );
 }

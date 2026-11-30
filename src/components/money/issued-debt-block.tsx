@@ -1,0 +1,24 @@
+import { dayMonth, debtCell, type IssuedBlock } from "@/lib/issued-debt";
+
+/**
+ * DAYOFF-2А Э2 (maket К19, К20, К25): «Из этого перерасчёта уже выдано — возникнет долг».  The title and the words of every row are the server's; a row is the name of the student (it wraps by words, never cut),
+ * under it, quiet, the kind and the date of the money that was handed out («возврат 26.11», «перевод в «Г2» 26.11»), on the right «долг N» on ONE line.  Amber: a decision is needed (the button names the outcome).
+ */
+export function IssuedDebtBlock({ block }: { block: IssuedBlock }) {
+  return (
+    <section data-testid="issued-debt" aria-label={block.title} className="space-y-2.5 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-3 text-warning-900">
+      <h3 className="text-xs font-semibold" data-testid="issued-debt-title">{block.title}</h3>
+      <ul className="space-y-2" data-testid="issued-debt-rows">
+        {block.lines.map((line) => (
+          <li key={`${line.membershipId}|${line.kind}|${line.date}|${line.amount}`} data-testid="issued-debt-row">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 text-sm tabular-nums">
+              <span className="min-w-0 [overflow-wrap:anywhere]" data-testid="issued-debt-name">{line.name}</span>
+              <span className="shrink-0 whitespace-nowrap text-right font-semibold" data-testid="issued-debt-sum">{debtCell(line.debt)}</span>
+            </div>
+            <p className="mt-0.5 border-l-2 border-warning-300 pl-2 text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-kind">{`${line.kindText} ${dayMonth(line.date)}`}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

@@ -81,7 +81,7 @@ export function returnReviewDoneText(lessonDate: string): string {
   return `Урок ${formatWeekdayDate(lessonDate)} возвращён в «Уроки без отметки»`;
 }
 
-/** A lesson cancelled by hand that has begun and can go back to the review: not the original of a move, not cancelled by a day off (the day off is undone itself). */
+/** A lesson cancelled that has begun and can go back to the review: not the original of a move.  DAYOFF-2А Э3: a lesson of a LIVE day off offers it too - the server answers `RESTORE_DAY_OFF` in its own words (no «Повторить») and the window says it. */
 export function canReturnToReview(input: {
   moneyRight: boolean;
   archived: boolean;
@@ -93,7 +93,7 @@ export function canReturnToReview(input: {
 }): boolean {
   if (!input.moneyRight || input.archived) return false;
   if (input.state !== "cancelled" || !input.started) return false;
-  return !input.moved && input.cancelKind !== "day_off";
+  return !input.moved;
 }
 
 /** A held lesson that can go back to «не проведён»: the money right, an active group. */

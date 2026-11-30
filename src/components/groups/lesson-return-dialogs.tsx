@@ -30,6 +30,8 @@ import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-f
 import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
 import { DialogError } from "@/components/money/dialog-error";
 import { RestoreConsequences, useRestorePreview } from "./restore-consequences";
+import { IssuedDebtBlock } from "@/components/money/issued-debt-block";
+import { conflictBlockOf, confirmDebtsBody, issuedOfAnswer, labelWithDebt, type IssuedBlock } from "@/lib/issued-debt";
 
 export interface ReturnLessonTarget {
   groupId: string;
@@ -147,15 +149,21 @@ export function ReturnToReviewDialog({
   const { busy, error, setError, closed, run } = useDialogAction(key);
   // R3 #23: the dry run of the return (`dryRun: true`) says what it does to the deductions of the students and the saved sheets BEFORE the button can be pressed
   const { preview, retry } = useRestorePreview(target);
-  useEffect(() => { setReason(""); setReasonError(null); }, [key]);
+  // DAYOFF-2А Э2: what was handed out of the recalculation that goes away (the dry run), and the FRESH block of a 409 «список долгов изменился» (it replaces the first one; nothing is closed)
+  const [fresh, setFresh] = useState<{ block: IssuedBlock; message: string } | null>(null);
+  useEffect(() => { setReason(""); setReasonError(null); setFresh(null); }, [key]);
+  const issued = fresh?.block ?? (preview.status === "ready" ? issuedOfAnswer(preview.answer) : null);
 
   const submit = async () => {
     if (!target || busy || !effectsAllowConfirm(preview)) return;
     const problem = validateReturnReason(reason);
     if (problem) { setReasonError(problem); return; }
     await run(async () => {
-      const result = await orgApi.restoreLesson(target.groupId, { lessonId: target.lessonId, lessonDate: target.lessonDate, reason: reason.trim() });
+      const result = await orgApi.restoreLesson(target.groupId, { lessonId: target.lessonId, lessonDate: target.lessonDate, reason: reason.trim(), ...confirmDebtsBody(issued) });
       onDone(result, target);
+    }, (cause) => {
+      const changed = conflictBlockOf(cause);
+      if (changed) setFresh(changed);
     });
   };
 
@@ -169,7 +177,7 @@ export function ReturnToReviewDialog({
       footerClassName={CONFIRM_FOOTER_CLASS}
       footer={(
         <ConfirmFooter
-          primary={RETURN_TO_REVIEW_LABEL}
+          primary={labelWithDebt(RETURN_TO_REVIEW_LABEL, issued, RETURN_LESSON_LABEL)}
           submitFor="return-review-form"
           busy={busy}
           disabled={!effectsAllowConfirm(preview) || validateReturnReason(reason) !== null}
@@ -186,9 +194,11 @@ export function ReturnToReviewDialog({
           <p>{RETURN_REVIEW_PAY}</p>
         </div>
         <RestoreConsequences preview={preview} onRetry={retry} aboveLessonPanel={aboveLessonPanel} noneText={RETURN_REVIEW_NONE_TEXT} noneClassName="pb-3" />
+        {issued && <IssuedDebtBlock block={issued} />}
+        {fresh && fresh.message && <p role="status" data-testid="issued-debt-changed" className="text-xs font-medium text-warning-900">{fresh.message}</p>}
         <ReasonField id="return-review-reason" value={reason} onChange={(text) => { setReason(text); setReasonError(null); setError(null); }} disabled={busy} />
         {reasonError && <p role="alert" className="text-xs font-medium text-rose-700">{reasonError}</p>}
-        <DialogError error={error} closed={closed} text={returnErrorText} onReopened={() => { setError(null); retry(); }} aboveLessonPanel={aboveLessonPanel} />
+        <DialogError error={conflictBlockOf(error) ? null : error} closed={closed} text={returnErrorText} onReopened={() => { setError(null); retry(); }} aboveLessonPanel={aboveLessonPanel} />
       </form>
     </Modal>
   );

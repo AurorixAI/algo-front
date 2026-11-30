@@ -72,6 +72,14 @@ export function cancellationKindBody(kind: CancellationKind, canChoose: boolean)
   return canChoose ? { cancellationKind: kind } : {};
 }
 
+/** DAYOFF-2А Э3: the sheet of a lesson cancelled by a LIVE day off - how it comes back (the lessons to come only; the link is for the money right). */
+export const DAY_OFF_RETURN_HOW = "Чтобы вернуть урок, отмените выходной — вернутся все его будущие уроки.";
+export const DAY_OFF_LINK_LABEL = "Открыть выходные дни";
+/** Where the days off of the centre are given and cancelled: the owner's settings, the administrator's own settings page. */
+export function daysOffPathFor(user: { org_role?: string | null; role?: string | null } | null | undefined): string {
+  return user?.org_role === "owner" || user?.role === "owner" ? "/owner/settings?section=days_off" : "/admin/settings";
+}
+
 export const CHANGE_KIND_LABEL = "Изменить причину отмены";
 export const CHANGE_KIND_BUTTON = "Сохранить причину";
 
@@ -229,6 +237,8 @@ export const VOID_EXAMS_NOTE = "Если с этих уроков снимали
 export const NOT_RESTORED_TITLE = "Замена не вернётся — назначьте заново";
 /** A long list shows this many lessons first, then «Показать все N». */
 export const DAY_OFF_LIST_PREVIEW = 5;
+/** DAYOFF-2А Э5: the notice after a day off was given names the first three lessons that were NOT cancelled; «Показать все N» opens the rest. */
+export const DAY_OFF_NOTICE_PREVIEW = 3;
 export interface DayOffForDate {
   dayOff: DayOffOut | null;
 }
@@ -286,10 +296,9 @@ export function splitDaysOff<T extends Pick<DayOffOut, "dateFrom" | "dateTo" | "
   return { current, past, cancelled };
 }
 
-/** «Хайит · 21.10: 4 урока отменено, 1 нельзя» for the journal. */
-export function dayOffLine(day: DayOffOut, today?: string, withState = true): string {
-  // Э7: «отменён» is what the SERVER says (`active`); a live day off whose date has passed is only marked «прошёл» (the server still cancels it on request)
-  return `${day.reason} · ${dayOffSpan(day)}${!withState ? "" : !day.active ? " · отменён" : today && day.dateTo < today ? " · прошёл" : ""}`;
+/** «Хайит · 21.10»: the reason and the span; the state («отменён», «прошёл») is said by the section of the list (`splitDaysOff`), not by the line. */
+export function dayOffLine(day: DayOffOut): string {
+  return `${day.reason} · ${dayOffSpan(day)}`;
 }
 
 /** «ср, 21 октября · 10:00–11:00 · Группа 5» (+ « — идёт экзамен» for a lesson that is not cancelled): the ONE line of a lesson in every list of the two day-off windows (rule 48; re-audit С14: the one date utility). */
