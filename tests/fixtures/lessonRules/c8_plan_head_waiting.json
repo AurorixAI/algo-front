@@ -1,0 +1,38 @@
+{
+  "dateFrom": "2026-11-23",
+  "dateTo": "2026-11-23",
+  "cancellable": [],
+  "blocked": [],
+  "convertible": [
+    {
+      "groupId": "4eed6344-faca-55d0-a249-f152f87731bf",
+      "groupName": "Г",
+      "lessonId": "lesson-mon",
+      "date": "2026-11-23",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "reason": null,
+      "code": null
+    },
+    {
+      "groupId": "e52997e0-fcfc-5672-96b0-a3f39cdfafb7",
+      "groupName": "Г2",
+      "lessonId": "lesson-mon2",
+      "date": "2026-11-23",
+      "startTime": "14:00",
+      "endTime": "15:30",
+      "reason": null,
+      "code": null
+    }
+  ],
+  "keptCentre": [],
+  "keptWaiting": [],
+  "alreadyCancelled": 0,
+  "groups": 0,
+  "examServiceDown": false,
+  "substitutesNote": null,
+  "title": "Новых отмен не будет: 2 ждущие отмены станут праздником",
+  "examsNote": "Экзамены, снятые с уроков, при отмене выходного не вернутся — назначьте заново",
+  "moneyText": "Деньги учеников не изменятся: за выходной перерасчёта нет.",
+  "payrollText": "В зарплату преподавателей отменённые уроки не войдут."
+}

@@ -1,0 +1,30 @@
+{
+  "code": "RECALC_DEBTS_CHANGED",
+  "message": "Список долгов изменился: проверьте новый список и подтвердите его",
+  "issued": {
+    "title": "Из этого перерасчёта уже выдано — возникнет долг",
+    "lines": [
+      {
+        "membershipId": "1cfac117-1c6c-4b03-98b0-9bae51161a49",
+        "studentId": "30c4a151-eb2b-51e0-b923-770f3ff48ee1",
+        "kind": "refund",
+        "kindText": "возврат",
+        "date": "2026-11-26",
+        "amount": 50000,
+        "debt": 50000,
+        "groupName": "Г",
+        "debtGroupName": "Г",
+        "name": "Ученик1 Тест"
+      }
+    ],
+    "debts": [
+      {
+        "membershipId": "1cfac117-1c6c-4b03-98b0-9bae51161a49",
+        "debt": 50000
+      }
+    ],
+    "total": 50000,
+    "students": 1,
+    "text": "Из этого перерасчёта уже выдано — возникнет долг: всего 50 000 сум (1 ученик)"
+  }
+}

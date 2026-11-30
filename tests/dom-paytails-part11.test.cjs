@@ -127,7 +127,8 @@ test("п.3: the field of the reason of a cancelled / ended pause has a VISIBLE l
   const label = run.page.locator('label[for="pause-act-reason"]');
   assert.match(plain(await label.innerText()), /^Причина \(обязательно\)$/);
   assert.equal(await run.page.getByLabel("Причина (обязательно)").count(), 1, "the field is found by its label");
-  assert.ok((await label.boundingBox()).y < (await field.boundingBox()).y, "the label stands over the field");
+  const [labelBox, fieldBox] = await frameBoxes(label, field);
+  assert.ok(labelBox.y < fieldBox.y, "the label stands over the field");
   await run.page.close();
 });
 
@@ -282,6 +283,7 @@ test("п.6: a payment of a student who left, made from the card of the group, ch
 // ══ Б11.22: the finish after the acceptance of the screens ═══════════════════════════════════════════════════════════════════════
 const X2 = require("./helpers/paytails-fixture2.cjs");
 const F2 = require("./helpers/money2-fixture.cjs");
+const { frameBoxes } = require("./helpers/frame-boxes.cjs");
 const STALE_LINE = "Счёт изменился, пока окно было открыто. Проверьте числа и подтвердите ещё раз.";
 const STALE_409 = { status: 409, json: { detail: { code: "BALANCE_CHANGED", message: "Сумма изменилась, откройте окно заново", fresh: [] } } };
 

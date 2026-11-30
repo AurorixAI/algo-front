@@ -9,6 +9,7 @@ const { setup, plain, mount, OWNER, ADMIN } = require("./helpers/money2-w2.cjs")
 const { layoutProbe } = require("./helpers/layout-probe.cjs");
 const { readReal } = require("./helpers/paytails-part13.cjs");
 const { contract, pauseOf, pauseBefore, pauseServer, setWorld, currentWorld, worldDay, FIXTURE_DAY, day, dmy, dm } = require("./helpers/paytails-part16.cjs");
+const { frameBoxes } = require("./helpers/frame-boxes.cjs");
 
 // lesson 178: every test starts in the day of the world of the FIRST answers (24.11.2026); a test of another world (02.12.2026) says so with `setWorld(worldDay(name))` before it builds anything
 const test = (name, fn) => nodeTest(name, async (t) => { setWorld(FIXTURE_DAY); return fn(t); });
@@ -149,8 +150,8 @@ test("Э2': a live pause with locked days of a student who is IN the group (came
   const card = run.page.locator('[data-testid="pause-card"]');
   assert.equal(await card.getAttribute("data-state"), "running");
   assert.equal(plain(await card.locator('[data-testid="pause-locked-text"]').innerText()), plain(text), "the words of the server as they came");
-  const facts = await card.locator('[data-testid="pause-facts"]').boundingBox();
-  assert.ok(facts.y < (await card.locator('[data-testid="pause-locked-text"]').boundingBox()).y, "the facts first, the sentence under them");
+  const [facts, lockedText] = await frameBoxes(card.locator('[data-testid="pause-facts"]'), card.locator('[data-testid="pause-locked-text"]'));
+  assert.ok(facts.y < lockedText.y, "the facts first, the sentence under them");
   assert.equal(await card.getByRole("button", { name: "Закончить сегодня" }).count(), 0);
   assert.equal(await card.locator("button").count(), 1);
   assert.equal(await card.getByRole("button", { name: "Снять паузу целиком" }).count(), 1);
@@ -251,8 +252,9 @@ test("Э3 / Э6 / Э7' «Снять паузу целиком» (running): the s
   assert.deepEqual(await money(run.page, '[data-testid="pause-card-acting"]'), { heading: "За эти уроки снова нужно платить", rows: [["17.11–30.11 · 6 уроков, из них 3 уже прошли", "+300 000 сум"]], total: null, deferred: [], later: null, note: null });
   const label = acting.locator('label[for="pause-act-reason"]');
   assert.equal(plain(await label.innerText()), "Причина (обязательно)");
-  assert.ok((await acting.locator('[data-testid="pause-money"]').boundingBox()).y < (await label.boundingBox()).y, "the reason stands under the money");
-  assert.ok((await label.boundingBox()).y < (await acting.getByRole("button", { name: "Снять паузу целиком" }).boundingBox()).y, "and over the buttons");
+  const [moneyBox, labelBox, undoBox] = await frameBoxes(acting.locator('[data-testid="pause-money"]'), label, acting.getByRole("button", { name: "Снять паузу целиком" }));
+  assert.ok(moneyBox.y < labelBox.y, "the reason stands under the money");
+  assert.ok(labelBox.y < undoBox.y, "and over the buttons");
   assert.equal(await acting.getByRole("button", { name: "Снять паузу целиком" }).getAttribute("data-variant"), "primary", "Б11.47: the one main button of the confirmation");
   assert.equal(await acting.getByRole("button", { name: "Назад", exact: true }).getAttribute("data-variant"), "secondary");
   await acting.getByRole("button", { name: "Снять паузу целиком" }).click();
@@ -382,7 +384,8 @@ test("Э4 the past pauses: one quiet fold «Прошлые паузы · N» und
   const summary = run.page.locator('[data-testid="pause-past-summary"]');
   assert.equal(plain(await summary.innerText()), "Прошлые паузы · 3");
   assert.equal(await run.page.locator('[data-testid="pause-past"]').evaluate((element) => element.open), false);
-  assert.ok((await run.page.locator("#pause-reason").boundingBox()).y < (await summary.boundingBox()).y, "under the form");
+  const [reasonBox, summaryBox] = await frameBoxes(run.page.locator("#pause-reason"), summary);
+  assert.ok(reasonBox.y < summaryBox.y, "under the form");
   await summary.click();
   const rows = (await run.page.locator('[data-testid="pause-past-row"] [data-testid="pause-facts"]').allInnerTexts()).map(plain);
   assert.equal(rows.length, 3);
@@ -511,7 +514,8 @@ test("Э6 the lines under the rows: «Оплачено до станет …» a
   const text = plain(await box.innerText());
   assert.ok(text.includes("Оплачено до станет 30.11."), text);
   assert.ok(text.includes("Было: долг 600 000 сум → станет: долг 450 000 сум"), text);
-  assert.ok((await box.locator('[data-testid="pause-money-note"]').boundingBox()).y < (await box.getByText("Оплачено до станет 30.11.").boundingBox()).y, "under the rows and the note");
+  const [noteBox, paidBox] = await frameBoxes(box.locator('[data-testid="pause-money-note"]'), box.getByText("Оплачено до станет 30.11."));
+  assert.ok(noteBox.y < paidBox.y, "under the rows and the note");
   await footer(run.page).getByRole("button", { name: "Поставить на паузу" }).click();
   await run.page.waitForFunction(() => window.__log.some((line) => line.startsWith("changed:Пауза поставлена")));
   assert.equal(askedFor(run, "POST", /\/memberships\/m-a\/pauses$/, false).at(-1).body.first_day, day(0));
@@ -568,8 +572,8 @@ test("Э7 the warnings (backdated, attended lessons, payroll) are SEPARATE yello
   assert.match(lines[0], /^Пауза в прошлом: уроки \d\d\.\d\d–\d\d\.\d\d ученик не оплачивает, преподавателю они не засчитываются\.$/);
   assert.match(lines[1], /^Ученик был отмечен на уроках \d\d\.\d\d — на эти даты паузу поставить нельзя$/);
   assert.equal(lines[2], "Зарплата за ноябрь изменится — потом сохраните новую сумму");
-  const money = await run.page.locator('[data-testid="pause-calc"]').boundingBox();
-  assert.ok((await run.page.locator('[data-testid="pause-warnings"]').boundingBox()).y >= money.y + money.height - 1, "under the box of money, not inside it");
+  const [money, warningsBox] = await frameBoxes(run.page.locator('[data-testid="pause-calc"]'), run.page.locator('[data-testid="pause-warnings"]'));
+  assert.ok(warningsBox.y >= money.y + money.height - 1, "under the box of money, not inside it");
   assert.equal(await run.page.locator('[data-testid="pause-calc"] [data-testid="pause-warnings"]').count(), 0);
   await run.page.close();
 });
@@ -584,7 +588,8 @@ test("Э7 the failures of the calculation: a refusal with a code (the server's w
   assert.equal(await run.page.locator('[data-testid="pause-retry"]').count(), 0);
   assert.equal(await run.page.locator('button[form="pause-form"]').isDisabled(), true);
   assert.equal(await run.page.locator('[data-testid="pause-why"]').count(), 0, "said once, not over the button");
-  assert.ok((await run.page.locator('[data-testid="pause-calc"]').boundingBox()).y < (await run.page.locator("#pause-reason").boundingBox()).y, "under the dates (over the reason), where the cause is");
+  const [calcBox, reasonFieldBox] = await frameBoxes(run.page.locator('[data-testid="pause-calc"]'), run.page.locator("#pause-reason"));
+  assert.ok(calcBox.y < reasonFieldBox.y, "under the dates (over the reason), where the cause is");
   await run.page.close();
 
   let tries = 0;
@@ -860,10 +865,7 @@ test("stress_ Б11.45 Э2: the quiet lines (moved period, `charge_later`) stand 
   await run.page.waitForSelector("#pause-first");
   await fillOf(run.page, answer);
   await run.page.waitForSelector('[data-testid="pause-money"]');
-  const box = await run.page.locator('[data-testid="pause-money"]').boundingBox();
-  const total = await run.page.locator('[data-testid="pause-money-total"]').boundingBox();
-  const deferred = await run.page.locator('[data-testid="pause-money-deferred"]').boundingBox();
-  const later = await run.page.locator('[data-testid="pause-money-later"]').boundingBox();
+  const [box, total, deferred, later] = await frameBoxes(run.page.locator('[data-testid="pause-money"]'), run.page.locator('[data-testid="pause-money-total"]'), run.page.locator('[data-testid="pause-money-deferred"]'), run.page.locator('[data-testid="pause-money-later"]'));
   assert.ok(deferred.y >= total.y + total.height + 4, "under «Итого», with an offset");
   assert.ok(later.y > deferred.y, "the line of the period that is not charged yet after it");
   assert.ok(deferred.width > box.width * 0.9, "at the width of the block");
@@ -890,7 +892,8 @@ test("Б11.45 Э5 «Оплачено до станет …» is shown in the con
   await run.page.waitForSelector('[data-testid="pause-act-calc"]');
   const box = run.page.locator('[data-testid="pause-act-calc"]');
   assert.ok(plain(await box.innerText()).includes("Оплачено до станет 23.11."), plain(await box.innerText()));
-  assert.ok((await box.locator('[data-testid="pause-money-label"]').first().boundingBox()).y < (await box.getByText("Оплачено до станет 23.11.").boundingBox()).y, "under the rows");
+  const [labelRow, paidRow] = await frameBoxes(box.locator('[data-testid="pause-money-label"]'), box.getByText("Оплачено до станет 23.11."));
+  assert.ok(labelRow.y < paidRow.y, "under the rows");
   await run.page.close();
 });
 

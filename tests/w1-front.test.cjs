@@ -191,9 +191,9 @@ test("F3: the words and the call of «Вернуть урок»; every RESTORE_*
   assert.equal(text("REASON_REQUIRED"), "Укажите причину (не менее 3 символов)");
   assert.equal(text("TEACHER_BUSY", "Преподаватель занят").length > 0, true);
   const api = read("src/lib/api.ts");
-  assert.match(api, /restoreLesson: \(groupId: string, body: \{ lessonId: string; lessonDate: string; reason: string; dryRun\?: boolean; expectedKind\?: StoredCancellationKind \}, signal\?: AbortSignal\) =>\s+api<RestoreLessonResult>\(`\/auth\/org\/groups\/\$\{encodePathId\(groupId\)\}\/lessons\/restore`, \{ method: "POST", body, signal \}\)/);
+  assert.match(api, /restoreLesson: \(groupId: string, body: \{ lessonId: string; lessonDate: string; reason: string; dryRun\?: boolean; expectedKind\?: StoredCancellationKind; confirmDebts\?: ConfirmDebt\[\] \}, signal\?: AbortSignal\) =>\s+api<RestoreLessonResult>\(`\/auth\/org\/groups\/\$\{encodePathId\(groupId\)\}\/lessons\/restore`, \{ method: "POST", body, signal \}\)/);
   const sheet = read("src/components/groups/lesson-action-sheet.tsx");
-  assert.match(sheet, /orgApi\.restoreLesson\(groupId, \{ lessonId: lesson\.id, lessonDate: lesson\.date, reason: trimmed \}\)/);
+  assert.match(sheet, /orgApi\.restoreLesson\(groupId, \{ lessonId: lesson\.id, lessonDate: lesson\.date, reason: trimmed, \.\.\.confirmDebtsBody\(issued\) \}\)/);
   assert.match(sheet, /onChanged\("Урок возвращён", warningTexts\(restored\)\)/, "the toast; the note about the exams is under the form's field, not repeated as a warning");
   assert.doesNotMatch(sheet.replace(/\/\/.*$/gm, ""), /examsNote/, "R3 9: no examsNote toast after a restore");
   assert.match(sheet, /data-testid="sheet-restore"/);
@@ -607,7 +607,7 @@ test("R3 17: the move dialog runs lesson-move-check, and REQUEST_REJECTED switch
   assert.equal(lines.ok, false);
   assert.deepEqual(lines.lines, ["Администратор отклонил заявку по этому уроку"]);
   assert.equal(A.moveConfirmDisabled({ checking: false, failed: false, check: { ok: false } }), true, "the button is off on an answer that is not ok");
-  assert.match(sheet, /disabled=\{busy \|\| Boolean\(reasonProblem\) \|\| restoreWaits \|\| \(\(mode === "cancel" \|\| mode === "reschedule"\) && examState\.blocked\) \|\| \(mode === "reschedule" && confirmDisabled\)\}/);
+  assert.match(sheet, /disabled=\{busy \|\| Boolean\(reasonProblem\) \|\| restoreWaits \|\| kindWaits \|\| \(\(mode === "cancel" \|\| mode === "reschedule"\) && examState\.blocked\) \|\| \(mode === "reschedule" && confirmDisabled\)\}/);
 });
 
 test("R3 18 / 20: the rate hint reads the org role only; every code has words of its own", () => {

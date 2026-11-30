@@ -389,7 +389,7 @@ test("the toast of «Урока не было» said from the journal: `waiting`
   assert.equal(teacher.waiting, true);
   assert.deepEqual(TC.missedCancelToast("пн, 9 ноября", TC.notesOf({ ok: true, cancelled: true, warnings: [] })), { title: "Урок пн, 9 ноября отмечен как не состоявшийся", tone: "success" }, "waiting is absent: the cancellation is done");
   assert.deepEqual(TC.missedCancelToast("пн, 9 ноября", TC.notesOf({ ok: true, waiting: false, warnings: [{ message: "Замена снята" }] })).tone, "warning", "notes of the server make the toast a warning");
-  assert.equal(TC.cancelToastTitle(notes), "Отмена ждёт подтверждения");
+  assert.equal(TC.cancelToastTitle, undefined, "DAYOFF-2А Э4: the notes of the teacher's «Урока не было» stand in the window «Урок отменён» (tests/dom-dayoff2a-screens), not under a toast title");
 });
 
 test("FIX4-B3: foldRequests keeps every waiting row and the last 5 decided ones, the rest is folded", () => {

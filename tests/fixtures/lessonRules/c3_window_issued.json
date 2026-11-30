@@ -1,0 +1,66 @@
+{
+  "ok": true,
+  "dry_run": true,
+  "changed": true,
+  "from": "centre",
+  "to": "holiday",
+  "students": 0,
+  "per_student": null,
+  "total": 0,
+  "deductions": [],
+  "removed": [
+    {
+      "studentId": "30c4a151-eb2b-51e0-b923-770f3ff48ee1",
+      "amount": 50000,
+      "name": "Ученик1 Тест"
+    },
+    {
+      "studentId": "d9da1ed8-9a59-54d2-8fef-95a9d5941733",
+      "amount": 50000,
+      "name": "Ученик2 Тест"
+    },
+    {
+      "studentId": "7048b9ad-21ae-5129-9503-d43ab82cfc47",
+      "amount": 50000,
+      "name": "Ученик3 Тест"
+    }
+  ],
+  "removed_total": 150000,
+  "removed_students": 3,
+  "recalc_off": false,
+  "zero_reason": null,
+  "zero_text": null,
+  "issued": {
+    "title": "Из этого перерасчёта уже выдано — возникнет долг",
+    "lines": [
+      {
+        "membershipId": "1cfac117-1c6c-4b03-98b0-9bae51161a49",
+        "studentId": "30c4a151-eb2b-51e0-b923-770f3ff48ee1",
+        "kind": "refund",
+        "kindText": "возврат",
+        "date": "2026-11-26",
+        "amount": 50000,
+        "debt": 50000,
+        "groupName": "Г",
+        "debtGroupName": "Г",
+        "name": "Ученик1 Тест"
+      }
+    ],
+    "debts": [
+      {
+        "membershipId": "1cfac117-1c6c-4b03-98b0-9bae51161a49",
+        "debt": 50000
+      }
+    ],
+    "total": 50000,
+    "students": 1,
+    "text": "Из этого перерасчёта уже выдано — возникнет долг: всего 50 000 сум (1 ученик)"
+  },
+  "restore_allowed": true,
+  "age_days": 3,
+  "window_days": 7,
+  "teacher_can_mark": true,
+  "centre_text": "За этот урок никто из учеников не платит: перерасчёта нет. Преподавателю урок не оплачивается.",
+  "holiday_text": "Ученикам снимем перерасчёт: всего 150 000 сум (3 ученика). Преподавателю урок не оплачивается.",
+  "held_text": "Отмена снимается, урок отметит Иванов И. Деньги считаются как за обычный урок."
+}

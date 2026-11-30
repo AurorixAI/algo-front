@@ -16,6 +16,7 @@ import { OneOffDecisionsBlock } from "@/components/substitutions/one-off-decisio
 import { PayrollSheetPage } from "@/components/payroll/payroll-sheet-page";
 import { GroupAttendanceJournal } from "@/components/groups/group-attendance-journal";
 import { useToast } from "@/components/ui/toast";
+import { useCancelResult } from "@/components/teacher/cancel-result-dialog";
 import { DataTable } from "@/components/ui/data-table";
 import { MONTH_COLUMNS, PayrollMonthPage, TeacherRow } from "@/components/payroll/payroll-month-page";
 import { TableHeader } from "@/components/attendance/table-chrome";
@@ -61,6 +62,13 @@ function ToastProbe({ text, tone, details }: { text: string; tone: "success" | "
   const { showToast, toastNode } = useToast();
   React.useEffect(() => { showToast(text, tone, details); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <>{toastNode}</>;
+}
+
+/** DAYOFF-2А Э4: the window «Урок отменён» of the teacher (the real hook of the pages), opened by the test with the notes of the server. */
+function CancelResultProbe() {
+  const result = useCancelResult();
+  React.useEffect(() => { w.__showResult = result.show; }, [result.show]);
+  return <>{result.node}</>;
 }
 
 function ClosedMonthProbe() {
@@ -110,10 +118,13 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
       break;
     case "sheet":
       root.render(<LessonActionSheet
-        lesson={{ id: "l1", date: "2026-11-20", startTime: "16:00", endTime: "17:00", status: "cancelled" } as never}
+        lesson={{ id: "l1", date: "2026-11-20", startTime: "16:00", endTime: "17:00", status: "cancelled", ...(props.lesson ?? {}) } as never}
         groupId="g1" title="7-А Алгебра" subtitle="пт, 20 ноября · 16:00–17:00" teacherLine={null} actions={(props.actions ?? ["restore"]) as never}
         assignLabel={props.assignLabel} assignLock={props.assignLock ?? null} markLock={props.markLock ?? null}
-        cancellationKind={props.kind ?? "centre"} onClose={() => log("close")} onChanged={(text: string, notes?: string[]) => log(`changed:${text}:${(notes ?? []).join("|")}`)} onRefresh={() => log("refresh")} onReload={() => log("reload")} />);
+        cancellationKind={props.kind ?? "centre"} dayOffName={props.dayOffName ?? null} onClose={() => log("close")} onChanged={(text: string, notes?: string[]) => log(`changed:${text}:${(notes ?? []).join("|")}`)} onRefresh={() => log("refresh")} onReload={() => log("reload")} />);
+      break;
+    case "cancelResult":
+      root.render(<CancelResultProbe />);
       break;
     case "payout":
       root.render(<PayoutDialog open sheetId="s1" teacherName="Каримова К." month="2026-11" state={props.state} onClose={() => log("close")} onDone={() => log("done")} />);

@@ -168,8 +168,8 @@ test("Б5.1 + Б11.21 п.4: a payment came in / the midnight passed (409 `BALANC
   await run.page.waitForSelector('[data-testid="balance-stale"]');
   assert.equal(plain(await run.page.locator('[data-testid="balance-stale"]').innerText()), STALE_LINE);
   await run.page.waitForFunction(() => /Останется долг 430/.test(document.querySelector('[role="dialog"]')?.innerText.replace(/\s/g, " ") ?? ""));
-  const box = async (selector) => (await run.page.locator(selector).first().boundingBox()).y;
-  assert.ok(await box('[data-testid="balance-stale"]') < await box('[data-testid="settle-words"]'), "the sentence is above the numbers");
+  const [staleBox, wordsBox] = await frameBoxes(run.page.locator('[data-testid="balance-stale"]'), run.page.locator('[data-testid="settle-words"]'));
+  assert.ok(staleBox.y < wordsBox.y, "the sentence is above the numbers");
   assert.deepEqual(await log(run.page), ["stale:Сумма изменилась, откройте окно заново"], "the page is told; the window did not close");
   assert.equal(run.calls.filter((call) => call.method === "POST").length, 1, "one write attempt so far");
   assert.equal(run.calls.filter((call) => call.method === "GET" && /leave-preview/.test(call.path)).length, 2, "the numbers were read again");
@@ -344,6 +344,7 @@ test("LESSONS 155 (Б2.5): the bar of the window with an eight-digit forecast an
 // ── Б2.6: the words and the labels (frames 0, 11-13, 15-18) ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const PX = require("./helpers/paytails-fixture.cjs");
+const { frameBoxes } = require("./helpers/frame-boxes.cjs");
 const paymentsServer = (rows) => (r) => {
   if (r.path === "/auth/org/payments/summary") return { json: PX.SUMMARY };
   if (r.path === "/auth/org/payments/status") return { json: PX.page(rows, { total: rows.length, students: rows.length }) };

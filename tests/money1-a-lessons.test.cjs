@@ -37,7 +37,8 @@ test("the lesson sheet: a held lesson offers «Вернуть урок» and a l
   assert.deepEqual(SCA.scheduleCardActions({ ...cancelled, moneyRight: true }), ["returnReview"]);
   assert.deepEqual(SCA.scheduleCardActions({ ...cancelled, moneyRight: false }), []);
   assert.deepEqual(SCA.scheduleCardActions({ ...cancelled, moneyRight: true, moved: true }), [], "the original of a move is not returned");
-  assert.deepEqual(SCA.scheduleCardActions({ ...cancelled, moneyRight: true, cancelKind: "day_off" }), [], "a day off is undone by the day off itself");
+  assert.deepEqual(SCA.scheduleCardActions({ ...cancelled, moneyRight: true, cancelKind: "day_off" }), ["returnReview"], "DAYOFF-2А Э3: a lesson of a live day off that has begun offers «Вернуть на отметку» (the server answers RESTORE_DAY_OFF in its words, the window says it)");
+  assert.deepEqual(SCA.scheduleCardActions({ ...cancelled, date: "2026-11-20", moneyRight: true, cancelKind: "day_off" }), [], "a lesson to come under a live day off: the day off itself brings it back (the sheet says so)");
   assert.deepEqual(SCA.scheduleCardActions({ ...cancelled, date: "2026-11-20", moneyRight: true }), ["restore"], "a lesson that has not begun goes back to the schedule, as before");
   assert.deepEqual(SCA.scheduleCardActions({ ...completed, moneyRight: true, undoDecision: true }), ["journal", "returnHeld", "undoDecision"]);
   assert.deepEqual(SCA.scheduleCardActions({ ...completed, moneyRight: false, undoDecision: true }), ["journal"]);

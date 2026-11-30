@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "restored": true,
+  "lessonId": "lesson-mon",
+  "lessonDate": "2026-11-23",
+  "previousKind": "centre",
+  "examsNote": "Экзамены, снятые с урока при его отмене, не вернутся — назначьте их заново",
+  "warnings": [],
+  "returnedToReview": true,
+  "moneyEffects": {
+    "students": [],
+    "payroll": [],
+    "text": "Ученикам снимем перерасчёт за этот урок: всего 150 000 сум (3 ученика); урок снова ждёт отметки — в зарплату преподавателя он войдёт, когда его проведут",
+    "dryRun": true
+  },
+  "dryRun": true,
+  "deductions": [
+    {
+      "studentId": "40318348-c415-5c28-a740-117e40d5f8cc",
+      "amount": 50000,
+      "name": "Ученик1 Тест"
+    },
+    {
+      "studentId": "82703de3-c579-5844-8343-8eff4d6151b2",
+      "amount": 50000,
+      "name": "Ученик2 Тест"
+    },
+    {
+      "studentId": "e84c4f45-ccf1-5bb4-a1df-30f6577faedb",
+      "amount": 50000,
+      "name": "Ученик3 Тест"
+    }
+  ],
+  "issued": {
+    "title": "Из этого перерасчёта уже выдано — возникнет долг",
+    "lines": [
+      {
+        "membershipId": "5d1e8d08-b542-46d7-b673-3a4b96dcbc17",
+        "studentId": "40318348-c415-5c28-a740-117e40d5f8cc",
+        "kind": "refund",
+        "kindText": "возврат",
+        "date": "2026-11-26",
+        "amount": 50000,
+        "debt": 50000,
+        "groupName": "Г",
+        "debtGroupName": "Г",
+        "name": "Ученик1 Тест"
+      }
+    ],
+    "debts": [
+      {
+        "membershipId": "5d1e8d08-b542-46d7-b673-3a4b96dcbc17",
+        "debt": 50000
+      }
+    ],
+    "total": 50000,
+    "students": 1,
+    "text": "Из этого перерасчёта уже выдано — возникнет долг: всего 50 000 сум (1 ученик)"
+  }
+}

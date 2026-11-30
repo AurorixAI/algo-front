@@ -1,0 +1,8 @@
+{
+  "cancellationKinds": {
+    "2026-11-30_lesson-mon": "day_off"
+  },
+  "cancellationDayOffs": {
+    "2026-11-30_lesson-mon": "Хайит"
+  }
+}

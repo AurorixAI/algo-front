@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "dry_run": true,
+  "changed": true,
+  "from": "holiday",
+  "to": "centre",
+  "students": 3,
+  "per_student": 50000,
+  "total": 150000,
+  "deductions": [
+    {
+      "studentId": "32100eda-64a5-5f5f-9968-1c0e7f02e15c",
+      "amount": 50000,
+      "name": "Ученик1 Тест"
+    },
+    {
+      "studentId": "72fc4db8-611d-5465-853f-a3a7145e4baf",
+      "amount": 50000,
+      "name": "Ученик2 Тест"
+    },
+    {
+      "studentId": "fd6a4d6d-cb70-517f-bf72-b9c64f356b92",
+      "amount": 50000,
+      "name": "Ученик3 Тест"
+    }
+  ],
+  "removed": [],
+  "removed_total": 0,
+  "removed_students": 0,
+  "recalc_off": false,
+  "zero_reason": null,
+  "zero_text": null,
+  "issued": null,
+  "restore_allowed": true,
+  "age_days": 3,
+  "window_days": 7,
+  "teacher_can_mark": true,
+  "centre_text": "Перерасчёт 3 ученикам по 50 000 сум, всего 150 000 сум. Преподавателю урок не оплачивается.",
+  "holiday_text": "Ученикам: без перерасчёта. Преподавателю урок не оплачивается.",
+  "held_text": "Отмена снимается, урок отметит Иванов И. Деньги считаются как за обычный урок."
+}

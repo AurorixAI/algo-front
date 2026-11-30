@@ -1,0 +1,30 @@
+{
+  "dayOff": {
+    "id": "6ba6376f-53e2-4169-9942-f5080d75049b",
+    "dateFrom": "2026-11-26",
+    "dateTo": "2026-11-26",
+    "reason": "Хайит",
+    "createdAt": "2026-11-26T07:00:00",
+    "createdByName": "Усманов Улугбек",
+    "voidedAt": null,
+    "active": true,
+    "incomplete": false
+  },
+  "restored": [],
+  "kept": [
+    {
+      "groupId": "19c552cb-6cf4-5f83-8096-d05a6afdeb6e",
+      "groupName": "Г",
+      "lessonId": "one-off-9af93e2c638b42eb",
+      "date": "2026-11-26",
+      "startTime": "10:00",
+      "endTime": "10:40",
+      "reason": "Отменён вручную в день выходного",
+      "code": "hand_cancelled"
+    }
+  ],
+  "dryRun": true,
+  "summary": "Останутся отменёнными: 1 урок",
+  "examsNote": "",
+  "warnings": []
+}

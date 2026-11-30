@@ -2,7 +2,9 @@
 //  - an element whose content is wider than itself (`scrollWidth > clientWidth`) - also a scroll container that would scroll sideways (a tab bar says `data-allow-hscroll`);
 //  - a piece of text outside its nearest block box, or outside the screen;
 //  - the page itself wider than the screen.
-function layoutProbe(rootSelector) {
+async function layoutProbe(rootSelector) {
+  // DAYOFF-2А Р2-17: the fonts are loaded before the boxes are read (a late font moves every line; the probe runs in ONE frame after that)
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
   const root = document.querySelector(rootSelector) || document.body;
   const vw = window.innerWidth;
   const bad = [];
@@ -39,7 +41,8 @@ function layoutProbe(rootSelector) {
  * The tap targets smaller than 40 px (UX pack rule 6, `page.evaluate(touchTargets, rootSelector)`): a button, link, tab or field by its own box; a checkbox / radio by the tap zone of its wrapper
  * (`[data-touch-zone]`: the box grown by its invisible ::after) - the input itself is 18 px.  Returns the list of the small ones.
  */
-function touchTargets(rootSelector) {
+async function touchTargets(rootSelector) {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
   const root = document.querySelector(rootSelector) || document.body;
   const out = [];
   for (const el of root.querySelectorAll("button, a[href], [role=tab], select, input:not([type=hidden])")) {

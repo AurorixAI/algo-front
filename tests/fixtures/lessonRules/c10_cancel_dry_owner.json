@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "cancelled": true,
+  "version": 1,
+  "warnings": [],
+  "dryRun": true,
+  "deductions": [
+    {
+      "studentId": "355386eb-0334-52d9-8586-a9343e8378a2",
+      "amount": 50000,
+      "name": "Ученик2 Тест"
+    },
+    {
+      "studentId": "3d5ec1ae-c585-5928-90ba-597fcd028746",
+      "amount": 50000,
+      "name": "Ученик1 Тест"
+    },
+    {
+      "studentId": "3fc626ae-59b5-53de-ae85-a434021e8f78",
+      "amount": 50000,
+      "name": "Ученик3 Тест"
+    }
+  ],
+  "moneyEffects": {
+    "students": [],
+    "payroll": [],
+    "text": "Ученикам зачтётся по 50 000 сум",
+    "dryRun": true,
+    "deductions": [
+      {
+        "studentId": "355386eb-0334-52d9-8586-a9343e8378a2",
+        "amount": 50000,
+        "name": "Ученик2 Тест"
+      },
+      {
+        "studentId": "3d5ec1ae-c585-5928-90ba-597fcd028746",
+        "amount": 50000,
+        "name": "Ученик1 Тест"
+      },
+      {
+        "studentId": "3fc626ae-59b5-53de-ae85-a434021e8f78",
+        "amount": 50000,
+        "name": "Ученик3 Тест"
+      }
+    ]
+  },
+  "waiting": false,
+  "consequence": "Ученикам зачтётся по 50 000 сум"
+}
