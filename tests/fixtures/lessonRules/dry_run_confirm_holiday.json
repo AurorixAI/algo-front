@@ -4,10 +4,16 @@
   "changed": true,
   "from": "unconfirmed",
   "to": "holiday",
-  "students": 0,
-  "per_student": null,
-  "total": 0,
-  "deductions": [],
+  "added": {
+    "lines": [],
+    "total": 0,
+    "students": 0
+  },
+  "removed": {
+    "lines": [],
+    "total": 0,
+    "students": 0
+  },
   "recalc_off": false,
   "zero_reason": "holiday",
   "zero_text": "Праздник — перерасчёта нет.",

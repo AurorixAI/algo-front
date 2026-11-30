@@ -4,29 +4,32 @@
   "changed": true,
   "from": "centre",
   "to": "holiday",
-  "students": 0,
-  "per_student": null,
-  "total": 0,
-  "deductions": [],
-  "removed": [
-    {
-      "studentId": "afe54ce6-d965-5e8e-a008-c33a66c49bbb",
-      "amount": 50000,
-      "name": "Ученик1 Тест"
-    },
-    {
-      "studentId": "494c55c8-8cb8-5aea-90a0-2579cc2dec9f",
-      "amount": 50000,
-      "name": "Ученик2 Тест"
-    },
-    {
-      "studentId": "b03ef194-c64e-5c35-9cb5-efa07a361807",
-      "amount": 50000,
-      "name": "Ученик3 Тест"
-    }
-  ],
-  "removed_total": 150000,
-  "removed_students": 3,
+  "added": {
+    "lines": [],
+    "total": 0,
+    "students": 0
+  },
+  "removed": {
+    "lines": [
+      {
+        "studentId": "0bd0afc6-2ba4-5e66-90ab-55d66f33bf98",
+        "amount": 50000,
+        "name": "Ученик1 Тест"
+      },
+      {
+        "studentId": "fa5e3dc7-5683-50e3-ad2b-786befd5accd",
+        "amount": 50000,
+        "name": "Ученик2 Тест"
+      },
+      {
+        "studentId": "4bd3913e-e81f-5984-8159-f3a79e728eb9",
+        "amount": 50000,
+        "name": "Ученик3 Тест"
+      }
+    ],
+    "total": 150000,
+    "students": 3
+  },
   "recalc_off": false,
   "zero_reason": null,
   "zero_text": null,
@@ -35,7 +38,7 @@
   "age_days": 3,
   "window_days": 7,
   "teacher_can_mark": true,
-  "centre_text": "За этот урок никто из учеников не платит: перерасчёта нет. Преподавателю урок не оплачивается.",
+  "centre_text": "Ученикам зачтено по 50 000 сум. Преподавателю урок не оплачивается.",
   "holiday_text": "Ученикам снимем перерасчёт: всего 150 000 сум (3 ученика). Преподавателю урок не оплачивается.",
   "held_text": "Отмена снимается, урок отметит Иванов И. Деньги считаются как за обычный урок."
 }

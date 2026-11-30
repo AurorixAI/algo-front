@@ -12,12 +12,12 @@ export function SheetDayOffNote({ name, started, moneyRight }: { name: string | 
   const user = useAuthStore((state) => state.user);
   const how = !started && moneyRight;
   return (
-    <div data-testid="sheet-day-off" className="space-y-2">
+    <div data-testid="sheet-day-off" className="space-y-3">
       <div className="space-y-0.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 [overflow-wrap:anywhere]">
         <p data-testid="sheet-day-off-line">{name ? `Отменён выходным «${name}»` : "Отменён выходным"}</p>
         {how && <p data-testid="sheet-day-off-how">{DAY_OFF_RETURN_HOW}</p>}
       </div>
-      {how && <Link href={daysOffPathFor(user)} data-testid="sheet-day-off-link" className="inline-block text-sm font-semibold text-primary-700 hover:underline">{DAY_OFF_LINK_LABEL}</Link>}
+      {how && <Link href={daysOffPathFor(user)} data-testid="sheet-day-off-link" className="inline-block rounded-sm text-sm font-semibold text-primary-700 hover:underline">{DAY_OFF_LINK_LABEL}</Link>}
     </div>
   );
 }

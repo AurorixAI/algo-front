@@ -27,7 +27,7 @@ import { RETURN_REFUSED_WHY, returnDoneText, returnReviewDoneText } from "@/lib/
 import { EFFECTS_LOADING_TEXT, movedByOf, toastWithEffects } from "@/lib/money-effects";
 import { LessonReturnDialog, ReturnToReviewDialog } from "./lesson-return-dialogs";
 import { RestoreConsequences, restoreBlockSpeaks, useRestorePreview } from "./restore-consequences";
-import { effectsAllowConfirm } from "@/lib/money-preview";
+import { effectsAllowConfirm, isFinalRefusal } from "@/lib/money-preview";
 import { UndoDecisionDialog } from "./undo-decision-dialog";
 import { undoToastText } from "@/lib/one-off";
 import type { ExamBinding, MoveCheckOut } from "@/lib/substitution-types";
@@ -37,9 +37,9 @@ import { useMoneyRight } from "@/lib/use-money-right";
 import { SheetDayOffNote } from "./sheet-day-off-note";
 import { useMoneyPreview } from "@/lib/use-money-preview";
 import { DRY_RUN_REASON } from "@/lib/dry-run";
-import { IssuedDebtBlock } from "@/components/money/issued-debt-block";
+import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
 import { conflictBlockOf, confirmDebtsBody, issuedOfAnswer, labelWithDebt, type IssuedBlock } from "@/lib/issued-debt";
-import { kindChangeView } from "@/lib/kind-removal";
+import { centreTextOf, kindChangeView } from "@/lib/kind-removal";
 import { CancelConsequence } from "@/components/money/cancel-consequence-line";
 import { reasonProblemFor } from "@/lib/reason-rules";
 import { ChangeKindForm } from "./change-kind-form";
@@ -156,6 +156,8 @@ export function LessonActionSheet({
   const issued: IssuedBlock | null = mode === "kind" ? (debtsFresh?.block ?? kindView?.issued ?? null) : mode === "restore" ? (debtsFresh?.block ?? issuedOfAnswer(previewAnswer)) : null;
   const removal = kindView?.removal ?? null;
   const kindWaits = askKind && kindPreview.preview.status !== "ready";
+  // DAYOFF-2А ЭФ2: a refusal that a repeat cannot change - the sentence of the server and «Назад»; no field to fill in, no promise
+  const refused = (mode === "restore" && isFinalRefusal(restorePreview.preview)) || (mode === "kind" && askKind && isFinalRefusal(kindPreview.preview));
   // DAYOFF-2А Э3: a lesson cancelled by a LIVE day off is given back by the day off itself (a lesson to come: «отмените выходной»; the link is the money right's)
   const byDayOff = cancellationKind === "day_off";
   const dayOffStarted = lesson ? lessonHasStarted({ date: lesson.date, today, startTime: lesson.startTime || lesson.start_time || "" }) : false;
@@ -293,7 +295,9 @@ export function LessonActionSheet({
   return (
     <Modal
       open={lesson !== null}
-      title={title}
+      // ЭФ3: in the window of an action the title is the ACTION, under it the lesson (the group and the date); the menu keeps the lesson as the title
+      title={mode === "restore" ? SCHEDULE_ACTION_LABEL.restore : mode === "kind" ? CHANGE_KIND_LABEL : title}
+      description={mode === "restore" || mode === "kind" ? `${title} · ${subtitle}` : undefined}
       onClose={close}
       busy={busy}
       size="sm"
@@ -301,6 +305,7 @@ export function LessonActionSheet({
       footerClassName={MODAL_ACTIONS_FOOTER_CLASS}
       footer={mode === "menu"
         ? <ModalActions primary={null} onCancel={close} />
+        : refused ? <ModalActions primary={null} onCancel={() => { setMode("menu"); setError(null); }} cancelLabel="Назад" />
         : (
           <ModalActions
             primary={mode === "cancel" ? SCHEDULE_ACTION_LABEL.cancel : mode === "kind" ? labelWithDebt(CHANGE_KIND_BUTTON, issued, "Сохранить") : mode === "restore" ? labelWithDebt(SCHEDULE_ACTION_LABEL.restore, issued) : SCHEDULE_ACTION_LABEL.reschedule}
@@ -318,7 +323,7 @@ export function LessonActionSheet({
         <div className="space-y-4 pb-1">
           <div className="space-y-1 text-sm text-slate-600">
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>{subtitle}</span>
+              {mode !== "restore" && mode !== "kind" && <span>{subtitle}</span>}
               {badge && <span data-testid="sheet-badge" className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[11px] font-semibold ${badge.className}`}>{badge.label}</span>}
             </p>
             {teacherLine && <p className="font-medium text-slate-800">{teacherLine}</p>}
@@ -423,20 +428,22 @@ export function LessonActionSheet({
             </button>
           )}
 
-          {mode === "kind" && <ChangeKindForm kind={kind} onKind={setKind} reason={reason} onReason={(next) => { setError(null); setReason(next); }} busy={busy} removal={removal} issued={issued} preview={askKind ? kindPreview.preview : null} onRetry={kindPreview.retry} conflict={debtsFresh?.message || null} />}
+          {mode === "kind" && (refused ? <MoneyEffectsBlock preview={kindPreview.preview} onRetry={kindPreview.retry} aboveLessonPanel={aboveLessonPanel} /> : <ChangeKindForm kind={kind} onKind={setKind} reason={reason} onReason={(next) => { setError(null); setReason(next); }} busy={busy} removal={removal} issued={issued} preview={askKind ? kindPreview.preview : null} onRetry={kindPreview.retry} centre={askKind ? { loading: kindPreview.preview.status === "loading", text: centreTextOf(previewAnswer) } : null} conflict={debtsFresh?.message || null} />)}
 
-          {mode === "restore" && (
+          {mode === "restore" && (refused ? (
+            <RestoreConsequences preview={restorePreview.preview} onRetry={restorePreview.retry} aboveLessonPanel={aboveLessonPanel} />
+          ) : (
+            // ЭФ3: what changes (the total, the debt, the students) first, then the reason, then the button; the reason is not the first thing a person must answer before he sees the money
             <div className="space-y-3">
+              <RestoreConsequences preview={restorePreview.preview} onRetry={restorePreview.retry} aboveLessonPanel={aboveLessonPanel} issued={issued} /* Э2Ф1: the block speaks («не изменятся» / the rows) only to the person with the money right: for the others the server sends an empty block, and an empty block is not «nothing changes» */ silentWhenNone={!moneyRight && cancellationKind === "centre"} />
+              {debtsFresh?.message && <p role="status" data-testid="issued-debt-changed" className="text-xs font-medium text-warning-900">{debtsFresh.message}</p>}
               <div>
                 <label htmlFor="sheet-reason" className={LABEL}>{RESTORE_REASON_LABEL}</label>
                 <textarea id="sheet-reason" rows={2} value={reason} onChange={(event) => { setError(null); setReason(event.target.value); }} className={`${FIELD} resize-none`} />
               </div>
               <p data-testid="restore-note" className="text-xs leading-relaxed text-slate-500">{cancellationKind === "centre" && !(moneyRight && restoreBlockSpeaks(restorePreview.preview)) ? RESTORE_NOTE_CENTRE : RESTORE_NOTE}</p>
-              <RestoreConsequences preview={restorePreview.preview} onRetry={restorePreview.retry} aboveLessonPanel={aboveLessonPanel} /* Э2Ф1: the block speaks («не изменятся» / the rows) only to the person with the money right: for the others the server sends an empty block, and an empty block is not «nothing changes» */ silentWhenNone={!moneyRight && cancellationKind === "centre"} />
-              {issued && <IssuedDebtBlock block={issued} />}
-              {debtsFresh?.message && <p role="status" data-testid="issued-debt-changed" className="text-xs font-medium text-warning-900">{debtsFresh.message}</p>}
             </div>
-          )}
+          ))}
 
           {mode === "cancel" && (
             <div className="space-y-3">

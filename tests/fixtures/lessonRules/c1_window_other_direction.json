@@ -4,29 +4,32 @@
   "changed": true,
   "from": "holiday",
   "to": "centre",
-  "students": 3,
-  "per_student": 50000,
-  "total": 150000,
-  "deductions": [
-    {
-      "studentId": "32100eda-64a5-5f5f-9968-1c0e7f02e15c",
-      "amount": 50000,
-      "name": "Ученик1 Тест"
-    },
-    {
-      "studentId": "72fc4db8-611d-5465-853f-a3a7145e4baf",
-      "amount": 50000,
-      "name": "Ученик2 Тест"
-    },
-    {
-      "studentId": "fd6a4d6d-cb70-517f-bf72-b9c64f356b92",
-      "amount": 50000,
-      "name": "Ученик3 Тест"
-    }
-  ],
-  "removed": [],
-  "removed_total": 0,
-  "removed_students": 0,
+  "added": {
+    "lines": [
+      {
+        "studentId": "8ebeb636-c658-57a3-88d3-2fad0b92d508",
+        "amount": 50000,
+        "name": "Ученик1 Тест"
+      },
+      {
+        "studentId": "96bca490-f81e-5654-af85-b7c47ad980fa",
+        "amount": 50000,
+        "name": "Ученик2 Тест"
+      },
+      {
+        "studentId": "1b068580-a68f-51d8-a335-49fda0cd9dc6",
+        "amount": 50000,
+        "name": "Ученик3 Тест"
+      }
+    ],
+    "total": 150000,
+    "students": 3
+  },
+  "removed": {
+    "lines": [],
+    "total": 0,
+    "students": 0
+  },
   "recalc_off": false,
   "zero_reason": null,
   "zero_text": null,

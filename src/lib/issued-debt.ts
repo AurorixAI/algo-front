@@ -4,13 +4,16 @@
  * list «участие → долг» the person saw (`confirmDebts`), and when the list is no longer true the server answers 409 `RECALC_DEBTS_CHANGED` / `RECALC_DEBTS_REQUIRED` with the fresh block.
  * The screen says the words and the numbers of the server; it composes no sentence about money of its own (LESSONS 143, 201, 204).  Pure: no React.
  */
-import { formatMoney, groupDigits } from "./money-format";
+import { formatMoney } from "./money-format";
 
 /** One entry of the list the SAVE carries: the membership and the debt the person saw for it. */
 export interface ConfirmDebt { membershipId: string; debt: number }
 
 export interface IssuedLine {
   membershipId: string;
+  /** The membership the money went out of and the outflow itself (a refund / a transfer): the identity of a row (a student may have two). */
+  sourceMembershipId: string;
+  outflowId: string;
   studentId: string;
   /** `refund` | `transfer`; the words are `kindText` of the server («возврат», «перевод в «Г2»»). */
   kind: string;
@@ -43,7 +46,7 @@ export function issuedOf(value: unknown): IssuedBlock | null {
   for (const item of raw.lines as Array<Record<string, unknown>>) {
     if (!item || !isText(item.membershipId) || !isText(item.name) || !isNumber(item.debt)) return null;
     lines.push({
-      membershipId: item.membershipId, studentId: isText(item.studentId) ? item.studentId : "", kind: isText(item.kind) ? item.kind : "", kindText: isText(item.kindText) ? item.kindText : "",
+      membershipId: item.membershipId, sourceMembershipId: isText(item.sourceMembershipId) ? item.sourceMembershipId : item.membershipId, outflowId: isText(item.outflowId) ? item.outflowId : "", studentId: isText(item.studentId) ? item.studentId : "", kind: isText(item.kind) ? item.kind : "", kindText: isText(item.kindText) ? item.kindText : "",
       date: isText(item.date) ? item.date : "", amount: isNumber(item.amount) ? item.amount : 0, debt: item.debt, name: item.name,
     });
   }
@@ -93,7 +96,7 @@ export function dayMonth(iso: string): string {
   return match ? `${match[2]}.${match[1]}` : iso;
 }
 
-/** The row's debt on the right: «долг 50 000» (the sum with non-breaking spaces; the unit is in the button and the title). */
+/** The row's debt on the right: «долг 50 000 сум» (the sum is one word: non-breaking spaces, the unit stays with it). */
 export function debtCell(debt: number): string {
-  return `долг ${groupDigits(String(Math.round(debt)))}`;
+  return `долг ${formatMoney(debt)}`;
 }

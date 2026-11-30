@@ -4,56 +4,62 @@
   "changed": true,
   "from": "unconfirmed",
   "to": "centre",
-  "students": 9,
-  "per_student": 50000,
-  "total": 450000,
-  "deductions": [
-    {
-      "studentId": "39d8d019-5159-5e02-a642-88bcc39520f3",
-      "amount": 50000,
-      "name": "Валиев Тимур"
-    },
-    {
-      "studentId": "50ef3c1b-d0ba-5f3d-8220-0337a0632b7c",
-      "amount": 50000,
-      "name": "Ерматова Нодира"
-    },
-    {
-      "studentId": "51dff0c4-3e0f-55dc-9e8d-a35ff2f7c9d4",
-      "amount": 50000,
-      "name": "Бекова Мадина"
-    },
-    {
-      "studentId": "6c82441d-8fae-5640-a9ca-acee7c797922",
-      "amount": 50000,
-      "name": "Абдуллаев Азиз"
-    },
-    {
-      "studentId": "6ec1197f-9b6c-5df5-98f7-54993bc13af7",
-      "amount": 50000,
-      "name": "Жураев Сардор"
-    },
-    {
-      "studentId": "9b3c7559-f8d1-5793-8934-be6fde5479a8",
-      "amount": 50000,
-      "name": "Гафурова Лола"
-    },
-    {
-      "studentId": "c21c242d-d677-5e8c-b0bb-bb8d11645820",
-      "amount": 50000,
-      "name": "Давронов Санжар"
-    },
-    {
-      "studentId": "e98f1d3b-0a90-5752-8323-bae43d52e902",
-      "amount": 50000,
-      "name": "Каримов Умид"
-    },
-    {
-      "studentId": "f90cacfc-1ffa-52f3-8b99-6014119447e8",
-      "amount": 50000,
-      "name": "Исмоилова Зарина"
-    }
-  ],
+  "added": {
+    "lines": [
+      {
+        "studentId": "39d8d019-5159-5e02-a642-88bcc39520f3",
+        "amount": 50000,
+        "name": "Валиев Тимур"
+      },
+      {
+        "studentId": "50ef3c1b-d0ba-5f3d-8220-0337a0632b7c",
+        "amount": 50000,
+        "name": "Ерматова Нодира"
+      },
+      {
+        "studentId": "51dff0c4-3e0f-55dc-9e8d-a35ff2f7c9d4",
+        "amount": 50000,
+        "name": "Бекова Мадина"
+      },
+      {
+        "studentId": "6c82441d-8fae-5640-a9ca-acee7c797922",
+        "amount": 50000,
+        "name": "Абдуллаев Азиз"
+      },
+      {
+        "studentId": "6ec1197f-9b6c-5df5-98f7-54993bc13af7",
+        "amount": 50000,
+        "name": "Жураев Сардор"
+      },
+      {
+        "studentId": "9b3c7559-f8d1-5793-8934-be6fde5479a8",
+        "amount": 50000,
+        "name": "Гафурова Лола"
+      },
+      {
+        "studentId": "c21c242d-d677-5e8c-b0bb-bb8d11645820",
+        "amount": 50000,
+        "name": "Давронов Санжар"
+      },
+      {
+        "studentId": "e98f1d3b-0a90-5752-8323-bae43d52e902",
+        "amount": 50000,
+        "name": "Каримов Умид"
+      },
+      {
+        "studentId": "f90cacfc-1ffa-52f3-8b99-6014119447e8",
+        "amount": 50000,
+        "name": "Исмоилова Зарина"
+      }
+    ],
+    "total": 450000,
+    "students": 9
+  },
+  "removed": {
+    "lines": [],
+    "total": 0,
+    "students": 0
+  },
   "recalc_off": false,
   "zero_reason": null,
   "zero_text": null,

@@ -4,10 +4,16 @@
   "changed": true,
   "from": "unconfirmed",
   "to": "centre",
-  "students": 0,
-  "per_student": null,
-  "total": 0,
-  "deductions": [],
+  "added": {
+    "lines": [],
+    "total": 0,
+    "students": 0
+  },
+  "removed": {
+    "lines": [],
+    "total": 0,
+    "students": 0
+  },
   "recalc_off": true,
   "zero_reason": null,
   "zero_text": null,

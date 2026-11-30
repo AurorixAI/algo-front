@@ -23,7 +23,7 @@ export const RETURN_LESSON_EXPLAIN = "Урок станет «не провед�
 export const RETURN_REVIEW_TITLE = "Вернуть урок на отметку?";
 export const RETURN_REVIEW_EXPLAIN = "Урок снова появится в «Уроки без отметки»: отметьте на нём посещаемость или отмените его заново.";
 /** UX pack №20: the dry run of the return says WHOSE recalculation for the cancelled lesson goes away and by how much (the money right only); the word of the dictionary is «перерасчёт». */
-export const DEDUCTIONS_TITLE = "Ученикам снимем перерасчёт за этот урок";
+export const DEDUCTIONS_TITLE = "Ученикам снимем перерасчёт";
 
 export interface DeductionLine {
   studentId: string;

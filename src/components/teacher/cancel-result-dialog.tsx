@@ -9,7 +9,7 @@ export const CANCEL_RESULT_TITLE = "Урок отменён";
 export const CANCEL_RESULT_CLOSE = "Понятно";
 
 /**
- * DAYOFF-2А Э4 (К22): what the server says after the teacher's «Урока не было» («26.11 — выходной день центра (Хайит). Урок отменён.»; «Отмену подтвердит администратор…») stands INSIDE a window «Урок отменён» with one button «Понятно»,
+ * DAYOFF-2А Э4 (К22): what the server says after the teacher's «Урока не было» («26.11 — выходной день центра (Хайит)»; «Отмену подтвердит администратор. Отменённый урок в зарплату не входит.») stands INSIDE a window «Урок отменён» with one button «Понятно»,
  * not in a strip under the dimmed panel.  The words are the server's, one paragraph per note; a teacher gets no word about money that the server did not say to him.
  */
 export function useCancelResult(): { node: React.ReactNode; show: (notes: string[]) => void } {

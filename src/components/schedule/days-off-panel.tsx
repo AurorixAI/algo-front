@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarOff, Loader2 } from "lucide-react";
 import { orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
-import { DAY_OFF_NOTICE_PREVIEW, DAY_OFF_NO_RIGHT_TEXT, NOT_RESTORED_TITLE, VOID_EXAMS_NOTE, WAITING_AGAIN_TITLE, dayOffLessonLine, dayOffLine, dayOffNotRestoredLine, dayOffSpan, keptBlock, keptSplit, sortDayOffLessons, splitDaysOff, type DayOffApplied, type DayOffOut, type DayOffVoided } from "@/lib/payf";
+import { DAY_OFF_NOTICE_PREVIEW, DAY_OFF_NO_RIGHT_TEXT, NOT_RESTORED_TITLE, VOID_EXAMS_NOTE, WAITING_AGAIN_TITLE, dayOffLessonParts, dayOffLine, dayOffNotRestoredLine, dayOffSpan, keptBlock, keptSplit, sortDayOffLessons, splitDaysOff, type DayOffApplied, type DayOffOut, type DayOffVoided } from "@/lib/payf";
 import Link from "next/link";
 import { Modal } from "@/components/ui/modal";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
@@ -21,6 +21,18 @@ function notRestoredLines(result: Pick<DayOffVoided, "restored" | "warnings">): 
     return { key: `${warning.groupId}-${warning.lessonId}-${warning.date}`, text: dayOffNotRestoredLine(warning, result.restored), date: warning.date ?? "", startTime: warning.startTime ?? lesson?.startTime ?? null, groupName: warning.groupName ?? lesson?.groupName ?? "" };
   });
   return sortDayOffLessons(rows).map(({ key, text }) => ({ key, text }));
+}
+
+/** A line of the notice under the list: «дата · время · группа» and its reason (the server's sentence), if it has one. */
+interface NoticeLine { key: string; head: string; reason: string | null }
+
+/**
+ * DAYOFF-2А ЭФ9: the reason that is the SAME for every line (a past lesson: «Урок уже прошёл или идёт…») is said once, under the list; different reasons stand under their own lines.  The number of lines is the number
+ * of lessons the server named (`blocked`), and «Показать все N» says that same number.
+ */
+export function commonReasonOf(lines: ReadonlyArray<Pick<NoticeLine, "reason">>): string | null {
+  const first = lines[0]?.reason ?? null;
+  return first !== null && lines.length > 1 && lines.every((line) => line.reason === first) ? first : null;
 }
 
 /** What «Отменить выходной» would do, in words: the sum, the lessons that come back, the ones that stay, the substitutes that do not return, the note about exams (only when something comes back). */
@@ -116,7 +128,7 @@ export function DaysOffPanel() {
   const [pastOpen, setPastOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   /** What the cancellation of a day off left to do: the lessons that came back without their substitute. */
-  const [noticeLines, setNoticeLines] = useState<string[]>([]);
+  const [noticeLines, setNoticeLines] = useState<NoticeLine[]>([]);
   const [noticeLabel, setNoticeLabel] = useState("");
   /** Э5: the list of the lessons that were NOT cancelled shows the first three; «Показать все N» opens the rest. */
   const [noticeAll, setNoticeAll] = useState(false);
@@ -139,10 +151,11 @@ export function DaysOffPanel() {
   const unfinished = unfinishedLocal ?? (days ?? []).find((day) => day.active && day.incomplete) ?? null;
   const [continuing, setContinuing] = useState(false);
   const continuingRef = useRef(false);        // a second press in the same tick sees the state of the first one (rule 27)
+  const sameReason = commonReasonOf(noticeLines);
   const created = (result: DayOffApplied) => {
     // W1: the lessons that were NOT cancelled are named with their reasons (started, held, a one-off set on purpose…), not only counted
     setNoticeAll(false);
-    setNoticeLines(result.blocked.map(dayOffLessonLine));
+    setNoticeLines(result.blocked.map((lesson, index) => ({ key: `${lesson.groupId}-${lesson.lessonId}-${lesson.date}-${index}`, ...dayOffLessonParts(lesson) })));
     setNoticeLabel("Не отменены:");
     setNoticeWaiting(false);
     setNotice(result.summary);
@@ -166,7 +179,7 @@ export function DaysOffPanel() {
   };
   const voided = (result: DayOffVoided) => {
     setNoticeAll(false);
-    setNoticeLines(notRestoredLines(result).map((line) => line.text));
+    setNoticeLines(notRestoredLines(result).map((line) => ({ key: line.key, head: line.text, reason: null })));
     setNoticeLabel(`${NOT_RESTORED_TITLE}:`);
     setNoticeWaiting(result.kept.some((lesson) => lesson.code === "waiting_again"));
     setNotice(result.summary);
@@ -187,7 +200,14 @@ export function DaysOffPanel() {
           <p>{notice}</p>
           {noticeWaiting && <p><Link href={substitutionsPathFor(user)} data-testid="day-off-notice-substitutions" className="font-semibold underline underline-offset-2 hover:no-underline">Открыть в „Заменах“</Link></p>}
           {noticeLines.length > 0 && <p className="font-semibold">{noticeLabel}</p>}
-          {noticeLines.length > 0 && <ul data-testid="day-off-notice-lines" className="list-disc space-y-0.5 pl-4 [overflow-wrap:anywhere]">{(noticeAll ? noticeLines : noticeLines.slice(0, DAY_OFF_NOTICE_PREVIEW)).map((line) => <li key={line}>{line}</li>)}</ul>}
+          {noticeLines.length > 0 && (
+            <ul data-testid="day-off-notice-lines" className="list-disc space-y-1 pl-4 [overflow-wrap:anywhere]">
+              {(noticeAll ? noticeLines : noticeLines.slice(0, DAY_OFF_NOTICE_PREVIEW)).map((line) => (
+                <li key={line.key}>{line.head}{line.reason !== null && sameReason === null && <span data-testid="day-off-notice-reason" className="block font-normal text-amber-800">{line.reason}</span>}</li>
+              ))}
+            </ul>
+          )}
+          {sameReason !== null && <p data-testid="day-off-notice-common-reason" className="font-normal text-amber-800 [overflow-wrap:anywhere]">{sameReason}</p>}
           {noticeLines.length > DAY_OFF_NOTICE_PREVIEW && (
             <button type="button" onClick={() => setNoticeAll((previous) => !previous)} aria-expanded={noticeAll} data-testid="day-off-notice-toggle" className="font-semibold underline underline-offset-2 hover:no-underline">
               {noticeAll ? "Свернуть" : `Показать все ${noticeLines.length}`}

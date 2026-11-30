@@ -5,8 +5,10 @@
     "title": "Из этого перерасчёта уже выдано — возникнет долг",
     "lines": [
       {
-        "membershipId": "1cfac117-1c6c-4b03-98b0-9bae51161a49",
-        "studentId": "30c4a151-eb2b-51e0-b923-770f3ff48ee1",
+        "membershipId": "4a3c230a-01b1-4dda-a549-69001f4dfca4",
+        "sourceMembershipId": "4a3c230a-01b1-4dda-a549-69001f4dfca4",
+        "outflowId": "3080473b-1188-489d-b4d9-a64373b11647",
+        "studentId": "891f9e85-726c-5ac5-ad6b-92cf66ff1823",
         "kind": "refund",
         "kindText": "возврат",
         "date": "2026-11-26",
@@ -19,7 +21,7 @@
     ],
     "debts": [
       {
-        "membershipId": "1cfac117-1c6c-4b03-98b0-9bae51161a49",
+        "membershipId": "4a3c230a-01b1-4dda-a549-69001f4dfca4",
         "debt": 50000
       }
     ],

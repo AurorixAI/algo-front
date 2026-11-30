@@ -19,7 +19,7 @@ import {
   returnTitle,
   validateReturnReason,
 } from "@/lib/lesson-return";
-import { effectsAllowConfirm } from "@/lib/money-preview";
+import { effectsAllowConfirm, isFinalRefusal } from "@/lib/money-preview";
 import { EFFECTS_LOADING_TEXT } from "@/lib/money-effects";
 import { useMoneyPreview } from "@/lib/use-money-preview";
 import { useDialogAction } from "@/lib/use-dialog-action";
@@ -27,11 +27,11 @@ import type { ReturnHeldLessonResult, RestoreLessonResult } from "@/lib/ops-b-ty
 import { REASON_MAX } from "@/lib/payments";
 import { DRY_RUN_REASON } from "@/lib/dry-run";
 import { Modal } from "@/components/ui/modal";
+import { ModalActions } from "@/components/ui/modal-actions";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
 import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
 import { DialogError } from "@/components/money/dialog-error";
 import { RestoreConsequences, useRestorePreview } from "./restore-consequences";
-import { IssuedDebtBlock } from "@/components/money/issued-debt-block";
 import { conflictBlockOf, confirmDebtsBody, issuedOfAnswer, labelWithDebt, type IssuedBlock } from "@/lib/issued-debt";
 
 export interface ReturnLessonTarget {
@@ -154,6 +154,8 @@ export function ReturnToReviewDialog({
   const [fresh, setFresh] = useState<{ block: IssuedBlock; message: string } | null>(null);
   useEffect(() => { setReason(""); setReasonError(null); setFresh(null); }, [key]);
   const issued = fresh?.block ?? (preview.status === "ready" ? issuedOfAnswer(preview.answer) : null);
+  // ЭФ2: a refusal that a repeat cannot change (a live day off, no money right, before the start of the accounting, a closed month) is the sentence of the server and «Закрыть»: no field, no promise
+  const refused = isFinalRefusal(preview);
 
   const submit = async () => {
     if (!target || busy || !effectsAllowConfirm(preview)) return;
@@ -176,7 +178,7 @@ export function ReturnToReviewDialog({
       busy={busy}
       aboveLessonPanel={aboveLessonPanel}
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={(
+      footer={refused ? <ModalActions primary={null} onCancel={onClose} cancelLabel="Закрыть" testId="return-review-close" /> : (
         <ConfirmFooter
           primary={labelWithDebt(RETURN_TO_REVIEW_LABEL, issued, RETURN_LESSON_LABEL)}
           submitFor="return-review-form"
@@ -190,16 +192,21 @@ export function ReturnToReviewDialog({
       )}
     >
       <form id="return-review-form" onSubmit={(event) => { event.preventDefault(); event.stopPropagation(); void submit(); }} className="space-y-3 pb-2" noValidate>
-        <div className="space-y-1 text-sm leading-6 text-slate-700">
-          <p>{RETURN_REVIEW_EXPLAIN}</p>
-          <p>{RETURN_REVIEW_PAY}</p>
-        </div>
-        <RestoreConsequences preview={preview} onRetry={retry} aboveLessonPanel={aboveLessonPanel} noneText={RETURN_REVIEW_NONE_TEXT} noneClassName="pb-3" />
-        {issued && <IssuedDebtBlock block={issued} />}
-        {fresh && fresh.message && <p role="status" data-testid="issued-debt-changed" className="text-xs font-medium text-warning-900">{fresh.message}</p>}
-        <ReasonField id="return-review-reason" value={reason} onChange={(text) => { setReason(text); setReasonError(null); setError(null); }} disabled={busy} />
-        {reasonError && <p role="alert" className="text-xs font-medium text-rose-700">{reasonError}</p>}
-        <DialogError error={conflictBlockOf(error) ? null : error} closed={closed} text={returnErrorText} onReopened={() => { setError(null); retry(); }} aboveLessonPanel={aboveLessonPanel} />
+        {refused ? (
+          <RestoreConsequences preview={preview} onRetry={retry} aboveLessonPanel={aboveLessonPanel} />
+        ) : (
+          <>
+            <div className="space-y-1 text-sm leading-6 text-slate-700">
+              <p>{RETURN_REVIEW_EXPLAIN}</p>
+              <p>{RETURN_REVIEW_PAY}</p>
+            </div>
+            <RestoreConsequences preview={preview} onRetry={retry} aboveLessonPanel={aboveLessonPanel} noneText={RETURN_REVIEW_NONE_TEXT} noneClassName="pb-3" issued={issued} />
+            {fresh && fresh.message && <p role="status" data-testid="issued-debt-changed" className="text-xs font-medium text-warning-900">{fresh.message}</p>}
+            <ReasonField id="return-review-reason" value={reason} onChange={(text) => { setReason(text); setReasonError(null); setError(null); }} disabled={busy} />
+            {reasonError && <p role="alert" className="text-xs font-medium text-rose-700">{reasonError}</p>}
+            <DialogError error={conflictBlockOf(error) ? null : error} closed={closed} text={returnErrorText} onReopened={() => { setError(null); retry(); }} aboveLessonPanel={aboveLessonPanel} />
+          </>
+        )}
       </form>
     </Modal>
   );

@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "restored": true,
+  "lessonId": "lesson-mon",
+  "lessonDate": "2026-11-30",
+  "previousKind": "holiday",
+  "examsNote": "Экзамены, снятые с урока при его отмене, не вернутся — назначьте их заново",
+  "warnings": [],
+  "returnedToReview": true,
+  "moneyEffects": {
+    "students": [],
+    "payroll": [],
+    "text": "",
+    "dryRun": true
+  },
+  "dryRun": true,
+  "deductions": null,
+  "issued": null
+}

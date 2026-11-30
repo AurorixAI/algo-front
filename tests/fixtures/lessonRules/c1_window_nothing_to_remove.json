@@ -4,13 +4,16 @@
   "changed": true,
   "from": "centre",
   "to": "holiday",
-  "students": 0,
-  "per_student": null,
-  "total": 0,
-  "deductions": [],
-  "removed": [],
-  "removed_total": 0,
-  "removed_students": 0,
+  "added": {
+    "lines": [],
+    "total": 0,
+    "students": 0
+  },
+  "removed": {
+    "lines": [],
+    "total": 0,
+    "students": 0
+  },
   "recalc_off": true,
   "zero_reason": null,
   "zero_text": null,

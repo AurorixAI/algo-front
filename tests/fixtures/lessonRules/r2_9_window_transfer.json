@@ -4,29 +4,32 @@
   "changed": true,
   "from": "centre",
   "to": "holiday",
-  "students": 0,
-  "per_student": null,
-  "total": 0,
-  "deductions": [],
-  "removed": [
-    {
-      "studentId": "8f3a042e-48e5-5dc6-931a-aa079aff81a8",
-      "amount": 50000,
-      "name": "Ученик1 Тест"
-    },
-    {
-      "studentId": "553b0cda-8366-57d2-8e1c-b5dd37f4a5e2",
-      "amount": 50000,
-      "name": "Ученик2 Тест"
-    },
-    {
-      "studentId": "8c5e9330-16eb-5baa-a026-b869d0e281a3",
-      "amount": 50000,
-      "name": "Ученик3 Тест"
-    }
-  ],
-  "removed_total": 150000,
-  "removed_students": 3,
+  "added": {
+    "lines": [],
+    "total": 0,
+    "students": 0
+  },
+  "removed": {
+    "lines": [
+      {
+        "studentId": "001c12e5-99e7-5820-be91-59ab7be28cc4",
+        "amount": 50000,
+        "name": "Ученик1 Тест"
+      },
+      {
+        "studentId": "65598165-7397-5026-8947-16ee05100123",
+        "amount": 50000,
+        "name": "Ученик2 Тест"
+      },
+      {
+        "studentId": "af21ca26-c177-5b9c-a077-03fb2c988ae5",
+        "amount": 50000,
+        "name": "Ученик3 Тест"
+      }
+    ],
+    "total": 150000,
+    "students": 3
+  },
   "recalc_off": false,
   "zero_reason": null,
   "zero_text": null,
@@ -34,8 +37,10 @@
     "title": "Из этого перерасчёта уже выдано — возникнет долг",
     "lines": [
       {
-        "membershipId": "b5b21c3e-9a46-47ad-acfe-ddb4a3d59aaa",
-        "studentId": "8f3a042e-48e5-5dc6-931a-aa079aff81a8",
+        "membershipId": "d58d0a8c-dea9-42d9-a916-ba8f1ec63cb7",
+        "sourceMembershipId": "a6ebef5a-4870-4ae4-a20f-fc6fb36dec48",
+        "outflowId": "tr:ccae14e1-e2d9-4473-ba4e-48b350b8ebe7",
+        "studentId": "001c12e5-99e7-5820-be91-59ab7be28cc4",
         "kind": "transfer",
         "kindText": "перевод в «Г2»",
         "date": "2026-11-26",
@@ -48,7 +53,7 @@
     ],
     "debts": [
       {
-        "membershipId": "b5b21c3e-9a46-47ad-acfe-ddb4a3d59aaa",
+        "membershipId": "d58d0a8c-dea9-42d9-a916-ba8f1ec63cb7",
         "debt": 40000
       }
     ],
@@ -60,7 +65,7 @@
   "age_days": 3,
   "window_days": 7,
   "teacher_can_mark": true,
-  "centre_text": "За этот урок никто из учеников не платит: перерасчёта нет. Преподавателю урок не оплачивается.",
+  "centre_text": "Ученикам зачтено по 50 000 сум. Преподавателю урок не оплачивается.",
   "holiday_text": "Ученикам снимем перерасчёт: всего 150 000 сум (3 ученика). Преподавателю урок не оплачивается.",
   "held_text": "Отмена снимается, урок отметит Иванов И. Деньги считаются как за обычный урок."
 }

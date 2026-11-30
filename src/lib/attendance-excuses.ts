@@ -56,7 +56,7 @@ export interface AdminActionRights {
  * - past + in_progress (forgotten)    -> finish (+ cancel is not offered: marks exist)
  * - today + in_progress               -> finish
  * - completed                         -> correct / return (the money right: a held lesson is money of the students and of the teacher)
- * - cancelled before today, or today and begun -> return_review (the money right; not the original of a move, not a day off); a cancelled lesson that has not begun is taken back from the schedule
+ * - cancelled before today, or today and begun -> return_review (the money right; not the original of a move; a live day off does not change it); a cancelled lesson that has not begun is taken back from the schedule
  * - future, today-not-started         -> nothing
  */
 export function lessonAdminActions(state: string, date: string, today: string, rights: AdminActionRights): AdminLessonAction[] {
@@ -65,7 +65,8 @@ export function lessonAdminActions(state: string, date: string, today: string, r
     // LESSON-RULES: a cancellation that waits for the owner is decided (the window has «Урок был» inside), not «returned» or «changed»; only the money right decides
     if (rights.cancelKind === "unconfirmed") return rights.moneyRight ? ["decide_waiting", ...(rights.canWithdraw === true ? ["withdraw" as const] : [])] : rights.canWithdraw === true ? ["withdraw"] : [];
     const begun = date < today || (date === today && rights.started === true);
-    return rights.moneyRight && begun && !rights.moved && rights.cancelKind !== "day_off" ? ["return_review"] : [];
+    // DAYOFF-2А ЭФ11: ONE rule with the sheet of the lesson - a lesson that has begun goes back to the review even when a LIVE day off cancelled it (the server releases the line, the day off stays for the rest); one to come is given back by the day off itself
+    return rights.moneyRight && begun && !rights.moved ? ["return_review"] : [];
   }
   if (date > today) return [];
   if (state === "in_progress") return ["finish"];

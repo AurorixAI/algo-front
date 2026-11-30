@@ -4,56 +4,62 @@
   "changed": true,
   "from": "unconfirmed",
   "to": "centre",
-  "students": 9,
-  "per_student": null,
-  "total": 420000,
-  "deductions": [
-    {
-      "studentId": "17e86a30-64c1-5750-af57-36254f308999",
-      "amount": 40000,
-      "name": "Исмоилова Зарина"
-    },
-    {
-      "studentId": "27791312-2640-5c0f-a2b4-b4c27ce76f80",
-      "amount": 50000,
-      "name": "Ерматова Нодира"
-    },
-    {
-      "studentId": "5e02931e-d780-5b03-8c0c-ab46b93460e0",
-      "amount": 50000,
-      "name": "Давронов Санжар"
-    },
-    {
-      "studentId": "706a7ac7-1daa-58e3-a18b-3344d619cd89",
-      "amount": 50000,
-      "name": "Гафурова Лола"
-    },
-    {
-      "studentId": "9bf40581-0415-5718-9711-58f8bff7d29b",
-      "amount": 50000,
-      "name": "Жураев Сардор"
-    },
-    {
-      "studentId": "bb2939a0-97a9-5da9-beb9-cd6990cbe97d",
-      "amount": 30000,
-      "name": "Каримов Умид"
-    },
-    {
-      "studentId": "cbab8a3a-b6cc-5f91-880a-6ae76c3c7fc1",
-      "amount": 50000,
-      "name": "Валиев Тимур"
-    },
-    {
-      "studentId": "cdd8e724-7ba4-5f21-9052-3bd14fae68ae",
-      "amount": 50000,
-      "name": "Бекова Мадина"
-    },
-    {
-      "studentId": "d59e19ab-aa74-5af5-8d71-506f684aa1a7",
-      "amount": 50000,
-      "name": "Абдуллаев Азиз"
-    }
-  ],
+  "added": {
+    "lines": [
+      {
+        "studentId": "17e86a30-64c1-5750-af57-36254f308999",
+        "amount": 40000,
+        "name": "Исмоилова Зарина"
+      },
+      {
+        "studentId": "27791312-2640-5c0f-a2b4-b4c27ce76f80",
+        "amount": 50000,
+        "name": "Ерматова Нодира"
+      },
+      {
+        "studentId": "5e02931e-d780-5b03-8c0c-ab46b93460e0",
+        "amount": 50000,
+        "name": "Давронов Санжар"
+      },
+      {
+        "studentId": "706a7ac7-1daa-58e3-a18b-3344d619cd89",
+        "amount": 50000,
+        "name": "Гафурова Лола"
+      },
+      {
+        "studentId": "9bf40581-0415-5718-9711-58f8bff7d29b",
+        "amount": 50000,
+        "name": "Жураев Сардор"
+      },
+      {
+        "studentId": "bb2939a0-97a9-5da9-beb9-cd6990cbe97d",
+        "amount": 30000,
+        "name": "Каримов Умид"
+      },
+      {
+        "studentId": "cbab8a3a-b6cc-5f91-880a-6ae76c3c7fc1",
+        "amount": 50000,
+        "name": "Валиев Тимур"
+      },
+      {
+        "studentId": "cdd8e724-7ba4-5f21-9052-3bd14fae68ae",
+        "amount": 50000,
+        "name": "Бекова Мадина"
+      },
+      {
+        "studentId": "d59e19ab-aa74-5af5-8d71-506f684aa1a7",
+        "amount": 50000,
+        "name": "Абдуллаев Азиз"
+      }
+    ],
+    "total": 420000,
+    "students": 9
+  },
+  "removed": {
+    "lines": [],
+    "total": 0,
+    "students": 0
+  },
   "recalc_off": false,
   "zero_reason": null,
   "zero_text": null,

@@ -67,7 +67,7 @@ export function startEffectsRun(run: EffectsRun, timeoutMs: number = EFFECTS_TIM
  * null once the answer is here.
  */
 /** Money-2 fix 3: the refusals the server says in its own words and that «Повторить» cannot change. */
-const REFUSED_IN_WORDS = new Set(["PAYMENT_EXCEEDS_DEBT", "BACKDATE_OWNER_ONLY", "RESTORE_OWNER_ONLY", "OPENING_OWNER_ONLY", "PAYMENT_RESTORE_SUPERSEDED", "LEAVE_UNDO_NO_START", "TRANSFER_SOURCE_NOT_MEMBER", "TRANSFER_SOURCE_GONE", "RESTORE_DAY_OFF", "RECALC_ISSUED_NEEDS_MONEY_RIGHT"]);
+const REFUSED_IN_WORDS = new Set(["PAYMENT_EXCEEDS_DEBT", "BACKDATE_OWNER_ONLY", "RESTORE_OWNER_ONLY", "OPENING_OWNER_ONLY", "PAYMENT_RESTORE_SUPERSEDED", "LEAVE_UNDO_NO_START", "TRANSFER_SOURCE_NOT_MEMBER", "TRANSFER_SOURCE_GONE", "RESTORE_DAY_OFF", "RECALC_ISSUED_NEEDS_MONEY_RIGHT", "RESTORE_BEFORE_START"]);
 /** 409: somebody changed the data first - the words of the server and ONE action, «Обновить» (not «Повторить»: the same request would be refused again). */
 const REFUSED_STALE = new Set(["PAYMENT_RESTORE_SUPERSEDED", "TRANSFER_SOURCE_GONE"]);
 export const REFRESH_LABEL = "Обновить";
@@ -77,6 +77,14 @@ export function refusedInWords(error: unknown): string | null {
   const source = error as { code?: unknown; message?: unknown } | null | undefined;
   // Money-2 Т17: «Запись старше 7 дней меняет владелец» - the administrator cannot do it at all: «Повторить» changes nothing
   return typeof source?.code === "string" && REFUSED_IN_WORDS.has(source.code) && typeof source.message === "string" && source.message.trim() ? source.message.trim() : null;
+}
+
+/**
+ * DAYOFF-2А ЭФ2: the dry run was REFUSED for good - the server says why in its own words and a repeat cannot change it (the day off is live, no money right, the lesson is before the start of the accounting) or the month is closed
+ * (the reopening is the notice's own button).  Such a window is the sentence and «Закрыть», nothing else: no field to fill in, no promise of what will happen, no «Считаем…».
+ */
+export function isFinalRefusal(preview: EffectsPreview): boolean {
+  return preview.status === "failed" && (refusedInWords(preview.error) !== null || periodClosedOf(preview.error) !== null);
 }
 
 /** The refusal is a stale-data one (409): the window offers «Обновить» instead of «Повторить». */

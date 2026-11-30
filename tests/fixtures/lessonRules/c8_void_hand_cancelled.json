@@ -1,6 +1,6 @@
 {
   "dayOff": {
-    "id": "6ba6376f-53e2-4169-9942-f5080d75049b",
+    "id": "dfce5e4b-37aa-4aa0-8f5a-c26f0ae9cace",
     "dateFrom": "2026-11-26",
     "dateTo": "2026-11-26",
     "reason": "Хайит",
@@ -13,9 +13,9 @@
   "restored": [],
   "kept": [
     {
-      "groupId": "19c552cb-6cf4-5f83-8096-d05a6afdeb6e",
+      "groupId": "978aadac-009b-5ebf-90fb-740317a3460a",
       "groupName": "Г",
-      "lessonId": "one-off-9af93e2c638b42eb",
+      "lessonId": "one-off-96edcaa644434532",
       "date": "2026-11-26",
       "startTime": "10:00",
       "endTime": "10:40",

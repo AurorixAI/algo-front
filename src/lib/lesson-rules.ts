@@ -102,10 +102,12 @@ export const WAITING_OUTCOMES: ReadonlyArray<{ key: WaitingOutcome; label: strin
 ];
 export const WAITING_PICK_WHY = "Выберите, что произошло";
 /** What the dry run of the confirmation says (`PUT …/cancellation-kind?dry_run=true`): the numbers AND the words of the server - the sentence of every outcome comes ready (`centre_text` / `holiday_text` / `held_text`), nothing is added here. */
+/** One side of the dry run: what the outcome ADDS to the students' recalculation (`added`) or TAKES from it (`removed`) - the lines «ученик → сумма», the total and the number of students, as the server counted them (DAYOFF-2А СФ6). */
+export interface RecalcSide { lines: Array<{ studentId: string; name: string; amount: number }>; total: number; students: number }
+
 export interface WaitingPreview {
-  students: number;
-  per_student: number | null;
-  total: number;
+  added: RecalcSide;
+  removed: RecalcSide;
   recalc_off: boolean;
   /** Why the recalculation is zero (`packages` / `nobody_charged` / `one_off` / `holiday`; null when it is not) and the server's own sentence for it. */
   zero_reason?: "packages" | "nobody_charged" | "one_off" | "holiday" | null;
@@ -129,18 +131,31 @@ export type PreviewVerdict = { kind: "preview"; preview: WaitingPreview } | { ki
 const isText = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
+/** `added` / `removed` of the answer: `{lines, total, students}` (checked field by field), null when it is not of that shape. */
+export function recalcSideOf(value: unknown): RecalcSide | null {
+  const raw = value as { lines?: unknown; total?: unknown; students?: unknown } | null | undefined;
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.lines) || !isNumber(raw.total) || !isNumber(raw.students)) return null;
+  const lines: RecalcSide["lines"] = [];
+  for (const item of raw.lines as Array<Record<string, unknown>>) {
+    if (!item || !isText(item.name) || !isNumber(item.amount) || item.amount <= 0) continue;
+    lines.push({ studentId: typeof item.studentId === "string" ? item.studentId : "", name: item.name, amount: item.amount });
+  }
+  return { lines, total: raw.total, students: raw.students };
+}
+
 export function previewVerdict(answer: unknown): PreviewVerdict {
   const out = (answer && typeof answer === "object" ? answer : {}) as Record<string, unknown>;
+  const added = recalcSideOf(out.added);
+  const removed = recalcSideOf(out.removed);
   if (out.dry_run === true && out.changed !== false
-    && isNumber(out.students) && isNumber(out.total) && typeof out.recalc_off === "boolean"
+    && added !== null && removed !== null && typeof out.recalc_off === "boolean"
     && isText(out.centre_text) && isText(out.holiday_text) && isText(out.held_text)) {
     const zero = out.zero_reason;
     return {
       kind: "preview",
       preview: {
-        students: out.students,
-        per_student: isNumber(out.per_student) ? out.per_student : null,
-        total: out.total,
+        added,
+        removed,
         recalc_off: out.recalc_off,
         zero_reason: zero === "packages" || zero === "nobody_charged" || zero === "one_off" || zero === "holiday" ? zero : null,
         zero_text: isText(out.zero_text) ? out.zero_text : null,

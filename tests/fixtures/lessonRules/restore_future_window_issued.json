@@ -16,17 +16,17 @@
   "dryRun": true,
   "deductions": [
     {
-      "studentId": "a0abadd0-00ed-5cb3-87d1-3e6e37306080",
-      "amount": 50000,
-      "name": "Ученик2 Тест"
-    },
-    {
-      "studentId": "e04374b6-ff4c-50f7-b86b-01dddb2c9df2",
+      "studentId": "53df652b-54f7-5551-bb1d-579b176d5fc4",
       "amount": 50000,
       "name": "Ученик1 Тест"
     },
     {
-      "studentId": "f5b0104d-fba7-545c-b85b-271d12d04b0e",
+      "studentId": "1fdfe6d2-921a-5b4f-9f73-98c624358557",
+      "amount": 50000,
+      "name": "Ученик2 Тест"
+    },
+    {
+      "studentId": "842a47fb-0eb2-506c-9e2a-98dbaa90b73d",
       "amount": 50000,
       "name": "Ученик3 Тест"
     }
@@ -35,8 +35,10 @@
     "title": "Из этого перерасчёта уже выдано — возникнет долг",
     "lines": [
       {
-        "membershipId": "29aec814-01ea-42a1-81db-6e89eab927bc",
-        "studentId": "e04374b6-ff4c-50f7-b86b-01dddb2c9df2",
+        "membershipId": "46bdaed1-0f32-449f-af75-97e893c04df5",
+        "sourceMembershipId": "46bdaed1-0f32-449f-af75-97e893c04df5",
+        "outflowId": "7a407e1c-29da-441a-afd2-ae10f64570eb",
+        "studentId": "53df652b-54f7-5551-bb1d-579b176d5fc4",
         "kind": "refund",
         "kindText": "возврат",
         "date": "2026-11-26",
@@ -49,7 +51,7 @@
     ],
     "debts": [
       {
-        "membershipId": "29aec814-01ea-42a1-81db-6e89eab927bc",
+        "membershipId": "46bdaed1-0f32-449f-af75-97e893c04df5",
         "debt": 50000
       }
     ],

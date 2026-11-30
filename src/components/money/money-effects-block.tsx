@@ -232,6 +232,15 @@ export function MoneyEffectsBlock({
     return <p data-testid="money-effects-none" data-state="ready" className={`text-sm text-slate-600 ${className} ${noneClassName}`}>{text}</p>;
   }
   const amber = warn || failed;
+  // ЭФ2: a refusal that a repeat cannot change is the sentence of the server with the sign of a warning - no title «Что изменится» over it (nothing will change)
+  if (failed && refusedInWords(preview.error)) {
+    return (
+      <section role="alert" data-testid="money-effects" data-state="failed" className={`flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 ${className}`}>
+        <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+        <p className="min-w-0 flex-1 text-sm font-medium text-amber-900 [overflow-wrap:anywhere]">{effectsFailureText(preview.error)}</p>
+      </section>
+    );
+  }
   const body = (
     <>
       {preview.status === "loading" && <EffectsSkeleton />}
