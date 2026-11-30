@@ -49,7 +49,7 @@ export function deductionText(line: DeductionLine): string {
   return `${line.name} — ${formatMoney(line.amount)}`;
 }
 
-/** «Ученикам снимем перерасчёт за этот урок: Нематов Жасур — 40 000 сум, Иванов Иван — 40 000 сум, всего 80 000 сум.» (one student: no «всего»). Empty list - "". */
+/** «Ученикам снимем перерасчёт: Нематов Жасур — 40 000 сум, Иванов Иван — 40 000 сум, всего 80 000 сум.» (one student: no «всего»). Empty list - "". */
 export function deductionsSentence(lines: ReadonlyArray<DeductionLine>): string {
   if (lines.length === 0) return "";
   const total = lines.reduce((all, line) => all + line.amount, 0);
