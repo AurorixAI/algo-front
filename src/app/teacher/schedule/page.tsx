@@ -37,6 +37,7 @@ import { occurrenceChips } from "@/lib/substitutions";
 import { LessonChips } from "@/components/substitutions/lesson-chips";
 import { DayHeading } from "@/components/schedule/day-heading";
 import { useToast } from "@/components/ui/toast";
+import { useCancelResult } from "@/components/teacher/cancel-result-dialog";
 import { LessonScopeFields, LessonSlotFields, ShiftedDayNote } from "@/components/schedule/lesson-slot-fields";
 import { createOneOff, createWeeklyLessons, refusalText, weeklyResolver } from "@/lib/weekly-lessons";
 import { EditWeeklyLessonDialog, EndWeeklyLessonDialog } from "@/components/schedule/weekly-lesson-dialogs";
@@ -51,6 +52,7 @@ type LessonOccurrence = ScheduleOccurrence;
 export default function TeacherSchedulePage() {
   const { user } = useAuthStore();
   const { showToast, toastNode } = useToast();
+  const cancelResult = useCancelResult();
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [groups, setGroups] = useState<GroupInfo[]>([]);
@@ -163,7 +165,7 @@ export default function TeacherSchedulePage() {
           setLessonAttendanceMap((previous) => ({ ...previous, [lesson.id]: false }));
           setCompletedLessonsMap((previous) => ({ ...previous, [lesson.id]: false }));
         }
-        if (event.notes.length > 0) setScheduleNotices(event.notes);   // the notes of the server (an exam went back to a draft ...): the list of the page, as before
+        if (event.notes.length > 0) cancelResult.show(event.notes);   // DAYOFF-2А Э4: the notes of the server (a day off made it a holiday, an exam went back to a draft ...) stand in the window «Урок отменён»
       }
     },
     // the refusal stays in the list of the page (the list lies under the open panel: it does not go away by itself) and a toast with the reason shows it above the panel
@@ -172,7 +174,7 @@ export default function TeacherSchedulePage() {
       showToast(notice, "error", [reason]);
     },
     onMissedCancelled: (notes) => {
-      if (notes.length > 0) setScheduleNotices(notes);
+      if (notes.length > 0) cancelResult.show(notes);
       void reloadAfterWeeklyChange();
     },
     onCancellationWithdrawn: (text) => {
@@ -1841,6 +1843,7 @@ export default function TeacherSchedulePage() {
       />
 
       {toastNode}
+      {cancelResult.node}
     </div>
   );
 }

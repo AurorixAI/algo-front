@@ -51,8 +51,3 @@ export function missedCancelToast(dateLabel: string, notes: TeacherCancelNotes):
     ? { title: `Отмена урока ${dateLabel} ждёт подтверждения`, tone: "warning" }
     : { title: `Урок ${dateLabel} отмечен как не состоявшийся`, tone: notes.length ? "warning" : "success" };
 }
-
-/** The title of the toast after the cancellation of a lesson: «Отмена ждёт подтверждения» for a past lesson (the owner decides it), «Урок отмечен как не состоявшийся» otherwise. */
-export function cancelToastTitle(notes: TeacherCancelNotes): string {
-  return notes.waiting ? "Отмена ждёт подтверждения" : "Урок отмечен как не состоявшийся";
-}

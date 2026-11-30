@@ -168,9 +168,22 @@ export function Modal({
   const [mounted, setMounted] = useState(false);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const openedAtRef = useRef(0);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const [scrolls, setScrolls] = useState(false);
   useEffect(() => setMounted(true), []);
   useEffect(() => { if (open) openedAtRef.current = Date.now(); }, [open]);
   useScrollLock(open);
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el) { setScrolls(false); return undefined; }
+    const measure = () => setScrolls(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  });
 
   // Keyboard: Escape closes; Tab and Shift+Tab stay inside the dialog (the topmost dialog only).
   useDialogKeys(open, dialogRef, { busy, onClose });
@@ -208,7 +221,8 @@ export function Modal({
   const noticeRow = notice ? <div className="shrink-0 px-5 pb-2 sm:px-6" data-modal-part="notice">{notice}</div> : null;
 
   // re-audit Н12: a body that scrolls says so - a soft grey edge appears at the bottom (and the top) only while there is more to scroll (not coloured; the white covers it at the end of the scroll)
-  const body = <div className={`${layout.body} scroll-soft`} style={SCROLL_EDGE} data-modal-part="body">{children}</div>;
+  // DAYOFF-2А Э6: the grey edges are drawn ONLY while the body really scrolls: on a body that fits they stood at the bottom edge as a SECOND line over the divider of the footer (iOS Safari ignores `local`)
+  const body = <div ref={bodyRef} className={`${layout.body} scroll-soft`} style={scrolls ? SCROLL_EDGE : undefined} data-modal-part="body">{children}</div>;
 
   const footerRow = footer && <div className={layout.footer} data-modal-part="footer">{footer}</div>;
 

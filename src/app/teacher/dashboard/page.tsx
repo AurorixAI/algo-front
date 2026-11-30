@@ -29,7 +29,7 @@ import { roomLabel } from "@/lib/schedule-slots";
 import { placeText } from "@/lib/schedule-plan";
 import { openLessonAccess } from "@/lib/attendance-ops";
 import { LESSON_TOO_OLD_HINT, lessonTooOldText } from "@/lib/ops-errors";
-import { cancelToastTitle } from "@/lib/teacher-cancel";
+import { useCancelResult } from "@/components/teacher/cancel-result-dialog";
 import { createToast, occurrenceChips } from "@/lib/substitutions";
 import type { MovedFrom, SubstitutionItem, SubstitutionOutcome, SubstitutionRequestMark } from "@/lib/substitution-types";
 import { LessonChips } from "@/components/substitutions/lesson-chips";
@@ -102,6 +102,7 @@ export default function TeacherDashboardPage() {
   const router = useRouter();
   const { user } = useAuthStore();
   const { showToast, toastNode } = useToast();
+  const cancelResult = useCancelResult();
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({ groups: 0, students: 0 });
@@ -180,12 +181,12 @@ export default function TeacherDashboardPage() {
           setLessonAttendanceMap((previous) => ({ ...previous, [lesson.id]: false }));
           setCompletedLessonsMap((previous) => ({ ...previous, [lesson.id]: false }));
         }
-        if (event.notes.length > 0) showToast(cancelToastTitle(event.notes), "warning", event.notes);
+        if (event.notes.length > 0) cancelResult.show(event.notes);
       }
     },
     notifyRefusal: (notice, reason) => showToast(notice, "error", [reason]),
     onMissedCancelled: (notes) => {
-      if (notes.length > 0) showToast(cancelToastTitle(notes), "warning", notes);
+      if (notes.length > 0) cancelResult.show(notes);
       setDashboardRefreshNonce((value) => value + 1);
     },
     onCancellationWithdrawn: (text) => {
@@ -1299,6 +1300,7 @@ export default function TeacherDashboardPage() {
       />
 
       {toastNode}
+      {cancelResult.node}
     </div>
   );
 }

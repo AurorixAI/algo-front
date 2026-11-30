@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarOff, Loader2 } from "lucide-react";
 import { orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
-import { DAY_OFF_NO_RIGHT_TEXT, NOT_RESTORED_TITLE, VOID_EXAMS_NOTE, WAITING_AGAIN_TITLE, dayOffLessonLine, dayOffLine, dayOffNotRestoredLine, dayOffSpan, keptBlock, keptSplit, sortDayOffLessons, splitDaysOff, type DayOffApplied, type DayOffOut, type DayOffVoided } from "@/lib/payf";
+import { DAY_OFF_NOTICE_PREVIEW, DAY_OFF_NO_RIGHT_TEXT, NOT_RESTORED_TITLE, VOID_EXAMS_NOTE, WAITING_AGAIN_TITLE, dayOffLessonLine, dayOffLine, dayOffNotRestoredLine, dayOffSpan, keptBlock, keptSplit, sortDayOffLessons, splitDaysOff, type DayOffApplied, type DayOffOut, type DayOffVoided } from "@/lib/payf";
 import Link from "next/link";
 import { Modal } from "@/components/ui/modal";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
@@ -118,6 +118,8 @@ export function DaysOffPanel() {
   /** What the cancellation of a day off left to do: the lessons that came back without their substitute. */
   const [noticeLines, setNoticeLines] = useState<string[]>([]);
   const [noticeLabel, setNoticeLabel] = useState("");
+  /** Э5: the list of the lessons that were NOT cancelled shows the first three; «Показать все N» opens the rest. */
+  const [noticeAll, setNoticeAll] = useState(false);
   /** Some lesson is back in «Ждут решения» (the CODE `waiting_again` of the server): the notice is amber and leads to the requests of the role. */
   const [noticeWaiting, setNoticeWaiting] = useState(false);
   const user = useAuthStore((state) => state.user);
@@ -139,6 +141,7 @@ export function DaysOffPanel() {
   const continuingRef = useRef(false);        // a second press in the same tick sees the state of the first one (rule 27)
   const created = (result: DayOffApplied) => {
     // W1: the lessons that were NOT cancelled are named with their reasons (started, held, a one-off set on purpose…), not only counted
+    setNoticeAll(false);
     setNoticeLines(result.blocked.map(dayOffLessonLine));
     setNoticeLabel("Не отменены:");
     setNoticeWaiting(false);
@@ -162,6 +165,7 @@ export function DaysOffPanel() {
     }
   };
   const voided = (result: DayOffVoided) => {
+    setNoticeAll(false);
     setNoticeLines(notRestoredLines(result).map((line) => line.text));
     setNoticeLabel(`${NOT_RESTORED_TITLE}:`);
     setNoticeWaiting(result.kept.some((lesson) => lesson.code === "waiting_again"));
@@ -183,7 +187,12 @@ export function DaysOffPanel() {
           <p>{notice}</p>
           {noticeWaiting && <p><Link href={substitutionsPathFor(user)} data-testid="day-off-notice-substitutions" className="font-semibold underline underline-offset-2 hover:no-underline">Открыть в „Заменах“</Link></p>}
           {noticeLines.length > 0 && <p className="font-semibold">{noticeLabel}</p>}
-          {noticeLines.length > 0 && <ul data-testid="day-off-notice-lines" className="list-disc space-y-0.5 pl-4">{noticeLines.map((line) => <li key={line}>{line}</li>)}</ul>}
+          {noticeLines.length > 0 && <ul data-testid="day-off-notice-lines" className="list-disc space-y-0.5 pl-4 [overflow-wrap:anywhere]">{(noticeAll ? noticeLines : noticeLines.slice(0, DAY_OFF_NOTICE_PREVIEW)).map((line) => <li key={line}>{line}</li>)}</ul>}
+          {noticeLines.length > DAY_OFF_NOTICE_PREVIEW && (
+            <button type="button" onClick={() => setNoticeAll((previous) => !previous)} aria-expanded={noticeAll} data-testid="day-off-notice-toggle" className="font-semibold underline underline-offset-2 hover:no-underline">
+              {noticeAll ? "Свернуть" : `Показать все ${noticeLines.length}`}
+            </button>
+          )}
         </div>
       )}
       {unfinished && (
@@ -201,7 +210,7 @@ export function DaysOffPanel() {
         // Э7: «отменён» and the button are decided by the SERVER's `active`, not by the date: a day off that has passed is still live for the server (it cancels it on request)
         const row = (day: DayOffOut) => (
           <li key={day.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-            <span className={!day.active ? "text-slate-500 line-through" : day.dateTo < today ? "text-slate-600" : "text-slate-900"}>{/* Э2-4: inside «Прошедшие» / «Отменённые» the section title says the state; a struck-through row keeps the word for the screen reader only */}{dayOffLine(day, today, false)}{!day.active && <span className="sr-only"> · отменён</span>}</span>
+            <span className={!day.active ? "text-slate-500 line-through" : day.dateTo < today ? "text-slate-600" : "text-slate-900"}>{/* Э2-4: inside «Прошедшие» / «Отменённые» the section title says the state; a struck-through row keeps the word for the screen reader only */}{dayOffLine(day)}{!day.active && <span className="sr-only"> · отменён</span>}</span>
             {moneyRight && day.active && <button type="button" onClick={() => setVoiding(day)} aria-label={`Отменить выходной: ${day.reason}, ${dayOffSpan(day)}`} className="text-xs font-semibold text-primary-700 hover:underline">Отменить выходной</button>}
           </li>
         );
