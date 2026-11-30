@@ -351,10 +351,14 @@ test.describe("monthly centre", () => {
     for (const lesson of [first, mine]) {
       const opened = await openCard(page, group, lesson);
       await opened.sheet.getByTestId("sheet-change-kind").click();
-      await opened.sheet.getByRole("radio", { name: "Праздник, выходной" }).check();
-      await opened.sheet.getByLabel("Почему меняете (останется в журнале)").fill("Это был праздничный день");
+      // DAYOFF-2А ЭФ3: the window of the action is titled by the ACTION, the lesson is read from its subtitle
+      const kind = page.getByRole("dialog", { name: "Изменить причину отмены" });
+      await expect(kind).toBeVisible();
+      await expect(kind, "the window is of this very lesson").toContainText(lesson.topic);
+      await kind.getByRole("radio", { name: "Праздник, выходной" }).check();
+      await kind.getByLabel("Почему меняете (останется в журнале)").fill("Это был праздничный день");
       if (lesson === first) await shot(page, `12-change-kind-${project}`);
-      await opened.sheet.getByRole("button", { name: "Сохранить причину" }).click();
+      await kind.getByRole("button", { name: "Сохранить причину" }).click();
       await expect(toast(page, "Причина отмены изменена")).toBeVisible();
       await expect(page.getByRole("dialog")).toHaveCount(0);
     }
