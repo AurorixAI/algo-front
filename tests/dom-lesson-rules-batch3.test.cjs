@@ -19,7 +19,7 @@ const JOURNAL = answer("journal_teacher");
 const WAITING_SENTENCE = answer("cancel_consequence_waiting_admin").consequence;   // «Отмену подтвердит владелец или администратор с доступом к деньгам: до подтверждения ученикам ничего не меняется»
 const ALREADY = answer("refusals").already_decided;
 const spaced = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
-const STUDENTS = answer("dry_run_confirm_centre").deductions.map((d, index) => {
+const STUDENTS = answer("dry_run_confirm_centre").added.lines.map((d, index) => {
   const [last, first] = d.name.split(" ");
   return { id: d.studentId, first_name: first, last_name: last, full_name: d.name, class_level: 7, status: "active", display_id: `AL7-00${index + 1}`, student_phone: "" };
 });

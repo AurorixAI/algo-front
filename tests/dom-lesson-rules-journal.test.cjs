@@ -10,7 +10,7 @@ const { answer, WORLD_DAY, WORLD_TEACHER_ID, plain } = require("./helpers/lesson
 const ctx = setup(test);
 const JOURNAL = answer("journal_teacher");
 const TEACHER = { id: WORLD_TEACHER_ID, role: "teacher", org_role: "teacher" };
-const STUDENTS = answer("dry_run_confirm_centre").deductions.map((d, index) => {
+const STUDENTS = answer("dry_run_confirm_centre").added.lines.map((d, index) => {
   const [last, first] = d.name.split(" ");
   return { id: d.studentId, first_name: first, last_name: last, full_name: d.name, class_level: 7, status: "active", display_id: `AL7-00${index + 1}`, student_phone: null, joined_at: "2026-09-01", last_theta: null, last_level: null };
 });

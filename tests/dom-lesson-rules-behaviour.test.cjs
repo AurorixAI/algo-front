@@ -167,7 +167,7 @@ test("the lesson sheet: «решил я» = onDecided(outcome); «решил д�
 
 test("the journal: 409 from «Решить» - the window says who and when, the journal is read again, no green toast", async () => {
   const JOURNAL = answer("journal_teacher");
-  const students = answer("dry_run_confirm_centre").deductions.map((d, index) => {
+  const students = answer("dry_run_confirm_centre").added.lines.map((d, index) => {
     const [last, first] = d.name.split(" ");
     return { id: d.studentId, first_name: first, last_name: last, full_name: d.name, class_level: 7, status: "active", display_id: `AL7-00${index + 1}`, student_phone: null, joined_at: "2026-09-01", last_theta: null, last_level: null };
   });

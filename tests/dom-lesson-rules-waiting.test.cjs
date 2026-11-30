@@ -86,7 +86,7 @@ test("«По вине центра»: the sentence of the server's numbers (9 ×
 for (const name of ["dry_run_zero_packages", "dry_run_zero_nobody_charged", "dry_run_zero_one_off"]) {
   test(`the recalculation is zero (${name}, the real dry run): the window says the sentence of the server about WHY (zero_text), never «Перерасчёт 0 ученикам»`, async () => {
     const zero = answer(name);
-    assert.deepEqual([zero.total, zero.students, typeof zero.zero_text, Boolean(zero.zero_reason)], [0, 0, "string", true]);
+    assert.deepEqual([zero.added.total, zero.added.students, zero.removed.total, zero.removed.students, typeof zero.zero_text, Boolean(zero.zero_reason)], [0, 0, 0, 0, "string", true]);   // DAYOFF-2А ЭФ1: `added` / `removed` of the server
     const run = await open(listServer({ extra: (r) => (r.method === "PUT" && KIND_PATH.test(r.path) && isDry(r) ? { json: zero } : null) }));
     const { page } = run;
     await page.click(MON);

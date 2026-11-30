@@ -37,12 +37,14 @@ const openPanel = async (server, width, { kind = "centre" } = {}) => {
   await run.page.waitForSelector('[data-testid="return-review-deductions"]');
   return run;
 };
+/** DAYOFF-2А ЭФ4: the rows are shown at once from 768 px (up to three) and folded on a phone: open the fold when it is shut, so the rows can be read. */
+const openRows = async (page) => { const toggle = page.locator('[data-testid="removal-toggle"]'); if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click(); await page.waitForSelector('[data-testid="removal-rows"]'); };
 /** The rows of the block as they are DRAWN: the box of the row, of the name, of the sum (geometry, LESSONS 203). */
 const rowGeometry = (page) => page.evaluate(() => {
   const section = document.querySelector('[data-testid="return-review-deductions"]');
   const pad = parseFloat(getComputedStyle(section).paddingRight);
   const inner = section.getBoundingClientRect().right - pad;
-  return [...section.querySelectorAll('[data-testid="return-review-deduction-rows"] > li[data-testid="return-review-deduction-row"]')].map((li) => {
+  return [...section.querySelectorAll('[data-testid="removal-rows"] > li[data-testid="removal-row"]')].map((li) => {
     const [name, sum] = [...li.children];
     const box = li.getBoundingClientRect();
     const nameBox = name.getBoundingClientRect();
@@ -61,8 +63,12 @@ for (const [place, open] of [["window", openWindow], ["panel of the lesson", ope
   for (const width of [1280, 375]) {
     test(`Э1 (${place}, ${width}): 3 students - the rows and «Всего 45 000 сум», the sentence of the server is NOT repeated under them`, async () => {
       const { page, errors } = await open(restoreServer(names), width);
+      // ЭФ4 (DAYOFF-2А): the line of the total first («Ученикам снимем перерасчёт: 45 000 сум · 3 ученика»), the rows under it: shown at once from 768 px, folded on a phone
+      assert.match(plain(await page.textContent('[data-testid="removal-summary"]')), /^Ученикам снимем перерасчёт: 45 000 сум · 3 ученика$/);
+      assert.equal(await page.locator('[data-testid="removal-rows"]').count(), width === 375 ? 0 : 1, "wide: the three rows are open; a phone: folded");
+      await openRows(page);
       const block = plain(await page.textContent('[data-testid="return-review-deductions"]'));
-      assert.match(block, /^Что изменится\s*Ученикам снимем перерасчёт за этот урок\s*Иванов Иван\s*15 000 сум\s*Петрова Мария\s*15 000 сум\s*Сидоров Пётр\s*15 000 сум\s*Всего\s*45 000 сум$/, block);
+      assert.match(block, /^Что изменится\s*Ученикам снимем перерасчёт: 45 000 сум · 3 ученика\s*(Скрыть учеников|Показать учеников · 3)\s*Иванов Иван\s*15 000 сум\s*Петрова Мария\s*15 000 сум\s*Сидоров Пётр\s*15 000 сум\s*Всего\s*45 000 сум$/, block);
       assert.equal(await page.locator('[data-testid="effect-line"]').count(), 0, "no line of the effects under the table");
       assert.ok(!plain(await page.textContent("body")).includes("за этот урок: всего"), "the sentence of the server is not on the screen");
       const probe = await page.evaluate(layoutProbe, '[data-testid="return-review-deductions"]');
@@ -73,6 +79,7 @@ for (const [place, open] of [["window", openWindow], ["panel of the lesson", ope
     // ЭФ1: the row is two columns - the name (wraps, never cut) and the sum on the right at the level of the FIRST line of the name; the same on 1280 and 375
     test(`ЭФ1 (${place}, ${width}): names of 40+ signs - the sum of every row stands at the right edge of the block at the level of the first line of the name`, async () => {
       const { page, errors } = await open(restoreServer(LONG), width);
+      await openRows(page);
       const rows = await rowGeometry(page);
       assert.equal(rows.length, 3);
       for (const row of rows) {
@@ -84,7 +91,7 @@ for (const [place, open] of [["window", openWindow], ["panel of the lesson", ope
       }
       if (width === 375) assert.ok(rows.every((row) => row.nameLines >= 2), "at 375 the long names wrap into lines, they are not cut");
       // «Всего» is the same two columns: its sum is at the right edge too
-      const total = await page.evaluate(() => { const li = [...document.querySelectorAll('[data-testid="return-review-deduction-rows"] > li')].pop(); const sum = li.lastElementChild.getBoundingClientRect(); return [li.textContent.replace(/\s+/g, " "), Math.round((li.getBoundingClientRect().right - sum.right) * 10) / 10]; });
+      const total = await page.evaluate(() => { const li = [...document.querySelectorAll('[data-testid="removal-rows"] > li')].pop(); const sum = li.lastElementChild.getBoundingClientRect(); return [li.textContent.replace(/\s+/g, " "), Math.round((li.getBoundingClientRect().right - sum.right) * 10) / 10]; });
       assert.match(plain(total[0]), /^Всего\s*45 000 сум$/);
       assert.ok(Math.abs(total[1]) <= 1);
       const probe = await page.evaluate(layoutProbe, '[data-testid="return-review-deductions"]');
@@ -96,16 +103,18 @@ for (const [place, open] of [["window", openWindow], ["panel of the lesson", ope
   test(`Э1 (${place}): 1 student - no «Всего», no repeat; the pay of a teacher and the warning «numbers could not be worked out» stay in the block`, async () => {
     const one = await open(restoreServer(names.slice(0, 1)), 1280);
     const text = plain(await one.page.textContent('[data-testid="return-review-deductions"]'));
-    assert.match(text, /^Что изменится\s*Ученикам снимем перерасчёт за этот урок\s*Иванов Иван\s*15 000 сум$/, text);
+    assert.match(text, /^Что изменится\s*Ученикам снимем перерасчёт: 15 000 сум · 1 ученик\s*Скрыть учеников\s*Иванов Иван\s*15 000 сум$/, text);
     assert.ok(!/Всего/.test(text));
     await one.page.close();
     const pay = await open(restoreServer(names, { payroll: OWNER_EFFECTS.payroll }), 1280);
+    await openRows(pay.page);
     const withPay = plain(await pay.page.textContent('[data-testid="return-review-deductions"]'));
     assert.match(withPay, /Зарплата Каримовой К\. за октябрь/, "the pay of the teacher is in its place");
     assert.match(withPay, /Всего\s*45 000 сум/);
     assert.ok(!withPay.includes("за этот урок: всего"));
     await pay.page.close();
     const warn = await open(restoreServer(names, { unavailable: true }), 1280);
+    await openRows(warn.page);
     const withWarn = plain(await warn.page.textContent('[data-testid="return-review-deductions"]'));
     assert.match(withWarn, /Всего\s*45 000 сум/);
     assert.ok(await warn.page.locator('[data-testid="effect-line"]').count() >= 1, "the warning line stays");
@@ -117,7 +126,7 @@ for (const [place, open] of [["window", openWindow], ["panel of the lesson", ope
     const { page } = await open(restoreServer(names.slice(0, 1), { payroll: OWNER_EFFECTS.payroll }), 1280);
     const probe = await page.evaluate(() => {
       const section = document.querySelector('[data-testid="return-review-deductions"]');
-      const heads = [...section.querySelectorAll("p")].filter((p) => /^(Ученикам снимем|Зарплата)/.test(p.textContent.trim()));
+      const heads = [...section.querySelectorAll("p:not([data-testid='removal-summary']), [data-testid='removal-summary'] > span:first-child")].filter((p) => /^(Ученикам снимем|Зарплата)/.test(p.textContent.trim()));
       const style = (el) => { const c = getComputedStyle(el); return [c.fontSize, c.fontWeight, c.color]; };
       const group = (head) => head.closest("[data-testid='effect-line']") ?? head.parentElement;
       const rule = [...section.children].find((el) => el.querySelector("[data-testid='effect-line']") && parseFloat(getComputedStyle(el).borderTopWidth) > 0);
@@ -224,9 +233,10 @@ for (const width of [1280, 375]) {
     const gapOf = (page, selector, inner) => page.evaluate(([selector, inner]) => {
       const el = document.querySelector(selector);
       const label = [...document.querySelectorAll("label")].find((l) => /Причина/.test(l.textContent));
-      const lastText = inner ? [...el.querySelectorAll("li, p")].filter((n) => !n.querySelector("li, p")).pop() : el;
+      // DAYOFF-2А ЭФ4: the block ends with the rows (a phone: with the fold button) - the BOX of the last row / button, whose own padding is the text's room
+      const lastText = inner ? [...el.querySelectorAll("li, p, button")].filter((n) => !n.querySelector("li, p, button")).pop() : el;
       const range = document.createRange(); range.selectNodeContents(lastText);
-      return label.getBoundingClientRect().top - range.getBoundingClientRect().bottom;
+      return label.getBoundingClientRect().top - (inner ? lastText.getBoundingClientRect() : range.getBoundingClientRect()).bottom;
     }, [selector, inner]);
     const none = await openPage(ctx.browser, "money.entry.tsx", (request) => (request.path === "/auth/org/groups/g1/lessons/restore" ? { json: { ok: true, restored: false, dryRun: true, moneyEffects: { ...EMPTY_EFFECTS, text: "" }, deductions: [] } } : null), { width, height: width === 375 ? 800 : 900 });
     await none.page.evaluate(() => window.mount("review"));

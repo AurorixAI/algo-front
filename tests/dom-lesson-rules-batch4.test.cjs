@@ -19,7 +19,7 @@ const WITHDRAW = /\/lessons\/withdraw-cancellation$/;
 const ALREADY = answer("refusals").already_decided;
 const TEACHER = { id: WORLD_TEACHER_ID, role: "teacher", org_role: "teacher" };
 const PREVIEW = answer("dry_run_confirm_centre");
-const STUDENTS = PREVIEW.deductions.map((d, index) => {
+const STUDENTS = PREVIEW.added.lines.map((d, index) => {
   const [last, first] = d.name.split(" ");
   return { id: d.studentId, first_name: first, last_name: last, full_name: d.name, class_level: 7, status: "active", display_id: `AL7-00${index + 1}`, student_phone: "" };
 });
@@ -295,7 +295,7 @@ test("М5: the money right is lost at the press (403 MONEY_RIGHT_REQUIRED) - the
 
 const ADMIN_JOURNAL = answer("journal_admin_no_money");
 const ADMIN_NO_MONEY = { id: "admin-1", ...ADMIN, payments_access: false };
-const ADMIN_STUDENTS = PREVIEW.deductions.map((d, index) => {
+const ADMIN_STUDENTS = PREVIEW.added.lines.map((d, index) => {
   const [last, first] = d.name.split(" ");
   return { id: d.studentId, first_name: first, last_name: last, full_name: d.name, class_level: 7, status: "active", display_id: `AL7-00${index + 1}`, student_phone: "" };
 });
