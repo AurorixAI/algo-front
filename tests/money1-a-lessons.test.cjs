@@ -64,7 +64,8 @@ test("the journal column: «Исправить отметки» and «Верну
   assert.deepEqual(withRight("cancelled", today, { started: false }), [], "today, not begun: it is taken back from the schedule («Вернуть урок»)");
   assert.deepEqual(withRight("cancelled", today), [], "the start is not known: nothing is guessed");
   assert.deepEqual(without("cancelled", today, { started: true }), [], "without the money right nothing");
-  assert.deepEqual(withRight("cancelled", today, { started: true, cancelKind: "day_off" }), [], "a day off is undone by the day off");
+  assert.deepEqual(withRight("cancelled", today, { started: true, cancelKind: "day_off" }), ["return_review"], "DAYOFF-2А ЭФ11: a lesson of a LIVE day off that has begun goes back to the review (one rule with the sheet of the lesson)");
+  assert.deepEqual(withRight("cancelled", "2026-11-20", { started: true, cancelKind: "day_off" }), [], "a lesson of a live day off to come: the day off itself gives it back");
   assert.deepEqual(withRight("cancelled", today, { started: true, moved: true }), [], "the original of a move is not returned");
   assert.deepEqual(withRight("cancelled", "2026-11-20", { started: true }), [], "a future day is never begun, whatever is said");
   const journal = read("src/components/groups/group-attendance-journal.tsx");

@@ -79,7 +79,7 @@ test("R2-4: the window is the same as for an earlier day - the deductions of the
   await page.close();
 });
 
-test("R2-4: without the money right there is no menu at all (a day off and the original of a move are not returned either)", async () => {
+test("R2-4: without the money right there is no menu at all (DAYOFF-2А ЭФ11: the owner's journal offers «Вернуть на отметку» for a lesson of a live day off that has begun, as the sheet does)", async () => {
   const { page } = await open({ role: "admin", org_role: "admin", payments_access: false });
   await page.waitForSelector("table");
   assert.equal(await page.locator('button[aria-label^="Действия с уроком"]').count(), 0);
@@ -88,7 +88,10 @@ test("R2-4: without the money right there is no menu at all (a day off and the o
   await dayOff.page.clock.setFixedTime(NOW);
   await dayOff.page.evaluate(([who, props]) => window.mount("journal", who, props), [{ role: "owner", org_role: "owner" }, { students: [STUDENT], month: "2026-11" }]);
   await dayOff.page.waitForSelector("table");
-  assert.equal(await dayOff.page.locator('button[aria-label^="Действия с уроком"]').count(), 0, "a day off is undone by the day off itself");
+  assert.ok(await dayOff.page.locator('button[aria-label^="Действия с уроком"]').count() > 0, "ЭФ11: a past lesson of a live day off has the menu");
+  await dayOff.page.locator('button[aria-label^="Действия с уроком"]').first().click();
+  await dayOff.page.waitForSelector('[role="menuitem"]');
+  assert.deepEqual((await dayOff.page.locator('[role="menuitem"]').allTextContents()).map((text) => text.replace(/\s+/g, " ").trim().slice(0, 18)), ["Вернуть на отметку"]);
   await dayOff.page.close();
 });
 

@@ -342,7 +342,8 @@ test("Э6 / Р2-12 / Р2-11: a row of a voided day off (the server gave it back 
     const card = { role: "owner", archived: false, state: "cancelled", date: "2026-11-30", today: "2026-11-26", startTime: "10:00", now: new Date("2026-11-26T07:00:00Z"), moved: false, cancelKind: kind };
     assert.equal(S.canRestoreLesson(card), true, `${kind}: «Вернуть урок» stays visible on a future date (the server may refuse with its own words, which the screen shows)`);
   }
-  assert.deepEqual(A.lessonAdminActions("cancelled", "2026-11-23", "2026-11-26", rights("day_off")), [], "a row of a LIVE day off: no «Вернуть на отметку»");
+  assert.deepEqual(A.lessonAdminActions("cancelled", "2026-11-23", "2026-11-26", rights("day_off")), ["return_review"], "ЭФ11: a PAST row of a LIVE day off: «Вернуть на отметку» (one rule with the sheet of the lesson)");
+  assert.deepEqual(A.lessonAdminActions("cancelled", "2026-11-30", "2026-11-26", rights("day_off")), [], "a row of a LIVE day off that has not begun: the day off gives it back");
   assert.equal(P.canChangeKind(true, "day_off"), false);
   assert.equal(S.canRestoreLesson({ role: "owner", archived: false, state: "cancelled", date: "2026-11-30", today: "2026-11-26", startTime: "10:00", now: new Date("2026-11-26T07:00:00Z"), moved: false, cancelKind: "day_off" }), false);
 });

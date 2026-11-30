@@ -153,7 +153,8 @@ test("the answer of the dry run is CHECKED, not assumed: the real preview is a p
   assert.equal(L.previewVerdict({ ok: true, changed: true }).kind, "broken", "М1");
   assert.deepEqual(L.previewVerdict({ ...real, changed: false, message: "Отмену уже решили" }), { kind: "decided", text: "Отмену уже решили" }, "`changed: false` is the one word of «решил другой»");
   assert.equal(L.previewVerdict({ ...real, centre_text: "" }).kind, "broken", "a preview without the words of the server is not shown");
-  assert.equal(L.previewVerdict({ ...real, students: "9" }).kind, "broken");
+  assert.equal(L.previewVerdict({ ...real, added: { ...real.added, students: "9" } }).kind, "broken");
+  assert.equal(L.previewVerdict({ ...real, removed: undefined }).kind, "broken", "ЭФ1: one side missing - not a preview");
   assert.equal(L.previewVerdict(null).kind, "broken");
   assert.equal(L.previewVerdict("x").kind, "broken");
 });
@@ -423,4 +424,26 @@ test("FIX4: the three screens that read lessonHasEnded say ONE word «Не от�
     assert.match(text, /"Не отмечен"/, file);
     assert.doesNotMatch(text, /"Не начат"/, file);
   }
+});
+
+// ── DAYOFF-2А ЭФ1: the answer of the dry run says `added` and `removed` as {lines, total, students}; the flat fields are gone ──
+test("ЭФ1: previewVerdict and removalOf read `added` / `removed` of the server's answers; the old flat shape is a broken answer", () => {
+  const KR = require(path.join(root, "src/lib/kind-removal.ts"));
+  const three = answers("c1_window_removed_three");
+  const verdict = L.previewVerdict(three);
+  assert.equal(verdict.kind, "preview");
+  assert.deepEqual([verdict.preview.added.total, verdict.preview.added.students, verdict.preview.removed.total, verdict.preview.removed.students], [0, 0, 150000, 3]);
+  assert.equal("per_student" in verdict.preview || "students" in verdict.preview || "total" in verdict.preview, false);
+  const removal = KR.removalOf(three);
+  assert.deepEqual([removal.rows.length, removal.total, removal.students], [3, 150000, 3]);
+  assert.deepEqual(removal.rows.map((row) => row.name), three.removed.lines.map((line) => line.name), "the order of the server (by name) is kept");
+  assert.equal(KR.removalOf(answers("c1_window_nothing_to_remove")), null);
+  assert.equal(KR.removalOf(answers("c1_window_other_direction")), null, "the other direction ADDS: nothing is removed");
+  const other = L.previewVerdict(answers("c1_window_other_direction"));
+  assert.deepEqual([other.preview.added.total, other.preview.added.students], [150000, 3]);
+  // the old flat answer (students / total / per_student / removed as a list) is not a preview any more
+  const old = { ok: true, dry_run: true, changed: true, students: 0, per_student: null, total: 0, removed: [], removed_total: 0, recalc_off: false, centre_text: "a", holiday_text: "b", held_text: "c" };
+  assert.equal(L.previewVerdict(old).kind, "broken");
+  assert.equal(KR.removalOf(old), null);
+  assert.deepEqual(KR.removalSummary({ total: 150000, students: 3 }), { title: "Ученикам снимем перерасчёт:", total: "150\u00a0000\u00a0сум", students: "3 ученика" });
 });

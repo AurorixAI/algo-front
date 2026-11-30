@@ -32,7 +32,9 @@ test("lesson column actions follow the lesson state and date (the owner / an adm
   // Money-1 A2: «Урока не было» said by mistake for a lesson that has passed goes back to the review - not a move, not a day off
   assert.deepEqual(actions("cancelled", "2026-10-10"), ["return_review"]);
   assert.deepEqual(actions("cancelled", "2026-10-10", { cancelKind: "centre" }), ["return_review"]);
-  assert.deepEqual(actions("cancelled", "2026-10-10", { cancelKind: "day_off" }), []);
+  // DAYOFF-2А ЭФ11: a lesson that has begun goes back to the review even under a LIVE day off (the same rule as the sheet of the lesson); one to come is given back by the day off itself
+  assert.deepEqual(actions("cancelled", "2026-10-10", { cancelKind: "day_off" }), ["return_review"]);
+  assert.deepEqual(actions("cancelled", "2026-10-30", { cancelKind: "day_off" }), [], "a lesson of a live day off that has not begun: nothing in the journal");
   assert.deepEqual(actions("cancelled", "2026-10-10", { moved: true }), []);
   assert.deepEqual(actions("cancelled", TODAY), []);
 });

@@ -64,6 +64,45 @@ test("Э5: three lines or fewer - all of them, no toggle; a new notice starts fo
   await page.close();
 });
 
+// ── ЭФ9: the reason that is the same for every line is said once; the number of the headline = the lines = «Показать все N» ──
+const withSummary = (n, blocked) => ({ ...APPLIED, blocked, summary: APPLIED.summary.replace(/не отменены \d+/, `не отменены ${n}`) });
+for (const width of [1280, 375]) {
+  test(`ЭФ9 (${width}): five lessons with ONE reason - the reason stands once under the list, not under every line; the number in the headline, the lines and «Показать все N» is the same 5`, async () => {
+    const applied = withSummary(5, blockedList(5));
+    const { page, errors } = await give(server({ applied }), { width });
+    assert.match(plain(await page.textContent('[role="status"] > p:first-child')), /не отменены 5\./);
+    assert.equal(await page.locator('[data-testid="day-off-notice-common-reason"]').count(), 1);
+    assert.equal(plain(await page.textContent('[data-testid="day-off-notice-common-reason"]')), plain(APPLIED.blocked[0].reason));
+    assert.equal(await page.locator('[data-testid="day-off-notice-reason"]').count(), 0, "not under every line");
+    assert.equal(await page.locator('[data-testid="day-off-notice-lines"]').getByText(plain(APPLIED.blocked[0].reason).slice(0, 25)).count(), 0, "the lines hold the lesson only");
+    const toggle = page.locator('[data-testid="day-off-notice-toggle"]');
+    assert.equal(plain(await toggle.textContent()), "Показать все 5");
+    await toggle.click();
+    assert.equal(await page.locator('[data-testid="day-off-notice-lines"] li').count(), 5, "the headline 5 = the lines = N of the toggle");
+    assert.equal(await page.locator('[data-testid="day-off-notice-common-reason"]').count(), 1, "still once");
+    const probe = await page.evaluate(layoutProbe, '[role="status"]');
+    assert.deepEqual([probe.bad, probe.scroll > 0], [[], false]);
+    assert.deepEqual(noise(errors), []);
+    await page.close();
+  });
+}
+test("ЭФ9: different reasons stand under their own lines; two lines with one reason say it once; one line keeps its reason under it", async () => {
+  const mixed = blockedList(4).map((item, i) => ({ ...item, reason: i % 2 ? "Экзамен назначен на этот урок" : item.reason }));
+  const a = await give(server({ applied: withSummary(4, mixed) }));
+  await a.page.click('[data-testid="day-off-notice-toggle"]');
+  assert.deepEqual((await a.page.locator('[data-testid="day-off-notice-reason"]').allTextContents()).map(plain), mixed.map((item) => plain(item.reason)));
+  assert.equal(await a.page.locator('[data-testid="day-off-notice-common-reason"]').count(), 0);
+  await a.page.close();
+  const two = await give(server({ applied: withSummary(2, blockedList(2)) }));
+  assert.equal(await two.page.locator('[data-testid="day-off-notice-common-reason"]').count(), 1);
+  assert.equal(await two.page.locator('[data-testid="day-off-notice-reason"]').count(), 0);
+  await two.page.close();
+  const one = await give(server());
+  assert.equal(await one.page.locator('[data-testid="day-off-notice-common-reason"]').count(), 0);
+  assert.equal(plain(await one.page.textContent('[data-testid="day-off-notice-reason"]')), plain(APPLIED.blocked[0].reason), "one lesson: its reason under it");
+  await one.page.close();
+});
+
 // ── Э6: ONE line over the buttons ──
 const openVoid = async (width, height, srv = server()) => {
   const run = await open(srv, { width, height });
