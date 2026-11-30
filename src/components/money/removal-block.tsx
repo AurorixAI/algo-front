@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { IssuedDebtBlock } from "@/components/money/issued-debt-block";
 import type { IssuedBlock } from "@/lib/issued-debt";
 import { REMOVAL_TOTAL_LABEL, removalSummary, type Removal } from "@/lib/kind-removal";
@@ -30,7 +31,7 @@ export function RemovalBlock({ removal, issued = null, testId = "removal" }: { r
       {issued && <IssuedDebtBlock block={issued} />}
       <div>
         <button type="button" onClick={() => setOpen((previous) => !previous)} aria-expanded={open} data-testid="removal-toggle" className="inline-flex min-h-[32px] items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900">
-          <span aria-hidden className={`inline-block text-[10px] transition-transform ${open ? "rotate-90" : ""}`}>▸</span>
+          <ChevronRight aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-90" : ""}`} />
           {open ? "Скрыть учеников" : `Показать учеников · ${removal.rows.length}`}
         </button>
         {open && (
