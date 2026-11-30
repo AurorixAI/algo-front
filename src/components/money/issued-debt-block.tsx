@@ -1,4 +1,5 @@
-import { dayMonth, debtCell, type IssuedBlock } from "@/lib/issued-debt";
+import { debtCell, type IssuedBlock } from "@/lib/issued-debt";
+import { formatDayMonthRu } from "@/lib/business-time";
 
 /**
  * DAYOFF-2А Э2 (maket К19, К20, К25): «Из этого перерасчёта уже выдано — возникнет долг».  The title and the words of every row are the server's; a row is the name of the student (it wraps by words, never cut),
@@ -15,7 +16,7 @@ export function IssuedDebtBlock({ block }: { block: IssuedBlock }) {
               <span className="min-w-0 flex-1 basis-[11rem] [overflow-wrap:anywhere]" data-testid="issued-debt-name">{line.name}</span>
               <span className="ml-auto shrink-0 whitespace-nowrap text-right font-semibold" data-testid="issued-debt-sum">{debtCell(line.debt)}</span>
             </div>
-            <p className="mt-0.5 border-l-2 border-warning-300 pl-2 text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-kind">{`${line.kindText} ${dayMonth(line.date)}`}</p>
+            <p className="mt-0.5 border-l-2 border-warning-300 pl-2 text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-kind">{`${line.kindText} ${(formatDayMonthRu(line.date) || line.date)}`}</p>
           </li>
         ))}
       </ul>

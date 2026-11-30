@@ -90,12 +90,6 @@ export function labelWithDebt(plain: string, block: IssuedBlock | null, base = p
   return block ? `${base}, долг ${formatMoney(block.total)}` : plain;
 }
 
-/** «26.11» of `2026-11-26`. */
-export function dayMonth(iso: string): string {
-  const match = /^\d{4}-(\d{2})-(\d{2})$/.exec(iso);
-  return match ? `${match[2]}.${match[1]}` : iso;
-}
-
 /** The row's debt on the right: «долг 50 000 сум» (the sum is one word: non-breaking spaces, the unit stays with it). */
 export function debtCell(debt: number): string {
   return `долг ${formatMoney(debt)}`;

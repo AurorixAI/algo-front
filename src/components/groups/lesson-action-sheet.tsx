@@ -22,11 +22,11 @@ import {
   type ScheduleCardAction,
 } from "@/lib/schedule-card-actions";
 import { CANCEL_CONSEQUENCES, substitutionErrorText, type LessonMark } from "@/lib/substitutions";
-import { RESTORE_NOTE, RESTORE_NOTE_CENTRE, RESTORE_REASON_LABEL } from "@/lib/lesson-restore";
 import { RETURN_REFUSED_WHY, returnDoneText, returnReviewDoneText } from "@/lib/lesson-return";
 import { EFFECTS_LOADING_TEXT, movedByOf, toastWithEffects } from "@/lib/money-effects";
 import { LessonReturnDialog, ReturnToReviewDialog } from "./lesson-return-dialogs";
-import { RestoreConsequences, restoreBlockSpeaks, useRestorePreview } from "./restore-consequences";
+import { FIELD, LABEL } from "./sheet-field";
+import { RestoreSheetBody, restoreBlockSpeaks, useRestorePreview } from "./restore-consequences";
 import { effectsAllowConfirm, isFinalRefusal } from "@/lib/money-preview";
 import { UndoDecisionDialog } from "./undo-decision-dialog";
 import { undoToastText } from "@/lib/one-off";
@@ -52,8 +52,6 @@ import { TimeInput } from "@/components/ui/time-input";
 import { ModalActions } from "@/components/ui/modal-actions";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
 
-const FIELD = "w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-500/20";
-const LABEL = "mb-1 block text-xs font-semibold text-slate-600";
 const NO_NOTES: string[] = [];
 const NO_MARKS: LessonMark[] = [];
 
@@ -430,20 +428,10 @@ export function LessonActionSheet({
 
           {mode === "kind" && (refused ? <MoneyEffectsBlock preview={kindPreview.preview} onRetry={kindPreview.retry} aboveLessonPanel={aboveLessonPanel} /> : <ChangeKindForm kind={kind} onKind={setKind} reason={reason} onReason={(next) => { setError(null); setReason(next); }} busy={busy} removal={removal} issued={issued} preview={askKind ? kindPreview.preview : null} onRetry={kindPreview.retry} centre={askKind ? { loading: kindPreview.preview.status === "loading", text: centreTextOf(previewAnswer) } : null} conflict={debtsFresh?.message || null} />)}
 
-          {mode === "restore" && (refused ? (
-            <RestoreConsequences preview={restorePreview.preview} onRetry={restorePreview.retry} aboveLessonPanel={aboveLessonPanel} />
-          ) : (
-            // ЭФ3: what changes (the total, the debt, the students) first, then the reason, then the button; the reason is not the first thing a person must answer before he sees the money
-            <div className="space-y-3">
-              <RestoreConsequences preview={restorePreview.preview} onRetry={restorePreview.retry} aboveLessonPanel={aboveLessonPanel} issued={issued} /* Э2Ф1: the block speaks («не изменятся» / the rows) only to the person with the money right: for the others the server sends an empty block, and an empty block is not «nothing changes» */ silentWhenNone={!moneyRight && cancellationKind === "centre"} />
-              {debtsFresh?.message && <p role="status" data-testid="issued-debt-changed" className="text-xs font-medium text-warning-900">{debtsFresh.message}</p>}
-              <div>
-                <label htmlFor="sheet-reason" className={LABEL}>{RESTORE_REASON_LABEL}</label>
-                <textarea id="sheet-reason" rows={2} value={reason} onChange={(event) => { setError(null); setReason(event.target.value); }} className={`${FIELD} resize-none`} />
-              </div>
-              <p data-testid="restore-note" className="text-xs leading-relaxed text-slate-500">{cancellationKind === "centre" && !(moneyRight && restoreBlockSpeaks(restorePreview.preview)) ? RESTORE_NOTE_CENTRE : RESTORE_NOTE}</p>
-            </div>
-          ))}
+          {mode === "restore" && (
+            <RestoreSheetBody preview={restorePreview.preview} onRetry={restorePreview.retry} aboveLessonPanel={aboveLessonPanel} refused={refused} issued={issued} message={debtsFresh?.message || null}
+              reason={reason} onReason={(text) => { setError(null); setReason(text); }} silentWhenNone={!moneyRight && cancellationKind === "centre"} centreNote={cancellationKind === "centre" && !(moneyRight && restoreBlockSpeaks(restorePreview.preview))} />
+          )}
 
           {mode === "cancel" && (
             <div className="space-y-3">

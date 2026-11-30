@@ -9,6 +9,8 @@ import { RemovalBlock } from "@/components/money/removal-block";
 import { EFFECTS_TITLE, effectLines, type MoneyEffects } from "@/lib/money-effects";
 import type { EffectsPreview } from "@/lib/money-preview";
 import { DRY_RUN_REASON } from "@/lib/dry-run";
+import { FIELD, LABEL } from "./sheet-field";
+import { RESTORE_NOTE, RESTORE_NOTE_CENTRE, RESTORE_REASON_LABEL } from "@/lib/lesson-restore";
 import { useMoneyPreview } from "@/lib/use-money-preview";
 import { EffectLines, MoneyEffectsBlock } from "@/components/money/money-effects-block";
 
@@ -54,4 +56,26 @@ export function RestoreConsequences({ preview, onRetry, aboveLessonPanel = false
   // ЭФ5 (`noneClassName`): in the window the bare grey line «… не изменятся» stands above the field of the reason - as far from it as the text inside the block «Что изменится» does (the block has the padding of its own, the line has none)
   // Э2Ф1 (`silentWhenNone`): a person without the money right gets from the server NO numbers and NO sentence (an empty block): that is not «nothing changes» - the screen does not say it (the general sentence of the panel does)
   return <><MoneyEffectsBlock preview={preview} onRetry={onRetry} aboveLessonPanel={aboveLessonPanel} noneText={noneText} noneClassName={noneClassName} variant={silentWhenNone ? "quiet" : undefined} />{issued && <IssuedDebtBlock block={issued} />}</>;
+}
+
+/**
+ * DAYOFF-2А ЭФ2 / ЭФ3: the body of the window «Вернуть урок» of the sheet.  A refusal that a repeat cannot change is the sentence of the server alone (no field, no promise); otherwise: what changes (the total, the debt,
+ * the students), then the reason, then the note - the reason is not the first thing a person must answer before he sees the money.
+ */
+export function RestoreSheetBody({ preview, onRetry, aboveLessonPanel, refused, issued, message, reason, onReason, silentWhenNone, centreNote }: {
+  preview: EffectsPreview; onRetry: () => void; aboveLessonPanel: boolean; refused: boolean; issued: IssuedBlock | null; message: string | null; reason: string; onReason: (text: string) => void; silentWhenNone: boolean; centreNote: boolean;
+}) {
+  if (refused) return <RestoreConsequences preview={preview} onRetry={onRetry} aboveLessonPanel={aboveLessonPanel} />;
+  return (
+    <div className="space-y-3">
+      {/* Э2Ф1: the block speaks («не изменятся» / the rows) only to the person with the money right: for the others the server sends an empty block, and an empty block is not «nothing changes» */}
+      <RestoreConsequences preview={preview} onRetry={onRetry} aboveLessonPanel={aboveLessonPanel} issued={issued} silentWhenNone={silentWhenNone} />
+      {message && <p role="status" data-testid="issued-debt-changed" className="text-xs font-medium text-warning-900">{message}</p>}
+      <div>
+        <label htmlFor="sheet-reason" className={LABEL}>{RESTORE_REASON_LABEL}</label>
+        <textarea id="sheet-reason" rows={2} value={reason} onChange={(event) => onReason(event.target.value)} className={`${FIELD} resize-none`} />
+      </div>
+      <p data-testid="restore-note" className="text-xs leading-relaxed text-slate-500">{centreNote ? RESTORE_NOTE_CENTRE : RESTORE_NOTE}</p>
+    </div>
+  );
 }
