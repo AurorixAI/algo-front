@@ -4,6 +4,8 @@ const path = require("node:path");
 const { bundle, root } = require("./dom-bundle.cjs");
 const { chromium } = require(path.join(root, "node_modules", "@playwright", "test"));
 
+const { WORLD_TODAY } = require("./fixed-clock.cjs");
+
 const ORIGIN = "http://localhost:8000";
 const cache = new Map();
 const scriptOf = (entry) => { if (!cache.has(entry)) cache.set(entry, bundle(path.join(root, "tests", "dom", entry))); return cache.get(entry); };
@@ -14,9 +16,9 @@ async function launch() { return chromium.launch(); }
  * `answer(request)` -> `{ status?, json? }` for a request of the API; every request is written to `calls` as `{ method, path, query, headers, body }` (`path` without `/api/v1`).
  * `initScript` (a function or a string) is run in the page before any script of it. Anything not answered is a 404 - the test sees it in `calls`.
  */
-async function openPage(browser, entry, answer = () => null, { width = 1280, height = 900, initScript = null, today = null } = {}) {
+async function openPage(browser, entry, answer = () => null, { width = 1280, height = 900, initScript = null, today = WORLD_TODAY } = {}) {
   const page = await browser.newPage({ viewport: { width, height } });
-  // `today` (ISO day): the clock of the page stands at noon of that business day (Tashkent) - the screen reads «today» from it; the timers keep running
+  // `today` (ISO day; by default the day of the world of the tests, tests/helpers/fixed-clock.cjs): the clock of the page stands at noon of that business day (Tashkent) - the screen reads «today» from it; the timers keep running
   if (today) await page.clock.setFixedTime(new Date(`${today}T07:00:00Z`));
   // runs BEFORE the page's own scripts (a phone that gives no animation frames, a shortened limit)
   if (initScript) await page.addInitScript(initScript);
