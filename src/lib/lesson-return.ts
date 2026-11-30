@@ -11,6 +11,8 @@ import { formatMoney, REASON_MAX, REASON_MIN } from "./payments";
 
 export const RETURN_LESSON_LABEL = "Вернуть урок";
 export const RETURN_TO_REVIEW_LABEL = "Вернуть на отметку";
+/** The line over a button that is off because the dry run was REFUSED (not because it is still counted): the reason is the sentence of the server above it. */
+export const RETURN_REFUSED_WHY = "Сейчас это сделать нельзя — причина выше";
 export const RETURN_REASON_LABEL = "Причина (обязательно)";
 export const RETURN_REASON_PLACEHOLDER = "Например: нажали «Завершить» по ошибке, урока не было";
 export const RETURN_REASON_HINT = "Причина и ваше имя останутся в журнале урока.";

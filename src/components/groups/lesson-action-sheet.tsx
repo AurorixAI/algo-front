@@ -23,7 +23,7 @@ import {
 } from "@/lib/schedule-card-actions";
 import { CANCEL_CONSEQUENCES, substitutionErrorText, type LessonMark } from "@/lib/substitutions";
 import { RESTORE_NOTE, RESTORE_NOTE_CENTRE, RESTORE_REASON_LABEL } from "@/lib/lesson-restore";
-import { returnDoneText, returnReviewDoneText } from "@/lib/lesson-return";
+import { RETURN_REFUSED_WHY, returnDoneText, returnReviewDoneText } from "@/lib/lesson-return";
 import { EFFECTS_LOADING_TEXT, movedByOf, toastWithEffects } from "@/lib/money-effects";
 import { LessonReturnDialog, ReturnToReviewDialog } from "./lesson-return-dialogs";
 import { RestoreConsequences, restoreBlockSpeaks, useRestorePreview } from "./restore-consequences";
@@ -308,7 +308,7 @@ export function LessonActionSheet({
             onPrimary={() => void submit()}
             disabled={busy || Boolean(reasonProblem) || restoreWaits || kindWaits || ((mode === "cancel" || mode === "reschedule") && examState.blocked) || (mode === "reschedule" && confirmDisabled)}
             busy={busy}
-            why={kindWaits || restoreWaits ? EFFECTS_LOADING_TEXT : null}
+            why={kindWaits ? (kindPreview.preview.status === "failed" ? RETURN_REFUSED_WHY : EFFECTS_LOADING_TEXT) : restoreWaits ? (restorePreview.preview.status === "failed" ? RETURN_REFUSED_WHY : EFFECTS_LOADING_TEXT) : null}
             onCancel={() => { if (moveOnly) close(); else { setMode("menu"); setError(null); } }}
             cancelLabel="Назад"
           />

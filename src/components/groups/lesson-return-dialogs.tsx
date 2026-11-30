@@ -7,6 +7,7 @@ import {
   RETURN_LESSON_EXPLAIN,
   RETURN_LESSON_LABEL,
   RETURN_REASON_HINT,
+  RETURN_REFUSED_WHY,
   RETURN_REASON_LABEL,
   RETURN_REASON_PLACEHOLDER,
   RETURN_REVIEW_EXPLAIN,
@@ -181,7 +182,7 @@ export function ReturnToReviewDialog({
           submitFor="return-review-form"
           busy={busy}
           disabled={!effectsAllowConfirm(preview) || validateReturnReason(reason) !== null}
-          why={!effectsAllowConfirm(preview) ? EFFECTS_LOADING_TEXT : validateReturnReason(reason)}
+          why={!effectsAllowConfirm(preview) ? (preview.status === "failed" ? RETURN_REFUSED_WHY : EFFECTS_LOADING_TEXT) : validateReturnReason(reason)}
           whyId="return-review-why"
           onCancel={onClose}
           testId="return-review-submit"

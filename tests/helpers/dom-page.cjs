@@ -24,6 +24,8 @@ async function openPage(browser, entry, answer = () => null, { width = 1280, hei
   // DOM_CPU_SLOW=6 is the same switch under the name of the load probe (LESSONS 190)
   const slow = Number(process.env.DOM_CPU_SLOW) || Number(process.env.DOM_CPU_THROTTLE) || 0;
   if (slow > 1) await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: slow });
+  // DOM_TIMEOUT=3000: a short wait of every selector - to show quickly that a test FAILS on the code before the change (off by default)
+  if (Number(process.env.DOM_TIMEOUT) > 0) page.setDefaultTimeout(Number(process.env.DOM_TIMEOUT));
   const calls = [];
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));

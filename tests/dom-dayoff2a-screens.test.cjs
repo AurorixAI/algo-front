@@ -224,6 +224,7 @@ test("Р2-14: a role without the money right - the refusal of the server is the 
   assert.equal(await run.page.locator('[data-testid="issued-debt"]').count(), 0);
   assert.ok(!/\d\s?000/.test(plain(await run.page.textContent('[role="dialog"]'))), "no sums for this role");
   assert.equal(await run.page.locator('[data-testid="return-review-submit"]').isDisabled(), true);
+  assert.equal(plain(await run.page.textContent('[data-testid="return-review-why"]')), "Сейчас это сделать нельзя — причина выше", "the line over the off button says it was refused, not «считаем»");
   await run.page.close();
 });
 
