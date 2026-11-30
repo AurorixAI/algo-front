@@ -579,7 +579,7 @@ test("R3 14 / 15: the dialogs of a day off close a second press with a ref; a cr
   const panel = read("src/components/schedule/days-off-panel.tsx");
   assert.match(panel, /sending\.current = true/, "void");
   assert.match(panel, /continuingRef\.current = true/, "«Продолжить»");
-  assert.match(panel, /setNoticeLines\(result\.blocked\.map\(dayOffLessonLine\)\)/);
+  assert.match(panel, /setNoticeLines\(result\.blocked\.map\(\(lesson, index\) => \(\{ key: [^)]*\.\.\.dayOffLessonParts\(lesson\) \}\)\)\);?/, "DAYOFF-2А ЭФ9: the notice keeps the head and the reason of every lesson apart (`dayOffLessonParts`), the line of `dayOffLessonLine` is the same two parts");
   const P = require(path.join(root, "src/lib/payf.ts"));
   assert.equal(P.dayOffLessonLine({ groupId: "g", groupName: "9-А", lessonId: "l", date: "2026-10-30", startTime: "10:00", endTime: "11:00", reason: "Урок уже начался" }), "пт, 30 октября · 10:00⁠–⁠11:00 · 9-А — Урок уже начался");
 });

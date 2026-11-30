@@ -859,7 +859,7 @@ function sourceFiles(dir) {
 test("a bare fetch( lives only in the functions that own the refresh / the logout / the server-side proxy", () => {
   // function -> number of calls. Everything else goes through api() or fetchAuthed()/fetchService().
   const allowed = {
-    "src/lib/api.ts::api": 2,                 // the request and its one retry after the refresh
+    "src/lib/api.ts::api": 3,                 // the request, its one retry after the refresh, and the repeat of a READ after a busy 503 + Retry-After (DAYOFF-2А Р2-19)
     "src/lib/api.ts::requestRefresh": 1,      // /auth/refresh itself
     "src/lib/api.ts::endDeadSession": 1,      // the best-effort /auth/logout
     "src/lib/api.ts::fetchOrThrow": 1,        // the one place that turns "no answer" into ApiError(0)

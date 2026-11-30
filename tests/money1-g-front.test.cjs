@@ -151,7 +151,8 @@ test("Ф-1 «Урока не было»: without the right - no kind, the `conse
   held.release();
   await run.page.waitForSelector('[data-testid="cancel-effects-students"]');
   assert.equal(await run.page.locator('[data-testid="cancellation-kind"]').count(), 0);
-  assert.equal(await run.page.textContent('[data-testid="cancel-effects-students"]'), SUM_PHRASE);
+  assert.equal(await run.page.textContent('[data-testid="cancel-effects-students"]'), lib("money-format.ts").tidyMoneyText(SUM_PHRASE), "the server's sentence; the sum and its unit are one word (DAYOFF-2А ЭФ6: non-breaking spaces)");
+  assert.equal(plain(await run.page.textContent('[data-testid="cancel-effects-students"]')), plain(SUM_PHRASE));
   await run.page.fill("#cancel-missed-reason", "заболел");
   await run.page.click('[data-testid="cancel-missed-submit"]');
   await run.page.waitForFunction(() => window.__log.some((line) => String(line).startsWith("cancelled:")));

@@ -211,13 +211,16 @@ test("LESSONS 27: a double press of the red button sends ONE request (the window
   await page.close();
 });
 
-test("«Вернуть на отметку»: a closed month in the dry run is the sentence of the server with «Переоткрыть месяц»; the red button waits", async () => {
+test("«Вернуть на отметку»: a closed month in the dry run is the sentence of the server with «Переоткрыть месяц»; the window has only «Закрыть» (DAYOFF-2А ЭФ2)", async () => {
   const { page } = await openPage(browser, "money.entry.tsx", (request) => (request.path === "/auth/org/groups/g1/lessons/restore" ? { status: 409, json: { detail: PERIOD_CLOSED } } : null));
   await page.evaluate(() => window.mount("review"));
   await page.waitForSelector('[data-testid="period-closed"]');
   assert.match(await page.textContent('[data-testid="period-closed"]'), /Чтобы изменить урок, переоткройте месяц/);
   assert.ok(await page.locator('[data-testid="period-closed-reopen"]').count(), "the owner can reopen it from here");
-  assert.equal(await page.isDisabled('[data-testid="return-review-submit"]'), true);
+  // DAYOFF-2А ЭФ2: a closed month cannot be changed by a repeat - no button that waits, no field of the reason: the sentence, its own «Переоткрыть месяц» and «Закрыть»
+  assert.equal(await page.locator('[data-testid="return-review-submit"]').count(), 0, "no button of the return");
+  assert.equal(await page.locator("#return-review-reason").count(), 0, "no field of the reason");
+  assert.deepEqual((await page.locator('[data-modal-part="footer"] button').allTextContents()).map((text) => text.replace(/\s+/g, " ").trim()), ["Закрыть"], "the one button of the footer");
   await page.close();
 });
 

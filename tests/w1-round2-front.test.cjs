@@ -136,7 +136,7 @@ test("#155 (5): the note about exams is conditional («Если … снимал
 
 test("#155: the notice after the cancellation of a day off names the lessons with the same lines and the same title", () => {
   const source = read("src/components/schedule/days-off-panel.tsx");
-  assert.match(source, /setNoticeLines\(notRestoredLines\(result\)\.map\(\(line\) => line\.text\)\)/);
+  assert.match(source, /setNoticeLines\(notRestoredLines\(result\)\.map\(\(line\) => \(\{ key: line\.key, head: line\.text, reason: null \}\)\)\)/, "DAYOFF-2А ЭФ9: a line of the notice is {head, reason}; the lines of the cancellation of a day off carry no separate reason");
   assert.match(source, /setNoticeLabel\(`\$\{NOT_RESTORED_TITLE\}:`\)/);
   assert.equal((source.match(/setNotice\(result\.summary\)/g) ?? []).length, 2, "LESSON-TAILS Э2 / Э3: both notices (given, cancelled) are the server's `summary`");
   assert.doesNotMatch(source, /lessonsCount|остались отменёнными|Выходной назначен/, "no sentence of the sum on the screen");
