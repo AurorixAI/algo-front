@@ -50,27 +50,34 @@ export default function OwnerDashboard() {
   // FRONT-TAILS-2 В: a failed read is not «0 учеников»: the stats failing is the error (nothing is shown), the overview of the groups failing is a bar over the rest
   const [statsError, setStatsError] = useState<string | null>(null);
   const [overviewError, setOverviewError] = useState<string | null>(null);
+  // LESSONS 215: the blocks that live on the overview (the leaders, the laggards, the average level) are drawn once the overview was read; until then, under the bar of its failure, they are hidden - never «Нет данных для анализа» / «—»
+  const [overviewRead, setOverviewRead] = useState(false);
+  const [retrying, setRetrying] = useState(false);
 
+  /** The first read shows the spinner and clears the failures; a RETRY with the numbers on the screen leaves them there (the bar says what failed, the button spins) - LESSONS 215. */
   const load = async () => {
-    setLoading(true);
-    setStatsError(null);
-    setOverviewError(null);
+    const first = stats === null;
+    if (first) { setLoading(true); setStatsError(null); setOverviewError(null); }
+    setRetrying(true);
     try {
+      let statsFailure = null as string | null;
       let overviewFailure = null as string | null;
+      // each read answers for itself: one that failed must not throw away the other one that was read
       const [statsData, overviewData] = await Promise.all([
-        orgApi.stats(),
+        orgApi.stats().catch((err) => { statsFailure = getDataLoadErrorMessage(err); return null; }),
         orgApi.groupsOverview().catch((err) => { overviewFailure = getDataLoadErrorMessage(err); return null; }),
       ]);
-      setStats(statsData as OrgStats);
+      if (statsData) setStats(statsData as OrgStats);
+      setStatsError(statsFailure);
       setOverviewError(overviewFailure);
       if (overviewData?.groups) {
         setGroups(overviewData.groups);
         setServerTheta(overviewData.avg_theta);
+        setOverviewRead(true);
       }
-    } catch (err) {
-      setStatsError(getDataLoadErrorMessage(err));
     } finally {
       setLoading(false);
+      setRetrying(false);
     }
   };
   useEffect(() => { void load(); }, []);
@@ -123,6 +130,8 @@ export default function OwnerDashboard() {
   // a fabricated one would misrepresent real business data.
   // IA audit F27: a KPI that has a screen behind it is a link to it.  «Пройдено диагностик» and θ have none for the owner (diagnostics are the
   // administrator's, owner decision 22.10); the money and the attention tiles below lead to the debtors and to the attendance.
+  // the overview failed and never was read: no average level, no lists - the bar above says why (they are hidden, not «пусто»)
+  const overviewHidden = overviewError !== null && !overviewRead;
   const statCards: Array<{ label: string; href?: string; value: string | number; icon: any; color: string; bg: string; iconColor: string }> = [
     { label: "Всего учеников", href: dashboardKpiHref("students"), value: stats?.total_students || 0, icon: Users, color: "bg-blue-500", bg: "bg-blue-50", iconColor: "text-blue-600" },
     { label: "Сотрудников", href: dashboardKpiHref("staff"), value: stats?.total_members || 0, icon: Shield, color: "bg-violet-500", bg: "bg-violet-50", iconColor: "text-violet-600" },
@@ -135,7 +144,7 @@ export default function OwnerDashboard() {
       bg: !globalAtRisk ? "bg-emerald-50" : "bg-rose-50",
       iconColor: !globalAtRisk ? "text-emerald-600" : "text-rose-600"
     },
-  ];
+  ].filter((card) => !(overviewHidden && card.label === "Средний уровень (θ)"));
 
   return (
     <div className="space-y-8 w-full max-w-[1600px] mx-auto pb-12">
@@ -161,7 +170,8 @@ export default function OwnerDashboard() {
         </div>
       </div>
 
-      {overviewError && <DataLoadError compact title="Не удалось загрузить данные по группам" message={`${overviewError} Средний уровень и списки групп не показаны.`} onRetry={() => void load()} />}
+      {statsError && <DataLoadError compact title="Не удалось обновить сводку центра" message={`${statsError} Показаны последние загруженные цифры.`} onRetry={() => void load()} isRetrying={retrying} />}
+      {overviewError && !statsError && <DataLoadError compact title="Не удалось загрузить данные по группам" message={`${overviewError} ${overviewRead ? "Показаны последние загруженные данные." : "Средний уровень и списки групп не показаны."}`} onRetry={() => void load()} isRetrying={retrying} />}
 
       {/* The centre and its KPIs: one light card of the system (no dark glass block) */}
       <motion.div
@@ -274,7 +284,7 @@ export default function OwnerDashboard() {
 
       {/* Smart Lists (Top & At-Risk) — real data from the monolith (orgApi.groupsOverview),
           no reason to hide this behind a "coming soon" lock. */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+      {!overviewHidden && <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
         {/* Top Performers */}
         <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }} className="bg-white rounded-[1.5rem] p-6 lg:p-8 border border-slate-200/60 shadow-sm flex flex-col h-full w-full">
           <div className="flex items-center gap-3 mb-6">
@@ -349,7 +359,7 @@ export default function OwnerDashboard() {
             )}
           </div>
         </motion.div>
-      </div>
+      </div>}
     </div>
   );
 }
