@@ -533,6 +533,7 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
             lesson={lesson}
             groupId={groupId}
             title={lesson ? lessonTitle(lesson, groupName) : "Урок"}
+            groupName={groupName}
             subtitle={subtitle}
             badge={presentation ? { label: presentation.label, className: presentation.badgeClassName } : null}
             teacherLine={teacherLine(info, NO_LESSON_TEACHER_TEXT)}

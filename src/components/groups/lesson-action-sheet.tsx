@@ -39,7 +39,7 @@ import { useMoneyPreview } from "@/lib/use-money-preview";
 import { DRY_RUN_REASON } from "@/lib/dry-run";
 import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
 import { conflictBlockOf, confirmDebtsBody, issuedOfAnswer, labelWithDebt, type IssuedBlock } from "@/lib/issued-debt";
-import { centreTextOf, kindChangeView } from "@/lib/kind-removal";
+import { centreTextOf, kindChangeView, namesSums } from "@/lib/kind-removal";
 import { CancelConsequence } from "@/components/money/cancel-consequence-line";
 import { reasonProblemFor } from "@/lib/reason-rules";
 import { ChangeKindForm } from "./change-kind-form";
@@ -67,12 +67,14 @@ const NO_MARKS: LessonMark[] = [];
  * the server what the exam bound to the lesson means (`lesson-exam-binding`).
  */
 export function LessonActionSheet({
-  lesson, groupId, title, subtitle, badge = null, teacherLine, notes = NO_NOTES, marks = NO_MARKS, actions, assignLabel = "", markLock = null, assignLock = null, requestHref, moveOnly = false, aboveLessonPanel = false, cancellationKind = null, dayOffName = null, onClose, onAssign, onJournal, onEditSeries, onEndSeries, seriesPending = null, seriesError = null, onChanged, onRefresh, onReload,
+  lesson, groupId, title, groupName = null, subtitle, badge = null, teacherLine, notes = NO_NOTES, marks = NO_MARKS, actions, assignLabel = "", markLock = null, assignLock = null, requestHref, moveOnly = false, aboveLessonPanel = false, cancellationKind = null, dayOffName = null, onClose, onAssign, onJournal, onEditSeries, onEndSeries, seriesPending = null, seriesError = null, onChanged, onRefresh, onReload,
 }: {
   lesson: Lesson | null;
   groupId: string;
   /** The topic of the lesson, else the group. */
   title: string;
+  /** FRONT-TAILS-2 FIX2: the NAME of the group - the windows of a return say it under their title (the title above may be the topic of the lesson); absent: the title. */
+  groupName?: string | null;
   /** «сб, 24 октября · 10:00–11:00» (+ the room when it is set); the state of the lesson is the badge. */
   subtitle: string;
   /** W1 lead note: the state («Отменён», «Запланирован») as a badge beside the line, not a word inside it. */
@@ -427,7 +429,7 @@ export function LessonActionSheet({
             </button>
           )}
 
-          {mode === "kind" && (refused ? <MoneyEffectsBlock preview={kindPreview.preview} onRetry={kindPreview.retry} aboveLessonPanel={aboveLessonPanel} /> : <ChangeKindForm kind={kind} onKind={setKind} reason={reason} onReason={(next) => { setError(null); setReason(next); }} busy={busy} removal={removal} issued={issued} preview={askKind ? kindPreview.preview : null} onRetry={kindPreview.retry} centre={askKind ? { loading: kindPreview.preview.status === "loading", text: centreTextOf(previewAnswer) } : null} conflict={debtsFresh?.message || null} />)}
+          {mode === "kind" && (refused ? <MoneyEffectsBlock preview={kindPreview.preview} onRetry={kindPreview.retry} aboveLessonPanel={aboveLessonPanel} /> : <ChangeKindForm kind={kind} onKind={setKind} reason={reason} onReason={(next) => { setError(null); setReason(next); }} busy={busy} removal={removal} issued={issued} preview={askKind ? kindPreview.preview : null} onRetry={kindPreview.retry} centre={askKind ? { loading: kindPreview.preview.status === "loading", text: centreTextOf(previewAnswer), sums: namesSums(previewAnswer) } : null} conflict={debtsFresh?.message || null} />)}
 
           {mode === "restore" && (
             <RestoreSheetBody preview={restorePreview.preview} onRetry={restorePreview.retry} aboveLessonPanel={aboveLessonPanel} refused={refused} issued={issued} message={debtsFresh?.message || null}
@@ -459,7 +461,7 @@ export function LessonActionSheet({
       {lesson && (
         <>
           <LessonReturnDialog
-            target={returning === "held" ? { groupId, lessonId: lesson.id, lessonDate: lesson.date, subtitle: returnLessonSubtitle(title, lesson.date, lessonStart, lessonEnd, false) } : null}
+            target={returning === "held" ? { groupId, lessonId: lesson.id, lessonDate: lesson.date, subtitle: returnLessonSubtitle(groupName ?? title, lesson.date, lessonStart, lessonEnd, false) } : null}
             aboveLessonPanel={aboveLessonPanel}
             onClose={() => setReturning(null)}
             onStale={onReload}
@@ -472,7 +474,7 @@ export function LessonActionSheet({
             onDone={(result, done) => { setReturning(null); onChanged(undoToastText(done.money, done.teacherName, movedByOf(result)), []); }}
           />
           <ReturnToReviewDialog
-            target={returning === "review" ? { groupId, lessonId: lesson.id, lessonDate: lesson.date, subtitle: returnLessonSubtitle(title, lesson.date, lessonStart, lessonEnd) } : null}
+            target={returning === "review" ? { groupId, lessonId: lesson.id, lessonDate: lesson.date, subtitle: returnLessonSubtitle(groupName ?? title, lesson.date, lessonStart, lessonEnd) } : null}
             aboveLessonPanel={aboveLessonPanel}
             onClose={() => setReturning(null)}
             onDone={(result, target) => { setReturning(null); onChanged(returnReviewDoneText(target.lessonDate), toastWithEffects(result).details); }}

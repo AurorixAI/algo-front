@@ -24,7 +24,7 @@ export function ChangeKindForm({ kind, onKind, reason, onReason, busy, removal =
   /** The sentence of the server of a 409 «список долгов изменился» (the block above is the new one). */
   conflict?: string | null;
   /** DAYOFF-2А СФ7 + FRONT-TAILS-2 Г1: the server's sentence for «по вине центра» (`centre_text` of the dry run: «Ученикам зачтено по 50 000 сум…» for the current kind, the credit that will be given for a change to it); null: the card keeps its plain line. */
-  centre?: { loading: boolean; text: string | null } | null;
+  centre?: { loading: boolean; text: string | null; sums?: boolean } | null;
 }) {
   return (
     <div className="space-y-3" data-testid="sheet-kind-form">
@@ -41,7 +41,7 @@ export function ChangeKindForm({ kind, onKind, reason, onReason, busy, removal =
         <label htmlFor="sheet-reason" className="mb-1 block text-xs font-semibold text-slate-600">Почему меняете (останется в журнале)</label>
         <textarea id="sheet-reason" rows={2} value={reason} onChange={(event) => onReason(event.target.value)} className={FIELD} />
       </div>
-      {!issued && !removal && <p className="text-xs leading-relaxed text-slate-500">Перерасчёт по этому уроку появится или исчезнет сам; оплаты и выписку менять не нужно.</p>}
+      {!issued && !removal && !centre?.sums && <p className="text-xs leading-relaxed text-slate-500">Перерасчёт по этому уроку появится или исчезнет сам; оплаты и выписку менять не нужно.</p>}
     </div>
   );
 }

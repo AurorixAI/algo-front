@@ -44,3 +44,9 @@ export function centreTextOf(answer: unknown): string | null {
   const text = (answer as { centre_text?: unknown } | null | undefined)?.centre_text;
   return typeof text === "string" && text.trim() ? tidyMoneyText(text.trim()) : null;
 }
+
+/** FRONT-TAILS-2 FIX2: does the dry run name a SUM of its own (credited `added.total` or taken `removed.total` above zero)?  Then the window already says what changes, in the server's words. */
+export function namesSums(answer: unknown): boolean {
+  const a = answer as { added?: { total?: unknown }; removed?: { total?: unknown } } | null | undefined;
+  return [a?.added?.total, a?.removed?.total].some((total) => typeof total === "number" && total > 0);
+}
