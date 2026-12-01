@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Banknote } from "lucide-react";
 import { orgApi } from "@/lib/api";
+import { formatUtcNaiveAsBusinessTime } from "@/lib/business-time";
 import { formatMoney } from "@/lib/payments";
 import { isBasisRequired } from "@/lib/payroll-basis";
 import { monthTitle } from "@/lib/payroll";
@@ -15,17 +16,18 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { SkeletonBlock, SkeletonRows } from "@/components/ui/skeleton";
 import { MyPayrollGroups } from "./my-payroll-groups";
+import { QuietCard } from "./my-payroll-quiet";
 import { MyPayrollNotCounted, NOT_COUNTED_ID } from "./my-payroll-not-counted";
 
 const ADVANCE_LINE = "Аванс прошлых месяцев";
-const REFRESH_FAILED = "Не удалось обновить зарплату";
-const REFRESH_FAILED_HINT = "Группы и уроки ниже могли устареть; сумма не показана, пока данные не загрузятся.";
-const SUM_NOT_LOADED = "Сумма не загружена";
+/** The strip of a failed reload (LESSONS 215, the lead's decision 02.12): everything stays as it was - the sum too - and ONE calm line says since when. */
+const refreshFailed = (since: string): string => `Не удалось обновить — показаны данные на ${since}.`;
 const NO_PAYOUTS = "Выплат за этот месяц пока нет";
 
 type Load =
   | { kind: "loading" }
-  | { kind: "ready"; profile: MyPayrollProfile; refreshError: string | null }
+  /** `loadedAt`: the minute (the clock of the centre, «12:40») of the last SUCCESSFUL load; `refreshError`: a reload over the data failed. */
+  | { kind: "ready"; profile: MyPayrollProfile; refreshError: string | null; loadedAt: string }
   | { kind: "failed"; message: string }
   | { kind: "notConfigured"; message: string }
   | { kind: "noMonth" };
@@ -46,7 +48,7 @@ export function MyPayrollProfileScreen({ month, onBack }: { month: string; onBac
     try {
       const profile = normalizeProfile(await orgApi.getMyPayrollProfile(month));
       if (mine !== sequence.current) return;
-      if (profile) setLoad({ kind: "ready", profile, refreshError: null });
+      if (profile) setLoad({ kind: "ready", profile, refreshError: null, loadedAt: formatUtcNaiveAsBusinessTime(new Date().toISOString()) });
       else fail(MY_PAYROLL_LOAD_FAILED);
     } catch (cause) {
       if (mine !== sequence.current) return;
@@ -90,32 +92,35 @@ export function MyPayrollProfileScreen({ month, onBack }: { month: string; onBac
       ) : (
         <>
           {load.refreshError !== null && (
-            <Notice variant="error" title={REFRESH_FAILED} testId="my-profile-refresh-error" action={<Button type="button" variant="secondary" disabled={retrying} onClick={() => { setRetrying(true); void run(true); }}>{retrying ? "Обновляем…" : "Повторить"}</Button>}>
-              {REFRESH_FAILED_HINT}
+            <Notice variant="info" compact testId="my-profile-refresh-error">
+              <span className="flex flex-wrap items-center gap-x-3">
+                <span>{refreshFailed(load.loadedAt)}</span>
+                <button type="button" disabled={retrying} onClick={() => { setRetrying(true); void run(true); }} className="inline-flex min-h-10 items-center rounded-lg font-semibold text-info-900 underline underline-offset-2 hover:text-info-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:text-slate-500 disabled:no-underline md:min-h-0">{retrying ? "Обновляем…" : "Повторить"}</button>
+              </span>
             </Notice>
           )}
-          <ProfileBody profile={load.profile} stale={load.refreshError !== null} />
+          <ProfileBody profile={load.profile} />
         </>
       )}
     </div>
   );
 }
 
-function ProfileBody({ profile, stale }: { profile: MyPayrollProfile; stale: boolean }) {
+function ProfileBody({ profile }: { profile: MyPayrollProfile }) {
   const [tab, setTab] = useState<"lessons" | "payouts">("lessons");
   const notCounted = profile.notCounted ?? [];
   if (profile.total === null) {
     return (
       <>
-        {profile.text && <p className="rounded-card border border-slate-200 bg-white px-4 py-3 text-sm leading-5 text-slate-800" data-testid="my-profile-text">{profile.text}</p>}
+        {profile.text && <QuietCard testId="my-profile-text">{profile.text}</QuietCard>}
         {profile.payouts.length > 0 && <Payouts profile={profile} heading />}
       </>
     );
   }
-  if (hasNothing(profile)) return <EmptyState title="В этом месяце уроков не было" testId="my-profile-empty" />;
+  if (hasNothing(profile)) return <QuietCard testId="my-profile-empty">В этом месяце уроков не было</QuietCard>;
   return (
     <>
-      <Summary profile={profile} stale={stale} />
+      <Summary profile={profile} />
       {(profile.groups.length > 0 || profile.payouts.length > 0) && (
         <div role="tablist" aria-label="Уроки и выплаты" className="inline-flex max-w-full gap-1 rounded-xl bg-slate-100 p-1">
           {([["lessons", "Уроки"], ["payouts", profile.payouts.length > 0 ? `Выплаты · ${profile.payouts.length}` : "Выплаты"]] as const).map(([key, label]) => (
@@ -155,11 +160,7 @@ function toNotCounted() {
   document.getElementById("my-not-counted-title")?.focus({ preventScroll: true });
 }
 
-function Summary({ profile, stale }: { profile: MyPayrollProfile; stale: boolean }) {
-  // the sum that may have changed is never shown old (LESSONS 215): a failed reload puts a line in its place
-  if (stale) {
-    return <section aria-label="Итого" data-testid="my-profile-summary" className="rounded-card border border-slate-200 bg-white p-4 text-sm text-slate-600 md:p-5"><p data-testid="my-profile-sum-failed">{SUM_NOT_LOADED}</p></section>;
-  }
+function Summary({ profile }: { profile: MyPayrollProfile }) {
   const saved = profile.state === "saved";
   const missed = profile.notCounted?.length ?? 0;
   const line = summaryLine(profile);

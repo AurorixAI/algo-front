@@ -35,7 +35,7 @@ const clean = (errors) => errors.filter((line) => !NOISE.test(line));
 /** The rows of the open group: `[stamp, were, counted, reasons, amount]` - what a person reads in a row at this width. */
 async function lessonRows(page) {
   return page.getByTestId("my-lesson-row").evaluateAll((rows) => rows.map((row) => {
-    const t = (id) => (row.querySelector(`[data-testid="${id}"]`)?.innerText ?? "").replace(/[\s ]+/g, " ").trim();
+    const t = (id) => { const cell = row.querySelector(`[data-testid="${id}"]`); return !cell || cell.getClientRects().length === 0 ? "" : cell.innerText.replace(/[\s\xa0]+/g, " ").trim(); };   // innerText of a cell that is not drawn is its textContent: such a cell is "" here
     return [t("my-lesson-stamp"), t("my-lesson-present"), t("my-lesson-counted"), t("my-lesson-extra"), t("my-lesson-amount")];
   }));
 }
@@ -134,12 +134,16 @@ for (const width of WIDTHS) {
     assert.equal(await text(page, "my-group-unit"), "За ученика на уроке — 18 750 сум");
     // newest first: 18.11 (Wed), 13.11 (Fri), 11.11 (Wed), 09.11 (Mon), 06.11 (Fri), 04.11 (Wed)
     const rows = await lessonRows(page);
-    const want = [
-      ["ср, 18.11 · 17:00", "8 из 9", "8", "", "150 000 сум"], ["пт, 13.11 · 17:00", "9 из 9", "9", "", "168 750 сум"], ["ср, 11.11 · 17:00", "9 из 9", "9", "", "168 750 сум"],
-      ["пн, 09.11 · 17:00", "7 из 9", "8", "+1 пропуск ждёт решения", "150 000 сум"], ["пт, 06.11 · 17:00", "8 из 9", "9", "+1 пропуск без причины", "168 750 сум"], ["ср, 04.11 · 17:00", "9 из 9", "9", "", "168 750 сум"],
+    // 1280: the table (the unit «сум» is in the header, the cells are numbers); 375: no header - the cell says «сум», the phone row names the numbers and says «в расчёте» only when it differs from «были» or has a reason (Э-5)
+    const want1280 = [
+      ["ср, 18.11 · 17:00", "8 из 9", "8", "", "150 000"], ["пт, 13.11 · 17:00", "9 из 9", "9", "", "168 750"], ["ср, 11.11 · 17:00", "9 из 9", "9", "", "168 750"],
+      ["пн, 09.11 · 17:00", "7 из 9", "8", "+1 пропуск ждёт решения", "150 000"], ["пт, 06.11 · 17:00", "8 из 9", "9", "+1 пропуск без причины", "168 750"], ["ср, 04.11 · 17:00", "9 из 9", "9", "", "168 750"],
     ];
-    const seen = width === 375 ? (cell, index) => (index === 1 ? `были ${cell}` : cell) : (cell) => cell;   // a phone names the numbers («были 8 из 9»), the table has the headers
-    assert.deepEqual(rows, want.map((row) => row.map(seen)));
+    const want375 = [
+      ["ср, 18.11 · 17:00", "были 8 из 9", "", "", "150 000 сум"], ["пт, 13.11 · 17:00", "были 9 из 9", "", "", "168 750 сум"], ["ср, 11.11 · 17:00", "были 9 из 9", "", "", "168 750 сум"],
+      ["пн, 09.11 · 17:00", "были 7 из 9", "8", "+1 пропуск ждёт решения", "150 000 сум"], ["пт, 06.11 · 17:00", "были 8 из 9", "9", "+1 пропуск без причины", "168 750 сум"], ["ср, 04.11 · 17:00", "были 9 из 9", "", "", "168 750 сум"],
+    ];
+    assert.deepEqual(rows, width === 375 ? want375 : want1280);
     // the lessons of the group add up to its row; the groups add up to the month (on the screen, by its own numbers)
     const sum = rows.reduce((all, row) => all + money(row[4]), 0);
     assert.equal(sum, 975000);
@@ -159,7 +163,7 @@ for (const width of WIDTHS) {
     assert.equal(all.length, 11);
     assert.deepEqual(all.slice(6).map((row) => money(row[4])), [25000, 25000, 25000, 25000, 100000]);
     assert.equal(all.slice(6, 10).reduce((n, row) => n + money(row[4]), 0), groups[1]);   // Азизов: 4 x 25 000
-    assert.equal(await text(page, "my-lesson-row"), width === 375 ? "ср, 18.11 · 17:00 были 8 из 9 · в расчёте 8 150 000 сум" : "ср, 18.11 · 17:00 8 из 9 8 150 000 сум");
+    assert.equal(await text(page, "my-lesson-row"), width === 375 ? "ср, 18.11 · 17:00 были 8 из 9 150 000 сум" : "ср, 18.11 · 17:00 8 из 9 8 150 000");
     await noSideways(page);
     await shot(page, "P2-open");
     assert.deepEqual(clean(errors), []);
@@ -205,7 +209,9 @@ for (const width of WIDTHS) {
     assert.equal(plain(await link.innerText()), "Отметить");
     assert.equal(await link.getAttribute("href"), `/teacher/groups/${GROUP_ID}?tab=attendance&month=2026-11&lesson=lesson-fri&date=2026-11-20`);
     assert.equal(await page.getByTestId("my-not-counted-row").filter({ has: link }).getAttribute("data-reason"), "unmarked");
-    assert.ok((await link.boundingBox()).height >= (width === 375 ? 40 : 16));
+    assert.ok((await link.boundingBox()).height >= (width === 375 ? 44 : 16));   // Э-6: a tap zone of 44 px on a phone
+    assert.equal(await link.getAttribute("aria-label"), "Отметить урок 20.11");   // every link has its own name for a screen reader
+    assert.equal(await page.getByRole("link", { name: "Отметить урок 20.11" }).count(), 1);
     const row = plain(await page.getByTestId("my-not-counted-row").filter({ has: link }).innerText());
     assert.equal(row, "пт, 20.11 · 17:00 Математика 7 Без отметки Отметить");
     await noSideways(page);
@@ -222,7 +228,7 @@ test("P2р: different prices in a group - «от 15 000 до 18 750 сум» and
   await page.getByTestId("my-group-toggle").first().click();
   assert.equal(await text(page, "my-group-unit"), "За ученика на уроке — от 15 000 до 18 750 сум");
   const rows = await lessonRows(page);
-  assert.deepEqual(rows.map((row) => row[4]), ["138 750 сум", "157 500 сум", "157 500 сум", "138 750 сум", "157 500 сум", "157 500 сум"]);
+  assert.deepEqual(rows.map((row) => row[4]), ["138 750", "157 500", "157 500", "138 750", "157 500", "157 500"]);
   // by hand: 4 x 157 500 + 2 x 138 750 = 630 000 + 277 500 = 907 500
   assert.equal(rows.reduce((all, row) => all + money(row[4]), 0), 907500);
   assert.equal(money(await text(page, "my-group-total")), 907500);
@@ -253,7 +259,7 @@ test("P3: the centre pays «по оплаченным» - the rule of the mode i
   assert.equal(await text(page, "my-group-total"), "956 250 сум");
   await page.getByTestId("my-group-toggle").first().click();
   const row = (await lessonRows(page)).find((one) => one[0].startsWith("пт, 06.11"));
-  assert.deepEqual(row, ["пт, 06.11 · 17:00", "8 из 9", "8", "+1 пропуск без причины, 1 не оплачен", "150 000 сум"]);
+  assert.deepEqual(row, ["пт, 06.11 · 17:00", "8 из 9", "8", "+1 пропуск без причины, 1 не оплачен", "150 000"]);
   await page.getByTestId("my-rule-hint").locator("[role='button'], button").first().hover();
   await page.getByRole("tooltip").waitFor();
   assert.equal(plain(await page.getByRole("tooltip").innerText()), "В расчёт идут все ученики группы на дату урока, кроме пропусков по уважительной причине, подтверждённых центром, и кроме уроков, которые ученик ещё не оплатил.");
@@ -318,7 +324,7 @@ for (const width of WIDTHS) {
     assert.equal(await text(page, "my-profile-note"), "Сумма может измениться до сохранения зарплаты");
     assert.equal(await page.getByTestId("my-group-toggle").getAttribute("aria-expanded"), "true");
     assert.equal(await text(page, "my-group-unit"), "За урок — 25 000 сум");
-    assert.deepEqual(await lessonRows(page), [["ср, 02.12 · 16:00", width === 375 ? "были 1 из 1" : "1 из 1", "1", "", "25 000 сум"]]);
+    assert.deepEqual(await lessonRows(page), [["ср, 02.12 · 16:00", width === 375 ? "были 1 из 1" : "1 из 1", width === 375 ? "" : "1", "", width === 375 ? "25 000 сум" : "25 000"]]);
     assert.equal(await page.getByTestId("my-not-counted").count() + await page.getByTestId("my-profile-notcounted-link").count(), 0);
     await shot(page, "P5-one-group");
     await page.close();
@@ -428,39 +434,67 @@ test("the centre has not chosen what it pays for (409 on the profile): the serve
   await page.close();
 });
 
-test("a failed RELOAD with the month on the screen (LESSONS 215): the groups and the lessons stay, a strip with «Повторить» appears, the SUM is not shown old (a line in its place), no «пусто» under the strip; a retry that fails too keeps the strip; a retry that works clears it", async () => {
-  const state = stand({ "2026-11": example() }, { fail: (path, number) => path.endsWith("/profile") && (number === 2 || number === 3) });
-  const { page, errors } = await open(state);
+test("Э-1: a failed RELOAD with the month on the screen - ALL the data stays (the sum too); one calm strip over the summary «Не удалось обновить — показаны данные на ЧЧ:ММ.» (the time of the last good load, by the clock of the centre) with «Повторить» inside; no card «Сумма не загружена»; a retry that fails keeps the strip, a retry that works clears it; the time moves with the last good load", async () => {
+  const state = stand({ "2026-11": example() }, { fail: (path, number) => path.endsWith("/profile") && (number === 2 || number === 3 || number === 5) });
+  const { page, errors } = await open(state);   // the 1st call, at 12:00
   await page.getByTestId("my-group-toggle").first().click();   // the person has opened a group: the reload does not close it
   const before = (await lessonRows(page)).length;
   assert.equal(before, 6);
   const reload = () => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.clock.setFixedTime(new Date("2026-12-02T07:40:00Z"));   // 12:40: the screen has stood for 40 minutes
   await reload();   // the 2nd call fails
-  await page.getByTestId("my-profile-refresh-error").waitFor();
-  assert.match(plain(await page.getByTestId("my-profile-refresh-error").innerText()), /Не удалось обновить зарплату.*Повторить/);
-  assert.equal(await text(page, "my-profile-sum-failed"), "Сумма не загружена");
+  const strip = page.getByTestId("my-profile-refresh-error");
+  await strip.waitFor();
+  assert.equal(plain(await strip.innerText()), "Не удалось обновить — показаны данные на 12:00. Повторить");
+  assert.equal(await strip.getAttribute("data-variant"), "info");   // calm: not red, not yellow
+  assert.equal(await strip.getByRole("button", { name: "Повторить" }).count(), 1);   // the retry is INSIDE the strip, and it is the only one on the screen
+  assert.equal(await page.getByRole("button", { name: "Повторить" }).count(), 1);
   const body = plain(await page.getByTestId("my-profile").innerText());
-  assert.doesNotMatch(body, /1\s175\s000/);   // the old sum of the month is not on the screen
-  assert.doesNotMatch(body, /Сумма может измениться|не вошли 4/);   // what hangs on the sum goes with it
+  assert.equal(await text(page, "my-profile-total"), "Начислено на сегодня 1 175 000 сум");   // the sum stays as it was
+  assert.equal(await page.getByTestId("my-profile-sum-failed").count(), 0);
+  assert.doesNotMatch(body, /Сумма не загружена/);
+  assert.match(body, /Сумма может измениться/);   // what hangs on the sum stays with it
+  assert.equal(await text(page, "my-profile-lessons"), "Уроков в зарплате 11 не вошли 4 ↓");
   assert.equal((await lessonRows(page)).length, before);   // the list stays, with its group opened
   assert.equal(await page.getByTestId("my-group-toggle").count(), 3);
   assert.equal(await page.getByTestId("my-not-counted-row").count(), 4);
+  assert.deepEqual((await texts(page, "my-group-total")).map(money), [975000, 100000, 100000]);
   assert.doesNotMatch(body, /нет данных|пусто|уроков не было/i);
+  assert.equal(await page.locator('[data-testid="my-profile-refresh-error"][class*="danger"], [data-testid="my-profile-refresh-error"][class*="warning"]').count(), 0);
   await shot(page, "P8-reload-failed");
   await page.getByRole("button", { name: "Повторить" }).click();   // the 3rd call fails too
   await page.waitForFunction(() => document.querySelector('[data-testid="my-profile-refresh-error"]') && !/Обновляем/.test(document.querySelector('[data-testid="my-profile-refresh-error"]').innerText));
   assert.equal(state.count["/auth/org/me/payroll/profile"], 3);
-  assert.equal(await page.getByTestId("my-profile-refresh-error").count(), 1);
-  assert.equal(await page.getByTestId("my-profile-total").count(), 0);
+  assert.equal(plain(await strip.innerText()), "Не удалось обновить — показаны данные на 12:00. Повторить");   // the time is still the last GOOD load
+  assert.equal(await text(page, "my-profile-total"), "Начислено на сегодня 1 175 000 сум");
   assert.equal((await lessonRows(page)).length, before);
-  await page.getByRole("button", { name: "Повторить" }).click();   // the 4th call works
-  await page.getByTestId("my-profile-total").waitFor();
-  assert.equal(await page.getByTestId("my-profile-refresh-error").count(), 0);
+  await page.getByRole("button", { name: "Повторить" }).click();   // the 4th call works (at 12:40)
+  await page.waitForFunction(() => !document.querySelector('[data-testid="my-profile-refresh-error"]'));
   assert.equal(await text(page, "my-profile-total"), "Начислено на сегодня 1 175 000 сум");
   assert.equal((await lessonRows(page)).length, before);   // still open
+  await page.clock.setFixedTime(new Date("2026-12-02T08:05:00Z"));   // 13:05
+  await reload();   // the 5th call fails: the last good load was at 12:40
+  await strip.waitFor();
+  assert.equal(plain(await strip.innerText()), "Не удалось обновить — показаны данные на 12:40. Повторить");
   assert.deepEqual(clean(errors), []);
   await page.close();
 });
+
+for (const width of WIDTHS) {
+  test(`Э-1 ${width}: the strip of a failed reload sits over the summary and does not push the data out of sight (the retry is a tap zone of 40 px on a phone); nothing goes sideways`, async () => {
+    const state = stand({ "2026-11": example() }, { fail: (path, number) => path.endsWith("/profile") && number === 2 });
+    const { page } = await open(state, { width });
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await page.getByTestId("my-profile-refresh-error").waitFor();
+    const strip = await page.getByTestId("my-profile-refresh-error").boundingBox();
+    const summary = await page.getByTestId("my-profile-summary").boundingBox();
+    assert.ok(strip.y + strip.height <= summary.y + 1, "the strip is above the summary");
+    if (width === 375) assert.ok((await page.getByRole("button", { name: "Повторить" }).boundingBox()).height >= 40);
+    await noSideways(page);
+    await shot(page, "P8-reload-failed-strip");
+    await page.close();
+  });
+}
 
 test("a reload that works changes the numbers under the person's hands without closing the group he opened (the centre decided something while the tab was away)", async () => {
   const changed = clone(example());
@@ -475,7 +509,7 @@ test("a reload that works changes the numbers under the person's hands without c
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await page.waitForFunction(() => /1\s193\s750/.test(document.querySelector('[data-testid="my-profile-total"]').innerText));
   assert.equal(await text(page, "my-group-total"), "993 750 сум");
-  assert.equal((await lessonRows(page))[0][4], "168 750 сум");
+  assert.equal((await lessonRows(page))[0][4], "168 750");
   assert.equal(money(await text(page, "my-group-total")), (await lessonRows(page)).reduce((all, row) => all + money(row[4]), 0));
   await page.close();
 });
@@ -497,24 +531,163 @@ for (const width of WIDTHS) {
   });
 }
 
-test("long names: a group with a long name and an individual group with a long surname wrap inside their row at 375 and at 1280 (nothing is cut, nothing goes sideways)", async () => {
+test("Э-7: long names - the name of a group in its row is at most two lines with an ellipsis (the full name is in `title`), the sum and the chevron stand at the FIRST line; an individual group with a long surname too; in «Не вошли» the name wraps whole; nothing goes sideways", async () => {
   const long = clone(example());
-  long.groups[0].name = "Подготовка к международному экзамену по математике (продвинутый уровень, вечерняя группа)";
+  long.groups[0].name = "Подготовка к международному экзамену по математике (продвинутый уровень, вечерняя группа) с углублённым разбором задач второй части и пробными экзаменами по субботам в основном корпусе центра";
   long.groups[1].name = "Абдурахмонходжаев-Салиходжаевич";
   long.not_counted[1].group_name = long.groups[0].name;
   for (const width of WIDTHS) {
     const { page } = await open(stand({ "2026-11": long }), { width });
+    const rows = await page.getByTestId("my-group-toggle").evaluateAll((nodes) => nodes.map((node) => {
+      const name = node.querySelector('[data-testid="my-group-name"]');
+      const total = node.querySelector('[data-testid="my-group-total"]');
+      const line = parseFloat(getComputedStyle(name).lineHeight);
+      const mark = node.querySelector('[data-testid="my-group-chevron"]').getBoundingClientRect();
+      return { lines: Math.round(name.getBoundingClientRect().height / line), clamped: name.scrollHeight > name.clientHeight + 1, title: name.getAttribute("title"), nameTop: name.getBoundingClientRect().top, totalTop: total.getBoundingClientRect().top, totalHeight: total.getBoundingClientRect().height, line, chevronMid: mark.top + mark.height / 2, nameTopMid: name.getBoundingClientRect().top + line / 2 };
+    }));
+    assert.equal(rows[0].title, long.groups[0].name);   // the full name is a hint
+    assert.ok(rows[0].lines <= 2 && rows[0].clamped, JSON.stringify(rows[0]));   // 375 and 1280 both: cut at two lines
+    assert.equal(rows[1].title, "Индивидуально: Абдурахмонходжаев-Салиходжаевич");
+    for (const row of rows) {
+      assert.ok(Math.abs(row.totalTop - row.nameTop) <= 1.5, `the sum stands at the first line: ${JSON.stringify(row)}`);
+      assert.ok(row.totalHeight <= row.line + 1, `the sum is one line: ${JSON.stringify(row)}`);
+      assert.ok(Math.abs(row.chevronMid - row.nameTopMid) <= 2, `the chevron stands at the first line: ${JSON.stringify(row)}`);
+    }
     await page.getByTestId("my-group-toggle").first().click();
     await noSideways(page);
+    assert.equal(await page.getByTestId("my-not-counted-row").nth(2).evaluate((node) => node.querySelector("p.break-words").getBoundingClientRect().height > 0), true);
     await shot(page, "long-names");
     await page.close();
   }
 });
-
 test("the month list's current card lists «Начислено» (not «на сегодня») for a month that is saved; a saved current month has the chip «Сохранена»", async () => {
   const saved = months();
   saved.items[0] = monthLine({ month: "2026-12", state: "saved", preliminary: false, total: 25000, lessons_in_pay: 1, lessons_held: 1, paid: 25000, balance: 0, text: "Выплачено полностью" });
   const { page } = await open(stand({}, { months: saved }), { search: "", wait: '[data-testid="my-month-card"]' });
   assert.equal(await text(page, "my-month-card"), "Декабрь 2026 Сохранена Начислено 25 000 сум Уроков в зарплате 1");
+  await page.close();
+});
+
+// ── the fix pack of 02.12 (Э-2 … Э-8) ────────────────────────────────────────────────────────
+
+for (const width of WIDTHS) {
+  test(`Э-2 ${width}: the four «empty» states (no lessons, no rate, before the accounting, «не сохранена» with no sum) are ONE look - an ordinary card, the phrase in secondary text; no dashed frame, not bold, not centred`, async () => {
+    const cases = [
+      ["no lessons", variants.noLessons(), "my-profile-empty", "В этом месяце уроков не было", "month=2026-11"],
+      ["no rate", variants.noRate(), "my-profile-text", "Сумма появится, когда владелец задаст ставку", "month=2026-11"],
+      ["before the accounting", variants.beforeAccounting(), "my-profile-text", "Учёт в центре ещё не вёлся", "month=2026-09"],
+      ["not saved", variants.notSaved(), "my-profile-text", "Зарплата за месяц ещё не сохранена", "month=2026-11"],
+    ];
+    const looks = [];
+    for (const [name, answer, testId, words, search] of cases) {
+      const { page } = await open(stand({ [search.slice(6)]: answer }), { width, search, wait: `[data-testid="${testId}"]` });
+      assert.equal(await text(page, testId), words, name);
+      const look = await page.getByTestId(testId).evaluate((node) => {
+        const style = getComputedStyle(node);
+        return { tag: node.tagName, dashed: style.borderTopStyle === "dashed" || node.className.includes("dashed"), weight: style.fontWeight, align: style.textAlign, size: style.fontSize, color: style.color, border: style.borderTopStyle, radius: style.borderTopLeftRadius, bg: style.backgroundColor, padding: style.paddingTop, bold: node.querySelector("b, strong, [class*='font-semibold'], [class*='font-bold']") !== null, icons: node.querySelectorAll("svg").length };
+      });
+      assert.equal(look.dashed, false, name);
+      assert.equal(look.weight, "400", name);
+      assert.ok(["start", "left"].includes(look.align), `${name}: ${look.align}`);
+      assert.equal(look.bold, false, name);
+      assert.equal(look.icons, 0, name);
+      assert.equal(look.border, "solid", name);
+      looks.push([look.size, look.color, look.border, look.radius, look.bg, look.padding, look.weight, look.align].join("|"));
+      await page.close();
+    }
+    assert.deepEqual([...new Set(looks)].length, 1, JSON.stringify(looks));   // one look for all four
+  });
+}
+
+test("Э-3: the unit of the lessons table (1280) is in its header «Сумма, сум» - the lesson cells are numbers; the sum of a group and «Начислено» say «сум»; on a phone (no headers) the lesson cell says «сум»", async () => {
+  const wide = await open(stand({ "2026-11": example() }), { width: 1280 });
+  await wide.page.getByTestId("my-group-toggle").first().click();
+  assert.deepEqual(await wide.page.locator('[data-testid="my-group"] [data-testid="my-group-unit"]').count(), 1);
+  assert.equal(await wide.page.getByText("Сумма, сум", { exact: true }).count(), 1);
+  assert.deepEqual((await texts(wide.page, "my-lesson-amount")), ["150 000", "168 750", "168 750", "150 000", "168 750", "168 750"]);
+  assert.equal(await text(wide.page, "my-group-total"), "975 000 сум");
+  assert.equal(await text(wide.page, "my-profile-total"), "Начислено на сегодня 1 175 000 сум");
+  await wide.page.close();
+  const phone = await open(stand({ "2026-11": example() }), { width: 375 });
+  await phone.page.getByTestId("my-group-toggle").first().click();
+  assert.equal(await phone.page.getByText("Сумма, сум", { exact: true }).filter({ visible: true }).count(), 0);
+  assert.deepEqual((await texts(phone.page, "my-lesson-amount")), ["150 000 сум", "168 750 сум", "168 750 сум", "150 000 сум", "168 750 сум", "168 750 сум"]);
+  await phone.page.close();
+});
+
+for (const width of WIDTHS) {
+  test(`Э-4 ${width}: one right line of the sums - the sum of a group and the sums of its lessons end on one vertical (±1 px); the chevron has its own column, the lesson rows keep an empty cell of the same width`, async () => {
+    const { page } = await open(stand({ "2026-11": example() }), { width });
+    await page.getByTestId("my-group-toggle").first().click();
+    await page.getByTestId("my-group-toggle").nth(1).click();
+    const edges = await page.evaluate(() => {
+      const right = (node) => { const range = document.createRange(); range.selectNodeContents(node); const rects = [...range.getClientRects()]; return Math.max(...rects.map((rect) => rect.right)); };
+      return [...document.querySelectorAll('[data-testid="my-group"]')].filter((group) => group.getAttribute("data-open") === "true").map((group) => ({
+        group: right(group.querySelector('[data-testid="my-group-total"]')),
+        lessons: [...group.querySelectorAll('[data-testid="my-lesson-amount"]')].map(right),
+        chevronLeft: group.querySelector('[data-testid="my-group-chevron"]').getBoundingClientRect().left,
+        chevronWidth: group.querySelector('[data-testid="my-group-chevron"]').getBoundingClientRect().width,
+        panelRight: group.getBoundingClientRect().right,
+      }));
+    });
+    assert.equal(edges.length, 2);
+    for (const one of edges) {
+      assert.ok(one.lessons.length >= 4);
+      for (const edge of one.lessons) assert.ok(Math.abs(edge - one.group) <= 1, `a lesson ends at ${edge}, the group at ${one.group}`);
+      assert.ok(one.chevronLeft > one.group, "the chevron stands right of the sum");
+    }
+    assert.equal(new Set(edges.map((one) => Math.round(one.chevronWidth))).size, 1);   // the chevron column is of a fixed width
+    if (width === 1280) {   // the header of the table stands over its columns: «Были», «В расчёте» over the cells of the rows
+      const lefts = await page.evaluate(() => {
+        const group = document.querySelector('[data-testid="my-group"][data-open="true"]');
+        const header = [...group.querySelectorAll("span")].filter((node) => ["Были", "В расчёте"].includes(node.firstChild?.textContent?.trim() ?? ""));
+        const row = group.querySelector('[data-testid="my-lesson-row"]');
+        const counted = row.querySelector('[data-testid="my-lesson-counted"]').parentElement;
+        return { header: header.map((node) => node.getBoundingClientRect().left), cells: [row.querySelector('[data-testid="my-lesson-present"]').getBoundingClientRect().left, counted.getBoundingClientRect().left] };
+      });
+      assert.equal(lefts.header.length, 2);
+      lefts.header.forEach((left, index) => assert.ok(Math.abs(left - lefts.cells[index]) <= 1, JSON.stringify(lefts)));
+    }
+    await noSideways(page);
+    await shot(page, "E4-right-line");
+    await page.close();
+  });
+}
+
+test("Э-5 375: a lesson row without repeats - «были 9 из 9» only when «в расчёте» is the same and there is no reason; otherwise «были 8 из 9 · в расчёте 9 · +1 пропуск без причины» (and «в расчёте» alone when only the number differs, the reason alone is not enough to hide it); 1280 keeps its columns", async () => {
+  const answer = clone(example());
+  const lesson = (date) => answer.groups[0].lessons.find((one) => one.date === date);
+  Object.assign(lesson("2026-11-13"), { present: 9, roster: 9, counted: 9, extra: [{ kind: "unpaid", count: 1 }] });   // the same number, but a reason
+  Object.assign(lesson("2026-11-18"), { present: 8, roster: 9, counted: 9, extra: [] });   // another number, no reason
+  const rowAt = async (page, date) => plain(await page.locator(`[data-testid="my-lesson-row"][data-date="${date}"]`).innerText());
+  const phone = await open(stand({ "2026-11": answer }), { width: 375 });
+  await phone.page.getByTestId("my-group-toggle").first().click();
+  assert.equal(await rowAt(phone.page, "2026-11-04"), "ср, 04.11 · 17:00 были 9 из 9 168 750 сум");   // same, no reason: nothing repeated
+  assert.equal(await rowAt(phone.page, "2026-11-06"), "пт, 06.11 · 17:00 были 8 из 9 · в расчёте 9 · +1 пропуск без причины 168 750 сум");
+  assert.equal(await rowAt(phone.page, "2026-11-13"), "пт, 13.11 · 17:00 были 9 из 9 · в расчёте 9 · 1 не оплачен 168 750 сум");
+  assert.equal(await rowAt(phone.page, "2026-11-18"), "ср, 18.11 · 17:00 были 8 из 9 · в расчёте 9 150 000 сум");
+  await noSideways(phone.page);
+  await shot(phone.page, "E5-phone-rows", { asIs: true });
+  await phone.page.close();
+  const wide = await open(stand({ "2026-11": answer }), { width: 1280 });
+  await wide.page.getByTestId("my-group-toggle").first().click();
+  assert.equal(await rowAt(wide.page, "2026-11-04"), "ср, 04.11 · 17:00 9 из 9 9 168 750");   // the table: every column has its cell
+  assert.equal(await rowAt(wide.page, "2026-11-06"), "пт, 06.11 · 17:00 8 из 9 9 +1 пропуск без причины 168 750");
+  await wide.page.close();
+});
+
+test("Э-8: «Не вошли» names the group as the block of groups does («Индивидуально: Азизов») by `kind` / `kind_label`; a name that already says it is as it is; an answer without the fields shows the name as it is and does not break", async () => {
+  for (const width of WIDTHS) {
+    const { page, errors } = await open(stand({ "2026-11": variants.withKinds() }), { width });
+    const names = await page.getByTestId("my-not-counted-row").evaluateAll((rows) => rows.map((row) => [row.querySelector("p.break-words")?.textContent ?? "", row.getAttribute("data-reason")].join("|")));
+    assert.deepEqual(names, ["Физика 9|unmarked", "Математика 7 · индивидуально|unmarked", "Индивидуально: Азизов|unmarked", "Математика 7|moved", "Математика 7|cancel_pending", "Математика 7|unmarked", "Математика 7|replaced"]);
+    assert.equal(plain(await page.locator("#my-not-counted-title").innerText()), "Не вошли в зарплату · 7");
+    assert.deepEqual(clean(errors), []);
+    await page.close();
+  }
+  const bare = clone(example());
+  bare.not_counted[1].group_name = "Азизов";   // an individual group in an answer with no `kind`: as it is
+  const { page } = await open(stand({ "2026-11": bare }), { width: 1280 });
+  assert.ok((await texts(page, "my-not-counted-row")).some((row) => /^пт, 20\.11 · 17:00 Азизов Без отметки/.test(row)));
   await page.close();
 });
