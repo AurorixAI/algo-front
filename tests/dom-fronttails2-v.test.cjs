@@ -6,6 +6,7 @@ const test = require("node:test");
 const { setup, OWNER } = require("./helpers/money2-w2.cjs");
 const { openPage } = require("./helpers/dom-page.cjs");
 const { layoutProbe } = require("./helpers/layout-probe.cjs");
+const { shot } = require("./helpers/ft2-shot.cjs");
 const { payrollServer, WORLD_DAY } = require("./helpers/payroll-basis-answers.cjs");
 const X = require("./helpers/paydue-fixture.cjs");
 
@@ -39,6 +40,7 @@ test("В1 groups: the first read failed - the error with «Повторить»,
   await page.waitForSelector('[role="alert"]');
   const text = await alertText(page);
   assert.ok(text.includes("Не удалось загрузить группы") && text.includes(DOWN_TEXT), text);
+  await shot(page, "v1-groups-error");
   assert.equal(await page.getByText("Групп пока нет").count(), 0);
   assert.equal(await page.getByRole("button", { name: "Повторить" }).count(), 1);
   state.groups = [GROUP];
@@ -75,6 +77,7 @@ test("В1 groups: the groups are shown, a re-read (the import) fails - the group
   await page.waitForSelector('[role="alert"]:has-text("Список групп может быть неактуален")');
   assert.ok((await alertText(page)).includes(DOWN_TEXT));
   assert.equal(await page.getByText("Математика 7").count() > 0, true, "the groups stay");
+  await shot(page, "v1-groups-bar-with-data");
   state.groups = [GROUP, { ...GROUP, id: "g2", name: "Физика 8" }];
   await page.getByRole("button", { name: "Повторить" }).click();
   await page.waitForSelector("text=Физика 8");
@@ -116,6 +119,7 @@ test("В2 staff: the first read of the active staff failed - the error with «П
   await page.waitForSelector('[role="alert"]');
   const text = await alertText(page);
   assert.ok(text.includes("Не удалось загрузить сотрудников") && text.includes(DOWN_TEXT), text);
+  await shot(page, "v2-staff-error");
   assert.equal(await page.getByRole("button", { name: "Пригласить сотрудника" }).count(), 0, "no invitation over a list that was not read");
   assert.equal(await page.locator('[data-testid="staff-tabs"]').count(), 0);
   state.members = [member("a1")];
@@ -152,6 +156,7 @@ test("В2 staff: a letter is on its way - the poll reads the list; the poll fail
   await page.waitForSelector('[role="alert"]:has-text("Список сотрудников может быть неактуален")');
   assert.match(plain(await page.locator('[data-testid="staff-tabs"]').innerText()), /Сотрудники.*2/, "the staff stay");
   assert.match(plain(await page.locator('[data-testid="staff-tabs"]').innerText()), /Приглашения.*1/, "the letter stays");
+  await shot(page, "v2-staff-bar-with-data");
   state.invites = [pending(1)];
   await page.getByRole("button", { name: "Повторить" }).click();
   await until(async () => (await page.locator('[role="alert"]').count()) === 0, "the bar is gone");
@@ -183,6 +188,7 @@ test("В3 group header: the debt could not be read - «Не удалось за�
   const { page } = await openGroup(state, { today: "2026-11-20" });
   await page.waitForSelector('[data-testid="group-pay-failed"]', { timeout: 9000 });
   assert.match(plain(await page.locator('[data-testid="group-pay-failed"]').innerText()), /^Не удалось загрузить оплату · Повторить$/);
+  await shot(page, "v3-group-header-failed");
   state.debt = sums(2, 1200000);
   await page.locator('[data-testid="group-pay-failed"] button').click();
   await page.waitForSelector('[data-testid="group-debt-chip"]');
@@ -226,6 +232,7 @@ test("В4 payroll month: the state of the month could not be read - a bar «Не
   await page.waitForSelector('[role="alert"]:has-text("Не удалось загрузить состояние месяца")', { timeout: 12000 });
   assert.ok((await alertText(page)).includes(DOWN_TEXT));
   assert.ok((await page.locator('section[aria-label="Преподаватели месяца"]').innerText()).length > 20, "the teachers of the month are shown");
+  await shot(page, "v4-payroll-month-bar");
   periods.down = false;
   await page.getByRole("button", { name: "Повторить" }).click();
   await until(async () => (await page.locator('[role="alert"]').count()) === 0, "the bar is gone");
@@ -243,6 +250,7 @@ test("В4 payroll month: the state is read - no bar; 375 with the bar does not s
   await phone.page.waitForSelector('[role="alert"]:has-text("Не удалось загрузить состояние месяца")', { timeout: 12000 });
   const facts = await phone.page.evaluate(layoutProbe, '[role="alert"]');
   assert.deepEqual([facts.bad, facts.scroll > 0], [[], false]);
+  await shot(phone.page, "v4-payroll-month-bar-phone", { asIs: true });
   await phone.page.close();
 });
 
@@ -266,6 +274,7 @@ test("В5 dashboard: the stats failed - the error with «Повторить», N
   await page.waitForSelector('[role="alert"]');
   assert.ok((await alertText(page)).includes("Не удалось загрузить сводку центра") && (await alertText(page)).includes(DOWN_TEXT));
   assert.equal(await page.getByText("Всего учеников").count(), 0);
+  await shot(page, "v5-dashboard-error");
   state.stats = STATS;
   await page.getByRole("button", { name: "Повторить" }).click();
   await page.waitForSelector("text=Всего учеников");

@@ -9,6 +9,7 @@ const { execFileSync } = require("node:child_process");
 const ts = require("typescript");
 const { launch, openPage } = require("./helpers/dom-page.cjs");
 const { layoutProbe } = require("./helpers/layout-probe.cjs");
+const { shot } = require("./helpers/ft2-shot.cjs");
 const { fx, plain } = require("./helpers/paytails-server.cjs");
 const { answer } = require("./helpers/lesson-rules-answers.cjs");
 const F = require("./helpers/money2-fixture.cjs");
@@ -66,14 +67,17 @@ test("А: a student who left in November, the reference of 01.12: the page opens
   const run = await open(leftStatement([REF_NEW]), { today: "2026-12-01" });
   assert.equal(await monthLabel(run.page), "Ноябрь 2026", "the month of opening is the same as without a reference");
   assert.deepEqual(await refs(run.page), [plain(REF_NEW.text)], "the server's words, as they are");
+  await shot(run.page, "a-one-reference");
   const inSummary = await run.page.locator('[data-testid="statement-summary"] [data-testid="statement-reference"]').count();
   assert.equal(inSummary, 1, "inside the card of the totals, not a row of the table");
   assert.equal(await run.page.locator('[data-testid="statement-table"] [data-testid="statement-reference"]').count(), 0);
   await run.page.getByRole("button", { name: "Следующий месяц" }).click();
   assert.equal(await monthLabel(run.page), "Декабрь 2026");
   assert.deepEqual(await refs(run.page), [plain(REF_NEW.text)]);
+  await shot(run.page, "a-month-without-records");
   await run.page.getByRole("button", { name: "Все месяцы" }).click();
   assert.deepEqual(await refs(run.page), [plain(REF_NEW.text)]);
+  await shot(run.page, "a-all-months");
   await run.page.close();
 });
 
@@ -112,6 +116,7 @@ test("А: a reference of November and a forecast of December: the page opens on 
 test("А: two references stand one under another, the new one first, in the server's words", async () => {
   const run = await open(leftStatement([REF, REF_NEW]), { today: "2026-12-01" });
   assert.deepEqual(await refs(run.page), [plain(REF_NEW.text), plain(REF.text)]);
+  await shot(run.page, "a-two-references");
   const tops = await run.page.locator('[data-testid="statement-reference"]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
   assert.ok(tops[0] < tops[1], "one under another");
   await run.page.close();

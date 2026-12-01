@@ -8,6 +8,7 @@ const path = require("node:path");
 const ts = require("typescript");
 const { setup, OWNER } = require("./helpers/money2-w2.cjs");
 const { openPage } = require("./helpers/dom-page.cjs");
+const { shot } = require("./helpers/ft2-shot.cjs");
 const { layoutProbe } = require("./helpers/layout-probe.cjs");
 const { answer, listServer, WORLD_DAY, plain } = require("./helpers/lesson-rules-answers.cjs");
 
@@ -52,6 +53,7 @@ for (const [code, refused] of REFUSALS) {
     await page.click('[data-testid="sheet-restore"]');
     await page.waitForSelector('[data-testid="money-effects"][data-state="failed"], [data-testid="period-closed-head"]');
     await page.waitForTimeout(150);
+    await shot(page, `b-${code}-restore`);
     assert.equal(await page.locator('[data-testid="reason-hint"]').count(), 0, "no hint over a window that has no field");
     assert.ok(!/Укажите причину/.test(plain(await page.textContent('[role="dialog"]'))));
     assert.equal(await page.locator("#sheet-reason").count(), 0);
@@ -68,6 +70,7 @@ for (const [code, refused] of REFUSALS) {
     await page.click('[data-testid="sheet-change-kind"]');
     await page.waitForSelector('[data-testid="money-effects"][data-state="failed"], [data-testid="period-closed-head"]');
     await page.waitForTimeout(150);
+    await shot(page, `b-${code}-kind`);
     assert.equal(await page.locator('[data-testid="reason-hint"]').count(), 0);
     assert.equal(await page.locator("#sheet-reason, [data-testid=\"sheet-kind-form\"]").count(), 0, "no form");
     assert.deepEqual(await footer(page), ["Закрыть"]);
@@ -119,6 +122,7 @@ test("Г1: the lesson is «Праздник»: the window asks the server (to «
   release();
   await page.waitForSelector('[data-testid="cancellation-kind-centre"] [data-testid="cancellation-kind-students"]');
   assert.equal(plain(await page.textContent('[data-testid="cancellation-kind-centre"] [data-testid="cancellation-kind-students"]')), plain(BACK.centre_text), "the words of the server, not ours");
+  await shot(page, "g1-reverse");
   assert.equal(await page.locator('[data-modal-part="footer"] button').last().isDisabled(), false);
   const probes = kindCalls(calls).filter(dry);
   assert.equal(probes.length, 1);
@@ -149,6 +153,7 @@ test("Г1: the month of the teacher is closed (PERIOD_CLOSED): the reverse direc
   const { page } = run;
   await page.click('[data-testid="sheet-change-kind"]');
   await page.waitForSelector('[data-testid="period-closed-head"]');
+  await shot(page, "b-closed-reverse");
   assert.equal(await page.locator('[data-testid="sheet-kind-form"], #sheet-reason, [data-testid="reason-hint"]').count(), 0);
   assert.deepEqual(await footer(page), ["Закрыть"]);
   await page.click('[data-modal-part="footer"] button');
@@ -175,11 +180,12 @@ test("Г2: the sheet: both windows of a return say «7-А Алгебра · пт
   const want = returnLessonSubtitle("7-А Алгебра", "2026-11-20", "16:00", "17:00");
   assert.equal(want, "7-А Алгебра · пт, 20 ноября · 16:00–17:00");
   for (const [action, button] of [["returnHeld", "sheet-return-held"], ["returnReview", "sheet-return-review"]]) {
-    const run = await openSheet(() => null, { props: { actions: [action], kind: "centre", lesson: { status: "held" } }, today: "2026-11-26" });
+    const run = await openSheet((r) => (r.method === "POST" && /\/(attendance\/)?return/.test(r.path) ? { json: answer("dry_run_return_payroll") } : null), { props: { actions: [action], kind: "centre", lesson: { status: "held" } }, today: "2026-11-26" });
     const { page } = run;
     await page.click(`[data-testid="${button}"]`);
     await page.waitForFunction(() => document.querySelectorAll('[role="dialog"]').length >= 2);
     const dialog = page.locator('[role="dialog"]').last();
+    await shot(page, `g2-${action}`);
     assert.ok(plain(await dialog.textContent()).includes(want), `${action}: ${plain(await dialog.textContent()).slice(0, 160)}`);
     await page.close();
   }
@@ -239,6 +245,7 @@ test("Г3: the transfer between two groups says «перевод в «Г2» из
   const { page } = run;
   await page.click('[data-testid="sheet-change-kind"]');
   await page.waitForSelector('[data-testid="issued-debt"]');
+  await shot(page, "g3-transfer-two-groups");
   assert.equal(plain(await page.textContent('[data-testid="issued-debt-kind"]')), "перевод в «Г2» из «Г» 26.11");
   await page.close();
   const refund = answer("c3_window_issued");
