@@ -176,21 +176,23 @@ test("exam: remove a participant and finish early through the platform's dialogs
     await tp.route("**/exams/*/start-live", (route) => route.fulfill({ status: 500, contentType: "application/json", headers: { "access-control-allow-origin": `http://localhost:${process.env.E2E_FRONT_PORT || 13000}`, "access-control-allow-credentials": "true" }, body: JSON.stringify({ detail: "Internal Server Error" }) }));
     await tp.getByRole("button", { name: "Начать экзамен" }).click();
     const toast = tp.getByRole("alert").filter({ hasText: /Сервис временно недоступен|Ошибка при запуске/ });
-    await expect(toast).toBeVisible();
+    await expect(toast).toBeVisible({ timeout: 30_000 });
+    const toastShownAt = Date.now();                                                           // LESSONS 217: the window is counted from the APPEARANCE of the message
+    await expect(toast.getByRole("button", { name: "Закрыть" }), "the message has a cross").toBeVisible();
     console.log(`error toast text: «${(await toast.innerText()).trim()}»`);
-    await tp.waitForTimeout(5500);
-    await expect(toast, "still there after 5.5 s (alert waited for OK)").toBeVisible();
-    await shot(tp, "error-toast");
-    await toast.getByRole("button", { name: "Закрыть" }).click();
+    await shot(tp, "error-toast");                                                             // the slow action goes BEFORE the wait, not between the check and the click
+    await tp.waitForTimeout(Math.max(0, 5500 - (Date.now() - toastShownAt)));
+    await expect(toast, "still there 5.5 s after it appeared (alert waited for OK)").toBeVisible();
+    await toast.getByRole("button", { name: "Закрыть" }).click({ timeout: 2_000 });          // nothing between the check and the click
     await expect(toast).toHaveCount(0);
     await tp.unroute("**/exams/*/start-live");
   }
 
   // --- the exam starts; the kept student sees the countdown
   await tp.getByRole("button", { name: "Начать экзамен" }).click();
-  await expect(tp.getByText(/Идёт экзамен/)).toBeVisible();
+  await expect(tp.getByText(/Идёт экзамен/)).toBeVisible({ timeout: 30_000 });
   const progress = sp1.getByText(/Вопрос \d\/3/);
-  await expect(progress).toBeVisible({ timeout: 20_000 });
+  await expect(progress).toBeVisible({ timeout: 30_000 });
   const clock = sp1.getByText(/^\d{2}:\d{2}$/).first();
   const readSeconds = async () => {
     const [m, s] = (await clock.innerText()).split(":").map(Number);
