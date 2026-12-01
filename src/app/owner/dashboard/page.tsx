@@ -21,6 +21,7 @@ import { formatMoney } from "@/lib/payments";
 import { debtorsHref, dueHref } from "@/lib/payments-income-v2";
 import { dashboardKpiHref, dashboardTiles } from "@/lib/owner-dashboard-links";
 import { SkeletonLine } from "@/components/ui/skeleton";
+import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
 
 interface OrgStats {
   total_students: number;
@@ -46,27 +47,33 @@ export default function OwnerDashboard() {
   const [groups, setGroups] = useState<GroupSummary[]>([]);
   const [serverTheta, setServerTheta] = useState<number | null | undefined>(undefined);
   const [loading, setLoading] = useState(true);
+  // FRONT-TAILS-2 В: a failed read is not «0 учеников»: the stats failing is the error (nothing is shown), the overview of the groups failing is a bar over the rest
+  const [statsError, setStatsError] = useState<string | null>(null);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const [statsData, overviewData] = await Promise.all([
-          orgApi.stats(),
-          orgApi.groupsOverview().catch(() => null),
-        ]);
-        setStats(statsData as OrgStats);
-        if (overviewData?.groups) {
-          setGroups(overviewData.groups);
-          setServerTheta(overviewData.avg_theta);
-        }
-      } catch (err) {
-        console.error("Failed to load owner dashboard:", err);
-      } finally {
-        setLoading(false);
+  const load = async () => {
+    setLoading(true);
+    setStatsError(null);
+    setOverviewError(null);
+    try {
+      let overviewFailure = null as string | null;
+      const [statsData, overviewData] = await Promise.all([
+        orgApi.stats(),
+        orgApi.groupsOverview().catch((err) => { overviewFailure = getDataLoadErrorMessage(err); return null; }),
+      ]);
+      setStats(statsData as OrgStats);
+      setOverviewError(overviewFailure);
+      if (overviewData?.groups) {
+        setGroups(overviewData.groups);
+        setServerTheta(overviewData.avg_theta);
       }
+    } catch (err) {
+      setStatsError(getDataLoadErrorMessage(err));
+    } finally {
+      setLoading(false);
     }
-    load();
-  }, []);
+  };
+  useEffect(() => { void load(); }, []);
 
   const moneyAvailable = usePaymentsSummary((state) => state.available);
   const debtTotal = usePaymentsSummary((state) => state.debtTotal);
@@ -85,6 +92,14 @@ export default function OwnerDashboard() {
           </div>
           <p className="text-sm font-medium text-slate-500 animate-pulse">Анализ данных организации...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (statsError && !stats) {
+    return (
+      <div className="w-full max-w-[1600px] mx-auto pb-12">
+        <DataLoadError title="Не удалось загрузить сводку центра" message={statsError} onRetry={() => void load()} />
       </div>
     );
   }
@@ -145,6 +160,8 @@ export default function OwnerDashboard() {
           </motion.p>
         </div>
       </div>
+
+      {overviewError && <DataLoadError compact title="Не удалось загрузить данные по группам" message={`${overviewError} Средний уровень и списки групп не показаны.`} onRetry={() => void load()} />}
 
       {/* The centre and its KPIs: one light card of the system (no dark glass block) */}
       <motion.div

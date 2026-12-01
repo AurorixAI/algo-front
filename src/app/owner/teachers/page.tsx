@@ -11,6 +11,7 @@ import { formatBusinessDate } from "@/lib/business-time";
 import { rateItemLine, type PayrollRateItem } from "@/lib/payroll";
 import { Users, Plus, Send, AlertCircle, X, Shield, Trash2, Mail, Clock, ShieldCheck, RotateCcw, Loader2 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
+import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
 import { useToast } from "@/components/ui/toast";
 import { toastWithEffects } from "@/lib/money-effects";
 import { TeacherRateDialog } from "@/components/payroll/rate-dialog";
@@ -86,6 +87,9 @@ function OwnerTeachersContent() {
   const [restoreTarget, setRestoreTarget] = useState<Member | null>(null);
   const [restoring, setRestoring] = useState(false);
   const [loading, setLoading] = useState(true);
+  // FRONT-TAILS-2 В: the active staff and the invitations are the main data (without them a person is invited twice): a failed read is the error while nothing is shown, a bar over the data that are
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [hasData, setHasData] = useState(false);
   /** Payroll rates by teacher id (UX-2: the rate is set here, «Зарплата» only reads it). */
   const [rates, setRates] = useState<Record<string, PayrollRateItem>>({});
   const [rateTeacherId, setRateTeacherId] = useState<string | null>(null);
@@ -119,29 +123,36 @@ function OwnerTeachersContent() {
   const pollSince = useRef<number | null>(null);
   const loadData = async () => {
     try {
+      // the removed staff and the rates are auxiliary: their failure keeps what is on screen (null), the page is right without them
       const [m, former, inv, rateList] = await Promise.all([
-        orgApi.listMembers().catch(() => []),
-        orgApi.listMembers("removed").catch(() => []),
-        orgApi.listInvitations().catch(() => []),
+        orgApi.listMembers(),
+        orgApi.listMembers("removed").catch(() => null),
+        orgApi.listInvitations(),
         orgApi.getPayrollRates(today.slice(0, 7)).catch(() => null),
       ]);
       // An older server ignores `status` and answers the active staff: the removed list is then not trusted.
       const activeRows = (Array.isArray(m) ? m : (m as any)?.items || []) as Member[];
       setMembers(activeRows.filter((row) => row.is_active !== false));
-      const formerRows = (Array.isArray(former) ? former : (former as any)?.items || []) as Member[];
-      setFormerMembers(formerRows.filter((row) => row.is_active === false));
+      if (former !== null) {
+        const formerRows = (Array.isArray(former) ? former : (former as any)?.items || []) as Member[];
+        setFormerMembers(formerRows.filter((row) => row.is_active === false));
+      }
       const invRows = (Array.isArray(inv) ? inv : (inv as any)?.items || []) as Invitation[];
       setInvites(invRows);
       if (hasLettersOnTheirWay(invRows)) { if (pollSince.current === null) pollSince.current = Date.now(); } else { pollSince.current = null; }
-      setRates(Object.fromEntries((rateList?.items ?? []).map((item) => [item.teacher_id, item])));
+      if (rateList !== null) setRates(Object.fromEntries((rateList.items ?? []).map((item) => [item.teacher_id, item])));
+      setHasData(true);
+      setLoadError(null);
     } catch (e) {
-      console.error(e);
+      // the people and the letters of an earlier read stay on screen
+      setLoadError(getDataLoadErrorMessage(e));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => { loadData(); }, []);
+  const retryLoad = () => { if (!hasData) setLoading(true); void loadData(); };
   const lettersOnTheirWay = hasLettersOnTheirWay(invites);
   useEffect(() => {
     if (!lettersOnTheirWay) return undefined;
@@ -272,6 +283,18 @@ function OwnerTeachersContent() {
     );
   }
 
+  if (loadError && !hasData) {
+    return (
+      <div className="space-y-8 w-full max-w-[1400px] mx-auto pb-12">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">Сотрудники</h1>
+          <p className="text-slate-500 mt-1 font-medium">Управление доступом и сотрудниками организации</p>
+        </div>
+        <DataLoadError title="Не удалось загрузить сотрудников" message={loadError} onRetry={retryLoad} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8 w-full max-w-[1400px] mx-auto pb-12">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -286,6 +309,8 @@ function OwnerTeachersContent() {
           <Plus className="w-4 h-4" /> Пригласить сотрудника
         </Button>
       </div>
+
+      {loadError && <DataLoadError compact title="Список сотрудников может быть неактуален" message={`${loadError} Показаны последние успешно загруженные данные.`} onRetry={retryLoad} />}
 
       {/* Custom Tabs */}
       <div data-testid="staff-tabs" className="flex gap-2 p-1 bg-slate-100/80 rounded-2xl w-full max-w-2xl overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:gap-1">

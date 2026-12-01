@@ -128,6 +128,8 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
   const scheduledPrice = useScheduledGroupPrices(paymentsAccess === "show" && group?.price_current === null)[groupId];
   const [debt, setDebt] = useState<GroupDebtSummary | null>(null);
   const [due, setDue] = useState<GroupDebtSummary | null>(null);
+  // FRONT-TAILS-2 В: a read of the debt / «К оплате» that failed is a line «Не удалось загрузить оплату · Повторить», not a sum that quietly vanished
+  const [payFailed, setPayFailed] = useState({ debt: false, due: false });
   const [debtTick, setDebtTick] = useState(0); // a price or a lesson type just changed: the debt of the group is read again
 
   const load = useCallback(async (silent = false) => {
@@ -248,15 +250,16 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
   // IA audit F30 / PAY-DUE 9.10: «Долг N» and «К оплате N» of the header - one row asked for each, the numbers are the server's (read again when the tab changes)
   const debtEnabled = paymentsAccess === "show" && Boolean(group);
   useEffect(() => {
-    if (!debtEnabled) { setDebt(null); setDue(null); return undefined; }
+    if (!debtEnabled) { setDebt(null); setDue(null); setPayFailed({ debt: false, due: false }); return undefined; }
     let cancelled = false;
+    setPayFailed({ debt: false, due: false });
     orgApi.getPaymentsStatus({ bucket: "debtors", groupId, limit: 1, offset: 0 })
       .then((result) => { if (!cancelled) setDebt(groupDebtSummary(result)); })
-      .catch(() => { if (!cancelled) setDebt(null); });
+      .catch(() => { if (!cancelled) { setDebt(null); setPayFailed((failed) => ({ ...failed, debt: true })); } });
     // PAY-DUE 9.10: the sums still within their term - apart from the debtors (a student with both is in both)
     orgApi.getPaymentsStatus({ bucket: "to_pay", groupId, limit: 1, offset: 0 })
       .then((result) => { if (!cancelled) setDue(groupDebtSummary(result)); })
-      .catch(() => { if (!cancelled) setDue(null); });
+      .catch(() => { if (!cancelled) { setDue(null); setPayFailed((failed) => ({ ...failed, due: true })); } });
     return () => { cancelled = true; };
   }, [debtEnabled, groupId, tab, debtTick]);
 
@@ -286,6 +289,7 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
   const priceChip = paymentsAccess === "show" ? groupPriceChipText(group.price_current, priceLabelOf(periodMode), scheduledPrice) : null;
   const debtChip = paymentsAccess === "show" && debt ? groupDebtChipText(debt) : null;
   const dueChip = paymentsAccess === "show" ? groupDueChipText(due) : null;
+  const payFailedLine = paymentsAccess === "show" && (payFailed.debt || payFailed.due);
   const headerMenu: RowMenuItem[] = groupHeaderActions({ archived: group.status === "archived", priceAvailable: paymentsAccess === "show", canManage }).map((action) => {
     if (action === "edit") return { key: action, label: GROUP_HEADER_LABEL.edit, icon: Edit2, onSelect: () => setEditing(true) };
     if (action === "price") return { key: action, label: GROUP_HEADER_LABEL.price, icon: Tag, onSelect: () => setPriceOpen(true) };
@@ -496,13 +500,18 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
                     {/* LOGIC-A F14: the type of the lessons (plain text: it is changed in the edit form, #126) */}
                     <p className="mt-1 text-sm text-slate-600" data-testid="group-lesson-type-line">{lessonTypeLine(group.lesson_type)}</p>
                     {/* IA audit F30: the price and the debt of the group, one click from the tab «Оплаты» */}
-                    {(priceChip || debtChip || dueChip) && (
+                    {(priceChip || debtChip || dueChip || payFailedLine) && (
                       <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="group-money-chips">
                         {priceChip && (
                           <Link href={groupPaymentsHref(paths.groups, group.id)} data-testid="group-price-chip" className={`max-w-full min-w-0 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center rounded-md border px-2 py-0.5 text-xs font-semibold hover:underline ${group.price_current ? "border-slate-200 bg-slate-50 text-slate-700" : "border-amber-200 bg-amber-50 text-amber-800"}`}>{priceChip}</Link>
                         )}
                         {debtChip && (
                           <Link href={groupPaymentsHref(paths.groups, group.id, "debt")} data-testid="group-debt-chip" className="max-w-full min-w-0 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center hover:underline"><Chip tone="danger" className="!whitespace-normal">{debtChip}</Chip></Link>
+                        )}
+                        {payFailedLine && (
+                          <p data-testid="group-pay-failed" className="max-w-full text-xs font-medium text-danger-700">
+                            Не удалось загрузить оплату · <button type="button" onClick={() => setDebtTick((n) => n + 1)} className="font-semibold underline hover:text-danger-800 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">Повторить</button>
+                          </p>
                         )}
                         {dueChip && (
                           <Link href={groupPaymentsHref(paths.groups, group.id, "due")} data-testid="group-due-chip" className="max-w-full min-w-0 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center hover:underline"><Chip tone="due" className="!whitespace-normal">{dueChip}</Chip></Link>

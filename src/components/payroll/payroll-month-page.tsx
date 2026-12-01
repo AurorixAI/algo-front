@@ -80,6 +80,7 @@ import { SheetSummaryCard } from "./sheet-summary";
 import { SheetTodoBlock } from "./sheet-todo";
 import { ConflictBanner, PayrollForbidden, RateRequiredNotice, SaveBar, usePrintWithDates } from "./sheet-controls";
 import { Button } from "@/components/ui/button";
+import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
 import { isHeld } from "@/lib/payroll-basis";
 import { PayrollBasisGate, useBasisGate } from "./basis-gate";
 
@@ -155,6 +156,8 @@ function PayrollMonthContent() {
   }, []);
   /** Money-1 A1: the state of the month of each teacher with a saved sheet; null when it could not be read (the rows then say nothing about it). */
   const [periods, setPeriods] = useState<PayrollPeriods | null>(null);
+  /** FRONT-TAILS-2 В: the sentence of a failed read of the states (without it «Месяц закрыт» would quietly vanish from the rows): a bar over the table, the table stays. */
+  const [periodsError, setPeriodsError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<Failure | null>(null);
   /** PAYROLL-MONTH B1: the centre has not chosen what it pays for (409 `PAYROLL_BASIS_REQUIRED` of any payroll route): the page is the step, not an error (`basis-gate`). */
@@ -178,16 +181,18 @@ function PayrollMonthContent() {
   /** `silent`: refresh the table in place (after a save) without the spinner. */
   const load = useCallback(async (silent = false) => {
     const token = loads.current.next();
-    if (!silent) { setLoading(true); setOverview(null); setPeriods(null); }
+    if (!silent) { setLoading(true); setOverview(null); setPeriods(null); setPeriodsError(null); }
     setFailure(null);
     try {
+      let periodsFailure = null as string | null;
       const [data, state] = await Promise.all([
         orgApi.getPayrollMonth(month),
-        orgApi.getPayrollPeriods(month).catch(() => null),
+        orgApi.getPayrollPeriods(month).catch((cause) => { periodsFailure = getDataLoadErrorMessage(cause); return null; }),
       ]);
       if (!loads.current.isCurrent(token)) return;
       setOverview(data);
       setPeriods(state);
+      setPeriodsError(periodsFailure);
     } catch (cause) {
       if (!loads.current.isCurrent(token)) return;
       if (basisRefused(cause)) return;
@@ -485,6 +490,10 @@ function PayrollMonthContent() {
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{lessonsWithoutTeacherText(overview.lessons_without_teacher)}</span>
         </p>
+      )}
+
+      {overview && periodsError && (
+        <DataLoadError compact title="Не удалось загрузить состояние месяца" message={`${periodsError} Отметки «Месяц закрыт» могут не показываться.`} onRetry={() => void load(true)} className="print:hidden" />
       )}
 
       <section aria-label="Преподаватели месяца" className="print:hidden">

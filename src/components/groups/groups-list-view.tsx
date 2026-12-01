@@ -24,6 +24,7 @@ import {
 import { ImportButton } from "@/components/import/import-button";
 import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
+import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
 
 const STATUS_TABS: ReadonlyArray<{ key: GroupStatusFilter; label: string }> = [
   { key: "active", label: "Активные" },
@@ -55,6 +56,8 @@ function GroupsListContent({ workspace }: { workspace: Workspace }) {
   const [groups, setGroups] = useState<GroupInfo[]>([]);
   const [members, setMembers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  // FRONT-TAILS-2 В: a failed read of the groups is the error (not «Групп пока нет»); the groups already on screen stay under a bar
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [search, setSearch] = useState(query.q);
   const { showToast, toastNode } = useToast();
@@ -74,15 +77,18 @@ function GroupsListContent({ workspace }: { workspace: Workspace }) {
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
+      // the groups are the main data; the members only fill the names of the teachers (the page is right without them)
       const [g, m] = await Promise.all([
-        orgApi.listGroups().catch(() => []),
+        orgApi.listGroups(),
         orgApi.listMembers().catch(() => []),
       ]);
       setGroups(Array.isArray(g) ? g : (g as any)?.items || []);
       setMembers(Array.isArray(m) ? m : (m as any)?.items || []);
-    } catch {
-      setGroups([]);
+    } catch (error) {
+      // the groups of an earlier read stay on screen
+      setLoadError(getDataLoadErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -177,12 +183,17 @@ function GroupsListContent({ workspace }: { workspace: Workspace }) {
       </div>
 
       {/* Groups grid */}
-      {loading ? (
+      {loadError && !loading && groups.length > 0 && (
+        <DataLoadError compact title="Список групп может быть неактуален" message={`${loadError} Показаны последние успешно загруженные данные.`} onRetry={() => void loadData()} />
+      )}
+      {loading && groups.length === 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="h-52 bg-white rounded-2xl border border-slate-100 animate-pulse" />
           ))}
         </div>
+      ) : loadError && groups.length === 0 ? (
+        <DataLoadError title="Не удалось загрузить группы" message={loadError} onRetry={() => void loadData()} isRetrying={loading} />
       ) : filtered.length === 0 ? (
         <motion.div
           initial={{ opacity: 0, y: 8 }}

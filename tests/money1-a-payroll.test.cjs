@@ -260,7 +260,9 @@ test("the sheet page and the month page read the state of the month from GET pay
   assert.match(page, /delta: sheet\.payout && sheet\.payout\.fresh_total !== null \? sheet\.payout\.changed_by : null,/);
   assert.match(page, /"Новая сумма сохранена"/);
   const month = read("src/components/payroll/payroll-month-page.tsx");
-  assert.match(month, /orgApi\.getPayrollPeriods\(month\)\.catch\(\(\) => null\)/);
+  // FRONT-TAILS-2 В: the failed read still does not block (the state is null, the table stays) but is SAID: a bar «Не удалось загрузить состояние месяца» (DOM test dom-fronttails2-v)
+  assert.match(month, /orgApi\.getPayrollPeriods\(month\)\.catch\(\(cause\) => \{ periodsFailure = getDataLoadErrorMessage\(cause\); return null; \}\)/);
+  assert.match(month, /Не удалось загрузить состояние месяца/);
   assert.match(month, /period=\{monthPeriodView\(periodView\(periodOf\(periods, teacher\.teacher_id\)\), monthOpen\)\}/);
   const api = read("src/lib/api.ts");
   assert.match(api, /getPayrollPeriods: \(month: string\) =>\s*api<PayrollPeriods>\(`\/auth\/org\/payroll-periods\?month=\$\{encodeURIComponent\(month\)\}`\)/);

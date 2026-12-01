@@ -45,7 +45,7 @@ async function openPage(browser, entry, answer = () => null, { width = 1280, hei
     const url = new URL(request.url());
     if (url.pathname === "/__dom") return route.fulfill({ status: 200, contentType: "text/html", body: `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/__css"></head><body><div id="root"></div></body></html>` });
     if (url.pathname === "/__css") return route.fulfill({ status: 200, contentType: "text/css", body: process.env.DOM_CSS ? require("node:fs").readFileSync(process.env.DOM_CSS, "utf8") : "" });
-    const record = { method: request.method(), path: url.pathname.replace(/^\/api\/v1/, ""), query: url.search.replace(/^\?/, ""), headers: request.headers(), body: request.postData() ? JSON.parse(request.postData()) : undefined };
+    const record = { method: request.method(), path: url.pathname.replace(/^\/api\/v1/, ""), query: url.search.replace(/^\?/, ""), headers: request.headers(), body: request.postData() ? (() => { try { return JSON.parse(request.postData()); } catch { return { __raw: "multipart" }; } })() : undefined };
     calls.push(record);
     const result = (await answer(record)) || { status: 404, json: { detail: { code: "NOT_FOUND", message: "no answer in the test" } } };
     // DOM_ANSWER_DELAY_MS=400: every answer of the stand comes late, to show that a test waits for the consequence of the answer; 0 (off) by default
