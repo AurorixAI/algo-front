@@ -12,10 +12,12 @@ if (day !== "real" && !globalThis.__frontClockPinned) {
   const RealDate = Date;
   const offset = RealDate.parse(`${day}${NOON_TASHKENT}`) - RealDate.now();
   const shifted = () => RealDate.now() + offset;
+  let nowFn = shifted;   // a test may put its own `Date.now` (and give it back): the assignment is kept, as on the plain Date
   globalThis.Date = new Proxy(RealDate, {
     construct(target, args, newTarget) { return args.length === 0 ? Reflect.construct(target, [shifted()], newTarget) : Reflect.construct(target, args, newTarget); },
-    apply(target, thisArg, args) { return new target(shifted()).toString(); },
-    get(target, key, receiver) { return key === "now" ? shifted : Reflect.get(target, key, target); },
+    apply(target) { return new target(shifted()).toString(); },
+    get(target, key) { return key === "now" ? nowFn : Reflect.get(target, key, target); },
+    set(target, key, value) { if (key === "now") { nowFn = value; return true; } return Reflect.set(target, key, value, target); },
   });
 }
 module.exports = { WORLD_TODAY: day === "real" ? null : day };

@@ -10,7 +10,9 @@ const ORIGIN = "http://localhost:8000";
 const cache = new Map();
 const scriptOf = (entry) => { if (!cache.has(entry)) cache.set(entry, bundle(path.join(root, "tests", "dom", entry))); return cache.get(entry); };
 
-async function launch() { return chromium.launch(); }
+// FAKETIME / LD_PRELOAD (a probe that moves the REAL clock of the node processes, FRONT-CLOCK) must not reach the browser: its processes would crash under the library
+const browserEnv = () => { const env = { ...process.env }; delete env.LD_PRELOAD; delete env.FAKETIME; return env; };
+async function launch() { return chromium.launch({ env: browserEnv() }); }
 
 /**
  * `answer(request)` -> `{ status?, json? }` for a request of the API; every request is written to `calls` as `{ method, path, query, headers, body }` (`path` without `/api/v1`).
