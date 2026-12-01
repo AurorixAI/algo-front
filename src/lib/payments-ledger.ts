@@ -1180,11 +1180,33 @@ export function statementMonthParam(choice: StatementMonthChoice): string | null
  * month (today 28.11, first charge 03.12) opens on December, where the forecast is, not on an empty November.
  */
 export function defaultStatementMonth(statement: Pick<StatementOut, "rows">, currentMonth: string): string {
-  const keys = statement.rows.filter((row) => !row.voided_at).map((row) => monthKey(row.date));
-  const forecast = forecastOf(statement);
-  if (forecast) keys.push(monthKey(forecast.date));
+  const keys = statementContentMonths(statement);
   if (keys.length === 0 || keys.includes(currentMonth)) return currentMonth;
-  return keys.reduce((latest, key) => (key > latest ? key : latest));
+  return keys[keys.length - 1];
+}
+
+/**
+ * THE rule of what a statement holds, written once: the months that have something to show = the months of its rows (the cancelled ones
+ * only when `withCancelled`) AND the month of the forecast line.  The opening month, both ends of the arrows and the month groups of the
+ * table all count from it.  Sorted, without repeats.
+ */
+export function statementContentMonths(statement: Pick<StatementOut, "rows">, withCancelled = false): string[] {
+  const keys = new Set(statement.rows.filter((row) => withCancelled || !row.voided_at).map((row) => monthKey(row.date)));
+  const forecast = forecastOf(statement);
+  if (forecast) keys.add(monthKey(forecast.date));
+  return [...keys].sort();
+}
+
+/** Does `month` (null = every month) hold at least one record of the statement - the forecast line is not a record (the Excel of it would be empty). */
+export function statementHasRecords(statement: Pick<StatementOut, "rows">, month: string | null, withCancelled: boolean): boolean {
+  return statement.rows.some((row) => (withCancelled || !row.voided_at) && (month === null || monthKey(row.date) === month));
+}
+
+/** The words when Excel is asked for a month (or all of them) without a record: nothing is requested, the person is told. */
+export function statementNoRecordsText(month: string | null): string {
+  if (!month) return "В выписке пока нет записей.";
+  const title = monthTitle(month);
+  return `За ${title.charAt(0).toLowerCase()}${title.slice(1)} записей нет. Выберите другой месяц или «Все месяцы».`;
 }
 
 /** The month on screen: `null` = every month. */
@@ -1198,13 +1220,13 @@ export function statementMonthLabel(month: string | null): string {
   return month ? monthTitle(month) : "Все месяцы";
 }
 
-/** The months from the first row to the latest of: the last row, the month of the statement date, the month of the forecast (the arrows of the switcher stop there). */
+/** The months from the earliest to the latest of: the rows, the month of the statement date, the month of the forecast (the arrows of the switcher stop there). */
 export function statementMonths(statement: Pick<StatementOut, "rows" | "as_of">): string[] {
-  const first = statement.rows.length > 0 ? monthKey(statement.rows[0].date) : monthKey(statement.as_of);
-  const lastRow = statement.rows.length > 0 ? monthKey(statement.rows[statement.rows.length - 1].date) : first;
-  const forecast = forecastOf(statement);
-  const lastKeys = [lastRow, monthKey(statement.as_of), ...(forecast ? [monthKey(forecast.date)] : [])];
-  const last = lastKeys.reduce((latest, key) => (key > latest ? key : latest));
+  const asOf = /^\d{4}-(0[1-9]|1[0-2])/.test(statement.as_of) ? [monthKey(statement.as_of)] : [];
+  const keys = [...statementContentMonths(statement, true), ...asOf].sort();
+  if (keys.length === 0) return [];
+  const first = keys[0];
+  const last = keys[keys.length - 1];
   const out: string[] = [];
   for (let key = first; key <= last && out.length < 240; key = shiftMonthKey(key, 1)) out.push(key);
   return out;
@@ -1294,7 +1316,7 @@ export function buildStatementItems(statement: StatementOut, month: string | nul
 
   const items: StatementItem[] = [];
   const forecast = forecastOf(statement);
-  const keys = month ? [month] : [...new Set([...entries.map((entry) => monthKey(entry.date)), ...(forecast ? [monthKey(forecast.date)] : [])])];
+  const keys = month ? [month] : statementContentMonths(statement, true);
   for (const key of keys) {
     const inMonth = entries.filter((entry) => monthKey(entry.date) === key);
     const ahead = forecast && monthKey(forecast.date) === key ? [{ kind: "forecast" as const, date: forecast.date, title: forecast.title, sub: forecast.sub }] : [];

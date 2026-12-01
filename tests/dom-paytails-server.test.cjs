@@ -229,16 +229,22 @@ test("the statement of a charge that starts later: «Начнётся 24.11» + 
 });
 
 // STMT-FORECAST-MONTH: «Начнётся 03.12», today 28.11 (every test has its own `today`)
-async function openForecastStatement({ today, width = 1280, withPayment = false }) {
+async function openForecastStatement({ today, width = 1280, withPayment = false, voidedOnly = false }) {
   const statement = fx("statement_forecast");
   statement.as_of = today;
   statement.forecast = { date: "2026-12-03", title: "Декабрь 2026 — неполный месяц (с 03.12, 9 уроков из 12)", sub: "прогноз: начислится 150\u00a0000\u00a0сум" };
   if (withPayment) statement.rows = [{ ...fx("statement_settled_with_used_forgiveness").rows.find((row) => row.type === "payment"), date: "2026-11-28" }];
-  const run = await openPage(browser, "money2.entry.tsx", statementServer(statement), { width, height: heightOf(width), today });
+  if (voidedOnly) statement.rows = [{ ...fx("statement_settled_with_used_forgiveness").rows.find((row) => row.type === "payment"), date: "2026-11-05", voided_at: "2026-11-06T10:00:00" }];
+  const server = statementServer(statement);
+  // the file of Excel: any bytes (the screen only has to ask for it, or not)
+  const answer = (r) => (r.method === "GET" && /\/statement\/export$/.test(r.path) ? { json: { ok: true } } : server(r));
+  const run = await openPage(browser, "money2.entry.tsx", answer, { width, height: heightOf(width), today });
   await run.page.evaluate((u) => window.mount("statement", u, { moneyAvailable: true }), OWNER);
   await run.page.waitForSelector('[data-testid="statement-summary"]', { timeout: 9000 });
   return run;
 }
+const exportCalls = (run) => run.calls.filter((call) => /\/statement\/export$/.test(call.path));
+const toastText = async (page) => plain(await page.locator('[data-tone="info"]').innerText());
 const monthLabel = async (page) => plain(await page.locator('[data-testid="statement-months"] [aria-live="polite"]').innerText());
 
 test("STMT-FORECAST-MONTH 2: no rows, forecast 03.12, today 28.11: opens on December with the forecast row; the arrows go back to an empty November and forward again", async () => {
@@ -289,6 +295,78 @@ test("STMT-FORECAST-MONTH 2 on the phone (375): December with the forecast row, 
   if (shot) {
     const wide = await openForecastStatement({ today: "2026-11-28" });
     await wide.page.screenshot({ path: `${shot}-1280.png`, fullPage: true });
+    await wide.page.close();
+  }
+});
+
+// FRONT-TAILS A4: Excel of a month without a record is not asked for - the person is told
+test("FRONT-TAILS A4: Excel on December with only the forecast: no request, the message names the month", async () => {
+  const run = await openForecastStatement({ today: "2026-11-28" });
+  assert.equal(await monthLabel(run.page), "Декабрь 2026");
+  await run.page.getByRole("button", { name: "Excel" }).click();
+  assert.equal(await toastText(run.page), "За декабрь 2026 записей нет. Выберите другой месяц или «Все месяцы».");
+  assert.equal(exportCalls(run).length, 0, "nothing was requested");
+  assert.equal(await run.page.getByRole("button", { name: "Excel" }).isDisabled(), false, "the button stays active");
+  // «Все месяцы» without one record: the other words
+  await run.page.getByRole("button", { name: "Все месяцы" }).click();
+  await run.page.getByRole("button", { name: "Excel" }).click();
+  await run.page.waitForFunction(() => /В выписке пока нет записей\./.test(document.body.innerText));
+  assert.equal(exportCalls(run).length, 0);
+  await run.page.close();
+});
+
+test("FRONT-TAILS A4: Excel on November with a payment: the file of the month is asked for (from/to of the month, `_2026-11` in the name)", async () => {
+  const run = await openForecastStatement({ today: "2026-11-28", withPayment: true });
+  assert.equal(await monthLabel(run.page), "Ноябрь 2026");
+  const download = run.page.waitForEvent("download", { timeout: 9000 });
+  await run.page.getByRole("button", { name: "Excel" }).click();
+  const file = await download;
+  assert.match(file.suggestedFilename(), /_2026-11\.xlsx$/);
+  const calls = exportCalls(run);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].query, /from=2026-11-01/);
+  assert.match(calls[0].query, /to=2026-11-30/);
+  assert.doesNotMatch(calls[0].query, /include_voided/);
+  await run.page.close();
+});
+
+test("FRONT-TAILS A4: only a cancelled record in November - without the flag nothing is asked for, with «Показать отменённые» the file is", async () => {
+  const run = await openForecastStatement({ today: "2026-11-28", voidedOnly: true });
+  assert.equal(await monthLabel(run.page), "Декабрь 2026", "opens on the forecast month: the cancelled record is no content");
+  await run.page.getByRole("button", { name: "Предыдущий месяц" }).click();
+  assert.equal(await monthLabel(run.page), "Ноябрь 2026");
+  await run.page.getByRole("button", { name: "Excel" }).click();
+  assert.equal(await toastText(run.page), "За ноябрь 2026 записей нет. Выберите другой месяц или «Все месяцы».");
+  assert.equal(exportCalls(run).length, 0);
+  await run.page.getByText("Показать отменённые").click();
+  await run.page.waitForFunction(() => document.querySelectorAll("[data-testid=statement-table] li").length > 0);
+  const download = run.page.waitForEvent("download", { timeout: 9000 });
+  await run.page.getByRole("button", { name: "Excel" }).click();
+  await download;
+  const calls = exportCalls(run);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].query, /include_voided=true/);
+  await run.page.close();
+});
+
+test("FRONT-TAILS A4 on the phone (375): the message is visible, no sideways scroll", async () => {
+  const run = await openForecastStatement({ today: "2026-11-28", width: 375 });
+  await run.page.getByRole("button", { name: "Excel" }).click();
+  const toast = run.page.locator('[data-tone="info"]');
+  await toast.waitFor({ timeout: 9000 });
+  assert.equal(await toast.isVisible(), true);
+  const box = await toast.boundingBox();
+  assert.ok(box && box.x >= 0 && box.x + box.width <= 375, `the message is inside the screen: ${JSON.stringify(box)}`);
+  assert.equal(await run.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no horizontal scroll");
+  const shot = process.env.STMT_FORECAST_SHOT;
+  if (shot) { await run.page.waitForTimeout(600); await run.page.screenshot({ path: `${shot}-a4-375.png` }); }
+  await run.page.close();
+  if (shot) {
+    const wide = await openForecastStatement({ today: "2026-11-28" });
+    await wide.page.getByRole("button", { name: "Excel" }).click();
+    await wide.page.locator('[data-tone="info"]').waitFor({ timeout: 9000 });
+    await wide.page.waitForTimeout(600);
+    await wide.page.screenshot({ path: `${shot}-a4-1280.png` });
     await wide.page.close();
   }
 });

@@ -113,7 +113,7 @@ export function forecastOf(statement: unknown): StatementForecast | null {
   const raw = record(record(statement)?.forecast);
   const date = clean(raw?.date);
   const title = clean(raw?.title);
-  return raw && date && title ? { date, title, sub: clean(raw.sub) } : null;
+  return raw && date && title && /^\d{4}-\d{2}-\d{2}$/.test(date) ? { date, title, sub: clean(raw.sub) } : null;
 }
 
 // ── Б1.5 / Б5.4: the words of a state ────────────────────────────────────────

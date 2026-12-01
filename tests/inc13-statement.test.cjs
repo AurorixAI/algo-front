@@ -259,3 +259,48 @@ test("stmt-forecast-month: the month of the forecast counts like the months of t
   assert.equal(open(st([], "2026-12-03", "2026-12-01"), "2026-12-01"), "2026-12");
   assert.deepEqual(L.statementMonths(st([], "2026-12-03", "2026-12-01")), ["2026-12"]);
 });
+
+// ── FRONT-TAILS A1-A3: one rule of the content months; the arrows and the opening agree; a broken date of the forecast is no forecast ──────────
+
+test("front-tails A1-A3: the year border, the arrows with a cancelled only row, a forecast in a past month, a broken forecast date", () => {
+  const st = (dates, forecastDate, asOf, voided = []) => ({
+    as_of: asOf,
+    rows: dates.map((date) => ({ date, voided_at: voided.includes(date) ? `${date}T10:00:00` : null })),
+    forecast: forecastDate ? { date: forecastDate, title: "Январь 2027", sub: "прогноз" } : null,
+  });
+  // the year border: today 28.12.2026, forecast 03.01.2027 -> January 2027 when December has nothing; arrows December <-> January
+  const border = st([], "2027-01-03", "2026-12-28");
+  assert.equal(L.defaultStatementMonth(border, "2026-12"), "2027-01");
+  assert.deepEqual(L.statementMonths(border), ["2026-12", "2027-01"]);
+  // with a row in December: opens on December, the arrow reaches January
+  const withRow = st(["2026-12-20"], "2027-01-03", "2026-12-28");
+  assert.equal(L.defaultStatementMonth(withRow, "2026-12"), "2026-12");
+  assert.deepEqual(L.statementMonths(withRow), ["2026-12", "2027-01"]);
+  // the only row cancelled (October) + forecast in December: opens on December; the arrows go from the cancelled row (still drawn with the flag) to December
+  const cancelledOnly = st(["2026-10-05"], "2026-12-03", "2026-11-28", ["2026-10-05"]);
+  assert.equal(L.defaultStatementMonth(cancelledOnly, "2026-11"), "2026-12");
+  assert.deepEqual(L.statementMonths(cancelledOnly), ["2026-10", "2026-11", "2026-12"]);
+  // no rows, forecast in a PAST month (before the statement date): the opening month is inside the arrows and the way back exists
+  const past = st([], "2026-09-03", "2026-11-28");
+  const opening = L.defaultStatementMonth(past, "2026-11");
+  assert.equal(opening, "2026-09");
+  assert.deepEqual(L.statementMonths(past), ["2026-09", "2026-10", "2026-11"]);
+  assert.ok(L.statementMonths(past).includes(opening));
+  // a broken date of the forecast: as without a forecast, no 240 empty months
+  for (const bad of ["abc", "", "2026-13-01x", "26-12-03"]) {
+    const broken = st([], bad, "2026-11-28");
+    assert.equal(L.defaultStatementMonth(broken, "2026-11"), "2026-11", bad);
+    assert.deepEqual(L.statementMonths(broken), ["2026-11"], bad);
+  }
+  // one rule: the content months, with and without the cancelled rows
+  assert.deepEqual(L.statementContentMonths(cancelledOnly), ["2026-12"]);
+  assert.deepEqual(L.statementContentMonths(cancelledOnly, true), ["2026-10", "2026-12"]);
+  // the records of a month for Excel: the forecast line is no record
+  assert.equal(L.statementHasRecords(border, "2026-12", false), false);
+  assert.equal(L.statementHasRecords(withRow, "2026-12", false), true);
+  assert.equal(L.statementHasRecords(withRow, null, false), true);
+  assert.equal(L.statementHasRecords(cancelledOnly, "2026-10", false), false);
+  assert.equal(L.statementHasRecords(cancelledOnly, "2026-10", true), true);
+  assert.equal(L.statementNoRecordsText("2026-12"), "За декабрь 2026 записей нет. Выберите другой месяц или «Все месяцы».");
+  assert.equal(L.statementNoRecordsText(null), "В выписке пока нет записей.");
+});

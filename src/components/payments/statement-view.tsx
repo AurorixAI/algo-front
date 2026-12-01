@@ -37,6 +37,9 @@ import {
   type StatementMonthChoice,
   statementDiff,
   statementFileName,
+  statementContentMonths,
+  statementHasRecords,
+  statementNoRecordsText,
   statementMonths,
   statementReconciles,
   statementRowView,
@@ -68,7 +71,6 @@ import { Button } from "@/components/ui/button";
 import { StatusChip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PAY_STATE_TONE } from "@/lib/pay-state";
-import { forecastOf } from "@/lib/paytails-contract";
 import type { OpenPart } from "@/lib/payments";
 
 /** Date · operation · charged · paid · «Остаток» (what is open on the row ITSELF today, the server's words): a bank statement.  Text and the date LEFT, «Стоимость» and «Оплачено» RIGHT (digits under digits, their headers too; Б11.22 п.6), «Остаток» (the chips) CENTRED, the actions («⋯») in their own ruled column. */
@@ -208,6 +210,11 @@ function StatementViewContent({ paymentsHref }: { paymentsHref: string }) {
 
   const exportExcel = async () => {
     if (!statement || exporting) return;
+    // a month (or the whole statement) without a record has nothing to put in a file: nothing is requested, the person is told why
+    if (!statementHasRecords(statement, month, withVoided)) {
+      showToast(statementNoRecordsText(month), "info");
+      return;
+    }
     setExporting(true);
     try {
       const range = month ? monthRange(month) : {};
@@ -512,7 +519,7 @@ export function StatementTimeline({
 }) {
   const items = buildStatementItems(statement, month);
   const cancelled = statement.voided.map(statementRowView);
-  const hasRows = statement.rows.length > 0 || forecastOf(statement) !== null;
+  const hasRows = statementContentMonths(statement, true).length > 0;
   return (
     <>
       {!hasRows ? (
