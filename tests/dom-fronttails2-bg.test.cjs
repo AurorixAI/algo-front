@@ -176,10 +176,9 @@ test("Г1: the chosen kind is the CURRENT one («Праздник» again): noth
 
 // ── Г2: which lesson ─────────────────────────────────────────────────────────────────────────────────────
 
-test("Г2: the sheet: both windows of a return say «7-А Алгебра · пт, 20 ноября · 16:00–17:00» under the title (the same line)", async () => {
-  const want = returnLessonSubtitle("7-А Алгебра", "2026-11-20", "16:00", "17:00");
-  assert.equal(want, "7-А Алгебра · пт, 20 ноября · 16:00–17:00");
-  for (const [action, button] of [["returnHeld", "sheet-return-held"], ["returnReview", "sheet-return-review"]]) {
+test("Г2: the sheet: both windows of a return say WHICH lesson under the title - «Вернуть урок 20 ноября?» «7-А Алгебра · 16:00–17:00» (the day is in its title), «Вернуть на отметку?» «7-А Алгебра · пт, 20 ноября · 16:00–17:00» (FIX1 7)", async () => {
+  assert.equal(returnLessonSubtitle("7-А Алгебра", "2026-11-20", "16:00", "17:00"), "7-А Алгебра · пт, 20 ноября · 16:00–17:00");
+  for (const [action, button, want] of [["returnHeld", "sheet-return-held", "7-А Алгебра · 16:00–17:00"], ["returnReview", "sheet-return-review", "7-А Алгебра · пт, 20 ноября · 16:00–17:00"]]) {
     const run = await openSheet((r) => (r.method === "POST" && /\/(attendance\/)?return/.test(r.path) ? { json: answer("dry_run_return_payroll") } : null), { props: { actions: [action], kind: "centre", lesson: { status: "held" } }, today: "2026-11-26" });
     const { page } = run;
     await page.click(`[data-testid="${button}"]`);
@@ -212,7 +211,7 @@ test("Г2: the journal: «Вернуть на отметку» of a column says 
   await page.close();
 });
 
-test("Г2: «Замены» → История → «Вернуть урок»: the window says the group, the day and the time of the entry", async () => {
+test("Г2: «Замены» → История → «Вернуть урок»: the window says the group and the time of the entry; the day is in its title (FIX1 7)", async () => {
   const dryAnswer = answer("dry_run_return_payroll");
   const run = await openPage(ctx.browser, "lesson-rules.entry.tsx", listServer({ extra: (r) => (r.method === "POST" && /\/attendance\/return/.test(r.path) ? { json: dryAnswer } : null) }), { today: WORLD_DAY });
   const { page } = run;
@@ -223,7 +222,7 @@ test("Г2: «Замены» → История → «Вернуть урок»: 
   await page.waitForSelector('[data-testid="audit-return"]');
   await page.click('[data-testid="audit-return"]');
   await page.waitForSelector("#lesson-return-reason");
-  assert.ok(plain(await page.locator('[role="dialog"]').last().textContent()).includes("Математика 7 · пн, 2 ноября · 10:00–11:30"), plain(await page.locator('[role="dialog"]').last().textContent()).slice(0, 200));
+  assert.ok(plain(await page.locator('[role="dialog"]').last().textContent()).includes("Математика 7 · 10:00–11:30"), plain(await page.locator('[role="dialog"]').last().textContent()).slice(0, 200));
   await page.close();
 });
 
@@ -233,7 +232,8 @@ test("Г3: issuedOf - `fromGroup` only when the money went out of ANOTHER group 
   const line = (over) => ({ membershipId: "m", sourceMembershipId: "m0", outflowId: "o", studentId: "s", kind: "transfer", kindText: "перевод в «Г2»", date: "2026-11-26", amount: 1000, debt: 500, name: "Ученик", ...over });
   const block = (lines) => issuedOf({ title: "t", lines, debts: [{ membershipId: "m", debt: 500 }], total: 500, students: 1, text: "t" });
   assert.equal(block([line({ groupName: "Г", debtGroupName: "Г2" })]).lines[0].fromGroup, "Г");
-  assert.equal(block([line({ groupName: "Г", debtGroupName: "Г" })]).lines[0].fromGroup, null);
+  assert.equal(block([line({ groupName: "Г", debtGroupName: "Г" })]).lines[0].fromGroup, "Г", "FIX1 6: two different stays with one name - the note is there (told apart by the ids, not by the names)");
+  assert.equal(block([line({ sourceMembershipId: "m", groupName: "Г", debtGroupName: "Г" })]).lines[0].fromGroup, null, "the same stay: no note");
   assert.equal(block([line({ groupName: "", debtGroupName: "Г2" })]).lines[0].fromGroup, null);
   assert.equal(block([line({})]).lines[0].fromGroup, null);
   assert.equal(block([line({ groupName: "Г", debtGroupName: "" })]).lines[0].fromGroup, "Г");
