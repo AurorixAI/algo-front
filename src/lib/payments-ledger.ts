@@ -1174,11 +1174,15 @@ export function statementMonthParam(choice: StatementMonthChoice): string | null
 }
 
 /**
- * The month the statement opens on: the current month of the centre (Tashkent business date) when it has rows, else the latest
- * month that has rows (a student who left earlier, a future enrolment); a statement without rows opens on the current month.
+ * The month the statement opens on: the current month of the centre (Tashkent business date) when it has something to show, else the
+ * latest month that has (a student who left earlier, a future enrolment); nothing at all opens on the current month.  What a month
+ * holds: its uncancelled rows AND the forecast line «прогноз: начислится …» (the server's `forecast`), so a charge that starts next
+ * month (today 28.11, first charge 03.12) opens on December, where the forecast is, not on an empty November.
  */
 export function defaultStatementMonth(statement: Pick<StatementOut, "rows">, currentMonth: string): string {
   const keys = statement.rows.filter((row) => !row.voided_at).map((row) => monthKey(row.date));
+  const forecast = forecastOf(statement);
+  if (forecast) keys.push(monthKey(forecast.date));
   if (keys.length === 0 || keys.includes(currentMonth)) return currentMonth;
   return keys.reduce((latest, key) => (key > latest ? key : latest));
 }
@@ -1194,11 +1198,13 @@ export function statementMonthLabel(month: string | null): string {
   return month ? monthTitle(month) : "Все месяцы";
 }
 
-/** The months that hold rows, from the first to the month of the statement date (the arrows of the switcher stop there). */
+/** The months from the first row to the latest of: the last row, the month of the statement date, the month of the forecast (the arrows of the switcher stop there). */
 export function statementMonths(statement: Pick<StatementOut, "rows" | "as_of">): string[] {
   const first = statement.rows.length > 0 ? monthKey(statement.rows[0].date) : monthKey(statement.as_of);
   const lastRow = statement.rows.length > 0 ? monthKey(statement.rows[statement.rows.length - 1].date) : first;
-  const last = lastRow > monthKey(statement.as_of) ? lastRow : monthKey(statement.as_of);
+  const forecast = forecastOf(statement);
+  const lastKeys = [lastRow, monthKey(statement.as_of), ...(forecast ? [monthKey(forecast.date)] : [])];
+  const last = lastKeys.reduce((latest, key) => (key > latest ? key : latest));
   const out: string[] = [];
   for (let key = first; key <= last && out.length < 240; key = shiftMonthKey(key, 1)) out.push(key);
   return out;

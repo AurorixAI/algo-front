@@ -219,3 +219,43 @@ test("method names inside the operation text: brands keep capitals, generic word
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "src/lib/payments-ledger.ts"), "utf8");
   assert.match(src, /method === "click" \|\| method === "payme" \? label : label\.toLowerCase\(\)/);
 });
+
+// ── STMT-FORECAST-MONTH: the forecast line is content of its month, like the rows ───────────────────────────────
+
+test("stmt-forecast-month: the month of the forecast counts like the months of the rows (matrix 1-9)", () => {
+  const st = (dates, forecastDate, asOf, voided = []) => ({
+    as_of: asOf,
+    rows: dates.map((date) => ({ date, voided_at: voided.includes(date) ? `${date}T10:00:00` : null })),
+    forecast: forecastDate ? { date: forecastDate, title: "Декабрь 2026", sub: "прогноз" } : null,
+  });
+  const open = (s, today) => L.defaultStatementMonth(s, today.slice(0, 7));
+  const range = (s) => { const m = L.statementMonths(s); return [m[0], m[m.length - 1]]; };
+  // 1: no rows, forecast 24.11, today 20.11: November, only November
+  assert.equal(open(st([], "2026-11-24", "2026-11-20"), "2026-11-20"), "2026-11");
+  assert.deepEqual(L.statementMonths(st([], "2026-11-24", "2026-11-20")), ["2026-11"]);
+  // 2: no rows, forecast 03.12, today 28.11: December; November <-> December
+  assert.equal(open(st([], "2026-12-03", "2026-11-28"), "2026-11-28"), "2026-12");
+  assert.deepEqual(L.statementMonths(st([], "2026-12-03", "2026-11-28")), ["2026-11", "2026-12"]);
+  // 3: a payment on 28.11 and forecast 03.12: November (rows in the current month), the arrow reaches December
+  assert.equal(open(st(["2026-11-28"], "2026-12-03", "2026-11-28"), "2026-11-28"), "2026-11");
+  assert.deepEqual(range(st(["2026-11-28"], "2026-12-03", "2026-11-28")), ["2026-11", "2026-12"]);
+  // 4: rows only in September (left), forecast 03.12: December (the latest content); September ... December
+  assert.equal(open(st(["2026-09-10"], "2026-12-03", "2026-11-28"), "2026-11-28"), "2026-12");
+  assert.deepEqual(L.statementMonths(st(["2026-09-10"], "2026-12-03", "2026-11-28")), ["2026-09", "2026-10", "2026-11", "2026-12"]);
+  // 5: rows in November, no forecast: as before
+  assert.equal(open(st(["2026-11-05"], null, "2026-11-28"), "2026-11-28"), "2026-11");
+  assert.deepEqual(L.statementMonths(st(["2026-11-05"], null, "2026-11-28")), ["2026-11"]);
+  // 6: nothing at all: November, only November
+  assert.equal(open(st([], null, "2026-11-28"), "2026-11-28"), "2026-11");
+  assert.deepEqual(L.statementMonths(st([], null, "2026-11-28")), ["2026-11"]);
+  // 7: the only row of November is cancelled, forecast 03.12: December
+  assert.equal(open(st(["2026-11-05"], "2026-12-03", "2026-11-28", ["2026-11-05"]), "2026-11-28"), "2026-12");
+  // 8: a choice of the person is not touched
+  const two = st([], "2026-12-03", "2026-11-28");
+  assert.equal(L.resolveStatementMonth("2026-11", two, "2026-11"), "2026-11");
+  assert.equal(L.resolveStatementMonth("all", two, "2026-11"), null);
+  assert.equal(L.resolveStatementMonth(null, two, "2026-11"), "2026-12");
+  // 9: the month turned (01.12): December, only December
+  assert.equal(open(st([], "2026-12-03", "2026-12-01"), "2026-12-01"), "2026-12");
+  assert.deepEqual(L.statementMonths(st([], "2026-12-03", "2026-12-01")), ["2026-12"]);
+});

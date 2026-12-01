@@ -228,6 +228,71 @@ test("the statement of a charge that starts later: «Начнётся 24.11» + 
   await run.page.close();
 });
 
+// STMT-FORECAST-MONTH: «Начнётся 03.12», today 28.11 (every test has its own `today`)
+async function openForecastStatement({ today, width = 1280, withPayment = false }) {
+  const statement = fx("statement_forecast");
+  statement.as_of = today;
+  statement.forecast = { date: "2026-12-03", title: "Декабрь 2026 — неполный месяц (с 03.12, 9 уроков из 12)", sub: "прогноз: начислится 150\u00a0000\u00a0сум" };
+  if (withPayment) statement.rows = [{ ...fx("statement_settled_with_used_forgiveness").rows.find((row) => row.type === "payment"), date: "2026-11-28" }];
+  const run = await openPage(browser, "money2.entry.tsx", statementServer(statement), { width, height: heightOf(width), today });
+  await run.page.evaluate((u) => window.mount("statement", u, { moneyAvailable: true }), OWNER);
+  await run.page.waitForSelector('[data-testid="statement-summary"]', { timeout: 9000 });
+  return run;
+}
+const monthLabel = async (page) => plain(await page.locator('[data-testid="statement-months"] [aria-live="polite"]').innerText());
+
+test("STMT-FORECAST-MONTH 2: no rows, forecast 03.12, today 28.11: opens on December with the forecast row; the arrows go back to an empty November and forward again", async () => {
+  const run = await openForecastStatement({ today: "2026-11-28" });
+  assert.equal(await monthLabel(run.page), "Декабрь 2026");
+  assert.equal(await run.page.locator('[data-testid="statement-forecast"]').count(), 1);
+  assert.ok(plain(await run.page.locator('[data-testid="statement-forecast"]').innerText()).includes("прогноз: начислится 150 000 сум"));
+  assert.equal(await run.page.getByRole("button", { name: "Следующий месяц" }).isDisabled(), true);
+  await run.page.getByRole("button", { name: "Предыдущий месяц" }).click();
+  assert.equal(await monthLabel(run.page), "Ноябрь 2026");
+  assert.equal(await run.page.locator('[data-testid="statement-forecast"]').count(), 0, "November is empty: no forecast row there");
+  assert.equal(await run.page.getByRole("button", { name: "Предыдущий месяц" }).isDisabled(), true);
+  await run.page.getByRole("button", { name: "Следующий месяц" }).click();
+  assert.equal(await monthLabel(run.page), "Декабрь 2026");
+  assert.equal(await run.page.locator('[data-testid="statement-forecast"]').count(), 1);
+  await run.page.close();
+});
+
+test("STMT-FORECAST-MONTH 3: a payment on 28.11 and forecast 03.12: opens on November with the payment; the forward arrow reaches December with the forecast", async () => {
+  const run = await openForecastStatement({ today: "2026-11-28", withPayment: true });
+  assert.equal(await monthLabel(run.page), "Ноябрь 2026");
+  assert.equal(await run.page.locator('[data-testid="statement-forecast"]').count(), 0);
+  assert.ok((await run.page.locator('[data-testid="statement-row-icon"]').count()) >= 1, "the payment row is on screen");
+  await run.page.getByRole("button", { name: "Следующий месяц" }).click();
+  assert.equal(await monthLabel(run.page), "Декабрь 2026");
+  assert.equal(await run.page.locator('[data-testid="statement-forecast"]').count(), 1);
+  assert.equal(await run.page.getByRole("button", { name: "Следующий месяц" }).isDisabled(), true);
+  await run.page.close();
+});
+
+test("STMT-FORECAST-MONTH 9: the month turned (01.12): opens on December with the forecast; only December", async () => {
+  const run = await openForecastStatement({ today: "2026-12-01" });
+  assert.equal(await monthLabel(run.page), "Декабрь 2026");
+  assert.equal(await run.page.locator('[data-testid="statement-forecast"]').count(), 1);
+  assert.equal(await run.page.getByRole("button", { name: "Предыдущий месяц" }).isDisabled(), true);
+  assert.equal(await run.page.getByRole("button", { name: "Следующий месяц" }).isDisabled(), true);
+  await run.page.close();
+});
+
+test("STMT-FORECAST-MONTH 2 on the phone (375): December with the forecast row, the row does not overflow", async () => {
+  const run = await openForecastStatement({ today: "2026-11-28", width: 375 });
+  assert.equal(await monthLabel(run.page), "Декабрь 2026");
+  assert.equal(await run.page.locator('[data-testid="statement-forecast"]').count(), 1);
+  assert.equal(await run.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no horizontal scroll");
+  const shot = process.env.STMT_FORECAST_SHOT;
+  if (shot) { await run.page.screenshot({ path: `${shot}-375.png`, fullPage: true }); }
+  await run.page.close();
+  if (shot) {
+    const wide = await openForecastStatement({ today: "2026-11-28" });
+    await wide.page.screenshot({ path: `${shot}-1280.png`, fullPage: true });
+    await wide.page.close();
+  }
+});
+
 test("the statement of a settled closed membership: «Расчёт закрыт» + «ушёл 21.11» as a plain word, the forgiveness «использовано 194 000 сум» under the record", async () => {
   const run = await openStatement("statement_settled_with_used_forgiveness");
   const summary = plain(await run.page.locator('[data-testid="statement-summary"]').innerText());
