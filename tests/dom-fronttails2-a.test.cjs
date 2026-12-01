@@ -124,6 +124,7 @@ test("А, LESSONS 155: a long name of the group inside the text of a reference (
     const statement = leftStatement([{ date: "2026-12-01", text, amount: 70000 }, REF]);
     statement.membership.group_name = group;
     const run = await open(statement, { today: "2026-12-01", width, sidebar });
+    assert.deepEqual(await refs(run.page), [plain(text), plain(REF.text)], `${width}/${sidebar}: both references are on the screen, the new one first`);
     const facts = await run.page.evaluate(layoutProbe, '[data-testid="statement-summary"]');
     assert.equal(facts.scroll, 0, `${width}/${sidebar}: sideways scroll`);
     assert.deepEqual(facts.bad, [], `${width}/${sidebar}: ${facts.bad.join(" | ")}`);
