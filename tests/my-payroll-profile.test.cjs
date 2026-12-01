@@ -116,9 +116,10 @@ test("a lesson with no price keeps `amount: null` (the cell says «—»); `tota
   assert.equal(P.normalizeProfile({ ...example(), paid: "", balance: undefined }).paid, null);
 });
 
-test("the white list: a field the server must not send does not reach the screen (a student, a price, a debt, a percent of another teacher), and `lessons_counted` is not read", () => {
+test("the white list: a field the server must not send does not reach the screen (a student, a price, a debt, a percent of another teacher), and the old synonym of `lessons_in_pay` is not read (the server dropped it)", () => {
+  const OLD = ["lessons", "counted"].join("_");   // the name is built: no file of the screens carries the old key (Э-9)
   const dirty = clone(example());
-  Object.assign(dirty, { students: ["Иванов"], debt: 5, price: 450000, percent: 50, lessons_counted: 99 });
+  Object.assign(dirty, { students: ["Иванов"], debt: 5, price: 450000, percent: 50, [OLD]: 99 });
   dirty.groups[0].students = [{ name: "Иванов" }];
   dirty.groups[0].price = 450000;
   dirty.groups[0].lessons[0].student_names = ["Иванов"];
@@ -133,14 +134,14 @@ test("the white list: a field the server must not send does not reach the screen
   const group = Object.keys(profile.groups[0]).sort();
   assert.deepEqual(group, ["attended", "kind", "kindLabel", "lessons", "lessonsCount", "name", "roster", "substitution", "total", "unit"]);
   assert.deepEqual(Object.keys(profile.groups[0].lessons[0]).sort(), ["amount", "counted", "date", "end", "extra", "lessonId", "oneOff", "present", "roster", "start"]);
-  assert.deepEqual(Object.keys(profile.notCounted[0]).sort(), ["canMark", "date", "end", "groupId", "groupName", "lessonId", "nextText", "reasonCode", "reasonText", "start"]);
+  assert.deepEqual(Object.keys(profile.notCounted[0]).sort(), ["canMark", "date", "end", "groupId", "groupName", "kind", "kindLabel", "lessonId", "nextText", "reasonCode", "reasonText", "start"]);
   assert.deepEqual(Object.keys(profile.payouts[0]).sort(), ["amount", "date", "method"]);
   assert.equal(JSON.stringify(profile).includes("Иванов"), false);
   assert.equal(JSON.stringify(profile).includes("заметка"), false);
   assert.equal(profile.lessonsInPay, 11);   // not the old synonym
   const onlyOld = clone(example());
   delete onlyOld.lessons_in_pay;
-  onlyOld.lessons_counted = 7;
+  onlyOld[OLD] = 7;
   assert.equal(P.normalizeProfile(onlyOld).lessonsInPay, null);
 });
 
@@ -198,9 +199,10 @@ test("the list: a row is «N уроков · сумма» (`lessons_in_pay`, `to
   assert.equal(L.listState(none), "");
 });
 
-test("the list reads `lessons_in_pay`, not the old synonym; an unknown state drops the month; a month twice is one; a list that is not a list is a failure (null)", () => {
-  assert.equal(L.normalizeMyMonth(monthLine({ lessons_in_pay: 4, lessons_counted: 99 })).lessonsInPay, 4);
-  assert.equal(L.normalizeMyMonth(monthLine({ lessons_in_pay: null, lessons_counted: 99 })).lessonsInPay, null);
+test("the list reads `lessons_in_pay`, not the old synonym (the server dropped it); an unknown state drops the month; a month twice is one; a list that is not a list is a failure (null)", () => {
+  const OLD = ["lessons", "counted"].join("_");
+  assert.equal(L.normalizeMyMonth(monthLine({ lessons_in_pay: 4, [OLD]: 99 })).lessonsInPay, 4);
+  assert.equal(L.normalizeMyMonth(monthLine({ lessons_in_pay: null, [OLD]: 99 })).lessonsInPay, null);
   assert.equal(L.normalizeMyMonth(monthLine({ state: "open_preliminary" })), null);
   assert.equal(L.normalizeMyMonth({ month: "ноябрь" }), null);
   assert.equal(L.normalizeMyMonths({ items: "x" }), null);
@@ -220,4 +222,34 @@ test("the list is empty only when no month has a lesson or a sum; a month with n
   assert.equal(L.myMonthParam("abc", "2026-12-02"), null);
   assert.equal(L.myMonthParam(null, "2026-12-02"), null);
   assert.equal(L.lessonsText(1) + "|" + L.lessonsText(2) + "|" + L.lessonsText(5) + "|" + L.lessonsText(21), "1 урок|2 урока|5 уроков|21 урок");
+});
+
+test("Э-8: `not_counted[]` carries the kind of the group (`kind`, `kind_label`) read as the groups' are, and the name of the row is told by the SAME function as the title of the block of groups; without the fields (the answer before С-1) the name is as it is", () => {
+  const profile = P.normalizeProfile(variants.withKinds());
+  const rows = profile.notCounted.slice(-3);
+  assert.deepEqual(rows.map((row) => [row.groupName, row.kind, row.kindLabel]), [["Азизов", "individual", "Индивидуально"], ["Математика 7 · индивидуально", "individual", "Индивидуально"], ["Физика 9", "group", "Группа"]]);
+  assert.deepEqual(rows.map((row) => P.groupTitle({ name: row.groupName, kind: row.kind, kindLabel: row.kindLabel })), ["Индивидуально: Азизов", "Математика 7 · индивидуально", "Физика 9"]);
+  const old = profile.notCounted[0];   // a row of the real answer: no fields
+  assert.deepEqual([old.kind, old.kindLabel], ["group", ""]);
+  assert.equal(P.groupTitle({ name: old.groupName, kind: old.kind, kindLabel: old.kindLabel }), "Математика 7");
+  const bare = P.normalizeProfile({ ...example(), not_counted: [{ ...example().not_counted[1], group_name: "Азизов" }] });
+  assert.equal(P.groupTitle({ name: bare.notCounted[0].groupName, kind: bare.notCounted[0].kind, kindLabel: bare.notCounted[0].kindLabel }), "Азизов");   // no field - no break, no invented kind
+});
+
+test("Э-9: the old synonym of `lessons_in_pay` is nowhere in the screens, the readers, the tests, the helpers and the fixtures of «Моя зарплата»", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const root = path.join(__dirname, "..");
+  const OLD = ["lessons", "counted"].join("_");
+  const found = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === "node_modules" || entry.name === ".next" || entry.name.startsWith(".")) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(ts|tsx|cjs|js|json|md)$/.test(entry.name) && fs.readFileSync(full, "utf8").includes(OLD)) found.push(path.relative(root, full));
+    }
+  };
+  for (const dir of ["src", "tests", "e2e"]) walk(path.join(root, dir));
+  assert.deepEqual(found, []);   // the tests that say «it is not read» build the name, they do not spell it
 });

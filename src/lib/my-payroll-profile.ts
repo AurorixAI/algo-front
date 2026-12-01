@@ -4,7 +4,7 @@
  * The reader keeps a WHITE LIST of fields (LESSONS 95: no student, no price, no debt can reach the screen, whatever the server sends) and throws the rest away; a broken part is dropped, not made up.
  * The screen adds no money and builds no sentence about money (LESSONS 143): sums, `note`, `rule_text`, the reasons of «Не вошли» are the words and the numbers of the server.  The only words the screen
  * builds are the reasons of the difference between «были» and «в расчёте» (`extra[]`, the dictionary below: a code that is not in it is not shown and does not break the screen), the attendance percent
- * of a group (`attended / roster`) and declensions.  `lessons_counted` (the old name of `lessons_in_pay`) is not read.
+ * of a group (`attended / roster`) and declensions.
  *
  * Contract: artifacts/analysis/TEACHER_PAYROLL_SPEC.md (С2, С4, С5); a real answer: artifacts/money1-stage/.cache/teacher-payroll/b-profile-example.json.
  */
@@ -64,6 +64,9 @@ export interface NotCountedLesson {
   lessonId: string;
   groupId: string;
   groupName: string;
+  /** The kind of the group, as in `groups[]` (the server's С-1): the name of the row is told by `groupTitle`; an answer without the fields gives `group` and "" - the name as it is. */
+  kind: string;
+  kindLabel: string;
   reasonCode: string;
   reasonText: string;
   nextText: string | null;
@@ -148,7 +151,7 @@ function notCountedOf(value: unknown): NotCountedLesson | null {
   const reasonText = words(raw?.reason_text);
   if (!raw || !date || !ISO_DAY.test(date) || !reasonText) return null;
   return {
-    date, start: plain(raw.start), end: plain(raw.end), lessonId: plain(raw.lesson_id) ?? "", groupId: plain(raw.group_id) ?? "", groupName: plain(raw.group_name) ?? "",
+    date, start: plain(raw.start), end: plain(raw.end), lessonId: plain(raw.lesson_id) ?? "", groupId: plain(raw.group_id) ?? "", groupName: plain(raw.group_name) ?? "", kind: plain(raw.kind) ?? "group", kindLabel: plain(raw.kind_label) ?? "",
     reasonCode: plain(raw.reason_code) ?? "", reasonText, nextText: words(raw.next_text), canMark: raw.can_mark === true,
   };
 }

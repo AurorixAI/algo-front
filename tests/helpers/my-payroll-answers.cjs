@@ -76,21 +76,34 @@ const variants = {
   windowClosed: () => { const profile = example(); Object.assign(profile.not_counted.find((item) => item.reason_code === "unmarked"), { can_mark: false, next_text: "отметку ставит администратор" }); return profile; },
   /** The server knows a reason the screen does not: the code is not shown, the screen does not break. */
   unknownExtra: () => { const profile = example(); lessonOf(profile, 0, "2026-11-06").extra.push({ kind: "a_future_reason", count: 2 }); return profile; },
+  /** The month ended and was not saved, the sum is not counted: the server's words, no numbers (the reason `not_saved`). */
+  notSaved: () => Object.assign(example(), { state: "ended_unsaved", total: null, no_total_reason: "not_saved", lessons_in_pay: null, not_counted_count: 0, note: null, groups: [], not_counted: null, payouts: [], text: "Зарплата за месяц ещё не сохранена" }),
+  /**
+   * `kind` / `kind_label` in `not_counted[]` (the server's С-1): two rows of «Не вошли» of an individual group - one says its kind («Азизов» -> «Индивидуально: Азизов»), one has the kind inside its own name
+   * («Математика 7 · индивидуально» is told as it is).  The rows of the real example have no such fields (the answer before С-1): their names are as they are.
+   */
+  withKinds: () => {
+    const profile = example();
+    const row = (date, name, kind, kindLabel) => ({ date, start: "16:00", end: "17:00", lesson_id: `lesson-${date}`, group_id: `group-${date}`, group_name: name, ...(kind ? { kind, kind_label: kindLabel } : {}), reason_code: "unmarked", reason_text: "Без отметки", next_text: null, can_mark: false });
+    profile.not_counted.push(row("2026-11-26", "Азизов", "individual", "Индивидуально"), row("2026-11-27", "Математика 7 · индивидуально", "individual", "Индивидуально"), row("2026-11-30", "Физика 9", "group", "Группа"));
+    profile.not_counted_count = profile.not_counted.length;
+    return profile;
+  },
   /** A frozen line with no price of the lesson. */
   nullAmount: () => { const profile = example(); lessonOf(profile, 0, "2026-11-18").amount = null; return profile; },
 };
 
 const monthLine = (extra) => ({
-  month: "2026-11", month_label: "Ноябрь 2026", pay_basis: "held", pay_basis_words: "за все проведённые уроки", state: "ended_unsaved", preliminary: true, lessons_held: 11, lessons_in_pay: 11, lessons_counted: 11,
+  month: "2026-11", month_label: "Ноябрь 2026", pay_basis: "held", pay_basis_words: "за все проведённые уроки", state: "ended_unsaved", preliminary: true, lessons_held: 11, lessons_in_pay: 11,
   total: 1175000, no_total_reason: null, paid: 0, balance: null, carry_in: 0, text: "Зарплата за месяц ещё не сохранена", updated_at: null, ...extra,
 });
 
 /** The list of mock P1: December goes on (25 000, one lesson), November ended unsaved, October is saved and paid. */
 const months = () => ({
   items: [
-    monthLine({ month: "2026-12", month_label: "Декабрь 2026", state: "going", lessons_held: 1, lessons_in_pay: 1, lessons_counted: 1, total: 25000, text: "Предварительно: сумма может измениться до сохранения зарплаты" }),
+    monthLine({ month: "2026-12", month_label: "Декабрь 2026", state: "going", lessons_held: 1, lessons_in_pay: 1, total: 25000, text: "Предварительно: сумма может измениться до сохранения зарплаты" }),
     monthLine({}),
-    monthLine({ month: "2026-10", month_label: "Октябрь 2026", state: "saved", preliminary: false, lessons_held: 12, lessons_in_pay: 12, lessons_counted: 12, total: 1050000, paid: 1050000, balance: 0, text: "Выплачено полностью" }),
+    monthLine({ month: "2026-10", month_label: "Октябрь 2026", state: "saved", preliminary: false, lessons_held: 12, lessons_in_pay: 12, total: 1050000, paid: 1050000, balance: 0, text: "Выплачено полностью" }),
   ],
 });
 

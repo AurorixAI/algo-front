@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { lessonStamp, newestFirst, type NotCountedLesson } from "@/lib/my-payroll-profile";
+import { groupTitle, lessonStamp, newestFirst, shortDate, type NotCountedLesson } from "@/lib/my-payroll-profile";
 
 /** The id the link «не вошли N ↓» of the summary leads to. */
 export const NOT_COUNTED_ID = "my-not-counted";
@@ -12,7 +12,7 @@ export const journalHref = (item: Pick<NotCountedLesson, "groupId" | "date" | "l
 
 /**
  * «Не вошли в зарплату · N»: every lesson of the month that is mine by the schedule (or that I held) and is not in the sum, with the reason in TWO lines - the server's `reason_text` and `next_text`
- * («ждёт подтверждения центра», «отметку ставит администратор»).  The screen knows no list of reasons: the codes are not read for words; `can_mark` gives the link «Отметить» to the journal of the day.
+ * («ждёт подтверждения центра», «отметку ставит администратор»).  The name of the group is told as the block of groups tells it (`groupTitle`: «Индивидуально: Азизов»).  The screen knows no list of reasons: the codes are not read for words; `can_mark` gives the link «Отметить» to the journal of the day.
  * No row - no block.
  */
 export function MyPayrollNotCounted({ items }: { items: NotCountedLesson[] }) {
@@ -25,14 +25,14 @@ export function MyPayrollNotCounted({ items }: { items: NotCountedLesson[] }) {
           <li key={`${item.groupId}|${item.date}|${item.lessonId}`} data-testid="my-not-counted-row" data-reason={item.reasonCode} className="grid gap-1 px-4 py-3 md:grid-cols-2 md:gap-x-4">
             <div className="min-w-0">
               <p className="text-sm tabular-nums text-slate-900">{lessonStamp(item.date, item.start)}</p>
-              {item.groupName && <p className="break-words text-xs leading-5 text-slate-600">{item.groupName}</p>}
+              {item.groupName && <p className="break-words text-xs leading-5 text-slate-600">{groupTitle({ name: item.groupName, kind: item.kind, kindLabel: item.kindLabel })}</p>}
             </div>
             <div className="min-w-0 md:text-right">
               <p className="text-sm font-medium text-slate-900" data-testid="my-not-counted-reason">{item.reasonText}</p>
               {(item.nextText || item.canMark) && (
                 <p className="flex flex-wrap items-center gap-x-3 text-xs leading-5 text-slate-600 md:justify-end">
                   {item.nextText && <span data-testid="my-not-counted-next">{item.nextText}</span>}
-                  {item.canMark && <Link href={journalHref(item)} data-testid="my-not-counted-mark" className="inline-flex min-h-10 items-center rounded-lg text-sm font-semibold text-primary-700 md:min-h-0 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">Отметить</Link>}
+                  {item.canMark && <Link href={journalHref(item)} aria-label={`Отметить урок ${shortDate(item.date)}`} data-testid="my-not-counted-mark" className="-mx-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 md:mx-0 md:min-h-0 md:px-0">Отметить</Link>}
                 </p>
               )}
             </div>
