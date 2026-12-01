@@ -12,16 +12,33 @@ const scriptOf = (entry) => { if (!cache.has(entry)) cache.set(entry, bundle(pat
 
 // FAKETIME / LD_PRELOAD (a probe that moves the REAL clock of the node processes, FRONT-CLOCK) must not reach the browser: its processes would crash under the library
 const browserEnv = () => { const env = { ...process.env }; delete env.LD_PRELOAD; delete env.FAKETIME; return env; };
+// runs in the page before its scripts: the clock of the page is the given moment and keeps running
+function shiftDate(moment) {
+  const RealDate = Date;
+  const offset = RealDate.parse(moment) - RealDate.now();
+  const shifted = () => RealDate.now() + offset;
+  let nowFn = shifted;
+  window.Date = new Proxy(RealDate, {
+    construct(target, args, newTarget) { return args.length === 0 ? Reflect.construct(target, [shifted()], newTarget) : Reflect.construct(target, args, newTarget); },
+    apply(target) { return new target(shifted()).toString(); },
+    get(target, key) { return key === "now" ? nowFn : Reflect.get(target, key, target); },
+    set(target, key, value) { if (key === "now") { nowFn = value; return true; } return Reflect.set(target, key, value, target); },
+  });
+}
+
 async function launch() { return chromium.launch({ env: browserEnv() }); }
 
 /**
  * `answer(request)` -> `{ status?, json? }` for a request of the API; every request is written to `calls` as `{ method, path, query, headers, body }` (`path` without `/api/v1`).
  * `initScript` (a function or a string) is run in the page before any script of it. Anything not answered is a 404 - the test sees it in `calls`.
  */
-async function openPage(browser, entry, answer = () => null, { width = 1280, height = 900, initScript = null, today = WORLD_TODAY } = {}) {
+async function openPage(browser, entry, answer = () => null, { width = 1280, height = 900, initScript = null, today = null } = {}) {
   const page = await browser.newPage({ viewport: { width, height } });
-  // `today` (ISO day; by default the day of the world of the tests, tests/helpers/fixed-clock.cjs): the clock of the page stands at noon of that business day (Tashkent) - the screen reads «today» from it; the timers keep running
+  // `today` (ISO day): the clock of the page stands at noon of that business day (Tashkent) - the screen reads «today» from it; the timers keep running
   if (today) await page.clock.setFixedTime(new Date(`${today}T07:00:00Z`));
+  // no `today` of the test: the page lives in the world day of the tests (fixed-clock.cjs) but its clock RUNS (a dialog that ignores its first moments, a deadline, a debounce measure real time):
+  // `Date` of the page is shifted, not fixed
+  else if (WORLD_TODAY) await page.addInitScript(shiftDate, `${WORLD_TODAY}T07:00:00Z`);
   // runs BEFORE the page's own scripts (a phone that gives no animation frames, a shortened limit)
   if (initScript) await page.addInitScript(initScript);
   // DOM_CPU_THROTTLE=6: a slow machine on demand (CDP), to show that a test does not depend on the speed of the computer; off by default
