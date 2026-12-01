@@ -191,7 +191,8 @@ function PayrollMonthContent() {
       ]);
       if (!loads.current.isCurrent(token)) return;
       setOverview(data);
-      setPeriods(state);
+      // LESSONS 215: a quiet reload whose read of the state of the month failed keeps the marks «Месяц закрыт» it had (the bar below says it); the first read has none to keep
+      setPeriods((previous) => (state === null && silent ? previous : state));
       setPeriodsError(periodsFailure);
     } catch (cause) {
       if (!loads.current.isCurrent(token)) return;
