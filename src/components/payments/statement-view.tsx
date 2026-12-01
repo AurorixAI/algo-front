@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowLeft, ArrowLeftRight, Ban, CalendarDays, ChevronLeft, ChevronRight, FileSpreadsheet, HeartHandshake, HelpCircle, History, Loader2, PauseCircle, Pencil, PencilLine, Receipt, ScrollText, Undo2, Wallet, XCircle, type LucideIcon } from "lucide-react";
 import { orgApi } from "@/lib/api";
+import { referencesOf } from "@/lib/paytails-contract";
 import { saveBlobAs } from "@/lib/download";
 import { formatBusinessDate, shiftMonthKey } from "@/lib/business-time";
 import {
@@ -440,6 +441,7 @@ export function StatementHeader({ statement, studentLink, groupLink }: {
   const states = statementStates(statement.summary);
   const advanceLine = statementAdvanceLine(statement.summary);
   const reconciles = statementReconciles(statement);
+  const references = referencesOf(statement);
   return (
     <>
       <header>
@@ -474,7 +476,7 @@ export function StatementHeader({ statement, studentLink, groupLink }: {
             ))}
           </dl>
           {/* the state: ONE big word of the server (or TWO side by side, the debt first) with its quiet line under it; a phone puts it on its own row under a rule (frame 21) */}
-          {(states.length > 0 || advanceLine) && (
+          {(states.length > 0 || advanceLine || references.length > 0) && (
             <div className="flex flex-col gap-1.5 lg:items-end lg:text-right">
               {states.length > 0 && (
                 <div data-testid="statement-state" className="flex flex-wrap items-start gap-x-8 gap-y-2 border-t border-slate-100 pt-3 lg:justify-end lg:border-0 lg:pt-0 lg:text-right">
@@ -486,6 +488,9 @@ export function StatementHeader({ statement, studentLink, groupLink }: {
                   ))}
                 </div>
               )}
+              {references.map((reference, index) => (
+                <p key={`${reference.date}-${reference.text}`} data-testid="statement-reference" className={`max-w-full break-words text-xs text-slate-500 lg:max-w-md ${index === 0 && states.length === 0 && !advanceLine ? "border-t border-slate-100 pt-3 lg:border-0 lg:pt-0" : ""}`}>{reference.text}</p>
+              ))}
               {advanceLine && <p data-testid="statement-advance" className={`text-xs font-medium tabular-nums ${STATE_TONE.advance} ${states.length === 0 ? "border-t border-slate-100 pt-3 lg:border-0 lg:pt-0" : ""}`}>{advanceLine}</p>}
             </div>
           )}

@@ -851,6 +851,8 @@ export interface StatementOut {
   upcoming: Segment[];
   /** PAY-TAILS Б1.4: the forecast row of a charge that has not begun (read by `lib/paytails-contract.ts`). */
   forecast?: unknown;
+  /** DAYOFF-2A Р2-5: where the current debt comes from (read by `lib/paytails-contract.ts`). */
+  references?: unknown;
 }
 
 export interface StatementQuery {

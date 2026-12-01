@@ -116,6 +116,23 @@ export function forecastOf(statement: unknown): StatementForecast | null {
   return raw && date && title && /^\d{4}-\d{2}-\d{2}$/.test(date) ? { date, title, sub: clean(raw.sub) } : null;
 }
 
+/** A reference of a statement (`references`, DAYOFF-2A Р2-5): WHERE the current debt comes from - the server's sentence, the day the recalculation was taken off; the screen says it as is, in the card of the totals. */
+export interface StatementReference {
+  date: string;
+  text: string;
+}
+/** `references` of the full statement: only a line with a date `YYYY-MM-DD` and a non-empty text is taken (rubbish is skipped), the new one first. No `amount` is read - the sum is inside the server's text. */
+export function referencesOf(statement: unknown): StatementReference[] {
+  const raw = record(statement)?.references;
+  const list = (Array.isArray(raw) ? raw : []).flatMap((item): StatementReference[] => {
+    const entry = record(item);
+    const date = clean(entry?.date);
+    const text = clean(entry?.text);
+    return date && text && /^\d{4}-\d{2}-\d{2}$/.test(date) ? [{ date, text }] : [];
+  });
+  return list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
 // ── Б1.5 / Б5.4: the words of a state ────────────────────────────────────────
 
 /** The new values of `state` (Б5.4): the charge has not begun / the closed membership is settled / nothing was ever charged.  The old ones stay in `pay-state.ts`. */
