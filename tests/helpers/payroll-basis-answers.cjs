@@ -56,6 +56,7 @@ function payrollServer(state, extra = null) {
     if (path === "/auth/org/payroll/sheets" && request.method === "POST") return unset ? refused("unset/save_sheet") : { json: answer(`${mode}/sheet_saved`) };
     if (/^\/auth\/org\/payroll\/sheets\/[^/]+$/.test(path) && request.method === "GET") return unset ? refused("unset/sheets_list") : { json: answer(`${mode}/sheet_get`) };
     if (path === "/auth/org/me/payroll/months") return unset ? refused("unset/my_payroll_months") : { json: answer(`${mode}/my_payroll_months`) };
+    if (path === "/auth/org/me/payroll/profile") return unset ? refused("unset/my_payroll_month") : null;   // the profile (TEACHER-PAYROLL): a centre without a basis refuses it like the month route
     if (path === "/auth/org/me/payroll") return unset ? refused("unset/my_payroll_month") : { json: answer(`${mode}/my_payroll_month`) };
     if (path === "/auth/org/payroll/settings") return { json: answer("unset/settings") };
     return null;

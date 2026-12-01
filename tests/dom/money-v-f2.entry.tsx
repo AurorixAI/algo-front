@@ -5,7 +5,6 @@ import { TeacherRateDialog } from "@/components/payroll/rate-dialog";
 import { RemoveMemberDialog } from "@/components/staff/remove-member-dialog";
 import { PayrollSheetTable } from "@/components/payroll/sheet-table";
 import { EMPTY_EDITS } from "@/lib/payroll";
-import { MyPayrollView } from "@/components/teacher/my-payroll-view";
 import { useAuthStore } from "@/lib/store";
 
 const w = window as any;
@@ -23,9 +22,6 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
       break;
     case "remove":
       root.render(<RemoveMemberDialog member={MEMBER as never} action={{ kind: "remove" }} members={[]} onClose={() => log("close")} onDone={(message: string) => log(`done:${message}`)} />);
-      break;
-    case "myPayroll":
-      root.render(<MyPayrollView />);
       break;
     case "sheetTable":
       root.render(<PayrollSheetTable sheet={props.sheet} edits={EMPTY_EDITS} onEdits={() => log("edits")} />);

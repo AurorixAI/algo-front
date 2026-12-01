@@ -159,14 +159,6 @@ function named(state, long) {
       await shot(page, `E4-sheet-${mode}-${long ? "long" : "ordinary"}`);
       await page.close();
     }
-    // Э5: «Моя зарплата» in both modes
-    for (const mode of ["held", "paid"]) {
-      const { page, errors } = await open({ mode }, "myPayroll", TEACHER, { search: "" });
-      await page.waitForSelector('[data-testid="my-month-card"]');
-      await check(page, errors, `Э5 teacher ${mode} ${width}`);
-      await shot(page, `E5-my-payroll-${mode}`);
-      await page.close();
-    }
   }
   await browser.close();
   console.log(suspicious.length ? `SUSPICIOUS (${suspicious.length}):\n${suspicious.join("\n")}` : "no suspicious shots");

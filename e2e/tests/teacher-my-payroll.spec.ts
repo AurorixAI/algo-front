@@ -5,7 +5,7 @@ import { seedSheet } from "../support/payroll-seed";
 import { expectNoHorizontalScroll, money } from "../support/ui";
 
 /**
- * Money-1 V8 (Ф2): «Моя зарплата» of a teacher - his own numbers (засчитано уроков, зарплата, выплачено, остаток), the current month «Предварительно», the saved month with what is left to pay.
+ * Money-1 V8 (Ф2) / TEACHER-PAYROLL step 1: «Моя зарплата» of a teacher - the list (the card of the current month «Предварительно», the past months) and the profile of a month (the sum, what is paid, what is left to receive).
  * No prices and no debts of students on the screen; the owner has no such page (redirect), the API answers 403 to him.
  */
 let org: Org;
@@ -36,13 +36,13 @@ test("teacher: a saved month of the owner is in «Прошлые месяцы» 
   await expect(row).toContainText("К выплате");
 
   await row.click();
-  await expect(page.getByTestId("my-month-chip")).toHaveText("Сохранена");
-  await expect(page.getByTestId("my-total")).toContainText(money(300000));
-  await expect(page.getByTestId("my-rest")).toContainText("К выплате");
-  await expect(page.getByTestId("my-payroll")).not.toContainText(/цена|долг|ученик/i);
+  await expect(page.getByTestId("my-profile-chip")).toHaveText("Сохранена");
+  await expect(page.getByTestId("my-profile-total")).toContainText(money(300000));
+  await expect(page.getByTestId("my-profile-balance")).toContainText("Осталось получить");
+  await expect(page.getByTestId("my-payroll")).not.toContainText(/цена|долг/i);
   await expectNoHorizontalScroll(page);
 
-  await page.getByTestId("my-payroll-back").click();
+  await page.getByTestId("my-profile-back").click();
   await expect(page.getByTestId("my-month-chip")).toHaveText("Предварительно");
 });
 

@@ -69,9 +69,10 @@ test("375: «Все месяцы», «Показать отменённые» of
   assert.match(read("src/components/payments/group-prices-page.tsx"), /onClick=\{onCancel\} className="[^"]*max-sm:min-h-10[^"]*">Отменить<\/button>/);
 });
 
-test("«Моя зарплата» asks the routes of the server - /auth/org/me/payroll and /auth/org/me/payroll/months - and no other", () => {
+test("«Моя зарплата» asks the routes of the server - /auth/org/me/payroll/profile and /auth/org/me/payroll/months - and no other (the old month route is not asked any more)", () => {
   const api = fs.readFileSync(path.join(root, "src/lib/api.ts"), "utf8");
-  assert.match(api, /`\/auth\/org\/me\/payroll\?month=/);
+  assert.match(api, /`\/auth\/org\/me\/payroll\/profile\?month=/);
+  assert.doesNotMatch(api, /`\/auth\/org\/me\/payroll\?month=/);
   assert.match(api, /"\/auth\/org\/me\/payroll\/months"/);
   assert.doesNotMatch(api, /payroll\/my\b/);
 });
