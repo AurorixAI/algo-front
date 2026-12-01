@@ -43,7 +43,7 @@ import { priceLabelOf } from "@/lib/group-price";
 import { groupPaymentsHref } from "@/lib/group-payments";
 import { NumberInput } from "@/components/ui/number-input";
 import { GroupExamsTab } from "@/components/groups/group-exams-tab";
-import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
+import { DataLoadError, DataLoadLine, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
 import { useAuthStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 
@@ -509,9 +509,7 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
                           <Link href={groupPaymentsHref(paths.groups, group.id, "debt")} data-testid="group-debt-chip" className="max-w-full min-w-0 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center hover:underline"><Chip tone="danger" className="!whitespace-normal">{debtChip}</Chip></Link>
                         )}
                         {payFailedLine && (
-                          <p data-testid="group-pay-failed" className="max-w-full text-xs font-medium text-danger-700">
-                            Не удалось загрузить оплату · <button type="button" onClick={() => setDebtTick((n) => n + 1)} className="font-semibold underline hover:text-danger-800 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">Повторить</button>
-                          </p>
+                          <DataLoadLine testId="group-pay-failed" text="Не удалось загрузить оплату" onRetry={() => setDebtTick((n) => n + 1)} />
                         )}
                         {dueChip && (
                           <Link href={groupPaymentsHref(paths.groups, group.id, "due")} data-testid="group-due-chip" className="max-w-full min-w-0 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center hover:underline"><Chip tone="due" className="!whitespace-normal">{dueChip}</Chip></Link>

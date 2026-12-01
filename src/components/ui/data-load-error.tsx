@@ -72,6 +72,18 @@ export function DataLoadError({
   );
 }
 
+/**
+ * LESSONS 215: the SHORT form of a failed read inside a screen - one status line «Не удалось загрузить … · Повторить» where the data would stand (a block that depends on a read that failed
+ * never says «пусто», and a failure is never silence).  The sentence is the screen's own; the retry is the caller's.
+ */
+export function DataLoadLine({ text, onRetry, testId, className }: { text: string; onRetry: () => void; testId?: string; className?: string }) {
+  return (
+    <p role="status" data-testid={testId} className={cn("max-w-full text-xs font-medium text-danger-700", className)}>
+      {text} · <button type="button" onClick={onRetry} className="font-semibold underline hover:text-danger-800 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">Повторить</button>
+    </p>
+  );
+}
+
 export function getDataLoadErrorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
   return "Проверьте соединение с интернетом и повторите попытку.";

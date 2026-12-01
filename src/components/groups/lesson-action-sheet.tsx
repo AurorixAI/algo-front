@@ -459,7 +459,7 @@ export function LessonActionSheet({
       {lesson && (
         <>
           <LessonReturnDialog
-            target={returning === "held" ? { groupId, lessonId: lesson.id, lessonDate: lesson.date, subtitle: returnLessonSubtitle(title, lesson.date, lessonStart, lessonEnd) } : null}
+            target={returning === "held" ? { groupId, lessonId: lesson.id, lessonDate: lesson.date, subtitle: returnLessonSubtitle(title, lesson.date, lessonStart, lessonEnd, false) } : null}
             aboveLessonPanel={aboveLessonPanel}
             onClose={() => setReturning(null)}
             onStale={onReload}

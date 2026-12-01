@@ -31,6 +31,7 @@ import { SegmentedControl } from "@/components/ui/radio";
 import { ModalActions } from "@/components/ui/modal-actions";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
 import { Button } from "@/components/ui/button";
+import { DataLoadLine } from "@/components/ui/data-load-error";
 
 /** The lesson the dialog was opened on; `null` = «Новый запрос»: the teacher picks the lessons himself. */
 export interface RequestLesson {
@@ -80,6 +81,9 @@ export function RequestDialog({
   const [touched, setTouched] = useState(false);
   const [suggestedId, setSuggestedId] = useState("");
   const [colleagues, setColleagues] = useState<Colleague[] | null>(null);
+  // LESSONS 215: the colleagues failed to load - a line with «Повторить» in place of the field (not «no colleague»); the request itself goes on without a suggestion
+  const [colleaguesFailed, setColleaguesFailed] = useState(false);
+  const [colleaguesTick, setColleaguesTick] = useState(0);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(addIsoDays(today, 13));
@@ -138,6 +142,7 @@ export function RequestDialog({
   useEffect(() => {
     if (!open || colleagues !== null) return;
     let cancelled = false;
+    setColleaguesFailed(false);
     substitutionsApi.colleagues()
       .then((rows) => {
         if (cancelled) return;
@@ -146,9 +151,9 @@ export function RequestDialog({
           .map((member) => ({ id: String(member.id), name: member.name || "Сотрудник" }))
           .sort((a, b) => a.name.localeCompare(b.name, "ru")));
       })
-      .catch(() => { if (!cancelled) setColleagues([]); });
+      .catch(() => { if (!cancelled) setColleaguesFailed(true); });
     return () => { cancelled = true; };
-  }, [open, colleagues, viewerId]);
+  }, [open, colleagues, viewerId, colleaguesTick]);
 
   const visibleOthers = useMemo(
     () => (others ?? []).filter((entry) => lessonKeyOfRef(entry) !== primaryKey),
@@ -201,6 +206,8 @@ export function RequestDialog({
         comment={comment}
         commentProblem={touched ? problem : null}
         colleagues={colleagues}
+        colleaguesFailed={colleaguesFailed}
+        onRetryColleagues={() => setColleaguesTick((n) => n + 1)}
         suggestedId={suggestedId}
         rangeOpen={rangeOpen}
         from={from}
@@ -235,13 +242,16 @@ export function RequestDialog({
 
 /** The inside of the dialog (T1): the reason, the comment, «Другие мои уроки», the colleague. */
 export function RequestBody({
-  reasonCode, comment, commentProblem, colleagues, suggestedId, rangeOpen, from, to, others, othersLoading, othersError,
+  reasonCode, comment, commentProblem, colleagues, colleaguesFailed = false, onRetryColleagues, suggestedId, rangeOpen, from, to, others, othersLoading, othersError,
   picked, pickedCount, busy, error, onReason, onComment, onSuggested, onToggleRange, onFrom, onTo, onShow, onPick,
 }: {
   reasonCode: SubstitutionReasonCode;
   comment: string;
   commentProblem: string | null;
   colleagues: Colleague[] | null;
+  /** The read of the colleagues failed (a line «Не удалось загрузить список коллег · Повторить» stands in place of the field). */
+  colleaguesFailed?: boolean;
+  onRetryColleagues?: () => void;
   suggestedId: string;
   rangeOpen: boolean;
   from: string;
@@ -356,6 +366,7 @@ export function RequestBody({
         )}
       </div>
 
+      {colleaguesFailed && onRetryColleagues && <DataLoadLine testId="request-colleagues-failed" text="Не удалось загрузить список коллег" onRetry={onRetryColleagues} />}
       {colleagues !== null && colleagues.length > 0 && (
         <div>
           <label htmlFor="substitution-suggested" className="mb-1.5 block text-[13px] font-semibold text-slate-500">Предложить коллегу (необязательно)</label>

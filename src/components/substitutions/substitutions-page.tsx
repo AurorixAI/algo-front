@@ -677,7 +677,7 @@ function SubstitutionsContent({ role }: { role: "owner" | "admin" }) {
         workspace={role}
         canSeeMoney={canDecideMoney(user) && !moneyRightLost}
         onClose={() => setAuditPanel(null)}
-        onReturn={(entry) => setReturnTarget({ groupId: entry.group.id, lessonId: entry.lesson.lessonId, lessonDate: entry.lesson.date, subtitle: returnLessonSubtitle(entry.group.name, entry.lesson.date, entry.lesson.startTime, entry.lesson.endTime) })}
+        onReturn={(entry) => setReturnTarget({ groupId: entry.group.id, lessonId: entry.lesson.lessonId, lessonDate: entry.lesson.date, subtitle: returnLessonSubtitle(entry.group.name, entry.lesson.date, entry.lesson.startTime, entry.lesson.endTime, false) })}
       />
       <LessonReturnDialog
         target={returnTarget}

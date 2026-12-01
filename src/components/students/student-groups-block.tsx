@@ -14,6 +14,7 @@ import { LeaveStudentDialog } from "@/components/groups/leave-student-dialog";
 import { PauseDialog } from "@/components/payments/pause-dialog";
 import { RowMenu, type RowMenuItem } from "@/components/ui/row-menu";
 import { Button } from "@/components/ui/button";
+import { DataLoadLine } from "@/components/ui/data-load-error";
 
 /** Active memberships of the profile; an older server sends only the single `group`. */
 export function profileMemberships(profile: Pick<StudentProfile, "groups" | "group" | "student">): StudentGroupMembership[] {
@@ -66,16 +67,20 @@ export function StudentGroupsBlock({ profile, groupsBasePath, isTeacher, moneyRi
   const studentName = profile.student.full_name;
   const today = useMemo(() => formatBusinessDate(), []);
   const [pauses, setPauses] = useState<Record<string, PauseOut[]>>({});
+  // LESSONS 215: a failed read of the pauses is a line with «Повторить» (the pauses of the last good read stay), never «пауз нет»
+  const [pausesFailed, setPausesFailed] = useState(false);
   const [pauseFor, setPauseFor] = useState<StudentGroupMembership | null>(null);
   const [leaveFor, setLeaveFor] = useState<StudentGroupMembership | null>(null);
   const membershipIds = memberships.map((item) => item.membership_id).filter(Boolean).join(",");
 
   const loadPauses = useCallback(async () => {
-    if (!groupActions || !membershipIds) { setPauses({}); return; }
+    if (!groupActions || !membershipIds) { setPauses({}); setPausesFailed(false); return; }
+    let failed = false;
     const entries = await Promise.all(membershipIds.split(",").map(async (id) => {
-      try { return [id, livePauses(await orgApi.listPauses(id))] as const; } catch { return [id, [] as PauseOut[]] as const; }
+      try { return [id, livePauses(await orgApi.listPauses(id))] as const; } catch { failed = true; return [id, null] as const; }
     }));
-    setPauses(Object.fromEntries(entries));
+    setPausesFailed(failed);
+    setPauses((previous) => Object.fromEntries(entries.map(([id, list]) => [id, list ?? previous[id] ?? []])));
   }, [groupActions, membershipIds]);
   useEffect(() => { void loadPauses(); }, [loadPauses]);
 
@@ -117,6 +122,8 @@ export function StudentGroupsBlock({ profile, groupsBasePath, isTeacher, moneyRi
       {groupActions && memberships.length > 0 && !moneyRight && (
         <p id="enrol-transfer-why" data-testid="enrol-transfer-why" className="text-xs text-slate-600">{TRANSFER_NO_RIGHT_TEXT}</p>
       )}
+
+      {pausesFailed && <DataLoadLine testId="pauses-failed" text="Не удалось загрузить паузы" onRetry={() => void loadPauses()} />}
 
       {memberships.length === 0 ? (
         <div className="space-y-3 rounded-2xl border border-amber-200/60 bg-amber-50/60 p-6 text-center">

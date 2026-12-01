@@ -63,6 +63,7 @@ import { savedPaymentDetails, savedPaymentToastDetails } from "@/lib/payments-le
 import { useToast } from "@/components/ui/toast";
 import { PaymentDialog, type EditablePayment } from "./payment-dialog";
 import { enteredLaterMark, recordedOnMark } from "@/lib/entered-later";
+import { DataLoadLine } from "@/components/ui/data-load-error";
 import { PaymentVoidModal, paymentRestoreTarget, type VoidablePayment } from "./payment-void-modal";
 import { usePaymentCheques } from "./payment-cheques";
 import { RecordVoidModal, type VoidTarget } from "./record-void-modal";
@@ -153,6 +154,8 @@ function StatementViewContent({ paymentsHref }: { paymentsHref: string }) {
   // Money-2 T7: the cancelled payments the server lets be restored (`restorable` of the list of payments of the membership; the rows of the statement do not carry it)
   const [restorable, setRestorable] = useState<ReadonlySet<string>>(new Set());
   const [entered, setEntered] = useState<ReadonlyMap<string, string>>(new Map());
+  // LESSONS 215: the list of the payments (their «Восстановить» and «внесено» marks) failed - the marks of the last good read stay and a line says it; it is never read as «no marks»
+  const [paymentsFailed, setPaymentsFailed] = useState(false);
 
   // The whole statement is read once: the month is cut here, so the balance after every row stays the server's.
   const load = useCallback(async (silent = false) => {
@@ -162,13 +165,16 @@ function StatementViewContent({ paymentsHref }: { paymentsHref: string }) {
     try {
       const [data, payments] = await Promise.all([
         orgApi.getStatement(membershipId, { include_voided: withVoided }),
-        orgApi.listMembershipPayments(membershipId, true).catch(() => []),
+        orgApi.listMembershipPayments(membershipId, true).catch(() => null),
       ]);
       if (!requests.current.isCurrent(token)) return;
       setStatement(data);
-      setRestorable(new Set(payments.filter((payment) => payment.restorable === true).map((payment) => payment.id)));
-      // Money-2 Э9: the payments entered later than their day carry «внесено ДД.ММ»
-      setEntered(new Map(payments.map((payment) => [payment.id, enteredLaterMark(payment.created_at, payment.paid_on)] as const).filter((pair): pair is [string, string] => pair[1] !== null)));
+      setPaymentsFailed(payments === null);
+      if (payments !== null) {
+        setRestorable(new Set(payments.filter((payment) => payment.restorable === true).map((payment) => payment.id)));
+        // Money-2 Э9: the payments entered later than their day carry «внесено ДД.ММ»
+        setEntered(new Map(payments.map((payment) => [payment.id, enteredLaterMark(payment.created_at, payment.paid_on)] as const).filter((pair): pair is [string, string] => pair[1] !== null)));
+      }
     } catch (cause) {
       if (!requests.current.isCurrent(token)) return;
       const status = (cause as { status?: number } | null)?.status;
@@ -343,6 +349,8 @@ function StatementViewContent({ paymentsHref }: { paymentsHref: string }) {
         <>
           <StatementHeader statement={statement} studentLink={studentHref(bases.students, m.student_id, "payments")} groupLink={groupHref(bases.groups, m.group_id)} />
 
+          {paymentsFailed && <DataLoadLine testId="statement-payments-failed" text="Не удалось загрузить отметки оплат" onRetry={() => void load(true)} />}
+
           {/* Month switcher */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2" data-testid="statement-months">
             <div className="flex items-center gap-1">
@@ -489,7 +497,7 @@ export function StatementHeader({ statement, studentLink, groupLink }: {
                 </div>
               )}
               {references.map((reference, index) => (
-                <p key={`${reference.date}-${reference.text}`} data-testid="statement-reference" className={`max-w-full break-words text-xs text-slate-500 lg:max-w-md ${index === 0 && states.length === 0 && !advanceLine ? "border-t border-slate-100 pt-3 lg:border-0 lg:pt-0" : ""}`}>{reference.text}</p>
+                <p key={`${index}-${reference.date}-${reference.text}`} data-testid="statement-reference" className={`max-w-full break-words text-xs text-slate-500 lg:max-w-md ${index === 0 && states.length === 0 && !advanceLine ? "border-t border-slate-100 pt-3 lg:border-0 lg:pt-0" : ""}`}>{reference.text}</p>
               ))}
               {advanceLine && <p data-testid="statement-advance" className={`text-xs font-medium tabular-nums ${STATE_TONE.advance} ${states.length === 0 ? "border-t border-slate-100 pt-3 lg:border-0 lg:pt-0" : ""}`}>{advanceLine}</p>}
             </div>

@@ -116,7 +116,7 @@ export function LessonReturnDialog({
           submitFor="lesson-return-form"
           busy={busy}
           disabled={!canSend || validateReturnReason(reason) !== null}
-          why={!canSend ? EFFECTS_LOADING_TEXT : validateReturnReason(reason)}
+          why={!canSend ? (preview.status === "failed" ? RETURN_REFUSED_WHY : EFFECTS_LOADING_TEXT) : validateReturnReason(reason)}
           whyId="lesson-return-why"
           onCancel={onClose}
           testId="lesson-return-submit"

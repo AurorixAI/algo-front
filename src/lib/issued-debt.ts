@@ -47,10 +47,12 @@ export function issuedOf(value: unknown): IssuedBlock | null {
   const lines: IssuedLine[] = [];
   for (const item of raw.lines as Array<Record<string, unknown>>) {
     if (!item || !isText(item.membershipId) || !isText(item.name) || !isNumber(item.debt)) return null;
+    const sourceMembershipId = isText(item.sourceMembershipId) ? item.sourceMembershipId : item.membershipId;
     lines.push({
-      membershipId: item.membershipId, sourceMembershipId: isText(item.sourceMembershipId) ? item.sourceMembershipId : item.membershipId, outflowId: isText(item.outflowId) ? item.outflowId : "", studentId: isText(item.studentId) ? item.studentId : "", kind: isText(item.kind) ? item.kind : "", kindText: isText(item.kindText) ? item.kindText : "",
+      membershipId: item.membershipId, sourceMembershipId, outflowId: isText(item.outflowId) ? item.outflowId : "", studentId: isText(item.studentId) ? item.studentId : "", kind: isText(item.kind) ? item.kind : "", kindText: isText(item.kindText) ? item.kindText : "",
       date: isText(item.date) ? item.date : "", amount: isNumber(item.amount) ? item.amount : 0, debt: item.debt, name: item.name,
-      fromGroup: isText(item.groupName) && item.groupName.trim() !== (isText(item.debtGroupName) ? item.debtGroupName.trim() : "") ? item.groupName.trim() : null,
+      // «из «группа»»: the money went out of ANOTHER stay than the debt is in (the stays are told apart by their ids - two different groups may share a name); the name is only the text
+      fromGroup: isText(item.groupName) && sourceMembershipId !== item.membershipId ? item.groupName.trim() : null,
     });
   }
   const debts: IssuedBlock["debts"] = [];

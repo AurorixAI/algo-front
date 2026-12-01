@@ -8,6 +8,7 @@ import { formerStayHasPauses } from "@/lib/membership-learning";
 import { livePauses, type PauseOut } from "@/lib/payments-logica";
 import { PauseDialog } from "@/components/payments/pause-dialog";
 import { Button } from "@/components/ui/button";
+import { DataLoadLine } from "@/components/ui/data-load-error";
 
 export const FORMER_PAUSES_LABEL = "Паузы";
 
@@ -26,10 +27,13 @@ export function FormerStayPauses({ membershipId, groupName, studentName, onNotif
   const today = useMemo(() => formatBusinessDate(), []);
   const [pauses, setPauses] = useState<PauseOut[]>([]);
   const [open, setOpen] = useState(false);
+  // LESSONS 215: a failed read of the pauses is a line with «Повторить» (the pauses of the last good read stay), never «no pauses» - the action would vanish silently
+  const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
-    try { setPauses(livePauses(await orgApi.listPauses(membershipId))); } catch { setPauses([]); }
+    try { setPauses(livePauses(await orgApi.listPauses(membershipId))); setFailed(false); } catch { setFailed(true); }
   }, [membershipId]);
   useEffect(() => { void load(); }, [load]);
+  if (failed && !open) return <DataLoadLine testId="former-pauses-failed" text="Не удалось загрузить паузы" onRetry={() => void load()} />;
   if (!formerStayHasPauses(pauses, today) && !open) return null;
   return (
     <>

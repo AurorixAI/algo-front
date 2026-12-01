@@ -1352,7 +1352,7 @@ export function GroupAttendanceJournal({
       return;
     }
     if (action === "return") {
-      setReturnTarget({ groupId, lessonId: lesson.id, lessonDate: lesson.date, subtitle: returnLessonSubtitle(groupName, lesson.date, lesson.startTime || lesson.start_time, lesson.endTime) });
+      setReturnTarget({ groupId, lessonId: lesson.id, lessonDate: lesson.date, subtitle: returnLessonSubtitle(groupName, lesson.date, lesson.startTime || lesson.start_time, lesson.endTime, false) });
       return;
     }
     if (action === "undo_decision") {

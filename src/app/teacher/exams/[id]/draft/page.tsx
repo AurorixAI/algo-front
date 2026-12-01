@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
+import { DataLoadLine } from "@/components/ui/data-load-error";
 import { FloatingPanel } from "@/components/ui/floating-panel";
 import { examsApi, orgApi, type Group, type PrintExamLayout, type PrintTaskLayout } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -193,6 +194,8 @@ export default function ExamDraftPage() {
   const [replacingTaskId, setReplacingTaskId] = useState<string | null>(null);
   const [alternatives, setAlternatives] = useState<Alternative[]>([]);
   const [loadingAlts, setLoadingAlts] = useState(false);
+  // LESSONS 215: a failed read of the alternatives is a line with «Повторить», never «Нет альтернативных задач»
+  const [altsFailed, setAltsFailed] = useState(false);
   const [publishResult, setPublishResult] = useState<{ access_code: string; url: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [showAnswers, setShowAnswers] = useState(false);
@@ -306,12 +309,18 @@ export default function ExamDraftPage() {
       return;
     }
     setReplacingTaskId(taskId);
+    await loadAlternatives(taskId);
+  };
+
+  const loadAlternatives = async (taskId: string) => {
     setLoadingAlts(true);
+    setAltsFailed(false);
     try {
       const alts = await examsApi.getAlternatives(examId, activeVariant, taskId);
       setAlternatives(alts);
     } catch {
       setAlternatives([]);
+      setAltsFailed(true);
     } finally {
       setLoadingAlts(false);
     }
@@ -1113,6 +1122,8 @@ export default function ExamDraftPage() {
                                       <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-500 mr-2" />
                                       Поиск альтернатив...
                                     </div>
+                                  ) : altsFailed ? (
+                                    <DataLoadLine testId="alternatives-failed" text="Не удалось загрузить альтернативы" onRetry={() => void loadAlternatives(task.task_id)} className="py-3 text-center" />
                                   ) : alternatives.length === 0 ? (
                                     <p className="text-xs text-slate-500 py-3 text-center">
                                       Нет альтернативных задач для этого навыка

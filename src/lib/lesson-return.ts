@@ -71,10 +71,11 @@ export function validateReturnReason(reason: string | null | undefined): string 
 
 /**
  * FRONT-TAILS-2 Г2: WHICH lesson the window of a return is about, under its title: «Математика · вт, 8 декабря · 12:47–12:52» (no time - without it; no name - without it).  THE one function of the sheet of a lesson,
- * the journal and the page «Замены»: all three windows say the same line.
+ * the journal and the page «Замены»: all three windows build the line here; FIX1 7: a window that has the day in its title («Вернуть урок вт, 8 декабря?») says «Математика · 12:47–12:52» (`withDay = false`).
  */
-export function returnLessonSubtitle(title: string | null | undefined, lessonDate: string, startTime?: string | null, endTime?: string | null): string {
-  const day = formatIsoDateLabel(lessonDate, { weekday: "short", day: "numeric", month: "long" }).replace(".", "");
+export function returnLessonSubtitle(title: string | null | undefined, lessonDate: string, startTime?: string | null, endTime?: string | null, withDay = true): string {
+  // the window «Вернуть урок …?» has the day in its title already: its line says the group and the time (`withDay = false`); «Вернуть на отметку?» has no day in the title - its line has it
+  const day = withDay ? formatIsoDateLabel(lessonDate, { weekday: "short", day: "numeric", month: "long" }).replace(".", "") : "";
   const time = startTime && endTime ? `${startTime}–${endTime}` : "";
   return [title?.trim() ?? "", day, time].filter(Boolean).join(" · ");
 }

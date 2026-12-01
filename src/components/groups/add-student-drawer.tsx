@@ -54,6 +54,7 @@ import { pluralRu } from "@/lib/plural";
 import { pastBalancesByStudent } from "@/lib/past-balances";
 import { leaveReturnsOfBulk, leaveUndoOf, type LeaveUndo } from "@/lib/transfer-effects";
 import { workspaceBases, workspaceOfPath } from "@/lib/ia-links";
+import { DataLoadLine } from "@/components/ui/data-load-error";
 
 interface Student {
   id: string;
@@ -139,6 +140,10 @@ export function AddStudentDrawer({
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [groupNames, setGroupNames] = useState<Record<string, string>>({});
   const [groupSchedule, setGroupSchedule] = useState<ReadonlyArray<ScheduleSlotLike> | null>(null);
+  // LESSONS 215: a failed read of the groups (their names, the schedule) or of the students is a line with «Повторить», never «в другой группе» / «Ничего не найдено»
+  const [groupsFailed, setGroupsFailed] = useState(false);
+  const [groupsTick, setGroupsTick] = useState(0);
+  const [listFailed, setListFailed] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   // a refusal of the price / the day / the opening balance opens the conditions in place (the number only says «again»)
   const [termsSignal, setTermsSignal] = useState(0);
@@ -203,6 +208,7 @@ export function AddStudentDrawer({
   useEffect(() => {
     if (!open) return;
     setAddError(null);
+    setGroupsFailed(false);
     let cancelled = false;
     orgApi.listGroups()
       .then((list) => {
@@ -211,9 +217,9 @@ export function AddStudentDrawer({
         setGroupNames(Object.fromEntries(items.map((g: any) => [g.id, g.name])));
         setGroupSchedule(items.find((g: any) => g.id === groupId)?.schedule ?? null);
       })
-      .catch(() => { if (!cancelled) { setGroupNames({}); setGroupSchedule(null); } });
+      .catch(() => { if (!cancelled) { setGroupNames({}); setGroupSchedule(null); setGroupsFailed(true); } });
     return () => { cancelled = true; };
-  }, [open, groupId]);
+  }, [open, groupId, groupsTick]);
 
   // Debounce search
   useEffect(() => {
@@ -231,6 +237,7 @@ export function AddStudentDrawer({
   const loadStudents = useCallback(async () => {
     const token = listSeq.next();
     setLoading(true);
+    setListFailed(false);
     try {
       const data = await orgApi.listStudentsPage(
         studentPoolQuery({ search: searchTerm, groupClassLevel, allClasses }),
@@ -242,6 +249,7 @@ export function AddStudentDrawer({
       if (!listSeq.isCurrent(token)) return;
       setStudents([]);
       setTotalFound(0);
+      setListFailed(true);
     } finally {
       if (listSeq.isCurrent(token)) setLoading(false);
     }
@@ -671,8 +679,11 @@ export function AddStudentDrawer({
           ) : null}
         </div>
         <div data-testid="enrol-list" className="sm:min-h-24 sm:flex-1 sm:overflow-y-auto sm:overscroll-contain">
+          {groupsFailed && <DataLoadLine testId="enrol-groups-failed" text="Не удалось загрузить названия групп" onRetry={() => setGroupsTick((n) => n + 1)} className="pt-2" />}
           {tooShort && <p className="pt-2 text-xs text-slate-600">Введите минимум 2 символа</p>}
-          {loading ? (
+          {listFailed && !loading ? (
+            <DataLoadLine testId="enrol-list-failed" text="Не удалось загрузить список учеников" onRetry={() => void loadStudents()} className="px-2 py-8 text-center" />
+          ) : loading ? (
             <div className="flex h-24 items-center justify-center">
               <Loader2 className="h-5 w-5 animate-spin text-slate-500" aria-hidden="true" />
             </div>

@@ -10,7 +10,7 @@ import { substituteCardTarget } from "@/lib/teacher-schedule-link";
 import { useAuthStore } from "@/lib/store";
 import { GroupCard } from "@/components/groups/group-card";
 import { GroupCreateModal } from "@/components/groups/group-create-modal";
-import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
+import { DataLoadError, DataLoadLine, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
 import { Button } from "@/components/ui/button";
 
 
@@ -24,6 +24,13 @@ export default function TeacherGroupsPage() {
   const [showCreate, setShowCreate] = useState(false);
   // the lessons he covers: a group where he only substitutes has no page for him (403), its card leads to the lesson in his schedule
   const [covered, setCovered] = useState<AssignedToMe[]>([]);
+  // LESSONS 215: the lessons he covers failed to load - the cards of the groups he only substitutes in would lead to a page he has no right to (403): say it, never silence
+  const [coveredFailed, setCoveredFailed] = useState(false);
+
+  const loadCovered = useCallback(() => {
+    setCoveredFailed(false);
+    substitutionsApi.mine().then((mine) => setCovered(mine.assignedToMe ?? [])).catch(() => setCoveredFailed(true));
+  }, []);
 
   const loadGroups = useCallback(async () => {
     if (!user?.id) return;
@@ -33,9 +40,8 @@ export default function TeacherGroupsPage() {
       // Teacher sees only their groups — pass teacher_id filter
       const data = await orgApi.listGroups({ teacher_id: user.id });
       setGroups(Array.isArray(data) ? data : []);
-      if (Array.isArray(data) && data.some((group) => group.substitution)) {
-        substitutionsApi.mine().then((mine) => setCovered(mine.assignedToMe ?? [])).catch(() => setCovered([]));
-      }
+      if (Array.isArray(data) && data.some((group) => group.substitution)) loadCovered();
+      else setCoveredFailed(false);
     } catch (error) {
       // Keep a previously confirmed list on screen. An offline request must
       // never look identical to a teacher having no groups.
@@ -43,7 +49,7 @@ export default function TeacherGroupsPage() {
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, [user?.id, loadCovered]);
 
   useEffect(() => {
     if (user?.id) void loadGroups();
@@ -94,6 +100,7 @@ export default function TeacherGroupsPage() {
               className="mb-5"
             />
           )}
+          {coveredFailed && <DataLoadLine testId="teacher-covered-failed" text="Не удалось загрузить замены" onRetry={loadCovered} className="mb-5" />}
           {groups.length === 0 ? (
         <motion.div
           initial={{ opacity: 0, y: 8 }}

@@ -28,7 +28,7 @@ import { useToast } from "@/components/ui/toast";
 import { useAuthStore } from "@/lib/store";
 import { canManageMoney } from "@/lib/money-effects";
 import { capitalizeFirst, formatBusinessDate, formatUtcNaiveAsBusinessDate, formatUtcNaiveAsBusinessDayTime, monthYearLabelRu, shiftMonthKey } from "@/lib/business-time";
-import { DataLoadError } from "@/components/ui/data-load-error";
+import { DataLoadError, DataLoadLine } from "@/components/ui/data-load-error";
 import { ExamHistoryError, toExamHistoryError } from "@/lib/exam-history-error";
 import { canStartRequest, createRequestSequence } from "@/lib/request-sequence";
 import { formatSolved, storedLevelDisplay } from "@/lib/diagnostic-level";
@@ -138,6 +138,8 @@ function StudentProfileViewContent({ studentId: propStudentId, backHref }: Stude
   const [attendanceMonth, setAttendanceMonth] = useState(() => formatBusinessDate().slice(0, 7));
   const [attendanceSummary, setAttendanceSummary] = useState<StudentAttendanceSummary | null>(null);
   const [attendanceLoading, setAttendanceLoading] = useState(false);
+  // LESSONS 215: a failed read of the attendance summary is a line with «Повторить», never «За этот месяц нет завершённых занятий»
+  const [attendanceFailed, setAttendanceFailed] = useState(false);
   const [examsError, setExamsError] = useState<ExamHistoryError | null>(null);
   const [examsRetrying, setExamsRetrying] = useState(false);
 
@@ -239,6 +241,7 @@ function StudentProfileViewContent({ studentId: propStudentId, backHref }: Stude
     const token = attendanceSeq.next();
     const isCurrent = () => attendanceSeq.isCurrent(token);
     setAttendanceLoading(true);
+    setAttendanceFailed(false);
     try {
       const summary = await orgApi.getStudentAttendanceSummary(studentId, attendanceMonth);
       if (isCurrent()) setAttendanceSummary(summary);
@@ -246,7 +249,7 @@ function StudentProfileViewContent({ studentId: propStudentId, backHref }: Stude
       // Attendance is a supplementary administrative card. It must not make
       // the student's diagnostic and learning profile inaccessible.
       console.error("Failed to load student attendance summary:", err);
-      if (isCurrent()) setAttendanceSummary(null);
+      if (isCurrent()) { setAttendanceSummary(null); setAttendanceFailed(true); }
     } finally {
       if (isCurrent()) setAttendanceLoading(false);
     }
@@ -817,6 +820,8 @@ function StudentProfileViewContent({ studentId: propStudentId, backHref }: Stude
                     <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary-200 border-t-primary-600" />
                     Загружаем сводку…
                   </div>
+                ) : attendanceFailed ? (
+                  <DataLoadLine testId="attendance-summary-failed" text="Не удалось загрузить сводку посещаемости" onRetry={() => void loadAttendanceSummary()} className="py-7 text-center" />
                 ) : attendanceSummary && attendanceSummary.totals.total_lessons > 0 ? (
                   <>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
