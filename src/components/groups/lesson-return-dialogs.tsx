@@ -39,6 +39,8 @@ export interface ReturnLessonTarget {
   lessonId: string;
   /** `YYYY-MM-DD` */
   lessonDate: string;
+  /** FRONT-TAILS-2 Г2: «Математика · вт, 8 декабря · 12:47–12:52» (`returnLessonSubtitle`) - under the title of the window; none - the window says only the day it already has in the title. */
+  subtitle?: string;
 }
 
 const FIELD = "w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10";
@@ -102,6 +104,7 @@ export function LessonReturnDialog({
     <Modal
       open={target !== null}
       title={target ? returnTitle(target.lessonDate) : RETURN_LESSON_LABEL}
+      description={target?.subtitle || undefined}
       onClose={onClose}
       busy={busy}
       aboveLessonPanel={aboveLessonPanel}
@@ -174,6 +177,7 @@ export function ReturnToReviewDialog({
     <Modal
       open={target !== null}
       title={RETURN_REVIEW_TITLE}
+      description={target?.subtitle || undefined}
       onClose={onClose}
       busy={busy}
       aboveLessonPanel={aboveLessonPanel}

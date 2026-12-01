@@ -36,7 +36,7 @@ import { BACKDATED_EMPTY_TEXT, BACKDATED_FILTER_LABEL, HISTORY_LOAD_ERROR_TEXT, 
 import { isAuditRow, isWaitingRow, rowSource } from "@/lib/list-rows";
 import { AuditPanel, AuditTableRow } from "@/components/substitutions/history-rows";
 import { toastWithEffects } from "@/lib/money-effects";
-import { returnDoneText } from "@/lib/lesson-return";
+import { returnDoneText, returnLessonSubtitle } from "@/lib/lesson-return";
 import { LessonReturnDialog, type ReturnLessonTarget } from "@/components/groups/lesson-return-dialogs";
 import { Notice } from "@/components/ui/notice";
 import { WaitingTableRow } from "@/components/substitutions/waiting-rows";
@@ -677,7 +677,7 @@ function SubstitutionsContent({ role }: { role: "owner" | "admin" }) {
         workspace={role}
         canSeeMoney={canDecideMoney(user) && !moneyRightLost}
         onClose={() => setAuditPanel(null)}
-        onReturn={(entry) => setReturnTarget({ groupId: entry.group.id, lessonId: entry.lesson.lessonId, lessonDate: entry.lesson.date })}
+        onReturn={(entry) => setReturnTarget({ groupId: entry.group.id, lessonId: entry.lesson.lessonId, lessonDate: entry.lesson.date, subtitle: returnLessonSubtitle(entry.group.name, entry.lesson.date, entry.lesson.startTime, entry.lesson.endTime) })}
       />
       <LessonReturnDialog
         target={returnTarget}

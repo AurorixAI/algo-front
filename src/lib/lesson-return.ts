@@ -6,7 +6,7 @@
  *
  * Pure: no React, no network.
  */
-import { formatWeekdayDate } from "./business-time";
+import { formatIsoDateLabel, formatWeekdayDate } from "./business-time";
 import { formatMoney, REASON_MAX, REASON_MIN } from "./payments";
 
 export const RETURN_LESSON_LABEL = "Вернуть урок";
@@ -67,6 +67,16 @@ export function validateReturnReason(reason: string | null | undefined): string 
   if (text.length < REASON_MIN) return `Укажите причину (не короче ${REASON_MIN} символов)`;
   if (text.length > REASON_MAX) return `Причина не длиннее ${REASON_MAX} символов`;
   return null;
+}
+
+/**
+ * FRONT-TAILS-2 Г2: WHICH lesson the window of a return is about, under its title: «Математика · вт, 8 декабря · 12:47–12:52» (no time - without it; no name - without it).  THE one function of the sheet of a lesson,
+ * the journal and the page «Замены»: all three windows say the same line.
+ */
+export function returnLessonSubtitle(title: string | null | undefined, lessonDate: string, startTime?: string | null, endTime?: string | null): string {
+  const day = formatIsoDateLabel(lessonDate, { weekday: "short", day: "numeric", month: "long" }).replace(".", "");
+  const time = startTime && endTime ? `${startTime}–${endTime}` : "";
+  return [title?.trim() ?? "", day, time].filter(Boolean).join(" · ");
 }
 
 export function returnTitle(lessonDate: string): string {

@@ -16,7 +16,7 @@ export function IssuedDebtBlock({ block }: { block: IssuedBlock }) {
               <span className="min-w-0 flex-1 basis-[11rem] [overflow-wrap:anywhere]" data-testid="issued-debt-name">{line.name}</span>
               <span className="ml-auto shrink-0 whitespace-nowrap text-right font-semibold" data-testid="issued-debt-sum">{debtCell(line.debt)}</span>
             </div>
-            <p className="mt-0.5 border-l-2 border-warning-300 pl-2 text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-kind">{`${line.kindText} ${(formatDayMonthRu(line.date) || line.date)}`}</p>
+            <p className="mt-0.5 border-l-2 border-warning-300 pl-2 text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-kind">{`${line.kindText}${line.fromGroup ? ` из «${line.fromGroup}»` : ""} ${(formatDayMonthRu(line.date) || line.date)}`}</p>
           </li>
         ))}
       </ul>

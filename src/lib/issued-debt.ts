@@ -23,6 +23,8 @@ export interface IssuedLine {
   amount: number;
   debt: number;
   name: string;
+  /** FRONT-TAILS-2 Г3: the group the money went out of (`groupName`), only when it is NOT the group of the debt (`debtGroupName`) - a transfer between two groups says «из «Г»»; same group or an empty name - null. */
+  fromGroup: string | null;
 }
 
 export interface IssuedBlock {
@@ -48,6 +50,7 @@ export function issuedOf(value: unknown): IssuedBlock | null {
     lines.push({
       membershipId: item.membershipId, sourceMembershipId: isText(item.sourceMembershipId) ? item.sourceMembershipId : item.membershipId, outflowId: isText(item.outflowId) ? item.outflowId : "", studentId: isText(item.studentId) ? item.studentId : "", kind: isText(item.kind) ? item.kind : "", kindText: isText(item.kindText) ? item.kindText : "",
       date: isText(item.date) ? item.date : "", amount: isNumber(item.amount) ? item.amount : 0, debt: item.debt, name: item.name,
+      fromGroup: isText(item.groupName) && item.groupName.trim() !== (isText(item.debtGroupName) ? item.debtGroupName.trim() : "") ? item.groupName.trim() : null,
     });
   }
   const debts: IssuedBlock["debts"] = [];

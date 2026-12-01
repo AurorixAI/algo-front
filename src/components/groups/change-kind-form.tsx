@@ -19,11 +19,11 @@ const FIELD = "w-full resize-none rounded-xl border border-slate-200 bg-slate-50
 export function ChangeKindForm({ kind, onKind, reason, onReason, busy, removal = null, issued = null, preview, onRetry, conflict = null, centre = null }: {
   kind: CancellationKind; onKind: (next: CancellationKind) => void; reason: string; onReason: (next: string) => void; busy: boolean;
   removal?: Removal | null; issued?: IssuedBlock | null;
-  /** The dry run of the change to a holiday (null: nothing is asked for the other direction). */
+  /** The dry run of the change to the OTHER kind, in both directions (null: nothing is asked - the current kind is chosen). */
   preview?: EffectsPreview | null; onRetry?: () => void;
   /** The sentence of the server of a 409 «список долгов изменился» (the block above is the new one). */
   conflict?: string | null;
-  /** DAYOFF-2А СФ7: the server's sentence for the CURRENT kind «по вине центра» (`centre_text` of the dry run: «Ученикам зачтено по 50 000 сум…»); null: the card keeps its plain line. */
+  /** DAYOFF-2А СФ7 + FRONT-TAILS-2 Г1: the server's sentence for «по вине центра» (`centre_text` of the dry run: «Ученикам зачтено по 50 000 сум…» for the current kind, the credit that will be given for a change to it); null: the card keeps its plain line. */
   centre?: { loading: boolean; text: string | null } | null;
 }) {
   return (
@@ -34,7 +34,7 @@ export function ChangeKindForm({ kind, onKind, reason, onReason, busy, removal =
         holidayTeacherInside={!removal}
         holidayExtra={removal ? <RemovalBlock removal={removal} issued={issued} testId="kind-removal" /> : null}
       />
-      {preview && kind === "holiday" && preview.status !== "ready" && <MoneyEffectsBlock preview={preview} onRetry={onRetry ?? (() => {})} variant="quiet" />}
+      {preview && preview.status !== "ready" && <MoneyEffectsBlock preview={preview} onRetry={onRetry ?? (() => {})} variant="quiet" />}
       {issued && !removal && <IssuedDebtBlock block={issued} />}
       {conflict && <p role="status" data-testid="issued-debt-changed" className="text-xs font-medium text-warning-900">{conflict}</p>}
       <div>

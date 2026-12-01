@@ -192,17 +192,20 @@ test("Э2: a transfer is named by the server's words («перевод в «Г2�
   const transfer = answer("r2_9_window_transfer");
   const { page } = await openKind(server({ kindDry: transfer }));
   await page.waitForSelector('[data-testid="issued-debt"]');
-  assert.equal(plain(await page.textContent('[data-testid="issued-debt-kind"]')), "перевод в «Г2» 26.11");
+  assert.equal(plain(await page.textContent('[data-testid="issued-debt-kind"]')), "перевод в «Г2» из «Г» 26.11");
   assert.equal(plain(await page.textContent('[data-testid="issued-debt-sum"]')), `долг ${money(40000)}`.replace(new RegExp(NB, "g"), " "));
   assert.equal(await primary(page), "Сохранить, долг 40 000 сум");
   await page.close();
 });
 
-test("Э2: the other direction (holiday -> centre) asks nothing and the window is as it was", async () => {
-  const { page, calls } = await openKind(server(), { props: { kind: "holiday" } });
-  await page.waitForTimeout(300);
-  assert.equal(calls.filter((c) => KIND.test(c.path)).length, 0);
+test("Э2 (FRONT-TAILS-2 Г1): the other direction (holiday -> centre) asks the server once (the same dry run, the other kind) and the window is otherwise as it was - the sentence of «По вине центра» is the server's `centre_text`", async () => {
+  const { page, calls } = await openKind(server({ kindDry: answer("c1_window_other_direction") }), { props: { kind: "holiday" } });
+  await page.waitForFunction(() => !document.querySelector('[data-testid="cancellation-kind-students-loading"]'));
+  const probes = calls.filter((c) => KIND.test(c.path));
+  assert.equal(probes.length, 1);
+  assert.deepEqual([probes[0].body.cancellationKind, probes[0].body.expectedKind], ["centre", "holiday"]);
   assert.equal(await primary(page), "Сохранить причину");
+  assert.equal(plain(await page.textContent('[data-testid="cancellation-kind-centre"] [data-testid="cancellation-kind-students"]')), plain(answer("c1_window_other_direction").centre_text));
   await page.close();
 });
 
@@ -373,14 +376,16 @@ for (const [code, refused, who] of REFUSALS) {
   }
 }
 
-test("ЭФ2: the refusal of the SHEET («Вернуть урок» of a lesson to come, RESTORE_DAY_OFF) is the sentence and «Назад» - no reason field, no consequences block", async () => {
+test("ЭФ2: the refusal of the SHEET («Вернуть урок» of a lesson to come, RESTORE_DAY_OFF) is the sentence and «Закрыть» (FRONT-TAILS-2 Б: it closes the whole sheet) - no reason field, no consequences block", async () => {
   const refused = answer("sf13_restore_future_day_off_refused").detail;
   const { page } = await openSheet(server({ restoreDry: { status: 409, json: { detail: refused } } }), { props: { actions: ["restore"], kind: "centre", lesson: { date: "2026-11-30" } } });
   await page.click('[data-testid="sheet-restore"]');
   await page.waitForSelector('[data-testid="money-effects"][data-state="failed"]');
   assert.ok(plain(await page.textContent('[role="dialog"]')).includes(plain(refused.message)));
   assert.equal(await page.locator("#sheet-reason, [data-testid=\"restore-note\"], [data-testid=\"money-effects-retry\"]").count(), 0);
-  assert.deepEqual((await page.locator('[data-modal-part="footer"] button').allTextContents()).map(plain), ["Назад"]);
+  assert.deepEqual((await page.locator('[data-modal-part="footer"] button').allTextContents()).map(plain), ["Закрыть"]);
+  await page.click('[data-modal-part="footer"] button');
+  await page.waitForFunction(() => window.__log.includes("close"));
   await page.close();
 });
 

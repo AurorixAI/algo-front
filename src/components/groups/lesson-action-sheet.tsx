@@ -22,7 +22,7 @@ import {
   type ScheduleCardAction,
 } from "@/lib/schedule-card-actions";
 import { CANCEL_CONSEQUENCES, substitutionErrorText, type LessonMark } from "@/lib/substitutions";
-import { RETURN_REFUSED_WHY, returnDoneText, returnReviewDoneText } from "@/lib/lesson-return";
+import { RETURN_REFUSED_WHY, returnDoneText, returnLessonSubtitle, returnReviewDoneText } from "@/lib/lesson-return";
 import { EFFECTS_LOADING_TEXT, movedByOf, toastWithEffects } from "@/lib/money-effects";
 import { LessonReturnDialog, ReturnToReviewDialog } from "./lesson-return-dialogs";
 import { FIELD, LABEL } from "./sheet-field";
@@ -143,10 +143,11 @@ export function LessonActionSheet({
   const restorePreview = useRestorePreview(mode === "restore" && lesson ? { groupId, lessonId: lesson.id, lessonDate: lesson.date } : null);
   const restoreWaits = mode === "restore" && !effectsAllowConfirm(restorePreview.preview);
   // DAYOFF-2А: the dry run of «Изменить причину» to a holiday (what is taken from whom, what of it was handed out) and the FRESH block of a 409 «список долгов изменился»
-  const askKind = mode === "kind" && lesson !== null && changeKind === "centre" && kind === "holiday";
-  const kindPreview = useMoneyPreview(askKind && lesson ? `${groupId}|${lesson.id}|${lesson.date}|kind` : null, (signal) => {
-    if (!lesson) return Promise.reject(new Error("no lesson"));
-    return orgApi.changeCancellationKind(groupId, { lessonDate: lesson.date, lessonId: lesson.id, cancellationKind: "holiday", reason: DRY_RUN_REASON, expectedKind: "centre" }, { dryRun: true, signal });
+  // FRONT-TAILS-2 Г1: BOTH directions ask the same dry run (the OTHER kind of the current one): «по вине центра» → «праздник» (what is taken away) and «праздник» → «по вине центра» (`centre_text`: what is credited)
+  const askKind = mode === "kind" && lesson !== null && changeKind !== null && kind !== changeKind;
+  const kindPreview = useMoneyPreview(askKind && lesson ? `${groupId}|${lesson.id}|${lesson.date}|kind|${kind}` : null, (signal) => {
+    if (!lesson || !changeKind) return Promise.reject(new Error("no lesson"));
+    return orgApi.changeCancellationKind(groupId, { lessonDate: lesson.date, lessonId: lesson.id, cancellationKind: kind, reason: DRY_RUN_REASON, expectedKind: changeKind }, { dryRun: true, signal });
   });
   const [debtsFresh, setDebtsFresh] = useState<{ block: IssuedBlock; message: string } | null>(null);
   const previewAnswer = mode === "kind" ? (askKind && kindPreview.preview.status === "ready" ? kindPreview.preview.answer : null) : mode === "restore" && restorePreview.preview.status === "ready" ? restorePreview.preview.answer : null;
@@ -154,7 +155,7 @@ export function LessonActionSheet({
   const issued: IssuedBlock | null = mode === "kind" ? (debtsFresh?.block ?? kindView?.issued ?? null) : mode === "restore" ? (debtsFresh?.block ?? issuedOfAnswer(previewAnswer)) : null;
   const removal = kindView?.removal ?? null;
   const kindWaits = askKind && kindPreview.preview.status !== "ready";
-  // DAYOFF-2А ЭФ2: a refusal that a repeat cannot change - the sentence of the server and «Назад»; no field to fill in, no promise
+  // DAYOFF-2А ЭФ2: a refusal that a repeat cannot change - the sentence of the server and «Закрыть» (it closes the sheet); no field to fill in, no promise
   const refused = (mode === "restore" && isFinalRefusal(restorePreview.preview)) || (mode === "kind" && askKind && isFinalRefusal(kindPreview.preview));
   // DAYOFF-2А Э3: a lesson cancelled by a LIVE day off is given back by the day off itself (a lesson to come: «отмените выходной»; the link is the money right's)
   const byDayOff = cancellationKind === "day_off";
@@ -303,7 +304,7 @@ export function LessonActionSheet({
       footerClassName={MODAL_ACTIONS_FOOTER_CLASS}
       footer={mode === "menu"
         ? <ModalActions primary={null} onCancel={close} />
-        : refused ? <ModalActions primary={null} onCancel={() => { setMode("menu"); setError(null); }} cancelLabel="Назад" />
+        : refused ? <ModalActions primary={null} onCancel={close} cancelLabel="Закрыть" />
         : (
           <ModalActions
             primary={mode === "cancel" ? SCHEDULE_ACTION_LABEL.cancel : mode === "kind" ? labelWithDebt(CHANGE_KIND_BUTTON, issued, "Сохранить") : mode === "restore" ? labelWithDebt(SCHEDULE_ACTION_LABEL.restore, issued) : SCHEDULE_ACTION_LABEL.reschedule}
@@ -445,7 +446,7 @@ export function LessonActionSheet({
             </div>
           )}
 
-          {mode !== "menu" && reasonProblem && <p data-testid="reason-hint" className="text-xs text-slate-500">{reasonProblem}</p>}
+          {mode !== "menu" && !refused && reasonProblem && <p data-testid="reason-hint" className="text-xs text-slate-500">{reasonProblem}</p>}
 
           {error && (
             <div role="alert" className="space-y-1.5">
@@ -458,7 +459,7 @@ export function LessonActionSheet({
       {lesson && (
         <>
           <LessonReturnDialog
-            target={returning === "held" ? { groupId, lessonId: lesson.id, lessonDate: lesson.date } : null}
+            target={returning === "held" ? { groupId, lessonId: lesson.id, lessonDate: lesson.date, subtitle: returnLessonSubtitle(title, lesson.date, lessonStart, lessonEnd) } : null}
             aboveLessonPanel={aboveLessonPanel}
             onClose={() => setReturning(null)}
             onStale={onReload}
@@ -471,7 +472,7 @@ export function LessonActionSheet({
             onDone={(result, done) => { setReturning(null); onChanged(undoToastText(done.money, done.teacherName, movedByOf(result)), []); }}
           />
           <ReturnToReviewDialog
-            target={returning === "review" ? { groupId, lessonId: lesson.id, lessonDate: lesson.date } : null}
+            target={returning === "review" ? { groupId, lessonId: lesson.id, lessonDate: lesson.date, subtitle: returnLessonSubtitle(title, lesson.date, lessonStart, lessonEnd) } : null}
             aboveLessonPanel={aboveLessonPanel}
             onClose={() => setReturning(null)}
             onDone={(result, target) => { setReturning(null); onChanged(returnReviewDoneText(target.lessonDate), toastWithEffects(result).details); }}

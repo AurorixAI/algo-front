@@ -109,7 +109,7 @@ import { canManageMoney, movedByOf, toastWithEffects } from "@/lib/money-effects
 import { periodClosedOf, REOPENED_THEN_REPEAT, type PeriodClosedInfo } from "@/lib/closed-period";
 import { effectsAllowConfirm } from "@/lib/money-preview";
 import { useMoneyPreview } from "@/lib/use-money-preview";
-import { RETURN_LESSON_LABEL, RETURN_TO_REVIEW_LABEL, returnDoneText, returnReviewDoneText } from "@/lib/lesson-return";
+import { RETURN_LESSON_LABEL, RETURN_TO_REVIEW_LABEL, returnDoneText, returnLessonSubtitle, returnReviewDoneText } from "@/lib/lesson-return";
 import { RECONCILE_DONE_TEXT } from "@/lib/lesson-reconcile";
 import { BACKDATED_LABEL, backdatedHintLines, correctionChipLabel, correctionHintLines } from "@/lib/attendance-corrections";
 import { nobodyCameQuestion } from "@/lib/attendance-ops";
@@ -1352,7 +1352,7 @@ export function GroupAttendanceJournal({
       return;
     }
     if (action === "return") {
-      setReturnTarget({ groupId, lessonId: lesson.id, lessonDate: lesson.date });
+      setReturnTarget({ groupId, lessonId: lesson.id, lessonDate: lesson.date, subtitle: returnLessonSubtitle(groupName, lesson.date, lesson.startTime || lesson.start_time, lesson.endTime) });
       return;
     }
     if (action === "undo_decision") {
@@ -1360,7 +1360,7 @@ export function GroupAttendanceJournal({
       return;
     }
     if (action === "return_review") {
-      setReviewTarget({ groupId, lessonId: lesson.id, lessonDate: lesson.date });
+      setReviewTarget({ groupId, lessonId: lesson.id, lessonDate: lesson.date, subtitle: returnLessonSubtitle(groupName, lesson.date, lesson.startTime || lesson.start_time, lesson.endTime) });
       return;
     }
     if (action === "withdraw") {
