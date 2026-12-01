@@ -1,0 +1,44 @@
+"use client";
+
+import Link from "next/link";
+import { lessonStamp, newestFirst, type NotCountedLesson } from "@/lib/my-payroll-profile";
+
+/** The id the link «не вошли N ↓» of the summary leads to. */
+export const NOT_COUNTED_ID = "my-not-counted";
+
+/** The journal of the group on the day of the lesson: the place where the teacher marks it (the server decides whether he still can - `can_mark`; its refusal is shown there in its own words). */
+export const journalHref = (item: Pick<NotCountedLesson, "groupId" | "date" | "lessonId">): string =>
+  `/teacher/groups/${encodeURIComponent(item.groupId)}?tab=attendance&month=${item.date.slice(0, 7)}&lesson=${encodeURIComponent(item.lessonId)}&date=${item.date}`;
+
+/**
+ * «Не вошли в зарплату · N»: every lesson of the month that is mine by the schedule (or that I held) and is not in the sum, with the reason in TWO lines - the server's `reason_text` and `next_text`
+ * («ждёт подтверждения центра», «отметку ставит администратор»).  The screen knows no list of reasons: the codes are not read for words; `can_mark` gives the link «Отметить» to the journal of the day.
+ * No row - no block.
+ */
+export function MyPayrollNotCounted({ items }: { items: NotCountedLesson[] }) {
+  if (items.length === 0) return null;
+  return (
+    <section aria-labelledby="my-not-counted-title" id={NOT_COUNTED_ID} data-testid="my-not-counted" className="scroll-mt-4 space-y-2">
+      <h2 id="my-not-counted-title" tabIndex={-1} className="text-base font-semibold text-slate-900 outline-none">Не вошли в зарплату · {items.length}</h2>
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-card border border-slate-200 bg-white">
+        {newestFirst(items).map((item) => (
+          <li key={`${item.groupId}|${item.date}|${item.lessonId}`} data-testid="my-not-counted-row" data-reason={item.reasonCode} className="grid gap-1 px-4 py-3 md:grid-cols-2 md:gap-x-4">
+            <div className="min-w-0">
+              <p className="text-sm tabular-nums text-slate-900">{lessonStamp(item.date, item.start)}</p>
+              {item.groupName && <p className="break-words text-xs leading-5 text-slate-600">{item.groupName}</p>}
+            </div>
+            <div className="min-w-0 md:text-right">
+              <p className="text-sm font-medium text-slate-900" data-testid="my-not-counted-reason">{item.reasonText}</p>
+              {(item.nextText || item.canMark) && (
+                <p className="flex flex-wrap items-center gap-x-3 text-xs leading-5 text-slate-600 md:justify-end">
+                  {item.nextText && <span data-testid="my-not-counted-next">{item.nextText}</span>}
+                  {item.canMark && <Link href={journalHref(item)} data-testid="my-not-counted-mark" className="inline-flex min-h-10 items-center rounded-lg text-sm font-semibold text-primary-700 md:min-h-0 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">Отметить</Link>}
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

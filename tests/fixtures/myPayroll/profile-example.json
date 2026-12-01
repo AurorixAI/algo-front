@@ -1,0 +1,269 @@
+{
+ "month": "2026-11",
+ "title": "Ноябрь 2026",
+ "state": "going",
+ "preliminary": true,
+ "text": "Предварительно: сумма может измениться до сохранения зарплаты",
+ "pay_basis": "held",
+ "rule_text": "В расчёт идут все ученики группы на дату урока, кроме пропусков по уважительной причине, подтверждённых центром.",
+ "total": 1175000,
+ "no_total_reason": null,
+ "lessons_held": 11,
+ "lessons_in_pay": 11,
+ "not_counted_count": 4,
+ "paid": null,
+ "balance": null,
+ "advance_taken": null,
+ "note": "Сумма может измениться: 1 урок без отметки, 1 отменённый урок ждёт подтверждения центра, 1 пропуск ждёт решения.",
+ "groups": [
+  {
+   "name": "Математика 7",
+   "kind": "group",
+   "kind_label": "Группа",
+   "substitution": false,
+   "lessons_count": 6,
+   "attended": 50,
+   "roster": 54,
+   "total": 975000,
+   "unit": {
+    "label": "За ученика на уроке",
+    "min": 18750,
+    "max": 18750
+   },
+   "lessons": [
+    {
+     "date": "2026-11-04",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-wed",
+     "one_off": false,
+     "present": 9,
+     "roster": 9,
+     "counted": 9,
+     "extra": [],
+     "amount": 168750
+    },
+    {
+     "date": "2026-11-06",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-fri",
+     "one_off": false,
+     "present": 8,
+     "roster": 9,
+     "counted": 9,
+     "extra": [
+      {
+       "kind": "unexcused",
+       "count": 1
+      }
+     ],
+     "amount": 168750
+    },
+    {
+     "date": "2026-11-09",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-mon",
+     "one_off": false,
+     "present": 7,
+     "roster": 9,
+     "counted": 8,
+     "extra": [
+      {
+       "kind": "excuse_pending",
+       "count": 1
+      }
+     ],
+     "amount": 150000
+    },
+    {
+     "date": "2026-11-11",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-wed",
+     "one_off": false,
+     "present": 9,
+     "roster": 9,
+     "counted": 9,
+     "extra": [],
+     "amount": 168750
+    },
+    {
+     "date": "2026-11-13",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-fri",
+     "one_off": false,
+     "present": 9,
+     "roster": 9,
+     "counted": 9,
+     "extra": [],
+     "amount": 168750
+    },
+    {
+     "date": "2026-11-18",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-wed",
+     "one_off": false,
+     "present": 8,
+     "roster": 9,
+     "counted": 8,
+     "extra": [],
+     "amount": 150000
+    }
+   ]
+  },
+  {
+   "name": "Азизов",
+   "kind": "individual",
+   "kind_label": "Индивидуально",
+   "substitution": false,
+   "lessons_count": 4,
+   "attended": 3,
+   "roster": 4,
+   "total": 100000,
+   "unit": {
+    "label": "За урок",
+    "min": 25000,
+    "max": 25000
+   },
+   "lessons": [
+    {
+     "date": "2026-11-05",
+     "start": "16:00",
+     "end": "17:00",
+     "lesson_id": "lesson-thu",
+     "one_off": false,
+     "present": 1,
+     "roster": 1,
+     "counted": 1,
+     "extra": [],
+     "amount": 25000
+    },
+    {
+     "date": "2026-11-12",
+     "start": "16:00",
+     "end": "17:00",
+     "lesson_id": "lesson-thu",
+     "one_off": false,
+     "present": 0,
+     "roster": 1,
+     "counted": 1,
+     "extra": [
+      {
+       "kind": "unexcused",
+       "count": 1
+      }
+     ],
+     "amount": 25000
+    },
+    {
+     "date": "2026-11-19",
+     "start": "16:00",
+     "end": "17:00",
+     "lesson_id": "lesson-thu",
+     "one_off": false,
+     "present": 1,
+     "roster": 1,
+     "counted": 1,
+     "extra": [],
+     "amount": 25000
+    },
+    {
+     "date": "2026-11-24",
+     "start": "15:00",
+     "end": "16:00",
+     "lesson_id": "one-off-8055f585564f47ef",
+     "one_off": true,
+     "present": 1,
+     "roster": 1,
+     "counted": 1,
+     "extra": [],
+     "amount": 25000
+    }
+   ]
+  },
+  {
+   "name": "Физика 9",
+   "kind": "group",
+   "kind_label": "Группа",
+   "substitution": true,
+   "lessons_count": 1,
+   "attended": 5,
+   "roster": 5,
+   "total": 100000,
+   "unit": {
+    "label": "За ученика на уроке",
+    "min": 20000,
+    "max": 20000
+   },
+   "lessons": [
+    {
+     "date": "2026-11-10",
+     "start": "12:00",
+     "end": "13:00",
+     "lesson_id": "lesson-tue",
+     "one_off": false,
+     "present": 5,
+     "roster": 5,
+     "counted": 5,
+     "extra": [],
+     "amount": 100000
+    }
+   ]
+  }
+ ],
+ "not_counted": [
+  {
+   "date": "2026-11-16",
+   "start": "17:00",
+   "end": "18:00",
+   "lesson_id": "lesson-mon",
+   "group_id": "c9497594-a965-5422-9a7a-fa7b55a164b8",
+   "group_name": "Математика 7",
+   "reason_code": "replaced",
+   "reason_text": "Провёл Ли С.",
+   "next_text": "урок в его зарплате",
+   "can_mark": false
+  },
+  {
+   "date": "2026-11-20",
+   "start": "17:00",
+   "end": "18:00",
+   "lesson_id": "lesson-fri",
+   "group_id": "c9497594-a965-5422-9a7a-fa7b55a164b8",
+   "group_name": "Математика 7",
+   "reason_code": "unmarked",
+   "reason_text": "Без отметки",
+   "next_text": null,
+   "can_mark": true
+  },
+  {
+   "date": "2026-11-23",
+   "start": "17:00",
+   "end": "18:00",
+   "lesson_id": "lesson-mon",
+   "group_id": "c9497594-a965-5422-9a7a-fa7b55a164b8",
+   "group_name": "Математика 7",
+   "reason_code": "cancel_pending",
+   "reason_text": "Отменён: Отключили свет",
+   "next_text": "ждёт подтверждения центра",
+   "can_mark": false
+  },
+  {
+   "date": "2026-11-25",
+   "start": "17:00",
+   "end": "18:00",
+   "lesson_id": "lesson-wed",
+   "group_id": "c9497594-a965-5422-9a7a-fa7b55a164b8",
+   "group_name": "Математика 7",
+   "reason_code": "moved",
+   "reason_text": "Перенесён на 27.11",
+   "next_text": null,
+   "can_mark": false
+  }
+ ],
+ "payouts": []
+}
