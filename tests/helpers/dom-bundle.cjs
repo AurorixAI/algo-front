@@ -1,5 +1,6 @@
 // A tiny bundler for the tests that need a REAL DOM (the events of a portal, the hooks that ask the server): it compiles TypeScript on the fly, follows the `require`s of the
 // entry (the project, `@/`, packages from node_modules) and returns ONE script for a page of headless Chromium.  No jsdom in the project, no webpack: ~60 lines.
+require("./fixed-clock.cjs");   // a single-file run (no --require) stands in the world day too
 const fs = require("node:fs");
 const path = require("node:path");
 const ts = require("typescript");

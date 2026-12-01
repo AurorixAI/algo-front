@@ -36,6 +36,7 @@ async function withMutation(relative, mutate, run) {
 }
 
 // ── the platform: clock, window, document ───────────────────────────────────────────────────────
+require("./fixed-clock.cjs");   // a single-file run (no --require) stands in the world day too
 const RealDate = Date;
 let fixedNow = null;
 class FakeDate extends RealDate {

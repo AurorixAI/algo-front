@@ -4,7 +4,7 @@ const path = require("node:path");
 const { bundle, root } = require("./dom-bundle.cjs");
 const { chromium } = require(path.join(root, "node_modules", "@playwright", "test"));
 
-const { WORLD_TODAY } = require("./fixed-clock.cjs");
+const { WORLD_TODAY, shiftDate } = require("./fixed-clock.cjs");   // shiftDate: the same shifted running Date as in the node process, sent to the page
 
 const ORIGIN = "http://localhost:8000";
 const cache = new Map();
@@ -12,23 +12,12 @@ const scriptOf = (entry) => { if (!cache.has(entry)) cache.set(entry, bundle(pat
 
 // FAKETIME / LD_PRELOAD (a probe that moves the REAL clock of the node processes, FRONT-CLOCK) must not reach the browser: its processes would crash under the library
 const browserEnv = () => { const env = { ...process.env }; delete env.LD_PRELOAD; delete env.FAKETIME; return env; };
-// runs in the page before its scripts: the clock of the page is the given moment and keeps running
-function shiftDate(moment) {
-  const RealDate = Date;
-  const offset = RealDate.parse(moment) - RealDate.now();
-  const shifted = () => RealDate.now() + offset;
-  let nowFn = shifted;
-  window.Date = new Proxy(RealDate, {
-    construct(target, args, newTarget) { return args.length === 0 ? Reflect.construct(target, [shifted()], newTarget) : Reflect.construct(target, args, newTarget); },
-    apply(target) { return new target(shifted()).toString(); },
-    get(target, key) { return key === "now" ? nowFn : Reflect.get(target, key, target); },
-    set(target, key, value) { if (key === "now") { nowFn = value; return true; } return Reflect.set(target, key, value, target); },
-  });
-}
-
 async function launch() { return chromium.launch({ env: browserEnv() }); }
 
 /**
+ * The day of the page: pass `today` (ISO day) - the page then stands at noon of that day.  A page without `today` lives in the world day of the tests with a RUNNING shifted clock;
+ * a test that needs its own day passes `today` and does not put `page.clock` over a page without it.
+ *
  * `answer(request)` -> `{ status?, json? }` for a request of the API; every request is written to `calls` as `{ method, path, query, headers, body }` (`path` without `/api/v1`).
  * `initScript` (a function or a string) is run in the page before any script of it. Anything not answered is a 404 - the test sees it in `calls`.
  */

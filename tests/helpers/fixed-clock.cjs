@@ -7,17 +7,34 @@ const WORLD_TODAY = "2026-11-27";
 const day = process.env.FRONT_TEST_TODAY || WORLD_TODAY;
 const NOON_TASHKENT = "T07:00:00Z";
 
-if (day !== "real" && !globalThis.__frontClockPinned) {
-  globalThis.__frontClockPinned = true;
+// ONE shifted Date for the node process and for the page (dom-page.cjs sends this function to the browser: it must stay self-contained).  It runs in `globalThis` (= `window` in a page).
+// The plain behaviour of `Date.now` is kept in every way a test can touch it: assignment, `Object.defineProperty(Date, "now", ...)`, `t.mock.method(Date, "now")` (reads the
+// descriptor, defines, restores by defining or deleting) and `delete Date.now` give the value back as written, a restored or deleted `now` is the shifted one again.
+function shiftDate(moment) {
   const RealDate = Date;
-  const offset = RealDate.parse(`${day}${NOON_TASHKENT}`) - RealDate.now();
+  const offset = RealDate.parse(moment) - RealDate.now();
   const shifted = () => RealDate.now() + offset;
-  let nowFn = shifted;   // a test may put its own `Date.now` (and give it back): the assignment is kept, as on the plain Date
+  let readNow = () => shifted;   // what `Date.now` reads as: the shifted function until a test puts its own
   globalThis.Date = new Proxy(RealDate, {
     construct(target, args, newTarget) { return args.length === 0 ? Reflect.construct(target, [shifted()], newTarget) : Reflect.construct(target, args, newTarget); },
     apply(target) { return new target(shifted()).toString(); },
-    get(target, key) { return key === "now" ? nowFn : Reflect.get(target, key, target); },
-    set(target, key, value) { if (key === "now") { nowFn = value; return true; } return Reflect.set(target, key, value, target); },
+    get(target, key) { return key === "now" ? readNow() : Reflect.get(target, key, target); },
+    set(target, key, value) { if (key === "now") { readNow = () => value; return true; } return Reflect.set(target, key, value, target); },
+    defineProperty(target, key, descriptor) {
+      if (key !== "now") return Reflect.defineProperty(target, key, descriptor);
+      if (descriptor.get) { const getter = descriptor.get; readNow = () => getter.call(globalThis.Date); } else if ("value" in descriptor) { const value = descriptor.value; readNow = () => value; }
+      return true;
+    },
+    deleteProperty(target, key) { if (key === "now") { readNow = () => shifted; return true; } return Reflect.deleteProperty(target, key); },
+    getOwnPropertyDescriptor(target, key) {
+      const own = Reflect.getOwnPropertyDescriptor(target, key);
+      return key === "now" && own ? { value: readNow(), writable: true, enumerable: own.enumerable, configurable: true } : own;
+    },
   });
 }
-module.exports = { WORLD_TODAY: day === "real" ? null : day };
+
+if (day !== "real" && !globalThis.__frontClockPinned) {
+  globalThis.__frontClockPinned = true;
+  shiftDate(`${day}${NOON_TASHKENT}`);
+}
+module.exports = { WORLD_TODAY: day === "real" ? null : day, shiftDate };

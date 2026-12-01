@@ -1,5 +1,6 @@
 // «Деньги-1», пакет А (front): the environment of the tests of the new screens - TypeScript on the fly, the `@/` alias, `next/*` stand-ins and a Modal that draws its content inline
 // (the real one is a portal), so a dialog can be rendered on the server and READ like a person reads it.
+require("./fixed-clock.cjs");   // a single-file run (no --require) stands in the world day too
 const fs = require("node:fs");
 const path = require("node:path");
 const ts = require("typescript");
