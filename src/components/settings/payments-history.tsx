@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { History } from "lucide-react";
 import { RegimeOutcome } from "@/components/money/regime-outcome";
 import { orgApi } from "@/lib/api";
+import { SCROLL_EDGE } from "@/lib/modal-layout";
 import { createRequestSequence } from "@/lib/request-sequence";
+import { useOverflows } from "@/lib/use-overflows";
 import { SETTINGS_HISTORY_EMPTY, SETTINGS_HISTORY_FAILED, SETTINGS_HISTORY_TITLE, settingsHistoryOf, type SettingsHistoryEntry } from "@/lib/settings-history";
 
 /**
@@ -50,30 +52,39 @@ export function PaymentsHistory({ refreshKey = "" }: { /** Changes when the sett
           ) : state.entries.length === 0 ? (
             <p className="text-xs text-slate-600">{SETTINGS_HISTORY_EMPTY}</p>
           ) : (
-            <ul className="max-h-96 divide-y divide-slate-200 overflow-y-auto overscroll-contain">
-              {state.entries.map((entry) => (
-                <li key={entry.id} className="py-2.5 text-[13px] leading-5" data-testid="history-entry">
-                  <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-slate-500">
-                    <span className="font-semibold text-slate-700">{entry.kind}</span>
-                    <span className="tabular-nums">{entry.when} · {entry.actor}</span>
-                  </p>
-                  <p className="mt-0.5 break-words text-slate-800">{entry.text}</p>
-                  {entry.regime && !entry.cancelled && <div className="mt-2"><RegimeOutcome impact={entry.regime} variant="journal" /></div>}
-                  {!entry.regime && entry.lines.length > 0 && (
-                    <details className="mt-1 text-xs text-slate-600">
-                      <summary className="cursor-pointer font-medium text-primary-700">Подробнее</summary>
-                      <ul className="mt-1 space-y-0.5">
-                        {entry.lines.map((line, index) => <li key={`${index}-${line}`} className="break-words">{line}</li>)}
-                        {entry.linesMore > 0 && <li className="text-slate-500">и ещё {entry.linesMore}</li>}
-                      </ul>
-                    </details>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <EntryList entries={state.entries} />
           )}
         </div>
       )}
     </section>
+  );
+}
+
+/** The records; a list that scrolls has a soft edge and a margin under the last record (a line is never cut by the edge of the card). */
+function EntryList({ entries }: { entries: SettingsHistoryEntry[] }) {
+  const ref = useRef<HTMLUListElement | null>(null);
+  const scrolls = useOverflows(ref);
+  return (
+    <ul ref={ref} style={scrolls ? SCROLL_EDGE : undefined} className="max-h-96 divide-y divide-slate-200 overflow-y-auto overscroll-contain pb-3" data-testid="history-list">
+      {entries.map((entry) => (
+        <li key={entry.id} className="py-2.5 text-[13px] leading-5" data-testid="history-entry">
+          <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-slate-500">
+            <span className="font-semibold text-slate-700">{entry.kind}</span>
+            <span className="tabular-nums">{entry.when} · {entry.actor}</span>
+          </p>
+          <p className="mt-0.5 break-words text-slate-800">{entry.text}</p>
+          {entry.regime && !entry.cancelled && <div className="mt-2"><RegimeOutcome impact={entry.regime} variant="journal" /></div>}
+          {!entry.regime && entry.lines.length > 0 && (
+            <details className="mt-1 text-xs text-slate-600">
+              <summary className="cursor-pointer font-medium text-primary-700">Подробнее</summary>
+              <ul className="mt-1 space-y-0.5">
+                {entry.lines.map((line, index) => <li key={`${index}-${line}`} className="break-words">{line}</li>)}
+                {entry.linesMore > 0 && <li className="text-slate-500">и ещё {entry.linesMore}</li>}
+              </ul>
+            </details>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

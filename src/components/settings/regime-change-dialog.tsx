@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { RefreshCw } from "lucide-react";
 import { orgApi } from "@/lib/api";
 import { EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL } from "@/lib/money-effects";
 import { accountingStartImpactLines } from "@/lib/payments";
-import { normalizeRegimeImpact, type RegimeImpact } from "@/lib/regime-preview";
+import { REGIME_CANCEL_COPY, REGIME_HINT_LINE, REGIME_NEUTRAL_TITLE, REGIME_WINDOW, STALE_LINE, normalizeRegimeImpact, regimeChangeKind, type RegimeImpact } from "@/lib/regime-preview";
 import { createRequestSequence } from "@/lib/request-sequence";
-import { REGIME_CANCEL_COPY, REGIME_HINT_LINE, REGIME_WAIT_WHY, REGIME_WINDOW, regimeChangeKind } from "@/lib/whatif";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
 import { RegimeOutcome } from "@/components/money/regime-outcome";
 import { Button } from "@/components/ui/button";
@@ -20,25 +20,32 @@ type Loaded = { impact: RegimeImpact; start: string[] };
 /**
  * REGIME-PREVIEW: the window between «Сохранить» of the payment settings and a change of the billing MODE.  The server is asked (`dry_run`) what the change does - who, from which day, how much -
  * and the answer is on screen before the button that makes it (`RegimeOutcome`, the same view as the journal).  The button waits for the answer; a failed calculation never lets the change be saved blind;
- * a refusal of the saving stands over the old (muted) calculation with the button «Пересчитать».  `onConfirm` gets the day of the calculation the person looked at.
+ * a refusal of the SERVER stands over the old (muted, locked) calculation with the button «Пересчитать»; a refusal of the FORM (nothing was sent) is only said.  `onConfirm` gets the day of the calculation
+ * the person looked at and whether the saving returns today's way.  The heading is neutral while the calculation runs and is put together with the content: it does not jump.
  */
-export function RegimeChangeDialog({ open, changes, body, saving, error, onConfirm, onClose }: {
+export function RegimeChangeDialog({ open, changes, body, saving, error, errorKind = "server", onConfirm, onClose }: {
   open: boolean;
   /** The part of the unsaved settings that touches the mode (`regimeChanges`). */
   changes: Record<string, unknown>;
   /** EXACTLY what «Сохранить» sends (the whole changed part of the section): the dry run is asked with it, so the calculation is the result that is saved. */
   body: Record<string, unknown>;
   saving: boolean;
+  /** The refusal of the saving; `server` = the answer of the server (the calculation may be old: «Пересчитать»), `form` = the check of the form (nothing was sent). */
   error?: string | null;
-  onConfirm: (computedOn: string | null) => void;
+  errorKind?: "server" | "form";
+  onConfirm: (computedOn: string | null, cancel: boolean) => void;
   onClose: () => void;
 }) {
   const [state, setState] = useState<{ loaded: Loaded | null; failed: boolean }>({ loaded: null, failed: false });
   const [nonce, setNonce] = useState(0);
   const [ignored, setIgnored] = useState<string | null>(null);
   const sequence = useRef(createRequestSequence());
+  // whether the window is the question of a RETURN: known after the first answer and kept while a new calculation runs (the heading and the width do not jump back)
+  const settledCancel = useRef<boolean | null>(null);
   const key = JSON.stringify(body);
   const kind = regimeChangeKind(changes);
+
+  useEffect(() => { if (open) settledCancel.current = null; }, [open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -49,6 +56,7 @@ export function RegimeChangeDialog({ open, changes, body, saving, error, onConfi
         if (!sequence.current.isCurrent(token)) return;
         const impact = normalizeRegimeImpact(answer.regime_impact);
         if (!impact) { setState({ loaded: null, failed: true }); return; }
+        settledCancel.current = impact.cancel_today;
         setState({ loaded: { impact, start: accountingStartImpactLines(answer.impact).filter((line) => line !== NO_DEBT_LINE) }, failed: false });
       })
       .catch(() => { if (sequence.current.isCurrent(token)) setState({ loaded: null, failed: true }); });
@@ -63,56 +71,57 @@ export function RegimeChangeDialog({ open, changes, body, saving, error, onConfi
   const recalc = useCallback(() => setNonce((value) => value + 1), []);
   const recalcAfterRefusal = useCallback(() => { setIgnored(error ?? null); recalc(); }, [error, recalc]);
   const { loaded, failed } = state;
-  const refused = Boolean(error) && error !== ignored && loaded !== null;
-  const cancel = loaded?.impact.cancel_today ?? false;
+  const shown = Boolean(error) && error !== ignored;
+  const refused = shown && errorKind === "server" && loaded !== null;
+  const formRefused = shown && errorKind === "form";
+  const cancel = loaded?.impact.cancel_today ?? settledCancel.current ?? false;
+  const settled = loaded !== null || settledCancel.current !== null;
   const copy = cancel ? REGIME_CANCEL_COPY : REGIME_WINDOW[kind];
   const primary = refused ? "Пересчитать" : copy.primary;
+  const title = settled ? copy.title : REGIME_NEUTRAL_TITLE;
 
   return (
     <Modal
       open={open}
-      title={copy.title}
+      title={title}
       description={cancel ? undefined : REGIME_HINT_LINE}
+      notice={(refused || formRefused) ? <Notice variant="error" title="Не сохранено" testId="regime-save-error">{error}</Notice> : undefined}
       onClose={onClose}
       busy={saving}
-      size="lg"
+      size={cancel ? "sm" : "lg"}
       footerClassName={CONFIRM_FOOTER_CLASS}
       footer={(
         <ConfirmFooter
           primary={primary}
-          onPrimary={refused ? recalcAfterRefusal : () => onConfirm(loaded?.impact.computed_on ?? null)}
+          onPrimary={refused ? recalcAfterRefusal : () => onConfirm(loaded?.impact.computed_on ?? null, cancel)}
           busy={saving}
           disabled={!loaded}
-          why={REGIME_WAIT_WHY}
-          whyId="regime-why"
-          cancelLabel={cancel ? "Оставить смену" : undefined}
+          cancelLabel={cancel ? REGIME_CANCEL_COPY.keep : undefined}
           onCancel={onClose}
           testId="regime-confirm"
         />
       )}
     >
       <div className="space-y-3 pb-2" data-testid="regime-window">
-        {refused && (
-          <Notice variant="error" title="Не сохранено" testId="regime-save-error">{error}</Notice>
-        )}
         {failed ? (
           <Notice
             variant="error"
             title="Не удалось посчитать"
             testId="regime-failed"
-            action={<Button variant="secondary" onClick={recalc} data-testid="regime-retry">{EFFECTS_RETRY_LABEL}</Button>}
+            action={<Button variant="secondary" icon={<RefreshCw className="h-4 w-4" aria-hidden="true" />} onClick={recalc} data-testid="regime-retry">{EFFECTS_RETRY_LABEL}</Button>}
           >
             Сохранять без расчёта нельзя — настройки не изменены
           </Notice>
         ) : !loaded ? (
-          <div role="status" aria-busy="true" data-testid="regime-skeleton" className="space-y-2">
+          // the two lines have the height of the head of the answer (the sentence and the quiet line): the window does not jump when it arrives
+          <div role="status" aria-busy="true" data-testid="regime-skeleton" className="space-y-3">
             <span className="sr-only">{EFFECTS_LOADING_TEXT}</span>
-            <SkeletonLine className="w-3/4" />
-            <SkeletonLine className="w-1/2" />
-            <SkeletonLine className="w-2/3" />
+            <div className="flex h-5 items-center"><SkeletonLine className="w-3/4" /></div>
+            <div className="flex h-5 items-center"><SkeletonLine className="w-1/2" /></div>
           </div>
         ) : (
           <>
+            {refused && <p className="text-sm font-medium text-slate-700" data-testid="regime-stale-line">{STALE_LINE}</p>}
             <RegimeOutcome impact={loaded.impact} stale={refused} />
             {loaded.start.length > 0 && (
               <ul className="space-y-0.5 border-t border-slate-200 pt-2 text-sm text-slate-700" data-testid="regime-start-impact">

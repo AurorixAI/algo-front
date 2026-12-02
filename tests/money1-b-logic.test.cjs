@@ -58,9 +58,9 @@ test("Б3: the totals of the server, individual prices apart, a truncated list s
 });
 
 test("Б3 (REGIME-PREVIEW): the kind of the window; the answer is read into sections / rows / special; an old record has no outcome; the numbers of a lesson and the words are the server's", () => {
-  assert.equal(W.regimeChangeKind({ billing_day: 10 }), "day");
-  assert.equal(W.regimeChangeKind({ period_mode: "lessons" }), "mode");
-  assert.equal(W.regimeChangeKind({ lessons_per_payment: 8 }), "package");
+  assert.equal(RP.regimeChangeKind({ billing_day: 10 }), "day");
+  assert.equal(RP.regimeChangeKind({ period_mode: "lessons" }), "mode");
+  assert.equal(RP.regimeChangeKind({ lessons_per_payment: 8 }), "package");
   const real = RP.normalizeRegimeImpact(RF.read("preview-example.json"));
   assert.ok(real && real.sections.length === 2 && real.sections[0].rows[0].after_first.amount === 485000, "the real answer of the server is read");
   assert.equal(RP.normalizeRegimeImpact({ text: "old", items: [] }), null, "no `sections` - an old record keeps its old look");

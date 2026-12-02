@@ -23,6 +23,7 @@ import {
 } from "./payments";
 import { addIsoDays, daysBetween, daysBetweenInclusive, formatDayMonthRu } from "./business-time";
 import { daysLabel, daysWord, lessonsWord, pluralRu } from "./plural";
+import { REGIME_HINT_LINE } from "./regime-preview";
 import { effectsOfAnswer, type TransferEffects } from "./transfer-effects";
 import { othersOf, recalcOf, resultMoneyLines, type RecalcBlock } from "./paytails-contract";
 
@@ -1017,8 +1018,8 @@ export function priceEndedText(groupAmount: number | null | undefined): string {
 
 // ── F12: the billing mode starts from the next period ──────────────────────
 
-/** The hint under the billing-mode choice. */
-export const REGIME_HINT = "Новый режим начнёт действовать для каждого ученика с начала его следующего периода — идущие периоды не меняются.";
+/** The hint under the billing-mode choice: the same words as the subtitle of the window (`REGIME_HINT_LINE` of regime-preview.ts: one rule, one text). */
+export const REGIME_HINT = REGIME_HINT_LINE;
 
 /** The keys of the payment settings that change the billing MODE (not the warnings or the start of the accounting). */
 export const REGIME_KEYS = ["period_mode", "billing_anchor", "billing_day", "lessons_per_payment"] as const;

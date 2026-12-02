@@ -55,7 +55,7 @@ export function settingsHistoryOf(raw: unknown): SettingsHistoryEntry[] {
       lines: all.map((line) => tidyMoneyText(line)),
       linesMore: Number.isFinite(total) && total > all.length ? total - all.length : 0,
       regime: normalizeRegimeImpact(details),
-      cancelled: r.kind === "cancel" || details.kind === "cancel",
+      cancelled: details.kind === "cancel",
     };
   });
 }

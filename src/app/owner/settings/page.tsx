@@ -52,6 +52,7 @@ import { CentreCancelSetting, PackageCancelHint } from "@/components/payments/ce
 import { DaysOffPanel } from "@/components/schedule/days-off-panel";
 import { openingsHref } from "@/lib/openings";
 import { CANCELLED_LESSON_TEXT, REGIME_HINT, regimeChanges } from "@/lib/payments-logica";
+import { REGIME_CANCEL_COPY, REGIME_WINDOW, regimeChangeKind } from "@/lib/regime-preview";
 import { RegimeChangeDialog } from "@/components/settings/regime-change-dialog";
 import { PaymentsHistory } from "@/components/settings/payments-history";
 import { effectLines, effectLineTexts, moneyEffectsOf } from "@/lib/money-effects";
@@ -86,7 +87,8 @@ const labelClasses = "block text-sm font-semibold text-slate-700 mb-1.5";
 
 const numberInputClasses = `${inputClasses} !w-24`;
 
-type SaveState = { saving: boolean; saved: boolean; error: string | null };
+/** `formError`: the refusal is the check of the form (nothing was sent), not an answer of the server. */
+type SaveState = { saving: boolean; saved: boolean; error: string | null; formError?: boolean };
 const IDLE_SAVE: SaveState = { saving: false, saved: false, error: null };
 
 /**
@@ -99,6 +101,8 @@ function usePaymentSettingsDraft(enabled: boolean) {
   const [loaded, setLoaded] = useState<PaymentSettings>(DEFAULT_PAYMENT_SETTINGS);
   const [form, setForm] = useState<PaymentSettings>(DEFAULT_PAYMENT_SETTINGS);
   const [saves, setSaves] = useState<Record<PaymentSettingsScope, SaveState>>({ payments: IDLE_SAVE, attendance: IDLE_SAVE });
+  /** Counts the changes the PERSON makes to the form (not the ones a saving writes back): a notice about a saved change goes out at the next one. */
+  const [edits, setEdits] = useState(0);
   const refreshSummary = usePaymentsSummary((state) => state.refresh);
 
   useEffect(() => {
@@ -119,7 +123,11 @@ function usePaymentSettingsDraft(enabled: boolean) {
   const patch = (scope: PaymentSettingsScope, next: Partial<PaymentSettings>) => {
     setSaves((previous) => ({ ...previous, [scope]: IDLE_SAVE }));
     setForm((previous) => ({ ...previous, ...next }));
+    setEdits((count) => count + 1);
   };
+
+  /** A refusal that was left from before does not belong to what the person opens next. */
+  const dismiss = (scope: PaymentSettingsScope) => setSaves((previous) => ({ ...previous, [scope]: IDLE_SAVE }));
 
   const setSave = (scope: PaymentSettingsScope, state: SaveState) =>
     setSaves((previous) => ({ ...previous, [scope]: state }));
@@ -127,7 +135,7 @@ function usePaymentSettingsDraft(enabled: boolean) {
   /** `true` when the settings are saved (or there was nothing to save); the window of a change of the mode closes only then. */
   const save = async (scope: PaymentSettingsScope, extra: Partial<PaymentSettingsUpdate> = {}): Promise<boolean> => {
     const problem = validatePaymentSettings(form, scope);
-    if (problem) { setSave(scope, { saving: false, saved: false, error: problem }); return false; }
+    if (problem) { setSave(scope, { saving: false, saved: false, error: problem, formError: true }); return false; }
     // Only the fields this section shows: a hidden leftover (the other model's size, say) is not sent.
     const keys = scope === "payments" ? paymentsScopeKeys(paymentModelOf(form)) : ATTENDANCE_SCOPE_KEYS;
     const changes = diffPaymentSettings(loaded, form, keys);
@@ -156,7 +164,7 @@ function usePaymentSettingsDraft(enabled: boolean) {
     }
   };
 
-  return { status, form, loaded, saves, patch, save };
+  return { status, form, loaded, saves, edits, patch, dismiss, save };
 }
 
 type PaymentSettingsDraft = ReturnType<typeof usePaymentSettingsDraft>;
@@ -281,13 +289,17 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
   const saveBody = diffPaymentSettings(loaded, form, paymentsScopeKeys(model)) as Record<string, unknown>;
   // Money-1 B3: «Сохранить» of a change of the mode opens the window that says, per student, what it does (the dry run is asked inside it)
   const [regimeOpen, setRegimeOpen] = useState(false);
-  const saveSection = () => { if (regimeChanged) setRegimeOpen(true); else void draft.save("payments").then(afterSave); };
-  const [regimeSaved, setRegimeSaved] = useState(false);
+  // the window opens clean: a refusal of an earlier attempt is not shown in it
+  const saveSection = () => { if (regimeChanged) { draft.dismiss("payments"); setRegimeOpen(true); } else void draft.save("payments").then(afterSave); };
+  // the words of the notice about a saved change name WHAT was changed (a way, a day, a size of a package, a return); it goes out at the next change of the form
+  const [regimeSaved, setRegimeSaved] = useState<string | null>(null);
   // the day of the calculation the owner looked at goes with the saving: a calculation that went stale is refused by the server
-  const confirmRegime = (computedOn: string | null) => {
-    void draft.save("payments", computedOn ? { preview_computed_on: computedOn } : {}).then(afterSave).then((ok) => { if (ok) { setRegimeOpen(false); setRegimeSaved(true); } });
+  const confirmRegime = (computedOn: string | null, cancel: boolean) => {
+    if (state.saving) return;
+    const saved = cancel ? REGIME_CANCEL_COPY.saved : REGIME_WINDOW[regimeChangeKind(regimeDiff)].saved;
+    void draft.save("payments", computedOn ? { preview_computed_on: computedOn } : {}).then(afterSave).then((ok) => { if (ok) { setRegimeOpen(false); setRegimeSaved(saved); } });
   };
-  useEffect(() => { if (regimeChanged) setRegimeSaved(false); }, [regimeChanged]);
+  useEffect(() => { setRegimeSaved(null); }, [draft.edits]);
   const patch = (next: Partial<PaymentSettings>) => draft.patch("payments", next);
   const choose = (key: PaymentModel) => patch(paymentModelPatch(key));
   const payDueMaxDays = usePaymentsSummary((summary) => summary.payDueMaxDays);
@@ -304,7 +316,7 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
       saving={state.saving}
       saved={state.saved}
     >
-      <RegimeChangeDialog open={regimeOpen} changes={regimeDiff} body={saveBody} saving={state.saving} error={state.error} onConfirm={confirmRegime} onClose={() => setRegimeOpen(false)} />
+      <RegimeChangeDialog open={regimeOpen} changes={regimeDiff} body={saveBody} saving={state.saving} error={state.error} errorKind={state.formError ? "form" : "server"} onConfirm={confirmRegime} onClose={() => setRegimeOpen(false)} />
       <AccountingStartLine
         loaded={loaded.accounting_start_date ?? null}
         value={form.accounting_start_date ?? null}
@@ -416,7 +428,7 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
         </button>
       </div>
 
-      {regimeSaved && <Notice variant="info" testId="regime-saved" role="status">Способ оплаты изменён</Notice>}
+      {regimeSaved && <Notice variant="info" testId="regime-saved" role="status">{regimeSaved}</Notice>}
       <PaymentsHistory refreshKey={loaded.updated_at ?? ""} />
 
       {state.error && !regimeOpen && (

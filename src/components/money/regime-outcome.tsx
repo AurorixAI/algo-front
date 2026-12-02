@@ -1,68 +1,99 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { type HTMLAttributes, type ReactNode } from "react";
 import { Chip } from "@/components/ui/chip";
 import { Disclosure } from "@/components/ui/disclosure";
 import { HelpHint } from "@/components/ui/help-hint";
 import {
-  REASON_CHIP, REASON_WHY, SPECIAL_FLAT_MAX, alreadyNewLine, basisLine, computedLine, hasSums, isPackageRow, lessonVerdict, moreGroupsLabel, reasonCountText, replacesLine,
-  rowCells, sectionRight, sectionTitle, specialGroups, specialText, specialTitle, splitRows, studentsText, unchangedLine,
-  type RegimeImpact, type RegimeRow, type RegimeSection, type RegimeSpecial,
+  REASON_CHIP, REASON_WHY, SPECIAL_FLAT_MAX, alreadyNewLine, basisLine, cancelRows, computedLine, generalSpecial, hasSums, isPackageRow, moreGroupsLabel, packageBlocks, packageCells,
+  packageStartWords, pendingMore, pendingParts, reasonCountText, replacesLine, rowCells, sectionHeading, sectionRight, specialCount, specialGroups, specialHeading, specialText, splitRows, studentsText,
+  unchangedLine,
+  type Heading, type PendingGroup, type RegimeImpact, type RegimeReason, type RegimeRow, type RegimeSection, type RegimeSpecial, type Verdict,
 } from "@/lib/regime-preview";
 
 /**
  * REGIME-PREVIEW: THE one view of the outcome of a change of the way of payment - the window «Изменить способ оплаты?» and the record of the journal of the settings draw the same answer
- * the same way.  The head sentence, the sums, the dates and the words of a part are the server's (143).  Rows are groups with ONE outcome, in three columns «Группа / Без смены / После смены»
- * (a column under another on a phone); the names are ALWAYS behind the fold «Ученики»; the amber is only for a lesson that gets dearer.
- * `variant="journal"`: the sentence over it is the record's own text, so the head and the quiet lines are not drawn again.
+ * the same way.  The head sentence, the sums, the dates, the words of a part and of a unit are the server's (143).  Rows are groups with ONE outcome, in three columns («Группа / Без смены / После смены»,
+ * a package: «Группа / Было / Станет»; on a phone the two value columns stand side by side under the name); the names are ALWAYS behind the fold «Ученики»; the amber is only for a lesson that gets dearer.
+ * `variant="journal"`: the sentence over it is the record's own text, so the head and the quiet lines are not drawn again; «Не по общему правилу» is folded.
+ * `stale`: the calculation was refused as old - it is muted and not reachable by the keyboard (`inert`).
  */
 export function RegimeOutcome({ impact, variant = "window", stale = false, testId = "regime-outcome" }: { impact: RegimeImpact; variant?: "window" | "journal"; stale?: boolean; testId?: string }) {
   const journal = variant === "journal";
   const packageOnly = impact.sections.length > 0 && impact.sections.every((s) => s.rows.every(isPackageRow));
   const hasPackage = impact.sections.some((s) => s.rows.some(isPackageRow)) || impact.special.some((s) => s.reason === "package_running");
   const basis = journal ? null : basisLine(impact, hasPackage);
-  const computed = hasSums(impact) ? computedLine(impact) : null;
+  const computed = hasSums(impact) ? computedLine(impact, variant) : null;
+  // React 18 writes `inert` only as a string (the types say boolean, which React 18 would drop): the attribute makes the muted calculation unreachable for the keyboard and the pointer
+  const inert = stale ? ({ inert: "" } as unknown as HTMLAttributes<HTMLDivElement>) : {};
+  const root = `space-y-3 text-sm leading-5 text-slate-700 ${stale ? "opacity-60" : ""}`;
+  if (impact.cancel_today && !journal) {
+    return (
+      <div className={root} data-testid={testId} data-stale={stale ? "true" : undefined} {...inert}>
+        <p className="text-sm font-medium text-slate-900" data-testid="regime-summary">{impact.text}</p>
+        {cancelRows(impact).length > 0 && <ul className="divide-y divide-slate-100" data-testid="regime-cancel-rows">{cancelRows(impact).map((s) => <SpecialRow key={s.membership_id || s.student_name} s={s} chip />)}</ul>}
+      </div>
+    );
+  }
   return (
-    <div className={`space-y-3 text-sm leading-5 text-slate-700 ${stale ? "opacity-60" : ""}`} data-testid={testId} data-stale={stale ? "true" : undefined}>
+    <div className={root} data-testid={testId} data-stale={stale ? "true" : undefined} {...inert}>
       {impact.replaces_today && !journal && <p className="text-slate-600" data-testid="regime-replaces">{replacesLine(impact.replaces_today)}</p>}
       {!journal && impact.text && <p className="text-sm font-medium text-slate-900" data-testid="regime-summary">{impact.text}</p>}
       {basis && (
-        <p className="flex items-center gap-1 text-slate-600" data-testid="regime-basis">
-          <span>{basis.text}</span>
-          <HelpHint text={basis.hint} testId="regime-basis-hint" />
+        <p className="text-slate-600" data-testid="regime-basis">
+          <span data-testid="regime-basis-text">{basis.text}</span>{" "}
+          <HelpHint text={basis.hint} testId="regime-basis-hint" side="below" />
         </p>
       )}
       {impact.unchanged_students > 0 && <p className="text-slate-600" data-testid="regime-unchanged">{unchangedLine(impact.unchanged_students)}</p>}
-      {impact.already_on_new_students > 0 && <p className="text-slate-600" data-testid="regime-already-new">{alreadyNewLine(impact.already_on_new_students)}</p>}
-      {impact.sections.map((section) => <Section key={section.switch_on} section={section} flat={packageOnly} />)}
-      {impact.special_total > 0 && <Special impact={impact} />}
+      {impact.already_on_new_students > 0 && <p className="pb-2 text-slate-600" data-testid="regime-already-new">{alreadyNewLine(impact.already_on_new_students)}</p>}
+      {impact.sections.map((section) => <Section key={section.switch_on} section={section} flat={packageOnly} startPerRow={packageStartsDiffer(impact)} />)}
+      {!journal && <PendingParts impact={impact} />}
+      {specialCount(impact) > 0 && (journal ? <SpecialFolded impact={impact} /> : <Special impact={impact} />)}
       {computed && <p className="text-xs text-slate-500" data-testid="regime-computed">{computed}</p>}
     </div>
   );
 }
 
-function Section({ section, flat }: { section: RegimeSection; flat: boolean }) {
+/** The package says when it starts in the quiet line when every group starts it the same way, and in the rows when they differ. */
+const packageStartsDiffer = (impact: RegimeImpact): boolean => new Set(impact.sections.flatMap((s) => s.rows.map((r) => r.package_from)).filter(Boolean)).size > 1;
+
+/** A heading of a part of the list: the name is bold, the count after the dot is quiet. */
+function PartHeading({ heading, testId, right }: { heading: Heading; testId: string; right?: string }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 pb-1">
+      <h3 className="text-sm" data-testid={testId}><HeadingText heading={heading} /></h3>
+      {right && <p className="text-xs text-slate-500">{right}</p>}
+    </div>
+  );
+}
+
+// the three columns of a row; on a phone the group stands over the two values, which stand side by side
+const COLS = "grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.35fr)]";
+const NAME_CELL = "col-span-2 min-w-0 sm:col-span-1";
+
+function ColumnHeads({ cols }: { cols: [string, string, string] }) {
+  return (
+    <div aria-hidden="true" className={`hidden border-b border-slate-200 pb-1 text-xs text-slate-500 sm:grid sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.35fr)] sm:gap-x-4`}>
+      {cols.map((name) => <span key={name}>{name}</span>)}
+    </div>
+  );
+}
+
+function Caption({ children }: { children: ReactNode }) {
+  return <span data-col-caption="" className="mb-0.5 block text-xs text-slate-500 sm:hidden">{children}</span>;
+}
+
+function Section({ section, flat, startPerRow }: { section: RegimeSection; flat: boolean; startPerRow: boolean }) {
   const { shown, rest } = splitRows(section.rows);
-  const package_ = flat;
   return (
     <section data-testid="regime-section" data-switch={section.switch_on}>
-      {!flat && (
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 pb-1">
-          <h3 className="text-sm font-semibold text-slate-900" data-testid="regime-section-title">{sectionTitle(section)}</h3>
-          <p className="text-xs text-slate-500">{sectionRight(section)}</p>
-        </div>
-      )}
-      <div aria-hidden="true" className={`hidden border-b border-slate-200 pb-1 text-xs text-slate-500 sm:grid ${package_ ? "sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : COLS}`}>
-        <span>Группа</span>
-        {!package_ && <><span>Без смены</span><span>После смены</span></>}
-      </div>
-      <ul className="divide-y divide-slate-100">
-        {shown.map((row, index) => <GroupRow key={`${row.group_id}-${index}`} row={row} />)}
-      </ul>
+      {!flat && <PartHeading heading={sectionHeading(section)} testId="regime-section-title" right={sectionRight(section)} />}
+      <RowsTable rows={shown} startPerRow={startPerRow} />
       {rest.length > 0 && (
         <div data-testid="regime-more-groups">
-          <Disclosure label={moreGroupsLabel(rest.length)} ariaLabel={`Показать: ${moreGroupsLabel(rest.length).toLowerCase()}`}>
-            <ul className="divide-y divide-slate-100 text-sm text-slate-700">{rest.map((row, index) => <GroupRow key={`${row.group_id}-r${index}`} row={row} />)}</ul>
+          <Disclosure label={moreGroupsLabel(rest.length)} ariaLabel={`${moreGroupsLabel(rest.length)}: показать`}>
+            <RowsTable rows={rest} startPerRow={startPerRow} />
           </Disclosure>
         </div>
       )}
@@ -70,85 +101,224 @@ function Section({ section, flat }: { section: RegimeSection; flat: boolean }) {
   );
 }
 
-const COLS = "gap-x-4 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.35fr)]";
+/** The rows of a part of the list: a package has its verdict over its columns (one per lesson price), the others have «Без смены / После смены». */
+function RowsTable({ rows, startPerRow }: { rows: RegimeRow[]; startPerRow: boolean }) {
+  const packages = rows.filter(isPackageRow);
+  const others = rows.filter((row) => !isPackageRow(row));
+  return (
+    <>
+      {packageBlocks(packages).map((block, index) => (
+        <div key={index} className="space-y-1" data-testid="regime-package-block">
+          <VerdictLine verdict={block.verdict} />
+          <ColumnHeads cols={["Группа", "Было", "Станет"]} />
+          <ul className="divide-y divide-slate-100">{block.rows.map((row, i) => <PackageRow key={`${row.group_id}-${i}`} row={row} startPerRow={startPerRow} />)}</ul>
+        </div>
+      ))}
+      {others.length > 0 && (
+        <>
+          <ColumnHeads cols={["Группа", "Без смены", "После смены"]} />
+          <ul className="divide-y divide-slate-100">{others.map((row, i) => <GroupRow key={`${row.group_id}-${i}`} row={row} />)}</ul>
+        </>
+      )}
+    </>
+  );
+}
 
-function Caption({ children }: { children: ReactNode }) {
-  return <span data-col-caption="" className="mb-0.5 block text-xs text-slate-500 sm:hidden">{children}</span>;
+/** «Урок подорожает: ≈ 53 846 → 58 333 сум» over the table; the amber change stands at the right in its own column from `sm` (under the line on a phone) - always in the same place. */
+function VerdictLine({ verdict }: { verdict: Verdict | null }) {
+  if (!verdict) return <p className="font-semibold text-slate-900" data-testid="regime-verdict">Цена урока та же</p>;
+  return (
+    <div className="grid gap-x-3 gap-y-0.5 pb-1 sm:grid-cols-[minmax(0,1fr)_auto]" data-testid="regime-verdict">
+      <p className="font-semibold text-slate-900" data-testid="regime-verdict-title">{verdict.title}</p>
+      {verdict.delta && <p className={`font-medium tabular-nums sm:text-right ${verdict.rise ? "text-amber-800" : "text-slate-600"}`} data-testid="regime-verdict-delta">{verdict.delta}</p>}
+    </div>
+  );
+}
+
+function Names({ names, group }: { names: string[]; group: string }) {
+  return (
+    <Disclosure label="Ученики" ariaLabel={`Ученики группы ${group}`} testId="regime-names">
+      <ul className="text-sm leading-6 text-slate-700 sm:columns-2 sm:gap-x-6">
+        {names.map((name, index) => <li key={`${name}-${index}`} className="break-inside-avoid break-words" data-testid="regime-name">{name}</li>)}
+      </ul>
+    </Disclosure>
+  );
 }
 
 function GroupRow({ row }: { row: RegimeRow }) {
-  const package_ = isPackageRow(row);
-  const verdict = package_ ? lessonVerdict(row) : null;
   const cells = rowCells(row);
   return (
     <li className="py-3" data-testid="regime-row" data-group={row.group_id}>
-      <div className={`grid gap-y-2 ${package_ ? "sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-4" : COLS}`}>
-        <div className="min-w-0">
+      <div className={COLS}>
+        <div className={NAME_CELL}>
           <p className="break-words font-semibold text-slate-900">{row.group_name}</p>
           <p className="text-slate-600">{studentsText(row.students)}</p>
         </div>
-        {package_ ? (
-          <div className="min-w-0">
-            {verdict ? (
-              <p className="flex flex-wrap items-baseline justify-between gap-x-3" data-testid="regime-verdict">
-                <span className="font-semibold text-slate-900" data-testid="regime-verdict-title">{verdict.title}</span>
-                {verdict.delta && <span className={`font-medium tabular-nums ${verdict.rise ? "text-amber-800" : "text-slate-600"}`} data-testid="regime-verdict-delta">{verdict.delta}</span>}
-              </p>
-            ) : <p className="font-semibold text-slate-900">Цена урока та же</p>}
-            {row.package_from && <p className="text-slate-600">Пакет начнётся {row.package_from.charAt(0).toLowerCase() + row.package_from.slice(1)}</p>}
-          </div>
-        ) : (
-          <>
-            <div className="min-w-0 tabular-nums">
-              <Caption>Без смены</Caption>
-              <p className="text-slate-800">{cells.withoutSum}</p>
-              <p className="text-slate-600">{cells.withoutDates}</p>
-            </div>
-            <div className="min-w-0 tabular-nums">
-              <Caption>После смены</Caption>
-              <p className="font-semibold text-slate-900">{cells.afterSum}</p>
-              <p className="text-slate-600">{cells.afterDates}</p>
-              {cells.nextNote && <p className="text-slate-600">{cells.nextNote}</p>}
-            </div>
-          </>
-        )}
+        <div className="min-w-0 tabular-nums">
+          <Caption>Без смены</Caption>
+          <p className="text-slate-800">{cells.withoutSum}</p>
+          <p className="text-slate-600">{cells.withoutDates}</p>
+        </div>
+        <div className="min-w-0 tabular-nums">
+          <Caption>После смены</Caption>
+          <p className="font-semibold text-slate-900">{cells.afterSum}</p>
+          <p className="text-slate-600">{cells.afterDates}</p>
+          {cells.nextNote && <p className="text-slate-600">{cells.nextNote}</p>}
+        </div>
       </div>
-      <Disclosure label="Ученики" ariaLabel={`Показать учеников группы ${row.group_name}`} testId="regime-names">
-        <ul className="grid gap-x-6 text-sm leading-6 text-slate-700 sm:grid-cols-2">
-          {row.student_names.map((name, index) => <li key={`${name}-${index}`} className="break-words" data-testid="regime-name">{name}</li>)}
-        </ul>
-        {row.names_more > 0 && <p className="text-slate-500">и ещё {row.names_more}</p>}
-      </Disclosure>
+      <Names names={row.student_names} group={row.group_name} />
     </li>
   );
 }
 
+function PackageRow({ row, startPerRow }: { row: RegimeRow; startPerRow: boolean }) {
+  const cells = packageCells(row);
+  return (
+    <li className="py-3" data-testid="regime-row" data-group={row.group_id}>
+      <div className={COLS}>
+        <div className={NAME_CELL}>
+          <p className="break-words font-semibold text-slate-900">{row.group_name}</p>
+          <p className="text-slate-600">{studentsText(row.students)}</p>
+        </div>
+        <div className="min-w-0 tabular-nums">
+          <Caption>Было</Caption>
+          <p className="text-slate-800">{cells.price}</p>
+          <p className="text-slate-600">{cells.before}</p>
+        </div>
+        <div className="min-w-0 tabular-nums">
+          <Caption>Станет</Caption>
+          <p className="font-semibold text-slate-900">{cells.price}</p>
+          <p className="text-slate-600">{cells.after}</p>
+          {startPerRow && row.package_from && <p className="text-slate-600">{packageStartWords(row.package_from)}</p>}
+        </div>
+      </div>
+      <Names names={row.student_names} group={row.group_name} />
+    </li>
+  );
+}
+
+// ── a package that is still running: one line per group, the names behind «Ученики» ─────────────────
+
+function PendingParts({ impact }: { impact: RegimeImpact }) {
+  const parts = pendingParts(impact);
+  const more = pendingMore(impact);
+  if (parts.length === 0) return null;
+  return (
+    <>
+      {parts.map((part) => (
+        <section key={part.heading.main} data-testid="regime-pending">
+          <PartHeading heading={part.heading} testId="regime-pending-title" />
+          <ul className="divide-y divide-slate-100 border-t border-slate-200">{part.groups.map((group) => <PendingRow key={group.key} group={group} />)}</ul>
+        </section>
+      ))}
+      {more > 0 && <p className="text-slate-500">и ещё {more}</p>}
+    </>
+  );
+}
+
+function PendingRow({ group }: { group: PendingGroup }) {
+  return (
+    <li className="py-3" data-testid="regime-pending-row">
+      <div className="grid gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,0.7fr)_minmax(0,2.4fr)]">
+        <div className="min-w-0">
+          <p className="break-words font-semibold text-slate-900">{group.group_name}</p>
+          <p className="text-slate-600">{studentsText(group.names.length)}</p>
+        </div>
+        <div className="min-w-0 space-y-1">
+          <p className="text-slate-800">{group.words}</p>
+          {group.verdict && <VerdictLine verdict={group.verdict} />}
+        </div>
+      </div>
+      <Names names={group.names} group={group.group_name} />
+    </li>
+  );
+}
+
+// ── «Не по общему правилу» ─────────────────────────────────────────────────────────────────────────
+
+/** The window: few students - one line each with the chip; many - by reason, every reason folds its students. */
 function Special({ impact }: { impact: RegimeImpact }) {
-  const grouped = impact.special_total > SPECIAL_FLAT_MAX;
-  const hidden = impact.special_total - impact.special.length;
+  const count = specialCount(impact);
+  const grouped = count > SPECIAL_FLAT_MAX;
+  const rows = generalSpecial(impact);
+  const hidden = count - rows.length;
   return (
     <section data-testid="regime-special">
-      <h3 className="border-b border-slate-200 pb-1 text-sm font-semibold text-slate-900" data-testid="regime-special-title">{specialTitle(impact)}</h3>
+      <h3 className="border-b border-slate-200 pb-1 text-sm" data-testid="regime-special-title"><HeadingText heading={specialHeading(impact)} /></h3>
       {grouped ? (
         <div className="divide-y divide-slate-100">
           {specialGroups(impact).map((group) => (
-            <div key={group.reason} className="py-3" data-testid="regime-special-group" data-reason={group.reason}>
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="font-semibold text-slate-900">{reasonCountText(group.count)}</span><Chip size="sm" pill>{REASON_CHIP[group.reason]}</Chip></p>
-              <p className="mt-1 text-slate-600">{REASON_WHY[group.reason]}</p>
-              <Disclosure label={`Показать ${reasonCountText(group.rows.length)}`} ariaLabel={`Показать: ${reasonCountText(group.rows.length)}, ${REASON_CHIP[group.reason].toLowerCase()}`}>
-                <ul className="divide-y divide-slate-100 text-sm text-slate-700">
-                  {group.rows.map((s) => <SpecialRow key={s.membership_id || s.student_name} s={s} chip={false} />)}
-                </ul>
-                {group.count > group.rows.length && <p className="text-slate-500">и ещё {group.count - group.rows.length}</p>}
-              </Disclosure>
-            </div>
+            <SpecialGroup key={group.reason} reason={group.reason} count={group.count} rows={group.rows} folded />
           ))}
         </div>
       ) : (
-        <ul className="divide-y divide-slate-100">{impact.special.map((s) => <SpecialRow key={s.membership_id || s.student_name} s={s} chip />)}</ul>
+        <ul className="divide-y divide-slate-100">{rows.map((s) => <SpecialRow key={s.membership_id || s.student_name} s={s} chip />)}</ul>
       )}
       {!grouped && hidden > 0 && <p className="pt-1 text-slate-500">и ещё {hidden}</p>}
     </section>
+  );
+}
+
+function HeadingText({ heading }: { heading: Heading }) {
+  return (
+    <>
+      <span className="font-semibold text-slate-900">{heading.main}</span>
+      <span className="font-normal text-slate-500">{` · ${heading.count}`}</span>
+    </>
+  );
+}
+
+/** The journal: the title and the chips of the reasons with their numbers stay in view, the students are behind the fold. */
+function SpecialFolded({ impact }: { impact: RegimeImpact }) {
+  const groups = specialGroups(impact);
+  return (
+    <section data-testid="regime-special">
+      <h3 className="border-b border-slate-200 pb-1 text-sm" data-testid="regime-special-title"><HeadingText heading={specialHeading(impact)} /></h3>
+      <ul className="flex flex-wrap gap-1.5 py-2" data-testid="regime-special-chips">
+        {groups.map((group) => <li key={group.reason}><Chip size="sm" pill>{`${REASON_CHIP[group.reason]} · ${group.count}`}</Chip></li>)}
+      </ul>
+      <Disclosure label={`Показать ${reasonCountText(specialCount(impact))}`} ariaLabel={`Показать ${reasonCountText(specialCount(impact))}, не по общему правилу`} testId="regime-special-fold">
+        <div className="divide-y divide-slate-100">
+          {groups.map((group) => <SpecialGroup key={group.reason} reason={group.reason} count={group.count} rows={group.rows} folded={false} />)}
+        </div>
+      </Disclosure>
+    </section>
+  );
+}
+
+/** One reason: the count, the chip (a line of its own) and the words that are common to all of them; the line of a student carries only his difference. */
+function SpecialGroup({ reason, count, rows, folded }: { reason: RegimeReason; count: number; rows: RegimeSpecial[]; folded: boolean }) {
+  const list = (
+    <>
+      <ul className="divide-y divide-slate-100 text-sm text-slate-700">{rows.map((s) => <SpecialCompactRow key={s.membership_id || s.student_name} s={s} />)}</ul>
+      {count > rows.length && <p className="text-slate-500">и ещё {count - rows.length}</p>}
+    </>
+  );
+  return (
+    <div className="py-3 text-sm" data-testid="regime-special-group" data-reason={reason}>
+      <div className="grid gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <p className="font-semibold text-slate-900">{reasonCountText(count)}</p>
+        <div className="min-w-0 space-y-1">
+          <p><Chip size="sm" pill>{REASON_CHIP[reason]}</Chip></p>
+          <p className="text-slate-600">{REASON_WHY[reason]}</p>
+        </div>
+      </div>
+      {folded ? (
+        <Disclosure label={`Показать ${reasonCountText(rows.length)}`} ariaLabel={`Показать ${reasonCountText(rows.length)}, ${REASON_CHIP[reason].toLowerCase()}`}>{list}</Disclosure>
+      ) : list}
+    </div>
+  );
+}
+
+/** A student in a list under the header of his reason: «Имя · Группа · его отличие» in a grid, one font. */
+function SpecialCompactRow({ s }: { s: RegimeSpecial }) {
+  const text = specialText(s, true);
+  return (
+    <li className="grid gap-x-4 gap-y-0.5 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)]" data-testid="regime-special-row" data-reason={s.reason}>
+      <p className="min-w-0 break-words font-semibold text-slate-900">{s.student_name}</p>
+      <p className="min-w-0 break-words text-slate-600">{s.group_name}</p>
+      {text && <p className="min-w-0 tabular-nums text-slate-800" data-testid="regime-special-text">{text}</p>}
+    </li>
   );
 }
 

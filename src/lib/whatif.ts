@@ -292,24 +292,3 @@ export function whatIfCaption(window: WhatIfWindow | null | undefined): string |
   const n = whatIfStudents(window).length + Math.max(0, window.itemsTotal - window.items.length);
   return `Изменится у ${n} ${pluralRu(n, "ученика", "учеников", "учеников")}`;
 }
-
-// ── The window of a change of the billing mode (its body is `regime-preview.ts` / `RegimeOutcome`) ──
-
-/** What the owner is changing: the way to count (a mode / a shared month), the day of the shared month, the size of a package. */
-export type RegimeChangeKind = "mode" | "day" | "package";
-
-export function regimeChangeKind(changes: Record<string, unknown>): RegimeChangeKind {
-  if ("period_mode" in changes || "billing_anchor" in changes) return "mode";
-  if ("billing_day" in changes) return "day";
-  return "package";
-}
-
-export const REGIME_WINDOW: Record<RegimeChangeKind, { title: string; primary: string }> = {
-  mode: { title: "Изменить способ оплаты?", primary: "Изменить способ оплаты" },
-  day: { title: "Изменить день общего месяца?", primary: "Изменить день" },
-  package: { title: "Изменить размер пакета?", primary: "Изменить размер пакета" },
-};
-/** The saving returns the way that acted before today's one: the question and the buttons of the frame R5. */
-export const REGIME_CANCEL_COPY = { title: "Вернуть прежний способ оплаты?", primary: "Вернуть прежний способ" };
-export const REGIME_HINT_LINE = "Идущий период ученика не меняется — новый способ начнётся со следующего.";
-export const REGIME_WAIT_WHY = "Кнопка включится, когда будет посчитано, что изменится";

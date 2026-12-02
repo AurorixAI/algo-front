@@ -35,7 +35,7 @@ test("fixed payment day: the new mode waits for the next period; the running one
   await expect(section.getByTestId("regime-hint")).toHaveCount(0);                    // a calm section: the warning is only for a change that is not saved yet
   await expect(section.getByRole("radio", { name: /Общий месяц для всех/ })).toBeChecked();          // the default of a new centre: nothing to choose, only the day
   await pickOption(page, section.getByRole("combobox", { name: "День, с которого начинается общий месяц" }), String(billingDay));
-  await expect(section.getByText(/Новый режим начнёт действовать/).first()).toBeVisible();   // the screen says when the new mode starts: not for the running periods
+  await expect(section.getByText(/Идущий период ученика не меняется — новый способ начнётся со следующего/).first()).toBeVisible();   // the screen says when the new mode starts: not for the running periods
   await section.getByRole("button", { name: "Сохранить" }).click();
   // Money-1 B3: a change of the mode is confirmed in the window that shows every student «было → станет»
   await expect(page.getByTestId("regime-confirm")).toBeEnabled();

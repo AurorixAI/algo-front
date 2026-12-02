@@ -94,9 +94,10 @@ test("Б3: the window of the mode - the confirm waits for the answer and names t
   await page.evaluate(() => window.mount("regime", { role: "owner", org_role: "owner" }, { changes: { billing_day: 10 } }));
   await page.waitForSelector('[data-testid="regime-skeleton"]');
   assert.equal(await page.locator('[data-testid="regime-confirm"]').isDisabled(), true, "the button waits for the answer");
-  assert.equal(plain(await page.textContent('[role="dialog"] h2')), "Изменить день общего месяца?");
+  assert.equal(plain(await page.textContent('[role="dialog"] h2')), "Способ оплаты", "REGIME-PREVIEW п.6: the heading is neutral while the calculation runs (it does not jump)");
   release();
   await page.waitForSelector('[data-testid="regime-outcome"]');
+  assert.equal(plain(await page.textContent('[role="dialog"] h2')), "Изменить день общего месяца?", "the question of the kind of change is put together with the content");
   assert.equal(await page.locator('[data-testid="regime-confirm"]').isDisabled(), false);
   assert.equal(plain(await page.textContent('[data-testid="regime-confirm"]')), "Изменить день");
   const whole = plain(await page.textContent('[role="dialog"]'));

@@ -360,12 +360,13 @@ test("billing mode: «Новый режим начнёт действовать 
   assert.ok(read_, "the frozen answer has `sections`");
   const known = new Set(Object.keys(read_));
   assert.deepEqual(Object.keys(impact).filter((k) => !known.has(k)).sort(), ["no_forecast_students", "pending_package_students"], "every field of the contract is read by the screen but the two counters the window does not draw");
-  assert.deepEqual([...known].filter((k) => !(k in impact)).sort(), ["special_by_reason"], "the one field the screen reads beyond the frozen answer (`special_by_reason`, counted from the rows when absent)");
+  assert.deepEqual([...known].filter((k) => !(k in impact)).sort(), [], "the screen reads nothing beyond the frozen answer (`special_by_reason` is in it now)");
   assert.equal(read_.students_affected, impact.students_affected);
   assert.equal(read_.first_switch, impact.first_switch);
   assert.equal(read_.latest_switch, impact.latest_switch);
   assert.equal(G.regimeImpactLines, undefined, "the old one-line summary of the window is gone");
-  assert.equal(G.REGIME_HINT, "Новый режим начнёт действовать для каждого ученика с начала его следующего периода — идущие периоды не меняются.");
+  assert.equal(G.REGIME_HINT, "Идущий период ученика не меняется — новый способ начнётся со следующего.", "the hint of the page and the subtitle of the window are ONE sentence (REGIME_HINT_LINE)");
+  assert.equal(G.REGIME_HINT, require(path.join(root, "src/lib/regime-preview.ts")).REGIME_HINT_LINE);
   assert.deepEqual(G.regimeChanges({ period_mode: "lessons", expiring_days: 5, billing_day: 3 }), { period_mode: "lessons", billing_day: 3 });
   const page = read("src/app/owner/settings/page.tsx");
   // Money-1 B3: «Сохранить» of a change of the mode opens the window that asks the dry run (one per student)
