@@ -18,18 +18,6 @@ const PRICE_IMPACT = {
   },
 };
 
-const REGIME_IMPACT = {
-  students_affected: 4, first_switch: "2026-11-01", latest_switch: "2026-11-01", defer: true, horizon_days: 30, items_total: 3, truncated: false, pending_package_students: 1,
-  charged_before_total: 1800000, charged_after_total: 2176000, override_total: 1, override_truncated: false,
-  text: "Перейдут на новый способ 3 ученика: за первые 30 дней после перехода начислено 1 800 000 сум → 2 176 000 сум; у 1 ученика идёт пакет — новый способ начнётся, когда он закончится",
-  items: [
-    item({ membership_id: "a", student_name: "Каримова Алия", switch_on: "2026-11-01", as_of: "2026-11-30", price_amount: 300000, price_unit_before: "за общий месяц", price_unit_after: "за общий месяц с 10-го числа", charged_before: 900000, charged_after: 1176000, debt_before: 900000, debt_after: 1176000, text: "x" }),
-    item({ membership_id: "b", student_name: "Назаров Тимур", switch_on: "2026-11-01", as_of: "2026-11-30", price_amount: 300000, price_unit_before: "за общий месяц", price_unit_after: "за общий месяц с 10-го числа", charged_before: 900000, charged_after: 1000000, debt_before: 900000, debt_after: 1000000, text: "x" }),
-    item({ membership_id: "p", student_name: "Пакетов Закир", switch_on: null, as_of: null, price_amount: 600000, price_unit_before: "за пакет из 12 уроков", price_unit_after: "за общий месяц", per_lesson_before: 50000, per_lesson_after: 23077, text: "x" }),
-  ],
-  override_students: [{ membership_id: "o", student_name: "Юсупов Бек", price: 250000, reason: "скидка", text: "Юсупов Бек: индивидуальная цена 250 000 сум не меняется" }],
-};
-
 // PAY-DUE 10.2: the rows and the summary by the contract of section 12 - `debt_amount` / `due_amount` with the server's words, `state` the worst state; `debt` is everything unpaid.
 const ROW = (o) => ({ membership_id: "m1", student_id: "s1", student_name: "Иванов Иван", group_id: "g1", group_name: "7-А Алгебра", teacher_name: "Каримова К.", is_primary: true, is_active: true, status: "active", period_mode: "calendar", paid_until: null, advance: 0,
   price: { amount: 300000, source: "group", valid_from: "2026-01-01", group_amount: 300000, reason: null }, last_payment: null,
@@ -43,4 +31,4 @@ const SUMMARY = {
   buckets: { debtors: 1, to_pay: 1, expiring: 0, active: 0, paused: 0 }, debt_ages: [], pay_due_days: 5, pay_due_lessons: 2, accounting_start_date: "2026-09-01",
 };
 
-module.exports = { PRICE_IMPACT, REGIME_IMPACT, DEBTOR, WAITING, SUMMARY, ROW };
+module.exports = { PRICE_IMPACT, DEBTOR, WAITING, SUMMARY, ROW };

@@ -1,0 +1,122 @@
+// REGIME-PREVIEW: the answers of the server the window «Изменить способ оплаты?» is drawn from - the world of the approved mock (artifacts/design-regime-preview/): today is Wed 02.12.2026,
+// «За месяц» -> «Общий месяц с 1-го числа».  The shape is `RegimeImpact` of auth-service (payments_schemas.py); the real answer of the server is in tests/fixtures/regime/preview-example.json.
+const fs = require("node:fs");
+const path = require("node:path");
+
+const MATH = ["Азизов Хожиакбар", "Джемилев Арслан", "Абдуллаев Бехруз", "Йулдашева Диера", "Пердешов Азамат"];
+const PHYS = ["Каримова Севара", "Тошматов Ильёс", "Юсупова Нигора"];
+const MATH2 = ["Ахмедов Тимур", "Рахимова Зарина"];
+
+const without = (from, to, amount, next) => ({ from, to, amount, next_charge_on: next });
+const first = (from, to, amount, part_text = "") => ({ from, to, amount, part_text });
+const next = (from, amount, unit_text = "за общий месяц") => ({ from, amount, unit_text });
+const row = (o) => ({ group_id: "g", group_name: "Группа", students: (o.student_names ?? []).length || 1, student_names: [], without: null, after_first: null, after_next: null, per_lesson_before: null, per_lesson_after: null, per_lesson_delta: null, per_lesson_percent: null, package_from: null, ...o });
+const special = (o) => ({ membership_id: `m-${o.student_name}`, group_name: "Математика 7", reason: "override_price", switch_on: "2026-12-11", switch_is_forecast: false, without: null, after_first: null, after_next: null, per_lesson_before: null, per_lesson_after: null, per_lesson_delta: null, per_lesson_percent: null, package_from: null, paid_until_before: null, paid_until_after: null, advance_after: null, lessons_paid_after: null, ...o });
+const byReason = (list) => list.reduce((acc, x) => ({ ...acc, [x.reason]: (acc[x.reason] ?? 0) + 1 }), {});
+const summary = (o = {}) => { const r = {
+  students_affected: 0, unchanged_students: 0, already_on_new_students: 0, first_switch: null, latest_switch: null, all_pay_from: null, all_pay_day: null, partial_basis: "none", per_lesson_changes: false,
+  computed_on: "2026-12-02", pending_package_students: 0, no_forecast_students: 0, replaces_today: null, cancel_today: false, empty_reason: null, text: "", sections: [], special: [], special_total: 0, special_truncated: false, ...o,
+}; return { special_by_reason: byReason(r.special), ...r }; };
+
+/** R2: 15 students, two days of the switch, four «not by the general rule». */
+const MAIN = summary({
+  students_affected: 15, first_switch: "2026-12-11", latest_switch: "2026-12-31", all_pay_from: "2027-01-01", all_pay_day: 1, partial_basis: "mixed",
+  text: "Смена коснётся 15 учеников, 11.12–31.12. С 01.01.2027 все платят 1-го числа.",
+  sections: [
+    { switch_on: "2026-12-11", students: 9, rows: [
+      row({ group_id: "g-m7", group_name: "Математика 7", students: 5, student_names: MATH, without: without("2026-12-11", "2027-01-10", 700000, "2027-01-11"), after_first: first("2026-12-11", "2026-12-31", 485000, "9 уроков из 13"), after_next: next("2027-01-01", 700000) }),
+      row({ group_id: "g-f9", group_name: "Физика 9", students: 3, student_names: PHYS, without: without("2026-12-11", "2027-01-10", 700000, "2027-01-11"), after_first: first("2026-12-11", "2026-12-31", 450000, "9 уроков из 14"), after_next: next("2027-01-01", 700000) }),
+      row({ group_id: "g-k", group_name: "Индивидуально: Каримов", students: 1, student_names: ["Каримов Бобур"], without: without("2026-12-11", "2027-01-10", 700000, "2027-01-11"), after_first: first("2026-12-11", "2026-12-31", 474000, "21 день из 31"), after_next: next("2027-01-01", 700000) }),
+    ] },
+    { switch_on: "2026-12-25", students: 2, rows: [
+      row({ group_id: "g-m7", group_name: "Математика 7", students: 2, student_names: MATH2, without: without("2026-12-25", "2027-01-24", 700000, "2027-01-25"), after_first: first("2026-12-25", "2026-12-31", 162000, "3 урока из 13"), after_next: next("2027-01-01", 700000) }),
+    ] },
+  ],
+  special_total: 4,
+  special: [
+    special({ student_name: "Саидов Алишер", group_name: "Подготовка к школе", reason: "no_price" }),
+    special({ student_name: "Ли Максим", reason: "pause", switch_on: "2026-12-31", without: without("2026-12-31", "2027-01-30", 700000, "2027-01-31"), after_first: first("2026-12-31", "2026-12-31", 0, "0 уроков из 13"), after_next: next("2027-01-01", 700000) }),
+    special({ student_name: "Джалилова Мадина", reason: "prepaid", without: without("2026-12-11", "2027-01-10", 700000, "2027-01-11"), after_first: first("2026-12-11", "2026-12-31", 485000, "9 уроков из 13"), after_next: next("2027-01-01", 700000), paid_until_before: "2027-03-10", paid_until_after: "2027-02-28", advance_after: 215000 }),
+    special({ student_name: "Мусаев Амир", reason: "override_price", without: without("2026-12-11", "2027-01-10", 600000, "2027-01-11"), after_first: first("2026-12-11", "2026-12-31", 415000, "9 уроков из 13"), after_next: next("2027-01-01", 600000) }),
+  ],
+});
+
+/** R3: общий месяц с 1-го -> с 15-го: the next period of the new way is the same sum, the dates differ. */
+const TO_15 = summary({
+  students_affected: 5, first_switch: "2027-01-01", latest_switch: "2027-01-01", all_pay_from: "2027-01-15", all_pay_day: 15, partial_basis: "lessons",
+  text: "Смена коснётся 5 учеников, 01.01. С 15.01.2027 все платят 15-го числа.",
+  sections: [{ switch_on: "2027-01-01", students: 5, rows: [
+    row({ group_id: "g-m7", group_name: "Математика 7", students: 5, student_names: MATH, without: without("2027-01-01", "2027-01-31", 700000, "2027-02-01"), after_first: first("2027-01-01", "2027-01-14", 323000, "6 уроков из 13"), after_next: next("2027-01-15", 700000, "за общий месяц с 15-го числа") }),
+  ] }],
+});
+
+/** Case 14: the price of the group rises on 01.01 - the next period of the new way costs another sum, so the row says it. */
+const PRICE_RISES = summary({
+  ...TO_15, all_pay_from: "2027-01-01", all_pay_day: 1, first_switch: "2026-12-11", latest_switch: "2026-12-11", partial_basis: "lessons", text: "Смена коснётся 5 учеников, 11.12. С 01.01.2027 все платят 1-го числа.",
+  sections: [{ switch_on: "2026-12-11", students: 5, rows: [
+    row({ group_id: "g-m7", group_name: "Математика 7", students: 5, student_names: MATH, without: without("2026-12-11", "2027-01-10", 700000, "2027-01-11"), after_first: first("2026-12-11", "2026-12-31", 485000, "9 уроков из 13"), after_next: next("2027-01-01", 800000) }),
+  ] }],
+});
+
+/** R4: the package of 12 - the lesson costs more (amber), no dates of periods. */
+const pack = (after, per_after, delta, percent) => summary({
+  students_affected: 5, first_switch: "2026-12-11", latest_switch: "2026-12-11", per_lesson_changes: true, partial_basis: "none",
+  text: "Смена коснётся 5 учеников, 11.12.",
+  sections: [{ switch_on: "2026-12-11", students: 5, rows: [
+    row({ group_id: "g-m7", group_name: "Математика 7", students: 5, student_names: MATH, per_lesson_before: 53846, per_lesson_after: per_after, per_lesson_delta: delta, per_lesson_percent: percent, package_from: "с первого урока после 10.12" }),
+  ] }],
+});
+const PACK12 = pack(12, 58333, 4487, 8);
+const PACK8 = pack(8, 87500, 33654, 63);
+const PACK_CHEAPER = pack(14, 50000, -3846, -7);
+/** R4b: everybody has a package in progress and the forecast is missing. */
+const ALL_PACKAGES = summary({
+  students_affected: 2, pending_package_students: 2, no_forecast_students: 1, per_lesson_changes: true, text: "У всех учеников идёт пакет — новый способ начнётся, когда он закончится", empty_reason: "all_packages_running",
+  special_total: 2,
+  special: [
+    special({ student_name: "Азизов Хожиакбар", reason: "package_running", switch_on: "2026-12-20", switch_is_forecast: true, per_lesson_before: 53846, per_lesson_after: 58333, per_lesson_delta: 4487, per_lesson_percent: 8 }),
+    special({ student_name: "Джемилев Арслан", reason: "package_running", switch_on: null, per_lesson_before: 53846, per_lesson_after: 58333 }),
+  ],
+});
+/** R5: the way saved today is returned: nobody starts anything. */
+const CANCEL = summary({ cancel_today: true, text: "Смена, сохранённая сегодня, отменяется — ни у кого ничего не изменится", empty_reason: "nobody_changes" });
+/** R6: the new way already acts for six students (their rows come in the general order; the note counts them). */
+const ALREADY = summary({ ...TO_15, already_on_new_students: 6, text: "Смена коснётся 5 учеников, 01.01. С 15.01.2027 все платят 15-го числа." });
+const REPLACES = summary({ ...MAIN, replaces_today: "общий месяц с 15-го числа" });
+const UNCHANGED = summary({ ...TO_15, unchanged_students: 3 });
+const NOBODY = summary({ empty_reason: "nobody_changes", text: "Способ оплаты не изменит деньги ни у одного ученика", unchanged_students: 4 });
+const EMPTY_CENTRE = summary({ empty_reason: "empty_centre", text: "В центре ещё нет учеников и оплат — способ оплаты действует с начала учёта" });
+/** A student who came after the first saving of today: the period begun today is recounted. */
+const JOINED_TODAY = summary({
+  students_affected: 1, first_switch: "2026-12-02", latest_switch: "2026-12-02", partial_basis: "lessons", replaces_today: "общий месяц с 15-го числа", text: "Смена коснётся 1 ученика, 02.12.",
+  special_total: 1,
+  special: [special({ student_name: "Новиков Тимур", reason: "joined_today", switch_on: "2026-12-02", without: without("2026-12-02", "2026-12-31", 560000, "2027-01-01"), after_first: first("2026-12-02", "2026-12-31", 700000, ""), after_next: next("2027-01-01", 700000) })],
+});
+
+/** R7: 420 students - 4 groups on the first day, 21 groups on another (the 12 biggest are drawn), 37 special students under four reasons. */
+function big() {
+  const names = (n, tag) => Array.from({ length: n }, (_, i) => `${tag}${String(i + 1).padStart(3, "0")} Ученик`);
+  const rows11 = [["Английский 5", 140, 500000, 300000, "6 уроков из 10"], ["Химия 8", 120, 600000, 400000, "6 уроков из 9"], ["Математика 7", 48, 700000, 485000, "9 уроков из 13"], ["Физика 9", 36, 700000, 450000, "9 уроков из 14"]];
+  const rows18 = Array.from({ length: 15 }, (_, i) => [`Группа ${String.fromCharCode(1040 + i)}`, 15 - i % 4, 700000, 300000, "6 уроков из 14"]);
+  const mk = (list, from, to, nextCharge) => list.map(([group_name, n, was, now, part], i) => row({ group_id: `g-${group_name}-${i}`, group_name, students: n, student_names: names(n, group_name.slice(0, 2)), without: without(from, to, was, nextCharge), after_first: first(from, "2026-12-31", now, part), after_next: next("2027-01-01", was) }));
+  const sp = (reason, n) => Array.from({ length: n }, (_, i) => special({ student_name: `${reason.slice(0, 3)}${String(i + 1).padStart(2, "0")} Особый`, reason, group_name: i % 2 ? "Физика 9" : "Математика 7", without: without("2026-12-11", "2027-01-10", 700000, "2027-01-11"), after_first: first("2026-12-11", "2026-12-31", 485000, "9 уроков из 13"), after_next: next("2027-01-01", 700000), paid_until_before: "2027-03-10", paid_until_after: "2027-02-28", advance_after: 215000 }));
+  const rows18Total = rows18.reduce((a, r) => a + r[1], 0);
+  return summary({
+    students_affected: 420, first_switch: "2026-12-11", latest_switch: "2026-12-18", all_pay_from: "2027-01-01", all_pay_day: 1, partial_basis: "lessons", text: "Смена коснётся 420 учеников, 11.12–18.12. С 01.01.2027 все платят 1-го числа.",
+    sections: [{ switch_on: "2026-12-11", students: 344, rows: mk(rows11, "2026-12-11", "2027-01-10", "2027-01-11") }, { switch_on: "2026-12-18", students: rows18Total, rows: mk(rows18, "2026-12-18", "2027-01-17", "2027-01-18") }],
+    special_total: 37, special: [...sp("prepaid", 12), ...sp("override_price", 11), ...sp("pause", 8), ...sp("no_price", 6)],
+  });
+}
+
+const read = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "fixtures", "regime", name), "utf8"));
+
+/** A record of the journal (the answer of GET /org/settings/payments/history) with the new details, and an old one in the old shape. */
+const journal = () => {
+  const entry = read("journal-example.json");
+  return { items: [
+    entry,
+    { id: "old-1", at: "2026-11-06T05:15:00", actor_id: "u", actor_name: "Owner Иван", action: "billing_regime_changed", text: "Изменён способ оплаты: способ «Свой месяц у каждого ученика» → «Пакет уроков». Перейдут на новый способ 2 ученика.", details: { items: [{ text: "Каримова Алия: оплачено до 30.11 → 31.10" }], items_total: 1, students_affected: 2 } },
+  ] };
+};
+
+module.exports = { MAIN, TO_15, PRICE_RISES, PACK12, PACK8, PACK_CHEAPER, ALL_PACKAGES, CANCEL, ALREADY, REPLACES, UNCHANGED, NOBODY, EMPTY_CENTRE, JOINED_TODAY, big, journal, read, MATH };

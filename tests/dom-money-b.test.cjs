@@ -9,6 +9,7 @@ const { execFileSync } = require("node:child_process");
 const { launch, openPage } = require("./helpers/dom-page.cjs");
 const { layoutProbe } = require("./helpers/layout-probe.cjs");
 const X = require("./helpers/money-b-fixture.cjs");
+const RF = require("./helpers/regime-preview-fixture.cjs");
 
 const root = path.join(__dirname, "..");
 const SHOTS = path.join(root, "..", "artifacts", "analysis", "money1_b_screens");
@@ -82,11 +83,11 @@ test("Б3: the price window - EVERY affected student «было → станет
   }, "01-price-window");
 });
 
-test("Б3: the window of the mode - per student with the charge of 30 days, a package in progress, the confirm waits for the answer and names the action", async () => {
+test("Б3: the window of the mode - the confirm waits for the answer and names the action; the answer is the OUTCOME (REGIME-PREVIEW: sections, rows, names folded), no 30-day charge, no «Что изменится» frame; no overflow on 1280 / 1024 / 375", async () => {
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
   const server = async (request) => {
-    if (request.method === "PUT" && request.path === "/auth/org/settings/payments" && isDry(request)) { await gate; return { json: { dry_run: true, regime_impact: X.REGIME_IMPACT, period_mode: "calendar" } }; }
+    if (request.method === "PUT" && request.path === "/auth/org/settings/payments" && isDry(request)) { await gate; return { json: { dry_run: true, regime_impact: RF.MAIN, period_mode: "calendar" } }; }
     return null;
   };
   const { page } = await openPage(browser, "money-b.entry.tsx", server, { width: 1280, height: 900 });
@@ -95,20 +96,18 @@ test("Б3: the window of the mode - per student with the charge of 30 days, a pa
   assert.equal(await page.locator('[data-testid="regime-confirm"]').isDisabled(), true, "the button waits for the answer");
   assert.equal(plain(await page.textContent('[role="dialog"] h2')), "Изменить день общего месяца?");
   release();
-  await page.waitForSelector('[data-testid="regime-whatif-students"]');
+  await page.waitForSelector('[data-testid="regime-outcome"]');
   assert.equal(await page.locator('[data-testid="regime-confirm"]').isDisabled(), false);
   assert.equal(plain(await page.textContent('[data-testid="regime-confirm"]')), "Изменить день");
-  const text = plain(await page.textContent('[data-testid="regime-whatif-students"]'));
-  assert.match(text, /Каримова Алия.*с 01\.11\.2026, на 30\.11\.2026.*Начислено за 30 дней.*900 000 сум.*1 176 000 сум.*\+276 000 сум/);
-  assert.match(text, /Пакетов Закир.*когда закончится пакет.*Цена 600 000 сум: за пакет из 12 уроков → за общий месяц/);
-  assert.ok(!/Долг/.test(text), "the debt equal to the charge of 30 days is not said twice");
-  assert.match(text, /≈ за урок.*50 000 сум.*23 077 сум/);
-  assert.equal((plain(await page.textContent('[role="dialog"]')).match(/Что изменится/g) ?? []).length, 1, "one title");
-  assert.match(plain(await page.textContent('[data-testid="regime-whatif-overrides"]')), /Юсупов Бек/);
+  const whole = plain(await page.textContent('[role="dialog"]'));
+  assert.match(whole, /Смена коснётся 15 учеников/);
+  assert.match(whole, /Переход 11\.12 · 9 учеников/);
+  assert.ok(!/за 30 дней|Что изменится|Начислено/.test(whole), "the old frame and the 30-day charge are gone");
+  assert.equal(await page.locator('[data-testid="regime-special-row"][data-reason="override_price"]').count(), 1, "the student with an individual price stands apart, with his reason");
   await page.close();
-  await atAllWidths("money-b.entry.tsx", (r) => (r.method === "PUT" && isDry(r) ? { json: { dry_run: true, regime_impact: X.REGIME_IMPACT } } : null), async ({ page: p }, width) => {
+  await atAllWidths("money-b.entry.tsx", (r) => (r.method === "PUT" && isDry(r) ? { json: { dry_run: true, regime_impact: RF.MAIN } } : null), async ({ page: p }, width) => {
     await p.evaluate(() => window.mount("regime", { role: "owner", org_role: "owner" }, { changes: { billing_day: 10 } }));
-    await p.waitForSelector('[data-testid="regime-whatif-students"]');
+    await p.waitForSelector('[data-testid="regime-outcome"]');
     await p.waitForTimeout(600);      // the window fades in
     await probe(p, '[role="dialog"]', `regime ${width}`);
   }, "02-regime-window");
@@ -355,10 +354,10 @@ test("Б9: the journal of the settings - closed by default, opens with the recor
 test("R3 №5: the window of the mode asks the dry run with EXACTLY the body that is saved (mode AND accounting start together); №20: the error of saving is shown once", async () => {
   const body = { billing_day: 10, accounting_start_date: "2026-09-15", centre_cancel_recalc: true };
   const server = (request) => (request.method === "PUT" && request.path === "/auth/org/settings/payments" && isDry(request)
-    ? { json: { dry_run: true, regime_impact: X.REGIME_IMPACT, impact: { memberships_with_new_debt: 2, debt_delta: 140000 } } } : null);
+    ? { json: { dry_run: true, regime_impact: RF.MAIN, impact: { memberships_with_new_debt: 2, debt_delta: 140000 } } } : null);
   const { page, calls } = await openPage(browser, "money-b.entry.tsx", server, { width: 1280, height: 900 });
   await page.evaluate((b) => window.mount("regime", { role: "owner", org_role: "owner" }, { changes: { billing_day: 10 }, body: b }), body);
-  await page.waitForSelector('[data-testid="regime-whatif-students"]');
+  await page.waitForSelector('[data-testid="regime-outcome"]');
   const dry = calls.filter((c) => c.method === "PUT" && isDry(c));
   assert.deepEqual(dry[0].body, body, "the preview body = the body of saving");
   assert.match(plain(await page.textContent('[data-testid="regime-start-impact"]')), /140 000 сум/, "the impact of the start of the accounting is shown too");
@@ -439,27 +438,26 @@ test("R3 №6/DOM → PAY-DUE 9.10: the header of a group - the red chip «До�
 const { touchTargets } = require("./helpers/layout-probe.cjs");
 const small = (page, scope = "body") => page.evaluate(touchTargets, scope);
 
-test("RB Д1: the window of the mode - the footer under the table agrees with its rows (rows move -> «изменится у N», nothing moves -> «ни у кого»)", async () => {
-  const run = async (regimeImpact, impact) => {
-    const { page } = await openPage(browser, "money-b.entry.tsx", (r) => (r.method === "PUT" && isDry(r) ? { json: { dry_run: true, regime_impact: regimeImpact, impact } } : null), { width: 1280, height: 900 });
+test("RB Д1 (REGIME-PREVIEW): the window of the mode says «Долг изменится …» only when the start of the accounting moves debt too; a switch of the mode alone has NO debt / advance footer", async () => {
+  const run = async (impact) => {
+    const { page } = await openPage(browser, "money-b.entry.tsx", (r) => (r.method === "PUT" && isDry(r) ? { json: { dry_run: true, regime_impact: RF.MAIN, impact } } : null), { width: 1280, height: 900 });
     await page.evaluate(() => window.mount("regime", { role: "owner", org_role: "owner" }, { changes: { billing_day: 10 } }));
-    await page.waitForSelector('[data-testid="regime-start-impact"]');
-    const text = plain(await page.textContent('[data-testid="regime-start-impact"]'));
-    const rows = await page.locator('[data-testid="whatif-row"][data-row="debt"], [data-testid="whatif-row"][data-row="advance"]').count();
+    await page.waitForSelector('[data-testid="regime-outcome"]');
+    const lines = await page.locator('[data-testid="regime-start-impact"]').count();
+    const text = lines ? plain(await page.textContent('[data-testid="regime-start-impact"]')) : "";
+    const rows = await page.locator('[data-testid="whatif-row"]').count();
     await page.close();
-    return { text, rows };
+    return { text, lines, rows };
   };
   const zero = { memberships_with_new_debt: 0, debt_delta: 0, memberships_with_changed_advance: 0, advance_delta: 0 };
-  const moving = { ...X.REGIME_IMPACT, items: [{ ...X.REGIME_IMPACT.items[0], charged_before: 0, charged_after: 0, debt_before: 110000, debt_after: 0 }, { ...X.REGIME_IMPACT.items[1], charged_before: 0, charged_after: 0, debt_before: 0, debt_after: 0, advance_before: 0, advance_after: 290000 }] };
-  const a = await run(moving, zero);
-  assert.equal(a.rows, 2);
-  assert.equal(a.text, "Долг или аванс изменится у 2 учеников");
-  assert.ok(!/ни у кого/.test(a.text));
-  const still = { ...X.REGIME_IMPACT, items: [{ ...X.REGIME_IMPACT.items[0], charged_before: 900000, charged_after: 1176000, debt_before: 900000, debt_after: 900000 }] };
-  const b = await run(still, zero);
-  assert.equal(b.rows, 0);
-  assert.equal(b.text, "Долг и аванс ни у кого не изменятся");
-  await atAllWidths("money-b.entry.tsx", (r) => (r.method === "PUT" && isDry(r) ? { json: { dry_run: true, regime_impact: moving, impact: zero } } : null), async ({ page }, width) => {
+  const moving = { memberships_with_new_debt: 2, debt_delta: 110000, memberships_with_changed_advance: 1, advance_delta: 290000 };
+  const a = await run(moving);
+  assert.match(a.text, /Долг изменится у 2 учеников: \+110 000 сум/);
+  assert.match(a.text, /Аванс изменится у 1 ученика: \+290 000 сум/);
+  const b = await run(zero);
+  assert.equal(b.lines, 0, "nothing moves: no line");
+  assert.equal(b.rows, 0, "no table of debt rows in the window of the mode");
+  await atAllWidths("money-b.entry.tsx", (r) => (r.method === "PUT" && isDry(r) ? { json: { dry_run: true, regime_impact: RF.MAIN, impact: moving } } : null), async ({ page }, width) => {
     await page.evaluate(() => window.mount("regime", { role: "owner", org_role: "owner" }, { changes: { billing_day: 10 } }));
     await page.waitForSelector('[data-testid="regime-start-impact"]');
     await page.waitForTimeout(600);

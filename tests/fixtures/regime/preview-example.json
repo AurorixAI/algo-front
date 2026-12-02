@@ -1,0 +1,259 @@
+{
+  "students_affected": 9,
+  "unchanged_students": 0,
+  "already_on_new_students": 0,
+  "first_switch": "2026-12-11",
+  "latest_switch": "2026-12-31",
+  "all_pay_from": "2027-01-01",
+  "all_pay_day": 1,
+  "partial_basis": "mixed",
+  "per_lesson_changes": false,
+  "computed_on": "2026-12-02",
+  "pending_package_students": 0,
+  "no_forecast_students": 0,
+  "replaces_today": null,
+  "cancel_today": false,
+  "empty_reason": null,
+  "text": "Смена коснётся 9 учеников, 11.12–31.12. С 01.01.2027 все платят 1-го числа.",
+  "sections": [
+    {
+      "switch_on": "2026-12-11",
+      "students": 4,
+      "rows": [
+        {
+          "group_id": "5b4f714f-54e2-4c50-be92-24717b9dac83",
+          "group_name": "Группа",
+          "students": 1,
+          "student_names": [
+            "Каримова Алия"
+          ],
+          "without": {
+            "from": "2026-12-11",
+            "to": "2027-01-10",
+            "amount": 700000,
+            "next_charge_on": "2027-01-11"
+          },
+          "after_first": {
+            "from": "2026-12-11",
+            "to": "2026-12-31",
+            "amount": 485000,
+            "part_text": "9 уроков из 13"
+          },
+          "after_next": {
+            "from": "2027-01-01",
+            "amount": 700000,
+            "unit_text": "за общий месяц"
+          },
+          "per_lesson_before": null,
+          "per_lesson_after": null,
+          "package_from": null
+        },
+        {
+          "group_id": "b1a2bbad-33d7-41f9-9a38-33833290e5a0",
+          "group_name": "Математика 7 (вт, чт, сб)",
+          "students": 2,
+          "student_names": [
+            "Аббасов Эмин",
+            "Рахимова Лола"
+          ],
+          "without": {
+            "from": "2026-12-11",
+            "to": "2027-01-10",
+            "amount": 700000,
+            "next_charge_on": "2027-01-11"
+          },
+          "after_first": {
+            "from": "2026-12-11",
+            "to": "2026-12-31",
+            "amount": 450000,
+            "part_text": "9 уроков из 14"
+          },
+          "after_next": {
+            "from": "2027-01-01",
+            "amount": 700000,
+            "unit_text": "за общий месяц"
+          },
+          "per_lesson_before": null,
+          "per_lesson_after": null,
+          "package_from": null
+        },
+        {
+          "group_id": "beb59694-3466-4c8f-a7cb-2ca3ee24051b",
+          "group_name": "Шахматы без расписания",
+          "students": 1,
+          "student_names": [
+            "Хасанов Тимур"
+          ],
+          "without": {
+            "from": "2026-12-11",
+            "to": "2027-01-10",
+            "amount": 700000,
+            "next_charge_on": "2027-01-11"
+          },
+          "after_first": {
+            "from": "2026-12-11",
+            "to": "2026-12-31",
+            "amount": 474000,
+            "part_text": "21 день из 31"
+          },
+          "after_next": {
+            "from": "2027-01-01",
+            "amount": 700000,
+            "unit_text": "за общий месяц"
+          },
+          "per_lesson_before": null,
+          "per_lesson_after": null,
+          "package_from": null
+        }
+      ]
+    },
+    {
+      "switch_on": "2026-12-25",
+      "students": 1,
+      "rows": [
+        {
+          "group_id": "5b4f714f-54e2-4c50-be92-24717b9dac83",
+          "group_name": "Группа",
+          "students": 1,
+          "student_names": [
+            "Орлова Дана"
+          ],
+          "without": {
+            "from": "2026-12-25",
+            "to": "2027-01-24",
+            "amount": 700000,
+            "next_charge_on": "2027-01-25"
+          },
+          "after_first": {
+            "from": "2026-12-25",
+            "to": "2026-12-31",
+            "amount": 162000,
+            "part_text": "3 урока из 13"
+          },
+          "after_next": {
+            "from": "2027-01-01",
+            "amount": 700000,
+            "unit_text": "за общий месяц"
+          },
+          "per_lesson_before": null,
+          "per_lesson_after": null,
+          "package_from": null
+        }
+      ]
+    }
+  ],
+  "special": [
+    {
+      "membership_id": "215f4966-6450-4faa-bc3a-c2ac9f486324",
+      "student_name": "Юлдашева Зарина",
+      "group_name": "Группа без цены",
+      "reason": "no_price",
+      "switch_on": "2026-12-11",
+      "switch_is_forecast": false,
+      "without": null,
+      "after_first": null,
+      "after_next": null,
+      "per_lesson_before": null,
+      "per_lesson_after": null,
+      "package_from": null,
+      "paid_until_before": null,
+      "paid_until_after": null,
+      "advance_after": null
+    },
+    {
+      "membership_id": "04767032-2c27-4764-88cb-e812964a91a7",
+      "student_name": "Бекмуратов Бахтиёр",
+      "group_name": "Группа",
+      "reason": "pause",
+      "switch_on": "2026-12-31",
+      "switch_is_forecast": false,
+      "without": {
+        "from": "2026-12-31",
+        "to": "2027-01-30",
+        "amount": 700000,
+        "next_charge_on": "2027-01-31"
+      },
+      "after_first": {
+        "from": "2026-12-31",
+        "to": "2026-12-31",
+        "amount": 0,
+        "part_text": "0 уроков из 13"
+      },
+      "after_next": {
+        "from": "2027-01-01",
+        "amount": 700000,
+        "unit_text": "за общий месяц"
+      },
+      "per_lesson_before": null,
+      "per_lesson_after": null,
+      "package_from": null,
+      "paid_until_before": null,
+      "paid_until_after": null,
+      "advance_after": null
+    },
+    {
+      "membership_id": "f086e887-45ed-4ae7-9a43-e889160295a1",
+      "student_name": "Аликулов Айдар",
+      "group_name": "Группа",
+      "reason": "prepaid",
+      "switch_on": "2026-12-11",
+      "switch_is_forecast": false,
+      "without": {
+        "from": "2026-12-11",
+        "to": "2027-01-10",
+        "amount": 700000,
+        "next_charge_on": "2027-01-11"
+      },
+      "after_first": {
+        "from": "2026-12-11",
+        "to": "2026-12-31",
+        "amount": 485000,
+        "part_text": "9 уроков из 13"
+      },
+      "after_next": {
+        "from": "2027-01-01",
+        "amount": 700000,
+        "unit_text": "за общий месяц"
+      },
+      "per_lesson_before": null,
+      "per_lesson_after": null,
+      "package_from": null,
+      "paid_until_before": "2027-03-10",
+      "paid_until_after": "2027-02-28",
+      "advance_after": 215000
+    },
+    {
+      "membership_id": "3bb3b1b1-4fc5-4e95-b2fe-147750d35426",
+      "student_name": "Юсупов Бек",
+      "group_name": "Группа",
+      "reason": "override_price",
+      "switch_on": "2026-12-11",
+      "switch_is_forecast": false,
+      "without": {
+        "from": "2026-12-11",
+        "to": "2027-01-10",
+        "amount": 600000,
+        "next_charge_on": "2027-01-11"
+      },
+      "after_first": {
+        "from": "2026-12-11",
+        "to": "2026-12-31",
+        "amount": 415000,
+        "part_text": "9 уроков из 13"
+      },
+      "after_next": {
+        "from": "2027-01-01",
+        "amount": 600000,
+        "unit_text": "за общий месяц"
+      },
+      "per_lesson_before": null,
+      "per_lesson_after": null,
+      "package_from": null,
+      "paid_until_before": null,
+      "paid_until_after": null,
+      "advance_after": null
+    }
+  ],
+  "special_total": 4,
+  "special_truncated": false
+}

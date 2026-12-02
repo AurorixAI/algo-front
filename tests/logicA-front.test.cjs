@@ -354,13 +354,18 @@ test("price: the money part of «Что изменится», the refusal and th
 
 test("billing mode: «Новый режим начнёт действовать с …» comes from the dry run (chain 5)", () => {
   const impact = named("A16_").regime_impact;
-  assert.deepEqual(G.regimeImpactLines(impact), [
-    "Новый режим начнёт действовать с 01.11.2026 — у каждого ученика с начала его следующего периода, последний переход 14.11.2026.",
-    "Затронет 38 учеников: первый переход 01.11, последний 14.11",
-  ]);
+  // REGIME-PREVIEW: the frozen answer of the server is read by the screen whole - every field of the contract is known to `normalizeRegimeImpact`
+  const RP = require(path.join(root, "src/lib/regime-preview.ts"));
+  const read_ = RP.normalizeRegimeImpact(impact);
+  assert.ok(read_, "the frozen answer has `sections`");
+  const known = new Set(Object.keys(read_));
+  assert.deepEqual(Object.keys(impact).filter((k) => !known.has(k)).sort(), ["no_forecast_students", "pending_package_students"], "every field of the contract is read by the screen but the two counters the window does not draw");
+  assert.deepEqual([...known].filter((k) => !(k in impact)).sort(), ["special_by_reason"], "the one field the screen reads beyond the frozen answer (`special_by_reason`, counted from the rows when absent)");
+  assert.equal(read_.students_affected, impact.students_affected);
+  assert.equal(read_.first_switch, impact.first_switch);
+  assert.equal(read_.latest_switch, impact.latest_switch);
+  assert.equal(G.regimeImpactLines, undefined, "the old one-line summary of the window is gone");
   assert.equal(G.REGIME_HINT, "Новый режим начнёт действовать для каждого ученика с начала его следующего периода — идущие периоды не меняются.");
-  assert.equal(G.regimeSavedText(impact), "Новый режим начнёт действовать с 01.11.2026");
-  assert.deepEqual(G.regimeImpactLines({ students_affected: 0, first_switch: null, latest_switch: null, defer: true }), ["Режим сменится без последствий: ни у кого нет идущего периода."]);
   assert.deepEqual(G.regimeChanges({ period_mode: "lessons", expiring_days: 5, billing_day: 3 }), { period_mode: "lessons", billing_day: 3 });
   const page = read("src/app/owner/settings/page.tsx");
   // Money-1 B3: «Сохранить» of a change of the mode opens the window that asks the dry run (one per student)

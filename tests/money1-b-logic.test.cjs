@@ -12,11 +12,13 @@ const S = require(path.join(root, "src/lib/payments-summary.ts"));
 const F = require(path.join(root, "src/lib/pay-from.ts"));
 const G = require(path.join(root, "src/lib/group-form.ts"));
 const H = require(path.join(root, "src/lib/settings-history.ts"));
+const RP = require(path.join(root, "src/lib/regime-preview.ts"));
+const RF = require("./helpers/regime-preview-fixture.cjs");
 const E = require(path.join(root, "src/lib/money-effects.ts"));
 const N = (s) => s.replace(/ /g, " ");
 
 const base = (o) => ({ membership_id: "m", student_name: "X", debt_before: 0, debt_after: 0, advance_before: 0, advance_after: 0, paid_until_before: null, paid_until_after: null, has_money: true,
-  charged_before: 0, charged_after: 0, lessons_before: null, lessons_after: null, next_period: null, text: "", ...o });
+  lessons_before: null, lessons_after: null, next_period: null, text: "", ...o });
 const PRICE = {
   as_of: "2026-12-01", text: "Изменится у 3 учеников", items_total: 3, truncated: false, lessons_lost_total: 2, next_period_students: 1, next_period_delta_total: 100000, override_total: 1, override_truncated: false,
   items: [
@@ -29,7 +31,7 @@ const PRICE = {
 };
 
 test("Б3: the price window lists EVERY affected student in lessons, dates and the next period; the unaffected one is not listed", () => {
-  const w = W.normalizeWhatIf(PRICE, "price");
+  const w = W.normalizeWhatIf(PRICE);
   const students = W.whatIfStudents(w);
   assert.deepEqual(students.map((s) => s.name), ["Каримова Алия", "Назаров Тимур", "Юлдашев Рустам"]);
   const rows = (name) => Object.fromEntries(students.find((s) => s.name === name).rows.map((r) => [r.key, r]));
@@ -40,7 +42,7 @@ test("Б3: the price window lists EVERY affected student in lessons, dates and t
   const next = rows("Юлдашев Рустам")["next-period"];
   assert.equal(next.label, "Следующий период с 05.12.2026");
   assert.deepEqual([N(next.before), N(next.after), N(next.delta)], ["300 000 сум", "400 000 сум", "+100 000 сум"]);
-  assert.equal(students[0].when, null);
+  assert.equal(students[0].when, undefined, "a price window has no «с … на …» under a student (the day is said once, over the table)");
   assert.equal(W.whatIfAsOfText(w), "Числа — на 01.12.2026, когда цена дойдёт до учеников");
 });
 
@@ -55,25 +57,29 @@ test("Б3: the totals of the server, individual prices apart, a truncated list s
   assert.equal(W.overrideMoreText(W.normalizeWhatIf({ ...PRICE, override_truncated: true, override_total: 5 }, "price")), "и ещё 4");
 });
 
-test("Б3: the window of the mode - a student with a package in progress waits for its end; the charge of 30 days; the price in its new meaning", () => {
-  const regime = W.normalizeWhatIf({
-    text: "Перейдут на новый способ 2 ученика", items_total: 2, horizon_days: 30, charged_before_total: 900000, charged_after_total: 1176000, pending_package_students: 1,
-    items: [
-      base({ membership_id: "a", student_name: "Алия", switch_on: "2026-11-01", as_of: "2026-11-30", price_amount: 300000, price_unit_before: "за общий месяц", price_unit_after: "за общий месяц с 10-го числа", charged_before: 900000, charged_after: 1176000, debt_before: 900000, debt_after: 1176000 }),
-      base({ membership_id: "p", student_name: "Пакетов", switch_on: null, as_of: null, price_amount: 600000, price_unit_before: "за пакет из 12 уроков", price_unit_after: "за месяц" }),
-    ],
-    override_students: [],
-  }, "regime");
-  const s = W.whatIfStudents(regime);
-  assert.equal(s[0].when, "с 01.11.2026, на 30.11.2026");
-  assert.equal(N(s[0].rows.find((r) => r.key === "charged").delta), "+276 000 сум");
-  assert.equal(s[1].when, "когда закончится пакет");
-  assert.equal(N(s[1].priceNote), "Цена 600 000 сум: за пакет из 12 уроков → за месяц", "the meaning of the price is ONE line, not a cell of the numbers");
-  assert.ok(!s[1].rows.some((r) => r.key === "price"));
-  assert.ok(!s[1].rows.some((r) => r.key === "debt" || r.key === "charged"), "no figures of a day that does not exist");
+test("Б3 (REGIME-PREVIEW): the kind of the window; the answer is read into sections / rows / special; an old record has no outcome; the numbers of a lesson and the words are the server's", () => {
   assert.equal(W.regimeChangeKind({ billing_day: 10 }), "day");
   assert.equal(W.regimeChangeKind({ period_mode: "lessons" }), "mode");
   assert.equal(W.regimeChangeKind({ lessons_per_payment: 8 }), "package");
+  const real = RP.normalizeRegimeImpact(RF.read("preview-example.json"));
+  assert.ok(real && real.sections.length === 2 && real.sections[0].rows[0].after_first.amount === 485000, "the real answer of the server is read");
+  assert.equal(RP.normalizeRegimeImpact({ text: "old", items: [] }), null, "no `sections` - an old record keeps its old look");
+  const m = RP.normalizeRegimeImpact(RF.MAIN);
+  assert.equal(RP.sectionTitle(m.sections[0]), "Переход 11.12 · 9 учеников");
+  assert.deepEqual(RP.splitRows(Array.from({ length: 15 }, (_, i) => ({ students: i + 1 }))).rest.map((r) => r.students), [1, 2, 3], "12 biggest groups are drawn");
+  const pk = RP.normalizeRegimeImpact(RF.PACK12).sections[0].rows[0];
+  const v = RP.lessonVerdict(pk);
+  assert.deepEqual([N(v.title), N(v.delta), v.rise], ["Урок подорожает: ≈ 53 846 → 58 333 сум", "+4 487 сум, +8 %", true]);
+  assert.equal(RP.lessonVerdict({ ...pk, per_lesson_after: 53846 }), null);
+});
+
+test("А5 (front): the window of a price says «Следующий пакет (≈ с ДД.ММ)» for a student on packages, «Следующий период с …» for the others", () => {
+  const pack = W.whatIfStudentOf(W.normalizeWhatIfItem(base({ student_name: "П", next_period: { period_from: "2026-12-20", period_to: "2026-12-31", amount_before: 700000, amount_after: 800000, difference: 100000, package: true } })));
+  const row = pack.rows.find((r) => r.key === "next-period");
+  assert.equal(N(row.label), "Следующий пакет (≈ с 20.12)");
+  assert.deepEqual([N(row.before), N(row.after), N(row.delta)], ["700 000 сум", "800 000 сум", "+100 000 сум"]);
+  const month = W.whatIfStudentOf(W.normalizeWhatIfItem(base({ student_name: "М", next_period: { period_from: "2026-12-05", period_to: "2027-01-04", amount_before: 300000, amount_after: 400000, difference: 100000 } })));
+  assert.equal(month.rows.find((r) => r.key === "next-period").label, "Следующий период с 05.12.2026");
 });
 
 test("Б7 → PAY-DUE: the cards and the badge count the DEBTORS (the term has passed); the sum within its term is apart and named «К оплате»", () => {
@@ -226,15 +232,11 @@ test("R3 №3: after a SAVED payment the warning «payment_repeated» is dropped
 });
 
 test("R3 №7/8/10/12/17/18: the window says a fact once, one date format, the meaning of the price as a line, nobody is dropped silently, its own words for one student", () => {
-  const w = W.normalizeWhatIf(PRICE, "price");
+  const w = W.normalizeWhatIf(PRICE);
   assert.equal(W.whatIfCaption(w), "Изменится у 3 учеников", "a count over the table, not the sentence of the server again");
   const GPr = require(path.join(root, "src/lib/group-price.ts"));
   assert.equal(GPr.impactStudentsText({ students_following: 4, students_with_override: 1 }, { overridesListed: true }), "Цену получат 4 ученика", "the individual price is said under the table only");
   assert.match(GPr.impactStudentsText({ students_following: 4, students_with_override: 1 }), /индивидуальная цена/, "without the list the clause stays");
-  // №10: one meaning for everybody -> ONE line over the table
-  const same = (n) => base({ membership_id: n, student_name: n, switch_on: "2026-11-01", as_of: "2026-11-30", price_amount: 300000, price_unit_before: "за месяц", price_unit_after: "за общий месяц", charged_before: 1, charged_after: 2 });
-  const r = W.normalizeWhatIf({ items: [same("a"), same("b")], items_total: 2, override_students: [] }, "regime");
-  assert.equal(N(W.whatIfCommonPriceNote(W.whatIfStudents(r))), "Цена 300 000 сум: за месяц → за общий месяц");
   // №17: a student the server counted but whose rows are empty is not dropped
   const lone = W.normalizeWhatIf({ items: [base({ membership_id: "z", student_name: "Зубов", text: "Зубов: оплачено уроков 12 → 10" })], items_total: 1, override_students: [] }, "price");
   assert.deepEqual(W.whatIfStudents(lone).map((x) => [x.name, x.fallback]), [["Зубов", "Зубов: оплачено уроков 12 → 10"]]);
@@ -246,30 +248,6 @@ test("R3 №7/8/10/12/17/18: the window says a fact once, one date format, the m
 });
 
 // ── Обход stage «Деньги-1 / Б» (RB): Д1, Д2, замечание З4 ───────────────────────────────────────────────────────────────
-test("RB Д1: the footer «Долг и аванс…» is counted from the SAME rows the table draws - it never says «ни у кого» over rows that move", () => {
-  const moving = W.normalizeWhatIf({ items: [base({ membership_id: "a", student_name: "А", debt_before: 110000, debt_after: 0 }), base({ membership_id: "b", student_name: "Б", advance_after: 290000 }), base({ membership_id: "c", student_name: "В" })], items_total: 3 }, "regime");
-  assert.equal(N(W.debtAdvanceFooter(moving)), "Долг или аванс изменится у 2 учеников");
-  const students = W.whatIfStudents(moving).filter((s) => s.rows.some((r) => r.key === "debt" || r.key === "advance"));
-  assert.equal(students.length, 2, "the footer and the table count the same students");
-  const still = W.normalizeWhatIf({ items: [base({ membership_id: "c", student_name: "В" })], items_total: 1 }, "regime");
-  assert.equal(W.debtAdvanceFooter(still), W.DEBT_ADVANCE_NONE);
-  const cut = W.normalizeWhatIf({ items: [base({ membership_id: "a", student_name: "А", debt_after: 5 })], items_total: 4, truncated: true }, "regime");
-  assert.equal(N(W.debtAdvanceFooter(cut)), "Долг или аванс изменится у 4 учеников", "the students beyond the cut of the list are counted too");
-  assert.equal(N(W.debtAdvanceFooter(W.normalizeWhatIf({ items: [base({ debt_after: 5 })], items_total: 1 }, "regime"))), "Долг или аванс изменится у 1 ученика");
-});
-
-test("RB Д2 (front): a package shows «осталось уроков» instead of «оплачено до»; no forecast - no sum, the sentence of the server", () => {
-  const toPackage = W.whatIfStudentOf(W.normalizeWhatIfItem(base({ student_name: "М", switch_on: "2026-12-01", as_of: "2026-12-30", charged_before: 400000, charged_after: 300000, paid_until_before: "2026-12-31", paid_until_after: null, lessons_before: null, lessons_after: { covered: 12, used: 0, left: 9, package_size: 12 } })), "regime");
-  const keys = toPackage.rows.map((r) => r.key);
-  assert.ok(keys.includes("left") && !keys.includes("paid-until"), keys.join());
-  assert.equal(toPackage.rows.find((r) => r.key === "left").after, "9");
-  const none = W.whatIfStudentOf(W.normalizeWhatIfItem({ ...base({ student_name: "Н", switch_on: "2026-12-01", text: "Н: начисления по пакету начнутся с первого урока" }), charged_before: null, charged_after: null }), "regime");
-  assert.ok(!none.rows.some((r) => r.key === "charged"), "no sum when there is no forecast");
-  assert.equal(none.fallback, "Н: начисления по пакету начнутся с первого урока");
-  const win = W.normalizeWhatIf({ items: [], charged_before_total: null, charged_after_total: null }, "regime");
-  assert.ok(!W.whatIfTotals(win).some((t) => t.key === "charged"), "no total without a forecast");
-});
-
 const SC = require(path.join(root, "src/lib/student-card.ts"));
 test("RB З4: the card of a student with an advance says the advance next to «Оплачено до» - the number of the statement", () => {
   // PAY-DUE: the label «Оплачено до 22.12» is the server's `state_text` of a paid row; the advance is added by the card with the statement's number
