@@ -113,14 +113,16 @@ export function Select({
   const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : undefined;
 
   const close = useCallback(() => setOpen(false), []);
+  // an option that cannot be chosen never takes the highlight (`aria-activedescendant` would read out a choice that does not exist)
+  const isOff = useCallback((index: number) => options[index]?.disabled === true, [options]);
 
   const openMenu = useCallback(() => {
     if (disabled) return;
-    setActiveIndex(selectedIndex >= 0 ? selectedIndex : options.length ? 0 : -1);
+    setActiveIndex(selectedIndex >= 0 ? selectedIndex : moveActiveIndex(options.length, -1, "ArrowDown", isOff));
     keyboardNav.current = true;
     lastMouse.current = null;
     setOpen(true);
-  }, [selectedIndex, options.length, disabled]);
+  }, [selectedIndex, options.length, disabled, isOff]);
 
   // Where the list goes: recomputed on open, resize and any scroll (page or an inner container).
   const updatePlacement = useCallback(() => {
@@ -250,7 +252,7 @@ export function Select({
         break;
       case "move":
         keyboardNav.current = true;
-        setActiveIndex((current) => moveActiveIndex(options.length, current, e.key as MenuNavKey));
+        setActiveIndex((current) => moveActiveIndex(options.length, current, e.key as MenuNavKey, isOff));
         break;
       case "choose": {
         // A button clicks on Space *release*: swallow it, or the list would reopen at once.
@@ -317,7 +319,7 @@ export function Select({
                       const last = lastMouse.current;
                       lastMouse.current = { x: e.clientX, y: e.clientY };
                       if (last && last.x === e.clientX && last.y === e.clientY) return;
-                      if (activeIndex !== index) setActiveIndex(index);
+                      if (activeIndex !== index && !option.disabled) setActiveIndex(index);
                     }}
                     className={cn(
                       "w-full min-h-[44px] px-3.5 py-2.5 rounded-lg text-left text-sm transition-colors duration-100 flex items-center justify-between gap-2 cursor-pointer my-0.5",

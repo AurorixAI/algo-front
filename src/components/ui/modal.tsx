@@ -102,9 +102,12 @@ export function useDialogFocus(
     if (dialog) {
       // A field that is not on screen (the hidden file input of an upload) cannot take focus: skip it.
       const shown = (el: HTMLElement) => el.getClientRects().length > 0;
-      const field = initial === "first" ? Array.from(dialog.querySelectorAll<HTMLElement>(
+      // a window that wants the focus on a control that is not a text field (a choice, a list) marks it - or a box around it - with `data-initial-focus`
+      const marked = initial === "first" ? dialog.querySelector<HTMLElement>("[data-initial-focus]") : null;
+      const markedTarget = marked && shown(marked) ? (marked.matches(FOCUSABLE) ? marked : Array.from(marked.querySelectorAll<HTMLElement>(FOCUSABLE)).find(shown)) : undefined;
+      const field = markedTarget ?? (initial === "first" ? Array.from(dialog.querySelectorAll<HTMLElement>(
         "input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled])",
-      )).find(shown) : undefined;
+      )).find(shown) : undefined);
       const target = field
         || (initial === "first" ? Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)).find((el) => el.getAttribute("aria-label") !== "Закрыть" && shown(el)) : undefined)
         || dialog;

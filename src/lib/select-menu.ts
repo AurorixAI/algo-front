@@ -98,18 +98,27 @@ export function computeMenuPlacement(
 
 export type MenuNavKey = "ArrowDown" | "ArrowUp" | "Home" | "End";
 
-/** Index the highlight moves to; -1 (nothing highlighted yet) counts as "before the first". */
-export function moveActiveIndex(count: number, current: number, key: MenuNavKey): number {
+/**
+ * Index the highlight moves to; -1 (nothing highlighted yet) counts as "before the first".  `disabledAt`: an option that cannot be chosen never takes the highlight (the arrows skip it; with nothing to go to
+ * the highlight stays; with every option disabled there is none: -1).
+ */
+export function moveActiveIndex(count: number, current: number, key: MenuNavKey, disabledAt?: (index: number) => boolean): number {
   if (count <= 0) return -1;
+  const free = (index: number) => !disabledAt?.(index);
+  const find = (from: number, step: 1 | -1): number => { for (let index = from; index >= 0 && index < count; index += step) if (free(index)) return index; return -1; };
   switch (key) {
     case "Home":
-      return 0;
+      return find(0, 1);
     case "End":
-      return count - 1;
-    case "ArrowDown":
-      return current < 0 ? 0 : Math.min(count - 1, current + 1);
-    case "ArrowUp":
-      return current < 0 ? count - 1 : Math.max(0, current - 1);
+      return find(count - 1, -1);
+    case "ArrowDown": {
+      const next = find(current < 0 ? 0 : current + 1, 1);
+      return next >= 0 ? next : current;
+    }
+    case "ArrowUp": {
+      const next = find(current < 0 ? count - 1 : current - 1, -1);
+      return next >= 0 ? next : current;
+    }
   }
 }
 

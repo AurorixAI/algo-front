@@ -106,6 +106,17 @@ test("arrow keys move the highlight, clamp at both ends; Home / End jump", () =>
   assert.equal(moveActiveIndex(7, 3, "Home"), 0);
   assert.equal(moveActiveIndex(7, 3, "End"), 6);
   assert.equal(moveActiveIndex(0, -1, "ArrowDown"), -1);
+  // options that cannot be chosen never take the highlight (a focus on them would read out a choice that does not exist)
+  const off = (...gone) => (index) => gone.includes(index);
+  assert.equal(moveActiveIndex(7, 1, "ArrowDown", off(2)), 3);
+  assert.equal(moveActiveIndex(7, 3, "ArrowUp", off(2)), 1);
+  assert.equal(moveActiveIndex(7, 1, "ArrowDown", off(2, 3, 4, 5, 6)), 1, "nothing to go to: stays");
+  assert.equal(moveActiveIndex(7, 5, "ArrowUp", off(0, 1, 2, 3, 4)), 5);
+  assert.equal(moveActiveIndex(7, 3, "Home", off(0, 1)), 2);
+  assert.equal(moveActiveIndex(7, 3, "End", off(6)), 5);
+  assert.equal(moveActiveIndex(7, -1, "ArrowDown", off(0)), 1);
+  assert.equal(moveActiveIndex(7, -1, "ArrowUp", off(6)), 5);
+  assert.equal(moveActiveIndex(2, -1, "ArrowDown", off(0, 1)), -1, "all disabled: no highlight");
 });
 
 test("field in sight: a hit on the field or on the list pinned over it keeps the menu; an overlay or scrolling away closes it", () => {
