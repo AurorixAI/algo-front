@@ -210,8 +210,8 @@ for (const width of WIDTHS) {
     assert.equal(await link.getAttribute("href"), `/teacher/groups/${GROUP_ID}?tab=attendance&month=2026-11&lesson=lesson-fri&date=2026-11-20`);
     assert.equal(await page.getByTestId("my-not-counted-row").filter({ has: link }).getAttribute("data-reason"), "unmarked");
     assert.ok((await link.boundingBox()).height >= (width === 375 ? 44 : 16));   // Э-6: a tap zone of 44 px on a phone
-    assert.equal(await link.getAttribute("aria-label"), "Отметить урок 20.11");   // every link has its own name for a screen reader
-    assert.equal(await page.getByRole("link", { name: "Отметить урок 20.11" }).count(), 1);
+    assert.equal(await link.getAttribute("aria-label"), "Отметить урок: Математика 7, 20.11 17:00");   // every link has its own name for a screen reader
+    assert.equal(await page.getByRole("link", { name: "Отметить урок: Математика 7, 20.11 17:00" }).count(), 1);
     const row = plain(await page.getByTestId("my-not-counted-row").filter({ has: link }).innerText());
     assert.equal(row, "пт, 20.11 · 17:00 Математика 7 Без отметки Отметить");
     await noSideways(page);

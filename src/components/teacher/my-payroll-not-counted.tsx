@@ -14,6 +14,10 @@ export const NOT_COUNTED_ID = "my-not-counted";
 export const journalHref = (item: Pick<NotCountedLesson, "groupId" | "date" | "lessonId">): string =>
   `/teacher/groups/${encodeURIComponent(item.groupId)}?tab=attendance&month=${item.date.slice(0, 7)}&lesson=${encodeURIComponent(item.lessonId)}&date=${item.date}`;
 
+/** The name of the link for a screen reader: tells the lessons of one day apart («Отметить урок: Математика 7, 20.11 17:00»). */
+const markLabel = (item: NotCountedLesson): string =>
+  `Отметить урок: ${[item.groupName && groupTitle({ name: item.groupName, kind: item.kind, kindLabel: item.kindLabel }), [formatDayMonthRu(item.date), item.start].filter(Boolean).join(" ")].filter(Boolean).join(", ")}`;
+
 /**
  * «Не вошли в зарплату · N»: every lesson of the month that is mine by the schedule (or that I held) and is not in the sum, with the reason in TWO lines - the server's `reason_text` and `next_text`
  * («ждёт подтверждения центра», «отметку ставит администратор»).  The name of the group is told as the block of groups tells it (`groupTitle`: «Индивидуально: Азизов»).  The screen knows no list of reasons: the codes are not read for words; `can_mark` gives the link «Отметить» to the journal of the day.
@@ -36,7 +40,7 @@ export function MyPayrollNotCounted({ items, remarks }: { items: NotCountedLesso
               {(item.nextText || item.canMark) && (
                 <p className="flex flex-wrap items-center gap-x-3 text-xs leading-5 text-slate-600 md:justify-end">
                   {item.nextText && <span data-testid="my-not-counted-next">{item.nextText}</span>}
-                  {item.canMark && <Link href={journalHref(item)} aria-label={`Отметить урок ${formatDayMonthRu(item.date)}`} data-testid="my-not-counted-mark" className="-mx-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 md:mx-0 md:min-h-0 md:px-0">Отметить</Link>}
+                  {item.canMark && <Link href={journalHref(item)} aria-label={markLabel(item)} data-testid="my-not-counted-mark" className="-mx-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 md:mx-0 md:min-h-0 md:px-0">Отметить</Link>}
                 </p>
               )}
               {/* step 2: the trace of the remark of this lesson - the third quiet line */}
