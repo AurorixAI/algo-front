@@ -31,7 +31,8 @@ async function noSideways(page) {
 }
 const clean = (errors) => errors.filter((line) => !NOISE.test(line));
 const row = (page, name) => page.locator('[data-testid="month-list"] [data-testid="teacher-rate"]').locator("xpath=ancestor::div[contains(@class,'min-w-0')][1]").filter({ hasText: name });
-const counter = (page, name) => page.getByRole("button", { name: new RegExp(`^Замечания преподавателя ${name}: \\d+$`) });
+/** The accessible name of the counter holds its visible words first (WCAG 2.5.3): «2 замечания — Камол Эргашев». */
+const counter = (page, name) => page.getByRole("button", { name: new RegExp(`^\\d+ замечан[а-я]+ — ${name}$`) });
 /** Opens the reply field of a card («Добавить ответ») and types the reply. */
 async function addReply(card, reply) {
   await card.getByTestId("owner-remark-add-reply").click();
@@ -50,7 +51,8 @@ for (const width of WIDTHS) {
     const { page, errors } = await open({}, { width });
     const button = counter(page, "Камол Эргашев");
     assert.equal(plain(await button.innerText()), "2 замечания ›");
-    assert.equal(await button.getAttribute("aria-label"), "Замечания преподавателя Камол Эргашев: 2");
+    assert.equal(await button.getAttribute("aria-label"), "2 замечания — Камол Эргашев");
+    assert.ok((await button.getAttribute("aria-label")).startsWith(plain(await button.innerText()).replace(/ ›$/, "")), "the name holds the visible text (WCAG 2.5.3)");
     assert.equal(await button.evaluate((node) => node.tagName), "BUTTON");
     assert.match(await button.getAttribute("class"), /text-primary-700/, "the tone of the links of the page");
     assert.doesNotMatch(await button.getAttribute("class"), /amber|rose|red|warning|danger|slate-600/);
@@ -317,6 +319,27 @@ test("«Разобрано» with no reply (and with a reply field of spaces): t
   await page.close();
 });
 
+test("two tabs: the remark was closed in the other tab with ANOTHER reply - the card goes to the closed ones with the calm line «Уже разобрано ранее — ответ не изменён» and the STORED reply; the same reply says no such line", async () => {
+  const state = { resolve: (request, n) => (n === 1 ? { json: { ...body("owner_resolve_again_returns_stored"), id: WED, reply: "Уже ответили в другой вкладке", resolved_on: "2026-12-01" } } : null) };
+  const { page } = await open(state);
+  await counter(page, "Камол Эргашев").click();
+  const lesson = page.locator('[data-testid="owner-remark"]').filter({ hasText: "Математика 7" });
+  await addReply(lesson, "Мой ответ");
+  await lesson.getByTestId("owner-remark-resolve").click();
+  await page.getByTestId("owner-remarks-closed").waitFor();
+  await page.getByTestId("owner-remarks-closed").locator("summary").click();
+  const closed = page.locator('[data-testid="owner-remark"][data-status="resolved"]');
+  assert.equal(plain(await closed.getByTestId("owner-remark-already").innerText()), "Уже разобрано ранее — ответ не изменён");
+  assert.match(plain(await closed.getByTestId("owner-remark-closed").innerText()), /Уже ответили в другой вкладке/, "the stored reply is shown");
+  assert.doesNotMatch(await closed.innerText(), /Мой ответ/);
+  // the same reply (or a plain closing of an open one): no such line
+  const second = page.locator('[data-testid="owner-remark"][data-status="open"]');
+  await second.getByTestId("owner-remark-resolve").click();
+  await page.getByTestId("owner-remarks-none").waitFor();
+  assert.equal(await page.getByTestId("owner-remark-already").count(), 1, "only the remark closed elsewhere says it");
+  await page.close();
+});
+
 test("a double press of «Разобрано» is ONE request (the answer is slow)", async () => {
   const state = { resolve: async () => { await new Promise((resolve) => setTimeout(resolve, 600)); return null; } };
   const { page, calls } = await open(state);
@@ -459,5 +482,6 @@ test("the owner's page reads no remark of a role that is not the owner: the teac
   await run.page.waitForTimeout(500);
   assert.equal(await run.page.getByTestId("teacher-remarks").count(), 0);
   assert.equal(await run.page.getByTestId("month-list").count(), 0);
+  assert.equal(signals(run.calls).length, 0, "the signal over the months is not even asked");
   await run.page.close();
 });

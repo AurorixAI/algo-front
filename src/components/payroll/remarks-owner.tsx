@@ -6,7 +6,7 @@ import { formatDayMonthRu } from "@/lib/business-time";
 import { clipRemarkText, normalizeOwnerRemark, normalizeOwnerRemarks, REMARK_MAX, REMARK_RESOLVE_FALLBACK, remarkCounter, remarkMonthParts, remarksCountText, refusalOf, type OwnerRemark, type OwnerRemarks, type RemarkMonth } from "@/lib/lesson-remarks";
 import { remarkTitle } from "@/lib/lesson-remarks-view";
 import { lessonHref } from "@/lib/one-off";
-import { monthTitle, openRemarksOf, type PayrollMonthTeacher } from "@/lib/payroll";
+import { monthHeading, openRemarksOf, type PayrollMonthTeacher } from "@/lib/payroll";
 import { Button } from "@/components/ui/button";
 import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -25,7 +25,7 @@ export function RemarksCounter({ teacher, onOpen }: { teacher: Pick<PayrollMonth
       type="button"
       onClick={onOpen}
       data-testid="teacher-remarks"
-      aria-label={`Замечания преподавателя ${teacher.teacher_name ?? ""}: ${count}`}
+      aria-label={teacher.teacher_name ? `${remarksCountText(count)} — ${teacher.teacher_name}` : remarksCountText(count)}
       className="-mx-2 mt-0.5 inline-flex min-h-[44px] items-start rounded-lg px-2 pt-0.5 text-xs font-semibold text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 max-md:relative max-md:z-10 max-md:-mb-7 md:min-h-6 md:items-center md:pt-0"
     >
       <span data-testid="teacher-remarks-text">{remarksCountText(count)}<span aria-hidden="true"> ›</span></span>
@@ -57,9 +57,10 @@ export function OtherMonthsRemarks({ months, current, today, onOpenMonth }: { mo
 }
 
 const NOW_IN_PAY = "Сейчас в зарплате: ";
+const ALREADY_RESOLVED = "Уже разобрано ранее — ответ не изменён";
 
 /** One remark of the window: the lesson of the snapshot, «Сейчас в зарплате: …» (the server's words), the text, the link to the journal and ONE line of actions - the quiet «Разобрано» and the link «Добавить ответ» (it opens the field «Ответ преподавателю»; then «Разобрано» is the main button and sends the reply with the closing) - for an open one; the reply and the day for a closed one. */
-function RemarkCard({ remark, onResolved }: { remark: OwnerRemark; onResolved: (closed: OwnerRemark) => void }) {
+function RemarkCard({ remark, earlier, onResolved }: { remark: OwnerRemark; earlier: boolean; onResolved: (closed: OwnerRemark, earlier: boolean) => void }) {
   const [reply, setReply] = useState("");
   /** The reply field is not drawn until it is asked for («Добавить ответ»): a card is the remark and one line of actions, not a wall of fields. */
   const [replying, setReplying] = useState(false);
@@ -77,7 +78,8 @@ function RemarkCard({ remark, onResolved }: { remark: OwnerRemark; onResolved: (
     try {
       const closed = normalizeOwnerRemark(await orgApi.resolvePayrollRemark(remark.id, replying ? reply.trim() || null : null));
       if (!closed) throw new Error(REMARK_RESOLVE_FALLBACK);
-      onResolved(closed);
+      // two tabs: the remark was closed elsewhere first, with ANOTHER reply - the server keeps the first one and says it; the card says it quietly too
+      onResolved(closed, closed.status === "resolved" && closed.reply !== (replying ? reply.trim() || null : null));
     } catch (cause) {
       setError(refusalOf(cause, REMARK_RESOLVE_FALLBACK).message);
     } finally {
@@ -135,9 +137,12 @@ function RemarkCard({ remark, onResolved }: { remark: OwnerRemark; onResolved: (
           </div>
         </>
       ) : (
-        <p className="min-w-0 break-words text-xs text-slate-600" data-testid="owner-remark-closed">
-          {`Разобрано ${formatDayMonthRu(remark.resolvedOn ?? remark.sentOn)}`}{remark.reply ? `: ${remark.reply}` : ""}
-        </p>
+        <>
+          {earlier && <p className="min-w-0 break-words text-xs text-slate-600" data-testid="owner-remark-already">{ALREADY_RESOLVED}</p>}
+          <p className="min-w-0 break-words text-xs text-slate-600" data-testid="owner-remark-closed">
+            {`Разобрано ${formatDayMonthRu(remark.resolvedOn ?? remark.sentOn)}`}{remark.reply ? `: ${remark.reply}` : ""}
+          </p>
+        </>
       )}
     </li>
   );
@@ -165,7 +170,10 @@ export function OwnerRemarksDialog({ month, teacherId, teacherName, onClose, onC
   }, [month, teacherId]);
   useEffect(() => { void load(); return () => { reads.current += 1; }; }, [load]);
 
-  const resolved = (closed: OwnerRemark) => {
+  /** The remarks that were closed ELSEWHERE first (the answer of «Разобрано» held another reply): their card says it. */
+  const [earlier, setEarlier] = useState<ReadonlySet<string>>(new Set());
+  const resolved = (closed: OwnerRemark, was: boolean) => {
+    if (was) setEarlier((now) => new Set(now).add(closed.id));
     setState((current) => {
       if (current.kind !== "ready") return current;
       const items = current.list.items.map((item) => (item.id === closed.id ? closed : item));
@@ -182,7 +190,7 @@ export function OwnerRemarksDialog({ month, teacherId, teacherName, onClose, onC
     <Modal
       open
       title="Замечания преподавателя"
-      description={`${list?.teacherName || teacherName} · ${monthTitle(month).replace(/\s*г\.$/, "").toLocaleLowerCase("ru")}`}
+      description={`${list?.teacherName || teacherName} · ${monthHeading(month).toLocaleLowerCase("ru")}`}
       onClose={onClose}
       footer={<ModalActions primary={null} onCancel={onClose} />}
     >
@@ -190,10 +198,10 @@ export function OwnerRemarksDialog({ month, teacherId, teacherName, onClose, onC
         {state.kind === "loading" && <p className="py-6 text-center text-sm text-slate-600" data-testid="owner-remarks-loading">Загрузка…</p>}
         {state.kind === "failed" && <DataLoadError compact title="Не удалось загрузить замечания" message={state.message} onRetry={() => void load()} />}
         {list && open.length === 0 && <p className="text-sm text-slate-600" data-testid="owner-remarks-none">Открытых замечаний нет</p>}
-        {open.length > 0 && <ul className="space-y-3">{open.map((remark) => <RemarkCard key={remark.id} remark={remark} onResolved={resolved} />)}</ul>}
+        {open.length > 0 && <ul className="space-y-3">{open.map((remark) => <RemarkCard key={remark.id} remark={remark} earlier={earlier.has(remark.id)} onResolved={resolved} />)}</ul>}
         {closed.length > 0 && (
           <Disclosure label={`Разобранные · ${closed.length}`} testId="owner-remarks-closed">
-            <ul className="mt-2 space-y-3">{closed.map((remark) => <RemarkCard key={remark.id} remark={remark} onResolved={resolved} />)}</ul>
+            <ul className="mt-2 space-y-3">{closed.map((remark) => <RemarkCard key={remark.id} remark={remark} earlier={earlier.has(remark.id)} onResolved={resolved} />)}</ul>
           </Disclosure>
         )}
       </div>

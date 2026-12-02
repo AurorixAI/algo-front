@@ -59,7 +59,7 @@ async function wholeWay(org: Org, signIn: (s: import("../support/api").Session) 
   // --- the owner: the quiet counter, the window, the reply
   const ownerPage = await signIn(org.owner);
   await ownerPage.goto(`/owner/payroll?month=${month}`);
-  const counter = ownerPage.getByRole("button", { name: new RegExp(`^Замечания преподавателя .*${teacher.lastName ?? "Замечаев"}.*: 1$`) });
+  const counter = ownerPage.getByRole("button", { name: new RegExp(`^1 замечание — .*${teacher.lastName ?? "Замечаев"}.*$`) });
   await expect(counter).toHaveText("1 замечание ›");
   await counter.click();
   const window = ownerPage.getByRole("dialog");

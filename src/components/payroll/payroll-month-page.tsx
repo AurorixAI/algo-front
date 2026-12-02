@@ -165,8 +165,9 @@ function PayrollMonthContent() {
   const remarkReads = useRef(createRequestSequence());
   const loadRemarkMonths = useCallback(() => {
     const token = remarkReads.current.next();
+    if (denied) { setRemarkMonths(null); return; }   // a role with no right to the money pages asks nothing
     orgApi.getPayrollRemarkMonths().then((items) => { if (remarkReads.current.isCurrent(token)) setRemarkMonths(items); }).catch(() => { if (remarkReads.current.isCurrent(token)) setRemarkMonths(null); });
-  }, []);
+  }, [denied]);
   useEffect(() => { loadRemarkMonths(); }, [loadRemarkMonths]);
   /** Money-1 A1: the state of the month of each teacher with a saved sheet; null when it could not be read (the rows then say nothing about it). */
   const [periods, setPeriods] = useState<PayrollPeriods | null>(null);
