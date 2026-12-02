@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { formatDayMonthRu } from "@/lib/business-time";
 import { lessonKey } from "@/lib/lesson-remarks-view";
 import type { ProfileRemark } from "@/lib/lesson-remarks";
@@ -9,6 +11,9 @@ import { RemarkTrace } from "./my-payroll-remarks";
 
 /** The id the link «не вошли N ↓» of the summary leads to. */
 export const NOT_COUNTED_ID = "my-not-counted";
+
+/** More rows than this: the first ones and a quiet «Показать все (N)» (a long month is not a feed). */
+export const NOT_COUNTED_SHOWN = 5;
 
 /** The journal of the group on the day of the lesson: the place where the teacher marks it (the server decides whether he still can - `can_mark`; its refusal is shown there in its own words). */
 export const journalHref = (item: Pick<NotCountedLesson, "groupId" | "date" | "lessonId">): string =>
@@ -24,12 +29,16 @@ const markLabel = (item: NotCountedLesson): string =>
  * No row - no block.
  */
 export function MyPayrollNotCounted({ items, remarks }: { items: NotCountedLesson[]; remarks: ReadonlyMap<string, ProfileRemark[]> }) {
+  const [all, setAll] = useState(false);
   if (items.length === 0) return null;
+  const sorted = newestFirst(items);
+  const folded = items.length > NOT_COUNTED_SHOWN;
+  const shown = folded && !all ? sorted.slice(0, NOT_COUNTED_SHOWN) : sorted;
   return (
     <section aria-labelledby="my-not-counted-title" id={NOT_COUNTED_ID} data-testid="my-not-counted" className="scroll-mt-4 space-y-2">
       <h2 id="my-not-counted-title" tabIndex={-1} className="text-base font-semibold text-slate-900 outline-none">Не вошли в зарплату · {items.length}</h2>
       <ul className="divide-y divide-slate-100 overflow-hidden rounded-card border border-slate-200 bg-white">
-        {newestFirst(items).map((item) => (
+        {shown.map((item) => (
           <li key={`${item.groupId}|${item.date}|${item.lessonId}`} data-testid="my-not-counted-row" data-reason={item.reasonCode} className="grid gap-1 px-4 py-3 md:grid-cols-2 md:gap-x-4">
             <div className="min-w-0">
               <p className="text-sm tabular-nums text-slate-900">{lessonStamp(item.date, item.start)}</p>
@@ -49,6 +58,11 @@ export function MyPayrollNotCounted({ items, remarks }: { items: NotCountedLesso
           </li>
         ))}
       </ul>
+      {folded && (
+        <Button type="button" variant="ghost" size="sm" onClick={() => setAll((open) => !open)} aria-expanded={all} data-testid="my-not-counted-toggle" className="-mx-2 max-md:min-h-11">
+          {all ? "Свернуть" : `Показать все (${items.length})`}
+        </Button>
+      )}
     </section>
   );
 }

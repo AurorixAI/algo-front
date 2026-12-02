@@ -683,6 +683,7 @@ test("Э-5 375: a lesson row without repeats - «были 9 из 9» only when �
 test("Э-8: «Не вошли» names the group as the block of groups does («Индивидуально: Азизов») by `kind` / `kind_label`; a name that already says it is as it is; an answer without the fields shows the name as it is and does not break", async () => {
   for (const width of WIDTHS) {
     const { page, errors } = await open(stand({ "2026-11": variants.withKinds() }), { width });
+    await page.getByTestId("my-not-counted-toggle").click();   // 7 rows: the first 5 and «Показать все (7)»
     const names = await page.getByTestId("my-not-counted-row").evaluateAll((rows) => rows.map((row) => [row.querySelector("p.break-words")?.textContent ?? "", row.getAttribute("data-reason")].join("|")));
     assert.deepEqual(names, ["Физика 9|unmarked", "Математика 7 · индивидуально|unmarked", "Индивидуально: Азизов|unmarked", "Математика 7|moved", "Математика 7|cancel_pending", "Математика 7|unmarked", "Математика 7|replaced"]);
     assert.equal(plain(await page.locator("#my-not-counted-title").innerText()), "Не вошли в зарплату · 7");
@@ -695,3 +696,36 @@ test("Э-8: «Не вошли» names the group as the block of groups does («�
   assert.ok((await texts(page, "my-not-counted-row")).some((row) => /^пт, 20\.11 · 17:00 Азизов Без отметки/.test(row)));
   await page.close();
 });
+
+for (const width of WIDTHS) {
+  test(`Хвост-1 ${width}: more than 5 lessons in «Не вошли» - the first 5 (newest first) and a quiet «Показать все (N)»; the title, the link of the summary and the anchor stay; «Свернуть» gives it back; 5 or fewer - no button`, async () => {
+    const big = clone(example());
+    const base = big.not_counted[0];
+    big.not_counted = Array.from({ length: 24 }, (_, i) => ({ ...base, date: `2026-11-${String(24 - i).padStart(2, "0")}`, lesson_id: `l-${i}`, group_id: `g-${i}` }));
+    big.not_counted_count = 24;
+    const { page, errors } = await open(stand({ "2026-11": big }), { width });
+    const rows = () => page.getByTestId("my-not-counted-row").count();
+    assert.equal(plain(await page.locator("#my-not-counted-title").innerText()), "Не вошли в зарплату · 24");
+    assert.equal(await rows(), 5);
+    assert.match((await texts(page, "my-not-counted-row"))[0], /^[а-я]{2}, 24\.11/);
+    const toggle = page.getByTestId("my-not-counted-toggle");
+    assert.equal(plain(await toggle.innerText()), "Показать все (24)");
+    assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    if (width === 375) assert.ok((await toggle.boundingBox()).height >= 44);
+    await page.getByTestId("my-profile-notcounted-link").click();   // the anchor leads to the block, it does not open it
+    assert.equal(await rows(), 5);
+    assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), "my-not-counted-title");
+    await toggle.click();
+    assert.equal(await rows(), 24);
+    assert.equal(plain(await toggle.innerText()), "Свернуть");
+    assert.equal(plain(await page.locator("#my-not-counted-title").innerText()), "Не вошли в зарплату · 24");
+    await toggle.click();
+    assert.equal(await rows(), 5);
+    assert.equal(await page.getByTestId("my-profile-notcounted-link").count(), 1);
+    assert.deepEqual(clean(errors), []);
+    await page.close();
+    const few = await open(stand({ "2026-11": example() }), { width });   // 4 rows: as before
+    assert.equal(await few.page.getByTestId("my-not-counted-toggle").count(), 0);
+    await few.page.close();
+  });
+}
