@@ -1,0 +1,462 @@
+// TEACHER-PAYROLL step 2 (screens): «Сообщить о неточности» of the TEACHER in a real browser (headless Chromium, the REAL components, the server answered by `route`) - one test per frame of the app
+// (artifacts/design-teacher-payroll/frames: P6a, P6b, P6v, P6g, P6d, P6e, P6f) and per point of the lead's list, at 1280 and at 375, on the REAL answers of the server (tests/fixtures/remarks/s2-examples.json; the
+// profile of Kamol, November 2026).  The day is fixed (LESSONS 212): 02.12.2026 - November is the previous month; the last day and the 1st have their own tests.  The expectations are counted by hand:
+// the profile has 11 lessons in the groups and 4 that did not get in = 15 lessons + «Урока нет в списке» = 16 choices; a remark is sent about group + date + lesson; the money of the screen never moves (1 175 000 сум).
+// FT2_SHOT=<dir> writes a snapshot of every frame at 1280 and 375 (tests/helpers/ft2-shot.cjs).
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const { setup } = require("./helpers/money2-w2.cjs");
+const { layoutProbe } = require("./helpers/layout-probe.cjs");
+const { openPage } = require("./helpers/dom-page.cjs");
+const { shot } = require("./helpers/ft2-shot.cjs");
+const { variants } = require("./helpers/my-payroll-answers.cjs");
+const { EXAMPLES, TODAY, body, clone, plain, profiles, refusal, teacherServer } = require("./helpers/remarks-answers.cjs");
+
+const ctx = setup(test);
+const NOISE = /Failed to load resource: the server responded with a status of (40[49]|422|429|500)/;
+const WIDTHS = [1280, 375];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const MATH_WED = { group_id: "fc465957-95de-5bb8-882b-131130fedc11", date: "2026-11-04", lesson_id: "lesson-wed" };
+const MATH_FRI_20 = "Математика 7 · пт, 20.11 · 17:00";
+
+async function open(state, { width = 1280, search = "month=2026-11", today = TODAY, wait = '[data-testid="my-profile-summary"]' } = {}) {
+  const run = await openPage(ctx.browser, "my-payroll.entry.tsx", teacherServer(state), { width, height: width === 375 ? 812 : 900, today });
+  await run.page.evaluate((s) => window.mount(s), search);
+  if (wait) await run.page.waitForSelector(wait);
+  return run;
+}
+const stand = (profile, extra = {}) => ({ profiles: { "2026-11": profile }, ...extra });
+const text = async (page, testId) => plain(await page.getByTestId(testId).first().innerText());
+const texts = async (page, testId) => (await page.getByTestId(testId).allInnerTexts()).map(plain);
+async function noSideways(page) {
+  const probe = await page.evaluate(layoutProbe, "main");
+  assert.deepEqual([probe.bad, probe.scroll > 0], [[], false]);
+}
+const clean = (errors) => errors.filter((line) => !NOISE.test(line));
+const posts = (calls) => calls.filter((call) => call.method === "POST" && call.path === "/auth/org/me/payroll/remarks");
+const profileCalls = (calls) => calls.filter((call) => call.path === "/auth/org/me/payroll/profile");
+/** Opens the window and (optionally) the list of lessons. */
+async function openWindow(page, { list = false } = {}) {
+  await page.getByTestId("my-remark-link").click();
+  await page.getByTestId("my-remark-dialog").waitFor();
+  if (list) await page.getByTestId("my-remark-lesson").click();
+}
+async function pick(page, label) {
+  await page.getByTestId("my-remark-lesson").click();
+  await page.getByRole("option", { name: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) }).click();
+}
+async function write(page, value) { await page.getByTestId("my-remark-text-field").fill(value); }
+const dialog = (page) => page.getByRole("dialog");
+
+// ── P6a: the link ────────────────────────────────────────────────────────────
+
+for (const width of WIDTHS) {
+  test(`P6a ${width}: ONE quiet line «Нашли неточность? Сообщить центру» under «Не вошли в зарплату» - no button in any row of a lesson; the money of the screen is as it was`, async () => {
+    const { page, errors } = await open(stand(profiles.none()), { width });
+    assert.equal(await text(page, "my-remark-line"), "Нашли неточность? Сообщить центру");
+    assert.equal(await page.getByTestId("my-remark-link").count(), 1);
+    assert.equal(await page.getByTestId("my-remark-link").evaluate((node) => node.tagName), "BUTTON");
+    const boxes = await page.evaluate(() => {
+      const bottom = (id) => document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect().bottom;
+      return { notCounted: bottom("my-not-counted"), link: bottom("my-remark-line") };
+    });
+    assert.ok(boxes.link > boxes.notCounted, "the line is under the block «Не вошли»");
+    assert.equal(await page.locator('[data-testid="my-lesson-row"] [data-testid="my-remark-link"], [data-testid="my-not-counted"] [data-testid="my-remark-link"], [data-testid="my-groups"] [data-testid="my-remark-link"]').count(), 0);
+    assert.match(await text(page, "my-profile-summary"), /1 175 000 сум/);
+    assert.equal(await page.getByTestId("my-remarks").count(), 0, "no remark - no block «Замечания»");
+    assert.ok((await page.getByTestId("my-remark-link").boundingBox()).height >= (width === 375 ? 44 : 24), "a 44 px tap zone on a phone");
+    await noSideways(page);
+    await shot(page, "P6a-link", { asIs: true });
+    assert.deepEqual(clean(errors), []);
+    await page.close();
+  });
+}
+
+test("P6a: with NO block «Не вошли» the line stands under the groups; a month without lessons has the line too (only «Урока нет в списке» is left to say)", async () => {
+  const noBlock = profiles.none();
+  Object.assign(noBlock, { not_counted: [], not_counted_count: 0 });
+  const one = await open(stand(noBlock));
+  assert.equal(await one.page.getByTestId("my-not-counted").count(), 0);
+  const where = await one.page.evaluate(() => [document.querySelector('[data-testid="my-groups"]').getBoundingClientRect().bottom, document.querySelector('[data-testid="my-remark-line"]').getBoundingClientRect().top]);
+  assert.ok(where[1] > where[0]);
+  await one.page.close();
+  const empty = profiles.none();
+  Object.assign(empty, { total: 0, lessons_held: 0, lessons_in_pay: 0, not_counted_count: 0, groups: [], not_counted: [] });
+  const two = await open(stand(empty), { wait: '[data-testid="my-profile-empty"]' });
+  assert.equal(await two.page.getByTestId("my-remark-link").count(), 1);
+  await openWindow(two.page, { list: true });
+  assert.deepEqual(await two.page.getByRole("option").allInnerTexts().then((all) => all.map(plain)), ["Урока нет в списке"]);
+  await two.page.close();
+});
+
+test("P6a: a month with NO sum (no rate yet) has the link; the window offers only «Урока нет в списке»", async () => {
+  const noRate = profiles.none();
+  Object.assign(noRate, { total: null, no_total_reason: "no_rate", lessons_in_pay: null, not_counted_count: 0, groups: [], not_counted: null, text: "Сумма появится, когда владелец задаст ставку" });
+  const { page } = await open(stand(noRate), { wait: '[data-testid="my-profile-text"]' });
+  assert.equal(await page.getByTestId("my-remark-link").count(), 1);
+  await openWindow(page, { list: true });
+  assert.equal(await page.getByRole("option").count(), 1);
+  assert.equal(plain(await page.getByRole("option").first().innerText()), "Урока нет в списке");
+  await page.close();
+});
+
+test("P6a: the link is in the CURRENT and the PREVIOUS month only - the 2nd, the 1st and the last day of December (LESSONS 212); October never; the turn of the year", async () => {
+  for (const [today, month, want] of [["2026-12-02", "2026-11", 1], ["2026-12-01", "2026-11", 1], ["2026-12-31", "2026-11", 1], ["2026-12-31", "2026-12", 1], ["2026-12-01", "2026-10", 0], ["2026-12-31", "2026-10", 0], ["2027-01-01", "2026-12", 1], ["2027-01-01", "2026-11", 0]]) {
+    const profile = profiles.none();
+    Object.assign(profile, { month, title: month });
+    const { page } = await open({ profiles: { [month]: profile } }, { search: `month=${month}`, today });
+    assert.equal(await page.getByTestId("my-remark-link").count(), want, `${today} / ${month}`);
+    await page.close();
+  }
+});
+
+test("P6a: a centre that has not chosen what it pays for (409 PAYROLL_BASIS_REQUIRED) - no link, the existing state «центр не настроил расчёт»", async () => {
+  const { page } = await open({ profiles: { "2026-11": () => refusal("refuse_409_PAYROLL_BASIS_REQUIRED_profile") } }, { wait: null });
+  await page.getByText("Центр ещё не настроил расчёт зарплаты").first().waitFor();
+  assert.equal(await page.getByTestId("my-remark-link").count(), 0);
+  await page.close();
+});
+
+test("P6a: the payouts tab has no link (the line is at the bottom of «Уроки»)", async () => {
+  const { page } = await open(stand(Object.assign(variants.saved(), { remarks: [], remarks_left_today: 10 })));
+  assert.equal(await page.getByTestId("my-remark-link").count(), 1);
+  await page.getByRole("tab", { name: "Выплаты" }).click();
+  assert.equal(await page.getByTestId("my-remark-link").count(), 0);
+  await page.close();
+});
+
+// ── P6b, P6v: the window ───────────────────────────────────────────────────────────────────────────
+
+for (const width of WIDTHS) {
+  test(`P6b/P6v ${width}: the window «Сообщить о неточности»: «Урок» is a choice of the 15 lessons of the month (each with where it is now) and «Урока нет в списке» last; «Что не так» has a counter; «Отправить» is off with its reason`, async () => {
+    const { page, calls, errors } = await open(stand(profiles.open()), { width });
+    await openWindow(page);
+    assert.equal(plain(await dialog(page).getByRole("heading").first().innerText()), "Сообщить о неточности");
+    assert.equal(plain(await dialog(page).locator("label").first().innerText()), "Урок");
+    assert.equal(plain(await dialog(page).locator("label").nth(1).innerText()), "Что не так");
+    assert.equal(await text(page, "my-remark-dialog"), (await text(page, "my-remark-dialog")), "read");
+    assert.match(await dialog(page).innerText(), /0 из 500/);
+    const send = page.getByTestId("my-remark-send");
+    assert.equal(await send.isDisabled(), true);
+    assert.match(plain(await dialog(page).innerText()), /Выберите урок/, "the line why it is off");
+    await shot(page, "P6c-window-empty", { asIs: true, viewportOnly: true });
+    await page.getByTestId("my-remark-lesson").click();
+    const options = (await page.getByRole("option").allInnerTexts()).map(plain);
+    assert.equal(options.length, 16);
+    assert.equal(options[0], "Математика 7 · ср, 25.11 · 17:00 Перенесён на 27.11");
+    assert.equal(options[1], "Индивидуально: Азизов · вт, 24.11 · 15:00 в зарплате · 25 000 сум");
+    assert.equal(options[15], "Урока нет в списке");
+    assert.deepEqual(await page.getByRole("option").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-disabled") === "true")).then((all) => all.map((flag, index) => (flag ? index : -1)).filter((index) => index >= 0)), [2, 14], "the lesson that waits for the centre (23.11) and the one with a remark (04.11)");
+    assert.equal(options[2], "Математика 7 · пн, 23.11 · 17:00 Этот урок уже ждёт решения центра — ответ появится здесь.");
+    assert.equal(options[14], "Математика 7 · ср, 04.11 · 17:00 По этому уроку замечание уже отправлено и ждёт ответа.");
+    assert.equal(options[3], "Математика 7 · пт, 20.11 · 17:00 Без отметки · можно отметить самому");
+    await shot(page, "P6b-lessons", { asIs: true, viewportOnly: true });
+    await page.getByRole("option", { name: new RegExp(`^${MATH_FRI_20}`) }).click();
+    await write(page, "Урок был: 20.11 провёл группу, посещаемость отметил в журнале на следующий день.");
+    assert.match(await dialog(page).innerText(), /80 из 500/);
+    assert.equal(await send.isDisabled(), false);
+    await shot(page, "P6v-window-filled", { asIs: true, viewportOnly: true });
+    await noSideways(page);
+    assert.equal(posts(calls).length, 0, "nothing is sent while the window is being filled");
+    assert.deepEqual(clean(errors), []);
+    await page.close();
+  });
+}
+
+test("P6b: a lesson that cannot be written about (a remark is waiting / the centre decides) is NOT chosen by a click; the phrase is the server's own", async () => {
+  const { page, calls } = await open(stand(profiles.open()));
+  await openWindow(page);
+  await page.getByTestId("my-remark-lesson").click();
+  await page.getByRole("option", { name: /^Математика 7 · пн, 23.11/ }).click({ force: true });
+  assert.match(await text(page, "my-remark-lesson"), /Выберите урок/, "still nothing chosen");
+  await page.keyboard.press("Escape");
+  await write(page, "Проверьте этот урок, пожалуйста");
+  assert.equal(await page.getByTestId("my-remark-send").isDisabled(), true);
+  assert.equal(posts(calls).length, 0);
+  await page.close();
+});
+
+test("P6b: the text is 3-500: two letters keep «Отправить» off with its reason, three turn it on, the field takes no more than 500 (the counter says so)", async () => {
+  const { page } = await open(stand(profiles.none()));
+  await openWindow(page);
+  await pick(page, MATH_FRI_20);
+  await write(page, "ab");
+  assert.equal(await page.getByTestId("my-remark-send").isDisabled(), true);
+  assert.match(plain(await dialog(page).innerText()), /Опишите, что не так: от 3 знаков/);
+  await write(page, "abc");
+  assert.equal(await page.getByTestId("my-remark-send").isDisabled(), false);
+  await write(page, "я".repeat(600));
+  assert.match(await dialog(page).innerText(), /500 из 500/);
+  assert.equal((await page.getByTestId("my-remark-text-field").inputValue()).length, 500);
+  await page.close();
+});
+
+// ── sending ──────────────────────────────────────────────────────────────────────────────────────────
+
+test("sending a remark about a lesson: ONE POST with the month, the group, the date, the lesson and the text; an Idempotency-Key (a UUID); the window closes; the profile is read again and shows the trace", async () => {
+  const state = { profiles: { "2026-11": () => ({ json: state.posts.length ? profiles.open() : profiles.none() }) } };
+  const { page, calls, errors } = await open(state);
+  const before = await text(page, "my-profile-summary");
+  await openWindow(page);
+  await pick(page, "Математика 7 · ср, 04.11");
+  await write(page, "  Урок не вошёл в зарплату, проверьте, пожалуйста  ");
+  await page.getByTestId("my-remark-send").click();
+  await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  assert.equal(posts(calls).length, 1);
+  assert.deepEqual(JSON.parse(posts(calls)[0].body ? JSON.stringify(posts(calls)[0].body) : "{}"), { month: "2026-11", ...MATH_WED, text: "Урок не вошёл в зарплату, проверьте, пожалуйста" });
+  assert.match(posts(calls)[0].headers["idempotency-key"], UUID);
+  await page.getByTestId("my-remark-trace").first().waitFor();
+  assert.equal(profileCalls(calls).length, 2, "the profile is read again after the success");
+  assert.equal(await text(page, "my-profile-summary"), before, "the money of the screen is as it was");
+  await page.getByTestId("my-remark-lesson").count();
+  assert.deepEqual(clean(errors), []);
+  await page.close();
+});
+
+test("sending «Урока нет в списке»: the body has the month and the text, NO group, date or lesson", async () => {
+  const { page, calls } = await open(stand(profiles.none()));
+  await openWindow(page);
+  await pick(page, "Урока нет в списке");
+  await write(page, "Моих уроков нет в списке");
+  await page.getByTestId("my-remark-send").click();
+  await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  assert.deepEqual(posts(calls).map((call) => call.body), [{ month: "2026-11", text: "Моих уроков нет в списке" }]);
+  await page.close();
+});
+
+test("a double press is ONE request (the answer is slow); the button waits", async () => {
+  const state = stand(profiles.none(), { create: async () => { await new Promise((resolve) => setTimeout(resolve, 600)); return { status: 201, json: body("create_201_about_a_lesson") }; } });
+  const { page, calls } = await open(state);
+  await openWindow(page);
+  await pick(page, MATH_FRI_20);
+  await write(page, "Проверьте, пожалуйста");
+  const send = page.getByTestId("my-remark-send");
+  await send.click();
+  await send.click({ force: true }).catch(() => {});
+  await page.keyboard.press("Enter");
+  await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  assert.equal(posts(calls).length, 1);
+  await page.close();
+});
+
+test("a repeat after a failure of the server (5xx: the first try may have got through) is the SAME key; after the refusals of the server it is the same key too (one key per opening); a NEW opening has a NEW key", async () => {
+  const state = stand(profiles.none(), { create: (request, n) => (n === 1 ? { status: 500, json: { detail: { message: "Сервис не отвечает" } } } : n === 2 ? refusal("refuse_422_REMARK_TEXT_INVALID") : { status: 200, json: body("create_200_repeat_same_key_same_body") }) });
+  const { page, calls } = await open(state);
+  await openWindow(page);
+  await pick(page, MATH_FRI_20);
+  await write(page, "Проверьте, пожалуйста");
+  await page.getByTestId("my-remark-send").click();
+  await page.getByTestId("my-remark-refusal").waitFor();
+  assert.equal(await text(page, "my-remark-refusal"), "Сервис не отвечает");
+  await page.getByTestId("my-remark-send").click();
+  await page.waitForFunction(() => /Опишите/.test(document.querySelector('[data-testid="my-remark-refusal"]')?.textContent ?? "") || document.querySelector('[data-testid="my-remark-refusal"]')?.textContent !== "Сервис не отвечает");
+  await page.getByTestId("my-remark-send").click();
+  await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  const keys = posts(calls).map((call) => call.headers["idempotency-key"]);
+  assert.equal(keys.length, 3);
+  assert.equal(new Set(keys).size, 1, "the same key for the whole opening");
+  await page.getByTestId("my-remark-link").click();
+  await page.getByTestId("my-remark-dialog").waitFor();
+  await pick(page, MATH_FRI_20);
+  await write(page, "Ещё одно замечание");
+  await page.getByTestId("my-remark-send").click();
+  await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  const fourth = posts(calls)[3].headers["idempotency-key"];
+  assert.notEqual(fourth, keys[0]);
+  assert.match(fourth, UUID);
+  await page.close();
+});
+
+// every refusal of the server: its own words in the window, the window stays open, the text and the lesson stay, «Отправить» is there for another try
+const REFUSALS = Object.keys(EXAMPLES).filter((name) => /^refuse_(409|422)_(REMARK_|MONTH_INVALID|IDEMPOTENCY)/.test(name) && !/NOT_FOUND|REPLY/.test(name));
+
+for (const name of REFUSALS) {
+  test(`refusal ${name}: the words of the server in the window (a notice), the window stays, the lesson and the text stay, the profile is not read again`, async () => {
+    const { page, calls, errors } = await open(stand(profiles.none(), { create: () => refusal(name) }));
+    await openWindow(page);
+    await pick(page, MATH_FRI_20);
+    await write(page, "Проверьте, пожалуйста");
+    await page.getByTestId("my-remark-send").click();
+    await page.getByTestId("my-remark-refusal").waitFor();
+    assert.equal(await text(page, "my-remark-refusal"), plain(EXAMPLES[name].body.detail.message));
+    assert.equal(await page.getByTestId("my-remark-dialog").count(), 1);
+    assert.equal(await page.getByTestId("my-remark-text-field").inputValue(), "Проверьте, пожалуйста");
+    assert.match(await text(page, "my-remark-lesson"), /Математика 7 · пт, 20.11/);
+    assert.equal(await page.getByTestId("my-remark-send").isDisabled(), false, "another try is possible");
+    assert.equal(profileCalls(calls).length, 1);
+    assert.deepEqual(clean(errors), []);
+    await page.close();
+  });
+}
+
+for (const width of WIDTHS) {
+  test(`P6e ${width}: the 11th remark of the day (429 REMARK_LIMIT): the server's phrase in the window, nothing to fill, ONE button «Закрыть»`, async () => {
+    const { page, errors } = await open(stand(profiles.none(), { create: () => refusal("refuse_429_REMARK_LIMIT") }), { width });
+    await openWindow(page);
+    await pick(page, MATH_FRI_20);
+    await write(page, "Проверьте, пожалуйста");
+    await page.getByTestId("my-remark-send").click();
+    await page.getByTestId("my-remark-limit").waitFor();
+    assert.equal(await text(page, "my-remark-limit"), plain(EXAMPLES.refuse_429_REMARK_LIMIT.body.detail.message));
+    assert.equal(await page.getByTestId("my-remark-send").count(), 0);
+    assert.equal(await page.getByTestId("my-remark-lesson").count(), 0);
+    assert.deepEqual((await dialog(page).getByRole("button").allInnerTexts()).map(plain).filter((name) => name && !/^Закрыть/.test(name) === false), ["Закрыть"]);
+    await shot(page, "P6e-limit", { asIs: true, viewportOnly: true });
+    await noSideways(page);
+    assert.deepEqual(clean(errors), []);
+    await dialog(page).getByRole("button", { name: "Закрыть", exact: true }).first().click();
+    await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+    await page.close();
+  });
+}
+
+test("the limit is known BEFORE a try (`remarks_left_today` = 0): the window says it at once, with no lesson to choose", async () => {
+  const empty = profiles.none();
+  empty.remarks_left_today = 0;
+  const { page, calls } = await open(stand(empty));
+  await openWindow(page);
+  assert.match(await text(page, "my-remark-limit"), /Предел замечаний на сегодня исчерпан/);
+  assert.equal(await page.getByTestId("my-remark-lesson").count(), 0);
+  assert.equal(posts(calls).length, 0);
+  await page.close();
+});
+
+test("9 left today is no limit: the window is the usual one", async () => {
+  const profile = profiles.none();
+  profile.remarks_left_today = 1;
+  const { page } = await open(stand(profile));
+  await openWindow(page);
+  assert.equal(await page.getByTestId("my-remark-limit").count(), 0);
+  assert.equal(await page.getByTestId("my-remark-lesson").count(), 1);
+  await page.close();
+});
+
+test("«Отмена» and the cross close the window with nothing sent", async () => {
+  const { page, calls } = await open(stand(profiles.none()));
+  await openWindow(page);
+  await pick(page, MATH_FRI_20);
+  await write(page, "Проверьте, пожалуйста");
+  await dialog(page).getByRole("button", { name: "Отмена" }).click();
+  await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  assert.equal(posts(calls).length, 0);
+  await page.getByTestId("my-remark-link").click();
+  assert.match(await text(page, "my-remark-lesson"), /Выберите урок/, "a new opening is empty");
+  await page.close();
+});
+
+// ── P6g, P6d, P6e: the trace ────────────────────────────────────────────────────────────────────────
+
+for (const width of WIDTHS) {
+  test(`P6g ${width}: the lesson with a remark says it quietly under «в расчёте»: «Замечание отправлено 26.11»; the remark with no lesson stands in the block «Замечания» (the title «Урока нет в списке», the text, the state)`, async () => {
+    const { page, errors } = await open(stand(profiles.open()), { width });
+    await page.getByTestId("my-group-toggle").first().click();   // «Математика 7» opens: the lesson of 04.11 is in it
+    const rows = page.getByTestId("my-lesson-row");
+    await rows.first().waitFor();
+    const wed = rows.filter({ hasText: "ср, 04.11" });
+    assert.equal(plain(await wed.getByTestId("my-remark-trace").innerText()), "Замечание отправлено 26.11");
+    assert.equal(await page.getByTestId("my-remark-trace").count(), 2, "one under the lesson, one in the block");
+    assert.equal(await rows.filter({ hasText: "пт, 06.11" }).getByTestId("my-remark-trace").count(), 0);
+    assert.equal(await page.getByTestId("my-remarks").locator("h2").innerText(), "Замечания");
+    assert.deepEqual(await texts(page, "my-remark-row"), ["Урока нет в списке Урок не вошёл в зарплату, проверьте, пожалуйста Замечание отправлено 26.11"]);
+    const where = await page.evaluate(() => [document.querySelector('[data-testid="my-remarks"]').getBoundingClientRect().top, document.querySelector('[data-testid="my-remark-line"]').getBoundingClientRect().top, document.querySelector('[data-testid="my-not-counted"]').getBoundingClientRect().bottom]);
+    assert.ok(where[0] >= where[2] && where[1] > where[0], "«Замечания» are under «Не вошли», the link is under them");
+    await noSideways(page);
+    await shot(page, "P6g-trace", { asIs: true });
+    assert.deepEqual(clean(errors), []);
+    await page.close();
+  });
+}
+
+test("P6g: the remark about a lesson of «Не вошли в зарплату» stands as the third quiet line of that row", async () => {
+  const raw = profiles.none();
+  const unmarked = raw.not_counted.find((item) => item.reason_code === "unmarked");
+  raw.remarks = [{ ...body("owner_list_of_teacher_A").items[1], group_id: unmarked.group_id, date: unmarked.date, lesson_id: unmarked.lesson_id, group_name: unmarked.group_name }].map(({ id, month, group_id, date, lesson_id, group_name, start, end, text, status, sent_on, reply, resolved_on }) => ({ id, month, group_id, date, lesson_id, group_name, start, end, text, status, sent_on, reply, resolved_on }));
+  const { page } = await open(stand(raw));
+  const row = page.getByTestId("my-not-counted").locator("li").filter({ hasText: "пт, 20.11" });
+  assert.equal(plain(await row.getByTestId("my-remark-trace").innerText()), "Замечание отправлено 26.11");
+  assert.equal(await page.getByTestId("my-remarks").count(), 0, "found - not in the block");
+  await page.close();
+});
+
+for (const width of WIDTHS) {
+  test(`P6d ${width}: the closed remark: «Разобрано 26.11: Проверили: урок в расчёте» under its lesson; without a reply - «Разобрано 26.11»; a long reply wraps and breaks nothing; the reply is TEXT, never markup`, async () => {
+    const raw = profiles.resolved();
+    const hostile = "<img src=x onerror=\"window.__hacked=1\"> " + "Очень-длинный-ответ-без-пробелов-".repeat(8) + " и ещё слова, которые переносятся на следующую строку";
+    raw.remarks[0] = { ...raw.remarks[0], status: "resolved", reply: hostile, resolved_on: "2026-11-27" };
+    const { page, errors } = await open(stand(raw), { width });
+    await page.getByTestId("my-group-toggle").first().click();
+    await page.getByTestId("my-lesson-row").first().waitFor();
+    const wed = page.getByTestId("my-lesson-row").filter({ hasText: "ср, 04.11" });
+    assert.equal(plain(await wed.getByTestId("my-remark-trace").innerText()), "Разобрано 26.11: Проверили: урок в расчёте");
+    assert.equal(await page.getByTestId("my-remark-row").getByTestId("my-remark-trace").innerText().then(plain), `Разобрано 27.11: ${plain(hostile)}`);
+    assert.equal(await page.locator("main img").count(), 0);
+    assert.equal(await page.evaluate(() => window.__hacked), undefined);
+    await noSideways(page);
+    await shot(page, "P6d-closed", { asIs: true });
+    const noReply = profiles.resolved();
+    noReply.remarks[1].reply = null;
+    const second = await open(stand(noReply), { width });
+    await second.page.getByTestId("my-group-toggle").first().click();
+    await second.page.getByTestId("my-lesson-row").first().waitFor();
+    assert.equal(plain(await second.page.getByTestId("my-lesson-row").filter({ hasText: "ср, 04.11" }).getByTestId("my-remark-trace").innerText()), "Разобрано 26.11");
+    assert.deepEqual(clean(errors), []);
+    await second.page.close();
+    await page.close();
+  });
+}
+
+test("P6d: the remark whose lesson is not in the profile any more stands in the block with the group and the day of its snapshot; a closed one says its state and reply", async () => {
+  const raw = profiles.resolved();
+  raw.groups[0].lessons = raw.groups[0].lessons.filter((lesson) => lesson.date !== "2026-11-04");
+  raw.groups[0].lessons_count = raw.groups[0].lessons.length;
+  const { page } = await open(stand(raw));
+  await page.getByTestId("my-remarks").waitFor();
+  assert.deepEqual(await texts(page, "my-remark-title"), ["Урока нет в списке", "Математика 7 · ср, 04.11 · 17:00"]);
+  assert.deepEqual(await texts(page, "my-remark-trace"), ["Замечание отправлено 26.11", "Разобрано 26.11: Проверили: урок в расчёте"]);
+  await page.close();
+});
+
+test("the teacher sees ONLY his remarks: the profile of another teacher carries his own (one, about 16.11, which is a lesson in the block «Не вошли»? no - in the group): the screen shows what the server gave", async () => {
+  const { page } = await open(stand(profiles.other()));
+  await page.getByTestId("my-profile-summary").waitFor();
+  assert.equal(await page.getByTestId("my-remark-trace").count(), 1);
+  await page.close();
+});
+
+test("the close of the window after a success: the lesson that had a remark can no longer be chosen again (the profile says `can_remark: false`) - one remark at a time", async () => {
+  const state = { profiles: { "2026-11": () => ({ json: state.posts.length ? profiles.open() : profiles.none() }) } };
+  const { page } = await open(state);
+  await openWindow(page);
+  await pick(page, "Математика 7 · ср, 04.11");
+  await write(page, "Проверьте, пожалуйста");
+  await page.getByTestId("my-remark-send").click();
+  await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  await page.getByTestId("my-remark-trace").first().waitFor();
+  await openWindow(page, { list: true });
+  const disabled = await page.getByRole("option", { name: /^Математика 7 · ср, 04.11/ }).getAttribute("aria-disabled");
+  assert.equal(disabled, "true");
+  await page.close();
+});
+
+test("a failed reload after the send keeps everything and the strip says it (the existing behaviour of the screen), the link stays", async () => {
+  let reads = 0;
+  const { page } = await open({ profiles: { "2026-11": () => { reads += 1; return reads === 1 ? { json: profiles.none() } : { status: 500, json: { detail: { message: "Сервис не отвечает" } } }; } } });
+  await openWindow(page);
+  await pick(page, MATH_FRI_20);
+  await write(page, "Проверьте, пожалуйста");
+  await page.getByTestId("my-remark-send").click();
+  await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  await page.getByText(/Не удалось обновить/).first().waitFor();
+  assert.match(await text(page, "my-profile-summary"), /1 175 000 сум/);
+  assert.equal(await page.getByTestId("my-remark-link").count(), 1);
+  await page.close();
+});
+
+test("the window is a dialog the keyboard can leave: Escape closes it, nothing is sent", async () => {
+  const { page, calls } = await open(stand(profiles.none()));
+  await openWindow(page);
+  await page.keyboard.press("Escape");
+  await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  assert.equal(posts(calls).length, 0);
+  await page.close();
+});

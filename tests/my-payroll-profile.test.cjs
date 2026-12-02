@@ -128,13 +128,13 @@ test("the white list: a field the server must not send does not reach the screen
   dirty.payouts.push({ date: "2026-11-03", amount: 5, method: "cash", note: "заметка владельца", paid_by: "Админ" });
   const profile = P.normalizeProfile(dirty);
   const keys = (value, path = "") => (value && typeof value === "object" ? Object.entries(value).flatMap(([key, inner]) => [`${path}${key}`, ...keys(inner, `${path}${key}.`)]) : []);
-  const allowed = /^(month|title|state|preliminary|text|payBasis|ruleText|total|noTotalReason|lessonsHeld|lessonsInPay|notCountedCount|paid|balance|advanceTaken|note|groups|notCounted|payouts)(\.|$)/;
-  const names = keys(profile).filter((key) => !/^(groups|notCounted|payouts)\.\d/.test(key));
+  const allowed = /^(month|title|state|preliminary|text|payBasis|ruleText|total|noTotalReason|lessonsHeld|lessonsInPay|notCountedCount|paid|balance|advanceTaken|note|groups|notCounted|payouts|remarks|remarksLeftToday)(\.|$)/;   // step 2: the remarks of the teacher; their own white list is tested in lesson-remarks.test.cjs
+  const names = keys(profile).filter((key) => !/^(groups|notCounted|payouts|remarks)\.\d/.test(key));
   assert.deepEqual(names.filter((key) => !allowed.test(key)), []);
   const group = Object.keys(profile.groups[0]).sort();
-  assert.deepEqual(group, ["attended", "kind", "kindLabel", "lessons", "lessonsCount", "name", "roster", "substitution", "total", "unit"]);
-  assert.deepEqual(Object.keys(profile.groups[0].lessons[0]).sort(), ["amount", "counted", "date", "end", "extra", "lessonId", "oneOff", "present", "roster", "start"]);
-  assert.deepEqual(Object.keys(profile.notCounted[0]).sort(), ["canMark", "date", "end", "groupId", "groupName", "kind", "kindLabel", "lessonId", "nextText", "reasonCode", "reasonText", "start"]);
+  assert.deepEqual(group, ["attended", "groupId", "kind", "kindLabel", "lessons", "lessonsCount", "name", "roster", "substitution", "total", "unit"]);
+  assert.deepEqual(Object.keys(profile.groups[0].lessons[0]).sort(), ["amount", "canRemark", "counted", "date", "end", "extra", "lessonId", "oneOff", "present", "remarkBlockedText", "roster", "start"]);
+  assert.deepEqual(Object.keys(profile.notCounted[0]).sort(), ["canMark", "canRemark", "date", "end", "groupId", "groupName", "kind", "kindLabel", "lessonId", "nextText", "reasonCode", "reasonText", "remarkBlockedText", "start"]);
   assert.deepEqual(Object.keys(profile.payouts[0]).sort(), ["amount", "date", "method"]);
   assert.equal(JSON.stringify(profile).includes("Иванов"), false);
   assert.equal(JSON.stringify(profile).includes("заметка"), false);

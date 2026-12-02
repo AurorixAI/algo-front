@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { formatDayMonthRu } from "@/lib/business-time";
+import { lessonKey } from "@/lib/lesson-remarks-view";
+import type { ProfileRemark } from "@/lib/lesson-remarks";
 import { groupTitle, lessonStamp, newestFirst, type NotCountedLesson } from "@/lib/my-payroll-profile";
+import { RemarkTrace } from "./my-payroll-remarks";
 
 /** The id the link «не вошли N ↓» of the summary leads to. */
 export const NOT_COUNTED_ID = "my-not-counted";
@@ -16,7 +19,7 @@ export const journalHref = (item: Pick<NotCountedLesson, "groupId" | "date" | "l
  * («ждёт подтверждения центра», «отметку ставит администратор»).  The name of the group is told as the block of groups tells it (`groupTitle`: «Индивидуально: Азизов»).  The screen knows no list of reasons: the codes are not read for words; `can_mark` gives the link «Отметить» to the journal of the day.
  * No row - no block.
  */
-export function MyPayrollNotCounted({ items }: { items: NotCountedLesson[] }) {
+export function MyPayrollNotCounted({ items, remarks }: { items: NotCountedLesson[]; remarks: ReadonlyMap<string, ProfileRemark[]> }) {
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="my-not-counted-title" id={NOT_COUNTED_ID} data-testid="my-not-counted" className="scroll-mt-4 space-y-2">
@@ -36,6 +39,8 @@ export function MyPayrollNotCounted({ items }: { items: NotCountedLesson[] }) {
                   {item.canMark && <Link href={journalHref(item)} aria-label={`Отметить урок ${formatDayMonthRu(item.date)}`} data-testid="my-not-counted-mark" className="-mx-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 md:mx-0 md:min-h-0 md:px-0">Отметить</Link>}
                 </p>
               )}
+              {/* step 2: the trace of the remark of this lesson - the third quiet line */}
+              {(remarks.get(lessonKey(item.groupId, item.date, item.lessonId)) ?? []).map((remark) => <RemarkTrace key={remark.id} remark={remark} />)}
             </div>
           </li>
         ))}

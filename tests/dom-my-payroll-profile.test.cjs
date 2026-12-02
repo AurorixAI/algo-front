@@ -515,11 +515,15 @@ test("a reload that works changes the numbers under the person's hands without c
 });
 
 for (const width of WIDTHS) {
-  test(`${width}: the profile never shows a student, a price, a debt or a link «Нашли неточность»; no yellow fill; nothing goes sideways; every control is a tap zone of 40 px on a phone`, async () => {
+  test(`${width}: the profile never shows a student, a price or a debt; «Нашли неточность? Сообщить центру» is ONE quiet line under the lessons (step 2) and never in a row; no yellow fill; nothing goes sideways; every control is a tap zone of 40 px on a phone`, async () => {
     const { page, errors } = await open(stand({ "2026-11": example() }), { width });
     await page.getByTestId("my-group-toggle").first().click();
     const body = plain(await page.getByTestId("my-profile").innerText());
-    assert.doesNotMatch(body, /долг|должник|цена обучения|Нашли неточность|Сообщить центру|оплачено \d+ из \d+/i);
+    assert.doesNotMatch(body, /долг|должник|цена обучения|оплачено \d+ из \d+/i);
+    // step 2: the link of the remark is there exactly once, as its own quiet line - in no row of a lesson, of a group or of «Не вошли»
+    assert.equal((body.match(/Сообщить центру/g) ?? []).length, 1);
+    assert.equal(await page.getByTestId("my-remark-line").count(), 1);
+    assert.equal(await page.locator('[data-testid="my-lesson-row"], [data-testid="my-group-toggle"], [data-testid="my-not-counted"] li').filter({ hasText: /Нашли неточность|Сообщить центру/ }).count(), 0);
     assert.equal(await page.locator('[data-testid="my-profile"] [class*="bg-warning"], [data-testid="my-profile"] [class*="bg-amber"], [data-testid="my-profile"] [class*="bg-yellow"]').count(), 0);
     await noSideways(page);
     if (width === 375) {

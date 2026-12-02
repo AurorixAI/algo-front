@@ -143,6 +143,7 @@ import {
 import { loadAllPages, type PagedResponse } from "./diagnostics-list";
 import { withTimeLimit } from "./request-limit";
 import { normalizeMyMonths } from "./my-payroll";
+import { normalizeRemarkMonths, type RemarkMonth } from "./lesson-remarks";
 import type { PayBasis, PayrollBasisInfo, PayrollBasisSeen } from "./payroll-basis";
 
 import type {
@@ -2059,6 +2060,17 @@ export const orgApi = {
     api<ReopenResult>(`/auth/org/payroll-periods/${encodePathId(month)}/reopen`, { method: "POST", body }),
   /** TEACHER-PAYROLL step 1: the PROFILE of one month (`YYYY-MM`) of the teacher - the raw answer, read by `normalizeProfile` (`my-payroll-profile.ts`); only the teacher, only his own (403 for everybody else, 422 for a month that has not come). */
   getMyPayrollProfile: (month: string) => api<unknown>(`/auth/org/me/payroll/profile?month=${encodeURIComponent(month)}`),
+  /** TEACHER-PAYROLL step 2: «Сообщить о неточности» - one remark of the teacher about a lesson of the month (group + date + lesson all given) or about «Урока нет в списке» (none of them); the raw answer is read by `remarkOf`.  `Idempotency-Key`: ONE per opening of the window, sent with every try (a double press and a repeat after a lost answer are one remark: 200 with the same record). */
+  createMyPayrollRemark: (body: { month: string; group_id?: string; date?: string; lesson_id?: string; text: string }, idempotencyKey: string) =>
+    api<unknown>("/auth/org/me/payroll/remarks", { method: "POST", body, headers: { "Idempotency-Key": idempotencyKey } }),
+  /** The owner's list of the remarks of ONE teacher of a month (open first); the raw answer is read by `normalizeOwnerRemarks`. */
+  getPayrollRemarks: (month: string, teacherId: string) =>
+    api<unknown>(`/auth/org/payroll/remarks?month=${encodeURIComponent(month)}&teacher_id=${encodeURIComponent(teacherId)}`),
+  /** «Разобрано»: closes a remark with an optional reply (the second close answers the stored one); the raw answer is one owner's remark (`normalizeOwnerRemark`). */
+  resolvePayrollRemark: (remarkId: string, reply: string | null) =>
+    api<unknown>(`/auth/org/payroll/remarks/${encodePathId(remarkId)}/resolve`, { method: "POST", body: reply ? { reply } : {} }),
+  /** The months with open remarks of the teachers (the owner's signal over the months); null: not a list - the signal is not drawn, nothing else breaks. */
+  getPayrollRemarkMonths: (): Promise<RemarkMonth[] | null> => api<unknown>("/auth/org/payroll/remark-months").then(normalizeRemarkMonths),
   /** Money-1 V8: the current month and the last 12 with a sheet or lessons, newest first; null: the answer was not a list. */
   getMyPayrollMonths: () => api<unknown>("/auth/org/me/payroll/months").then(normalizeMyMonths),
   /** Every rate ever set for the teacher, newest first. */

@@ -9,6 +9,7 @@
  * Contract: artifacts/analysis/TEACHER_PAYROLL_SPEC.md (С2, С4, С5); a real answer: artifacts/money1-stage/.cache/teacher-payroll/b-profile-example.json.
  */
 import { formatDayMonthRu } from "./business-time";
+import { leftTodayOf, remarksOf, type ProfileRemark } from "./lesson-remarks";
 import { pluralRu } from "./plural";
 import { tidyMoneyText } from "./money-format";
 import { MONTH_KEY, stateOf, wholeOrNull, type MyMonthState } from "./my-payroll";
@@ -42,9 +43,14 @@ export interface ProfileLesson {
   extra: LessonExtra[];
   /** null: a frozen line without a price of the lesson - the cell says «—». */
   amount: number | null;
+  /** Step 2: may the teacher write a remark about this lesson (the server's `can_remark`); when not, `remarkBlockedText` is the server's phrase. */
+  canRemark: boolean;
+  remarkBlockedText: string | null;
 }
 
 export interface ProfileGroup {
+  /** Step 2: the key of the lesson of a remark is group + date + lesson; "" when the answer has no `group_id` (the lessons of such a group cannot be chosen for a remark). */
+  groupId: string;
   name: string;
   kind: string;
   kindLabel: string;
@@ -72,6 +78,8 @@ export interface NotCountedLesson {
   reasonText: string;
   nextText: string | null;
   canMark: boolean;
+  canRemark: boolean;
+  remarkBlockedText: string | null;
 }
 
 export interface ProfilePayout {
@@ -103,6 +111,10 @@ export interface MyPayrollProfile {
   /** null: the block is not built (an old month); [] and null are both «no block». */
   notCounted: NotCountedLesson[] | null;
   payouts: ProfilePayout[];
+  /** Step 2: the teacher's own remarks of the month (all states); always a list, also for a month with no sum. */
+  remarks: ProfileRemark[];
+  /** Step 2: how many remarks he may still send today; null: the server did not say. */
+  remarksLeftToday: number | null;
 }
 
 const record = (value: unknown): Record<string, unknown> | null => (value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null);
@@ -132,6 +144,7 @@ function lessonOf(value: unknown): ProfileLesson | null {
   return {
     date, start: plain(raw.start), end: plain(raw.end), lessonId: plain(raw.lesson_id) ?? "", oneOff: raw.one_off === true,
     present: count(raw.present), roster: count(raw.roster), counted: count(raw.counted), extra, amount: wholeOrNull(raw.amount),
+    canRemark: raw.can_remark === true, remarkBlockedText: plain(raw.remark_blocked_text),
   };
 }
 
@@ -140,7 +153,7 @@ function groupOf(value: unknown): ProfileGroup | null {
   const name = plain(raw?.name);
   if (!raw || !name) return null;
   return {
-    name, kind: plain(raw.kind) ?? "group", kindLabel: plain(raw.kind_label) ?? "", substitution: raw.substitution === true,
+    groupId: plain(raw.group_id) ?? "", name, kind: plain(raw.kind) ?? "group", kindLabel: plain(raw.kind_label) ?? "", substitution: raw.substitution === true,
     lessonsCount: count(raw.lessons_count), attended: count(raw.attended), roster: count(raw.roster), total: wholeOrNull(raw.total) ?? 0, unit: unitOf(raw.unit),
     lessons: list(raw.lessons).flatMap((item) => lessonOf(item) ?? []),
   };
@@ -154,6 +167,7 @@ function notCountedOf(value: unknown): NotCountedLesson | null {
   return {
     date, start: plain(raw.start), end: plain(raw.end), lessonId: plain(raw.lesson_id) ?? "", groupId: plain(raw.group_id) ?? "", groupName: plain(raw.group_name) ?? "", kind: plain(raw.kind) ?? "group", kindLabel: plain(raw.kind_label) ?? "",
     reasonCode: plain(raw.reason_code) ?? "", reasonText, nextText: words(raw.next_text), canMark: raw.can_mark === true,
+    canRemark: raw.can_remark === true, remarkBlockedText: plain(raw.remark_blocked_text),
   };
 }
 
@@ -182,6 +196,7 @@ export function normalizeProfile(raw: unknown): MyPayrollProfile | null {
     paid: wholeOrNull(item.paid), balance: wholeOrNull(item.balance), advanceTaken: wholeOrNull(item.advance_taken), note: words(item.note),
     groups: list(item.groups).flatMap((entry) => groupOf(entry) ?? []), notCounted,
     payouts: list(item.payouts).flatMap((entry) => payoutOf(entry) ?? []).sort((a, b) => a.date.localeCompare(b.date)),
+    remarks: remarksOf(item.remarks), remarksLeftToday: leftTodayOf(item.remarks_left_today),
   };
 }
 

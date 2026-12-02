@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Banknote } from "lucide-react";
 import { orgApi } from "@/lib/api";
-import { formatDayMonthRu, formatUtcNaiveAsBusinessTime } from "@/lib/business-time";
+import { formatBusinessDate, formatDayMonthRu, formatUtcNaiveAsBusinessTime } from "@/lib/business-time";
+import { canWriteAbout, placeRemarks } from "@/lib/lesson-remarks-view";
 import { formatMoney } from "@/lib/payments";
 import { isBasisRequired } from "@/lib/payroll-basis";
 import { monthTitle } from "@/lib/payroll";
@@ -18,6 +19,7 @@ import { SkeletonBlock, SkeletonRows } from "@/components/ui/skeleton";
 import { MyPayrollGroups } from "./my-payroll-groups";
 import { QuietCard } from "./my-payroll-quiet";
 import { MyPayrollNotCounted, NOT_COUNTED_ID } from "./my-payroll-not-counted";
+import { MyPayrollRemarks, RemarkDialog, RemarkLink } from "./my-payroll-remarks";
 
 const ADVANCE_LINE = "Аванс прошлых месяцев";
 /** The strip of a failed reload (LESSONS 215, the lead's decision 02.12): everything stays as it was - the sum too - and ONE calm line says since when. */
@@ -99,25 +101,37 @@ export function MyPayrollProfileScreen({ month, onBack }: { month: string; onBac
               </span>
             </Notice>
           )}
-          <ProfileBody profile={load.profile} />
+          <ProfileBody profile={load.profile} onRemarkSent={() => void run(true)} />
         </>
       )}
     </div>
   );
 }
 
-function ProfileBody({ profile }: { profile: MyPayrollProfile }) {
+function ProfileBody({ profile, onRemarkSent }: { profile: MyPayrollProfile; onRemarkSent: () => void }) {
   const [tab, setTab] = useState<"lessons" | "payouts">("lessons");
+  const [writing, setWriting] = useState(false);
   const notCounted = profile.notCounted ?? [];
+  const placement = placeRemarks(profile);
+  // step 2: the remarks are written about the current and the previous month; a month with no sum (no rate yet) and a month with no lessons have the link too («Урока нет в списке»)
+  const today = formatBusinessDate();
+  const tail = (
+    <>
+      <MyPayrollRemarks items={placement.loose} />
+      {canWriteAbout(profile.month, today) && <RemarkLink onOpen={() => setWriting(true)} />}
+      {writing && <RemarkDialog profile={profile} onClose={() => setWriting(false)} onSent={onRemarkSent} />}
+    </>
+  );
   if (profile.total === null) {
     return (
       <>
         {profile.text && <QuietCard testId="my-profile-text">{profile.text}</QuietCard>}
         {profile.payouts.length > 0 && <Payouts profile={profile} heading />}
+        {tail}
       </>
     );
   }
-  if (hasNothing(profile)) return <QuietCard testId="my-profile-empty">В этом месяце уроков не было</QuietCard>;
+  if (hasNothing(profile)) return <><QuietCard testId="my-profile-empty">В этом месяце уроков не было</QuietCard>{tail}</>;
   return (
     <>
       <Summary profile={profile} />
@@ -134,8 +148,9 @@ function ProfileBody({ profile }: { profile: MyPayrollProfile }) {
         <Payouts profile={profile} />
       ) : (
         <>
-          {profile.groups.length > 0 && <MyPayrollGroups groups={profile.groups} ruleText={profile.ruleText} />}
-          <MyPayrollNotCounted items={notCounted} />
+          {profile.groups.length > 0 && <MyPayrollGroups groups={profile.groups} ruleText={profile.ruleText} remarks={placement.byLesson} />}
+          <MyPayrollNotCounted items={notCounted} remarks={placement.byLesson} />
+          {tail}
         </>
       )}
     </>

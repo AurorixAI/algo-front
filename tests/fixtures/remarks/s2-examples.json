@@ -1,0 +1,1732 @@
+{
+ "_about": "Real answers of the server of step 2 (the world of the mock: November 2026 of teacher Kamol, today Thu 26.11.2026 12:00), the state after the review fixes of 02.12. Each item: request, status, body.",
+ "teacher_profile_before_any_remark": {
+  "request": "GET /auth/org/me/payroll/profile?month=2026-11 as teacher A",
+  "status": 200,
+  "body": {
+   "month": "2026-11",
+   "title": "Ноябрь 2026",
+   "state": "going",
+   "preliminary": true,
+   "text": "Предварительно: сумма может измениться до сохранения зарплаты",
+   "pay_basis": "held",
+   "rule_text": "В расчёт идут все ученики группы на дату урока, кроме пропусков по уважительной причине, подтверждённых центром.",
+   "total": 1175000,
+   "no_total_reason": null,
+   "lessons_held": 11,
+   "lessons_in_pay": 11,
+   "not_counted_count": 4,
+   "paid": null,
+   "balance": null,
+   "advance_taken": null,
+   "note": "Сумма может измениться: 1 урок без отметки, 1 отменённый урок ждёт подтверждения центра, 1 пропуск ждёт решения.",
+   "groups": [
+    {
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "substitution": false,
+     "lessons_count": 6,
+     "attended": 50,
+     "roster": 54,
+     "total": 975000,
+     "unit": {
+      "label": "За ученика на уроке",
+      "min": 18750,
+      "max": 18750
+     },
+     "lessons": [
+      {
+       "date": "2026-11-04",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-wed",
+       "one_off": false,
+       "present": 9,
+       "roster": 9,
+       "counted": 9,
+       "extra": [],
+       "amount": 168750,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-06",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-fri",
+       "one_off": false,
+       "present": 8,
+       "roster": 9,
+       "counted": 9,
+       "extra": [
+        {
+         "kind": "unexcused",
+         "count": 1
+        }
+       ],
+       "amount": 168750,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-09",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-mon",
+       "one_off": false,
+       "present": 7,
+       "roster": 9,
+       "counted": 8,
+       "extra": [
+        {
+         "kind": "excuse_pending",
+         "count": 1
+        }
+       ],
+       "amount": 150000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-11",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-wed",
+       "one_off": false,
+       "present": 9,
+       "roster": 9,
+       "counted": 9,
+       "extra": [],
+       "amount": 168750,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-13",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-fri",
+       "one_off": false,
+       "present": 9,
+       "roster": 9,
+       "counted": 9,
+       "extra": [],
+       "amount": 168750,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-18",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-wed",
+       "one_off": false,
+       "present": 8,
+       "roster": 9,
+       "counted": 8,
+       "extra": [],
+       "amount": 150000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      }
+     ]
+    },
+    {
+     "group_id": "a633a59f-5956-56cc-bf18-11a2c7e32fa2",
+     "name": "Азизов",
+     "kind": "individual",
+     "kind_label": "Индивидуально",
+     "substitution": false,
+     "lessons_count": 4,
+     "attended": 3,
+     "roster": 4,
+     "total": 100000,
+     "unit": {
+      "label": "За урок",
+      "min": 25000,
+      "max": 25000
+     },
+     "lessons": [
+      {
+       "date": "2026-11-05",
+       "start": "16:00",
+       "end": "17:00",
+       "lesson_id": "lesson-thu",
+       "one_off": false,
+       "present": 1,
+       "roster": 1,
+       "counted": 1,
+       "extra": [],
+       "amount": 25000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-12",
+       "start": "16:00",
+       "end": "17:00",
+       "lesson_id": "lesson-thu",
+       "one_off": false,
+       "present": 0,
+       "roster": 1,
+       "counted": 1,
+       "extra": [
+        {
+         "kind": "unexcused",
+         "count": 1
+        }
+       ],
+       "amount": 25000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-19",
+       "start": "16:00",
+       "end": "17:00",
+       "lesson_id": "lesson-thu",
+       "one_off": false,
+       "present": 1,
+       "roster": 1,
+       "counted": 1,
+       "extra": [],
+       "amount": 25000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-24",
+       "start": "15:00",
+       "end": "16:00",
+       "lesson_id": "one-off-6c84a67201394edc",
+       "one_off": true,
+       "present": 1,
+       "roster": 1,
+       "counted": 1,
+       "extra": [],
+       "amount": 25000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      }
+     ]
+    },
+    {
+     "group_id": "8adeb31d-4ac8-538e-b01b-66db024d5c4b",
+     "name": "Физика 9",
+     "kind": "group",
+     "kind_label": "Группа",
+     "substitution": true,
+     "lessons_count": 1,
+     "attended": 5,
+     "roster": 5,
+     "total": 100000,
+     "unit": {
+      "label": "За ученика на уроке",
+      "min": 20000,
+      "max": 20000
+     },
+     "lessons": [
+      {
+       "date": "2026-11-10",
+       "start": "12:00",
+       "end": "13:00",
+       "lesson_id": "lesson-tue",
+       "one_off": false,
+       "present": 5,
+       "roster": 5,
+       "counted": 5,
+       "extra": [],
+       "amount": 100000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      }
+     ]
+    }
+   ],
+   "not_counted": [
+    {
+     "date": "2026-11-16",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-mon",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "group_name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "replaced",
+     "reason_text": "Провёл Ли С.",
+     "next_text": "урок в его зарплате",
+     "can_mark": false,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-20",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-fri",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "group_name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "unmarked",
+     "reason_text": "Без отметки",
+     "next_text": null,
+     "can_mark": true,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-23",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-mon",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "group_name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "cancel_pending",
+     "reason_text": "Отменён: Отключили свет",
+     "next_text": "ждёт подтверждения центра",
+     "can_mark": false,
+     "can_remark": false,
+     "remark_blocked_text": "Этот урок уже ждёт решения центра — ответ появится здесь."
+    },
+    {
+     "date": "2026-11-25",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-wed",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "group_name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "moved",
+     "reason_text": "Перенесён на 27.11",
+     "next_text": null,
+     "can_mark": false,
+     "can_remark": true,
+     "remark_blocked_text": null
+    }
+   ],
+   "payouts": [],
+   "remarks": [],
+   "remarks_left_today": 10
+  }
+ },
+ "create_201_about_a_lesson": {
+  "request": "POST /auth/org/me/payroll/remarks + Idempotency-Key",
+  "status": 201,
+  "body": {
+   "id": "cda6f4ab-3167-44e6-b265-639f239a5031",
+   "month": "2026-11",
+   "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+   "date": "2026-11-04",
+   "lesson_id": "lesson-wed",
+   "group_name": "Математика 7",
+   "start": "17:00",
+   "end": "18:00",
+   "text": "Урок не вошёл в зарплату, проверьте, пожалуйста",
+   "status": "open",
+   "sent_on": "2026-11-26",
+   "reply": null,
+   "resolved_on": null
+  }
+ },
+ "create_200_repeat_same_key_same_body": {
+  "request": "the same request again",
+  "status": 200,
+  "body": {
+   "id": "cda6f4ab-3167-44e6-b265-639f239a5031",
+   "month": "2026-11",
+   "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+   "date": "2026-11-04",
+   "lesson_id": "lesson-wed",
+   "group_name": "Математика 7",
+   "start": "17:00",
+   "end": "18:00",
+   "text": "Урок не вошёл в зарплату, проверьте, пожалуйста",
+   "status": "open",
+   "sent_on": "2026-11-26",
+   "reply": null,
+   "resolved_on": null
+  }
+ },
+ "create_201_without_a_lesson": {
+  "request": "POST without group_id/date/lesson_id",
+  "status": 201,
+  "body": {
+   "id": "48ac533d-fb75-4ea2-a43d-b318642b7ea1",
+   "month": "2026-11",
+   "group_id": null,
+   "date": null,
+   "lesson_id": null,
+   "group_name": null,
+   "start": null,
+   "end": null,
+   "text": "Урок не вошёл в зарплату, проверьте, пожалуйста",
+   "status": "open",
+   "sent_on": "2026-11-26",
+   "reply": null,
+   "resolved_on": null
+  }
+ },
+ "refuse_409_IDEMPOTENCY_MISMATCH": {
+  "request": "same key, another lesson",
+  "status": 409,
+  "body": {
+   "detail": {
+    "code": "IDEMPOTENCY_MISMATCH",
+    "message": "Этот ключ уже использован для другого замечания"
+   }
+  }
+ },
+ "refuse_409_REMARK_EXISTS_lesson": {
+  "request": "second open remark about the lesson",
+  "status": 409,
+  "body": {
+   "detail": {
+    "code": "REMARK_EXISTS",
+    "message": "По этому уроку замечание уже отправлено и ждёт ответа."
+   }
+  }
+ },
+ "refuse_409_REMARK_EXISTS_no_lesson": {
+  "request": "second open remark without a lesson in the month",
+  "status": 409,
+  "body": {
+   "detail": {
+    "code": "REMARK_EXISTS",
+    "message": "Замечание «Урока нет в списке» за этот месяц уже отправлено и ждёт ответа."
+   }
+  }
+ },
+ "refuse_409_REMARK_WAITS_FOR_CENTRE": {
+  "request": "lesson Mon 23.11 (cancellation waits for the centre)",
+  "status": 409,
+  "body": {
+   "detail": {
+    "code": "REMARK_WAITS_FOR_CENTRE",
+    "message": "Этот урок уже ждёт решения центра — ответ появится здесь."
+   }
+  }
+ },
+ "refuse_422_REMARK_LESSON_NOT_YOURS": {
+  "request": "a lesson of another teacher",
+  "status": 422,
+  "body": {
+   "detail": {
+    "code": "REMARK_LESSON_NOT_YOURS",
+    "message": "Этого урока нет среди ваших уроков месяца."
+   }
+  }
+ },
+ "refuse_422_REMARK_LESSON_INVALID": {
+  "request": "a group without date and lesson",
+  "status": 422,
+  "body": {
+   "detail": {
+    "code": "REMARK_LESSON_INVALID",
+    "message": "Укажите урок целиком (группа, день и урок) или выберите «Урока нет в списке»."
+   }
+  }
+ },
+ "refuse_422_REMARK_MONTH_TOO_OLD": {
+  "request": "month 2026-09 at 26.11",
+  "status": 422,
+  "body": {
+   "detail": {
+    "code": "REMARK_MONTH_TOO_OLD",
+    "message": "Сообщить о неточности можно за текущий и предыдущий месяц."
+   }
+  }
+ },
+ "refuse_422_MONTH_INVALID": {
+  "request": "month 2026-12 has not come",
+  "status": 422,
+  "body": {
+   "detail": {
+    "code": "MONTH_INVALID",
+    "message": "Этот месяц ещё не наступил"
+   }
+  }
+ },
+ "refuse_422_REMARK_TEXT_INVALID": {
+  "request": "text of 2 letters",
+  "status": 422,
+  "body": {
+   "detail": {
+    "code": "REMARK_TEXT_INVALID",
+    "message": "Опишите, что не так: от 3 до 500 символов."
+   }
+  }
+ },
+ "refuse_422_REMARK_TEXT_INVALID_zero_width": {
+  "request": "text of zero-width spaces only",
+  "status": 422,
+  "body": {
+   "detail": {
+    "code": "REMARK_TEXT_INVALID",
+    "message": "Опишите, что не так: от 3 до 500 символов."
+   }
+  }
+ },
+ "refuse_422_REMARK_TEXT_INVALID_control_character": {
+  "request": "text with \\x00 (before: 500)",
+  "status": 422,
+  "body": {
+   "detail": {
+    "code": "REMARK_TEXT_INVALID",
+    "message": "Опишите, что не так: от 3 до 500 символов."
+   }
+  }
+ },
+ "refuse_403_owner_on_teacher_route": {
+  "request": "the owner posts",
+  "status": 403,
+  "body": {
+   "detail": "Эта страница — для преподавателя"
+  }
+ },
+ "teacher_profile_with_open_remarks": {
+  "request": "GET profile as A: remarks[] with open ones, can_remark / remark_blocked_text, remarks_left_today",
+  "status": 200,
+  "body": {
+   "month": "2026-11",
+   "title": "Ноябрь 2026",
+   "state": "going",
+   "preliminary": true,
+   "text": "Предварительно: сумма может измениться до сохранения зарплаты",
+   "pay_basis": "held",
+   "rule_text": "В расчёт идут все ученики группы на дату урока, кроме пропусков по уважительной причине, подтверждённых центром.",
+   "total": 1175000,
+   "no_total_reason": null,
+   "lessons_held": 11,
+   "lessons_in_pay": 11,
+   "not_counted_count": 4,
+   "paid": null,
+   "balance": null,
+   "advance_taken": null,
+   "note": "Сумма может измениться: 1 урок без отметки, 1 отменённый урок ждёт подтверждения центра, 1 пропуск ждёт решения.",
+   "groups": [
+    {
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "substitution": false,
+     "lessons_count": 6,
+     "attended": 50,
+     "roster": 54,
+     "total": 975000,
+     "unit": {
+      "label": "За ученика на уроке",
+      "min": 18750,
+      "max": 18750
+     },
+     "lessons": [
+      {
+       "date": "2026-11-04",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-wed",
+       "one_off": false,
+       "present": 9,
+       "roster": 9,
+       "counted": 9,
+       "extra": [],
+       "amount": 168750,
+       "can_remark": false,
+       "remark_blocked_text": "По этому уроку замечание уже отправлено и ждёт ответа."
+      },
+      {
+       "date": "2026-11-06",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-fri",
+       "one_off": false,
+       "present": 8,
+       "roster": 9,
+       "counted": 9,
+       "extra": [
+        {
+         "kind": "unexcused",
+         "count": 1
+        }
+       ],
+       "amount": 168750,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-09",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-mon",
+       "one_off": false,
+       "present": 7,
+       "roster": 9,
+       "counted": 8,
+       "extra": [
+        {
+         "kind": "excuse_pending",
+         "count": 1
+        }
+       ],
+       "amount": 150000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-11",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-wed",
+       "one_off": false,
+       "present": 9,
+       "roster": 9,
+       "counted": 9,
+       "extra": [],
+       "amount": 168750,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-13",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-fri",
+       "one_off": false,
+       "present": 9,
+       "roster": 9,
+       "counted": 9,
+       "extra": [],
+       "amount": 168750,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-18",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-wed",
+       "one_off": false,
+       "present": 8,
+       "roster": 9,
+       "counted": 8,
+       "extra": [],
+       "amount": 150000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      }
+     ]
+    },
+    {
+     "group_id": "a633a59f-5956-56cc-bf18-11a2c7e32fa2",
+     "name": "Азизов",
+     "kind": "individual",
+     "kind_label": "Индивидуально",
+     "substitution": false,
+     "lessons_count": 4,
+     "attended": 3,
+     "roster": 4,
+     "total": 100000,
+     "unit": {
+      "label": "За урок",
+      "min": 25000,
+      "max": 25000
+     },
+     "lessons": [
+      {
+       "date": "2026-11-05",
+       "start": "16:00",
+       "end": "17:00",
+       "lesson_id": "lesson-thu",
+       "one_off": false,
+       "present": 1,
+       "roster": 1,
+       "counted": 1,
+       "extra": [],
+       "amount": 25000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-12",
+       "start": "16:00",
+       "end": "17:00",
+       "lesson_id": "lesson-thu",
+       "one_off": false,
+       "present": 0,
+       "roster": 1,
+       "counted": 1,
+       "extra": [
+        {
+         "kind": "unexcused",
+         "count": 1
+        }
+       ],
+       "amount": 25000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-19",
+       "start": "16:00",
+       "end": "17:00",
+       "lesson_id": "lesson-thu",
+       "one_off": false,
+       "present": 1,
+       "roster": 1,
+       "counted": 1,
+       "extra": [],
+       "amount": 25000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-24",
+       "start": "15:00",
+       "end": "16:00",
+       "lesson_id": "one-off-6c84a67201394edc",
+       "one_off": true,
+       "present": 1,
+       "roster": 1,
+       "counted": 1,
+       "extra": [],
+       "amount": 25000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      }
+     ]
+    },
+    {
+     "group_id": "8adeb31d-4ac8-538e-b01b-66db024d5c4b",
+     "name": "Физика 9",
+     "kind": "group",
+     "kind_label": "Группа",
+     "substitution": true,
+     "lessons_count": 1,
+     "attended": 5,
+     "roster": 5,
+     "total": 100000,
+     "unit": {
+      "label": "За ученика на уроке",
+      "min": 20000,
+      "max": 20000
+     },
+     "lessons": [
+      {
+       "date": "2026-11-10",
+       "start": "12:00",
+       "end": "13:00",
+       "lesson_id": "lesson-tue",
+       "one_off": false,
+       "present": 5,
+       "roster": 5,
+       "counted": 5,
+       "extra": [],
+       "amount": 100000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      }
+     ]
+    }
+   ],
+   "not_counted": [
+    {
+     "date": "2026-11-16",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-mon",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "group_name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "replaced",
+     "reason_text": "Провёл Ли С.",
+     "next_text": "урок в его зарплате",
+     "can_mark": false,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-20",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-fri",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "group_name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "unmarked",
+     "reason_text": "Без отметки",
+     "next_text": null,
+     "can_mark": true,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-23",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-mon",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "group_name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "cancel_pending",
+     "reason_text": "Отменён: Отключили свет",
+     "next_text": "ждёт подтверждения центра",
+     "can_mark": false,
+     "can_remark": false,
+     "remark_blocked_text": "Этот урок уже ждёт решения центра — ответ появится здесь."
+    },
+    {
+     "date": "2026-11-25",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-wed",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "group_name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "moved",
+     "reason_text": "Перенесён на 27.11",
+     "next_text": null,
+     "can_mark": false,
+     "can_remark": true,
+     "remark_blocked_text": null
+    }
+   ],
+   "payouts": [],
+   "remarks": [
+    {
+     "id": "48ac533d-fb75-4ea2-a43d-b318642b7ea1",
+     "month": "2026-11",
+     "group_id": null,
+     "date": null,
+     "lesson_id": null,
+     "group_name": null,
+     "start": null,
+     "end": null,
+     "text": "Урок не вошёл в зарплату, проверьте, пожалуйста",
+     "status": "open",
+     "sent_on": "2026-11-26",
+     "reply": null,
+     "resolved_on": null
+    },
+    {
+     "id": "cda6f4ab-3167-44e6-b265-639f239a5031",
+     "month": "2026-11",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "date": "2026-11-04",
+     "lesson_id": "lesson-wed",
+     "group_name": "Математика 7",
+     "start": "17:00",
+     "end": "18:00",
+     "text": "Урок не вошёл в зарплату, проверьте, пожалуйста",
+     "status": "open",
+     "sent_on": "2026-11-26",
+     "reply": null,
+     "resolved_on": null
+    }
+   ],
+   "remarks_left_today": 8
+  }
+ },
+ "owner_list_of_teacher_A": {
+  "request": "GET /auth/org/payroll/remarks?month=2026-11&teacher_id=<A>",
+  "status": 200,
+  "body": {
+   "month": "2026-11",
+   "teacher_id": "72337a44-93ef-5d04-936f-47acabb9c295",
+   "teacher_name": "Камол Эргашев",
+   "open_count": 2,
+   "items": [
+    {
+     "id": "48ac533d-fb75-4ea2-a43d-b318642b7ea1",
+     "author_id": "72337a44-93ef-5d04-936f-47acabb9c295",
+     "author_name": "Камол Эргашев",
+     "month": "2026-11",
+     "group_id": null,
+     "date": null,
+     "lesson_id": null,
+     "group_name": null,
+     "start": null,
+     "end": null,
+     "text": "Урок не вошёл в зарплату, проверьте, пожалуйста",
+     "status": "open",
+     "sent_on": "2026-11-26",
+     "reply": null,
+     "resolved_on": null,
+     "now_in_pay": null,
+     "lesson_link": null
+    },
+    {
+     "id": "cda6f4ab-3167-44e6-b265-639f239a5031",
+     "author_id": "72337a44-93ef-5d04-936f-47acabb9c295",
+     "author_name": "Камол Эргашев",
+     "month": "2026-11",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "date": "2026-11-04",
+     "lesson_id": "lesson-wed",
+     "group_name": "Математика 7",
+     "start": "17:00",
+     "end": "18:00",
+     "text": "Урок не вошёл в зарплату, проверьте, пожалуйста",
+     "status": "open",
+     "sent_on": "2026-11-26",
+     "reply": null,
+     "resolved_on": null,
+     "now_in_pay": {
+      "in_pay": true,
+      "text": "168 750 сум"
+     },
+     "lesson_link": {
+      "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+      "date": "2026-11-04",
+      "lesson_id": "lesson-wed"
+     }
+    }
+   ]
+  }
+ },
+ "owner_month_list_row_open_remarks": {
+  "request": "GET /auth/org/payroll/months/2026-11 (teachers[].open_remarks, remark_only)",
+  "status": 200,
+  "body": {
+   "month": "2026-11",
+   "period_start": "2026-11-01",
+   "period_end": "2026-11-30",
+   "month_open": true,
+   "divisor": 12,
+   "pay_basis": "held",
+   "pay_basis_words": "за все проведённые уроки",
+   "teachers": [
+    {
+     "teacher_id": "72337a44-93ef-5d04-936f-47acabb9c295",
+     "teacher_name": "Камол Эргашев",
+     "teacher_first_name": "Камол",
+     "teacher_last_name": "Эргашев",
+     "lessons_count": 11,
+     "undecided_lessons": 0,
+     "lesson_types": [
+      {
+       "lesson_type": "group",
+       "groups": 2,
+       "suggested_percent": null
+      },
+      {
+       "lesson_type": "individual",
+       "groups": 1,
+       "suggested_percent": null
+      }
+     ],
+     "rates": {
+      "group": "50",
+      "individual": "60"
+     },
+     "missing_rates": [],
+     "sheet": null,
+     "warnings": {
+      "open_lessons": 1,
+      "open_lessons_unknown": false,
+      "open_lesson_items": [
+       {
+        "lessonDate": "2026-11-20",
+        "groupId": "fc465957-95de-5bb8-882b-131130fedc11",
+        "groupName": "Математика 7",
+        "lessonId": "lesson-fri",
+        "kind": "missed",
+        "teacherId": "72337a44-93ef-5d04-936f-47acabb9c295"
+       }
+      ],
+      "unconfirmed_cancellations": 1,
+      "unconfirmed_items": [
+       {
+        "lessonDate": "2026-11-23",
+        "groupId": "fc465957-95de-5bb8-882b-131130fedc11",
+        "groupName": "Математика 7",
+        "lessonId": "lesson-mon",
+        "teacherId": "72337a44-93ef-5d04-936f-47acabb9c295",
+        "ageDays": 3
+       }
+      ],
+      "pending_excused": 1,
+      "no_fee": 0,
+      "unpaid": 0,
+      "unpaid_students": 0
+     },
+     "payout": null,
+     "advance_only": false,
+     "carry_in": 0,
+     "member_active": true,
+     "remark_only": false,
+     "open_remarks": 2
+    },
+    {
+     "teacher_id": "35d14d79-6820-5baa-b60c-bde54783c925",
+     "teacher_name": "Сергей Ли",
+     "teacher_first_name": "Сергей",
+     "teacher_last_name": "Ли",
+     "lessons_count": 1,
+     "undecided_lessons": 0,
+     "lesson_types": [
+      {
+       "lesson_type": "group",
+       "groups": 1,
+       "suggested_percent": null
+      }
+     ],
+     "rates": {
+      "group": "50"
+     },
+     "missing_rates": [],
+     "sheet": null,
+     "warnings": {
+      "open_lessons": 3,
+      "open_lessons_unknown": false,
+      "open_lesson_items": [
+       {
+        "lessonDate": "2026-11-03",
+        "groupId": "8adeb31d-4ac8-538e-b01b-66db024d5c4b",
+        "groupName": "Физика 9",
+        "lessonId": "lesson-tue",
+        "kind": "missed",
+        "teacherId": "35d14d79-6820-5baa-b60c-bde54783c925"
+       },
+       {
+        "lessonDate": "2026-11-17",
+        "groupId": "8adeb31d-4ac8-538e-b01b-66db024d5c4b",
+        "groupName": "Физика 9",
+        "lessonId": "lesson-tue",
+        "kind": "missed",
+        "teacherId": "35d14d79-6820-5baa-b60c-bde54783c925"
+       },
+       {
+        "lessonDate": "2026-11-24",
+        "groupId": "8adeb31d-4ac8-538e-b01b-66db024d5c4b",
+        "groupName": "Физика 9",
+        "lessonId": "lesson-tue",
+        "kind": "missed",
+        "teacherId": "35d14d79-6820-5baa-b60c-bde54783c925"
+       }
+      ],
+      "unconfirmed_cancellations": 0,
+      "unconfirmed_items": [],
+      "pending_excused": 0,
+      "no_fee": 0,
+      "unpaid": 0,
+      "unpaid_students": 0
+     },
+     "payout": null,
+     "advance_only": false,
+     "carry_in": 0,
+     "member_active": true,
+     "remark_only": false,
+     "open_remarks": 0
+    }
+   ],
+   "lessons_without_teacher": 0
+  }
+ },
+ "owner_remark_months_signal": {
+  "request": "GET /auth/org/payroll/remark-months",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "month": "2026-11",
+     "open": 2
+    }
+   ]
+  }
+ },
+ "owner_resolve_with_reply": {
+  "request": "POST /auth/org/payroll/remarks/{id}/resolve",
+  "status": 200,
+  "body": {
+   "id": "cda6f4ab-3167-44e6-b265-639f239a5031",
+   "author_id": "72337a44-93ef-5d04-936f-47acabb9c295",
+   "author_name": "Камол Эргашев",
+   "month": "2026-11",
+   "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+   "date": "2026-11-04",
+   "lesson_id": "lesson-wed",
+   "group_name": "Математика 7",
+   "start": "17:00",
+   "end": "18:00",
+   "text": "Урок не вошёл в зарплату, проверьте, пожалуйста",
+   "status": "resolved",
+   "sent_on": "2026-11-26",
+   "reply": "Проверили: урок в расчёте",
+   "resolved_on": "2026-11-26",
+   "now_in_pay": {
+    "in_pay": true,
+    "text": "168 750 сум"
+   },
+   "lesson_link": {
+    "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+    "date": "2026-11-04",
+    "lesson_id": "lesson-wed"
+   }
+  }
+ },
+ "owner_resolve_again_returns_stored": {
+  "request": "the second close: the first reply stays",
+  "status": 200,
+  "body": {
+   "id": "cda6f4ab-3167-44e6-b265-639f239a5031",
+   "author_id": "72337a44-93ef-5d04-936f-47acabb9c295",
+   "author_name": "Камол Эргашев",
+   "month": "2026-11",
+   "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+   "date": "2026-11-04",
+   "lesson_id": "lesson-wed",
+   "group_name": "Математика 7",
+   "start": "17:00",
+   "end": "18:00",
+   "text": "Урок не вошёл в зарплату, проверьте, пожалуйста",
+   "status": "resolved",
+   "sent_on": "2026-11-26",
+   "reply": "Проверили: урок в расчёте",
+   "resolved_on": "2026-11-26",
+   "now_in_pay": {
+    "in_pay": true,
+    "text": "168 750 сум"
+   },
+   "lesson_link": {
+    "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+    "date": "2026-11-04",
+    "lesson_id": "lesson-wed"
+   }
+  }
+ },
+ "refuse_404_REMARK_NOT_FOUND": {
+  "request": "an id of nobody",
+  "status": 404,
+  "body": {
+   "detail": {
+    "code": "REMARK_NOT_FOUND",
+    "message": "Замечание не найдено"
+   }
+  }
+ },
+ "refuse_422_REMARK_REPLY_INVALID": {
+  "request": "reply of 501 letters",
+  "status": 422,
+  "body": {
+   "detail": {
+    "code": "REMARK_REPLY_INVALID",
+    "message": "Ответ — не длиннее 500 символов."
+   }
+  }
+ },
+ "refuse_422_REMARK_REPLY_INVALID_control_character": {
+  "request": "reply with \\x00 (before: 500)",
+  "status": 422,
+  "body": {
+   "detail": {
+    "code": "REMARK_REPLY_INVALID",
+    "message": "Ответ — не длиннее 500 символов."
+   }
+  }
+ },
+ "refuse_403_teacher_on_owner_route": {
+  "request": "teacher calls the owner's list",
+  "status": 403,
+  "body": {
+   "detail": "Недостаточно прав. Требуется: owner"
+  }
+ },
+ "teacher_profile_with_resolved_remark": {
+  "request": "GET profile as A after the close: status resolved, reply, resolved_on",
+  "status": 200,
+  "body": {
+   "month": "2026-11",
+   "title": "Ноябрь 2026",
+   "state": "going",
+   "preliminary": true,
+   "text": "Предварительно: сумма может измениться до сохранения зарплаты",
+   "pay_basis": "held",
+   "rule_text": "В расчёт идут все ученики группы на дату урока, кроме пропусков по уважительной причине, подтверждённых центром.",
+   "total": 1175000,
+   "no_total_reason": null,
+   "lessons_held": 11,
+   "lessons_in_pay": 11,
+   "not_counted_count": 4,
+   "paid": null,
+   "balance": null,
+   "advance_taken": null,
+   "note": "Сумма может измениться: 1 урок без отметки, 1 отменённый урок ждёт подтверждения центра, 1 пропуск ждёт решения.",
+   "groups": [
+    {
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "substitution": false,
+     "lessons_count": 6,
+     "attended": 50,
+     "roster": 54,
+     "total": 975000,
+     "unit": {
+      "label": "За ученика на уроке",
+      "min": 18750,
+      "max": 18750
+     },
+     "lessons": [
+      {
+       "date": "2026-11-04",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-wed",
+       "one_off": false,
+       "present": 9,
+       "roster": 9,
+       "counted": 9,
+       "extra": [],
+       "amount": 168750,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-06",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-fri",
+       "one_off": false,
+       "present": 8,
+       "roster": 9,
+       "counted": 9,
+       "extra": [
+        {
+         "kind": "unexcused",
+         "count": 1
+        }
+       ],
+       "amount": 168750,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-09",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-mon",
+       "one_off": false,
+       "present": 7,
+       "roster": 9,
+       "counted": 8,
+       "extra": [
+        {
+         "kind": "excuse_pending",
+         "count": 1
+        }
+       ],
+       "amount": 150000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-11",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-wed",
+       "one_off": false,
+       "present": 9,
+       "roster": 9,
+       "counted": 9,
+       "extra": [],
+       "amount": 168750,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-13",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-fri",
+       "one_off": false,
+       "present": 9,
+       "roster": 9,
+       "counted": 9,
+       "extra": [],
+       "amount": 168750,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-18",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-wed",
+       "one_off": false,
+       "present": 8,
+       "roster": 9,
+       "counted": 8,
+       "extra": [],
+       "amount": 150000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      }
+     ]
+    },
+    {
+     "group_id": "a633a59f-5956-56cc-bf18-11a2c7e32fa2",
+     "name": "Азизов",
+     "kind": "individual",
+     "kind_label": "Индивидуально",
+     "substitution": false,
+     "lessons_count": 4,
+     "attended": 3,
+     "roster": 4,
+     "total": 100000,
+     "unit": {
+      "label": "За урок",
+      "min": 25000,
+      "max": 25000
+     },
+     "lessons": [
+      {
+       "date": "2026-11-05",
+       "start": "16:00",
+       "end": "17:00",
+       "lesson_id": "lesson-thu",
+       "one_off": false,
+       "present": 1,
+       "roster": 1,
+       "counted": 1,
+       "extra": [],
+       "amount": 25000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-12",
+       "start": "16:00",
+       "end": "17:00",
+       "lesson_id": "lesson-thu",
+       "one_off": false,
+       "present": 0,
+       "roster": 1,
+       "counted": 1,
+       "extra": [
+        {
+         "kind": "unexcused",
+         "count": 1
+        }
+       ],
+       "amount": 25000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-19",
+       "start": "16:00",
+       "end": "17:00",
+       "lesson_id": "lesson-thu",
+       "one_off": false,
+       "present": 1,
+       "roster": 1,
+       "counted": 1,
+       "extra": [],
+       "amount": 25000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      },
+      {
+       "date": "2026-11-24",
+       "start": "15:00",
+       "end": "16:00",
+       "lesson_id": "one-off-6c84a67201394edc",
+       "one_off": true,
+       "present": 1,
+       "roster": 1,
+       "counted": 1,
+       "extra": [],
+       "amount": 25000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      }
+     ]
+    },
+    {
+     "group_id": "8adeb31d-4ac8-538e-b01b-66db024d5c4b",
+     "name": "Физика 9",
+     "kind": "group",
+     "kind_label": "Группа",
+     "substitution": true,
+     "lessons_count": 1,
+     "attended": 5,
+     "roster": 5,
+     "total": 100000,
+     "unit": {
+      "label": "За ученика на уроке",
+      "min": 20000,
+      "max": 20000
+     },
+     "lessons": [
+      {
+       "date": "2026-11-10",
+       "start": "12:00",
+       "end": "13:00",
+       "lesson_id": "lesson-tue",
+       "one_off": false,
+       "present": 5,
+       "roster": 5,
+       "counted": 5,
+       "extra": [],
+       "amount": 100000,
+       "can_remark": true,
+       "remark_blocked_text": null
+      }
+     ]
+    }
+   ],
+   "not_counted": [
+    {
+     "date": "2026-11-16",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-mon",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "group_name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "replaced",
+     "reason_text": "Провёл Ли С.",
+     "next_text": "урок в его зарплате",
+     "can_mark": false,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-20",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-fri",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "group_name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "unmarked",
+     "reason_text": "Без отметки",
+     "next_text": null,
+     "can_mark": true,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-23",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-mon",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "group_name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "cancel_pending",
+     "reason_text": "Отменён: Отключили свет",
+     "next_text": "ждёт подтверждения центра",
+     "can_mark": false,
+     "can_remark": false,
+     "remark_blocked_text": "Этот урок уже ждёт решения центра — ответ появится здесь."
+    },
+    {
+     "date": "2026-11-25",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-wed",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "group_name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "moved",
+     "reason_text": "Перенесён на 27.11",
+     "next_text": null,
+     "can_mark": false,
+     "can_remark": true,
+     "remark_blocked_text": null
+    }
+   ],
+   "payouts": [],
+   "remarks": [
+    {
+     "id": "48ac533d-fb75-4ea2-a43d-b318642b7ea1",
+     "month": "2026-11",
+     "group_id": null,
+     "date": null,
+     "lesson_id": null,
+     "group_name": null,
+     "start": null,
+     "end": null,
+     "text": "Урок не вошёл в зарплату, проверьте, пожалуйста",
+     "status": "open",
+     "sent_on": "2026-11-26",
+     "reply": null,
+     "resolved_on": null
+    },
+    {
+     "id": "cda6f4ab-3167-44e6-b265-639f239a5031",
+     "month": "2026-11",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "date": "2026-11-04",
+     "lesson_id": "lesson-wed",
+     "group_name": "Математика 7",
+     "start": "17:00",
+     "end": "18:00",
+     "text": "Урок не вошёл в зарплату, проверьте, пожалуйста",
+     "status": "resolved",
+     "sent_on": "2026-11-26",
+     "reply": "Проверили: урок в расчёте",
+     "resolved_on": "2026-11-26"
+    }
+   ],
+   "remarks_left_today": 8
+  }
+ },
+ "refuse_429_REMARK_LIMIT": {
+  "request": "the 11th of the day",
+  "status": 429,
+  "body": {
+   "detail": {
+    "code": "REMARK_LIMIT",
+    "message": "Сегодня уже отправлено 10 замечаний. Попробуйте завтра."
+   }
+  }
+ },
+ "teacher_B_profile_remarks_of_B_only": {
+  "request": "GET profile as B",
+  "status": 200,
+  "body": {
+   "month": "2026-11",
+   "title": "Ноябрь 2026",
+   "state": "going",
+   "preliminary": true,
+   "text": "Предварительно: сумма может измениться до сохранения зарплаты",
+   "pay_basis": "held",
+   "rule_text": "В расчёт идут все ученики группы на дату урока, кроме пропусков по уважительной причине, подтверждённых центром.",
+   "total": 168750,
+   "no_total_reason": null,
+   "lessons_held": 1,
+   "lessons_in_pay": 1,
+   "not_counted_count": 4,
+   "paid": null,
+   "balance": null,
+   "advance_taken": null,
+   "note": "Сумма может измениться: 3 урока без отметки.",
+   "groups": [
+    {
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "name": "Математика 7",
+     "kind": "group",
+     "kind_label": "Группа",
+     "substitution": true,
+     "lessons_count": 1,
+     "attended": 9,
+     "roster": 9,
+     "total": 168750,
+     "unit": {
+      "label": "За ученика на уроке",
+      "min": 18750,
+      "max": 18750
+     },
+     "lessons": [
+      {
+       "date": "2026-11-16",
+       "start": "17:00",
+       "end": "18:00",
+       "lesson_id": "lesson-mon",
+       "one_off": false,
+       "present": 9,
+       "roster": 9,
+       "counted": 9,
+       "extra": [],
+       "amount": 168750,
+       "can_remark": false,
+       "remark_blocked_text": "По этому уроку замечание уже отправлено и ждёт ответа."
+      }
+     ]
+    }
+   ],
+   "not_counted": [
+    {
+     "date": "2026-11-03",
+     "start": "12:00",
+     "end": "13:00",
+     "lesson_id": "lesson-tue",
+     "group_id": "8adeb31d-4ac8-538e-b01b-66db024d5c4b",
+     "group_name": "Физика 9",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "unmarked",
+     "reason_text": "Без отметки",
+     "next_text": "отметку ставит администратор",
+     "can_mark": false,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-10",
+     "start": "12:00",
+     "end": "13:00",
+     "lesson_id": "lesson-tue",
+     "group_id": "8adeb31d-4ac8-538e-b01b-66db024d5c4b",
+     "group_name": "Физика 9",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "replaced",
+     "reason_text": "Провёл Эргашев К.",
+     "next_text": "урок в его зарплате",
+     "can_mark": false,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-17",
+     "start": "12:00",
+     "end": "13:00",
+     "lesson_id": "lesson-tue",
+     "group_id": "8adeb31d-4ac8-538e-b01b-66db024d5c4b",
+     "group_name": "Физика 9",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "unmarked",
+     "reason_text": "Без отметки",
+     "next_text": "отметку ставит администратор",
+     "can_mark": false,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-24",
+     "start": "12:00",
+     "end": "13:00",
+     "lesson_id": "lesson-tue",
+     "group_id": "8adeb31d-4ac8-538e-b01b-66db024d5c4b",
+     "group_name": "Физика 9",
+     "kind": "group",
+     "kind_label": "Группа",
+     "reason_code": "unmarked",
+     "reason_text": "Без отметки",
+     "next_text": null,
+     "can_mark": true,
+     "can_remark": true,
+     "remark_blocked_text": null
+    }
+   ],
+   "payouts": [],
+   "remarks": [
+    {
+     "id": "10069be3-3da5-4433-89fd-8ba03bc9feed",
+     "month": "2026-11",
+     "group_id": "fc465957-95de-5bb8-882b-131130fedc11",
+     "date": "2026-11-16",
+     "lesson_id": "lesson-mon",
+     "group_name": "Математика 7",
+     "start": "17:00",
+     "end": "18:00",
+     "text": "Замечание Сергея Ли",
+     "status": "open",
+     "sent_on": "2026-11-26",
+     "reply": null,
+     "resolved_on": null
+    }
+   ],
+   "remarks_left_today": 9
+  }
+ },
+ "teacher_D_remark_without_a_lesson": {
+  "request": "POST as D (no lesson, no rate) without a lesson, the basis is chosen",
+  "status": 201,
+  "body": {
+   "id": "f4fd17e2-a931-4e7b-8b5b-f10f71ad3773",
+   "month": "2026-11",
+   "group_id": null,
+   "date": null,
+   "lesson_id": null,
+   "group_name": null,
+   "start": null,
+   "end": null,
+   "text": "Моих уроков нет в списке",
+   "status": "open",
+   "sent_on": "2026-11-26",
+   "reply": null,
+   "resolved_on": null
+  }
+ },
+ "owner_month_row_remark_only": {
+  "request": "GET /auth/org/payroll/months/2026-11: the row of D has remark_only true",
+  "status": 200,
+  "body": [
+   {
+    "teacher_id": "8bdf7c7b-8d48-5b32-ae4d-fc0042e32b93",
+    "teacher_name": "Тимур Рахимов",
+    "teacher_first_name": "Тимур",
+    "teacher_last_name": "Рахимов",
+    "lessons_count": 0,
+    "undecided_lessons": 0,
+    "lesson_types": [],
+    "rates": {},
+    "missing_rates": [],
+    "sheet": null,
+    "warnings": {
+     "open_lessons": 0,
+     "open_lessons_unknown": false,
+     "open_lesson_items": [],
+     "unconfirmed_cancellations": 0,
+     "unconfirmed_items": [],
+     "pending_excused": 0,
+     "no_fee": 0,
+     "unpaid": 0,
+     "unpaid_students": 0
+    },
+    "payout": null,
+    "advance_only": false,
+    "carry_in": 0,
+    "member_active": true,
+    "remark_only": true,
+    "open_remarks": 1
+   }
+  ]
+ },
+ "owner_calculate_all_skips_remark_only": {
+  "request": "POST /auth/org/payroll/months/2026-11/calculate with the ids of every row with no sheet (D included): D has no preview",
+  "status": 200,
+  "body": {
+   "asked": [
+    "72337a44-93ef-5d04-936f-47acabb9c295",
+    "35d14d79-6820-5baa-b60c-bde54783c925",
+    "8bdf7c7b-8d48-5b32-ae4d-fc0042e32b93"
+   ],
+   "answered": [
+    "72337a44-93ef-5d04-936f-47acabb9c295",
+    "35d14d79-6820-5baa-b60c-bde54783c925"
+   ]
+  }
+ },
+ "refuse_409_PAYROLL_BASIS_REQUIRED_profile": {
+  "request": "GET profile as A in a centre that has not chosen what it pays for",
+  "status": 409,
+  "body": {
+   "detail": {
+    "code": "PAYROLL_BASIS_REQUIRED",
+    "message": "Центр ещё не настроил расчёт зарплаты"
+   }
+  }
+ },
+ "refuse_409_PAYROLL_BASIS_REQUIRED_remark": {
+  "request": "POST a remark without a lesson as A in the same centre: the same code and phrase",
+  "status": 409,
+  "body": {
+   "detail": {
+    "code": "PAYROLL_BASIS_REQUIRED",
+    "message": "Центр ещё не настроил расчёт зарплаты"
+   }
+  }
+ }
+}

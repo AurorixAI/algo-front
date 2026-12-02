@@ -5,9 +5,12 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { formatMoney } from "@/lib/payments";
 import { NBSP } from "@/lib/money-format";
 import { lessonsText } from "@/lib/my-payroll";
+import { lessonKey } from "@/lib/lesson-remarks-view";
+import type { ProfileRemark } from "@/lib/lesson-remarks";
 import { attendancePercent, extraText, groupTitle, lessonStamp, newestFirst, unitLine, type ProfileGroup, type ProfileLesson } from "@/lib/my-payroll-profile";
 import { Chip } from "@/components/ui/chip";
 import { HelpHint } from "@/components/ui/help-hint";
+import { RemarkTrace } from "./my-payroll-remarks";
 
 /**
  * The columns of a lesson row from a tablet up; on a phone the row is a card: the day and the sum, under them «были … · в расчёте …».  The sum column is of a fixed width (the header and the rows share their columns: «Были» stands over «8 из 9»).  The LAST column (1 rem) is empty: it is the column of the chevron of the
@@ -20,7 +23,7 @@ const GROUP_GAP = "gap-3 md:gap-4";
  * «По группам» of the profile: one row per group (a button: the name, «6 уроков · посещаемость 93 %», the sum), several groups are folded, ONE group is open at once (nothing to press for one lesson).
  * Open: the unit of the calculation and the lessons - «Урок · Были · В расчёте · Сумма» (the sum of a lesson is the server's number; the lessons of a group add up to the sum of its row).
  */
-export function MyPayrollGroups({ groups, ruleText }: { groups: ProfileGroup[]; ruleText: string }) {
+export function MyPayrollGroups({ groups, ruleText, remarks }: { groups: ProfileGroup[]; ruleText: string; remarks: ReadonlyMap<string, ProfileRemark[]> }) {
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   return (
     <section aria-labelledby="my-groups-title" data-testid="my-groups" className="space-y-2">
@@ -29,14 +32,14 @@ export function MyPayrollGroups({ groups, ruleText }: { groups: ProfileGroup[]; 
         {groups.map((group, index) => {
           const key = `${index}|${group.name}`;
           const open = toggled[key] ?? groups.length === 1;
-          return <GroupRow key={key} group={group} ruleText={ruleText} open={open} onToggle={() => setToggled((all) => ({ ...all, [key]: !open }))} />;
+          return <GroupRow key={key} group={group} ruleText={ruleText} remarks={remarks} open={open} onToggle={() => setToggled((all) => ({ ...all, [key]: !open }))} />;
         })}
       </ul>
     </section>
   );
 }
 
-function GroupRow({ group, ruleText, open, onToggle }: { group: ProfileGroup; ruleText: string; open: boolean; onToggle: () => void }) {
+function GroupRow({ group, ruleText, remarks, open, onToggle }: { group: ProfileGroup; ruleText: string; remarks: ReadonlyMap<string, ProfileRemark[]>; open: boolean; onToggle: () => void }) {
   const panel = useId();
   const percent = attendancePercent(group);
   const unit = unitLine(group.unit, formatMoney);
@@ -74,7 +77,7 @@ function GroupRow({ group, ruleText, open, onToggle }: { group: ProfileGroup; ru
             <span aria-hidden="true" />
           </div>
           <ul className="divide-y divide-slate-100">
-            {newestFirst(group.lessons).map((lesson) => <LessonRow key={`${lesson.date}|${lesson.lessonId}`} lesson={lesson} />)}
+            {newestFirst(group.lessons).map((lesson) => <LessonRow key={`${lesson.date}|${lesson.lessonId}`} lesson={lesson} remarks={remarks.get(lessonKey(group.groupId, lesson.date, lesson.lessonId)) ?? []} />)}
           </ul>
         </div>
       )}
@@ -89,7 +92,7 @@ const withoutUnit = (text: string): string => text.replace(/\s*сум$/, "");
  * A lesson row.  From a tablet up: the columns of the table (the unit «сум» is in the header, the cells are numbers).  On a phone: «были 9 из 9»; «в расчёте …» and the reasons only when there is something to say -
  * the number differs from «были» or there is a reason (a quiet row does not say the same number twice).
  */
-function LessonRow({ lesson }: { lesson: ProfileLesson }) {
+function LessonRow({ lesson, remarks }: { lesson: ProfileLesson; remarks: ProfileRemark[] }) {
   const extra = extraText(lesson.extra);
   const quiet = lesson.counted === lesson.present && !extra;
   const amount = lesson.amount === null ? null : withoutUnit(formatMoney(lesson.amount));
@@ -113,6 +116,12 @@ function LessonRow({ lesson }: { lesson: ProfileLesson }) {
         {amount === null ? "—" : <>{amount}<span className="md:hidden">{NBSP}сум</span></>}
       </span>
       <span className="col-start-3 row-start-1 md:col-start-5" aria-hidden="true" />
+      {/* step 2: the trace of the remark of the teacher about this lesson - quiet, under «в расчёте» (a phone: under the row) */}
+      {remarks.length > 0 && (
+        <div className="col-span-3 space-y-0.5 md:col-span-1 md:col-start-3" data-testid="my-lesson-remarks">
+          {remarks.map((remark) => <RemarkTrace key={remark.id} remark={remark} />)}
+        </div>
+      )}
     </li>
   );
 }

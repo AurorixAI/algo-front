@@ -481,6 +481,10 @@ export interface PayrollMonthTeacher {
   carry_in?: number;
   /** false: the teacher was removed from the centre. */
   member_active?: boolean;
+  /** TEACHER-PAYROLL step 2: the author of an open remark of the month with NO lesson and NO sheet in it - a row without sums (like `advance_only`), only the remarks.  It is not a payroll row: not calculated, not counted. */
+  remark_only?: boolean;
+  /** Step 2: how many open remarks of the teacher this month holds (the quiet counter of the row). */
+  open_remarks?: number;
 }
 
 export interface PayrollMonthOverview {
@@ -1210,8 +1214,16 @@ export interface RowStatusView {
 /** Money-1 V7: the row of a teacher with no lessons and no sheet in the month whose ADVANCE of the earlier months is carried on (often a removed one). */
 export type AdvanceFields = Pick<PayrollMonthTeacher, "advance_only" | "carry_in" | "member_active">;
 export const isAdvanceRow = (teacher: Pick<PayrollMonthTeacher, "advance_only">): boolean => teacher.advance_only === true;
+/** Step 2: a row that is only there for the remarks of its teacher: no sums, no «Рассчитать», not in «Рассчитать всех», not in the totals and in the «N из M» of the page. */
+export const isRemarkOnlyRow = (teacher: Pick<PayrollMonthTeacher, "remark_only">): boolean => teacher.remark_only === true;
+/** The teachers that are PAYROLL rows of the month (an advance row and a remark-only row are neither: they have nothing to calculate and save). */
+export const isPayrollRow = (teacher: Pick<PayrollMonthTeacher, "advance_only" | "remark_only">): boolean => teacher.advance_only !== true && teacher.remark_only !== true;
+/** Open remarks of a row as a whole number (0 when the server did not say). */
+export const openRemarksOf = (teacher: Pick<PayrollMonthTeacher, "open_remarks">): number => Math.max(0, Math.round(Number(teacher.open_remarks) || 0));
 export const ADVANCE_LABEL = "Аванс";
 export const ADVANCE_META = "Уроков в месяце нет · аванс прошлых месяцев";
+/** The quiet line of a row that is there only for the remarks of its teacher. */
+export const REMARK_ONLY_META = "Уроков в месяце нет";
 export const REMOVED_TAG = "Удалён из центра";
 /** The place of the button: a row of an advance has no sheet to calculate or open. */
 export const NO_SHEET_TEXT = "Ведомости нет";
@@ -1280,15 +1292,15 @@ export const SALARY_COLUMN = "Зарплата";
  * The teachers «Рассчитать всех» computes: those WITHOUT a saved sheet for the month.  A bulk action never gives a saved sheet
  * a new version (a clean one needs none; a changed one is recalculated from its own card).
  */
-export function calculationScope<T extends Pick<PayrollMonthTeacher, "sheet"> & Partial<Pick<PayrollMonthTeacher, "advance_only">>>(teachers: ReadonlyArray<T>): T[] {
-  return teachers.filter((teacher) => !teacher.sheet && teacher.advance_only !== true);   // an advance row has no lessons to calculate
+export function calculationScope<T extends Pick<PayrollMonthTeacher, "sheet"> & Partial<Pick<PayrollMonthTeacher, "advance_only" | "remark_only">>>(teachers: ReadonlyArray<T>): T[] {
+  return teachers.filter((teacher) => !teacher.sheet && isPayrollRow(teacher));   // an advance row and a remark-only row have no lessons to calculate
 }
 
 /**
  * «Рассчитать всех» works on the teachers with no saved sheet and waits until each of them has a rate (the count of those left
  * is said, nothing red).  When every teacher already has a saved sheet it is off and says so.
  */
-export function calculationGate(teachers: ReadonlyArray<Pick<PayrollMonthTeacher, "missing_rates" | "sheet"> & Partial<Pick<PayrollMonthTeacher, "advance_only">>>): CalculationGate {
+export function calculationGate(teachers: ReadonlyArray<Pick<PayrollMonthTeacher, "missing_rates" | "sheet"> & Partial<Pick<PayrollMonthTeacher, "advance_only" | "remark_only">>>): CalculationGate {
   const scope = calculationScope(teachers);
   const total = scope.length;
   const missing = scope.filter((teacher) => (teacher.missing_rates ?? []).length > 0).length;
@@ -1297,7 +1309,7 @@ export function calculationGate(teachers: ReadonlyArray<Pick<PayrollMonthTeacher
     ready: total > 0 && missing === 0,
     missing,
     total,
-    text: missing > 0 ? `Не задана ставка у ${missing} ${people}` : teachers.some((teacher) => teacher.advance_only !== true) && total === 0 ? ALL_SAVED_TEXT : null,
+    text: missing > 0 ? `Не задана ставка у ${missing} ${people}` : teachers.some(isPayrollRow) && total === 0 ? ALL_SAVED_TEXT : null,
   };
 }
 
@@ -1360,7 +1372,7 @@ export interface MonthTotals {
  * The four tiles over the list (UX pack §5.2): «Начислено на сегодня» (a finished month: «К выплате за октябрь») · «Выплачено» · «Осталось выплатить» · «Выплачено вперёд» (a finished month: «Выплачено больше»; only
  * when there is such a sum).  Every number is the sum of the SAME numbers the rows show (`teacherMonthNumbers`), so the tiles and the table can never disagree.
  */
-export function monthTotals(month: string, teachers: ReadonlyArray<Pick<PayrollMonthTeacher, "sheet" | "payout"> & Partial<AdvanceFields>>, monthOpen: boolean): MonthTotals {
+export function monthTotals(month: string, teachers: ReadonlyArray<Pick<PayrollMonthTeacher, "sheet" | "payout"> & Partial<AdvanceFields> & Partial<Pick<PayrollMonthTeacher, "remark_only">>>, monthOpen: boolean): MonthTotals {
   const rows = teachers.map(teacherMonthNumbers);
   const total = (pick: (row: TeacherMonthNumbers) => number) => rows.reduce((all, row) => all + pick(row), 0);
   const over = total((row) => (row.rest.kind === "ahead" || row.rest.kind === "more" ? row.rest.amount : 0));
@@ -1371,7 +1383,7 @@ export function monthTotals(month: string, teachers: ReadonlyArray<Pick<PayrollM
     { key: "left", label: "Осталось выплатить", value: total((row) => (row.rest.kind === "left" ? row.rest.amount : 0)), ...(over > 0 ? { note: "без учёта выплаченного вперёд" } : {}) },
   ];
   if (over > 0) tiles.push({ key: "ahead", label: monthOpen ? "Выплачено вперёд" : "Выплачено больше", value: over });
-  return { tiles, saved: `сохранено ${teachers.filter((teacher) => teacher.sheet).length} из ${teachers.filter((teacher) => !isAdvanceRow(teacher)).length}`, running: monthOpen };
+  return { tiles, saved: `сохранено ${teachers.filter((teacher) => teacher.sheet).length} из ${teachers.filter(isPayrollRow).length}`, running: monthOpen };
 }
 
 /**
