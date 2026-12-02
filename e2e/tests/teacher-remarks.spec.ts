@@ -15,6 +15,14 @@ import { expectNoHorizontalScroll, pickOption } from "../support/ui";
 const TEXT = "Урок был, но в расчёте его, кажется, нет — проверьте, пожалуйста";
 const REPLY = "Проверили: урок в расчёте";
 
+/** One group stands open by itself (the screen opens a single group), several are folded: press the row only when it is folded - a blind press would fold the single open one. */
+async function openFirstGroup(page: import("@playwright/test").Page) {
+  const toggle = page.getByTestId("my-group-toggle").first();
+  await expect(toggle).toBeVisible();
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+}
+
 async function wholeWay(org: Org, signIn: (s: import("../support/api").Session) => Promise<import("@playwright/test").Page>, phone: boolean) {
   const month = businessNow().date.slice(0, 7);
   const teacher = await org.addStaff("teacher", phone ? "Замечаев М" : "Замечаев");
@@ -42,7 +50,7 @@ async function wholeWay(org: Org, signIn: (s: import("../support/api").Session) 
   await expect(dialog).toContainText(`${Array.from(TEXT).length} из 500`);
   await dialog.getByRole("button", { name: "Отправить" }).click();
   await expect(teacherPage.getByTestId("my-remark-dialog")).toHaveCount(0);
-  await teacherPage.getByTestId("my-group-toggle").first().click();
+  await openFirstGroup(teacherPage);
   await expect(teacherPage.getByTestId("my-remark-trace")).toHaveText("замечание отправлено");
   await expect(teacherPage.getByTestId("my-remarks").getByRole("heading")).toHaveText("Замечания · 1");
   await expect(teacherPage.getByTestId("my-remark-state")).toHaveText(/^Замечание отправлено \d{2}\.\d{2}$/);
@@ -75,7 +83,7 @@ async function wholeWay(org: Org, signIn: (s: import("../support/api").Session) 
 
   // --- the teacher reads the answer
   await teacherPage.reload();
-  await teacherPage.getByTestId("my-group-toggle").first().click();
+  await openFirstGroup(teacherPage);
   await expect(teacherPage.getByTestId("my-remark-trace")).toHaveText("замечание разобрано");
   await expect(teacherPage.getByTestId("my-remark-state")).toHaveText(/^Разобрано \d{2}\.\d{2}$/);
   await expect(teacherPage.getByTestId("my-remark-reply")).toHaveText(REPLY);
