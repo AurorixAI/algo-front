@@ -226,7 +226,7 @@ export const sectionHeading = (section: RegimeSection): Heading => ({ main: `П�
 export const sectionTitle = (section: RegimeSection): string => `${sectionHeading(section).main} · ${sectionHeading(section).count}`;
 export const sectionRight = (section: RegimeSection): string => `начислят ${formatDayMonthRu(section.switch_on)}, с каждого ученика`;
 
-export interface RowCells { withoutSum: string; withoutDates: string; afterSum: string; afterDates: string; nextNote: string | null }
+export interface RowCells { withoutSum: string; withoutDates: string; afterSum: string; afterParts: string[]; nextNote: string | null }
 export function rowCells(row: RegimeRow): RowCells {
   const f = row.after_first;
   const w = row.without;
@@ -234,7 +234,7 @@ export function rowCells(row: RegimeRow): RowCells {
     withoutSum: w ? formatMoney(w.amount) : "—",
     withoutDates: w ? rangeText(w.from, w.to) : "",
     afterSum: f ? formatMoney(f.amount) : "—",
-    afterDates: f ? `${rangeText(f.from, f.to)}${f.part_text ? ` · ${glue(f.part_text)}` : ""}` : "",
+    afterParts: f ? [rangeText(f.from, f.to), ...(f.part_text ? [glue(f.part_text)] : [])] : [],
     nextNote: row.after_next && (!w || row.after_next.amount !== w.amount) ? fromSum(row.after_next.from, row.after_next.amount) : null,
   };
 }

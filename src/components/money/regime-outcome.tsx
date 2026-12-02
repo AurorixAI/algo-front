@@ -72,6 +72,43 @@ function PartHeading({ heading, testId, right }: { heading: Heading; testId: str
 const COLS = "grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.35fr)]";
 const NAME_CELL = "col-span-2 min-w-0 sm:col-span-1";
 
+/**
+ * «11.12–31.12 · 9 уроков из 13»: the pieces stand in ONE line with a dot between them while they fit, and in lines of their own, WITHOUT the dot, when they do not.  The dot is the
+ * left edge of the piece that follows; the row is pulled left by that edge and clipped, so a piece that wraps to the start of a line takes its dot out of sight (pure markup and styles).
+ */
+function DotLine({ parts, className = "" }: { parts: string[]; className?: string }) {
+  return (
+    <span className={`block overflow-hidden ${className}`} data-testid="regime-dotline">
+      <span className="-ml-3 flex flex-wrap">
+        {parts.map((part, i) => (
+          <span key={i} className="relative pl-3" data-dotline-part="">
+            {i > 0 && <span aria-hidden="true" className="absolute left-1" data-dotline-dot="">·</span>}{i > 0 && " "}{part}{i < parts.length - 1 && " "}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+/** A text of the server with «a · b · c» in a sentence: the sentences (to «.» and «;») are lines, the dotted one is a DotLine; a text without the dot is as it was. */
+function DotText({ text, className = "", testId }: { text: string; className?: string; testId?: string }) {
+  if (!text.includes(" · ")) return <p data-testid={testId} className={className}>{text}</p>;
+  const sentences = text.split(/(?<=[.;]) /);
+  return (
+    <p data-testid={testId} className={className}>
+      {sentences.map((sentence, i) => {
+        const parts = sentence.split(" · ");
+        return (
+          <span key={i} className="block">
+            {parts.length > 1 ? <DotLine parts={parts} /> : sentence}
+            {i < sentences.length - 1 && " "}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+
 function ColumnHeads({ cols }: { cols: [string, string, string] }) {
   return (
     <div aria-hidden="true" className={`hidden border-b border-slate-200 pb-1 text-xs text-slate-500 sm:grid sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.35fr)] sm:gap-x-4`}>
@@ -162,7 +199,7 @@ function GroupRow({ row }: { row: RegimeRow }) {
         <div className="min-w-0 tabular-nums">
           <Caption>После смены</Caption>
           <p className="font-semibold text-slate-900">{cells.afterSum}</p>
-          <p className="text-slate-600">{cells.afterDates}</p>
+          <p className="text-slate-600"><DotLine parts={cells.afterParts} /></p>
           {cells.nextNote && <p className="text-slate-600">{cells.nextNote}</p>}
         </div>
       </div>
@@ -317,7 +354,7 @@ function SpecialCompactRow({ s }: { s: RegimeSpecial }) {
     <li className="grid gap-x-4 gap-y-0.5 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)]" data-testid="regime-special-row" data-reason={s.reason}>
       <p className="min-w-0 break-words font-semibold text-slate-900">{s.student_name}</p>
       <p className="min-w-0 break-words text-slate-600">{s.group_name}</p>
-      {text && <p className="min-w-0 tabular-nums text-slate-800" data-testid="regime-special-text">{text}</p>}
+      {text && <DotText testId="regime-special-text" className="min-w-0 tabular-nums text-slate-800" text={text} />}
     </li>
   );
 }
@@ -331,7 +368,7 @@ function SpecialRow({ s, chip }: { s: RegimeSpecial; chip: boolean }) {
       </div>
       <div className="min-w-0 tabular-nums">
         {chip && <p className="mb-1"><Chip size="sm" pill>{REASON_CHIP[s.reason]}</Chip></p>}
-        <p data-testid="regime-special-text" className="text-slate-800">{specialText(s)}</p>
+        <DotText testId="regime-special-text" className="text-slate-800" text={specialText(s)} />
       </div>
     </li>
   );

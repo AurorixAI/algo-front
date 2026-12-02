@@ -124,6 +124,36 @@ test("R2 / R2_fold / R10a: the head is the server's sentence, one quiet line wit
   }
 });
 
+test("R2d: «11.12–31.12 · 9 уроков из 13» - one line with the dot when it fits (1280), two lines WITHOUT the dot when it does not (375): no visible line ends with «·»", async () => {
+  for (const [width, height] of WIDTHS) {
+    const { page } = await open(F.MAIN, { width, height });
+    // the dot is seen only when it is inside the box of its line: a piece that wrapped to the start of a line has its dot pulled out of the box (clipped)
+    const lines = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] [data-testid="regime-dotline"]')].map((el) => {
+      const box = el.getBoundingClientRect();
+      const parts = [...el.querySelectorAll("[data-dotline-part]")].map((p) => {
+        const r = p.getBoundingClientRect(); const d = p.querySelector("[data-dotline-dot]"); const dr = d ? d.getBoundingClientRect() : null;
+        return { top: Math.round(r.top), text: p.textContent, dotSeen: dr ? dr.left >= box.left - 0.5 && dr.right <= box.right + 0.5 : false };
+      });
+      return { cell: !!el.closest('[data-testid="regime-row"]'), parts, lineTops: [...new Set(parts.map((x) => x.top))].length };
+    }));
+    assert.ok(lines.length >= 2, `${width}: the cells with a part are drawn as dotted lines (${lines.length})`);
+    for (const l of lines) {
+      // everywhere: the dot is seen exactly when its piece stands in the same line as the piece before it (never at the end of a line, never at the start)
+      assert.deepEqual(l.parts.map((x, i) => (i === 0 || x.dotSeen === (x.top === l.parts[i - 1].top))), l.parts.map(() => true), `${width}: a dot is seen only between two pieces of ONE line ${JSON.stringify(l)}`);
+      if (!l.cell) continue;
+      if (width === 375) assert.equal(l.lineTops, 2, `375: the dates and the part of a cell are TWO lines ${JSON.stringify(l)}`);
+      else {
+        assert.equal(l.lineTops, 1, `1280: ONE line ${JSON.stringify(l)}`);
+        assert.ok(l.parts.slice(1).every((x) => x.dotSeen && plain(x.text).startsWith("· ")), `1280: the dot stands between the pieces ${JSON.stringify(l)}`);
+      }
+    }
+    const nbsp = await page.locator('[data-testid="regime-row"][data-group="g-m7"]').first().locator("[data-dotline-part]").allTextContents();
+    assert.ok(nbsp.join("|").includes(`9${NBSP}уроков${NBSP}из${NBSP}13`) && /11\.12\u2060?–\u2060?31\.12/.test(nbsp[0]), "the pieces keep their glue: «9 уроков из 13» and the range are never torn");
+    await shot(page, "R2d", width);
+    await page.close();
+  }
+});
+
 test("R2a: one group opened - the full names in the order of the server, top to bottom in two columns (one on a phone), no sums repeated; pressing again folds them", async () => {
   for (const [width, height] of WIDTHS) {
     const { page } = await open(F.MAIN, { width, height });
