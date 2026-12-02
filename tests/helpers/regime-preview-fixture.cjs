@@ -97,6 +97,7 @@ const ALL_PACKAGES = summary({
   ],
 });
 /** R5: the way saved today is returned: nobody starts anything (the real answer of the server). */
+const PACKAGE_RUNNING_CALENDAR = read("preview-example-package-running-calendar.json");
 const CANCEL = read("preview-example-cancel.json");
 /** R5 with a list: a student who came today - the period begun today is recounted */
 const CANCEL_JOINED = summary({
@@ -139,4 +140,4 @@ const journal = () => ({ items: [
   { id: "old-1", at: "2026-11-06T05:15:00", actor_id: "u", actor_name: "Owner Иван", action: "billing_regime_changed", text: "Изменён способ оплаты: способ «Свой месяц у каждого ученика» → «Пакет уроков». Перейдут на новый способ 2 ученика.", details: { items: [{ text: "Каримова Алия: оплачено до 30.11 → 31.10" }], items_total: 1, students_affected: 2 } },
 ] });
 
-module.exports = { MAIN, TO_15, PRICE_RISES, PACK12, PACK8, PACK_CHEAPER, PACK_TINY, PACK_TWO, ALL_PACKAGES, CANCEL, CANCEL_JOINED, ALREADY, REPLACES, UNCHANGED, NOBODY, EMPTY_CENTRE, JOINED_TODAY, big, journal, read, MATH };
+module.exports = { MAIN, TO_15, PRICE_RISES, PACK12, PACK8, PACK_CHEAPER, PACK_TINY, PACK_TWO, ALL_PACKAGES, PACKAGE_RUNNING_CALENDAR, CANCEL, CANCEL_JOINED, ALREADY, REPLACES, UNCHANGED, NOBODY, EMPTY_CENTRE, JOINED_TODAY, big, journal, read, MATH };

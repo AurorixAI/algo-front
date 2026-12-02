@@ -1,0 +1,124 @@
+{
+  "students_affected": 4,
+  "unchanged_students": 0,
+  "already_on_new_students": 0,
+  "first_switch": "2026-12-11",
+  "latest_switch": "2026-12-17",
+  "all_pay_from": null,
+  "all_pay_day": null,
+  "partial_basis": "lessons",
+  "per_lesson_changes": true,
+  "computed_on": "2026-12-02",
+  "pending_package_students": 2,
+  "no_forecast_students": 1,
+  "replaces_today": null,
+  "cancel_today": false,
+  "empty_reason": null,
+  "text": "Смена коснётся 4 учеников, 11.12–17.12.",
+  "sections": [
+    {
+      "switch_on": "2026-12-11",
+      "students": 2,
+      "rows": [
+        {
+          "group_id": "933f7507-5b96-43fa-9daf-3fb5ccbf787e",
+          "group_name": "Группа",
+          "students": 2,
+          "student_names": [
+            "Каримова Алия",
+            "Юсупов Бек"
+          ],
+          "without": {
+            "from": "2026-12-11",
+            "to": "2027-01-10",
+            "amount": 700000,
+            "next_charge_on": "2027-01-11"
+          },
+          "after_first": {
+            "from": "2026-12-11",
+            "to": "2026-12-31",
+            "amount": 485000,
+            "part_text": "9 уроков из 13"
+          },
+          "after_next": {
+            "from": "2027-01-01",
+            "amount": 700000,
+            "unit_text": "за общий месяц"
+          },
+          "per_lesson_before": null,
+          "per_lesson_after": null,
+          "per_lesson_delta": null,
+          "per_lesson_percent": null,
+          "price_amount": null,
+          "unit_before": null,
+          "unit_after": null,
+          "package_from": null
+        }
+      ]
+    }
+  ],
+  "special": [
+    {
+      "membership_id": "bb9088f7-cb2e-43a4-ba7b-a2223ad992e1",
+      "student_name": "Аликулов Айдар",
+      "group_name": "Группа",
+      "reason": "package_running",
+      "switch_on": null,
+      "switch_is_forecast": false,
+      "without": null,
+      "after_first": null,
+      "after_next": null,
+      "per_lesson_before": 58333,
+      "per_lesson_after": 50000,
+      "per_lesson_delta": -8333,
+      "per_lesson_percent": -14,
+      "price_amount": 700000,
+      "unit_before": "пакет, 12 уроков",
+      "unit_after": "месяц, 14 уроков",
+      "pause_until": null,
+      "package_from": null,
+      "paid_until_before": null,
+      "paid_until_after": null,
+      "lessons_paid_after": null,
+      "advance_after": null
+    },
+    {
+      "membership_id": "0cea2189-2847-4b5d-9aa0-e330dd704b45",
+      "student_name": "Орлова Дана",
+      "group_name": "Группа",
+      "reason": "package_running",
+      "switch_on": "2026-12-17",
+      "switch_is_forecast": true,
+      "without": null,
+      "after_first": {
+        "from": "2026-12-17",
+        "to": "2026-12-31",
+        "amount": 323000,
+        "part_text": "6 уроков из 13"
+      },
+      "after_next": {
+        "from": "2027-01-01",
+        "amount": 700000,
+        "unit_text": "за общий месяц"
+      },
+      "per_lesson_before": 58333,
+      "per_lesson_after": 53846,
+      "per_lesson_delta": -4487,
+      "per_lesson_percent": -8,
+      "price_amount": 700000,
+      "unit_before": "пакет, 12 уроков",
+      "unit_after": "месяц, 13 уроков",
+      "pause_until": null,
+      "package_from": null,
+      "paid_until_before": null,
+      "paid_until_after": null,
+      "lessons_paid_after": null,
+      "advance_after": null
+    }
+  ],
+  "special_total": 2,
+  "special_truncated": false,
+  "special_by_reason": {
+    "package_running": 2
+  }
+}

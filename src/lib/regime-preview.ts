@@ -363,9 +363,12 @@ export function specialGroups(impact: RegimeImpact): Array<{ reason: RegimeReaso
 }
 
 /** A package that is still running: ONE line per group with the same facts; the part is called by the day the new way begins (or by «когда закончится пакет» when there is no day). */
-export interface PendingGroup { key: string; group_name: string; names: string[]; verdict: Verdict | null; words: string }
+export interface PendingGroup { key: string; group_name: string; names: string[]; verdict: Verdict | null; words: string; after: string | null }
 export interface PendingPart { heading: Heading; groups: PendingGroup[]; students: number }
 export const PENDING_NO_DAY = "Когда закончится пакет";
+
+/** The lesson price is told only when the new way is a package (the server says the unit); a calendar way has sums, not a price of a lesson. */
+const pendingVerdict = (s: RegimeSpecial): Verdict | null => (s.after_first === null && (s.unit_after ?? "").startsWith("пакет") ? lessonVerdict(s) : null);
 
 export function pendingParts(impact: RegimeImpact): PendingPart[] {
   const parts = new Map<string, { switch_on: string | null; forecast: boolean; rows: RegimeSpecial[] }>();
@@ -382,8 +385,8 @@ export function pendingParts(impact: RegimeImpact): PendingPart[] {
       const words = !part.switch_on ? "Сумм пока нет: день перехода зависит от последнего урока пакета." : part.forecast ? `Новый способ начнётся ≈${NBSP}с${NBSP}${day}, после последнего урока пакета по расписанию.` : `Новый способ начнётся с ${day}.`;
       const groups = new Map<string, PendingGroup>();
       for (const s of part.rows) {
-        const key = `${s.group_name}|${s.per_lesson_before}|${s.per_lesson_after}`;
-        const group = groups.get(key) ?? { key, group_name: s.group_name, names: [], verdict: lessonVerdict(s), words };
+        const key = `${s.group_name}|${s.per_lesson_before}|${s.per_lesson_after}|${s.after_first ? firstLine(s.after_first) : ""}`;
+        const group = groups.get(key) ?? { key, group_name: s.group_name, names: [], verdict: pendingVerdict(s), words, after: s.after_first ? firstLine(s.after_first) : null };
         group.names.push(s.student_name);
         groups.set(key, group);
       }

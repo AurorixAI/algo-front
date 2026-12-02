@@ -263,6 +263,8 @@ function PendingRow({ group }: { group: PendingGroup }) {
         </div>
         <div className="min-w-0 space-y-1">
           <p className="text-slate-800">{group.words}</p>
+          {group.after && <p className="text-slate-800" data-testid="regime-pending-after"><span className="text-slate-500">После смены:</span> {group.after}</p>}
+          {group.after && <p className="text-slate-800" data-testid="regime-pending-without"><span className="text-slate-500">Без смены:</span> идёт пакет</p>}
           {group.verdict && <VerdictLine verdict={group.verdict} />}
         </div>
       </div>

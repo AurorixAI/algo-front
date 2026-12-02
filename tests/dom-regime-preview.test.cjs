@@ -329,6 +329,38 @@ test("R4b (п.2): every package is still running - ONE line per group with the s
   }
 });
 
+test("R4b-calendar (п.2): a package still running on the way to a CALENDAR way - the forecast part with the sum of the server, «когда закончится» without sums, no lesson price, no amber, names folded, the ordinary part beside", async () => {
+  for (const [width, height] of WIDTHS) {
+    const { page } = await open(F.PACKAGE_RUNNING_CALENDAR, { width, height });
+    assert.equal(await text(page, '[data-testid="regime-summary"]'), "Смена коснётся 4 учеников, 11.12–17.12.", "the head is the text of the server");
+    assert.ok(!/все платят/.test(await text(page, '[role="dialog"]')), "all_pay_from is null - no line «С … все платят»");
+    assert.equal(await page.locator('[data-testid="regime-section"]').count(), 1);
+    assert.equal(await text(page, '[data-testid="regime-section-title"]'), "Переход 11.12 · 2 ученика");
+    const titles = (await page.locator('[data-testid="regime-pending-title"]').allTextContents()).map(plain);
+    assert.deepEqual(titles, ["Переход ≈ с 17.12 · 1 ученик", "Когда закончится пакет · 1 ученик"]);
+    const rows = page.locator('[data-testid="regime-pending-row"]');
+    assert.equal(await rows.count(), 2, "a row per group and part");
+    const first = plain(await rows.nth(0).textContent());
+    assert.match(first, /Группа.*1 ученик.*Новый способ начнётся ≈ с 17\.12.*После смены: 323 000 сум · 17\.12–31\.12 · 6 уроков из 13.*Без смены: идёт пакет/);
+    assert.equal(await text(page, '[data-testid="regime-pending-after"]'), "После смены: 323 000 сум · 17.12–31.12 · 6 уроков из 13");
+    const second = plain(await rows.nth(1).textContent());
+    assert.match(second, /Группа.*1 ученик.*Сумм пока нет: день перехода зависит от последнего урока пакета\./);
+    assert.ok(!/сум|После смены|Без смены/.test(second.replace(/Ученики.*$/, "").replace(/Сумм пока нет/, "")), "the part without a day has no sums");
+    assert.equal(await page.locator('[data-testid="regime-pending-after"]').count(), 1);
+    const dialog = await text(page, '[role="dialog"]');
+    assert.ok(!/Урок подорожает|Урок подешевеет|цена урока/i.test(dialog.replace("цена урока прежняя", "")), "a calendar way has no lesson price in the pending parts");
+    assert.equal(await amberCount(page), 0);
+    assert.equal(await page.locator('[data-testid="regime-special-title"], [data-testid="regime-special-row"]').count(), 0, "no heading «Не по общему правилу»");
+    for (const name of ["Орлова Дана", "Аликулов Айдар"]) assert.equal(await page.getByText(name, { exact: true }).first().isVisible(), false, `${name} stands only behind «Ученики»`);
+    await rows.nth(0).locator("summary").click();
+    await page.waitForTimeout(300);
+    assert.deepEqual((await rows.nth(0).locator('[data-testid="regime-name"]').allTextContents()).map(plain), ["Орлова Дана"]);
+    await noSideways(page, `R4b-calendar ${width}`);
+    await shot(page, "R4b-calendar", width);
+    await page.close();
+  }
+});
+
 test("R5 (п.6): today's saving is returned - a small window without the strip of a subtitle, ONE paragraph of the server, «Оставить смену» / «Вернуть прежний способ»; the heading is neutral while the calculation runs and is put together with the content", async () => {
   for (const [width, height] of WIDTHS) {
     let release;

@@ -14,7 +14,7 @@
   "replaces_today": null,
   "cancel_today": false,
   "empty_reason": null,
-  "text": "Смена коснётся 4 ученика, с 11.12.",
+  "text": "Смена коснётся 4 учеников, с 11.12.",
   "sections": [
     {
       "switch_on": "2026-12-11",
