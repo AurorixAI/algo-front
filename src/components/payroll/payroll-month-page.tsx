@@ -17,10 +17,13 @@ import {
   buildLineViews,
   buildSaveBody,
   ADVANCE_META,
+  REMARK_ONLY_META,
   NO_SHEET_TEXT,
   REMOVED_TAG,
   advanceHint,
   isAdvanceRow,
+  isRemarkOnlyRow,
+  isPayrollRow,
   calculationGate,
   calculationScope,
   canGoToNextMonth,
@@ -73,6 +76,8 @@ import { useAuthStore } from "@/lib/store";
 import { DataCell, DataColumns, DataEmpty, DataRow, DataTable, type DataColumn } from "@/components/ui/data-table";
 import { useToast } from "@/components/ui/toast";
 import { PayrollMonthSummary, PayrollPageMenu } from "./month-status";
+import { OtherMonthsRemarks, OwnerRemarksDialog, RemarksCounter } from "./remarks-owner";
+import type { RemarkMonth } from "@/lib/lesson-remarks";
 import { PayrollSheetTable } from "./sheet-table";
 import { RowStatus } from "./row-status";
 import { confirmUnfinishedLessons, sendConfirmingOpenLessons } from "./confirm-open-lessons";
@@ -154,6 +159,15 @@ function PayrollMonthContent() {
     orgApi.getChangedPayrollMonths().then((items) => { if (live) setChangedMonths(items); }).catch(() => { if (live) setChangedMonths([]); });
     return () => { live = false; };
   }, []);
+  // TEACHER-PAYROLL step 2: the months with open remarks of the teachers (the calm line over the table) and the teacher whose remarks the window shows; a server without the answer draws no line
+  const [remarkMonths, setRemarkMonths] = useState<RemarkMonth[] | null>(null);
+  const [remarksOf, setRemarksOf] = useState<{ id: string; name: string } | null>(null);
+  const remarkReads = useRef(createRequestSequence());
+  const loadRemarkMonths = useCallback(() => {
+    const token = remarkReads.current.next();
+    orgApi.getPayrollRemarkMonths().then((items) => { if (remarkReads.current.isCurrent(token)) setRemarkMonths(items); }).catch(() => { if (remarkReads.current.isCurrent(token)) setRemarkMonths(null); });
+  }, []);
+  useEffect(() => { loadRemarkMonths(); }, [loadRemarkMonths]);
   /** Money-1 A1: the state of the month of each teacher with a saved sheet; null when it could not be read (the rows then say nothing about it). */
   const [periods, setPeriods] = useState<PayrollPeriods | null>(null);
   /** FRONT-TAILS-2 В: the sentence of a failed read of the states (without it «Месяц закрыт» would quietly vanish from the rows): a bar over the table, the table stays. */
@@ -409,7 +423,7 @@ function PayrollMonthContent() {
       <div className="min-w-0 print:hidden">
         <h1 className="text-xl font-bold text-slate-900 md:text-2xl">Зарплата</h1>
         <p className="text-sm text-slate-600" data-testid="payroll-page-subtitle">
-          {monthSubtitle(month, overview ? teachers.filter((teacher) => !isAdvanceRow(teacher)).length : null)}
+          {monthSubtitle(month, overview ? teachers.filter(isPayrollRow).length : null)}
           {/* B1: what this month is paid for - the server's words of THIS month (a later change of the setting does not touch it); quiet */}
           {overview?.pay_basis_words && <span data-testid="payroll-basis-words" className="text-slate-500"> · {overview.pay_basis_words}</span>}
         </p>
@@ -470,6 +484,7 @@ function PayrollMonthContent() {
             <button type="button" data-testid="changed-months-open" onClick={() => void goToMonth(bar.month)} className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-white px-4 text-sm font-semibold text-amber-950 hover:bg-amber-100">{bar.button}</button>
           </div>
         )}
+        <OtherMonthsRemarks months={remarkMonths} current={month} today={today} onOpenMonth={(next) => void goToMonth(next)} />
         <div className="space-y-1.5">
           {overview && <PayrollMonthSummary totals={totals} month={month} open={monthOpen} />}
           {overview && gate.text && !allSaved && (
@@ -526,11 +541,22 @@ function PayrollMonthContent() {
                 busy={busy}
                 onCalculate={() => void calculate([teacher.teacher_id])}
                 onOpen={() => openSheet(teacher)}
+                onRemarks={() => setRemarksOf({ id: teacher.teacher_id, name: teacher.teacher_name })}
               />
             ))}
           </DataTable>
         )}
       </section>
+
+      {remarksOf && (
+        <OwnerRemarksDialog
+          month={month}
+          teacherId={remarksOf.id}
+          teacherName={remarksOf.name}
+          onClose={() => setRemarksOf(null)}
+          onChanged={() => { void load(true); loadRemarkMonths(); }}
+        />
+      )}
 
       {previewList.length > 0 && active && (
         <section ref={previewRef} aria-label="Предпросмотр расчёта" className="min-w-0 space-y-4 scroll-mt-4">
@@ -715,7 +741,7 @@ function RowNumbers({ numbers, advance = false }: { numbers: TeacherMonthNumbers
  * Остаток), ONE status chip (with a second small line only when the state of the month differs: «Месяц закрыт» / «Месяц переоткрыт») and ONE button.  1024 and a phone: the same as a card.
  */
 export function TeacherRow({
-  teacher, month, period = null, busy, onCalculate, onOpen,
+  teacher, month, period = null, busy, onCalculate, onOpen, onRemarks,
 }: {
   teacher: PayrollMonthTeacher;
   /** The month of the page: «Указать» opens the rate dialog with it. */
@@ -725,6 +751,8 @@ export function TeacherRow({
   busy: boolean;
   onCalculate: () => void;
   onOpen: () => void;
+  /** Step 2: opens the window of the remarks of this teacher (the counter of the row); absent: no counter. */
+  onRemarks?: () => void;
 }) {
   const status = rowStatus(teacher);
   const numbers = teacherMonthNumbers(teacher);
@@ -734,7 +762,9 @@ export function TeacherRow({
   const blocked = action.kind !== "open" && rateMissing;
   const run = action.kind === "open" ? onOpen : onCalculate;
   const advance = isAdvanceRow(teacher);
-  const meta = advance ? [ADVANCE_META] : [...rate.lines, lessonsCountText(teacher.lessons_count), ...(rate.none ? ["ставка не задана"] : [])];
+  // step 2: a row only for the remarks of its teacher (no lessons, no sheet): no sums, no «Рассчитать»
+  const remarkOnly = isRemarkOnlyRow(teacher);
+  const meta = remarkOnly ? [REMARK_ONLY_META] : advance ? [ADVANCE_META] : [...rate.lines, lessonsCountText(teacher.lessons_count), ...(rate.none ? ["ставка не задана"] : [])];
   const metaLine = tidyMoneyText(meta.join(" · "));
 
   return (
@@ -753,14 +783,15 @@ export function TeacherRow({
             <Link href={teacherRateHref(teacher.teacher_id, month)} className="shrink-0 whitespace-nowrap font-medium text-amber-800 underline decoration-amber-400 underline-offset-2 hover:text-amber-900">Указать</Link>
           )}
         </p>
+        {onRemarks && <RemarksCounter teacher={teacher} onOpen={onRemarks} />}
       </div>
       </DataCell>
 
-      <RowNumbers numbers={numbers} advance={advance} />
+      <RowNumbers numbers={numbers} advance={advance || remarkOnly} />
 
       <DataCell col="status">
       <div className="min-w-0 space-y-1">
-        <RowStatus status={status} hint={advance ? advanceHint(Math.max(0, Math.round(Number(teacher.carry_in) || 0))) : statusHint(teacher.sheet)} name={teacher.teacher_name ?? ""} />
+        {remarkOnly ? <DataEmpty /> : <RowStatus status={status} hint={advance ? advanceHint(Math.max(0, Math.round(Number(teacher.carry_in) || 0))) : statusHint(teacher.sheet)} name={teacher.teacher_name ?? ""} />}
         {/* the state of the month, only when it differs from the month's: a small second line */}
         {period && (
           <p data-testid="period-chip" data-tone={period.tone} title={period.hint} className={`text-xs leading-4 ${period.tone === "reopened" ? "font-semibold text-amber-900" : period.tone === "closed" ? "font-medium text-slate-700" : "text-slate-600"}`}>{period.label}</p>
@@ -769,7 +800,7 @@ export function TeacherRow({
       </DataCell>
 
       <DataCell col="action">
-        {advance ? (
+        {advance || remarkOnly ? (
           <p data-testid="teacher-no-sheet" className="text-xs text-slate-600">{NO_SHEET_TEXT}</p>
         ) : (
           <Button

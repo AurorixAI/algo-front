@@ -102,7 +102,7 @@ test("«Моя зарплата»: the menu of a teacher has the item, the phone
   assert.deepEqual(more.map((item) => item.href), ["/teacher/payroll"]);
 });
 
-test("the subtitle of the list counts the teachers of the month, not the rows «только аванс» (it agrees with «сохранено N из M»)", () => {
+test("the subtitle of the list counts the teachers of the month, not the rows «только аванс» and not the rows «только замечания» (`isPayrollRow`; it agrees with «сохранено N из M»)", () => {
   const src = env.read("src/components/payroll/payroll-month-page.tsx");
-  assert.match(src, /monthSubtitle\(month, overview \? teachers\.filter\(\(teacher\) => !isAdvanceRow\(teacher\)\)\.length : null\)/);
+  assert.match(src, /monthSubtitle\(month, overview \? teachers\.filter\(isPayrollRow\)\.length : null\)/);
 });

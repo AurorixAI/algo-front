@@ -1,2 +1,2 @@
-const router = { push() {}, replace() {}, back() {}, forward() {}, refresh() {}, prefetch() {} };
+const router = { push() {}, replace(url) { if (typeof window !== "undefined") (window.__nav = window.__nav || []).push(String(url)); }, back() {}, forward() {}, refresh() {}, prefetch() {} };
 module.exports = { useRouter: () => router, usePathname: () => (typeof window !== "undefined" && window.__pathname) || "/owner", useSearchParams: () => new URLSearchParams(typeof window !== "undefined" && window.__search ? window.__search : ""), useParams: () => (typeof window !== "undefined" && window.__params) || {}, redirect() {}, notFound() {} };
