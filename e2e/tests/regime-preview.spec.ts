@@ -50,12 +50,19 @@ test("regime preview: the window shows the numbers of the server (rows and speci
   await expect(dialog.getByTestId("regime-summary")).toHaveText(impact.text.replace(/\s+/g, " "));
   expect(await dialog.getByTestId("regime-row").count()).toBe(rowCount);
   expect(await dialog.getByTestId("regime-section").count()).toBe(impact.sections.length);
+  // every section of the answer has its own section of the window (by the day of the switch); a row is found INSIDE it by the group and its place among the rows of that group
   for (const section_ of impact.sections) {
+    const part = dialog.locator(`[data-testid="regime-section"][data-switch="${section_.switch_on}"]`);
+    expect(await part.count(), `one section of the window for the switch ${section_.switch_on}`).toBe(1);
+    expect(await part.getByTestId("regime-row").count(), `rows of the section ${section_.switch_on}`).toBe(section_.rows.length);
+    const seen: Record<string, number> = {};
     for (const row of section_.rows) {
-      const view = dialog.locator(`[data-testid="regime-row"][data-group="${row.group_id}"]`).first();
+      const nth = seen[row.group_id] ?? 0;
+      seen[row.group_id] = nth + 1;
+      const view = part.locator(`[data-testid="regime-row"][data-group="${row.group_id}"]`).nth(nth);
       const text = flat(await view.textContent());
-      if (row.without) expect(text).toContain(`${sum(row.without.amount)} сум`);
-      if (row.after_first) expect(text).toContain(`${sum(row.after_first.amount)} сум`);
+      if (row.without) expect(text, `row ${row.group_name} of ${section_.switch_on}: without`).toContain(`${sum(row.without.amount)} сум`);
+      if (row.after_first) expect(text, `row ${row.group_name} of ${section_.switch_on}: after`).toContain(`${sum(row.after_first.amount)} сум`);
       expect(text).toContain(row.group_name);
       await expect(view.getByText(row.student_names[0], { exact: true })).toBeHidden();      // the names stay folded
     }
