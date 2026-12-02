@@ -41,9 +41,50 @@ async function open(impact, { width = 1280, height = 900, changes = MODE, answer
 const text = async (page, selector) => plain(await page.locator(selector).first().textContent());
 const raw = async (page, selector) => (await page.locator(selector).first().textContent()) ?? "";
 async function shot(page, name, width) { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}${width === 375 ? "-375" : ""}.png`) }); }
+/**
+ * What a person sees, not the arithmetic of `scrollWidth` (which is a rounded number and counts a few px of fractional text width / synthetic glyphs that nobody sees): (1) an element that CLIPS or scrolls
+ * its content (`overflow-x` is not `visible`) keeps `scrollWidth <= clientWidth`; (2) an element with visible overflow (the fold button too) and its text must not stick out of the content area of the window
+ * (the body of the window, or the card of the journal) by more than 0.5 px, to the right or to the left.  Runs INSIDE the page.
+ */
+function visibleOverflow(rootSelector) {
+  const root = document.querySelector(rootSelector) || document.body;
+  const bad = [];
+  const name = (el) => `${el.tagName.toLowerCase()}${el.getAttribute("data-testid") ? `[${el.getAttribute("data-testid")}]` : ""} «${(el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 36)}»`;
+  const areaOf = (el) => el.closest('[data-modal-part="body"], [data-testid="history-entry"]') || root;
+  const clippedByParent = (el) => { for (let up = el.parentElement; up && up !== areaOf(el); up = up.parentElement) if (getComputedStyle(up).overflowX !== "visible") return true; return false; };      // a parent that clips is measured by rule (1) on its own box; what it hides by design (the dot line pulls itself left) is not on the screen
+  const area = (el) => { const holder = areaOf(el); const r = holder.getBoundingClientRect(); const st = getComputedStyle(holder); return { left: r.left + parseFloat(st.borderLeftWidth) + parseFloat(st.paddingLeft), right: r.right - parseFloat(st.borderRightWidth) - parseFloat(st.paddingRight) }; };
+  for (const el of root.querySelectorAll("*")) {
+    if (el.closest(".sr-only, [data-allow-hscroll], svg") || el.hasAttribute("data-touch-zone") || ["INPUT", "TEXTAREA"].includes(el.tagName)) continue;
+    const style = getComputedStyle(el);
+    if (["inline", "contents", "none"].includes(style.display)) continue;
+    if (style.overflowX !== "visible") {
+      if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) bad.push(`${name(el)}: clips ${el.scrollWidth} > box ${el.clientWidth}`);
+      continue;
+    }
+    if (clippedByParent(el)) continue;
+    const a = area(el);
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && (r.right > a.right + 0.5 || r.left < a.left - 0.5)) bad.push(`${name(el)}: sticks out of the content area (${r.left.toFixed(1)}..${r.right.toFixed(1)} of ${a.left.toFixed(1)}..${a.right.toFixed(1)})`);
+  }
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (!node.textContent.trim() || !parent || parent.closest(".sr-only, [data-allow-hscroll], svg")) continue;
+    if (clippedByParent(parent)) continue;
+    const a = area(parent);
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const r = range.getBoundingClientRect();
+    if (r.width > 0 && (r.right > a.right + 0.5 || r.left < a.left - 0.5)) bad.push(`text «${node.textContent.trim().slice(0, 30)}» sticks out of the content area (${r.left.toFixed(1)}..${r.right.toFixed(1)} of ${a.left.toFixed(1)}..${a.right.toFixed(1)})`);
+  }
+  return [...new Set(bad)];
+}
 async function noSideways(page, label) {
+  if (page.evaluate) await page.evaluate(() => document.fonts && document.fonts.ready);
   const result = await page.evaluate(layoutProbe, '[role="dialog"]');
-  assert.deepEqual(result.bad, [], `${label}: ${result.bad.join(" | ")}`);
+  const probe = result.bad.filter((line) => !/: content \d+ > box \d+$/.test(line));      // the other findings of the shared probe stay as they are; the arithmetic of the scroll width is replaced by the measure above
+  const mine = await page.evaluate(visibleOverflow, '[role="dialog"]');
+  assert.deepEqual([...probe, ...mine], [], `${label}: ${[...probe, ...mine].join(" | ")}`);
   assert.ok(result.scroll <= 0, `${label}: the page scrolls sideways by ${result.scroll}`);
 }
 /** Amber is for ONE thing: the lesson that gets dearer.  Counts the elements of the window painted with a warning colour. */
@@ -99,6 +140,9 @@ test("R2 / R2_fold / R10a: the head is the server's sentence, one quiet line wit
     assert.equal(await page.locator('[data-testid="regime-confirm"]').isDisabled(), false);
     assert.equal(await text(page, '[data-testid="regime-confirm"]'), "Изменить способ оплаты");
     await noSideways(page, `R2 ${width}`);
+    // a wider font (Linux renders wider than the Mac): the fold buttons keep their text and nothing sticks out
+    await page.addStyleTag({ content: '[role="dialog"] * { letter-spacing: 0.04em !important; }' });
+    await noSideways(page, `R2 wide font ${width}`);
     // п.15: the chip of a reason is a line of its own on every width (nothing else stands in its line)
     for (const r of await page.locator('[data-testid="regime-special-row"]').all()) {
       const alone = await r.evaluate((el) => { const c = el.querySelector('[data-kind="chip"]'); const t = el.querySelector('[data-testid="regime-special-text"]'); return { own: c.parentElement.textContent.trim() === c.textContent.trim(), above: t.getBoundingClientRect().top >= c.getBoundingClientRect().bottom - 1 }; });
@@ -487,6 +531,9 @@ test("R7 (п.3, п.15, п.17, п.18): 420 students - the groups beyond the 12th 
     assert.ok(cells.every((c) => c.size === cells[0].size), "one font in the grid");
     assert.ok(!/остальные — в журнале/i.test(plain(await page.locator('[role="dialog"]').textContent())));
     await noSideways(page, `R7 ${width}`);
+    // a wider font (Linux renders wider than the Mac): the fold buttons keep their text and nothing sticks out
+    await page.addStyleTag({ content: '[role="dialog"] * { letter-spacing: 0.04em !important; }' });
+    await noSideways(page, `R7 wide font ${width}`);
     if (width === 1280) { await page.locator('[data-testid="regime-computed"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(200); await shot(page, "R7-open", width); }
     await page.close();
   }
@@ -836,4 +883,12 @@ test("the window is the standard one: only components and tokens of the design s
   assert.ok(!/why=|whyId=/.test(dialog), "п.9: no line «почему» over the buttons");
   const whatif = fs.readFileSync(path.join(root, "src/lib/whatif.ts"), "utf8");
   assert.ok(!/horizonDays|charged_before|chargedBeforeTotal|Начислено за/.test(whatif), "no branch of the billing mode in whatif.ts");
+});
+
+test("the measure of noSideways catches a real overflow: an unbreakable label wider than the window on a phone is RED", async () => {
+  const { page } = await open(F.MAIN, { width: 375, height: 800 });
+  await noSideways(page, "before");
+  await page.evaluate(() => { const el = document.querySelector('[data-testid="regime-row"] p.font-semibold'); el.textContent = "Ы".repeat(60); el.style.whiteSpace = "nowrap"; el.style.overflowWrap = "normal"; });
+  await assert.rejects(() => noSideways(page, "long label"), /long label/);
+  await page.close();
 });
