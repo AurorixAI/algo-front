@@ -28,6 +28,8 @@ async function open(state, { width = 1280, search = "month=2026-11", today = TOD
 const stand = (profile, extra = {}) => ({ profiles: { "2026-11": profile }, ...extra });
 const text = async (page, testId) => plain(await page.getByTestId(testId).first().innerText());
 const texts = async (page, testId) => (await page.getByTestId(testId).allInnerTexts()).map(plain);
+/** The text a screen reader and a copy read (textContent as it is, no normalising): the words and the day are parted by ONE real space, not by a style gap. */
+const rawTexts = async (page, testId) => page.getByTestId(testId).evaluateAll((nodes) => nodes.map((node) => node.textContent));
 async function noSideways(page) {
   const probe = await page.evaluate(layoutProbe, "main");
   assert.deepEqual([probe.bad, probe.scroll > 0], [[], false]);
@@ -367,6 +369,7 @@ for (const width of WIDTHS) {
     assert.equal(plain(await page.getByTestId("my-remarks").locator("h2").innerText()), "Замечания · 2");
     assert.deepEqual(await texts(page, "my-remark-title"), ["Математика 7 · ср, 04.11 · 17:00", "Урока нет в списке"], "ALL remarks, with a lesson and without; the newest first");
     assert.deepEqual(await texts(page, "my-remark-state"), ["Замечание отправлено 30.11", "Замечание отправлено 26.11"]);
+    assert.deepEqual(await rawTexts(page, "my-remark-state"), ["Замечание отправлено 30.11", "Замечание отправлено 26.11"], "one real space between the words and the day");
     assert.equal(await page.getByTestId("my-remark-text").count(), 2);
     assert.equal(await page.getByTestId("my-remark-state").first().locator("svg").count(), 0, "a sent one has no tick");
     const where = await page.evaluate(() => [document.querySelector('[data-testid="my-remarks"]').getBoundingClientRect().top, document.querySelector('[data-testid="my-remark-line"]').getBoundingClientRect().top, document.querySelector('[data-testid="my-not-counted"]').getBoundingClientRect().bottom]);
@@ -455,6 +458,7 @@ test("P6d: the remark whose lesson is not in the profile any more stands in the 
   await page.getByTestId("my-remarks").waitFor();
   assert.deepEqual(await texts(page, "my-remark-title"), ["Урока нет в списке", "Математика 7 · ср, 04.11 · 17:00"]);
   assert.deepEqual(await texts(page, "my-remark-state"), ["Замечание отправлено 26.11", "Разобрано 26.11"]);
+  assert.deepEqual(await rawTexts(page, "my-remark-state"), ["Замечание отправлено 26.11", "Разобрано 26.11"], "one real space between the words and the day");
   assert.deepEqual(await texts(page, "my-remark-reply"), ["Проверили: урок в расчёте"]);
   assert.equal(await page.getByTestId("my-remark-trace").count(), 0);
   await page.close();

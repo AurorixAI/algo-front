@@ -39,6 +39,7 @@ function RemarkState({ remark }: { remark: ProfileRemark }) {
       <p className="flex min-w-0 flex-wrap items-center gap-x-1.5" data-testid="my-remark-state" data-status={remark.status}>
         {state.done && <Check className="h-3.5 w-3.5 shrink-0 text-slate-900" aria-hidden="true" />}
         <span className={state.done ? "text-sm font-medium text-slate-900" : "text-xs text-slate-600"}>{state.label}</span>
+        {" "}{/* a real space between the words and the day (a flex container does not draw it, the gap does: copying and a screen reader read «отправлено 11.12») */}
         <span className="text-xs text-slate-600" data-testid="my-remark-day">{state.day}</span>
       </p>
       {state.reply && <p className="min-w-0 whitespace-pre-wrap break-words text-sm text-slate-800" data-testid="my-remark-reply">{state.reply}</p>}
