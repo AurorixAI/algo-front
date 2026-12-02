@@ -23,6 +23,8 @@ export interface SettingsHistoryEntry {
   linesMore: number;
   /** A NEW record of a change of the way of payment: the outcome (the same view as the window); null for an older record (no `sections`). */
   regime: RegimeImpact | null;
+  /** The new way of the record is a package (`details.after.period_mode`); an old record has no way. */
+  newIsPackage: boolean;
   /** The record of a return of the way saved today: one line, no grid. */
   cancelled: boolean;
 }
@@ -55,6 +57,7 @@ export function settingsHistoryOf(raw: unknown): SettingsHistoryEntry[] {
       lines: all.map((line) => tidyMoneyText(line)),
       linesMore: Number.isFinite(total) && total > all.length ? total - all.length : 0,
       regime: normalizeRegimeImpact(details),
+      newIsPackage: (details.after as { period_mode?: unknown } | null | undefined)?.period_mode === "lessons",
       cancelled: details.kind === "cancel",
     };
   });

@@ -5,7 +5,7 @@ import { RefreshCw } from "lucide-react";
 import { orgApi } from "@/lib/api";
 import { EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL } from "@/lib/money-effects";
 import { accountingStartImpactLines } from "@/lib/payments";
-import { REGIME_CANCEL_COPY, REGIME_HINT_LINE, REGIME_NEUTRAL_TITLE, REGIME_WINDOW, STALE_LINE, normalizeRegimeImpact, regimeChangeKind, type RegimeImpact } from "@/lib/regime-preview";
+import { REGIME_CANCEL_COPY, REGIME_HINT_LINE, REGIME_NEUTRAL_TITLE, REGIME_STALE_CODE, REGIME_WINDOW, STALE_LINE, normalizeRegimeImpact, regimeChangeKind, type RegimeImpact } from "@/lib/regime-preview";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
 import { RegimeOutcome } from "@/components/money/regime-outcome";
@@ -20,20 +20,28 @@ type Loaded = { impact: RegimeImpact; start: string[] };
 /**
  * REGIME-PREVIEW: the window between «Сохранить» of the payment settings and a change of the billing MODE.  The server is asked (`dry_run`) what the change does - who, from which day, how much -
  * and the answer is on screen before the button that makes it (`RegimeOutcome`, the same view as the journal).  The button waits for the answer; a failed calculation never lets the change be saved blind;
- * a refusal of the SERVER stands over the old (muted, locked) calculation with the button «Пересчитать»; a refusal of the FORM (nothing was sent) is only said.  `onConfirm` gets the day of the calculation
+ * ONLY the refusal «расчёт устарел» (`REGIME_PREVIEW_STALE`) stands over the old (muted, locked) calculation with the button «Пересчитать»; any other refusal of the SERVER (403, 422, another 409, no net) is said in the server's words,
+ * the calculation stays as it is and the main button is the same (a repeat); a refusal of the FORM (nothing was sent) is only said.  The server may answer `regime_impact: null` (by its meaning the way does not change): then
+ * the window has nothing to tell - `onNoImpact` closes it and the section is saved as usual.  `onConfirm` gets the day of the calculation
  * the person looked at and whether the saving returns today's way.  The heading is neutral while the calculation runs and is put together with the content: it does not jump.
  */
-export function RegimeChangeDialog({ open, changes, body, saving, error, errorKind = "server", onConfirm, onClose }: {
+export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, saving, error, errorKind = "server", errorCode = null, onConfirm, onNoImpact, onClose }: {
   open: boolean;
   /** The part of the unsaved settings that touches the mode (`regimeChanges`). */
   changes: Record<string, unknown>;
   /** EXACTLY what «Сохранить» sends (the whole changed part of the section): the dry run is asked with it, so the calculation is the result that is saved. */
   body: Record<string, unknown>;
+  /** What the owner chose: the new way is a package (the screen does not guess it from the words of the answer). */
+  newIsPackage?: boolean;
   saving: boolean;
   /** The refusal of the saving; `server` = the answer of the server (the calculation may be old: «Пересчитать»), `form` = the check of the form (nothing was sent). */
   error?: string | null;
   errorKind?: "server" | "form";
+  /** The code of the refusal of the server (`REGIME_PREVIEW_STALE` is the one that asks for a new calculation). */
+  errorCode?: string | null;
   onConfirm: (computedOn: string | null, cancel: boolean) => void;
+  /** The server says the way does not change by its meaning: the window is closed by the owner of it and the section is saved as usual. */
+  onNoImpact?: () => void;
   onClose: () => void;
 }) {
   const [state, setState] = useState<{ loaded: Loaded | null; failed: boolean }>({ loaded: null, failed: false });
@@ -42,6 +50,8 @@ export function RegimeChangeDialog({ open, changes, body, saving, error, errorKi
   const sequence = useRef(createRequestSequence());
   // whether the window is the question of a RETURN: known after the first answer and kept while a new calculation runs (the heading and the width do not jump back)
   const settledCancel = useRef<boolean | null>(null);
+  const noImpact = useRef(onNoImpact);
+  noImpact.current = onNoImpact;
   const key = JSON.stringify(body);
   const kind = regimeChangeKind(changes);
 
@@ -54,6 +64,7 @@ export function RegimeChangeDialog({ open, changes, body, saving, error, errorKi
     orgApi.previewPaymentSettings(body)
       .then((answer) => {
         if (!sequence.current.isCurrent(token)) return;
+        if (answer.regime_impact == null && noImpact.current) { noImpact.current(); return; }
         const impact = normalizeRegimeImpact(answer.regime_impact);
         if (!impact) { setState({ loaded: null, failed: true }); return; }
         settledCancel.current = impact.cancel_today;
@@ -72,7 +83,8 @@ export function RegimeChangeDialog({ open, changes, body, saving, error, errorKi
   const recalcAfterRefusal = useCallback(() => { setIgnored(error ?? null); recalc(); }, [error, recalc]);
   const { loaded, failed } = state;
   const shown = Boolean(error) && error !== ignored;
-  const refused = shown && errorKind === "server" && loaded !== null;
+  const serverRefused = shown && errorKind === "server" && loaded !== null;
+  const refused = serverRefused && errorCode === REGIME_STALE_CODE;      // the calculation is old: muted, «Пересчитать»
   const formRefused = shown && errorKind === "form";
   const cancel = loaded?.impact.cancel_today ?? settledCancel.current ?? false;
   const settled = loaded !== null || settledCancel.current !== null;
@@ -85,7 +97,7 @@ export function RegimeChangeDialog({ open, changes, body, saving, error, errorKi
       open={open}
       title={title}
       description={cancel ? undefined : REGIME_HINT_LINE}
-      notice={(refused || formRefused) ? <Notice variant="error" title="Не сохранено" testId="regime-save-error">{error}</Notice> : undefined}
+      notice={(serverRefused || formRefused) ? <Notice variant="error" title="Не сохранено" testId="regime-save-error">{error}</Notice> : undefined}
       onClose={onClose}
       busy={saving}
       size={cancel ? "sm" : "lg"}
@@ -121,8 +133,8 @@ export function RegimeChangeDialog({ open, changes, body, saving, error, errorKi
           </div>
         ) : (
           <>
-            {refused && <p className="text-sm font-medium text-slate-700" data-testid="regime-stale-line">{STALE_LINE}</p>}
-            <RegimeOutcome impact={loaded.impact} stale={refused} />
+            {refused && !(error ?? "").includes("устарел") && <p className="text-sm font-medium text-slate-700" data-testid="regime-stale-line">{STALE_LINE}</p>}
+            <RegimeOutcome impact={loaded.impact} stale={refused} newIsPackage={newIsPackage} />
             {loaded.start.length > 0 && (
               <ul className="space-y-0.5 border-t border-slate-200 pt-2 text-sm text-slate-700" data-testid="regime-start-impact">
                 {loaded.start.map((line) => <li key={line}>{line}</li>)}

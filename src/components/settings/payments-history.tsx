@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { History } from "lucide-react";
 import { RegimeOutcome } from "@/components/money/regime-outcome";
 import { orgApi } from "@/lib/api";
-import { SCROLL_EDGE } from "@/lib/modal-layout";
+import { SCROLL_FADE_NEUTRAL_50, scrollEdge } from "@/lib/modal-layout";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { useOverflows } from "@/lib/use-overflows";
 import { SETTINGS_HISTORY_EMPTY, SETTINGS_HISTORY_FAILED, SETTINGS_HISTORY_TITLE, settingsHistoryOf, type SettingsHistoryEntry } from "@/lib/settings-history";
@@ -65,7 +65,7 @@ function EntryList({ entries }: { entries: SettingsHistoryEntry[] }) {
   const ref = useRef<HTMLUListElement | null>(null);
   const scrolls = useOverflows(ref);
   return (
-    <ul ref={ref} style={scrolls ? SCROLL_EDGE : undefined} className="max-h-96 divide-y divide-slate-200 overflow-y-auto overscroll-contain pb-3" data-testid="history-list">
+    <ul ref={ref} style={scrolls ? scrollEdge(SCROLL_FADE_NEUTRAL_50) : undefined} className="max-h-96 divide-y divide-slate-200 overflow-y-auto overscroll-contain pb-3" data-testid="history-list">
       {entries.map((entry) => (
         <li key={entry.id} className="py-2.5 text-[13px] leading-5" data-testid="history-entry">
           <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-slate-500">
@@ -73,7 +73,7 @@ function EntryList({ entries }: { entries: SettingsHistoryEntry[] }) {
             <span className="tabular-nums">{entry.when} · {entry.actor}</span>
           </p>
           <p className="mt-0.5 break-words text-slate-800">{entry.text}</p>
-          {entry.regime && !entry.cancelled && <div className="mt-2"><RegimeOutcome impact={entry.regime} variant="journal" /></div>}
+          {entry.regime && !entry.cancelled && <div className="mt-2"><RegimeOutcome impact={entry.regime} variant="journal" newIsPackage={entry.newIsPackage} /></div>}
           {!entry.regime && entry.lines.length > 0 && (
             <details className="mt-1 text-xs text-slate-600">
               <summary className="cursor-pointer font-medium text-primary-700">Подробнее</summary>

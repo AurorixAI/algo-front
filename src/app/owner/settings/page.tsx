@@ -51,7 +51,7 @@ import { HELP_LABEL, PAYMENTS_SECTION_DESCRIPTION, PAYMENTS_SECTION_HELP, PAYMEN
 import { CentreCancelSetting, PackageCancelHint } from "@/components/payments/centre-cancel-setting";
 import { DaysOffPanel } from "@/components/schedule/days-off-panel";
 import { openingsHref } from "@/lib/openings";
-import { CANCELLED_LESSON_TEXT, REGIME_HINT, regimeChanges } from "@/lib/payments-logica";
+import { CANCELLED_LESSON_TEXT, REGIME_HINT, regimeChangesByMeaning } from "@/lib/payments-logica";
 import { REGIME_CANCEL_COPY, REGIME_WINDOW, regimeChangeKind } from "@/lib/regime-preview";
 import { RegimeChangeDialog } from "@/components/settings/regime-change-dialog";
 import { PaymentsHistory } from "@/components/settings/payments-history";
@@ -88,7 +88,8 @@ const labelClasses = "block text-sm font-semibold text-slate-700 mb-1.5";
 const numberInputClasses = `${inputClasses} !w-24`;
 
 /** `formError`: the refusal is the check of the form (nothing was sent), not an answer of the server. */
-type SaveState = { saving: boolean; saved: boolean; error: string | null; formError?: boolean };
+/** `code`: the code of the refusal of the server (`REGIME_PREVIEW_STALE`, ...), when it sent one. */
+type SaveState = { saving: boolean; saved: boolean; error: string | null; formError?: boolean; code?: string | null };
 const IDLE_SAVE: SaveState = { saving: false, saved: false, error: null };
 
 /**
@@ -159,7 +160,7 @@ function usePaymentSettingsDraft(enabled: boolean) {
       void refreshSummary(true, { recheck: true });
       return true;
     } catch (e: any) {
-      setSave(scope, { saving: false, saved: false, error: e.message || "Ошибка сохранения" });
+      setSave(scope, { saving: false, saved: false, error: e.message || "Ошибка сохранения", code: e.code ?? null });
       return false;
     }
   };
@@ -283,7 +284,8 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
   const state = saves.payments;
   const model = paymentModelOf(form);
   // F12: a new mode starts for each student from the start of his next period; the dry run says whom it touches and when.
-  const regimeDiff = regimeChanges(diffPaymentSettings(loaded, form, paymentsScopeKeys(model)) as Record<string, unknown>);
+  // the window opens only when the way changes by its MEANING (like the server decides): a leftover of a click through another card is an ordinary change of the section
+  const regimeDiff = regimeChangesByMeaning(loaded, form, diffPaymentSettings(loaded, form, paymentsScopeKeys(model)) as Record<string, unknown>);
   const regimeChanged = Object.keys(regimeDiff).length > 0;
   // the dry run of the window is asked with EXACTLY the body that «Сохранить» sends (R3 №5)
   const saveBody = diffPaymentSettings(loaded, form, paymentsScopeKeys(model)) as Record<string, unknown>;
@@ -299,6 +301,8 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
     const saved = cancel ? REGIME_CANCEL_COPY.saved : REGIME_WINDOW[regimeChangeKind(regimeDiff)].saved;
     void draft.save("payments", computedOn ? { preview_computed_on: computedOn } : {}).then(afterSave).then((ok) => { if (ok) { setRegimeOpen(false); setRegimeSaved(saved); } });
   };
+  // the server says the way does not change after all (`regime_impact: null`): no window is needed, the section is saved as usual
+  const saveWithoutWindow = () => { setRegimeOpen(false); void draft.save("payments").then(afterSave); };
   useEffect(() => { setRegimeSaved(null); }, [draft.edits]);
   const patch = (next: Partial<PaymentSettings>) => draft.patch("payments", next);
   const choose = (key: PaymentModel) => patch(paymentModelPatch(key));
@@ -316,7 +320,7 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
       saving={state.saving}
       saved={state.saved}
     >
-      <RegimeChangeDialog open={regimeOpen} changes={regimeDiff} body={saveBody} saving={state.saving} error={state.error} errorKind={state.formError ? "form" : "server"} onConfirm={confirmRegime} onClose={() => setRegimeOpen(false)} />
+      <RegimeChangeDialog open={regimeOpen} changes={regimeDiff} body={saveBody} newIsPackage={model === "lessons"} saving={state.saving} error={state.error} errorKind={state.formError ? "form" : "server"} errorCode={state.code} onConfirm={confirmRegime} onNoImpact={saveWithoutWindow} onClose={() => setRegimeOpen(false)} />
       <AccountingStartLine
         loaded={loaded.accounting_start_date ?? null}
         value={form.accounting_start_date ?? null}

@@ -5,7 +5,7 @@ import { Chip } from "@/components/ui/chip";
 import { Disclosure } from "@/components/ui/disclosure";
 import { HelpHint } from "@/components/ui/help-hint";
 import {
-  REASON_CHIP, REASON_WHY, SPECIAL_FLAT_MAX, alreadyNewLine, basisLine, cancelRows, computedLine, generalSpecial, hasSums, isPackageRow, moreGroupsLabel, packageBlocks, packageCells,
+  REASON_CHIP, REASON_WHY, SPECIAL_FLAT_MAX, alreadyNewLine, basisLine, cancelRows, computedLine, generalSpecial, hasSums, moreGroupsLabel, packageBlocks, packageCells,
   packageStartWords, pendingMore, pendingParts, reasonCountText, replacesLine, rowCells, sectionHeading, sectionRight, specialCount, specialGroups, specialHeading, specialText, splitRows, studentsText,
   unchangedLine,
   type Heading, type PendingGroup, type RegimeImpact, type RegimeReason, type RegimeRow, type RegimeSection, type RegimeSpecial, type Verdict,
@@ -17,11 +17,12 @@ import {
  * a package: «Группа / Было / Станет»; on a phone the two value columns stand side by side under the name); the names are ALWAYS behind the fold «Ученики»; the amber is only for a lesson that gets dearer.
  * `variant="journal"`: the sentence over it is the record's own text, so the head and the quiet lines are not drawn again; «Не по общему правилу» is folded.
  * `stale`: the calculation was refused as old - it is muted and not reachable by the keyboard (`inert`).
+ * `newIsPackage`: the new way is a package - the owner's choice in the window, the way of the record in the journal; the screen does not guess it from the words or the empty cells of the answer.
  */
-export function RegimeOutcome({ impact, variant = "window", stale = false, testId = "regime-outcome" }: { impact: RegimeImpact; variant?: "window" | "journal"; stale?: boolean; testId?: string }) {
+export function RegimeOutcome({ impact, variant = "window", stale = false, newIsPackage = false, testId = "regime-outcome" }: { impact: RegimeImpact; variant?: "window" | "journal"; stale?: boolean; newIsPackage?: boolean; testId?: string }) {
   const journal = variant === "journal";
-  const packageOnly = impact.sections.length > 0 && impact.sections.every((s) => s.rows.every(isPackageRow));
-  const hasPackage = impact.sections.some((s) => s.rows.some(isPackageRow)) || impact.special.some((s) => s.reason === "package_running");
+  const packageOnly = newIsPackage && impact.sections.length > 0;
+  const hasPackage = (newIsPackage && impact.sections.length > 0) || impact.special.some((s) => s.reason === "package_running");
   const basis = journal ? null : basisLine(impact, hasPackage);
   const computed = hasSums(impact) ? computedLine(impact, variant) : null;
   // React 18 writes `inert` only as a string (the types say boolean, which React 18 would drop): the attribute makes the muted calculation unreachable for the keyboard and the pointer
@@ -47,8 +48,8 @@ export function RegimeOutcome({ impact, variant = "window", stale = false, testI
       )}
       {impact.unchanged_students > 0 && <p className="text-slate-600" data-testid="regime-unchanged">{unchangedLine(impact.unchanged_students)}</p>}
       {impact.already_on_new_students > 0 && <p className="pb-2 text-slate-600" data-testid="regime-already-new">{alreadyNewLine(impact.already_on_new_students)}</p>}
-      {impact.sections.map((section) => <Section key={section.switch_on} section={section} flat={packageOnly} startPerRow={packageStartsDiffer(impact)} />)}
-      {!journal && <PendingParts impact={impact} />}
+      {impact.sections.map((section) => <Section key={section.switch_on} section={section} flat={packageOnly} startPerRow={packageStartsDiffer(impact)} newIsPackage={newIsPackage} />)}
+      {!journal && <PendingParts impact={impact} newIsPackage={newIsPackage} />}
       {specialCount(impact) > 0 && (journal ? <SpecialFolded impact={impact} /> : <Special impact={impact} />)}
       {computed && <p className="text-xs text-slate-500" data-testid="regime-computed">{computed}</p>}
     </div>
@@ -93,7 +94,8 @@ function DotLine({ parts, className = "" }: { parts: string[]; className?: strin
 /** A text of the server with «a · b · c» in a sentence: the sentences (to «.» and «;») are lines, the dotted one is a DotLine; a text without the dot is as it was. */
 function DotText({ text, className = "", testId }: { text: string; className?: string; testId?: string }) {
   if (!text.includes(" · ")) return <p data-testid={testId} className={className}>{text}</p>;
-  const sentences = text.split(/(?<=[.;]) /);
+  // a sentence ends with «.» or «;» and a space: cut after the sign (no look-behind in a regular expression - Safari before 16.4 does not parse it)
+  const sentences = text.split(/([.;]) /).reduce<string[]>((out, piece, i) => { if (i % 2 === 0) out.push(piece); else out[out.length - 1] += piece; return out; }, []);
   return (
     <p data-testid={testId} className={className}>
       {sentences.map((sentence, i) => {
@@ -121,16 +123,16 @@ function Caption({ children }: { children: ReactNode }) {
   return <span data-col-caption="" className="mb-0.5 block text-xs text-slate-500 sm:hidden">{children}</span>;
 }
 
-function Section({ section, flat, startPerRow }: { section: RegimeSection; flat: boolean; startPerRow: boolean }) {
+function Section({ section, flat, startPerRow, newIsPackage }: { section: RegimeSection; flat: boolean; startPerRow: boolean; newIsPackage: boolean }) {
   const { shown, rest } = splitRows(section.rows);
   return (
     <section data-testid="regime-section" data-switch={section.switch_on}>
       {!flat && <PartHeading heading={sectionHeading(section)} testId="regime-section-title" right={sectionRight(section)} />}
-      <RowsTable rows={shown} startPerRow={startPerRow} />
+      <RowsTable rows={shown} startPerRow={startPerRow} newIsPackage={newIsPackage} />
       {rest.length > 0 && (
         <div data-testid="regime-more-groups">
           <Disclosure label={moreGroupsLabel(rest.length)} ariaLabel={`${moreGroupsLabel(rest.length)}: показать`}>
-            <RowsTable rows={rest} startPerRow={startPerRow} />
+            <RowsTable rows={rest} startPerRow={startPerRow} newIsPackage={newIsPackage} />
           </Disclosure>
         </div>
       )}
@@ -139,9 +141,9 @@ function Section({ section, flat, startPerRow }: { section: RegimeSection; flat:
 }
 
 /** The rows of a part of the list: a package has its verdict over its columns (one per lesson price), the others have «Без смены / После смены». */
-function RowsTable({ rows, startPerRow }: { rows: RegimeRow[]; startPerRow: boolean }) {
-  const packages = rows.filter(isPackageRow);
-  const others = rows.filter((row) => !isPackageRow(row));
+function RowsTable({ rows, startPerRow, newIsPackage }: { rows: RegimeRow[]; startPerRow: boolean; newIsPackage: boolean }) {
+  const packages = newIsPackage ? rows : [];
+  const others = newIsPackage ? [] : rows;
   return (
     <>
       {packageBlocks(packages).map((block, index) => (
@@ -236,8 +238,8 @@ function PackageRow({ row, startPerRow }: { row: RegimeRow; startPerRow: boolean
 
 // ── a package that is still running: one line per group, the names behind «Ученики» ─────────────────
 
-function PendingParts({ impact }: { impact: RegimeImpact }) {
-  const parts = pendingParts(impact);
+function PendingParts({ impact, newIsPackage }: { impact: RegimeImpact; newIsPackage: boolean }) {
+  const parts = pendingParts(impact, newIsPackage);
   const more = pendingMore(impact);
   if (parts.length === 0) return null;
   return (
@@ -263,8 +265,9 @@ function PendingRow({ group }: { group: PendingGroup }) {
         </div>
         <div className="min-w-0 space-y-1">
           <p className="text-slate-800">{group.words}</p>
-          {group.after && <p className="text-slate-800" data-testid="regime-pending-after"><span className="text-slate-500">После смены:</span> {group.after}</p>}
           {group.after && <p className="text-slate-800" data-testid="regime-pending-without"><span className="text-slate-500">Без смены:</span> идёт пакет</p>}
+          {group.after && <p className="flex gap-x-1 text-slate-800" data-testid="regime-pending-after"><span className="shrink-0 text-slate-500">После смены:</span>{" "}<DotLine className="min-w-0" parts={group.after} /></p>}
+          {group.paid && <p className="text-slate-800" data-testid="regime-pending-paid">{group.paid}</p>}
           {group.verdict && <VerdictLine verdict={group.verdict} />}
         </div>
       </div>

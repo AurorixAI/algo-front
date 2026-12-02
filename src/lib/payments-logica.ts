@@ -1025,10 +1025,34 @@ export const REGIME_HINT = REGIME_HINT_LINE;
 export const REGIME_KEYS = ["period_mode", "billing_anchor", "billing_day", "lessons_per_payment"] as const;
 
 /** The part of a settings change that touches the mode; empty when the owner changed something else. */
-export function regimeChanges(changes: Record<string, unknown>): Record<string, unknown> {
+export function regimeChanges(changes: Record<string, unknown>, keys: ReadonlyArray<string> = REGIME_KEYS): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const key of REGIME_KEYS) if (key in changes) out[key] = changes[key];
+  for (const key of keys) if (key in changes) out[key] = changes[key];
   return out;
+}
+
+type RegimeFields = { period_mode: string; billing_anchor?: string | null; billing_day?: number; lessons_per_payment?: number };
+type RegimeWay = "package" | "shared" | "personal";
+const regimeWay = (s: RegimeFields): RegimeWay => (s.period_mode === "lessons" ? "package" : s.billing_anchor === "fixed_day" ? "shared" : "personal");
+
+/**
+ * What a version of the settings MEANS, like the server (`ledger_service.regime_key`): a package of N lessons, the shared month with its day, the personal month; a field that does not act in the way
+ * (the day of a personal month or of a package, the size of a calendar way, the anchor of a package) is left out.
+ */
+export const regimeMeaning = (s: RegimeFields): string => {
+  const way = regimeWay(s);
+  return way === "package" ? `package:${s.lessons_per_payment}` : way === "shared" ? `shared:${s.billing_day}` : "personal";
+};
+
+/**
+ * The part of the change of the form that changes the WAY by its meaning (the same decision as the server's `_regime_differs`); empty when the way is the same, so the section is saved without a window
+ * (a leftover of a click through another card is not a change of the way).  What stays is only what acts in the way: the two ways differ - the fields of the change; two packages - their size; two shared months - their day.
+ */
+export function regimeChangesByMeaning(before: RegimeFields, after: RegimeFields, changes: Record<string, unknown>): Record<string, unknown> {
+  if (regimeMeaning(before) === regimeMeaning(after)) return {};
+  const way = regimeWay(before);
+  if (way === regimeWay(after)) return regimeChanges(changes, way === "package" ? ["lessons_per_payment"] : ["billing_day"]);
+  return regimeChanges(changes, ["period_mode", "billing_anchor", "billing_day", "lessons_per_payment"]);
 }
 
 /** The decision 3 sentence of «Настройки оплат» and of the payroll help. */

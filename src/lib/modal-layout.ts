@@ -68,9 +68,16 @@ export function shouldRememberOpener(input: { dialogOpen: boolean; targetInsideD
 }
 
 /**
- * The soft edges of a body that scrolls (a window, a list with a cap): white fades that cover the grey edge at the end of the scroll + a grey edge of 8 px on the full width, top and bottom.
- * Drawn only while the box really scrolls (`useOverflows`).
+ * The soft edges of a body that scrolls (a window, a list with a cap): fades of the colour of the SURFACE it scrolls on (white for a window; `fade` for a grey card, as [r, g, b]) that cover the grey edge at the end
+ * of the scroll + a grey edge of 8 px on the full width, top and bottom.  Drawn only while the box really scrolls (`useOverflows`).  Plain `rgb()` / `rgba()`: an old Safari has no `color-mix`.
  */
-export const SCROLL_EDGE = {
-  background: "linear-gradient(#fff 30%, rgba(255,255,255,0)) center top / 100% 28px no-repeat local, linear-gradient(rgba(255,255,255,0), #fff 70%) center bottom / 100% 28px no-repeat local, linear-gradient(rgba(15,23,42,0.12), rgba(15,23,42,0)) center top / 100% 8px no-repeat scroll, linear-gradient(rgba(15,23,42,0), rgba(15,23,42,0.12)) center bottom / 100% 8px no-repeat scroll",
-} as const;
+export const scrollEdge = (fade: readonly [number, number, number] = [255, 255, 255]) => {
+  const solid = `rgb(${fade.join(", ")})`;
+  const clear = `rgba(${fade.join(", ")}, 0)`;
+  return {
+    background: `linear-gradient(${solid} 30%, ${clear}) center top / 100% 28px no-repeat local, linear-gradient(${clear}, ${solid} 70%) center bottom / 100% 28px no-repeat local, linear-gradient(rgba(15,23,42,0.12), rgba(15,23,42,0)) center top / 100% 8px no-repeat scroll, linear-gradient(rgba(15,23,42,0), rgba(15,23,42,0.12)) center bottom / 100% 8px no-repeat scroll`,
+  } as const;
+};
+export const SCROLL_EDGE = scrollEdge();
+/** The grey card of the journal of the settings (`bg-slate-50` = `NEUTRAL[50]` = #faf9f7 of the tailwind config): the colour its soft edge fades into. */
+export const SCROLL_FADE_NEUTRAL_50 = [250, 249, 247] as const;

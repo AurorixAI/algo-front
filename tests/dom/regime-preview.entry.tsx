@@ -11,8 +11,8 @@ const w = window as any;
 w.__log = [] as string[];
 const log = (text: string) => w.__log.push(text);
 
-function Dialog({ changes, body, error, errorKind, saving }: { changes: Record<string, unknown>; body?: Record<string, unknown>; error?: string | null; errorKind?: "server" | "form"; saving?: boolean }) {
-  return <RegimeChangeDialog open changes={changes} body={body ?? changes} saving={Boolean(saving)} error={error ?? null} errorKind={errorKind} onConfirm={(computedOn, cancel) => log(`confirm ${computedOn} ${cancel}`)} onClose={() => log("close")} />;
+function Dialog({ changes, body, error, errorKind, errorCode, saving, newIsPackage }: { changes: Record<string, unknown>; body?: Record<string, unknown>; error?: string | null; errorKind?: "server" | "form"; errorCode?: string | null; saving?: boolean; newIsPackage?: boolean }) {
+  return <RegimeChangeDialog open changes={changes} body={body ?? changes} newIsPackage={Boolean(newIsPackage)} saving={Boolean(saving)} error={error ?? null} errorKind={errorKind} errorCode={errorCode ?? null} onNoImpact={() => log("no-impact")} onConfirm={(computedOn, cancel) => log(`confirm ${computedOn} ${cancel}`)} onClose={() => log("close")} />;
 }
 
 w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_role: "owner" }, props: any = {}) => {
@@ -21,7 +21,7 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
   w.__root = root;
   switch (name) {
     case "dialog":
-      root.render(<Dialog changes={props.changes} body={props.body} error={props.error} errorKind={props.errorKind} saving={props.saving} />);
+      root.render(<Dialog {...props} />);
       break;
     case "history":
       root.render(<div className="mx-auto max-w-2xl p-4"><PaymentsHistory refreshKey={props.refreshKey} /></div>);
@@ -36,4 +36,4 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
   }
 };
 /** Re-renders the opened window with other props (a refusal of the saving arrives while the window is open). */
-w.update = (props: any) => w.__root.render(<Dialog changes={props.changes} body={props.body} error={props.error} errorKind={props.errorKind} saving={props.saving} />);
+w.update = (props: any) => w.__root.render(<Dialog {...props} />);

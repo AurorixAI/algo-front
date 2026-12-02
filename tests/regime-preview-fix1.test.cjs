@@ -63,7 +63,7 @@ test("п.4 a student who came today: the sums when there are two, the fact when 
 
 test("п.1 a package is read from the server: the cells «Было / Станет», the verdict (the percent of 0 is not written, a cheaper lesson is calm), one verdict per lesson price", () => {
   const row = real("preview-example-package.json").sections[0].rows[0];
-  assert.ok(RP.isPackageRow(row));
+  assert.equal(RP.isPackageRow, undefined, "fix2 п.4: a row is a package row because the owner chose a package (`newIsPackage`), not by its empty cells");
   assert.deepEqual(RP.packageCells(row), { price: "700 000 сум", before: "месяц, 13 уроков", after: "пакет, 12 уроков" });
   const v = RP.lessonVerdict(row);
   assert.deepEqual([N(v.title), N(v.delta), v.rise], ["Урок подорожает: ≈ 53 846 → 58 333 сум", "+4 487 сум, +8 %", true]);
@@ -105,7 +105,7 @@ test("п.7 the students on the new way already: «их строки ниже с�
 
 test("п.2 a package that is still running: ONE line per group with the same facts, parts by the day (a forecast «≈ с», none: «Когда закончится пакет»), no «Не по общему правилу» for them", () => {
   const impact = RP.normalizeRegimeImpact(F.ALL_PACKAGES);
-  const parts = RP.pendingParts(impact);
+  const parts = RP.pendingParts(impact, true);
   assert.deepEqual(parts.map((p) => `${p.heading.main} · ${p.heading.count}`).map(N), ["Переход ≈ с 20.12 · 4 ученика", "Когда закончится пакет · 2 ученика"]);
   assert.deepEqual(parts[0].groups.map((g) => [g.group_name, g.names]), [["Математика 7", ["Абдуллаев Бехруз", "Азизов Хожиакбар", "Джемилев Арслан"]], ["Физика 9", ["Каримова Севара"]]], "the names stay in the order of the server");
   assert.equal(N(parts[0].groups[0].words), "Новый способ начнётся ≈ с 20.12, после последнего урока пакета по расписанию.");

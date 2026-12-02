@@ -186,8 +186,6 @@ export const studentsText = students;
 const groupsText = (n: number): string => `${n} ${pluralRu(n, "группа", "группы", "групп")}`;
 export const moreGroupsLabel = (n: number): string => `Ещё ${groupsText(n)}`;
 
-export const isPackageRow = (row: RegimeRow): boolean => row.after_first === null && row.per_lesson_after !== null;
-
 /** The package in the window: the line says how a package is closed and, when every group starts it the same way, when. */
 export function basisLine(impact: RegimeImpact, hasPackage: boolean): { text: string; hint: string } | null {
   if (hasPackage && impact.partial_basis === "none") {
@@ -215,6 +213,8 @@ export const alreadyNewLine = (n: number): string => (n === 1
   : `У ${studentsOf(n)} новый способ уже действует — их строки ниже считаются от следующего периода каждого`);
 export const replacesLine = (words: string): string => `Сегодня уже сохранена смена на ${words} — она будет заменена`;
 export const STALE_LINE = "Расчёт ниже устарел";
+/** The code of the refusal of the server that asks for a new calculation (the day of the calculation is not today). */
+export const REGIME_STALE_CODE = "REGIME_PREVIEW_STALE";
 /** The line of the day of the calculation: the window counts by the schedule of today, the journal keeps the day of the record. */
 export const computedLine = (impact: RegimeImpact, variant: "window" | "journal" = "window"): string | null => (impact.computed_on ? `Расчёт на ${formatDayMonthRu(impact.computed_on)} по расписанию на ${variant === "journal" ? "тот день" : "сегодня"}` : null);
 /** The line of the day of the calculation exists only where there are sums to read. */
@@ -288,7 +288,9 @@ export const REASON_WHY: Record<RegimeReason, string> = {
   joined_today: "Период, начатый сегодня, будет пересчитан.",
 };
 
-const firstLine = (f: RegimeFirst): string => `${formatMoney(f.amount)} · ${rangeText(f.from, f.to)}${f.part_text ? ` · ${glue(f.part_text)}` : ""}`;
+/** The pieces of «485 000 сум · 11.12–31.12 · 9 уроков из 13»; the period of a FORECAST day begins with «≈» («≈ 17.12–31.12»). */
+const firstParts = (f: RegimeFirst, forecast = false): string[] => [formatMoney(f.amount), `${forecast ? `≈${NBSP}` : ""}${rangeText(f.from, f.to)}`, ...(f.part_text ? [glue(f.part_text)] : [])];
+const firstLine = (f: RegimeFirst): string => firstParts(f).join(" · ");
 
 /**
  * What is paid ahead: the day (and the one it was), the rest of the money goes to the next period; a package says the paid lessons.  The words «в счёт следующего периода» are the screen's,
@@ -324,11 +326,7 @@ export function specialText(s: RegimeSpecial, compact = false): string {
   const sentences: string[] = [];
   if (s.reason === "no_price") { if (!compact) sentences.push(`${day ? `Переход ${day}. ` : ""}Начислений нет, пока не задана цена`); }
   else if (s.reason === "joined_today") sentences.push(joinedToday(s));
-  else if (s.reason === "package_running") {
-    sentences.push(!s.switch_on ? "Новый способ начнётся, когда закончится пакет" : s.switch_is_forecast ? `Новый способ начнётся ≈${NBSP}с${NBSP}${day}, после последнего урока пакета по расписанию` : `Новый способ начнётся с ${day}`);
-    const verdict = lessonVerdict(s);
-    if (verdict) sentences.push(`${verdict.title}${verdict.delta ? ` (${verdict.delta})` : ""}`);
-  } else if (s.reason === "pause") {
+  else if (s.reason === "pause") {
     const zero = s.after_first !== null && s.after_first.amount === 0;
     if (s.pause_until) sentences.push(`Пауза до ${formatDayMonthRu(s.pause_until)}`);
     if (day) sentences.push(`Переход ${day}`);
@@ -363,14 +361,14 @@ export function specialGroups(impact: RegimeImpact): Array<{ reason: RegimeReaso
 }
 
 /** A package that is still running: ONE line per group with the same facts; the part is called by the day the new way begins (or by «когда закончится пакет» when there is no day). */
-export interface PendingGroup { key: string; group_name: string; names: string[]; verdict: Verdict | null; words: string; after: string | null }
+export interface PendingGroup { key: string; group_name: string; names: string[]; verdict: Verdict | null; words: string; after: string[] | null; paid: string | null }
 export interface PendingPart { heading: Heading; groups: PendingGroup[]; students: number }
 export const PENDING_NO_DAY = "Когда закончится пакет";
 
-/** The lesson price is told only when the new way is a package (the server says the unit); a calendar way has sums, not a price of a lesson. */
-const pendingVerdict = (s: RegimeSpecial): Verdict | null => (s.after_first === null && (s.unit_after ?? "").startsWith("пакет") ? lessonVerdict(s) : null);
+/** The lesson price is told only when the owner chose a package (`newIsPackage`: the screen knows it from the form and from the record); a calendar way has sums, not a price of a lesson. */
+const pendingVerdict = (s: RegimeSpecial, newIsPackage: boolean): Verdict | null => (newIsPackage ? lessonVerdict(s) : null);
 
-export function pendingParts(impact: RegimeImpact): PendingPart[] {
+export function pendingParts(impact: RegimeImpact, newIsPackage: boolean): PendingPart[] {
   const parts = new Map<string, { switch_on: string | null; forecast: boolean; rows: RegimeSpecial[] }>();
   for (const s of impact.special.filter(isPending)) {
     const key = `${s.switch_on ?? ""}|${s.switch_is_forecast}`;
@@ -385,8 +383,10 @@ export function pendingParts(impact: RegimeImpact): PendingPart[] {
       const words = !part.switch_on ? "Сумм пока нет: день перехода зависит от последнего урока пакета." : part.forecast ? `Новый способ начнётся ≈${NBSP}с${NBSP}${day}, после последнего урока пакета по расписанию.` : `Новый способ начнётся с ${day}.`;
       const groups = new Map<string, PendingGroup>();
       for (const s of part.rows) {
-        const key = `${s.group_name}|${s.per_lesson_before}|${s.per_lesson_after}|${s.after_first ? firstLine(s.after_first) : ""}`;
-        const group = groups.get(key) ?? { key, group_name: s.group_name, names: [], verdict: pendingVerdict(s), words, after: s.after_first ? firstLine(s.after_first) : null };
+        const after = s.after_first ? firstParts(s.after_first, part.forecast) : null;
+        const paid = paidPhrase(s, false);
+        const key = `${s.group_name}|${s.per_lesson_before}|${s.per_lesson_after}|${after ? after.join(" · ") : ""}|${paid ?? ""}`;
+        const group = groups.get(key) ?? { key, group_name: s.group_name, names: [], verdict: pendingVerdict(s, newIsPackage), words, after, paid };
         group.names.push(s.student_name);
         groups.set(key, group);
       }

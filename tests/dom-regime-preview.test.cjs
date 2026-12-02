@@ -31,9 +31,9 @@ const isDry = (r) => /dry_run=(true|1)/.test(r.query);
 const MODE = { period_mode: "calendar", billing_anchor: "fixed_day" };
 const answerOf = (impact, extra = {}) => (r) => (r.method === "PUT" && r.path === "/auth/org/settings/payments" && isDry(r) ? { json: { dry_run: true, regime_impact: impact, ...extra } } : null);
 
-async function open(impact, { width = 1280, height = 900, changes = MODE, answer, error, errorKind, saving } = {}) {
+async function open(impact, { width = 1280, height = 900, changes = MODE, answer, error, errorKind, errorCode, saving, newIsPackage = changes.period_mode === "lessons" } = {}) {
   const ctx = await openPage(browser, "regime-preview.entry.tsx", answer ?? answerOf(impact), { width, height });
-  await ctx.page.evaluate((p) => window.mount("dialog", { role: "owner", org_role: "owner" }, p), { changes, error, errorKind, saving });
+  await ctx.page.evaluate((p) => window.mount("dialog", { role: "owner", org_role: "owner" }, p), { changes, error, errorKind, errorCode, saving, newIsPackage });
   await ctx.page.waitForSelector('[data-testid="regime-outcome"], [data-testid="regime-failed"], [data-testid="regime-skeleton"]');
   await ctx.page.waitForTimeout(450);     // the window fades in
   return ctx;
@@ -52,7 +52,9 @@ function visibleOverflow(rootSelector) {
   const name = (el) => `${el.tagName.toLowerCase()}${el.getAttribute("data-testid") ? `[${el.getAttribute("data-testid")}]` : ""} «${(el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 36)}»`;
   const areaOf = (el) => el.closest('[data-modal-part="body"], [data-testid="history-entry"]') || root;
   const clippedByParent = (el) => { for (let up = el.parentElement; up && up !== areaOf(el); up = up.parentElement) if (getComputedStyle(up).overflowX !== "visible") return true; return false; };      // a parent that clips is measured by rule (1) on its own box; what it hides by design (the dot line pulls itself left) is not on the screen
-  const area = (el) => { const holder = areaOf(el); const r = holder.getBoundingClientRect(); const st = getComputedStyle(holder); return { left: r.left + parseFloat(st.borderLeftWidth) + parseFloat(st.paddingLeft), right: r.right - parseFloat(st.borderRightWidth) - parseFloat(st.paddingRight) }; };
+  // п.7: a thing inside a CELL of a grid with several columns is measured against its own cell (the column), not against the body of the window: a sum that runs into the neighbour column is red
+  const cellOf = (el) => { const stop = areaOf(el); for (let up = el; up && up !== stop && up !== root; up = up.parentElement) { const holder = up.parentElement; if (holder && holder !== stop) { const st = getComputedStyle(holder); if (st.display === "grid" && st.gridTemplateColumns.trim().split(/\s+/).length > 1) return up; } } return null; };
+  const area = (el) => { const holder = cellOf(el) || areaOf(el); const r = holder.getBoundingClientRect(); const st = getComputedStyle(holder); return { left: r.left + parseFloat(st.borderLeftWidth) + parseFloat(st.paddingLeft), right: r.right - parseFloat(st.borderRightWidth) - parseFloat(st.paddingRight) }; };
   for (const el of root.querySelectorAll("*")) {
     if (el.closest(".sr-only, [data-allow-hscroll], svg") || el.hasAttribute("data-touch-zone") || ["INPUT", "TEXTAREA"].includes(el.tagName)) continue;
     const style = getComputedStyle(el);
@@ -385,8 +387,10 @@ test("R4b-calendar (п.2): a package still running on the way to a CALENDAR way 
     const rows = page.locator('[data-testid="regime-pending-row"]');
     assert.equal(await rows.count(), 2, "a row per group and part");
     const first = plain(await rows.nth(0).textContent());
-    assert.match(first, /Группа.*1 ученик.*Новый способ начнётся ≈ с 17\.12.*После смены: 323 000 сум · 17\.12–31\.12 · 6 уроков из 13.*Без смены: идёт пакет/);
-    assert.equal(await text(page, '[data-testid="regime-pending-after"]'), "После смены: 323 000 сум · 17.12–31.12 · 6 уроков из 13");
+    // п.6: the order of every row of the window - «Без смены», then «После смены»; the date of a forecast period carries «≈»
+    assert.match(first, /Группа.*1 ученик.*Новый способ начнётся ≈ с 17\.12.*Без смены: идёт пакет.*После смены: 323 000 сум · ≈ 17\.12–31\.12 · 6 уроков из 13/);
+    assert.equal(await text(page, '[data-testid="regime-pending-after"]'), "После смены: 323 000 сум · ≈ 17.12–31.12 · 6 уроков из 13");
+    assert.equal(await page.evaluate(() => { const a = document.querySelector('[data-testid="regime-pending-without"]'); const b = document.querySelector('[data-testid="regime-pending-after"]'); return Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }), true, "«Без смены» stands before «После смены»");
     const second = plain(await rows.nth(1).textContent());
     assert.match(second, /Группа.*1 ученик.*Сумм пока нет: день перехода зависит от последнего урока пакета\./);
     assert.ok(!/сум|После смены|Без смены/.test(second.replace(/Ученики.*$/, "").replace(/Сумм пока нет/, "")), "the part without a day has no sums");
@@ -403,6 +407,23 @@ test("R4b-calendar (п.2): a package still running on the way to a CALENDAR way 
     await shot(page, "R4b-calendar", width);
     await page.close();
   }
+});
+
+test("п.6 a package in progress: the paid-ahead phrase stands under the sums like in the special rows when the server sends `paid_until_*` / `lessons_paid_after` / `advance_after`; a date that is not a forecast has no «≈»", async () => {
+  const impact = JSON.parse(JSON.stringify(F.PACKAGE_RUNNING_CALENDAR));
+  const [noDay, forecast] = impact.special;
+  Object.assign(forecast, { paid_until_before: "2027-01-20", paid_until_after: "2027-01-10", advance_after: 100000 });
+  Object.assign(noDay, { lessons_paid_after: 5, advance_after: 0 });
+  const { page } = await open(impact);
+  const rows = page.locator('[data-testid="regime-pending-row"]');
+  assert.match(plain(await rows.nth(0).textContent()), /Оплачено до 10\.01 вместо 20\.01, остаток 100 000 сум — в счёт следующего периода/);
+  assert.match(plain(await rows.nth(1).textContent()), /Оплачено уроков: 5/);
+  const fixed = JSON.parse(JSON.stringify(impact));
+  fixed.special[1].switch_is_forecast = false;
+  const second = await open(fixed);
+  assert.equal(await text(second.page, '[data-testid="regime-pending-after"]'), "После смены: 323 000 сум · 17.12–31.12 · 6 уроков из 13", "a sure day has no «≈»");
+  await page.close();
+  await second.page.close();
 });
 
 test("R5 (п.6): today's saving is returned - a small window without the strip of a subtitle, ONE paragraph of the server, «Оставить смену» / «Вернуть прежний способ»; the heading is neutral while the calculation runs and is put together with the content", async () => {
@@ -597,7 +618,7 @@ test("R8a / R8b (п.9, п.17): the calculation runs - a skeleton as tall as the 
 
 test("R8c (п.10): the saving is refused - the server's words under the heading and OUTSIDE the scroll (a rectangle test), «Расчёт ниже устарел» over the muted calculation that cannot be focused, the main button is «Пересчитать» and asks again", async () => {
   for (const [width, height] of WIDTHS) {
-    const { page, calls } = await open(F.big(), { width, height, error: "Настройки оплат уже изменил другой пользователь" });
+    const { page, calls } = await open(F.big(), { width, height, error: "Настройки оплат уже изменил другой пользователь", errorCode: "REGIME_PREVIEW_STALE" });
     const err = page.locator('[data-testid="regime-save-error"]');
     assert.equal(await err.getAttribute("role"), "alert");
     assert.equal(await err.isVisible(), true, "visible without a press or a scroll");
@@ -777,6 +798,7 @@ test("R9 (page, п.11, п.12): the saving carries the day of the calculation; a 
     await page.waitForSelector('[data-testid="regime-save-error"]');
     assert.match(plain(await page.locator('[data-testid="regime-save-error"]').textContent()), /Расчёт устарел — пересчитайте\./);
     assert.equal(await text(page, '[data-testid="regime-confirm"]'), "Пересчитать");
+    assert.equal(await page.locator('[data-testid="regime-stale-line"]').count(), 0, "п.3: the notice says it - the line does not repeat it");
     const puts = () => calls.filter((c) => c.method === "PUT" && !isDry(c));
     assert.equal(puts()[0].body.preview_computed_on, "2026-12-02", "the day of the calculation goes with the saving");
     // п.11: the window is closed and opened again - the old refusal does not come back
@@ -890,5 +912,141 @@ test("the measure of noSideways catches a real overflow: an unbreakable label wi
   await noSideways(page, "before");
   await page.evaluate(() => { const el = document.querySelector('[data-testid="regime-row"] p.font-semibold'); el.textContent = "Ы".repeat(60); el.style.whiteSpace = "nowrap"; el.style.overflowWrap = "normal"; });
   await assert.rejects(() => noSideways(page, "long label"), /long label/);
+  await page.close();
+});
+
+test("п.7 the measure of noSideways sees a sum that runs into the NEIGHBOUR column: a long unbreakable sum in the cell «Без смены» on a phone is RED (the body of the window would still hold it)", async () => {
+  const { page } = await open(F.MAIN, { width: 375, height: 800 });
+  await noSideways(page, "before");
+  const where = await page.evaluate((glue) => {
+    const cell = document.querySelectorAll('[data-testid="regime-row"]')[0].querySelectorAll(":scope > div > div")[1];
+    const sum = cell.querySelector("p");
+    sum.textContent = Array(7).fill("888").join(glue);
+    const body = document.querySelector('[data-modal-part="body"]').getBoundingClientRect();
+    const own = cell.getBoundingClientRect();
+    const r = document.createRange(); r.selectNodeContents(sum.firstChild);
+    const text = r.getBoundingClientRect();
+    return { insideBody: text.right <= body.right, outOfCell: text.right > own.right + 0.5 };
+  }, NBSP);
+  assert.deepEqual(where, { insideBody: true, outOfCell: true }, "the premise: the text is inside the window but not inside its column");
+  await assert.rejects(() => noSideways(page, "sum in cell"), /sum in cell/);
+  await page.close();
+});
+
+// ── fix2 (03.12): the page and the window after the mini-review ──────────────────────────────────
+
+const GO = (page, name) => page.getByText(name, { exact: false }).first().click();
+const putsOf = (calls) => calls.filter((c) => c.method === "PUT" && !isDry(c));
+
+test("п.1 «Пакеты → Общий месяц → Пакеты» and a new term of payment: the way is the same - NO window, one saving, the term is saved (a dead end of the window is gone)", async () => {
+  for (const [width, height] of WIDTHS) {
+    const { page, calls } = await settingsPage(pageServer({ current: { ...PAY, period_mode: "lessons", pay_due_lessons: 3 }, impact: null }), { width, height });
+    await GO(page, "Общий месяц для всех");
+    await page.locator('label:has-text("Пакет уроков") input[name="payments-model"]').check();
+    assert.equal(await page.locator('label:has-text("Пакет уроков") input[name="payments-model"]').isChecked(), true);
+    await page.locator('[data-testid="pay-due-lessons"]').fill("2");
+    await save(page);
+    await page.waitForTimeout(400);
+    assert.equal(await page.locator('[role="dialog"]').count(), 0, "no window: the way does not change by meaning");
+    assert.equal(calls.filter(isDry).length, 0, "nothing was asked for a calculation");
+    assert.equal(putsOf(calls).length, 1, "one saving");
+    assert.equal(putsOf(calls)[0].body.pay_due_lessons, 2);
+    assert.equal(putsOf(calls)[0].body.preview_computed_on, undefined, "an ordinary saving of the section");
+    assert.equal(await page.locator('[data-testid="regime-failed"]').count(), 0);
+    await page.close();
+  }
+});
+
+test("п.1б the server answers the dry run with `regime_impact: null` (the way does not change by its meaning): the window closes and the section is saved as usual - no failure of a calculation", async () => {
+  const { page, calls } = await settingsPage(pageServer({ current: PAY, impact: null }));
+  await GO(page, "Общий месяц для всех");
+  await save(page);
+  await page.waitForSelector('[role="dialog"]', { state: "detached" });
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('[data-testid="regime-failed"]').count(), 0, "no «Не удалось посчитать»");
+  assert.equal(putsOf(calls).length, 1, "the section is saved");
+  assert.equal(putsOf(calls)[0].body.billing_anchor, "fixed_day");
+  assert.equal(putsOf(calls)[0].body.preview_computed_on, undefined);
+  await page.close();
+});
+
+test("п.3 a refusal that is NOT «расчёт устарел» (403, 422, 409 of another kind): the words of the server, the calculation is not muted, no «Расчёт ниже устарел», the main button is the same (a repeat), no loop of calculations", async () => {
+  const refusals = [
+    [403, { detail: { code: "FORBIDDEN", message: "Нет прав на смену способа оплаты" } }],
+    [422, { detail: { code: "PAYMENT_INVALID", message: "Число уроков вне допустимого" } }],
+    [409, { detail: { code: "BALANCE_CHANGED", message: "Баланс изменился, повторите" } }],
+  ];
+  for (const [status, json] of refusals) {
+    const { page, calls } = await settingsPage(pageServer({ current: PAY, put: async () => ({ status, json }) }));
+    await GO(page, "Общий месяц для всех");
+    await save(page);
+    await page.waitForSelector('[data-testid="regime-outcome"]');
+    await page.click('[data-testid="regime-confirm"]');
+    await page.waitForSelector('[data-testid="regime-save-error"]');
+    assert.match(plain(await page.locator('[data-testid="regime-save-error"]').textContent()), new RegExp(`Не сохранено.*${json.detail.message}`), String(status));
+    assert.equal(await page.locator('[data-testid="regime-outcome"]').getAttribute("data-stale"), null, `${status}: the calculation is not muted`);
+    assert.equal(await page.locator('[data-testid="regime-stale-line"]').count(), 0, `${status}: no «Расчёт ниже устарел»`);
+    assert.equal(await text(page, '[data-testid="regime-confirm"]'), "Изменить способ оплаты", `${status}: the main button is the same`);
+    assert.equal(await page.locator('[data-testid="regime-confirm"]').isDisabled(), false);
+    await page.click('[data-testid="regime-confirm"]');
+    await page.waitForTimeout(400);
+    assert.equal(putsOf(calls).length, 2, `${status}: the press repeats the saving`);
+    assert.equal(calls.filter(isDry).length, 1, `${status}: the calculation is not asked again by itself`);
+    await page.close();
+  }
+});
+
+test("п.3 «расчёт устарел» (409 REGIME_PREVIEW_STALE): the calculation is muted, «Пересчитать» asks again, and the line over the calculation does not repeat the words of the notice", async () => {
+  let stale = true;
+  const put = async () => { if (stale) { stale = false; return { status: 409, json: { detail: { code: "REGIME_PREVIEW_STALE", message: "Расчёт устарел — пересчитайте." } } }; } return null; };
+  const { page, calls } = await settingsPage(pageServer({ current: PAY, put }));
+  await GO(page, "Общий месяц для всех");
+  await save(page);
+  await page.waitForSelector('[data-testid="regime-outcome"]');
+  await page.click('[data-testid="regime-confirm"]');
+  await page.waitForSelector('[data-testid="regime-save-error"]');
+  assert.equal(await page.locator('[data-testid="regime-outcome"]').getAttribute("data-stale"), "true");
+  assert.equal(await text(page, '[data-testid="regime-confirm"]'), "Пересчитать");
+  assert.equal(await page.locator('[data-testid="regime-stale-line"]').count(), 0, "the notice already says it: the line does not say it twice");
+  await page.click('[data-testid="regime-confirm"]');
+  await page.waitForSelector('[data-testid="regime-outcome"]:not([data-stale="true"])');
+  assert.equal(calls.filter(isDry).length, 2, "«Пересчитать» asked once more");
+  await page.close();
+});
+
+test("п.4 «новый способ — пакет» is what the OWNER chose (the property of the window), not a guess by `after_first` or the word of the unit", async () => {
+  // a package fixture, but the owner chose a calendar way: a table of a calendar way («Без смены / После смены»), no verdict about a lesson
+  let { page } = await open(F.PACK12, { changes: { period_mode: "calendar", billing_anchor: "fixed_day" }, newIsPackage: false });
+  assert.equal(await page.locator('[data-testid="regime-package-block"], [data-testid="regime-verdict"]').count(), 0);
+  assert.match(plain(await page.locator('[data-testid="regime-outcome"]').textContent()), /Без смены/);
+  await page.close();
+  ({ page } = await open(F.PACK12, { changes: { period_mode: "lessons", lessons_per_payment: 12 } }));
+  assert.equal(await page.locator('[data-testid="regime-package-block"]').count(), 1);
+  await page.close();
+  // a running package on the way to a package: the verdict stands even when the server's word of the unit does not begin with «пакет»; on the way to a calendar one it never does
+  const worded = JSON.parse(JSON.stringify(F.ALL_PACKAGES));
+  for (const s of worded.special) s.unit_after = "12 уроков в оплате";
+  ({ page } = await open(worded, { changes: { period_mode: "lessons", lessons_per_payment: 12 } }));
+  assert.equal(await page.locator('[data-testid="regime-pending-row"] [data-testid="regime-verdict"]').count() > 0, true, "the owner chose a package: the lesson price is told");
+  await page.close();
+  const calendar = JSON.parse(JSON.stringify(F.ALL_PACKAGES));
+  for (const s of calendar.special) s.unit_after = "пакет, 12 уроков";
+  ({ page } = await open(calendar, { changes: MODE, newIsPackage: false }));
+  assert.equal(await page.locator('[data-testid="regime-pending-row"] [data-testid="regime-verdict"]').count(), 0, "the owner chose a calendar way: no lesson price, whatever the unit says");
+  await page.close();
+});
+
+test("п.8 the soft edge of the scrolling journal is painted in the colour of the CARD, not in white (the edge does not make a light band on the grey card)", async () => {
+  const items = Array.from({ length: 9 }, (_, i) => ({ ...F.journal().items[0], id: `f-${i}` }));
+  const { page } = await openPage(browser, "regime-preview.entry.tsx", (r) => (r.path === "/auth/org/settings/payments/history" ? { json: { items } } : null), { width: 375, height: 812 });
+  await page.evaluate(() => window.mount("history", { role: "owner", org_role: "owner" }, {}));
+  await page.click('button:has-text("Журнал настроек оплат")');
+  await page.waitForSelector('[data-testid="history-list"]');
+  await page.waitForTimeout(150);
+  const got = await page.evaluate(() => { const card = document.querySelector('[data-testid="payments-history"]'); const list = document.querySelector('[data-testid="history-list"]'); return { card: getComputedStyle(card).backgroundColor, style: list.getAttribute("style") || "" }; });
+  assert.match(got.card, /^rgb\(/);
+  const [r, g, b] = got.card.match(/\d+/g);
+  assert.ok(got.style.includes(`rgb(${r}, ${g}, ${b})`), `the fade has the colour of the card ${got.card}: ${got.style.slice(0, 200)}`);
+  assert.ok(!/rgb\(255, 255, 255\)|#fff\b/.test(got.style), "no white in the soft edge of the journal");
   await page.close();
 });
