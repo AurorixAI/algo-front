@@ -82,38 +82,6 @@ export interface RemarkSent {
   note: string | null;
 }
 
-/** The open list of lessons is held above the footer of the window (the shared list is fixed to the screen and knows nothing of the footer): its height is cut to the room between the field and the footer, the rest scrolls inside. */
-const LIST_GAP = 8;
-function useListAboveFooter(triggerId: string) {
-  useEffect(() => {
-    let stopList: (() => void) | null = null;
-    const hold = () => {
-      stopList?.();
-      stopList = null;
-      // the window is drawn by the shared Modal after this hook ran: the field is looked for at every change of `aria-controls` (the list opens / closes)
-      const trigger = document.getElementById(triggerId);
-      if (!trigger) return;
-      const list = trigger.getAttribute("aria-controls") ? document.getElementById(trigger.getAttribute("aria-controls") as string) : null;
-      if (!list) return;
-      const fit = () => {
-        const footer = trigger.closest('[role="dialog"]')?.querySelector('[data-modal-part="footer"]');
-        if (!footer || list.style.top === "") return;
-        const room = Math.floor(footer.getBoundingClientRect().top - list.getBoundingClientRect().top - LIST_GAP);
-        if (room > 0 && list.getBoundingClientRect().height > room && list.style.maxHeight !== `${room}px`) list.style.setProperty("max-height", `${room}px`, "important");
-      };
-      fit();
-      const watch = new MutationObserver(fit);
-      watch.observe(list, { attributes: true, attributeFilter: ["style"] });
-      window.addEventListener("resize", fit);
-      stopList = () => { watch.disconnect(); window.removeEventListener("resize", fit); };
-    };
-    const open = new MutationObserver(hold);
-    open.observe(document.body, { attributes: true, subtree: true, attributeFilter: ["aria-controls"] });
-    hold();
-    return () => { open.disconnect(); stopList?.(); };
-  }, [triggerId]);
-}
-
 /**
  * The window «Сообщить о неточности» (frames П6б, П6в, П6е): the lesson of the month (the lessons of the groups and «Не вошли», each with where it is now; a lesson that cannot be written about says the server's phrase;
  * the last choice is «Урока нет в списке»), «Что не так» (3-500 with a counter).  ONE `Idempotency-Key` per opening WHILE the body is the same (a double press and a repeat after a lost answer are one remark;
@@ -128,7 +96,6 @@ export function RemarkDialog({ profile, onClose, onSent }: { profile: MyPayrollP
   /** The key and the body it was made for: the same body keeps the key, another body (a changed lesson or text) is a new remark with a new key. */
   const key = useRef<{ value: string; fingerprint: string } | null>(null);
   const sending = useRef(false);
-  useListAboveFooter("my-remark-lesson");
   const choices = lessonChoices(profile, formatMoney);
   const picked = choices.find((item) => item.value === choice && !item.disabled) ?? null;
   const limit = refusal?.limit === true || profile.remarksLeftToday === 0;

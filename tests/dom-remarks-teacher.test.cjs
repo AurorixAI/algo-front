@@ -680,7 +680,7 @@ test("a lesson that cannot be chosen is `aria-disabled` and never takes the focu
   await page.close();
 });
 
-// ── FIX4 (walk M35, 02.12): the closed field keeps the day and the time; the open list ends above the footer of the window ──
+// ── FIX4 (walk M35, 02.12): the closed field keeps the day and the time ──
 for (const width of WIDTHS) {
   test(`FIX4 @${width}: the chosen lesson in the closed field shows the day and the time (not cut to the group); the options: day-time first, the group opens the second line`, async () => {
     const { page } = await open(stand(profiles.open()), { width });
@@ -697,26 +697,6 @@ for (const width of WIDTHS) {
     });
     assert.equal(plain(shown.text), "пт, 20.11 · 17:00");
     assert.equal(shown.cut, false, "the row of the day and the time is not cut");
-    await page.close();
-  });
-
-  test(`FIX4 @${width}: the open list ends above the footer of the window; the last option is reached by the scroll and seen whole`, async () => {
-    const { page } = await open(stand(profiles.open()), { width });
-    await openWindow(page, { list: true });
-    const list = page.getByRole("listbox");
-    await list.waitFor();
-    const rect = async (locator) => locator.evaluate((node) => { const r = node.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
-    const footer = await rect(page.locator('[data-modal-part="footer"]'));
-    const box = await rect(list);
-    assert.ok(box.bottom <= footer.top, `the list (bottom ${box.bottom}) ends above the footer (top ${footer.top})`);
-    const scrolls = await list.evaluate((node) => node.scrollHeight > node.clientHeight);
-    assert.equal(scrolls, true, "16 options do not fit: the list scrolls inside");
-    await list.evaluate((node) => { node.scrollTop = node.scrollHeight; });
-    const lastOption = page.getByRole("option").last();
-    const last = await rect(lastOption);
-    const now = await rect(list);
-    assert.ok(last.top >= now.top - 0.5 && last.bottom <= now.bottom + 0.5 && last.bottom <= footer.top, "the last option is whole inside the list, above the footer");
-    assert.equal(plain(await lastOption.innerText()), "Урока нет в списке");
     await page.close();
   });
 }
