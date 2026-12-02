@@ -185,7 +185,10 @@ export function OwnerRemarksDialog({ month, teacherId, teacherName, onClose, onC
 
   const list = state.kind === "ready" ? state.list : null;
   const open = list?.items.filter((item) => item.status === "open") ?? [];
-  const closed = list?.items.filter((item) => item.status !== "open") ?? [];
+  const closedAll = list?.items.filter((item) => item.status !== "open") ?? [];
+  /** Closed «elsewhere» during this window: stays on view (its calm line is the answer to «was my reply saved?»), not in the fold. */
+  const stayed = closedAll.filter((item) => earlier.has(item.id));
+  const closed = closedAll.filter((item) => !earlier.has(item.id));
   return (
     <Modal
       open
@@ -199,6 +202,7 @@ export function OwnerRemarksDialog({ month, teacherId, teacherName, onClose, onC
         {state.kind === "failed" && <DataLoadError compact title="Не удалось загрузить замечания" message={state.message} onRetry={() => void load()} />}
         {list && open.length === 0 && <p className="text-sm text-slate-600" data-testid="owner-remarks-none">Открытых замечаний нет</p>}
         {open.length > 0 && <ul className="space-y-3">{open.map((remark) => <RemarkCard key={remark.id} remark={remark} earlier={earlier.has(remark.id)} onResolved={resolved} />)}</ul>}
+        {stayed.length > 0 && <ul className="space-y-3" data-testid="owner-remarks-earlier">{stayed.map((remark) => <RemarkCard key={remark.id} remark={remark} earlier onResolved={resolved} />)}</ul>}
         {closed.length > 0 && (
           <Disclosure label={`Разобранные · ${closed.length}`} testId="owner-remarks-closed">
             <ul className="mt-2 space-y-3">{closed.map((remark) => <RemarkCard key={remark.id} remark={remark} earlier={earlier.has(remark.id)} onResolved={resolved} />)}</ul>

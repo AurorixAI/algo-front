@@ -319,23 +319,30 @@ test("«Разобрано» with no reply (and with a reply field of spaces): t
   await page.close();
 });
 
-test("two tabs: the remark was closed in the other tab with ANOTHER reply - the card goes to the closed ones with the calm line «Уже разобрано ранее — ответ не изменён» and the STORED reply; the same reply says no such line", async () => {
+test("two tabs: the remark was closed in the other tab with ANOTHER reply - the card STAYS ON VIEW (not in the fold) with the calm line «Уже разобрано ранее — ответ не изменён» and the STORED reply; the same reply says no such line", async () => {
   const state = { resolve: (request, n) => (n === 1 ? { json: { ...body("owner_resolve_again_returns_stored"), id: WED, reply: "Уже ответили в другой вкладке", resolved_on: "2026-12-01" } } : null) };
   const { page } = await open(state);
   await counter(page, "Камол Эргашев").click();
   const lesson = page.locator('[data-testid="owner-remark"]').filter({ hasText: "Математика 7" });
   await addReply(lesson, "Мой ответ");
   await lesson.getByTestId("owner-remark-resolve").click();
-  await page.getByTestId("owner-remarks-closed").waitFor();
-  await page.getByTestId("owner-remarks-closed").locator("summary").click();
-  const closed = page.locator('[data-testid="owner-remark"][data-status="resolved"]');
+  // WITHOUT touching any fold: the line and the stored reply are on view at once, the fold is absent (nothing else is closed)
+  const closed = page.getByTestId("owner-remarks-earlier").locator('[data-testid="owner-remark"][data-status="resolved"]');
+  await closed.getByTestId("owner-remark-already").waitFor({ state: "visible" });
+  assert.equal(await closed.getByTestId("owner-remark-already").isVisible(), true, "the line is visible without a press");
   assert.equal(plain(await closed.getByTestId("owner-remark-already").innerText()), "Уже разобрано ранее — ответ не изменён");
+  assert.equal(await closed.getByTestId("owner-remark-closed").isVisible(), true, "the stored reply is visible without a press");
   assert.match(plain(await closed.getByTestId("owner-remark-closed").innerText()), /Уже ответили в другой вкладке/, "the stored reply is shown");
   assert.doesNotMatch(await closed.innerText(), /Мой ответ/);
-  // the same reply (or a plain closing of an open one): no such line
+  assert.equal(await page.getByTestId("owner-remarks-closed").count(), 0, "nothing else is closed - no fold");
+  // the same reply (or a plain closing of an open one): goes to the fold, no such line; the fold counts only ITS cards
   const second = page.locator('[data-testid="owner-remark"][data-status="open"]');
   await second.getByTestId("owner-remark-resolve").click();
   await page.getByTestId("owner-remarks-none").waitFor();
+  await page.getByTestId("owner-remarks-closed").waitFor();
+  assert.equal(plain(await page.getByTestId("owner-remarks-closed").locator("summary").innerText()), "Разобранные · 1", "the card closed elsewhere is not in the count");
+  assert.equal(await page.getByTestId("owner-remarks-closed").getByTestId("owner-remark-already").count(), 0, "the plainly closed card has no such line");
+  assert.equal(await page.getByTestId("owner-remarks-earlier").getByTestId("owner-remark-already").isVisible(), true, "the earlier one stays on view");
   assert.equal(await page.getByTestId("owner-remark-already").count(), 1, "only the remark closed elsewhere says it");
   await page.close();
 });
