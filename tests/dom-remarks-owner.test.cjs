@@ -31,7 +31,12 @@ async function noSideways(page) {
 }
 const clean = (errors) => errors.filter((line) => !NOISE.test(line));
 const row = (page, name) => page.locator('[data-testid="month-list"] [data-testid="teacher-rate"]').locator("xpath=ancestor::div[contains(@class,'min-w-0')][1]").filter({ hasText: name });
-const counter = (page, name) => page.getByRole("button", { name: new RegExp(`замечани.*: ${name}`) });
+const counter = (page, name) => page.getByRole("button", { name: new RegExp(`^Замечания преподавателя ${name}: \\d+$`) });
+/** Opens the reply field of a card («Добавить ответ») and types the reply. */
+async function addReply(card, reply) {
+  await card.getByTestId("owner-remark-add-reply").click();
+  await card.getByTestId("owner-remark-reply").fill(reply);
+}
 const resolves = (calls) => calls.filter((call) => call.method === "POST" && /\/payroll\/remarks\/[^/]+\/resolve$/.test(call.path));
 const months = (calls) => calls.filter((call) => call.path === "/auth/org/payroll/months/2026-11");
 const signals = (calls) => calls.filter((call) => call.path === "/auth/org/payroll/remark-months");
@@ -44,9 +49,19 @@ for (const width of WIDTHS) {
   test(`P7a ${width}: the row of Камол says quietly «2 замечания» (a button, not amber); the row of Сергей Ли has no counter; the money of the page is as it was`, async () => {
     const { page, errors } = await open({}, { width });
     const button = counter(page, "Камол Эргашев");
-    assert.equal(plain(await button.innerText()), "2 замечания");
+    assert.equal(plain(await button.innerText()), "2 замечания ›");
+    assert.equal(await button.getAttribute("aria-label"), "Замечания преподавателя Камол Эргашев: 2");
     assert.equal(await button.evaluate((node) => node.tagName), "BUTTON");
-    assert.doesNotMatch(await button.getAttribute("class"), /amber|rose|red|warning|danger/);
+    assert.match(await button.getAttribute("class"), /text-primary-700/, "the tone of the links of the page");
+    assert.doesNotMatch(await button.getAttribute("class"), /amber|rose|red|warning|danger|slate-600/);
+    // the counter stands in the block of the caption of the row, with no empty gap between them (a phone: the 44 px zone does not push the line away)
+    const gap = await page.evaluate(() => {
+      const meta = document.querySelector('[data-testid="teacher-rate"]').getBoundingClientRect();
+      const text = document.querySelector('[data-testid="teacher-remarks-text"]').getBoundingClientRect();
+      return text.top - meta.bottom;
+    });
+    assert.ok(gap >= -1 && gap <= 8, `the gap between the caption and the counter is ${gap}`);
+    assert.equal(await button.evaluate((node, name) => node.closest("div.min-w-0").querySelector('[data-testid="teacher-rate"]') !== null, "x"), true, "the same block as the caption");
     assert.equal(await page.getByTestId("teacher-remarks").count(), 1);
     assert.equal(await page.getByRole("button", { name: /замечани.*Сергей Ли/ }).count(), 0);
     if (width === 375) assert.ok((await button.boundingBox()).height >= 44, "a 44 px tap zone on a phone");
@@ -73,13 +88,19 @@ for (const width of WIDTHS) {
   test(`${width}: the author of a remark with no lessons and no sheet (Тимур Рахимов, \`remark_only\`) is a row WITHOUT sums and WITHOUT «Рассчитать», with «1 замечание»; the page counts 2 teachers, «сохранено 0 из 2»`, async () => {
     const { page, errors } = await open({ timur: true }, { width });
     assert.equal(await page.getByText("Тимур Рахимов").count() > 0, true);
-    assert.equal(plain(await counter(page, "Тимур Рахимов").innerText()), "1 замечание");
+    assert.equal(plain(await counter(page, "Тимур Рахимов").innerText()), "1 замечание ›");
     assert.equal(await page.getByRole("button", { name: /^(Рассчитать|Открыть)[^а-я]*: Тимур Рахимов/ }).count(), 0, "no button of a calculation");
-    assert.equal(await page.getByTestId("teacher-no-sheet").count(), 1);
+    assert.equal(await page.getByTestId("teacher-no-sheet").count(), 0, "«Ведомости нет» is not said about an author of a remark");
+    // the row says the name, «Уроков в месяце нет» and the counter - and nothing else: no dashes, no sums, no status, no «Ведомости нет»
+    const rowCard = page.getByTestId("teacher-rate").filter({ hasText: "Уроков в месяце нет" }).locator("xpath=ancestor::*[contains(@class,'dt-row')][1]");
+    assert.equal(plain(await rowCard.innerText()), "Тимур Рахимов Уроков в месяце нет 1 замечание ›");
+    assert.equal(await rowCard.locator('[data-testid="teacher-sum"], [data-testid="teacher-paid"], [data-testid="teacher-rest"], [data-testid="period-chip"]').count(), 0);
+    assert.equal(await rowCard.locator(".dt-empty").count(), 0, "no dash");
     assert.match(await text(page, "payroll-page-subtitle"), /^2 преподавателя/);
     assert.match(plain(await page.getByText(/^сохранено/).first().innerText()), /сохранено 0 из 2/);
     const meta = await page.getByTestId("teacher-rate").allInnerTexts();
     assert.ok(meta.some((line) => plain(line) === "Уроков в месяце нет"));
+    if (width === 375) assert.equal(await rowCard.locator(".dt-cell:visible").count(), 1, "a phone: only the cell of the name is on the card (no block of sums)");
     await noSideways(page);
     await shot(page, "P7b-remark-only", { asIs: true });
     assert.deepEqual(clean(errors), []);
@@ -113,17 +134,19 @@ test("a month with ONLY an author of a remark: nothing to calculate («Расс�
   await run.page.waitForSelector('[data-testid="month-list"]');
   assert.equal(await run.page.getByRole("button", { name: "Рассчитать всех" }).isDisabled(), true);
   assert.doesNotMatch(await run.page.locator("main").innerText(), /Зарплата сохранена у всех/);
-  assert.equal(plain(await counter(run.page, "Тимур Рахимов").innerText()), "1 замечание");
+  assert.equal(plain(await counter(run.page, "Тимур Рахимов").innerText()), "1 замечание ›");
   await run.page.close();
 });
 
 // ── the signal over the months ───────────────────────────────────────────────────────────────────────────────
 
 for (const width of WIDTHS) {
-  test(`${width}: the calm line «Замечания преподавателей: 3 · Октябрь» over the table: the open month (November) is not repeated; a click opens that month; not amber`, async () => {
+  test(`${width}: the line «Есть замечания за другие месяцы: Октябрь — 3» over the table: the open month (November) is not repeated; a click opens that month; a link like the others of the page, not amber`, async () => {
     const { page, calls, errors } = await open({ otherMonths: [{ month: "2026-10", open: 3 }] }, { width });
-    assert.equal(await text(page, "remark-months-line"), "Замечания преподавателей: 3 · Октябрь");
+    assert.equal(await text(page, "remark-months-line"), "Есть замечания за другие месяцы: Октябрь — 3");
     assert.equal(await page.getByTestId("remark-months-open").count(), 1);
+    assert.match(await page.getByTestId("remark-months-open").getAttribute("class"), /text-primary-700/);
+    assert.doesNotMatch(await page.getByTestId("remark-months-open").getAttribute("class"), /(^|\s)underline/, "no underline at rest (as «Отметить»)");
     assert.doesNotMatch(await page.getByTestId("remark-months-line").getAttribute("class"), /amber|rose|warning|danger/);
     assert.equal(await page.getByTestId("changed-months-bar").count(), 0);
     assert.ok(signals(calls).length >= 1);
@@ -139,7 +162,7 @@ for (const width of WIDTHS) {
 
 test("the line over the months: two months, oldest first, each a link; only the open month in the signal - no line; a server with no answer - no line, the page works", async () => {
   const two = await open({ otherMonths: [{ month: "2026-09", open: 1 }, { month: "2026-10", open: 3 }] });
-  assert.equal(await text(two.page, "remark-months-line"), "Замечания преподавателей: 1 · Сентябрь 3 · Октябрь");
+  assert.equal(await text(two.page, "remark-months-line"), "Есть замечания за другие месяцы: Сентябрь — 1 Октябрь — 3");
   assert.deepEqual(await two.page.getByTestId("remark-months-open").evaluateAll((nodes) => nodes.map((node) => node.dataset.month)), ["2026-09", "2026-10"]);
   await two.page.close();
   const own = await open({});
@@ -154,7 +177,7 @@ test("the line over the months: two months, oldest first, each a link; only the 
 // ── P7: the window ─────────────────────────────────────────────────────────────────────────────────────────
 
 for (const width of WIDTHS) {
-  test(`P7 ${width}: the window «Замечания преподавателя» · Камол Эргашев · ноябрь 2026: a card per open remark - the lesson of the snapshot, «Сейчас в зарплате: …» (the server's words), the text, «Открыть урок в журнале», «Ответ преподавателю (необязательно)», «Разобрано»`, async () => {
+  test(`P7 ${width}: the window «Замечания преподавателя» · Камол Эргашев · ноябрь 2026: a card per open remark - the lesson of the snapshot, «Сейчас в зарплате: …» (the server's words), the text, «Открыть урок в журнале» and ONE line of actions: the quiet «Разобрано» (not full width) and the link «Добавить ответ» - the reply field is not drawn until it is asked for`, async () => {
     const { page, calls, errors } = await open({}, { width });
     await counter(page, "Камол Эргашев").click();
     await dialog(page).getByTestId("owner-remark").first().waitFor();
@@ -170,14 +193,50 @@ for (const width of WIDTHS) {
     assert.equal(plain(await lesson.getByTestId("owner-remark-text").innerText()), "Урок не вошёл в зарплату, проверьте, пожалуйста");
     assert.equal(await lesson.getByTestId("owner-remark-journal").getAttribute("href"), `/owner/groups/${GROUP_ID}?tab=attendance&month=2026-11&lesson=lesson-wed&date=2026-11-04`);
     assert.equal(plain(await lesson.getByTestId("owner-remark-journal").innerText()), "Открыть урок в журнале");
-    assert.equal(plain(await lesson.locator("label").innerText()), "Ответ преподавателю (необязательно)");
+    assert.equal(await lesson.locator("label").count() + await lesson.getByTestId("owner-remark-reply").count(), 0, "no wall of fields: the reply field waits for «Добавить ответ»");
+    assert.doesNotMatch(await lesson.innerText(), /необязательно/);
     assert.equal(plain(await lesson.getByTestId("owner-remark-resolve").innerText()), "Разобрано");
+    assert.equal(await lesson.getByTestId("owner-remark-resolve").getAttribute("data-variant"), "secondary", "without a reply «Разобрано» is the quiet button");
+    assert.equal(plain(await lesson.getByTestId("owner-remark-add-reply").innerText()), "Добавить ответ");
+    assert.equal(await lesson.getByTestId("owner-remark-add-reply").evaluate((node) => node.tagName), "BUTTON");
+    const [cardBox, resolveBox, addBox] = await Promise.all([lesson.boundingBox(), lesson.getByTestId("owner-remark-resolve").boundingBox(), lesson.getByTestId("owner-remark-add-reply").boundingBox()]);
+    assert.ok(resolveBox.width < cardBox.width * 0.6, `«Разобрано» is not on the whole width (${resolveBox.width} of ${cardBox.width})`);
+    assert.ok(Math.abs((resolveBox.y + resolveBox.height / 2) - (addBox.y + addBox.height / 2)) < 6, "one line of actions");
     assert.equal(await page.getByTestId("owner-remarks-closed").count(), 0, "no closed - no block");
     assert.deepEqual(calls.filter((call) => call.path === "/auth/org/payroll/remarks").map((call) => call.query), ["month=2026-11&teacher_id=" + KAMOL]);
     if (width === 375) await page.waitForTimeout(500);   // the window has finished opening (it scales in)
-    if (width === 375) for (const id of ["owner-remark-resolve", "owner-remark-journal"]) { const { height } = await lesson.getByTestId(id).boundingBox(); assert.ok(height >= 44, `${id} ${height}`); }
+    if (width === 375) for (const id of ["owner-remark-resolve", "owner-remark-journal", "owner-remark-add-reply"]) { const { height } = await lesson.getByTestId(id).boundingBox(); assert.ok(height >= 44, `${id} ${height}`); }
     await noSideways(page);
     await shot(page, "P7-window", { asIs: true, viewportOnly: true });
+    assert.deepEqual(clean(errors), []);
+    await page.close();
+  });
+}
+
+
+for (const width of WIDTHS) {
+  test(`P7 ${width}: «Добавить ответ» opens the field «Ответ преподавателю» (the hint «Коротко: что сделали», 500 with a counter, no «необязательно»); then «Разобрано» is the main button; the field takes no more than 500`, async () => {
+    const { page, errors } = await open({}, { width });
+    await counter(page, "Камол Эргашев").click();
+    const lesson = page.getByTestId("owner-remark").nth(1);
+    await lesson.getByTestId("owner-remark-add-reply").waitFor();
+    if (width === 375) await page.waitForTimeout(500);
+    await lesson.getByTestId("owner-remark-add-reply").click();
+    assert.equal(plain(await lesson.locator("label").innerText()), "Ответ преподавателю");
+    const field = lesson.getByTestId("owner-remark-reply");
+    assert.equal(await field.getAttribute("placeholder"), "Коротко: что сделали");
+    assert.equal(await field.evaluate((node) => document.activeElement === node), true, "the focus is in the field that was asked for");
+    assert.equal(await lesson.getByTestId("owner-remark-add-reply").count(), 0, "the link is spent");
+    assert.match(await lesson.innerText(), /0 из 500/);
+    assert.equal(await lesson.getByTestId("owner-remark-resolve").getAttribute("data-variant"), "primary", "with a reply open «Разобрано» is the main button");
+    await field.fill("а".repeat(530));
+    assert.equal((await field.inputValue()).length, 500);
+    assert.match(await lesson.innerText(), /500 из 500/);
+    await field.fill("Проверили");
+    assert.match(await lesson.innerText(), /9 из 500/);
+    if (width === 375) assert.ok((await lesson.getByTestId("owner-remark-resolve").boundingBox()).height >= 44);
+    await noSideways(page);
+    await shot(page, "P7-window-reply-open", { asIs: true, viewportOnly: true });
     assert.deepEqual(clean(errors), []);
     await page.close();
   });
@@ -221,7 +280,7 @@ for (const width of WIDTHS) {
     const loads = months(calls).length;
     await counter(page, "Камол Эргашев").click();
     const lesson = page.getByTestId("owner-remark").nth(1);
-    await lesson.getByTestId("owner-remark-reply").fill("Проверили: урок в расчёте");
+    await addReply(lesson, "Проверили: урок в расчёте");
     await lesson.getByTestId("owner-remark-resolve").click();
     await page.getByTestId("owner-remarks-closed").waitFor();
     assert.deepEqual(resolves(calls).map((call) => [call.path.split("/").slice(-2, -1)[0], call.body]), [[WED, { reply: "Проверили: урок в расчёте" }]]);
@@ -231,7 +290,7 @@ for (const width of WIDTHS) {
     assert.match(plain(await page.getByTestId("owner-remarks-closed").locator("summary").innerText()), /^Разобранные · 1/);
     await page.getByTestId("owner-remarks-closed").locator("summary").click();
     assert.equal(plain(await page.getByTestId("owner-remark-closed").innerText()), "Разобрано 02.12: Проверили: урок в расчёте");
-    assert.equal(plain(await counter(page, "Камол Эргашев").innerText()), "1 замечание");
+    assert.equal(plain(await counter(page, "Камол Эргашев").innerText()), "1 замечание ›");
     assert.ok(months(calls).length > loads, "the rows are read again (quietly)");
     assert.equal(calls.filter((call) => call.path === "/auth/org/payroll/remark-months").length >= 2, true, "the signal is read again");
     assert.equal(await page.evaluate(() => window.__nav ?? []).then((all) => all.length), 0, "the page was not reloaded or moved");
@@ -242,12 +301,12 @@ for (const width of WIDTHS) {
   });
 }
 
-test("«Разобрано» with no reply (and with a reply of spaces): the POST has no reply at all; the last card closed - «Открытых замечаний нет», the counter of the row is gone", async () => {
+test("«Разобрано» with no reply (and with a reply field of spaces): the POST has no reply at all; the last card closed - «Открытых замечаний нет», the counter of the row is gone", async () => {
   const { page, calls } = await open({});
   await counter(page, "Камол Эргашев").click();
   await page.getByTestId("owner-remark").nth(0).getByTestId("owner-remark-resolve").click();
   await page.getByTestId("owner-remarks-closed").waitFor();
-  await page.getByTestId("owner-remark").filter({ hasNot: page.locator("summary") }).first().getByTestId("owner-remark-reply").fill("    ");
+  await addReply(page.locator('[data-testid="owner-remark"][data-status="open"]'), "    ");
   await page.locator('[data-testid="owner-remark"][data-status="open"]').getByTestId("owner-remark-resolve").click();
   await page.getByTestId("owner-remarks-none").waitFor();
   assert.deepEqual(resolves(calls).map((call) => call.body), [{}, {}]);
@@ -276,13 +335,13 @@ for (const name of ["refuse_404_REMARK_NOT_FOUND", "refuse_422_REMARK_REPLY_INVA
     const { page, calls, errors } = await open(state);
     await counter(page, "Камол Эргашев").click();
     const lesson = page.getByTestId("owner-remark").nth(1);
-    await lesson.getByTestId("owner-remark-reply").fill("Ответ");
+    await addReply(lesson, "Ответ");
     await lesson.getByTestId("owner-remark-resolve").click();
     await lesson.getByTestId("owner-remark-error").waitFor();
     assert.equal(plain(await lesson.getByTestId("owner-remark-error").innerText()), plain(EXAMPLES[name].body.detail.message));
     assert.equal(await lesson.getByTestId("owner-remark-reply").inputValue(), "Ответ");
     assert.equal(await lesson.getByTestId("owner-remark-resolve").isDisabled(), false);
-    assert.equal(plain(await counter(page, "Камол Эргашев").innerText()), "2 замечания");
+    assert.equal(plain(await counter(page, "Камол Эргашев").innerText()), "2 замечания ›");
     await lesson.getByTestId("owner-remark-resolve").click();
     await page.getByTestId("owner-remarks-closed").waitFor();
     assert.equal(resolves(calls).length, 2);
@@ -371,7 +430,7 @@ for (const width of WIDTHS) {
     const { page, errors } = await open({ remarks }, { width });
     await counter(page, "Камол Эргашев").click();
     await page.getByTestId("owner-remark").first().waitFor();
-    await page.getByTestId("owner-remark").nth(1).getByTestId("owner-remark-reply").fill("Ответ-".repeat(70));
+    await addReply(page.getByTestId("owner-remark").nth(1), "Ответ-".repeat(70));
     assert.equal(plain(await page.getByTestId("owner-remark-text").nth(1).innerText()), plain(long.slice(0, 500)));
     await noSideways(page);
     const box = await dialog(page).boundingBox();

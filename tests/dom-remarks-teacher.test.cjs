@@ -193,7 +193,7 @@ test("P6b: the text is 3-500: two letters keep «Отправить» off with i
 
 // ── sending ──────────────────────────────────────────────────────────────────────────────────────────
 
-test("sending a remark about a lesson: ONE POST with the month, the group, the date, the lesson and the text; an Idempotency-Key (a UUID); the window closes; the profile is read again and shows the trace", async () => {
+test("sending a remark about a lesson: ONE POST with the month, the group, the date, the lesson and the text; an Idempotency-Key (a UUID); the window closes; the profile is read again and the block «Замечания» shows it", async () => {
   const state = { profiles: { "2026-11": () => ({ json: state.posts.length ? profiles.open() : profiles.none() }) } };
   const { page, calls, errors } = await open(state);
   const before = await text(page, "my-profile-summary");
@@ -205,7 +205,7 @@ test("sending a remark about a lesson: ONE POST with the month, the group, the d
   assert.equal(posts(calls).length, 1);
   assert.deepEqual(JSON.parse(posts(calls)[0].body ? JSON.stringify(posts(calls)[0].body) : "{}"), { month: "2026-11", ...MATH_WED, text: "Урок не вошёл в зарплату, проверьте, пожалуйста" });
   assert.match(posts(calls)[0].headers["idempotency-key"], UUID);
-  await page.getByTestId("my-remark-trace").first().waitFor();
+  await page.getByTestId("my-remark-state").first().waitFor();
   assert.equal(profileCalls(calls).length, 2, "the profile is read again after the success");
   assert.equal(await text(page, "my-profile-summary"), before, "the money of the screen is as it was");
   await page.getByTestId("my-remark-lesson").count();
@@ -298,6 +298,8 @@ for (const width of WIDTHS) {
     await page.getByTestId("my-remark-send").click();
     await page.getByTestId("my-remark-limit").waitFor();
     assert.equal(await text(page, "my-remark-limit"), plain(EXAMPLES.refuse_429_REMARK_LIMIT.body.detail.message));
+    assert.equal(await page.getByTestId("my-remark-limit").getAttribute("data-variant"), "info", "the limit is a state of the day, not a failure: a calm notice");
+    assert.equal(await page.getByTestId("my-remark-limit").getAttribute("role"), "status", "never an alert");
     assert.equal(await page.getByTestId("my-remark-send").count(), 0);
     assert.equal(await page.getByTestId("my-remark-lesson").count(), 0);
     assert.deepEqual((await dialog(page).getByRole("button").allInnerTexts()).map(plain).filter((name) => name && !/^Закрыть/.test(name) === false), ["Закрыть"]);
@@ -316,6 +318,7 @@ test("the limit is known BEFORE a try (`remarks_left_today` = 0): the window say
   const { page, calls } = await open(stand(empty));
   await openWindow(page);
   assert.match(await text(page, "my-remark-limit"), /Предел замечаний на сегодня исчерпан/);
+  assert.equal(await page.getByTestId("my-remark-limit").getAttribute("data-variant"), "info");
   assert.equal(await page.getByTestId("my-remark-lesson").count(), 0);
   assert.equal(posts(calls).length, 0);
   await page.close();
@@ -347,21 +350,30 @@ test("«Отмена» and the cross close the window with nothing sent", async 
 // ── P6g, P6d, P6e: the trace ────────────────────────────────────────────────────────────────────────
 
 for (const width of WIDTHS) {
-  test(`P6g ${width}: the lesson with a remark says it quietly under «в расчёте»: «Замечание отправлено 26.11»; the remark with no lesson stands in the block «Замечания» (the title «Урока нет в списке», the text, the state)`, async () => {
-    const { page, errors } = await open(stand(profiles.open()), { width });
+  test(`P6g ${width}: the lesson with a remark says only «замечание отправлено» (no text, no reply) under «в расчёте»; the block «Замечания · 2» at the bottom holds ALL remarks of the month, the newest first: the snapshot of the lesson or «Урока нет в списке», the text, the state`, async () => {
+    const raw = profiles.open();
+    const [free, wed] = [raw.remarks.find((item) => !item.lesson_id), raw.remarks.find((item) => item.lesson_id)];
+    free.sent_on = "2026-11-26";
+    wed.sent_on = "2026-11-30";
+    const { page, errors } = await open(stand(raw), { width });
     await page.getByTestId("my-group-toggle").first().click();   // «Математика 7» opens: the lesson of 04.11 is in it
     const rows = page.getByTestId("my-lesson-row");
     await rows.first().waitFor();
-    const wed = rows.filter({ hasText: "ср, 04.11" });
-    assert.equal(plain(await wed.getByTestId("my-remark-trace").innerText()), "Замечание отправлено 26.11");
-    assert.equal(await page.getByTestId("my-remark-trace").count(), 2, "one under the lesson, one in the block");
+    const row = rows.filter({ hasText: "ср, 04.11" });
+    assert.equal(plain(await row.getByTestId("my-remark-trace").innerText()), "замечание отправлено");
+    assert.doesNotMatch(await row.innerText(), /проверьте, пожалуйста|Замечание отправлено 26/, "the row of the lesson does not carry the text of the remark");
+    assert.equal(await page.getByTestId("my-remark-trace").count(), 1, "one trace: under the lesson");
     assert.equal(await rows.filter({ hasText: "пт, 06.11" }).getByTestId("my-remark-trace").count(), 0);
-    assert.equal(await page.getByTestId("my-remarks").locator("h2").innerText(), "Замечания");
-    assert.deepEqual(await texts(page, "my-remark-row"), ["Урока нет в списке Урок не вошёл в зарплату, проверьте, пожалуйста Замечание отправлено 26.11"]);
+    assert.equal(plain(await page.getByTestId("my-remarks").locator("h2").innerText()), "Замечания · 2");
+    assert.deepEqual(await texts(page, "my-remark-title"), ["Математика 7 · ср, 04.11 · 17:00", "Урока нет в списке"], "ALL remarks, with a lesson and without; the newest first");
+    assert.deepEqual(await texts(page, "my-remark-state"), ["Замечание отправлено 30.11", "Замечание отправлено 26.11"]);
+    assert.equal(await page.getByTestId("my-remark-text").count(), 2);
+    assert.equal(await page.getByTestId("my-remark-state").first().locator("svg").count(), 0, "a sent one has no tick");
     const where = await page.evaluate(() => [document.querySelector('[data-testid="my-remarks"]').getBoundingClientRect().top, document.querySelector('[data-testid="my-remark-line"]').getBoundingClientRect().top, document.querySelector('[data-testid="my-not-counted"]').getBoundingClientRect().bottom]);
     assert.ok(where[0] >= where[2] && where[1] > where[0], "«Замечания» are under «Не вошли», the link is under them");
     await noSideways(page);
     await shot(page, "P6g-trace", { asIs: true });
+    await shot(page, "P6-remarks-block", { asIs: true });
     assert.deepEqual(clean(errors), []);
     await page.close();
   });
@@ -373,13 +385,14 @@ test("P6g: the remark about a lesson of «Не вошли в зарплату» 
   raw.remarks = [{ ...body("owner_list_of_teacher_A").items[1], group_id: unmarked.group_id, date: unmarked.date, lesson_id: unmarked.lesson_id, group_name: unmarked.group_name }].map(({ id, month, group_id, date, lesson_id, group_name, start, end, text, status, sent_on, reply, resolved_on }) => ({ id, month, group_id, date, lesson_id, group_name, start, end, text, status, sent_on, reply, resolved_on }));
   const { page } = await open(stand(raw));
   const row = page.getByTestId("my-not-counted").locator("li").filter({ hasText: "пт, 20.11" });
-  assert.equal(plain(await row.getByTestId("my-remark-trace").innerText()), "Замечание отправлено 26.11");
-  assert.equal(await page.getByTestId("my-remarks").count(), 0, "found - not in the block");
+  assert.equal(plain(await row.getByTestId("my-remark-trace").innerText()), "замечание отправлено");
+  assert.equal(await page.getByTestId("my-remarks").count(), 1, "the block holds ALL remarks of the month, this one too");
+  assert.equal(plain(await page.getByTestId("my-remarks").locator("h2").innerText()), "Замечания · 1");
   await page.close();
 });
 
 for (const width of WIDTHS) {
-  test(`P6d ${width}: the closed remark: «Разобрано 26.11: Проверили: урок в расчёте» under its lesson; without a reply - «Разобрано 26.11»; a long reply wraps and breaks nothing; the reply is TEXT, never markup`, async () => {
+  test(`P6d ${width}: the closed remark: under its lesson only «замечание разобрано» (the long reply does not grow the row); in the block «Разобрано 27.11» with a tick in the main tone, the reply of the centre on a line of its own (text-sm), the date small; the reply is TEXT, never markup; a sent one is quieter`, async () => {
     const raw = profiles.resolved();
     const hostile = "<img src=x onerror=\"window.__hacked=1\"> " + "Очень-длинный-ответ-без-пробелов-".repeat(8) + " и ещё слова, которые переносятся на следующую строку";
     raw.remarks[0] = { ...raw.remarks[0], status: "resolved", reply: hostile, resolved_on: "2026-11-27" };
@@ -387,8 +400,22 @@ for (const width of WIDTHS) {
     await page.getByTestId("my-group-toggle").first().click();
     await page.getByTestId("my-lesson-row").first().waitFor();
     const wed = page.getByTestId("my-lesson-row").filter({ hasText: "ср, 04.11" });
-    assert.equal(plain(await wed.getByTestId("my-remark-trace").innerText()), "Разобрано 26.11: Проверили: урок в расчёте");
-    assert.equal(await page.getByTestId("my-remark-row").getByTestId("my-remark-trace").innerText().then(plain), `Разобрано 27.11: ${plain(hostile)}`);
+    assert.equal(plain(await wed.getByTestId("my-remark-trace").innerText()), "замечание разобрано");
+    assert.doesNotMatch(await wed.innerText(), /Проверили/, "the reply is read in the block only");
+    const free = page.getByTestId("my-remark-row").filter({ hasText: "Урока нет в списке" });
+    const state = free.getByTestId("my-remark-state");
+    assert.equal(plain(await state.innerText()), "Разобрано 27.11");
+    assert.equal(await state.locator("svg").count(), 1, "a small tick");
+    assert.equal(plain(await free.getByTestId("my-remark-reply").innerText()), plain(hostile));
+    assert.match(await free.getByTestId("my-remark-reply").getAttribute("class"), /text-sm/);
+    const tone = await page.evaluate(() => {
+      const color = (node) => getComputedStyle(node).color;
+      const row = [...document.querySelectorAll('[data-testid="my-remark-row"]')][0];
+      const done = row.querySelector('[data-testid="my-remark-state"]');
+      return { done: color(done.querySelector("span")), date: getComputedStyle(done.querySelector("[data-testid=my-remark-day]")).fontSize, text: getComputedStyle(row.querySelector('[data-testid="my-remark-reply"]')).fontSize, bg: getComputedStyle(done).backgroundColor };
+    });
+    assert.ok(parseFloat(tone.date) < parseFloat(tone.text), `the date is smaller than the reply (${tone.date} < ${tone.text})`);
+    assert.equal(tone.bg, "rgba(0, 0, 0, 0)", "no fill");
     assert.equal(await page.locator("main img").count(), 0);
     assert.equal(await page.evaluate(() => window.__hacked), undefined);
     await noSideways(page);
@@ -398,21 +425,38 @@ for (const width of WIDTHS) {
     const second = await open(stand(noReply), { width });
     await second.page.getByTestId("my-group-toggle").first().click();
     await second.page.getByTestId("my-lesson-row").first().waitFor();
-    assert.equal(plain(await second.page.getByTestId("my-lesson-row").filter({ hasText: "ср, 04.11" }).getByTestId("my-remark-trace").innerText()), "Разобрано 26.11");
+    assert.equal(plain(await second.page.getByTestId("my-lesson-row").filter({ hasText: "ср, 04.11" }).getByTestId("my-remark-trace").innerText()), "замечание разобрано");
+    assert.equal(await second.page.getByTestId("my-remark-row").filter({ hasText: "Математика 7 · ср, 04.11" }).getByTestId("my-remark-reply").count(), 0, "no reply - no line of it");
     assert.deepEqual(clean(errors), []);
     await second.page.close();
     await page.close();
   });
 }
 
-test("P6d: the remark whose lesson is not in the profile any more stands in the block with the group and the day of its snapshot; a closed one says its state and reply", async () => {
+test("a closed remark is in the main tone and a sent one is muted (the colours differ; no green fill)", async () => {
+  const raw = profiles.resolved();
+  raw.remarks[0] = { ...raw.remarks[0], status: "open", reply: null, resolved_on: null };
+  const { page } = await open(stand(raw));
+  const colors = await page.evaluate(() => [...document.querySelectorAll('[data-testid="my-remark-row"]')].map((row) => {
+    const state = row.querySelector('[data-testid="my-remark-state"]');
+    return { status: row.dataset.status, color: getComputedStyle(state.querySelector("span")).color, bg: getComputedStyle(state).backgroundColor };
+  }));
+  const [sent, done] = [colors.find((item) => item.status === "open"), colors.find((item) => item.status === "resolved")];
+  assert.notEqual(sent.color, done.color);
+  assert.deepEqual([sent.bg, done.bg], ["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
+  await page.close();
+});
+
+test("P6d: the remark whose lesson is not in the profile any more stands in the block with the group and the day of its snapshot (the title is the same as before the lesson fell out); no trace under any lesson", async () => {
   const raw = profiles.resolved();
   raw.groups[0].lessons = raw.groups[0].lessons.filter((lesson) => lesson.date !== "2026-11-04");
   raw.groups[0].lessons_count = raw.groups[0].lessons.length;
   const { page } = await open(stand(raw));
   await page.getByTestId("my-remarks").waitFor();
   assert.deepEqual(await texts(page, "my-remark-title"), ["Урока нет в списке", "Математика 7 · ср, 04.11 · 17:00"]);
-  assert.deepEqual(await texts(page, "my-remark-trace"), ["Замечание отправлено 26.11", "Разобрано 26.11: Проверили: урок в расчёте"]);
+  assert.deepEqual(await texts(page, "my-remark-state"), ["Замечание отправлено 26.11", "Разобрано 26.11"]);
+  assert.deepEqual(await texts(page, "my-remark-reply"), ["Проверили: урок в расчёте"]);
+  assert.equal(await page.getByTestId("my-remark-trace").count(), 0);
   await page.close();
 });
 
@@ -420,6 +464,7 @@ test("the teacher sees ONLY his remarks: the profile of another teacher carries 
   const { page } = await open(stand(profiles.other()));
   await page.getByTestId("my-profile-summary").waitFor();
   assert.equal(await page.getByTestId("my-remark-trace").count(), 1);
+  assert.equal(plain(await page.getByTestId("my-remarks").locator("h2").innerText()), "Замечания · 1", "the block holds the remark of a lesson too");
   await page.close();
 });
 
@@ -431,7 +476,7 @@ test("the close of the window after a success: the lesson that had a remark can 
   await write(page, "Проверьте, пожалуйста");
   await page.getByTestId("my-remark-send").click();
   await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
-  await page.getByTestId("my-remark-trace").first().waitFor();
+  await page.getByTestId("my-remark-state").first().waitFor();
   await openWindow(page, { list: true });
   const disabled = await page.getByRole("option", { name: /^Математика 7 · ср, 04.11/ }).getAttribute("aria-disabled");
   assert.equal(disabled, "true");
@@ -458,5 +503,43 @@ test("the window is a dialog the keyboard can leave: Escape closes it, nothing i
   await page.keyboard.press("Escape");
   await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
   assert.equal(posts(calls).length, 0);
+  await page.close();
+});
+
+// ── the focus and the keyboard of the window ───────────────────────────────────────────────────────
+
+for (const width of WIDTHS) {
+  test(`${width}: the window opens with the focus on the choice of the lesson (not in the text field: no keyboard on a phone)`, async () => {
+    const { page } = await open(stand(profiles.none()), { width });
+    await openWindow(page);
+    await page.waitForTimeout(150);
+    assert.deepEqual(await page.evaluate(() => [document.activeElement && document.activeElement.getAttribute("data-testid"), document.activeElement && document.activeElement.tagName]), ["my-remark-lesson", "BUTTON"]);
+    await page.close();
+  });
+}
+
+test("a lesson that cannot be chosen is `aria-disabled` and never takes the focus of the list: the arrows, Home and End and the mouse skip it", async () => {
+  const { page } = await open(stand(profiles.open()));
+  await openWindow(page);
+  await page.getByTestId("my-remark-lesson").press("ArrowDown");
+  const state = () => page.evaluate(() => {
+    const trigger = document.querySelector('[data-testid="my-remark-lesson"]');
+    const active = document.getElementById(trigger.getAttribute("aria-activedescendant") || "");
+    const options = [...document.querySelectorAll('[role="option"]')];
+    return { index: options.indexOf(active), disabled: active ? active.getAttribute("aria-disabled") === "true" : null };
+  });
+  const seen = [];
+  for (let step = 0; step < 17; step += 1) { seen.push(await state()); await page.keyboard.press("ArrowDown"); }
+  assert.ok(seen.every((item) => item.disabled === false), JSON.stringify(seen));
+  assert.deepEqual(seen.slice(0, 4).map((item) => item.index), [0, 1, 3, 4], "the third lesson (23.11) waits for the centre: skipped");
+  assert.ok(!seen.some((item) => item.index === 14), "the lesson with a remark is skipped too");
+  for (const key of ["Home", "End", "ArrowUp"]) { await page.keyboard.press(key); assert.equal((await state()).disabled, false, key); }
+  const disabledOption = page.getByRole("option").nth(2);
+  await disabledOption.hover();
+  await page.mouse.move(1, 1);
+  await disabledOption.hover();
+  assert.notEqual((await state()).index, 2, "the mouse does not put the focus on a disabled lesson");
+  await disabledOption.click({ force: true });
+  assert.match(await text(page, "my-remark-lesson"), /Выберите урок/, "a click on it chooses nothing");
   await page.close();
 });

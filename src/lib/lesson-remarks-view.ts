@@ -64,30 +64,28 @@ export const remarkLessonKey = (remark: Pick<ProfileRemark, "groupId" | "date" |
   remark.groupId && remark.date && remark.lessonId ? lessonKey(remark.groupId, remark.date, remark.lessonId) : null;
 
 export interface RemarkPlacement {
-  /** The remarks of the lessons the profile shows, by `lessonKey` (the trace under the lesson); newest first inside a lesson. */
+  /** The remarks of the lessons the profile shows, by `lessonKey` (the short mark under the lesson); newest first inside a lesson. */
   byLesson: Map<string, ProfileRemark[]>;
-  /** The block «Замечания»: the remarks with no lesson and those whose lesson is not in the profile any more; newest first. */
-  loose: ProfileRemark[];
+  /** The block «Замечания»: ALL the remarks of the month (with a lesson and without), newest first - the one place where the answers are read. */
+  all: ProfileRemark[];
 }
 
-/** Which remark stands under its lesson and which in the block at the bottom of the tab. */
+/** Which remark stands under its lesson (a short mark) and the whole list for the block at the bottom of the tab. */
 export function placeRemarks(profile: Pick<MyPayrollProfile, "groups" | "notCounted" | "remarks">): RemarkPlacement {
   const shown = new Set<string>();
   for (const group of profile.groups) if (group.groupId) for (const lesson of group.lessons) shown.add(lessonKey(group.groupId, lesson.date, lesson.lessonId));
   for (const item of profile.notCounted ?? []) if (item.groupId) shown.add(lessonKey(item.groupId, item.date, item.lessonId));
   const byLesson = new Map<string, ProfileRemark[]>();
-  const loose: ProfileRemark[] = [];
-  const newest = [...profile.remarks].sort((a, b) => b.sentOn.localeCompare(a.sentOn));
-  for (const remark of newest) {
+  const all = [...profile.remarks].sort((a, b) => b.sentOn.localeCompare(a.sentOn));
+  for (const remark of all) {
     const key = remarkLessonKey(remark);
     if (key && shown.has(key)) byLesson.set(key, [...(byLesson.get(key) ?? []), remark]);
-    else loose.push(remark);
   }
-  return { byLesson, loose };
+  return { byLesson, all };
 }
 
-/** The first line of a remark of the block «Замечания»: «Урока нет в списке» or the group and the day of the snapshot. */
-export function looseRemarkTitle(remark: Pick<ProfileRemark, "date" | "start" | "groupName">): string {
+/** The first line of a remark (the block «Замечания», the window of the owner): «Урока нет в списке» or the group and the day of the snapshot. */
+export function remarkTitle(remark: Pick<ProfileRemark, "date" | "start" | "groupName">): string {
   if (!remark.date) return NO_LESSON_LABEL;
   return [remark.groupName, lessonStamp(remark.date, remark.start)].filter(Boolean).join(" · ");
 }

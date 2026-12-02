@@ -117,7 +117,7 @@ function ProfileBody({ profile, onRemarkSent }: { profile: MyPayrollProfile; onR
   const today = formatBusinessDate();
   const tail = (
     <>
-      <MyPayrollRemarks items={placement.loose} />
+      <MyPayrollRemarks items={placement.all} />
       {canWriteAbout(profile.month, today) && <RemarkLink onOpen={() => setWriting(true)} />}
       {writing && <RemarkDialog profile={profile} onClose={() => setWriting(false)} onSent={onRemarkSent} />}
     </>

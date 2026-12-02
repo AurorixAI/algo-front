@@ -1,11 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Check } from "lucide-react";
 import { orgApi } from "@/lib/api";
 import { newIdempotencyKey } from "@/lib/idempotency-key";
 import { formatMoney } from "@/lib/payments";
-import { clipRemarkText, REMARK_MAX, remarkCounter, remarkOf, remarkStateLine, remarkTextOk, refusalOf, type ProfileRemark, type RemarkRefusal } from "@/lib/lesson-remarks";
-import { lessonChoices, looseRemarkTitle, NO_LESSON_VALUE } from "@/lib/lesson-remarks-view";
+import { clipRemarkText, REMARK_MAX, remarkCounter, remarkMark, remarkOf, remarkStateParts, remarkTextOk, refusalOf, type ProfileRemark, type RemarkRefusal } from "@/lib/lesson-remarks";
+import { lessonChoices, NO_LESSON_VALUE, remarkTitle } from "@/lib/lesson-remarks-view";
 import type { MyPayrollProfile } from "@/lib/my-payroll-profile";
 import { Modal } from "@/components/ui/modal";
 import { ModalActions } from "@/components/ui/modal-actions";
@@ -19,9 +20,30 @@ export const REMARKS_ID = "my-remarks";
 /** What the window says while the server's limit of the day is used up and the profile says so before any try (`remarks_left_today` is 0): the server's own phrase comes with its refusal. */
 export const LIMIT_TEXT = "Предел замечаний на сегодня исчерпан. Попробуйте завтра.";
 
-/** The trace of a remark under its lesson: one quiet line, long reply wraps (the text is text, never markup). */
+/** The short mark of a remark under its lesson: «замечание отправлено» (quiet) / «замечание разобрано» (the main tone, a tick) - no text, no reply: a long answer must not grow the row of a lesson; it is read in the block «Замечания». */
 export function RemarkTrace({ remark }: { remark: ProfileRemark }) {
-  return <p className="min-w-0 break-words text-xs leading-5 text-slate-600" data-testid="my-remark-trace" data-status={remark.status}>{remarkStateLine(remark)}</p>;
+  const done = remark.status === "resolved";
+  return (
+    <p className={`flex min-w-0 items-center gap-1 text-xs leading-5 ${done ? "font-medium text-slate-800" : "text-slate-600"}`} data-testid="my-remark-trace" data-status={remark.status}>
+      {done && <Check className="h-3 w-3 shrink-0" aria-hidden="true" />}
+      <span className="min-w-0 break-words">{remarkMark(remark)}</span>
+    </p>
+  );
+}
+
+/** The state of a remark in the block: «Замечание отправлено 26.11» - quiet; «✓ Разобрано 27.11» - the main tone with a small tick (no fill), the date small; the answer of the centre is a line of its own (the owner's words, as TEXT). */
+function RemarkState({ remark }: { remark: ProfileRemark }) {
+  const state = remarkStateParts(remark);
+  return (
+    <>
+      <p className="flex min-w-0 flex-wrap items-center gap-x-1.5" data-testid="my-remark-state" data-status={remark.status}>
+        {state.done && <Check className="h-3.5 w-3.5 shrink-0 text-slate-900" aria-hidden="true" />}
+        <span className={state.done ? "text-sm font-medium text-slate-900" : "text-xs text-slate-600"}>{state.label}</span>
+        <span className="text-xs text-slate-600" data-testid="my-remark-day">{state.day}</span>
+      </p>
+      {state.reply && <p className="min-w-0 whitespace-pre-wrap break-words text-sm text-slate-800" data-testid="my-remark-reply">{state.reply}</p>}
+    </>
+  );
 }
 
 /** «Нашли неточность? Сообщить центру» - ONE quiet line on the page (never in the rows of the lessons); the window chooses the lesson. */
@@ -34,18 +56,18 @@ export function RemarkLink({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-/** «Замечания»: the remarks with no lesson and the ones whose lesson the profile does not show any more - the title of a row is «Урока нет в списке» or the group and the day of the snapshot. */
+/** «Замечания · N»: ALL the remarks of the month, the newest first - the one place where the answers are read.  A row: the lesson of the snapshot («Математика 7 · пн, 20.11 · 17:00») or «Урока нет в списке», the text, the state. */
 export function MyPayrollRemarks({ items }: { items: ProfileRemark[] }) {
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="my-remarks-title" id={REMARKS_ID} data-testid="my-remarks" className="space-y-2">
-      <h2 id="my-remarks-title" className="text-base font-semibold text-slate-900">Замечания</h2>
+      <h2 id="my-remarks-title" className="text-base font-semibold text-slate-900">{`Замечания · ${items.length}`}</h2>
       <ul className="divide-y divide-slate-100 overflow-hidden rounded-card border border-slate-200 bg-white">
         {items.map((remark) => (
           <li key={remark.id} data-testid="my-remark-row" data-status={remark.status} className="grid gap-1 px-4 py-3">
-            <p className="min-w-0 break-words text-sm font-medium text-slate-900" data-testid="my-remark-title">{looseRemarkTitle(remark)}</p>
+            <p className="min-w-0 break-words text-sm font-medium text-slate-900" data-testid="my-remark-title">{remarkTitle(remark)}</p>
             <p className="min-w-0 whitespace-pre-wrap break-words text-sm text-slate-800" data-testid="my-remark-text">{remark.text}</p>
-            <RemarkTrace remark={remark} />
+            <RemarkState remark={remark} />
           </li>
         ))}
       </ul>
@@ -103,11 +125,11 @@ export function RemarkDialog({ profile, onClose, onSent }: { profile: MyPayrollP
     >
       <div className="space-y-4" data-testid="my-remark-dialog">
         {limit ? (
-          <Notice variant="error" testId="my-remark-limit">{refusal?.limit ? refusal.message : LIMIT_TEXT}</Notice>
+          <Notice variant="info" testId="my-remark-limit">{refusal?.limit ? refusal.message : LIMIT_TEXT}</Notice>
         ) : (
           <>
             {refusal && <Notice variant="error" testId="my-remark-refusal">{refusal.message}</Notice>}
-            <div>
+            <div data-initial-focus>
               <label htmlFor="my-remark-lesson" className="mb-1.5 block text-sm font-medium text-slate-700">Урок</label>
               <Select
                 id="my-remark-lesson"

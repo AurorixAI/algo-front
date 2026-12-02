@@ -5,9 +5,11 @@ import { expectNoHorizontalScroll, pickOption } from "../support/ui";
 
 /**
  * TEACHER-PAYROLL step 2 «Сообщить о неточности», the whole way on the real stack (written for the lead's run; NOT run by the executor):
- *   the teacher held a lesson -> «Моя зарплата» -> the month -> «Нашли неточность? Сообщить центру» -> the lesson + the text -> «Отправить» -> the quiet trace «Замечание отправлено ДД.ММ» ->
- *   the owner: the row of the teacher says «1 замечание» -> the window «Замечания преподавателя» says the lesson and «Сейчас в зарплате: …» -> a reply + «Разобрано» -> the card goes to the folded closed ones,
- *   the counter is gone WITHOUT reloading the page -> the teacher reads «Разобрано ДД.ММ: <ответ>» under the same lesson.
+ *   the teacher held a lesson -> «Моя зарплата» -> the month -> «Нашли неточность? Сообщить центру» (the focus is on the choice of the lesson) -> the lesson + the text -> «Отправить» -> the short mark «замечание отправлено»
+ *   under the lesson and the block «Замечания · 1» («Замечание отправлено ДД.ММ») ->
+ *   the owner: the row of the teacher says «1 замечание ›» -> the window «Замечания преподавателя» says the lesson and «Сейчас в зарплате: …», one line of actions («Разобрано» · «Добавить ответ») -> «Добавить ответ» opens the field,
+ *   «Разобрано» becomes the main button -> the reply + «Разобрано» -> the card goes to the folded closed ones, the counter is gone WITHOUT reloading the page ->
+ *   the teacher reads «Разобрано ДД.ММ» and the reply of the centre in the block «Замечания · 1»; under the lesson only «замечание разобрано».
  * The server needed: auth-service-tp on c29d087 (branch teacher-payroll-remarks) with the migration rm1a2b3c4d5e applied.  The same way at a phone width (@mobile).
  */
 const TEXT = "Урок был, но в расчёте его, кажется, нет — проверьте, пожалуйста";
@@ -34,20 +36,23 @@ async function wholeWay(org: Org, signIn: (s: import("../support/api").Session) 
   const dialog = teacherPage.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Сообщить о неточности" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Отправить" })).toBeDisabled();
+  await expect(teacherPage.getByTestId("my-remark-lesson")).toBeFocused();
   await pickOption(teacherPage, teacherPage.getByTestId("my-remark-lesson"), new RegExp(`^${group.name}`));
   await dialog.getByLabel("Что не так").fill(TEXT);
   await expect(dialog).toContainText(`${Array.from(TEXT).length} из 500`);
   await dialog.getByRole("button", { name: "Отправить" }).click();
   await expect(teacherPage.getByTestId("my-remark-dialog")).toHaveCount(0);
   await teacherPage.getByTestId("my-group-toggle").first().click();
-  await expect(teacherPage.getByTestId("my-remark-trace")).toHaveText(/^Замечание отправлено \d{2}\.\d{2}$/);
+  await expect(teacherPage.getByTestId("my-remark-trace")).toHaveText("замечание отправлено");
+  await expect(teacherPage.getByTestId("my-remarks").getByRole("heading")).toHaveText("Замечания · 1");
+  await expect(teacherPage.getByTestId("my-remark-state")).toHaveText(/^Замечание отправлено \d{2}\.\d{2}$/);
   await expectNoHorizontalScroll(teacherPage);
 
   // --- the owner: the quiet counter, the window, the reply
   const ownerPage = await signIn(org.owner);
   await ownerPage.goto(`/owner/payroll?month=${month}`);
-  const counter = ownerPage.getByRole("button", { name: new RegExp(`1 замечание: .*${teacher.lastName ?? "Замечаев"}`) });
-  await expect(counter).toHaveText("1 замечание");
+  const counter = ownerPage.getByRole("button", { name: new RegExp(`^Замечания преподавателя .*${teacher.lastName ?? "Замечаев"}.*: 1$`) });
+  await expect(counter).toHaveText("1 замечание ›");
   await counter.click();
   const window = ownerPage.getByRole("dialog");
   await expect(window.getByRole("heading", { name: "Замечания преподавателя" })).toBeVisible();
@@ -57,7 +62,11 @@ async function wholeWay(org: Org, signIn: (s: import("../support/api").Session) 
   await expect(card.getByTestId("owner-remark-meta")).toContainText("Сейчас в зарплате:");
   await expect(card.getByTestId("owner-remark-text")).toHaveText(TEXT);
   await expect(card.getByTestId("owner-remark-journal")).toHaveAttribute("href", new RegExp(`/owner/groups/${group.id}\\?tab=attendance`));
-  await card.getByLabel("Ответ преподавателю (необязательно)").fill(REPLY);
+  await expect(card.getByTestId("owner-remark-reply")).toHaveCount(0);   // the reply field waits for «Добавить ответ»
+  await expect(card.getByTestId("owner-remark-resolve")).toHaveAttribute("data-variant", "secondary");
+  await card.getByTestId("owner-remark-add-reply").click();
+  await expect(card.getByTestId("owner-remark-resolve")).toHaveAttribute("data-variant", "primary");
+  await card.getByLabel("Ответ преподавателю").fill(REPLY);
   await card.getByTestId("owner-remark-resolve").click();
   await expect(window.getByTestId("owner-remarks-none")).toHaveText("Открытых замечаний нет");
   await expect(window.getByTestId("owner-remarks-closed").locator("summary")).toHaveText(/^Разобранные · 1/);
@@ -67,7 +76,9 @@ async function wholeWay(org: Org, signIn: (s: import("../support/api").Session) 
   // --- the teacher reads the answer
   await teacherPage.reload();
   await teacherPage.getByTestId("my-group-toggle").first().click();
-  await expect(teacherPage.getByTestId("my-remark-trace")).toHaveText(new RegExp(`^Разобрано \\d{2}\\.\\d{2}: ${REPLY}$`));
+  await expect(teacherPage.getByTestId("my-remark-trace")).toHaveText("замечание разобрано");
+  await expect(teacherPage.getByTestId("my-remark-state")).toHaveText(/^Разобрано \d{2}\.\d{2}$/);
+  await expect(teacherPage.getByTestId("my-remark-reply")).toHaveText(REPLY);
   await expectNoHorizontalScroll(teacherPage);
 }
 

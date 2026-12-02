@@ -108,11 +108,21 @@ test("a month with no lessons (no rate): only «Урока нет в списк�
 
 // ── the trace: which remark stands under its lesson, which in the block ─────────────────────────────────
 
-test("the trace: the remark of a lesson of the profile stands under it (the key is group + date + lesson), the one without a lesson stands in the block «Замечания»", () => {
+test("the trace: the remark of a lesson of the profile stands under it (the key is group + date + lesson); the block «Замечания» holds ALL the remarks of the month, the one of a lesson too", () => {
   const profile = P.normalizeProfile(profiles.open());
   const place = V.placeRemarks(profile);
   assert.deepEqual([...place.byLesson.keys()], [MATH_WED]);
-  assert.deepEqual(place.loose.map((remark) => V.looseRemarkTitle(remark)), ["Урока нет в списке"]);
+  assert.deepEqual(place.all.map((remark) => V.remarkTitle(remark)).sort(), ["Математика 7 · ср, 04.11 · 17:00", "Урока нет в списке"]);
+});
+
+test("the block of the remarks: the newest first (by the day of sending), one of equal days keeps the order of the server", () => {
+  const raw = profiles.open();
+  raw.remarks[0].sent_on = "2026-11-20";
+  raw.remarks[1].sent_on = "2026-11-28";
+  const place = V.placeRemarks(P.normalizeProfile(raw));
+  assert.deepEqual(place.all.map((remark) => remark.sentOn), ["2026-11-28", "2026-11-20"]);
+  raw.remarks[0].sent_on = raw.remarks[1].sent_on = "2026-11-28";
+  assert.deepEqual(V.placeRemarks(P.normalizeProfile(raw)).all.map((remark) => remark.id), P.normalizeProfile(raw).remarks.map((remark) => remark.id));
 });
 
 test("the remark whose lesson fell out of the profile (the group was handed to another teacher, the month got old) goes to the block with the group and the day of its SNAPSHOT", () => {
@@ -120,7 +130,7 @@ test("the remark whose lesson fell out of the profile (the group was handed to a
   raw.groups[0].lessons = raw.groups[0].lessons.filter((lesson) => lesson.date !== "2026-11-04");
   const place = V.placeRemarks(P.normalizeProfile(raw));
   assert.equal(place.byLesson.size, 0);
-  assert.deepEqual(place.loose.map((remark) => V.looseRemarkTitle(remark)), ["Урока нет в списке", "Математика 7 · ср, 04.11 · 17:00"]);
+  assert.deepEqual(place.all.map((remark) => V.remarkTitle(remark)), ["Урока нет в списке", "Математика 7 · ср, 04.11 · 17:00"]);
 });
 
 test("two remarks about one lesson (the first was closed, the second is new): both stand under the lesson, the newest first", () => {
@@ -130,12 +140,14 @@ test("two remarks about one lesson (the first was closed, the second is new): bo
   assert.deepEqual(place.byLesson.get(MATH_WED).map((remark) => remark.id), ["second", "cda6f4ab-3167-44e6-b265-639f239a5031"]);
 });
 
-test("the words of the state: «Замечание отправлено 26.11» / «Разобрано 26.11: ответ» / «Разобрано 26.11»; the reply is the owner's words as they are", () => {
-  const [open, , closed] = [P.normalizeProfile(profiles.open()).remarks[1], null, P.normalizeProfile(profiles.resolved()).remarks[1]];
-  assert.equal(L.remarkStateLine(open), "Замечание отправлено 26.11");
-  assert.equal(L.remarkStateLine(closed), "Разобрано 26.11: Проверили: урок в расчёте");
-  assert.equal(L.remarkStateLine({ ...closed, reply: null }), "Разобрано 26.11");
-  assert.equal(L.remarkStateLine({ ...closed, reply: "<b>да</b> & «нет»" }), "Разобрано 26.11: <b>да</b> & «нет»");
+test("the words of the state: «Замечание отправлено» + 26.11 / «Разобрано» + 26.11 and the reply as a line of its own (the owner's words as they are); the short mark of a lesson has no day and no reply", () => {
+  const [open, closed] = [P.normalizeProfile(profiles.open()).remarks[1], P.normalizeProfile(profiles.resolved()).remarks[1]];
+  assert.deepEqual(L.remarkStateParts(open), { done: false, label: "Замечание отправлено", day: "26.11", reply: null });
+  assert.deepEqual(L.remarkStateParts(closed), { done: true, label: "Разобрано", day: "26.11", reply: "Проверили: урок в расчёте" });
+  assert.deepEqual(L.remarkStateParts({ ...closed, reply: null }), { done: true, label: "Разобрано", day: "26.11", reply: null });
+  assert.equal(L.remarkStateParts({ ...closed, reply: "<b>да</b> & «нет»" }).reply, "<b>да</b> & «нет»");
+  assert.equal(L.remarkMark(open), "замечание отправлено");
+  assert.equal(L.remarkMark(closed), "замечание разобрано");
 });
 
 // ── which months may be written about (LESSONS 212: the last days of a month and the 1st) ────────────────
@@ -219,9 +231,9 @@ test("the signal over the months: the real answer is one month with 2 open; mont
   for (const bad of [null, {}, [], { items: "x" }]) assert.equal(L.normalizeRemarkMonths(bad), null);
 });
 
-test("the line over the other months: the open month of the page is not repeated; «2 · Ноябрь» (the year only for another year); nothing for none", () => {
+test("the line over the other months: the open month of the page is not repeated; «Ноябрь — 2» (the year only for another year); nothing for none", () => {
   const months = L.normalizeRemarkMonths({ items: [{ month: "2026-11", open: 2 }, { month: "2026-12", open: 1 }, { month: "2025-12", open: 4 }] });
-  assert.deepEqual(L.remarkMonthParts(months, "2026-12", "2026-12-02"), [{ month: "2025-12", text: "4 · Декабрь 2025" }, { month: "2026-11", text: "2 · Ноябрь" }]);
+  assert.deepEqual(L.remarkMonthParts(months, "2026-12", "2026-12-02"), [{ month: "2025-12", text: "Декабрь 2025 — 4" }, { month: "2026-11", text: "Ноябрь — 2" }]);
   assert.deepEqual(L.remarkMonthParts(months, "2026-11", "2026-12-02").map((part) => part.month), ["2025-12", "2026-12"]);
   assert.deepEqual(L.remarkMonthParts(null, "2026-11", "2026-12-02"), []);
   assert.deepEqual(L.remarkMonthParts([{ month: "2026-11", open: 2 }], "2026-11", "2026-12-02"), []);

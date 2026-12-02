@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { orgApi } from "@/lib/api";
 import { formatDayMonthRu } from "@/lib/business-time";
-import { clipRemarkText, normalizeOwnerRemark, normalizeOwnerRemarks, REMARK_MAX, REMARK_RESOLVE_FALLBACK, remarkMonthParts, remarksCountText, refusalOf, type OwnerRemark, type OwnerRemarks, type RemarkMonth } from "@/lib/lesson-remarks";
-import { looseRemarkTitle } from "@/lib/lesson-remarks-view";
+import { clipRemarkText, normalizeOwnerRemark, normalizeOwnerRemarks, REMARK_MAX, REMARK_RESOLVE_FALLBACK, remarkCounter, remarkMonthParts, remarksCountText, refusalOf, type OwnerRemark, type OwnerRemarks, type RemarkMonth } from "@/lib/lesson-remarks";
+import { remarkTitle } from "@/lib/lesson-remarks-view";
 import { lessonHref } from "@/lib/one-off";
 import { monthTitle, openRemarksOf, type PayrollMonthTeacher } from "@/lib/payroll";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,8 @@ import { ModalActions } from "@/components/ui/modal-actions";
 import { Notice } from "@/components/ui/notice";
 import { Textarea } from "@/components/ui/textarea";
 
-/** The quiet counter of the row of a teacher (not amber: nothing is urgent): «1 замечание», a button that opens the window.  Nothing is drawn for 0. */
+/** The counter of the row of a teacher: «2 замечания ›» - a link-button in the tone of the links of the page (not grey, not amber: nothing is urgent, but it is plainly pressable), in the block of the caption of the row.  Nothing is drawn for 0.
+ *  A phone: the 44 px zone grows DOWN from the text (over the empty padding of the card), so no empty gap stands between the caption and the counter. */
 export function RemarksCounter({ teacher, onOpen }: { teacher: Pick<PayrollMonthTeacher, "open_remarks" | "teacher_name">; onOpen: () => void }) {
   const count = openRemarksOf(teacher);
   if (count === 0) return null;
@@ -24,21 +25,21 @@ export function RemarksCounter({ teacher, onOpen }: { teacher: Pick<PayrollMonth
       type="button"
       onClick={onOpen}
       data-testid="teacher-remarks"
-      aria-label={`${remarksCountText(count)}: ${teacher.teacher_name ?? ""}`}
-      className="-mx-2 mt-0.5 inline-flex min-h-[44px] items-center rounded-lg px-2 text-xs text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 md:min-h-6"
+      aria-label={`Замечания преподавателя ${teacher.teacher_name ?? ""}: ${count}`}
+      className="-mx-2 mt-0.5 inline-flex min-h-[44px] items-start rounded-lg px-2 pt-0.5 text-xs font-semibold text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 max-md:relative max-md:z-10 max-md:-mb-7 md:min-h-6 md:items-center md:pt-0"
     >
-      {remarksCountText(count)}
+      <span data-testid="teacher-remarks-text">{remarksCountText(count)}<span aria-hidden="true"> ›</span></span>
     </button>
   );
 }
 
-/** The calm line about the OTHER months (the owner who opened one month must not miss the remarks of another): «Замечания преподавателей: 2 · Ноябрь», every month is a link to it. */
+/** The line about the OTHER months (the owner who opened one month must not miss the remarks of another): «Есть замечания за другие месяцы: Октябрь — 3», every month is a link to it (the oldest first; a link as «Отметить»). */
 export function OtherMonthsRemarks({ months, current, today, onOpenMonth }: { months: ReadonlyArray<RemarkMonth> | null; current: string; today: string; onOpenMonth: (month: string) => void }) {
   const parts = remarkMonthParts(months, current, today);
   if (parts.length === 0) return null;
   return (
     <p role="status" data-testid="remark-months-line" className="flex flex-wrap items-center gap-x-2 text-sm text-slate-600">
-      <span>Замечания преподавателей:</span>
+      <span>Есть замечания за другие месяцы:</span>
       {parts.map((part) => (
         <button
           key={part.month}
@@ -57,12 +58,15 @@ export function OtherMonthsRemarks({ months, current, today, onOpenMonth }: { mo
 
 const NOW_IN_PAY = "Сейчас в зарплате: ";
 
-/** One remark of the window: the lesson of the snapshot, «Сейчас в зарплате: …» (the server's words), the text, the link to the journal, the reply field and «Разобрано» (an open one) / the reply and the day (a closed one). */
+/** One remark of the window: the lesson of the snapshot, «Сейчас в зарплате: …» (the server's words), the text, the link to the journal and ONE line of actions - the quiet «Разобрано» and the link «Добавить ответ» (it opens the field «Ответ преподавателю»; then «Разобрано» is the main button and sends the reply with the closing) - for an open one; the reply and the day for a closed one. */
 function RemarkCard({ remark, onResolved }: { remark: OwnerRemark; onResolved: (closed: OwnerRemark) => void }) {
   const [reply, setReply] = useState("");
+  /** The reply field is not drawn until it is asked for («Добавить ответ»): a card is the remark and one line of actions, not a wall of fields. */
+  const [replying, setReplying] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sending = useRef(false);
+  const focused = useRef(false);
   const open = remark.status === "open";
 
   const resolve = async () => {
@@ -71,7 +75,7 @@ function RemarkCard({ remark, onResolved }: { remark: OwnerRemark; onResolved: (
     setBusy(true);
     setError(null);
     try {
-      const closed = normalizeOwnerRemark(await orgApi.resolvePayrollRemark(remark.id, reply.trim() || null));
+      const closed = normalizeOwnerRemark(await orgApi.resolvePayrollRemark(remark.id, replying ? reply.trim() || null : null));
       if (!closed) throw new Error(REMARK_RESOLVE_FALLBACK);
       onResolved(closed);
     } catch (cause) {
@@ -84,7 +88,7 @@ function RemarkCard({ remark, onResolved }: { remark: OwnerRemark; onResolved: (
 
   return (
     <li data-testid="owner-remark" data-status={remark.status} className="grid gap-1.5 rounded-card border border-slate-200 bg-white px-4 py-3">
-      <p className="min-w-0 break-words text-sm font-semibold text-slate-900" data-testid="owner-remark-lesson">{looseRemarkTitle(remark)}</p>
+      <p className="min-w-0 break-words text-sm font-semibold text-slate-900" data-testid="owner-remark-lesson">{remarkTitle(remark)}</p>
       <p className="min-w-0 break-words text-xs text-slate-600" data-testid="owner-remark-meta">
         {[remark.nowInPay ? `${NOW_IN_PAY}${remark.nowInPay.text}` : null, `отправлено ${formatDayMonthRu(remark.sentOn)}`].filter(Boolean).join(" · ")}
       </p>
@@ -102,18 +106,32 @@ function RemarkCard({ remark, onResolved }: { remark: OwnerRemark; onResolved: (
       )}
       {open ? (
         <>
-          <Textarea
-            label="Ответ преподавателю (необязательно)"
-            rows={2}
-            value={reply}
-            placeholder="Коротко: что сделали"
-            onChange={(event) => setReply(clipRemarkText(event.target.value))}
-            data-testid="owner-remark-reply"
-            data-max={REMARK_MAX}
-          />
+          {replying && (
+            <Textarea
+              label="Ответ преподавателю"
+              rows={2}
+              value={reply}
+              placeholder="Коротко: что сделали"
+              hint={remarkCounter(reply)}
+              onChange={(event) => setReply(clipRemarkText(event.target.value))}
+              ref={(node) => { if (node && !focused.current) { focused.current = true; node.focus(); } }}
+              data-testid="owner-remark-reply"
+              data-max={REMARK_MAX}
+            />
+          )}
           {error && <Notice variant="error" compact testId="owner-remark-error">{error}</Notice>}
-          <div className="flex justify-end">
-            <Button type="button" variant="primary" size="md" onClick={() => void resolve()} disabled={busy} data-testid="owner-remark-resolve" className="max-md:min-h-[44px] max-sm:w-full">Разобрано</Button>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Button type="button" variant={replying ? "primary" : "secondary"} size="sm" onClick={() => void resolve()} disabled={busy} data-testid="owner-remark-resolve" className="max-md:min-h-[44px]">Разобрано</Button>
+            {!replying && (
+              <button
+                type="button"
+                onClick={() => setReplying(true)}
+                data-testid="owner-remark-add-reply"
+                className="-mx-2 inline-flex min-h-[44px] items-center rounded-lg px-2 text-sm font-semibold text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 md:min-h-8"
+              >
+                Добавить ответ
+              </button>
+            )}
           </div>
         </>
       ) : (

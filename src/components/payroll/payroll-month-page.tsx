@@ -787,11 +787,18 @@ export function TeacherRow({
       </div>
       </DataCell>
 
-      <RowNumbers numbers={numbers} advance={advance || remarkOnly} />
+      {remarkOnly ? (
+        // an author of a remark with no lessons: the name, «Уроков в месяце нет» and the counter - nothing else (no dashes, no status, no «Ведомости нет»); the table keeps its empty cells, a card has none
+        <>
+          {["salary", "paid", "rest", "status", "action"].map((col) => <DataCell key={col} col={col} className="dt-card-hidden"><span /></DataCell>)}
+        </>
+      ) : (
+      <>
+      <RowNumbers numbers={numbers} advance={advance} />
 
       <DataCell col="status">
       <div className="min-w-0 space-y-1">
-        {remarkOnly ? <DataEmpty /> : <RowStatus status={status} hint={advance ? advanceHint(Math.max(0, Math.round(Number(teacher.carry_in) || 0))) : statusHint(teacher.sheet)} name={teacher.teacher_name ?? ""} />}
+        <RowStatus status={status} hint={advance ? advanceHint(Math.max(0, Math.round(Number(teacher.carry_in) || 0))) : statusHint(teacher.sheet)} name={teacher.teacher_name ?? ""} />
         {/* the state of the month, only when it differs from the month's: a small second line */}
         {period && (
           <p data-testid="period-chip" data-tone={period.tone} title={period.hint} className={`text-xs leading-4 ${period.tone === "reopened" ? "font-semibold text-amber-900" : period.tone === "closed" ? "font-medium text-slate-700" : "text-slate-600"}`}>{period.label}</p>
@@ -800,7 +807,7 @@ export function TeacherRow({
       </DataCell>
 
       <DataCell col="action">
-        {advance || remarkOnly ? (
+        {advance ? (
           <p data-testid="teacher-no-sheet" className="text-xs text-slate-600">{NO_SHEET_TEXT}</p>
         ) : (
           <Button
@@ -815,6 +822,8 @@ export function TeacherRow({
           </Button>
         )}
       </DataCell>
+      </>
+      )}
     </DataRow>
     </DataColumns>
   );

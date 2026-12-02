@@ -164,21 +164,30 @@ export function normalizeRemarkMonths(raw: unknown): RemarkMonth[] | null {
 export const otherRemarkMonths = (months: ReadonlyArray<RemarkMonth> | null | undefined, current: string): RemarkMonth[] =>
   (months ?? []).filter((item) => item.month !== current && item.open > 0);
 
-/** The parts of the quiet line over the months: «2 · Ноябрь» with the month to open; the words are the screen's, the numbers the server's. */
+/** The parts of the line over the months: «Октябрь — 3» (the month to open and how many open remarks it holds), oldest first; the words are the screen's, the numbers the server's. */
 export const remarkMonthParts = (months: ReadonlyArray<RemarkMonth> | null | undefined, current: string, today: string): Array<{ month: string; text: string }> =>
-  otherRemarkMonths(months, current).map((item) => ({ month: item.month, text: `${item.open} · ${monthLabel(item.month, today, true)}` }));
+  otherRemarkMonths(months, current).map((item) => ({ month: item.month, text: `${monthLabel(item.month, today, true)} — ${item.open}` }));
 
 // ── the words the screen builds ────────────────────────────────────────────────────────────────────
 
 /** «1 замечание» / «2 замечания» / «5 замечаний» - the quiet counter of the row of a teacher. */
 export const remarksCountText = (count: number): string => `${count} ${pluralRu(count, ["замечание", "замечания", "замечаний"])}`;
 
-/** The quiet state of a remark under its lesson: «Замечание отправлено 02.12» / «Разобрано 03.12: <ответ>» / «Разобрано 03.12» (the reply is the owner's words, as they are). */
-export function remarkStateLine(remark: Pick<ProfileRemark, "status" | "sentOn" | "resolvedOn" | "reply">): string {
-  if (remark.status === "open") return `Замечание отправлено ${formatDayMonthRu(remark.sentOn)}`;
-  const when = `Разобрано ${formatDayMonthRu(remark.resolvedOn ?? remark.sentOn)}`;
-  return remark.reply ? `${when}: ${remark.reply}` : when;
+/** The state of a remark in the block «Замечания»: `done` (closed) is told in the main tone with a tick, a sent one quietly; the day is small; the reply of the centre (the owner's words, as they are) is a line of its own. */
+export interface RemarkStateParts {
+  done: boolean;
+  label: string;
+  day: string;
+  reply: string | null;
 }
+
+export function remarkStateParts(remark: Pick<ProfileRemark, "status" | "sentOn" | "resolvedOn" | "reply">): RemarkStateParts {
+  if (remark.status === "open") return { done: false, label: "Замечание отправлено", day: formatDayMonthRu(remark.sentOn), reply: null };
+  return { done: true, label: "Разобрано", day: formatDayMonthRu(remark.resolvedOn ?? remark.sentOn), reply: remark.reply };
+}
+
+/** The short mark under a lesson: no day, no reply (a long reply must not grow the row of a lesson; it is read in the block «Замечания»). */
+export const remarkMark = (remark: Pick<ProfileRemark, "status">): string => (remark.status === "open" ? "замечание отправлено" : "замечание разобрано");
 
 /** The text of the field is long enough and not too long (3-500 letters, the ends are not counted; a letter is a letter, not a code unit). */
 export const remarkLength = (text: string): number => Array.from(text.trim()).length;
