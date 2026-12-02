@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { ArrowLeft, Banknote } from "lucide-react";
 import { orgApi } from "@/lib/api";
 import { formatBusinessDate, formatDayMonthRu, formatUtcNaiveAsBusinessTime } from "@/lib/business-time";
-import { canWriteAbout, placeRemarks } from "@/lib/lesson-remarks-view";
+import { canWriteAbout, placeRemarks, withSentRemark } from "@/lib/lesson-remarks-view";
 import { formatMoney } from "@/lib/payments";
 import { isBasisRequired } from "@/lib/payroll-basis";
-import { monthTitle } from "@/lib/payroll";
+import { monthHeading } from "@/lib/payroll";
 import { MY_PAYROLL_LOAD_FAILED, MY_PAYROLL_NO_MONTH, MY_PAYROLL_TITLE, NOT_CONFIGURED_TEXT, PRELIMINARY_NOW } from "@/lib/my-payroll";
 import { hasNothing, normalizeProfile, payoutWords, profileChip, summaryLine, type MyPayrollProfile } from "@/lib/my-payroll-profile";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ import { SkeletonBlock, SkeletonRows } from "@/components/ui/skeleton";
 import { MyPayrollGroups } from "./my-payroll-groups";
 import { QuietCard } from "./my-payroll-quiet";
 import { MyPayrollNotCounted, NOT_COUNTED_ID } from "./my-payroll-not-counted";
-import { MyPayrollRemarks, RemarkDialog, RemarkLink } from "./my-payroll-remarks";
+import { MyPayrollRemarks, RemarkDialog, RemarkLink, type RemarkSent } from "./my-payroll-remarks";
 
 const ADVANCE_LINE = "Аванс прошлых месяцев";
 /** The strip of a failed reload (LESSONS 215, the lead's decision 02.12): everything stays as it was - the sum too - and ONE calm line says since when. */
@@ -38,6 +38,8 @@ type Load =
 export function MyPayrollProfileScreen({ month, onBack }: { month: string; onBack: () => void }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [retrying, setRetrying] = useState(false);
+  /** The calm line after the window of a remark closed with no remark to show («Замечание отправлено», «по этому уроку уже отправлено»). */
+  const [sentNote, setSentNote] = useState<string | null>(null);
   const sequence = useRef(0);
   const loadRef = useRef(load);
   loadRef.current = load;
@@ -45,7 +47,7 @@ export function MyPayrollProfileScreen({ month, onBack }: { month: string; onBac
   /** `keep`: a reload over data on the screen - a failure leaves the data and adds the strip (LESSONS 215), it never replaces them with an error page. */
   const run = useCallback(async (keep: boolean) => {
     const mine = ++sequence.current;
-    if (!keep) setLoad({ kind: "loading" });
+    if (!keep) { setLoad({ kind: "loading" }); setSentNote(null); }
     const fail = (message: string) => setLoad((now) => (now.kind === "ready" ? { ...now, refreshError: message } : { kind: "failed", message }));
     try {
       const profile = normalizeProfile(await orgApi.getMyPayrollProfile(month));
@@ -70,9 +72,16 @@ export function MyPayrollProfileScreen({ month, onBack }: { month: string; onBac
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [run]);
 
+  /** The server took the remark: it stands on the screen AT ONCE (the strip of a failed reread must not hide a success, LESSONS 215), then the profile is read again, quietly. */
+  const remarkSent = useCallback(({ remark, note }: RemarkSent) => {
+    setSentNote(note);
+    if (remark) setLoad((now) => (now.kind === "ready" ? { ...now, profile: withSentRemark(now.profile, remark) } : now));
+    void run(true);
+  }, [run]);
+
   const profile = load.kind === "ready" ? load.profile : null;
   const chip = profile && !hasNothing(profile) ? profileChip(profile) : null;   // a month with no lesson has no label
-  const title = profile?.title ?? monthTitle(month).replace(/\s*г\.$/, "");
+  const title = profile?.title ?? monthHeading(month);
   return (
     <div className="space-y-5" data-testid="my-profile" data-month={month}>
       <Button type="button" variant="ghost" size="md" icon={<ArrowLeft className="h-4 w-4" aria-hidden="true" />} onClick={onBack} data-testid="my-profile-back" className="-ml-2">{MY_PAYROLL_TITLE}</Button>
@@ -101,14 +110,15 @@ export function MyPayrollProfileScreen({ month, onBack }: { month: string; onBac
               </span>
             </Notice>
           )}
-          <ProfileBody profile={load.profile} onRemarkSent={() => void run(true)} />
+          {sentNote !== null && <Notice variant="info" compact testId="my-remark-sent-note">{sentNote}</Notice>}
+          <ProfileBody profile={load.profile} onRemarkSent={remarkSent} />
         </>
       )}
     </div>
   );
 }
 
-function ProfileBody({ profile, onRemarkSent }: { profile: MyPayrollProfile; onRemarkSent: () => void }) {
+function ProfileBody({ profile, onRemarkSent }: { profile: MyPayrollProfile; onRemarkSent: (sent: RemarkSent) => void }) {
   const [tab, setTab] = useState<"lessons" | "payouts">("lessons");
   const [writing, setWriting] = useState(false);
   const notCounted = profile.notCounted ?? [];

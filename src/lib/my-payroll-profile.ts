@@ -13,7 +13,7 @@ import { leftTodayOf, remarksOf, type ProfileRemark } from "./lesson-remarks";
 import { pluralRu } from "./plural";
 import { tidyMoneyText } from "./money-format";
 import { MONTH_KEY, stateOf, wholeOrNull, type MyMonthState } from "./my-payroll";
-import { monthTitle } from "./payroll";
+import { monthHeading } from "./payroll";
 import { payoutMethodLabel } from "./payroll-logica";
 
 export type NoTotalReason = "no_rate" | "not_saved";
@@ -190,7 +190,7 @@ export function normalizeProfile(raw: unknown): MyPayrollProfile | null {
   const reason = plain(item.no_total_reason);
   const notCounted = Array.isArray(item.not_counted) ? item.not_counted.flatMap((entry) => notCountedOf(entry) ?? []) : null;
   return {
-    month, title: plain(item.title) ?? monthTitle(month).replace(/\s*г\.$/, ""), state, preliminary: item.preliminary === true, text: words(item.text),
+    month, title: plain(item.title) ?? monthHeading(month), state, preliminary: item.preliminary === true, text: words(item.text),
     payBasis: plain(item.pay_basis) ?? "", ruleText: words(item.rule_text) ?? "", total: wholeOrNull(item.total), noTotalReason: reason === "no_rate" || reason === "not_saved" ? reason : null,
     lessonsHeld: count(item.lessons_held), lessonsInPay: wholeOrNull(item.lessons_in_pay), notCountedCount: count(item.not_counted_count),
     paid: wholeOrNull(item.paid), balance: wholeOrNull(item.balance), advanceTaken: wholeOrNull(item.advance_taken), note: words(item.note),

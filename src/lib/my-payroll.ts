@@ -7,7 +7,7 @@
  */
 import { pluralRu } from "./plural";
 import { formatMoney, tidyMoneyText } from "./money-format";
-import { monthTitle } from "./payroll";
+import { monthHeading } from "./payroll";
 
 /** The one vocabulary of the state of a month, the list and the profile (the server's `month_state`). */
 export type MyMonthState = "going" | "ended_unsaved" | "saved" | "before_accounting";
@@ -51,7 +51,7 @@ export function normalizeMyMonth(raw: unknown): MyMonth | null {
   if (!state) return null;
   return {
     month: item.month,
-    title: monthTitle(item.month).replace(/\s*г\.$/, ""),
+    title: monthHeading(item.month),
     state,
     preliminary: item.preliminary === true,
     lessonsHeld: Math.max(0, wholeOrNull(item.lessons_held) ?? 0),

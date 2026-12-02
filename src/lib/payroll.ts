@@ -202,6 +202,11 @@ export function monthTitle(month: string): string {
   return isMonthParam(month) ? capitalizeFirst(monthYearLabelRu(month)) : month;
 }
 
+/** The heading of a month as the screens of the teacher and the window of remarks say it: «Ноябрь 2026» - `monthTitle` without the closing «г.» (the ONE place that cuts it). */
+export function monthHeading(month: string): string {
+  return monthTitle(month).replace(/\s*г\.$/, "");
+}
+
 /** The line under the page title (UX pack, lead F3): «Ноябрь 2026 · 3 преподавателя» - the month and who is in the list; the month alone while the list is not loaded. */
 export function monthSubtitle(month: string, teachers: number | null): string {
   // re-audit Н8: the month stands in the switcher next to it - the subtitle says only how many teachers

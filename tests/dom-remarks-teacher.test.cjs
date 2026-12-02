@@ -270,7 +270,7 @@ test("a repeat after a failure of the server (5xx: the first try may have got th
 });
 
 // every refusal of the server: its own words in the window, the window stays open, the text and the lesson stay, «Отправить» is there for another try
-const REFUSALS = Object.keys(EXAMPLES).filter((name) => /^refuse_(409|422)_(REMARK_|MONTH_INVALID|IDEMPOTENCY)/.test(name) && !/NOT_FOUND|REPLY/.test(name));
+const REFUSALS = Object.keys(EXAMPLES).filter((name) => /^refuse_(409|422)_(REMARK_|MONTH_INVALID|IDEMPOTENCY)/.test(name) && !/NOT_FOUND|REPLY|IDEMPOTENCY|REMARK_EXISTS/.test(name));
 
 for (const name of REFUSALS) {
   test(`refusal ${name}: the words of the server in the window (a notice), the window stays, the lesson and the text stay, the profile is not read again`, async () => {
@@ -290,6 +290,100 @@ for (const name of REFUSALS) {
     await page.close();
   });
 }
+
+// the remark about this lesson is already there (a second tab, a repeat with a key that was used): nothing to fix in the window - it closes, the profile is read again, ONE calm line, no word about a key
+for (const name of ["refuse_409_REMARK_EXISTS_lesson", "refuse_409_REMARK_EXISTS_no_lesson", "refuse_409_IDEMPOTENCY_MISMATCH"]) {
+  test(`${name}: the window closes, the profile is read again, a calm line (the server's words for REMARK_EXISTS, «Замечание по этому уроку уже отправлено» for the key) - no technical word`, async () => {
+    const { page, calls } = await open(stand(profiles.none(), { create: () => refusal(name) }));
+    await openWindow(page);
+    await pick(page, MATH_FRI_20);
+    await write(page, "Проверьте, пожалуйста");
+    await page.getByTestId("my-remark-send").click();
+    await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+    const want = name.includes("IDEMPOTENCY") ? "Замечание по этому уроку уже отправлено" : plain(EXAMPLES[name].body.detail.message);
+    assert.equal(plain(await page.getByTestId("my-remark-sent-note").innerText()), want);
+    assert.doesNotMatch(await page.getByTestId("my-remark-sent-note").innerText(), /ключ|idempot/i);
+    assert.equal(profileCalls(calls).length, 2);
+    assert.equal(await page.getByTestId("my-remark-refusal").count(), 0);
+    await page.close();
+  });
+}
+
+test("one key per opening WHILE the body is the same; a changed text or a changed lesson after a failed try is a NEW key (no dead end: the server never sees one key with two bodies)", async () => {
+  const state = stand(profiles.none(), { create: (request, n) => (n < 4 ? { status: 500, json: { detail: { message: "Сервис не отвечает" } } } : { status: 201, json: body("create_201_about_a_lesson") }) });
+  const { page, calls } = await open(state);
+  await openWindow(page);
+  await pick(page, MATH_FRI_20);
+  await write(page, "Проверьте, пожалуйста");
+  const send = async () => { await page.getByTestId("my-remark-send").click(); await page.getByTestId("my-remark-refusal").waitFor(); };
+  await send();
+  await page.getByTestId("my-remark-text-field").fill("  Проверьте, пожалуйста  ");   // the same body (the ends are cut)
+  await send();
+  await write(page, "Проверьте внимательнее");                                         // a changed text
+  await send();
+  await pick(page, "Математика 7 · ср, 04.11");                                         // a changed lesson, the text as it was
+  await page.getByTestId("my-remark-send").click();
+  await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  const sent = posts(calls).map((call) => ({ key: call.headers["idempotency-key"], body: JSON.stringify(call.body) }));
+  assert.equal(sent.length, 4);
+  assert.equal(sent[0].key, sent[1].key, "the same body - the same key");
+  assert.equal(sent[0].body, sent[1].body);
+  assert.notEqual(sent[2].key, sent[1].key, "a changed text - a new key");
+  assert.notEqual(sent[3].key, sent[2].key, "a changed lesson - a new key");
+  for (const item of sent) assert.match(item.key, UUID);
+  assert.equal(new Set(sent.map((item) => item.key + item.body)).size, 3, "no key ever goes with two different bodies");
+  await page.close();
+});
+
+test("the limit of the day is told by the CODE only: another 429 (the general limiter of the rate) is an ordinary refusal - the form and the typed text stay, a repeat is possible", async () => {
+  const state = stand(profiles.none(), { create: (request, n) => (n === 1 ? { status: 429, json: { detail: { message: "Слишком много запросов. Подождите минуту." } } } : { status: 201, json: body("create_201_about_a_lesson") }) });
+  const { page, calls } = await open(state);
+  await openWindow(page);
+  await pick(page, MATH_FRI_20);
+  await write(page, "Проверьте, пожалуйста");
+  await page.getByTestId("my-remark-send").click();
+  await page.getByTestId("my-remark-refusal").waitFor();
+  assert.equal(await text(page, "my-remark-refusal"), "Слишком много запросов. Подождите минуту.");
+  assert.equal(await page.getByTestId("my-remark-limit").count(), 0, "no «предел дня»");
+  assert.equal(await page.getByTestId("my-remark-text-field").inputValue(), "Проверьте, пожалуйста");
+  assert.match(await text(page, "my-remark-lesson"), /Математика 7 · пт, 20.11/);
+  assert.equal(await page.getByTestId("my-remark-send").isDisabled(), false);
+  await page.getByTestId("my-remark-send").click();
+  await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  assert.equal(posts(calls).length, 2);
+  await page.close();
+});
+
+test("a lesson with no id is not offered in the window (a remark cannot be taken without it): 15 lessons + «Урока нет в списке» = 16, minus the lesson of 20.11 with no id", async () => {
+  const raw = profiles.none();
+  const item = raw.not_counted.find((entry) => entry.date === "2026-11-20");
+  delete item.lesson_id;
+  const { page } = await open(stand(raw));
+  await openWindow(page, { list: true });
+  assert.equal(await page.getByRole("option").count(), 15);
+  assert.equal(await page.getByRole("option", { name: /^Математика 7 · пт, 20.11/ }).count(), 0);
+  await page.close();
+});
+
+test("the lesson chosen in the window became unavailable after the quiet reread (the centre decided meanwhile): the choice is cleared, the field says «Выберите урок», the hint under the button says the same", async () => {
+  const first = profiles.none();
+  const later = profiles.none();
+  const unmarked = later.not_counted.find((entry) => entry.date === "2026-11-20");
+  Object.assign(unmarked, { can_remark: false, remark_blocked_text: "Этот урок уже ждёт решения центра — ответ появится здесь." });
+  let reads = 0;
+  const { page } = await open({ profiles: { "2026-11": () => { reads += 1; return { json: reads === 1 ? first : later }; } } });
+  await openWindow(page);
+  await pick(page, MATH_FRI_20);
+  await write(page, "Проверьте, пожалуйста");
+  assert.match(await text(page, "my-remark-lesson"), /Математика 7 · пт, 20.11/);
+  assert.equal(await page.getByTestId("my-remark-send").isDisabled(), false);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.waitForFunction(() => /Выберите урок/.test(document.querySelector('[data-testid="my-remark-lesson"]')?.textContent ?? ""));
+  assert.equal(await page.getByTestId("my-remark-send").isDisabled(), true);
+  assert.match(plain(await dialog(page).innerText()), /Выберите урок/);
+  assert.equal(await page.getByTestId("my-remark-text-field").inputValue(), "Проверьте, пожалуйста", "the text stays");
+  await page.close();
+});
 
 for (const width of WIDTHS) {
   test(`P6e ${width}: the 11th remark of the day (429 REMARK_LIMIT): the server's phrase in the window, nothing to fill, ONE button «Закрыть»`, async () => {
@@ -487,17 +581,55 @@ test("the close of the window after a success: the lesson that had a remark can 
   await page.close();
 });
 
-test("a failed reload after the send keeps everything and the strip says it (the existing behaviour of the screen), the link stays", async () => {
-  let reads = 0;
-  const { page } = await open({ profiles: { "2026-11": () => { reads += 1; return reads === 1 ? { json: profiles.none() } : { status: 500, json: { detail: { message: "Сервис не отвечает" } } }; } } });
+/** The profile is read once, then every reread fails: the success of the send must stay on the screen (LESSONS 215). */
+const failingReread = (profile) => { let reads = 0; return () => { reads += 1; return reads === 1 ? { json: profile } : { status: 500, json: { detail: { message: "Сервис не отвечает" } } }; }; };
+
+test("the send went through but the reread of the profile FAILED: the remark is on the screen at once (the block «Замечания» and the mark under its lesson), the strip says «показаны данные на ЧЧ:ММ», the lesson cannot be chosen again, the day's counter went down; the money and the link stay", async () => {
+  const profile = profiles.none();
+  profile.remarks_left_today = 1;
+  const { page } = await open({ profiles: { "2026-11": failingReread(profile) } });
   await openWindow(page);
   await pick(page, MATH_FRI_20);
   await write(page, "Проверьте, пожалуйста");
   await page.getByTestId("my-remark-send").click();
   await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
-  await page.getByText(/Не удалось обновить/).first().waitFor();
+  await page.getByText(/Не удалось обновить — показаны данные на \d{2}:\d{2}/).first().waitFor();
   assert.match(await text(page, "my-profile-summary"), /1 175 000 сум/);
-  assert.equal(await page.getByTestId("my-remark-link").count(), 1);
+  assert.equal(plain(await page.getByTestId("my-remarks").locator("h2").innerText()), "Замечания · 1");
+  assert.deepEqual(await texts(page, "my-remark-title"), [MATH_FRI_20]);
+  assert.match((await texts(page, "my-remark-state"))[0], /^Замечание отправлено \d{2}\.\d{2}$/);
+  assert.equal(await page.getByTestId("my-remark-text").first().innerText(), "Проверьте, пожалуйста");
+  assert.equal(plain(await page.getByTestId("my-not-counted").locator("li").filter({ hasText: "пт, 20.11" }).getByTestId("my-remark-trace").innerText()), "замечание отправлено");
+  await openWindow(page);
+  assert.match(await text(page, "my-remark-limit"), /Предел замечаний на сегодня исчерпан/, "1 left today - 1 sent = 0 left (the counter went down)");
+  await dialog(page).getByRole("button", { name: "Закрыть", exact: true }).first().click();
+  const more = profiles.none();
+  const { page: second } = await open({ profiles: { "2026-11": failingReread(more) } });
+  await openWindow(second);
+  await pick(second, MATH_FRI_20);
+  await write(second, "Проверьте, пожалуйста");
+  await second.getByTestId("my-remark-send").click();
+  await second.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  await second.getByText(/Не удалось обновить/).first().waitFor();
+  await openWindow(second, { list: true });
+  assert.equal(await second.getByRole("option", { name: /^Математика 7 · пт, 20.11/ }).getAttribute("aria-disabled"), "true", "one remark at a time: the lesson cannot be chosen again");
+  assert.equal(await second.getByTestId("my-remark-link").count(), 1);
+  await second.close();
+  await page.close();
+});
+
+test("the server said «создано», but the answer cannot be read as a remark: the window closes, the profile is read again, ONE calm line «Замечание отправлено» - no failure, no refusal", async () => {
+  const state = { profiles: { "2026-11": () => ({ json: profiles.none() }) }, create: () => ({ status: 201, json: { ok: true } }) };
+  const { page, calls } = await open(state);
+  await openWindow(page);
+  await pick(page, MATH_FRI_20);
+  await write(page, "Проверьте, пожалуйста");
+  await page.getByTestId("my-remark-send").click();
+  await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
+  assert.equal(plain(await page.getByTestId("my-remark-sent-note").innerText()), "Замечание отправлено");
+  assert.equal(profileCalls(calls).length, 2, "the profile is read again");
+  assert.equal(await page.getByTestId("my-remark-refusal").count(), 0);
+  assert.equal(await page.getByText(/Не удалось/).count(), 0);
   await page.close();
 });
 

@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { orgApi } from "@/lib/api";
 import { newIdempotencyKey } from "@/lib/idempotency-key";
 import { formatMoney } from "@/lib/payments";
-import { clipRemarkText, REMARK_MAX, remarkCounter, remarkMark, remarkOf, remarkStateParts, remarkTextOk, refusalOf, type ProfileRemark, type RemarkRefusal } from "@/lib/lesson-remarks";
+import { alreadySentNote, clipRemarkText, REMARK_MAX, REMARK_SENT_TEXT, remarkCounter, remarkMark, remarkOf, remarkStateParts, remarkTextOk, refusalOf, type ProfileRemark, type RemarkRefusal } from "@/lib/lesson-remarks";
 import { lessonChoices, NO_LESSON_VALUE, remarkTitle } from "@/lib/lesson-remarks-view";
 import type { MyPayrollProfile } from "@/lib/my-payroll-profile";
 import { Modal } from "@/components/ui/modal";
@@ -76,22 +76,32 @@ export function MyPayrollRemarks({ items }: { items: ProfileRemark[] }) {
   );
 }
 
+/** What the window hands to the profile when it closes: the remark the server made (null when its answer cannot be read as one) and the calm line to say (null when the remark itself is on the screen). */
+export interface RemarkSent {
+  remark: ProfileRemark | null;
+  note: string | null;
+}
+
 /**
  * The window «Сообщить о неточности» (frames П6б, П6в, П6е): the lesson of the month (the lessons of the groups and «Не вошли», each with where it is now; a lesson that cannot be written about says the server's phrase;
- * the last choice is «Урока нет в списке»), «Что не так» (3-500 with a counter).  ONE `Idempotency-Key` per opening: a double press and a repeat after a lost answer are one remark; a refusal says the server's words in the
- * window and the window stays open; the limit of the day leaves only «Закрыть».  Success closes it and the profile is read again.
+ * the last choice is «Урока нет в списке»), «Что не так» (3-500 with a counter).  ONE `Idempotency-Key` per opening WHILE the body is the same (a double press and a repeat after a lost answer are one remark;
+ * a changed lesson or text is a new key); a refusal says the server's words in the window and the window stays open; the limit of the day (the CODE `REMARK_LIMIT`) leaves only «Закрыть»; «it is already sent»
+ * (`REMARK_EXISTS`, `IDEMPOTENCY_MISMATCH`) closes the window with a calm line.  Success hands the remark up at once (it is seen even if the reread fails) and closes the window.
  */
-export function RemarkDialog({ profile, onClose, onSent }: { profile: MyPayrollProfile; onClose: () => void; onSent: () => void }) {
+export function RemarkDialog({ profile, onClose, onSent }: { profile: MyPayrollProfile; onClose: () => void; onSent: (sent: RemarkSent) => void }) {
   const [choice, setChoice] = useState("");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<RemarkRefusal | null>(null);
-  const key = useRef(newIdempotencyKey());
+  /** The key and the body it was made for: the same body keeps the key, another body (a changed lesson or text) is a new remark with a new key. */
+  const key = useRef<{ value: string; fingerprint: string } | null>(null);
   const sending = useRef(false);
   const choices = lessonChoices(profile, formatMoney);
   const picked = choices.find((item) => item.value === choice && !item.disabled) ?? null;
   const limit = refusal?.limit === true || profile.remarksLeftToday === 0;
   const ready = Boolean(picked) && remarkTextOk(text);
+  // the lesson chosen is not available any more (the quiet reread brought a new answer of the server): the choice is cleared, the field says what the hint says
+  useEffect(() => { if (choice && !picked) setChoice(""); }, [choice, picked]);
   const why = !picked ? "Выберите урок" : !remarkTextOk(text) ? "Опишите, что не так: от 3 знаков" : null;
 
   const send = async () => {
@@ -103,13 +113,19 @@ export function RemarkDialog({ profile, onClose, onSent }: { profile: MyPayrollP
       const body = picked.value === NO_LESSON_VALUE
         ? { month: profile.month, text: text.trim() }
         : { month: profile.month, group_id: picked.groupId, date: picked.date, lesson_id: picked.lessonId, text: text.trim() };
-      const answer = await orgApi.createMyPayrollRemark(body, key.current);
-      if (!remarkOf(answer)) throw Object.assign(new Error("Сервис ответил непонятно. Повторите попытку."), { status: 0 });
-      onSent();
+      const fingerprint = JSON.stringify(body);
+      // the server keeps a key only for a remark it wrote: a refusal leaves nothing behind, a repeat after a break of the net or a 5xx with the SAME body is the same remark; another body is another key
+      if (!key.current || key.current.fingerprint !== fingerprint) key.current = { value: newIdempotencyKey(), fingerprint };
+      const answer = await orgApi.createMyPayrollRemark(body, key.current.value);
+      const remark = remarkOf(answer);
+      onSent({ remark, note: remark ? null : REMARK_SENT_TEXT });
       onClose();
     } catch (cause) {
-      setRefusal(refusalOf(cause));
-      // ONE key per opening of the window (the server keeps a key only for a remark it wrote: a refusal leaves nothing behind, a repeat after a break of the net or a 5xx is the same remark)
+      const already = alreadySentNote(cause);
+      if (already) {
+        onSent({ remark: null, note: already });
+        onClose();
+      } else setRefusal(refusalOf(cause));
     } finally {
       sending.current = false;
       setBusy(false);

@@ -214,5 +214,23 @@ export function refusalOf(cause: unknown, fallback = REMARK_FALLBACK): RemarkRef
   const error = cause as { status?: number; code?: string; message?: string } | null;
   const code = typeof error?.code === "string" ? error.code : "";
   const message = typeof error?.message === "string" && error.message.trim() ? error.message.trim() : fallback;
-  return { code, message, limit: code === REMARK_LIMIT_CODE || error?.status === 429 };
+  // the limit of the day is told by the CODE only: any other 429 (the general limiter of the rate) is an ordinary refusal - the form stays, a repeat is possible
+  return { code, message, limit: code === REMARK_LIMIT_CODE };
+}
+
+/** The remark about this lesson is already there (`REMARK_EXISTS`), or the key was used for another remark (`IDEMPOTENCY_MISMATCH`): nothing to fix in the window. */
+export const REMARK_EXISTS_CODE = "REMARK_EXISTS";
+export const IDEMPOTENCY_MISMATCH_CODE = "IDEMPOTENCY_MISMATCH";
+/** The calm line when the server took the remark but its answer cannot be read as one. */
+export const REMARK_SENT_TEXT = "Замечание отправлено";
+/** The calm line for a remark that is already there; the key is a technical word the teacher never sees. */
+export const REMARK_ALREADY_TEXT = "Замечание по этому уроку уже отправлено";
+/** The server's phrase for a lesson that has a remark waiting for the answer: said at once under the lesson that was just written about. */
+export const REMARK_PENDING_TEXT = "По этому уроку замечание уже отправлено и ждёт ответа.";
+
+/** The calm line for a refusal that means «it is already sent» (the server's own words for `REMARK_EXISTS`); null for any other refusal. */
+export function alreadySentNote(cause: unknown): string | null {
+  const error = cause as { code?: string; message?: string } | null;
+  if (error?.code === REMARK_EXISTS_CODE) return typeof error.message === "string" && error.message.trim() ? error.message.trim() : REMARK_ALREADY_TEXT;
+  return error?.code === IDEMPOTENCY_MISMATCH_CODE ? REMARK_ALREADY_TEXT : null;
 }

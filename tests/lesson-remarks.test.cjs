@@ -183,7 +183,9 @@ test("a refusal says the server's own words and its code; only 429 / REMARK_LIMI
   assert.deepEqual(L.refusalOf({ status: 0, message: "Нет связи с сервером" }), { code: "", message: "Нет связи с сервером", limit: false });
   assert.equal(L.refusalOf(null).message, L.REMARK_FALLBACK);
   assert.equal(L.refusalOf({ status: 500 }, "своё").message, "своё");
-  assert.equal(L.refusalOf({ status: 429 }).limit, true);
+  assert.equal(L.refusalOf({ status: 429 }).limit, false, "a 429 with no code is the general limiter, not the limit of the day");
+  assert.equal(L.refusalOf({ status: 429, code: "REMARK_LIMIT" }).limit, true);
+  assert.equal(L.refusalOf({ status: 200, code: "REMARK_LIMIT" }).limit, true, "the code decides");
 });
 
 // ── the owner's list, the closed remark, the signal over the months ─────────────────────────────────────
@@ -283,4 +285,30 @@ test("open_remarks of a row: a whole number from 0 (the server may not say)", ()
 test("the guard of the files: the test reads the real records (35) of the server", () => {
   assert.equal(Object.keys(EXAMPLES).length, 35);
   assert.equal(refusal("refuse_429_REMARK_LIMIT").status, 429);
+});
+
+test("the lessons with no id are not offered (as the groups with no id); the heading of a month has no «г.» from ONE helper", () => {
+  const raw = profiles.open();
+  const before = V.lessonChoices(P.normalizeProfile(raw), money).length;
+  raw.groups[0].lessons[0].lesson_id = null;
+  raw.not_counted[0].lesson_id = "";
+  assert.equal(V.lessonChoices(P.normalizeProfile(raw), money).length, before - 2);
+  assert.ok(V.lessonChoices(P.normalizeProfile(raw), money).every((choice) => choice.value === V.NO_LESSON_VALUE || choice.lessonId));
+  assert.equal(PAY.monthHeading("2026-11"), "Ноябрь 2026");
+  assert.equal(PAY.monthHeading("не месяц"), "не месяц");
+});
+
+test("a sent remark is put into the profile at once: the remark (once), one less left today, its lesson cannot be chosen again; an unknown lesson and a repeat change nothing else", () => {
+  const profile = P.normalizeProfile(profiles.none());
+  const sent = L.remarkOf(body("create_201_about_a_lesson"));
+  const next = V.withSentRemark(profile, sent);
+  assert.equal(next.remarks.length, 1);
+  assert.equal(next.remarksLeftToday, profile.remarksLeftToday - 1);
+  const wed = V.lessonChoices(next, money).find((choice) => choice.value === MATH_WED);
+  assert.equal(wed.disabled, true);
+  assert.equal(V.placeRemarks(next).byLesson.get(MATH_WED).length, 1);
+  const again = V.withSentRemark(next, sent);
+  assert.deepEqual([again.remarks.length, again.remarksLeftToday], [1, profile.remarksLeftToday - 1], "the same remark twice is one");
+  assert.equal(V.withSentRemark({ ...profile, remarksLeftToday: null }, sent).remarksLeftToday, null);
+  assert.equal(V.withSentRemark({ ...profile, remarksLeftToday: 0 }, sent).remarksLeftToday, 0);
 });

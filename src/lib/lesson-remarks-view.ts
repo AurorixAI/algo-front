@@ -3,7 +3,7 @@
  * The words are the server's (`can_remark`, `remark_blocked_text`, `reason_text`); the sum of a lesson is the server's number in the money format of the screen - nothing is added up here (LESSONS 143).
  */
 import { shiftMonthKey } from "./business-time";
-import type { ProfileRemark } from "./lesson-remarks";
+import { REMARK_PENDING_TEXT, type ProfileRemark } from "./lesson-remarks";
 import { groupTitle, lessonStamp, newestFirst, type MyPayrollProfile } from "./my-payroll-profile";
 
 /** The server takes remarks about the current and the previous month only (П2); `today` is the business day. */
@@ -32,7 +32,7 @@ export interface LessonChoice {
 
 /**
  * The lessons of the month of the profile - those in the sum (the lessons of the groups) and those that did not get in («Не вошли») - newest first, and «Урока нет в списке» last.
- * A lesson of a group with no `group_id` in the answer is not offered (without it the server cannot take the remark).
+ * A lesson of a group with no `group_id`, and a lesson with no `lesson_id`, in the answer is not offered (without them the server cannot take the remark).
  */
 export function lessonChoices(profile: Pick<MyPayrollProfile, "groups" | "notCounted">, formatSum: (value: number) => string): LessonChoice[] {
   const rows: Array<{ date: string; start: string | null; choice: LessonChoice }> = [];
@@ -40,6 +40,7 @@ export function lessonChoices(profile: Pick<MyPayrollProfile, "groups" | "notCou
     if (!group.groupId) continue;
     const title = groupTitle(group);
     for (const lesson of group.lessons) {
+      if (!lesson.lessonId) continue;
       const where = lesson.amount === null ? "в зарплате" : `в зарплате · ${formatSum(lesson.amount)}`;
       rows.push({ date: lesson.date, start: lesson.start, choice: {
         value: lessonKey(group.groupId, lesson.date, lesson.lessonId), label: `${title} · ${lessonStamp(lesson.date, lesson.start)}`, groupId: group.groupId, date: lesson.date, lessonId: lesson.lessonId,
@@ -48,7 +49,7 @@ export function lessonChoices(profile: Pick<MyPayrollProfile, "groups" | "notCou
     }
   }
   for (const item of profile.notCounted ?? []) {
-    if (!item.groupId) continue;
+    if (!item.groupId || !item.lessonId) continue;
     const reason = item.canMark ? `${item.reasonText} · ${CAN_MARK_HINT}` : item.reasonText;
     rows.push({ date: item.date, start: item.start, choice: {
       value: lessonKey(item.groupId, item.date, item.lessonId), label: `${groupTitle({ name: item.groupName, kind: item.kind, kindLabel: item.kindLabel })} · ${lessonStamp(item.date, item.start)}`, groupId: item.groupId, date: item.date, lessonId: item.lessonId,
@@ -88,4 +89,22 @@ export function placeRemarks(profile: Pick<MyPayrollProfile, "groups" | "notCoun
 export function remarkTitle(remark: Pick<ProfileRemark, "date" | "start" | "groupName">): string {
   if (!remark.date) return NO_LESSON_LABEL;
   return [remark.groupName, lessonStamp(remark.date, remark.start)].filter(Boolean).join(" · ");
+}
+
+/**
+ * The profile the moment the server took a remark (LESSONS 215: the success is seen even if the quiet reread fails): the remark stands in the list (once), the day's counter is one less, and its lesson cannot be
+ * chosen again - until the profile comes from the server again.  Nothing about money is touched.
+ */
+export function withSentRemark(profile: MyPayrollProfile, remark: ProfileRemark): MyPayrollProfile {
+  if (profile.remarks.some((item) => item.id === remark.id)) return profile;
+  const key = remarkLessonKey(remark);
+  const blocked = <T extends { date: string; lessonId: string; canRemark: boolean; remarkBlockedText: string | null }>(item: T, groupId: string | null): T =>
+    key && groupId && lessonKey(groupId, item.date, item.lessonId) === key ? { ...item, canRemark: false, remarkBlockedText: item.remarkBlockedText ?? REMARK_PENDING_TEXT } : item;
+  return {
+    ...profile,
+    remarks: [remark, ...profile.remarks],
+    remarksLeftToday: profile.remarksLeftToday === null ? null : Math.max(0, profile.remarksLeftToday - 1),
+    groups: profile.groups.map((group) => ({ ...group, lessons: group.lessons.map((lesson) => blocked(lesson, group.groupId)) })),
+    notCounted: profile.notCounted === null ? null : profile.notCounted.map((item) => blocked(item, item.groupId)),
+  };
 }
