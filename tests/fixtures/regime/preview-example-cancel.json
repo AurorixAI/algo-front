@@ -1,0 +1,23 @@
+{
+  "students_affected": 0,
+  "unchanged_students": 0,
+  "already_on_new_students": 0,
+  "first_switch": null,
+  "latest_switch": null,
+  "all_pay_from": null,
+  "all_pay_day": null,
+  "partial_basis": "none",
+  "per_lesson_changes": false,
+  "computed_on": "2026-12-02",
+  "pending_package_students": 0,
+  "no_forecast_students": 0,
+  "replaces_today": null,
+  "cancel_today": true,
+  "empty_reason": "nobody_changes",
+  "text": "Смена, сохранённая сегодня, отменяется — ни у кого ничего не изменится",
+  "sections": [],
+  "special": [],
+  "special_total": 0,
+  "special_truncated": false,
+  "special_by_reason": {}
+}

@@ -21,7 +21,7 @@
       "students": 4,
       "rows": [
         {
-          "group_id": "5b4f714f-54e2-4c50-be92-24717b9dac83",
+          "group_id": "7235d195-11b0-4fd7-aed3-7489fdb67765",
           "group_name": "Группа",
           "students": 1,
           "student_names": [
@@ -46,10 +46,15 @@
           },
           "per_lesson_before": null,
           "per_lesson_after": null,
+          "per_lesson_delta": null,
+          "per_lesson_percent": null,
+          "price_amount": null,
+          "unit_before": null,
+          "unit_after": null,
           "package_from": null
         },
         {
-          "group_id": "b1a2bbad-33d7-41f9-9a38-33833290e5a0",
+          "group_id": "79b413b8-d7bb-42ef-873a-1fbc4610e20e",
           "group_name": "Математика 7 (вт, чт, сб)",
           "students": 2,
           "student_names": [
@@ -75,10 +80,15 @@
           },
           "per_lesson_before": null,
           "per_lesson_after": null,
+          "per_lesson_delta": null,
+          "per_lesson_percent": null,
+          "price_amount": null,
+          "unit_before": null,
+          "unit_after": null,
           "package_from": null
         },
         {
-          "group_id": "beb59694-3466-4c8f-a7cb-2ca3ee24051b",
+          "group_id": "c9e56ffb-ced4-41c2-8235-5575648b10cc",
           "group_name": "Шахматы без расписания",
           "students": 1,
           "student_names": [
@@ -103,6 +113,11 @@
           },
           "per_lesson_before": null,
           "per_lesson_after": null,
+          "per_lesson_delta": null,
+          "per_lesson_percent": null,
+          "price_amount": null,
+          "unit_before": null,
+          "unit_after": null,
           "package_from": null
         }
       ]
@@ -112,7 +127,7 @@
       "students": 1,
       "rows": [
         {
-          "group_id": "5b4f714f-54e2-4c50-be92-24717b9dac83",
+          "group_id": "7235d195-11b0-4fd7-aed3-7489fdb67765",
           "group_name": "Группа",
           "students": 1,
           "student_names": [
@@ -137,6 +152,11 @@
           },
           "per_lesson_before": null,
           "per_lesson_after": null,
+          "per_lesson_delta": null,
+          "per_lesson_percent": null,
+          "price_amount": null,
+          "unit_before": null,
+          "unit_after": null,
           "package_from": null
         }
       ]
@@ -144,7 +164,7 @@
   ],
   "special": [
     {
-      "membership_id": "215f4966-6450-4faa-bc3a-c2ac9f486324",
+      "membership_id": "6985029e-5b05-4202-aa8f-4bdb8b5ee743",
       "student_name": "Юлдашева Зарина",
       "group_name": "Группа без цены",
       "reason": "no_price",
@@ -155,13 +175,20 @@
       "after_next": null,
       "per_lesson_before": null,
       "per_lesson_after": null,
+      "per_lesson_delta": null,
+      "per_lesson_percent": null,
+      "price_amount": null,
+      "unit_before": null,
+      "unit_after": null,
+      "pause_until": null,
       "package_from": null,
       "paid_until_before": null,
       "paid_until_after": null,
+      "lessons_paid_after": null,
       "advance_after": null
     },
     {
-      "membership_id": "04767032-2c27-4764-88cb-e812964a91a7",
+      "membership_id": "e14cf0f8-144a-40e4-9cec-90550df6a3d2",
       "student_name": "Бекмуратов Бахтиёр",
       "group_name": "Группа",
       "reason": "pause",
@@ -186,13 +213,20 @@
       },
       "per_lesson_before": null,
       "per_lesson_after": null,
+      "per_lesson_delta": null,
+      "per_lesson_percent": null,
+      "price_amount": null,
+      "unit_before": null,
+      "unit_after": null,
+      "pause_until": "2026-12-20",
       "package_from": null,
-      "paid_until_before": null,
-      "paid_until_after": null,
-      "advance_after": null
+      "paid_until_before": "2027-01-30",
+      "paid_until_after": "2027-01-31",
+      "lessons_paid_after": null,
+      "advance_after": 0
     },
     {
-      "membership_id": "f086e887-45ed-4ae7-9a43-e889160295a1",
+      "membership_id": "0dde6439-6b9e-461b-b285-c76e614ca950",
       "student_name": "Аликулов Айдар",
       "group_name": "Группа",
       "reason": "prepaid",
@@ -217,13 +251,20 @@
       },
       "per_lesson_before": null,
       "per_lesson_after": null,
+      "per_lesson_delta": null,
+      "per_lesson_percent": null,
+      "price_amount": null,
+      "unit_before": null,
+      "unit_after": null,
+      "pause_until": null,
       "package_from": null,
       "paid_until_before": "2027-03-10",
       "paid_until_after": "2027-02-28",
+      "lessons_paid_after": null,
       "advance_after": 215000
     },
     {
-      "membership_id": "3bb3b1b1-4fc5-4e95-b2fe-147750d35426",
+      "membership_id": "61c75c72-0efa-42d2-b31d-14c377f36cfd",
       "student_name": "Юсупов Бек",
       "group_name": "Группа",
       "reason": "override_price",
@@ -248,12 +289,25 @@
       },
       "per_lesson_before": null,
       "per_lesson_after": null,
+      "per_lesson_delta": null,
+      "per_lesson_percent": null,
+      "price_amount": null,
+      "unit_before": null,
+      "unit_after": null,
+      "pause_until": null,
       "package_from": null,
       "paid_until_before": null,
       "paid_until_after": null,
+      "lessons_paid_after": null,
       "advance_after": null
     }
   ],
   "special_total": 4,
-  "special_truncated": false
+  "special_truncated": false,
+  "special_by_reason": {
+    "no_price": 1,
+    "pause": 1,
+    "prepaid": 1,
+    "override_price": 1
+  }
 }

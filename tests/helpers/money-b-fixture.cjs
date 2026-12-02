@@ -7,7 +7,7 @@ const PRICE_IMPACT = {
   students_following: 4, students_with_override: 1, stale_payroll_sheets: 0, stale_sheets: [],
   money: {
     memberships_with_new_debt: 0, debt_delta: 0, memberships_with_less_advance: 2, advance_delta: -50000, days_lost_total: 5, lessons_lost_total: 2, next_period_students: 1, next_period_delta_total: 100000, backdated: false,
-    as_of: "2026-12-01", text: "Изменится у 3 учеников: аванс уменьшится на 50 000 сум, оплаченных дней станет меньше на 5, оплаченных уроков станет меньше на 2, следующий период дороже на 100 000 сум у 1 ученика",
+    as_of: "2026-12-01", text: "Изменится у 3 учеников: аванс уменьшится на 50 000 сум, оплаченных дней станет меньше на 5, оплаченных уроков станет меньше на 2, следующий период или пакет дороже на 100 000 сум у 1 ученика",
     items_total: 3, truncated: false, override_total: 1, override_truncated: false,
     items: [
       item({ membership_id: "a", student_name: "Каримова Алия", advance_before: 600000, advance_after: 600000, lessons_before: lessons(12, 12), lessons_after: lessons(10, 10), text: "Каримова Алия: оплачено уроков 12 → 10; осталось уроков 12 → 10" }),

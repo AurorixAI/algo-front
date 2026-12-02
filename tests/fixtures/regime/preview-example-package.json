@@ -1,0 +1,78 @@
+{
+  "students_affected": 4,
+  "unchanged_students": 0,
+  "already_on_new_students": 0,
+  "first_switch": "2026-12-11",
+  "latest_switch": "2026-12-11",
+  "all_pay_from": null,
+  "all_pay_day": null,
+  "partial_basis": "none",
+  "per_lesson_changes": true,
+  "computed_on": "2026-12-02",
+  "pending_package_students": 0,
+  "no_forecast_students": 0,
+  "replaces_today": null,
+  "cancel_today": false,
+  "empty_reason": null,
+  "text": "Смена коснётся 4 ученика, с 11.12.",
+  "sections": [
+    {
+      "switch_on": "2026-12-11",
+      "students": 3,
+      "rows": [
+        {
+          "group_id": "6ef1c045-ebb3-41eb-ba22-4c5dc2193811",
+          "group_name": "Группа",
+          "students": 3,
+          "student_names": [
+            "Каримова Алия",
+            "Орлова Дана",
+            "Юсупов Бек"
+          ],
+          "without": null,
+          "after_first": null,
+          "after_next": null,
+          "per_lesson_before": 53846,
+          "per_lesson_after": 58333,
+          "per_lesson_delta": 4487,
+          "per_lesson_percent": 8,
+          "price_amount": 700000,
+          "unit_before": "месяц, 13 уроков",
+          "unit_after": "пакет, 12 уроков",
+          "package_from": "с первого урока после 10.12"
+        }
+      ]
+    }
+  ],
+  "special": [
+    {
+      "membership_id": "d6a9b4f5-457b-45c4-937f-f4103d829339",
+      "student_name": "Аликулов Айдар",
+      "group_name": "Группа",
+      "reason": "prepaid",
+      "switch_on": "2026-12-11",
+      "switch_is_forecast": false,
+      "without": null,
+      "after_first": null,
+      "after_next": null,
+      "per_lesson_before": 53846,
+      "per_lesson_after": 58333,
+      "per_lesson_delta": 4487,
+      "per_lesson_percent": 8,
+      "price_amount": 700000,
+      "unit_before": "месяц, 13 уроков",
+      "unit_after": "пакет, 12 уроков",
+      "pause_until": null,
+      "package_from": "с первого урока после 10.12",
+      "paid_until_before": "2027-02-16",
+      "paid_until_after": null,
+      "lessons_paid_after": 26,
+      "advance_after": 33000
+    }
+  ],
+  "special_total": 1,
+  "special_truncated": false,
+  "special_by_reason": {
+    "prepaid": 1
+  }
+}
