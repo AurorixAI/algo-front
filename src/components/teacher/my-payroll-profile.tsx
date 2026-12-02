@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Banknote } from "lucide-react";
 import { orgApi } from "@/lib/api";
-import { formatUtcNaiveAsBusinessTime } from "@/lib/business-time";
+import { formatDayMonthRu, formatUtcNaiveAsBusinessTime } from "@/lib/business-time";
 import { formatMoney } from "@/lib/payments";
 import { isBasisRequired } from "@/lib/payroll-basis";
 import { monthTitle } from "@/lib/payroll";
 import { MY_PAYROLL_LOAD_FAILED, MY_PAYROLL_NO_MONTH, MY_PAYROLL_TITLE, NOT_CONFIGURED_TEXT, PRELIMINARY_NOW } from "@/lib/my-payroll";
-import { hasNothing, normalizeProfile, payoutWords, profileChip, shortDate, summaryLine, type MyPayrollProfile } from "@/lib/my-payroll-profile";
+import { hasNothing, normalizeProfile, payoutWords, profileChip, summaryLine, type MyPayrollProfile } from "@/lib/my-payroll-profile";
 import { Button } from "@/components/ui/button";
 import { StatusChip } from "@/components/ui/chip";
 import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
@@ -204,7 +204,7 @@ function Payouts({ profile, heading = false }: { profile: MyPayrollProfile; head
         <ul className="divide-y divide-slate-100">
           {profile.payouts.map((payout, index) => (
             <li key={`${payout.date}|${index}`} data-testid="my-payout-row" className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 px-4 py-3 text-sm text-slate-900">
-              <span className="tabular-nums">{shortDate(payout.date)}</span>
+              <span className="tabular-nums">{formatDayMonthRu(payout.date)}</span>
               <span className="min-w-0 break-words">{payoutWords(payout.method)}</span>
               <span className="whitespace-nowrap text-right font-semibold tabular-nums">{formatMoney(payout.amount).replace(/ сум$/, "")}</span>
             </li>

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { groupTitle, lessonStamp, newestFirst, shortDate, type NotCountedLesson } from "@/lib/my-payroll-profile";
+import { formatDayMonthRu } from "@/lib/business-time";
+import { groupTitle, lessonStamp, newestFirst, type NotCountedLesson } from "@/lib/my-payroll-profile";
 
 /** The id the link «не вошли N ↓» of the summary leads to. */
 export const NOT_COUNTED_ID = "my-not-counted";
@@ -32,7 +33,7 @@ export function MyPayrollNotCounted({ items }: { items: NotCountedLesson[] }) {
               {(item.nextText || item.canMark) && (
                 <p className="flex flex-wrap items-center gap-x-3 text-xs leading-5 text-slate-600 md:justify-end">
                   {item.nextText && <span data-testid="my-not-counted-next">{item.nextText}</span>}
-                  {item.canMark && <Link href={journalHref(item)} aria-label={`Отметить урок ${shortDate(item.date)}`} data-testid="my-not-counted-mark" className="-mx-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 md:mx-0 md:min-h-0 md:px-0">Отметить</Link>}
+                  {item.canMark && <Link href={journalHref(item)} aria-label={`Отметить урок ${formatDayMonthRu(item.date)}`} data-testid="my-not-counted-mark" className="-mx-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 md:mx-0 md:min-h-0 md:px-0">Отметить</Link>}
                 </p>
               )}
             </div>

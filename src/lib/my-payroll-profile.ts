@@ -8,6 +8,7 @@
  *
  * Contract: artifacts/analysis/TEACHER_PAYROLL_SPEC.md (С2, С4, С5); a real answer: artifacts/money1-stage/.cache/teacher-payroll/b-profile-example.json.
  */
+import { formatDayMonthRu } from "./business-time";
 import { pluralRu } from "./plural";
 import { tidyMoneyText } from "./money-format";
 import { MONTH_KEY, stateOf, wholeOrNull, type MyMonthState } from "./my-payroll";
@@ -228,11 +229,8 @@ const WEEKDAYS = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
 export function lessonStamp(date: string, start: string | null): string {
   const [year, month, day] = date.split("-").map(Number);
   const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
-  return `${weekday}, ${String(day).padStart(2, "0")}.${String(month).padStart(2, "0")}${start ? ` · ${start}` : ""}`;
+  return `${weekday}, ${formatDayMonthRu(date)}${start ? ` · ${start}` : ""}`;
 }
-
-/** «15.10» */
-export const shortDate = (date: string): string => `${date.slice(8, 10)}.${date.slice(5, 7)}`;
 
 /** The lessons of a day, newest first (the order of the mock); the time of the start breaks a tie. */
 export const newestFirst = <T extends { date: string; start: string | null }>(items: ReadonlyArray<T>): T[] =>

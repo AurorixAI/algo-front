@@ -104,7 +104,7 @@ test("the day of a lesson: «пн, 30.11 · 17:00» - the weekday is the real on
   assert.equal(P.lessonStamp("2026-11-30", "17:00"), "пн, 30.11 · 17:00");
   assert.equal(P.lessonStamp("2026-11-06", "17:00"), "пт, 06.11 · 17:00");
   assert.equal(P.lessonStamp("2026-11-25", null), "ср, 25.11");
-  assert.equal(P.shortDate("2026-10-15"), "15.10");
+  assert.equal(P.shortDate, undefined);                              // the one «ДД.ММ» is formatDayMonthRu of lib/business-time (DUP-4)
   assert.deepEqual(P.newestFirst([{ date: "2026-11-04", start: "17:00" }, { date: "2026-11-18", start: "17:00" }, { date: "2026-11-04", start: "19:00" }]).map((item) => `${item.date}${item.start}`), ["2026-11-1817:00", "2026-11-0419:00", "2026-11-0417:00"]);
 });
 
