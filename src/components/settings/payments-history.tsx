@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { History } from "lucide-react";
+import { RegimeOutcome } from "@/components/money/regime-outcome";
 import { orgApi } from "@/lib/api";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { SETTINGS_HISTORY_EMPTY, SETTINGS_HISTORY_FAILED, SETTINGS_HISTORY_TITLE, settingsHistoryOf, type SettingsHistoryEntry } from "@/lib/settings-history";
@@ -57,7 +58,8 @@ export function PaymentsHistory({ refreshKey = "" }: { /** Changes when the sett
                     <span className="tabular-nums">{entry.when} · {entry.actor}</span>
                   </p>
                   <p className="mt-0.5 break-words text-slate-800">{entry.text}</p>
-                  {entry.lines.length > 0 && (
+                  {entry.regime && !entry.cancelled && <div className="mt-2"><RegimeOutcome impact={entry.regime} variant="journal" /></div>}
+                  {!entry.regime && entry.lines.length > 0 && (
                     <details className="mt-1 text-xs text-slate-600">
                       <summary className="cursor-pointer font-medium text-primary-700">Подробнее</summary>
                       <ul className="mt-1 space-y-0.5">

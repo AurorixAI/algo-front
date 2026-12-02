@@ -1,16 +1,18 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 /**
  * «Подробнее» with a chevron: the short thing stays in view, the rest opens under it (native `<details>`: works with the keyboard and on a phone).  A click inside does not reach the parent
- * (a card that is selected by a tap must not be selected by opening its details).
+ * (a card that is selected by a tap must not be selected by opening its details).  `ariaLabel` is the name for a reader of the screen when the visible word is shorter than the action
+ * («Ученики» → «Показать учеников группы Математика 7»); the state of the fold is always in `aria-expanded` of the summary.
  */
-export function Disclosure({ children, label = "Подробнее", testId, className = "" }: { children: ReactNode; label?: string; testId?: string; className?: string }) {
+export function Disclosure({ children, label = "Подробнее", ariaLabel, testId, className = "" }: { children: ReactNode; label?: string; ariaLabel?: string; testId?: string; className?: string }) {
+  const [open, setOpen] = useState(false);
   return (
-    <details className={`group/disclosure ${className}`} data-testid={testId} onClick={(event) => event.stopPropagation()}>
-      <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1 text-xs font-medium text-primary-700 marker:hidden [&::-webkit-details-marker]:hidden">
+    <details className={`group/disclosure ${className}`} data-testid={testId} onClick={(event) => event.stopPropagation()} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary aria-label={ariaLabel} aria-expanded={open} className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1 text-xs font-medium text-primary-700 marker:hidden [&::-webkit-details-marker]:hidden">
         {label}
         <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-open/disclosure:rotate-180" />
       </summary>

@@ -1,10 +1,10 @@
 /**
- * «Деньги-1 / Б», Б3: the window «Что изменится» of a change of a price, of the billing mode and of the day of the shared month - for EVERY student the change moves:
+ * «Деньги-1 / Б», Б3: the window «Что изменится» of a change of a price - for EVERY student the change moves:
  * «было → станет» in сум, in lessons and in dates (decision of the owner 06.11: the paid-but-not-begun is recalculated by the new price, so the window shows who and by how much BEFORE
- * the confirmation).  Pure: no React, no network.  The numbers and the summary sentence are the server's (`impact.money`, `regime_impact`); this file only arranges them as rows of a table.
+ * the confirmation).  Pure: no React, no network.  The numbers and the summary sentence are the server's (`impact.money`); this file only arranges them as rows of a table.  The window of the billing MODE is `regime-preview.ts` (REGIME-PREVIEW).
  * Contract: `MONEY1_B_SERVER_REPORT.md` («Контракт для фронта» Б3, «Раунд R3»).
  */
-import { daysBetween, formatDateRu, formatRecordWhen } from "./business-time";
+import { daysBetween, formatDateRu, formatDayMonthRu, formatRecordWhen } from "./business-time";
 import { formatMoney, formatSignedMoney, tidyMoneyText } from "./money-format";
 import { daysLabel, lessonsWord, pluralRu } from "./plural";
 
@@ -29,9 +29,11 @@ export interface NextPeriod {
   amount_before: number;
   amount_after: number;
   difference: number;
+  /** A student on packages: «следующий пакет», the day is a forecast by the schedule (≈). */
+  package: boolean;
 }
 
-/** One student of a window of a price / of a mode; the fields after `text` are the window of a MODE only. */
+/** One student of a window of a price. */
 export interface WhatIfItem {
   membership_id: string;
   student_name: string;
@@ -42,21 +44,11 @@ export interface WhatIfItem {
   paid_until_before: string | null;
   paid_until_after: string | null;
   has_money: boolean;
-  /** null: the server could not forecast (a package group with no schedule) - no sum is shown, only its sentence. */
-  charged_before: number | null;
-  charged_after: number | null;
   lessons_before: LessonsPack | null;
   lessons_after: LessonsPack | null;
   next_period: NextPeriod | null;
   /** The server's own sentence about the student (the screen reader and the fallback). */
   text: string;
-  switch_on: string | null;
-  as_of: string | null;
-  price_amount: number | null;
-  price_unit_before: string | null;
-  price_unit_after: string | null;
-  per_lesson_before: number | null;
-  per_lesson_after: number | null;
 }
 
 /** A student with an individual price: the number stays, the meaning of it may change. */
@@ -71,7 +63,7 @@ export interface OverrideStudent {
   text: string | null;
 }
 
-export type WhatIfKind = "price" | "regime";
+export type WhatIfKind = "price";
 
 export interface WhatIfWindow {
   kind: WhatIfKind;
@@ -88,11 +80,6 @@ export interface WhatIfWindow {
   nextPeriodStudents: number;
   nextPeriodDeltaTotal: number;
   lessonsLostTotal: number;
-  /** The mode window: the charge in the first `horizonDays` days of the new way, before → after, for all. */
-  chargedBeforeTotal: number | null;
-  chargedAfterTotal: number | null;
-  horizonDays: number | null;
-  pendingPackageStudents: number;
 }
 
 const lessonsPack = (raw: unknown): LessonsPack | null => {
@@ -106,13 +93,11 @@ const nextPeriod = (raw: unknown): NextPeriod | null => {
   const r = raw as Partial<NextPeriod>;
   const from = str(r.period_from);
   if (!from) return null;
-  return { period_from: from, period_to: str(r.period_to) ?? from, amount_before: int(r.amount_before), amount_after: int(r.amount_after), difference: int(r.difference) };
+  return { period_from: from, period_to: str(r.period_to) ?? from, amount_before: int(r.amount_before), amount_after: int(r.amount_after), difference: int(r.difference), package: Boolean(r.package) };
 };
 
 export function normalizeWhatIfItem(raw: Partial<WhatIfItem> | null | undefined): WhatIfItem {
   const r = (raw ?? {}) as Partial<WhatIfItem>;
-  const perBefore = r.per_lesson_before;
-  const perAfter = r.per_lesson_after;
   return {
     membership_id: String(r.membership_id ?? ""),
     student_name: String(r.student_name ?? ""),
@@ -123,19 +108,10 @@ export function normalizeWhatIfItem(raw: Partial<WhatIfItem> | null | undefined)
     paid_until_before: str(r.paid_until_before),
     paid_until_after: str(r.paid_until_after),
     has_money: Boolean(r.has_money),
-    charged_before: typeof r.charged_before === "number" ? int(r.charged_before) : null,
-    charged_after: typeof r.charged_after === "number" ? int(r.charged_after) : null,
     lessons_before: lessonsPack(r.lessons_before),
     lessons_after: lessonsPack(r.lessons_after),
     next_period: nextPeriod(r.next_period),
     text: String(r.text ?? ""),
-    switch_on: str(r.switch_on),
-    as_of: str(r.as_of),
-    price_amount: typeof r.price_amount === "number" ? int(r.price_amount) : null,
-    price_unit_before: str(r.price_unit_before),
-    price_unit_after: str(r.price_unit_after),
-    per_lesson_before: typeof perBefore === "number" ? int(perBefore) : null,
-    per_lesson_after: typeof perAfter === "number" ? int(perAfter) : null,
   };
 }
 
@@ -155,14 +131,13 @@ function normalizeOverride(raw: Partial<OverrideStudent> | null | undefined): Ov
 }
 
 /**
- * The window of a change of the price (`impact.money` of `PUT …/price` and `…/price-override`) or of the mode (`regime_impact` of `PUT /org/settings/payments?dry_run`) in one shape.
+ * The window of a change of the price (`impact.money` of `PUT …/price` and `…/price-override`) in one shape.
  * `null` when the server sent nothing (an older server, a role without money).
  */
-export function normalizeWhatIf(raw: Record<string, unknown> | null | undefined, kind: WhatIfKind): WhatIfWindow | null {
+export function normalizeWhatIf(raw: Record<string, unknown> | null | undefined, kind: WhatIfKind = "price"): WhatIfWindow | null {
   if (!raw || typeof raw !== "object") return null;
   const items = list<Partial<WhatIfItem>>(raw.items).map(normalizeWhatIfItem);
   const overrides = list<Partial<OverrideStudent>>(raw.override_students).map(normalizeOverride);
-  const maybe = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? Math.round(value) : null);
   return {
     kind,
     text: tidyMoneyText(String(raw.text ?? "")),
@@ -176,10 +151,6 @@ export function normalizeWhatIf(raw: Record<string, unknown> | null | undefined,
     nextPeriodStudents: int(raw.next_period_students),
     nextPeriodDeltaTotal: int(raw.next_period_delta_total),
     lessonsLostTotal: int(raw.lessons_lost_total),
-    chargedBeforeTotal: maybe(raw.charged_before_total),
-    chargedAfterTotal: maybe(raw.charged_after_total),
-    horizonDays: maybe(raw.horizon_days),
-    pendingPackageStudents: int(raw.pending_package_students),
   };
 }
 
@@ -201,12 +172,8 @@ export interface WhatIfRow {
 export interface WhatIfStudent {
   id: string;
   name: string;
-  /** The meaning of the price in the new way, ONE line (not a number of the table): «Цена 300 000 сум: за общий месяц → за общий месяц с 10-го числа». */
-  priceNote: string | null;
   /** The server's sentence about a student who has no row of numbers (counted by the server, never dropped silently). */
   fallback: string | null;
-  /** «на 01.12» / «с 01.11, на 30.11» / «когда закончится пакет»: the day the numbers are read on. */
-  when: string | null;
   rows: WhatIfRow[];
 }
 
@@ -218,25 +185,10 @@ const signedCount = (delta: number, unit: (n: number) => string): string => `${d
 const sumTone = (delta: number, risesIsWorse: boolean): RowTone => (delta === 0 ? "plain" : (delta > 0) === risesIsWorse ? "worse" : "better");
 
 /** «Долг 0 → 100 000» is worse for the student when it rises; «Аванс», «Оплачено до», «Оплачено уроков» when they fall. */
-export function whatIfStudentOf(item: WhatIfItem, kind: WhatIfKind): WhatIfStudent {
+export function whatIfStudentOf(item: WhatIfItem): WhatIfStudent {
   const rows: WhatIfRow[] = [];
   const push = (row: WhatIfRow) => rows.push(row);
-  const meaning = item.price_unit_before && item.price_unit_after && item.price_unit_before !== item.price_unit_after;
-  let priceNote: string | null = null;
-  if (kind === "regime" && meaning && item.price_amount) {
-    priceNote = tidyMoneyText(`Цена ${formatMoney(item.price_amount)}: ${item.price_unit_before} → ${item.price_unit_after}`);
-    if (item.per_lesson_before && item.per_lesson_after) {
-      push({ key: "per-lesson", label: "≈ за урок", before: sumWord(item.per_lesson_before), after: sumWord(item.per_lesson_after), delta: formatSignedMoney(item.per_lesson_after - item.per_lesson_before), tone: sumTone(item.per_lesson_after - item.per_lesson_before, true) });
-    }
-  }
-  const noForecast = kind === "regime" && item.switch_on !== null && (item.charged_before === null || item.charged_after === null);
-  if (kind === "regime" && item.switch_on !== null && item.charged_before !== null && item.charged_after !== null && item.charged_before !== item.charged_after) {
-    const delta = item.charged_after - item.charged_before;
-    push({ key: "charged", label: "Начислено за 30 дней", before: sumWord(item.charged_before), after: sumWord(item.charged_after), delta: formatSignedMoney(delta), tone: sumTone(delta, true) });
-  }
-  // a mode window whose debt IS the charge of the 30 days says it once (one fact - once)
-  const chargeIsDebt = kind === "regime" && item.switch_on !== null && item.debt_before === item.charged_before && item.debt_after === item.charged_after;
-  if (item.debt_before !== item.debt_after && !chargeIsDebt) {
+  if (item.debt_before !== item.debt_after) {
     const delta = item.debt_after - item.debt_before;
     push({ key: "debt", label: "Долг", before: sumWord(item.debt_before), after: sumWord(item.debt_after), delta: formatSignedMoney(delta), tone: sumTone(delta, true) });
   }
@@ -244,9 +196,7 @@ export function whatIfStudentOf(item: WhatIfItem, kind: WhatIfKind): WhatIfStude
     const delta = item.advance_after - item.advance_before;
     push({ key: "advance", label: "Аванс", before: sumWord(item.advance_before), after: sumWord(item.advance_after), delta: formatSignedMoney(delta), tone: sumTone(delta, false) });
   }
-  // Д2: a student who goes to a package has «осталось уроков», not «оплачено до» (the server sends a package with `lessons_after` and no date)
-  const toPackage = kind === "regime" && item.lessons_after !== null && item.paid_until_after === null;
-  if (item.paid_until_before !== item.paid_until_after && !toPackage) {
+  if (item.paid_until_before !== item.paid_until_after) {
     const days = item.paid_until_before && item.paid_until_after ? daysBetween(item.paid_until_before, item.paid_until_after) : 0;
     push({
       key: "paid-until",
@@ -259,9 +209,6 @@ export function whatIfStudentOf(item: WhatIfItem, kind: WhatIfKind): WhatIfStude
   }
   const lb = item.lessons_before;
   const la = item.lessons_after;
-  if (toPackage && la && !lb) {
-    push({ key: "left", label: "Осталось уроков", before: NONE, after: String(la.left), delta: null, tone: "plain" });
-  }
   if (lb && la) {
     if (lb.covered !== la.covered) {
       const delta = la.covered - lb.covered;
@@ -276,25 +223,22 @@ export function whatIfStudentOf(item: WhatIfItem, kind: WhatIfKind): WhatIfStude
   if (next) {
     push({
       key: "next-period",
-      label: `Следующий период с ${formatRecordWhen(next.period_from)}`,
+      // a package has no border of a period: the first package of the new price, its day is a forecast by the schedule
+      label: next.package ? `Следующий пакет (≈ с ${formatDayMonthRu(next.period_from)})` : `Следующий период с ${formatRecordWhen(next.period_from)}`,
       before: sumWord(next.amount_before),
       after: sumWord(next.amount_after),
       delta: formatSignedMoney(next.difference),
       tone: sumTone(next.difference, true),
     });
   }
-  let when: string | null = null;
-  if (kind === "regime") {
-    when = item.switch_on === null ? "когда закончится пакет" : `с ${formatRecordWhen(item.switch_on)}${item.as_of ? `, на ${formatRecordWhen(item.as_of)}` : ""}`;
-  }
   // a price window says its day ONCE, over the table (`whatIfAsOfText`), not under every student
-  return { id: item.membership_id, name: item.student_name, priceNote, fallback: (rows.length === 0 && !priceNote) || noForecast ? item.text || null : null, when, rows };
+  return { id: item.membership_id, name: item.student_name, fallback: rows.length === 0 ? item.text || null : null, rows };
 }
 
 /** The students of a window that really move (a student with nothing to show is not listed). */
 export function whatIfStudents(window: WhatIfWindow | null | undefined): WhatIfStudent[] {
   if (!window) return [];
-  return window.items.map((item) => whatIfStudentOf(item, window.kind)).filter((student) => student.rows.length > 0 || student.priceNote !== null || student.fallback !== null);
+  return window.items.map((item) => whatIfStudentOf(item)).filter((student) => student.rows.length > 0 || student.fallback !== null);
 }
 
 /** «ещё 14 учеников» under a truncated list; null when the list is whole. */
@@ -311,7 +255,7 @@ export function overrideMoreText(window: WhatIfWindow | null | undefined): strin
   return rest > 0 ? `и ещё ${rest}` : null;
 }
 
-/** The totals under the table - SUMS over the students (not a repeat of a row): the next period in all, the lessons lost, the charge of the 30 days of a new mode. */
+/** The totals under the table - SUMS over the students (not a repeat of a row): the next period in all, the lessons lost. */
 export interface WhatIfTotal { key: string; label: string; value: string }
 
 export function whatIfTotals(window: WhatIfWindow | null | undefined): WhatIfTotal[] {
@@ -321,15 +265,11 @@ export function whatIfTotals(window: WhatIfWindow | null | undefined): WhatIfTot
   if (window.nextPeriodStudents > 0) {
     out.push({ key: "next-period", label: `Следующий период ${window.nextPeriodDeltaTotal >= 0 ? "дороже" : "дешевле"} в сумме, ${window.nextPeriodStudents} ${pluralRu(window.nextPeriodStudents, "ученик", "ученика", "учеников")}`, value: formatSignedMoney(window.nextPeriodDeltaTotal) });
   }
-  if (window.kind === "regime" && window.chargedBeforeTotal !== null && window.chargedAfterTotal !== null && window.chargedBeforeTotal !== window.chargedAfterTotal) {
-    out.push({ key: "charged", label: `Начислено за ${window.horizonDays ?? 30} дней после перехода`, value: `${formatMoney(window.chargedBeforeTotal)} → ${formatMoney(window.chargedAfterTotal)}` });
-  }
   return out.map((total) => ({ ...total, label: tidyMoneyText(total.label), value: tidyMoneyText(total.value) }));
 }
 
 /** The line of a student with an individual price: «Юсупов Бек · 250 000 сум · цена группы 600 000 → 700 000 сум; число не меняется». */
-export function overrideLine(student: OverrideStudent, kind: WhatIfKind): string {
-  if (kind === "regime") return tidyMoneyText(student.text ?? `${student.student_name}: индивидуальная цена ${formatMoney(student.price)}`);
+export function overrideLine(student: OverrideStudent): string {
   const group = student.group_price_before !== null && student.group_price_after !== null && student.group_price_before !== student.group_price_after
     ? ` · цена группы ${formatMoney(student.group_price_before)} → ${formatMoney(student.group_price_after)}`
     : "";
@@ -341,7 +281,7 @@ export const OVERRIDES_TITLE = "Индивидуальная цена — не �
 
 /** The day the price reaches the student - for the caption over the table.  The window of ONE student's individual price says it in its own words (`single`). */
 export function whatIfAsOfText(window: WhatIfWindow | null | undefined, single = false): string | null {
-  if (window?.kind !== "price" || !window.asOf) return null;
+  if (!window?.asOf) return null;
   return single ? `Числа — на ${formatDateRu(window.asOf)}, когда начнёт действовать цена ученика` : `Числа — на ${formatDateRu(window.asOf)}, когда цена дойдёт до учеников`;
 }
 
@@ -350,28 +290,10 @@ export function whatIfCaption(window: WhatIfWindow | null | undefined): string |
   if (!window || window.items.length === 0) return null;
   // the students that are drawn + those the server counted beyond its cut of the list
   const n = whatIfStudents(window).length + Math.max(0, window.itemsTotal - window.items.length);
-  return window.kind === "regime"
-    ? `Перейдут на новый способ ${n} ${pluralRu(n, "ученик", "ученика", "учеников")}`
-    : `Изменится у ${n} ${pluralRu(n, "ученика", "учеников", "учеников")}`;
+  return `Изменится у ${n} ${pluralRu(n, "ученика", "учеников", "учеников")}`;
 }
 
-/** Money-1 B, defect Д1: the footer under the table of a mode / day window - counted from the SAME items the rows are drawn from (debt or advance moves), never from a separate answer. */
-export const DEBT_ADVANCE_NONE = "Долг и аванс ни у кого не изменятся";
-export function debtAdvanceFooter(window: WhatIfWindow | null | undefined): string {
-  if (!window) return DEBT_ADVANCE_NONE;
-  const moved = window.items.filter((item) => item.debt_before !== item.debt_after || item.advance_before !== item.advance_after).length;
-  const n = moved + (window.truncated ? Math.max(0, window.itemsTotal - window.items.length) : 0);
-  return n > 0 ? `Долг или аванс изменится у ${n} ${pluralRu(n, "ученика", "учеников", "учеников")}` : DEBT_ADVANCE_NONE;
-}
-
-/** When every student has the same meaning of the price, it is said ONCE over the table, not under every name. */
-export function whatIfCommonPriceNote(students: ReadonlyArray<WhatIfStudent>): string | null {
-  const notes = students.map((student) => student.priceNote);
-  return notes.length > 0 && notes[0] !== null && notes.every((note) => note === notes[0]) ? notes[0] : null;
-}
-
-
-// ── The window of a change of the billing mode ─────────────────────────────
+// ── The window of a change of the billing mode (its body is `regime-preview.ts` / `RegimeOutcome`) ──
 
 /** What the owner is changing: the way to count (a mode / a shared month), the day of the shared month, the size of a package. */
 export type RegimeChangeKind = "mode" | "day" | "package";
@@ -387,4 +309,7 @@ export const REGIME_WINDOW: Record<RegimeChangeKind, { title: string; primary: s
   day: { title: "Изменить день общего месяца?", primary: "Изменить день" },
   package: { title: "Изменить размер пакета?", primary: "Изменить размер пакета" },
 };
+/** The saving returns the way that acted before today's one: the question and the buttons of the frame R5. */
+export const REGIME_CANCEL_COPY = { title: "Вернуть прежний способ оплаты?", primary: "Вернуть прежний способ" };
+export const REGIME_HINT_LINE = "Идущий период ученика не меняется — новый способ начнётся со следующего.";
 export const REGIME_WAIT_WHY = "Кнопка включится, когда будет посчитано, что изменится";

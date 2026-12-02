@@ -1017,42 +1017,8 @@ export function priceEndedText(groupAmount: number | null | undefined): string {
 
 // ── F12: the billing mode starts from the next period ──────────────────────
 
-/** `PaymentSettingsChanged.regime_impact` (only on the dry run of a mode change). */
-export interface RegimeImpact {
-  students_affected: number;
-  first_switch: string | null;
-  latest_switch: string | null;
-  defer: boolean;
-}
-
 /** The hint under the billing-mode choice. */
 export const REGIME_HINT = "Новый режим начнёт действовать для каждого ученика с начала его следующего периода — идущие периоды не меняются.";
-
-/**
- * The dry run of a change of the mode: «Новый режим начнёт действовать с 01.11 (у большинства) — последний переход 14.11. Затронет 38
- * учеников.»  The first / last switch come from the server's impact.
- */
-export function regimeImpactLines(impact: RegimeImpact | null | undefined): string[] {
-  if (!impact) return [];
-  const lines: string[] = [];
-  const n = num(impact.students_affected);
-  if (n <= 0) return ["Режим сменится без последствий: ни у кого нет идущего периода."];
-  if (impact.first_switch) {
-    lines.push(
-      impact.latest_switch && impact.latest_switch !== impact.first_switch
-        ? `Новый режим начнёт действовать с ${formatDateRu(impact.first_switch)} — у каждого ученика с начала его следующего периода, последний переход ${formatDateRu(impact.latest_switch)}.`
-        : `Новый режим начнёт действовать с ${formatDateRu(impact.first_switch)}.`,
-    );
-  }
-  lines.push(`Затронет ${n} ${pluralRu(n, "ученика", "ученика", "учеников")}: первый переход ${impact.first_switch ? formatDayMonthRu(impact.first_switch) : "—"}, последний ${impact.latest_switch ? formatDayMonthRu(impact.latest_switch) : "—"}`);
-  return lines;
-}
-
-/** The sentence after the mode was saved: «Новый режим начнёт действовать с 01.11». */
-export function regimeSavedText(impact: RegimeImpact | null | undefined): string {
-  if (impact?.first_switch) return `Новый режим начнёт действовать с ${formatDateRu(impact.first_switch)}`;
-  return "Новый режим начнёт действовать с начала следующего периода";
-}
 
 /** The keys of the payment settings that change the billing MODE (not the warnings or the start of the accounting). */
 export const REGIME_KEYS = ["period_mode", "billing_anchor", "billing_day", "lessons_per_payment"] as const;

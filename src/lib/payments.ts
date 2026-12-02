@@ -62,7 +62,10 @@ export interface PaymentSettings {
   updated_at: string | null;
 }
 
-export type PaymentSettingsUpdate = Partial<Omit<PaymentSettings, "updated_by" | "updated_at" | "recalc_hint" | "pay_due_example">>;
+export type PaymentSettingsUpdate = Partial<Omit<PaymentSettings, "updated_by" | "updated_at" | "recalc_hint" | "pay_due_example">> & {
+  /** REGIME-PREVIEW: the day of the calculation the owner looked at in the window of a change of the mode; the server refuses the saving when the calculation is older (`REGIME_PREVIEW_STALE`). */
+  preview_computed_on?: string;
+};
 
 /** What a change of `accounting_start_date` touches (`PUT /org/settings/payments?dry_run=true`). */
 export interface AccountingStartImpact {
@@ -88,8 +91,8 @@ export interface PaymentSettingsChanged extends PaymentSettings {
   impact?: AccountingStartImpact | null;
   /** PAY-DUE 10.6: only on the dry run of a new term: how many students change the NAME of their sum by it (`to_due`: debtors who become «К оплате»; `to_debt`: the other way) and the server's lines for them (`texts`, none at zero). */
   pay_due_impact?: { to_due: number; to_debt: number; texts: string[] } | null;
-  /** LOGIC-A F12: only on the dry run of a change of the billing mode: who is touched and when each switches. */
-  regime_impact?: ({ students_affected: number; first_switch: string | null; latest_switch: string | null; defer: boolean } & Record<string, unknown>) | null;
+  /** REGIME-PREVIEW: only on the dry run of a change of the billing mode - the outcome (`normalizeRegimeImpact` in `regime-preview.ts` reads it). */
+  regime_impact?: Record<string, unknown> | null;
 }
 
 export interface PaymentsSummary {

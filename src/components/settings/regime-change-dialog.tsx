@@ -1,110 +1,126 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle } from "lucide-react";
 import { orgApi } from "@/lib/api";
-import { EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL, EFFECTS_TITLE } from "@/lib/money-effects";
+import { EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL } from "@/lib/money-effects";
 import { accountingStartImpactLines } from "@/lib/payments";
-import { REGIME_HINT, regimeImpactLines, type RegimeImpact } from "@/lib/payments-logica";
+import { normalizeRegimeImpact, type RegimeImpact } from "@/lib/regime-preview";
 import { createRequestSequence } from "@/lib/request-sequence";
-import { DEBT_ADVANCE_NONE, debtAdvanceFooter, normalizeWhatIf, REGIME_WAIT_WHY, REGIME_WINDOW, regimeChangeKind, type WhatIfWindow } from "@/lib/whatif";
-import { CONFIRM_FOOTER_CLASS, ConfirmFooter, MONEY_WINDOW_TABLE } from "@/components/money/dialog-footer";
-import { WhatIfBody } from "@/components/money/whatif-table";
+import { REGIME_CANCEL_COPY, REGIME_HINT_LINE, REGIME_WAIT_WHY, REGIME_WINDOW, regimeChangeKind } from "@/lib/whatif";
+import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
+import { RegimeOutcome } from "@/components/money/regime-outcome";
+import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { Notice } from "@/components/ui/notice";
+import { SkeletonLine } from "@/components/ui/skeleton";
 
-type Loaded = { window: WhatIfWindow | null; fallback: string[]; start: string[] };
-
-/** The footer: the lines of the server about the start of the accounting; when it has nothing to say - the debt/advance line counted from the rows of the table itself (Д1: it never contradicts them). */
-function startLines(impact: Parameters<typeof accountingStartImpactLines>[0], window: WhatIfWindow | null): string[] {
-  if (!impact) return [];
-  const lines = accountingStartImpactLines(impact).filter((line) => line !== DEBT_ADVANCE_NONE);
-  if (lines.length > 0) return lines;
-  const own = debtAdvanceFooter(window);
-  return window && window.items.length > 0 ? [own] : [DEBT_ADVANCE_NONE];
-}
+const NO_DEBT_LINE = "Долг и аванс ни у кого не изменятся";
+type Loaded = { impact: RegimeImpact; start: string[] };
 
 /**
- * Money-1 B3: the window that stands between «Сохранить» of the payment settings and a change of the billing MODE (a way to count, the day of the shared month, the size of a package).  The
- * server is asked (`dry_run`) what the change does to EACH student it switches - in сум, in lessons and in dates - and the answer is on screen before the button that makes it:
- * «Было → станет» per student, the students with an individual price apart, the totals last.  The button waits for the answer (I-5).
+ * REGIME-PREVIEW: the window between «Сохранить» of the payment settings and a change of the billing MODE.  The server is asked (`dry_run`) what the change does - who, from which day, how much -
+ * and the answer is on screen before the button that makes it (`RegimeOutcome`, the same view as the journal).  The button waits for the answer; a failed calculation never lets the change be saved blind;
+ * a refusal of the saving stands over the old (muted) calculation with the button «Пересчитать».  `onConfirm` gets the day of the calculation the person looked at.
  */
 export function RegimeChangeDialog({ open, changes, body, saving, error, onConfirm, onClose }: {
   open: boolean;
   /** The part of the unsaved settings that touches the mode (`regimeChanges`). */
   changes: Record<string, unknown>;
-  /** EXACTLY what «Сохранить» sends (the whole changed part of the section): the dry run is asked with it, so «было → станет» is the result that is saved (R3 №5). */
+  /** EXACTLY what «Сохранить» sends (the whole changed part of the section): the dry run is asked with it, so the calculation is the result that is saved. */
   body: Record<string, unknown>;
   saving: boolean;
   error?: string | null;
-  onConfirm: () => void;
+  onConfirm: (computedOn: string | null) => void;
   onClose: () => void;
 }) {
-  const [state, setState] = useState<{ loaded: Loaded | null; failed: string | null }>({ loaded: null, failed: null });
+  const [state, setState] = useState<{ loaded: Loaded | null; failed: boolean }>({ loaded: null, failed: false });
   const [nonce, setNonce] = useState(0);
+  const [ignored, setIgnored] = useState<string | null>(null);
   const sequence = useRef(createRequestSequence());
   const key = JSON.stringify(body);
-  const copy = REGIME_WINDOW[regimeChangeKind(changes)];
+  const kind = regimeChangeKind(changes);
 
   useEffect(() => {
     if (!open) return undefined;
     const token = sequence.current.next();
-    setState({ loaded: null, failed: null });
+    setState({ loaded: null, failed: false });
     orgApi.previewPaymentSettings(body)
       .then((answer) => {
         if (!sequence.current.isCurrent(token)) return;
-        const raw = answer.regime_impact ?? null;
-        setState({ loaded: { window: normalizeWhatIf(raw, "regime"), fallback: regimeImpactLines(raw as RegimeImpact | null), start: startLines(answer.impact, normalizeWhatIf(raw, "regime")) }, failed: null });
+        const impact = normalizeRegimeImpact(answer.regime_impact);
+        if (!impact) { setState({ loaded: null, failed: true }); return; }
+        setState({ loaded: { impact, start: accountingStartImpactLines(answer.impact).filter((line) => line !== NO_DEBT_LINE) }, failed: false });
       })
-      .catch((cause) => {
-        if (!sequence.current.isCurrent(token)) return;
-        setState({ loaded: null, failed: cause instanceof Error ? cause.message : "Не удалось посчитать, что изменится" });
-      });
+      .catch(() => { if (sequence.current.isCurrent(token)) setState({ loaded: null, failed: true }); });
     return () => { sequence.current.next(); };
     // `changes` is a new object on every render of the page; its key stands for the content.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, key, nonce]);
 
-  const retry = useCallback(() => setNonce((value) => value + 1), []);
-  const ready = state.loaded !== null;
-  const { loaded } = state;
+  // a new attempt to save is a new outcome: a refusal of the earlier one that was left behind by «Пересчитать» must not hide the next one
+  useEffect(() => { if (saving) setIgnored(null); }, [saving]);
+
+  const recalc = useCallback(() => setNonce((value) => value + 1), []);
+  const recalcAfterRefusal = useCallback(() => { setIgnored(error ?? null); recalc(); }, [error, recalc]);
+  const { loaded, failed } = state;
+  const refused = Boolean(error) && error !== ignored && loaded !== null;
+  const cancel = loaded?.impact.cancel_today ?? false;
+  const copy = cancel ? REGIME_CANCEL_COPY : REGIME_WINDOW[kind];
+  const primary = refused ? "Пересчитать" : copy.primary;
 
   return (
     <Modal
       open={open}
       title={copy.title}
-      description={REGIME_HINT}
+      description={cancel ? undefined : REGIME_HINT_LINE}
       onClose={onClose}
       busy={saving}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={copy.primary} onPrimary={onConfirm} busy={saving} disabled={!ready} why={REGIME_WAIT_WHY} whyId="regime-why" onCancel={onClose} testId="regime-confirm" />}
+      footer={(
+        <ConfirmFooter
+          primary={primary}
+          onPrimary={refused ? recalcAfterRefusal : () => onConfirm(loaded?.impact.computed_on ?? null)}
+          busy={saving}
+          disabled={!loaded}
+          why={REGIME_WAIT_WHY}
+          whyId="regime-why"
+          cancelLabel={cancel ? "Оставить смену" : undefined}
+          onCancel={onClose}
+          testId="regime-confirm"
+        />
+      )}
     >
       <div className="space-y-3 pb-2" data-testid="regime-window">
-        <section className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-700" aria-live="polite">
-          <h3 className="text-sm font-semibold text-slate-800">{EFFECTS_TITLE}</h3>
-          {state.failed ? (
-            <p role="alert" className="flex items-start gap-2 text-amber-900" data-testid="regime-failed">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{state.failed}{" "}<button type="button" onClick={retry} className="font-semibold underline">{EFFECTS_RETRY_LABEL}</button></span>
-            </p>
-          ) : !loaded ? (
-            <div role="status" aria-busy="true" data-testid="regime-skeleton" className="space-y-1.5">
-              <span className="sr-only">{EFFECTS_LOADING_TEXT}</span>
-              <div className="h-3.5 w-3/4 animate-pulse rounded bg-slate-200" />
-              <div className="h-3.5 w-1/2 animate-pulse rounded bg-slate-200" />
-            </div>
-          ) : loaded.window && (loaded.window.items.length > 0 || loaded.window.overrides.length > 0 || loaded.window.text) ? (
-            <WhatIfBody window={loaded.window} testId="regime-whatif" />
-          ) : (
-            <p className="text-slate-600" data-testid="regime-none">{loaded.fallback[0] ?? "Способ оплаты не изменит деньги ни у одного ученика"}</p>
-          )}
-          {loaded && loaded.start.length > 0 && (
-            <ul className="space-y-0.5 border-t border-slate-200 pt-2 text-slate-700" data-testid="regime-start-impact">
-              {loaded.start.map((line) => <li key={line}>{line}</li>)}
-            </ul>
-          )}
-        </section>
-        {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
+        {refused && (
+          <Notice variant="error" title="Не сохранено" testId="regime-save-error">{error}</Notice>
+        )}
+        {failed ? (
+          <Notice
+            variant="error"
+            title="Не удалось посчитать"
+            testId="regime-failed"
+            action={<Button variant="secondary" onClick={recalc} data-testid="regime-retry">{EFFECTS_RETRY_LABEL}</Button>}
+          >
+            Сохранять без расчёта нельзя — настройки не изменены
+          </Notice>
+        ) : !loaded ? (
+          <div role="status" aria-busy="true" data-testid="regime-skeleton" className="space-y-2">
+            <span className="sr-only">{EFFECTS_LOADING_TEXT}</span>
+            <SkeletonLine className="w-3/4" />
+            <SkeletonLine className="w-1/2" />
+            <SkeletonLine className="w-2/3" />
+          </div>
+        ) : (
+          <>
+            <RegimeOutcome impact={loaded.impact} stale={refused} />
+            {loaded.start.length > 0 && (
+              <ul className="space-y-0.5 border-t border-slate-200 pt-2 text-sm text-slate-700" data-testid="regime-start-impact">
+                {loaded.start.map((line) => <li key={line}>{line}</li>)}
+              </ul>
+            )}
+          </>
+        )}
       </div>
     </Modal>
   );

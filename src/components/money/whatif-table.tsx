@@ -6,7 +6,6 @@ import {
   overrideMoreText,
   whatIfAsOfText,
   whatIfCaption,
-  whatIfCommonPriceNote,
   whatIfMoreText,
   whatIfStudents,
   whatIfTotals,
@@ -16,7 +15,7 @@ import {
 import { tidyMoneyText } from "@/lib/money-format";
 
 /**
- * «Деньги-1 / Б», Б3 - the body of the window «Что изменится» of a change of a price / of the billing mode / of the day of the shared month: the sentence of the server over the list, then EVERY
+ * «Деньги-1 / Б», Б3 - the body of the window «Что изменится» of a change of a price: the sentence of the server over the list, then EVERY
  * student the change moves as a small table «было → станет» (сум, уроки, даты; the next period too), the students with an individual price apart, the sentence of the server over it carries the totals (said once).
  *
  * Numbers go to the right edge and are `tabular-nums` (DESIGN_SYSTEM_AUDIT, decision 1).  From 640 px a row is four columns (what / was / will be / the difference); on a phone it is a card:
@@ -32,7 +31,6 @@ export function WhatIfBody({ window, testId = "whatif", single = false }: { wind
   const asOf = whatIfAsOfText(window, single);
   const caption = whatIfCaption(window);
   const totals = whatIfTotals(window);
-  const commonNote = whatIfCommonPriceNote(students);
   const overrideMore = overrideMoreText(window);
   if (students.length === 0 && window.overrides.length === 0) {
     return <p className="text-slate-600" data-testid={`${testId}-none`}>{window.text || "Деньги учеников не изменятся"}</p>;
@@ -40,7 +38,6 @@ export function WhatIfBody({ window, testId = "whatif", single = false }: { wind
   return (
     <div className="space-y-3 text-[13px] leading-5" data-testid={testId}>
       {(caption ?? window.text) && <p className="font-medium text-slate-800" data-testid={`${testId}-summary`}>{caption ?? window.text}</p>}
-      {commonNote && <p className="text-slate-700" data-testid={`${testId}-price-note`}>{commonNote}</p>}
       {asOf && <p className="text-slate-600" data-testid={`${testId}-asof`}>{asOf}</p>}
       {students.length > 0 && (
         <div data-testid={`${testId}-students`}>
@@ -56,9 +53,7 @@ export function WhatIfBody({ window, testId = "whatif", single = false }: { wind
               <li key={student.id || student.name} className="py-2" data-testid="whatif-student">
                 <p className="flex flex-wrap items-baseline justify-between gap-x-3 font-semibold text-slate-900">
                   <span className="min-w-0 break-words">{student.name}</span>
-                  {student.when && <span className="text-xs font-normal text-slate-500">{student.when}</span>}
                 </p>
-                {student.priceNote && !commonNote && <p className="mt-0.5 text-slate-600" data-testid="whatif-price-note">{student.priceNote}</p>}
                 {student.fallback && <p className="mt-0.5 text-slate-600" data-testid="whatif-fallback">{student.fallback}</p>}
                 <ul className="mt-1 space-y-1.5 sm:space-y-0.5">
                   {student.rows.map((row) => (
@@ -103,7 +98,7 @@ export function WhatIfBody({ window, testId = "whatif", single = false }: { wind
         <div className="space-y-1 rounded-lg bg-slate-100 px-3 py-2" data-testid={`${testId}-overrides`}>
           <p className="font-semibold text-slate-800">{OVERRIDES_TITLE}</p>
           <ul className="max-h-28 space-y-0.5 overflow-y-auto text-slate-700">
-            {window.overrides.map((student) => <li key={student.membership_id || student.student_name} data-testid="whatif-override" className="break-words">{overrideLine(student, window.kind)}</li>)}
+            {window.overrides.map((student) => <li key={student.membership_id || student.student_name} data-testid="whatif-override" className="break-words">{overrideLine(student)}</li>)}
           </ul>
           {overrideMore && <p className="text-slate-500" data-testid={`${testId}-override-more`}>{overrideMore}</p>}
         </div>

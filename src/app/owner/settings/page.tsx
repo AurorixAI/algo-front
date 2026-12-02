@@ -40,6 +40,7 @@ import {
   payrollFormulaText,
   type PayrollSettings,
 } from "@/lib/payroll";
+import type { PaymentSettingsUpdate } from "@/lib/payments";
 import { ACCOUNTING_START_MIN, accountingStartImpactLines, accountingStartOpeningsToReview, formatDateRu, formatMoney, isIsoDate } from "@/lib/payments";
 import { usePaymentsSummary } from "@/lib/payments-summary";
 import { AccountingStartLine } from "@/components/payments/accounting-start-line";
@@ -71,6 +72,7 @@ import {
 } from "@/lib/settings-sections";
 import { DateInput } from "@/components/ui/date-input";
 import { Radio } from "@/components/ui/radio";
+import { Notice } from "@/components/ui/notice";
 import { NumberInput } from "@/components/ui/number-input";
 import { useToast } from "@/components/ui/toast";
 import { profileUpdateBody } from "@/lib/profile-form";
@@ -123,7 +125,7 @@ function usePaymentSettingsDraft(enabled: boolean) {
     setSaves((previous) => ({ ...previous, [scope]: state }));
 
   /** `true` when the settings are saved (or there was nothing to save); the window of a change of the mode closes only then. */
-  const save = async (scope: PaymentSettingsScope): Promise<boolean> => {
+  const save = async (scope: PaymentSettingsScope, extra: Partial<PaymentSettingsUpdate> = {}): Promise<boolean> => {
     const problem = validatePaymentSettings(form, scope);
     if (problem) { setSave(scope, { saving: false, saved: false, error: problem }); return false; }
     // Only the fields this section shows: a hidden leftover (the other model's size, say) is not sent.
@@ -136,7 +138,7 @@ function usePaymentSettingsDraft(enabled: boolean) {
     if (Object.keys(changes).length === 0) { flashSaved(); return true; }
     setSave(scope, { saving: true, saved: false, error: null });
     try {
-      const updated = await orgApi.updatePaymentSettings(changes);
+      const updated = await orgApi.updatePaymentSettings({ ...changes, ...extra });
       const next = { ...DEFAULT_PAYMENT_SETTINGS, ...updated };
       setLoaded(next);
       // Only this section's fields are taken from the answer: what the other section has typed stays.
@@ -280,7 +282,12 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
   // Money-1 B3: «Сохранить» of a change of the mode opens the window that says, per student, what it does (the dry run is asked inside it)
   const [regimeOpen, setRegimeOpen] = useState(false);
   const saveSection = () => { if (regimeChanged) setRegimeOpen(true); else void draft.save("payments").then(afterSave); };
-  const confirmRegime = () => { void draft.save("payments").then(afterSave).then((ok) => { if (ok) setRegimeOpen(false); }); };
+  const [regimeSaved, setRegimeSaved] = useState(false);
+  // the day of the calculation the owner looked at goes with the saving: a calculation that went stale is refused by the server
+  const confirmRegime = (computedOn: string | null) => {
+    void draft.save("payments", computedOn ? { preview_computed_on: computedOn } : {}).then(afterSave).then((ok) => { if (ok) { setRegimeOpen(false); setRegimeSaved(true); } });
+  };
+  useEffect(() => { if (regimeChanged) setRegimeSaved(false); }, [regimeChanged]);
   const patch = (next: Partial<PaymentSettings>) => draft.patch("payments", next);
   const choose = (key: PaymentModel) => patch(paymentModelPatch(key));
   const payDueMaxDays = usePaymentsSummary((summary) => summary.payDueMaxDays);
@@ -409,6 +416,7 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
         </button>
       </div>
 
+      {regimeSaved && <Notice variant="info" testId="regime-saved" role="status">Способ оплаты изменён</Notice>}
       <PaymentsHistory refreshKey={loaded.updated_at ?? ""} />
 
       {state.error && !regimeOpen && (

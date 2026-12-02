@@ -5,6 +5,7 @@
  */
 import { formatUtcNaiveAsBusinessDateTime } from "./business-time";
 import { tidyMoneyText } from "./money-format";
+import { normalizeRegimeImpact, type RegimeImpact } from "./regime-preview";
 
 export type SettingsAuditAction = "billing_regime_changed" | "centre_cancel_recalc_changed" | "accounting_start_changed";
 
@@ -20,6 +21,10 @@ export interface SettingsHistoryEntry {
   /** The students the change moved (up to 50): the lines of the server. */
   lines: string[];
   linesMore: number;
+  /** A NEW record of a change of the way of payment: the outcome (the same view as the window); null for an older record (no `sections`). */
+  regime: RegimeImpact | null;
+  /** The record of a return of the way saved today: one line, no grid. */
+  cancelled: boolean;
 }
 
 export const SETTINGS_HISTORY_TITLE = "Журнал настроек оплат";
@@ -49,6 +54,8 @@ export function settingsHistoryOf(raw: unknown): SettingsHistoryEntry[] {
       text: tidyMoneyText(String(r.text ?? "")),
       lines: all.map((line) => tidyMoneyText(line)),
       linesMore: Number.isFinite(total) && total > all.length ? total - all.length : 0,
+      regime: normalizeRegimeImpact(details),
+      cancelled: r.kind === "cancel" || details.kind === "cancel",
     };
   });
 }
