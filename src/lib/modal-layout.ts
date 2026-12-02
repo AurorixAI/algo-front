@@ -66,3 +66,11 @@ export function modalLayout(input: ModalLayoutInput = {}): ModalLayout {
 export function shouldRememberOpener(input: { dialogOpen: boolean; targetInsideDialog: boolean }): boolean {
   return !input.dialogOpen && !input.targetInsideDialog;
 }
+
+/**
+ * The soft edges of a body that scrolls (a window, a list with a cap): white fades that cover the grey edge at the end of the scroll + a grey edge of 8 px on the full width, top and bottom.
+ * Drawn only while the box really scrolls (`useOverflows`).
+ */
+export const SCROLL_EDGE = {
+  background: "linear-gradient(#fff 30%, rgba(255,255,255,0)) center top / 100% 28px no-repeat local, linear-gradient(rgba(255,255,255,0), #fff 70%) center bottom / 100% 28px no-repeat local, linear-gradient(rgba(15,23,42,0.12), rgba(15,23,42,0)) center top / 100% 8px no-repeat scroll, linear-gradient(rgba(15,23,42,0), rgba(15,23,42,0.12)) center bottom / 100% 8px no-repeat scroll",
+} as const;

@@ -6,7 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { lockScroll } from "@/lib/scroll-lock";
 import { FOCUSABLE, dialogLayers, handleDialogKey } from "@/lib/modal-stack";
-import { modalLayout, shouldRememberOpener, type ModalSize } from "@/lib/modal-layout";
+import { SCROLL_EDGE, modalLayout, shouldRememberOpener, type ModalSize } from "@/lib/modal-layout";
+import { useOverflows } from "@/lib/use-overflows";
 import { Button } from "@/components/ui/button";
 import { useSwipeDown } from "@/lib/use-swipe-down";
 import { DotSeparated } from "@/components/ui/words";
@@ -160,9 +161,7 @@ interface ModalProps {
  * window, scroll lock, Escape and the Tab trap of the topmost dialog, focus in and back to the opener.  The side sheet
  * (`placement="right"`) is the same dialog on the same stack, so a drawer never reinvents any of it.
  */
-const SCROLL_EDGE = {
-  background: "linear-gradient(#fff 30%, rgba(255,255,255,0)) center top / 100% 28px no-repeat local, linear-gradient(rgba(255,255,255,0), #fff 70%) center bottom / 100% 28px no-repeat local, linear-gradient(rgba(15,23,42,0.12), rgba(15,23,42,0)) center top / 100% 10px no-repeat scroll, linear-gradient(rgba(15,23,42,0), rgba(15,23,42,0.12)) center bottom / 100% 10px no-repeat scroll",
-} as const;
+
 
 export function Modal({
   open, title, description, notice, onClose, children, footer, size, maxWidthClassName, busy = false,
@@ -172,21 +171,10 @@ export function Modal({
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const openedAtRef = useRef(0);
   const bodyRef = useRef<HTMLDivElement | null>(null);
-  const [scrolls, setScrolls] = useState(false);
+  const scrolls = useOverflows(bodyRef);
   useEffect(() => setMounted(true), []);
   useEffect(() => { if (open) openedAtRef.current = Date.now(); }, [open]);
   useScrollLock(open);
-  useEffect(() => {
-    const el = bodyRef.current;
-    if (!el) { setScrolls(false); return undefined; }
-    const measure = () => setScrolls(el.scrollHeight > el.clientHeight + 1);
-    measure();
-    if (typeof ResizeObserver === "undefined") return undefined;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    if (el.firstElementChild) observer.observe(el.firstElementChild);
-    return () => observer.disconnect();
-  });
 
   // Keyboard: Escape closes; Tab and Shift+Tab stay inside the dialog (the topmost dialog only).
   useDialogKeys(open, dialogRef, { busy, onClose });
