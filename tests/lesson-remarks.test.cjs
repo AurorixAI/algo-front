@@ -75,10 +75,10 @@ test("the lessons of the window: 11 of the groups + 4 «Не вошли» + «У
   const dates = choices.slice(0, 15).map((choice) => choice.date);
   assert.deepEqual(dates, [...dates].sort().reverse());
   assert.deepEqual(choices.slice(0, 4).map((choice) => [choice.label, choice.sublabel, choice.disabled]), [
-    ["Математика 7 · ср, 25.11 · 17:00", "Перенесён на 27.11", false],
-    ["Индивидуально: Азизов · вт, 24.11 · 15:00", "в зарплате · 25 000 сум", false],
-    ["Математика 7 · пн, 23.11 · 17:00", "Этот урок уже ждёт решения центра — ответ появится здесь.", true],
-    ["Математика 7 · пт, 20.11 · 17:00", "Без отметки · можно отметить самому", false],
+    ["ср, 25.11 · 17:00", "Математика 7 · Перенесён на 27.11", false],
+    ["вт, 24.11 · 15:00", "Индивидуально: Азизов · в зарплате · 25 000 сум", false],
+    ["пн, 23.11 · 17:00", "Математика 7 · Этот урок уже ждёт решения центра — ответ появится здесь.", true],
+    ["пт, 20.11 · 17:00", "Математика 7 · Без отметки · можно отметить самому", false],
   ]);
   assert.deepEqual(choices.filter((choice) => choice.disabled).map((choice) => choice.date), ["2026-11-23", "2026-11-04"]);
 });

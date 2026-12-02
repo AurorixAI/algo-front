@@ -45,7 +45,7 @@ async function wholeWay(org: Org, signIn: (s: import("../support/api").Session) 
   await expect(dialog.getByRole("heading", { name: "Сообщить о неточности" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Отправить" })).toBeDisabled();
   await expect(teacherPage.getByTestId("my-remark-lesson")).toBeFocused();
-  await pickOption(teacherPage, teacherPage.getByTestId("my-remark-lesson"), new RegExp(`^${group.name}`));
+  await pickOption(teacherPage, teacherPage.getByTestId("my-remark-lesson"), new RegExp(group.name));
   await dialog.getByLabel("Что не так").fill(TEXT);
   await expect(dialog).toContainText(`${Array.from(TEXT).length} из 500`);
   await dialog.getByRole("button", { name: "Отправить" }).click();

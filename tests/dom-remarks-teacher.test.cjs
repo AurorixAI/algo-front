@@ -17,7 +17,7 @@ const NOISE = /Failed to load resource: the server responded with a status of (4
 const WIDTHS = [1280, 375];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const MATH_WED = { group_id: "fc465957-95de-5bb8-882b-131130fedc11", date: "2026-11-04", lesson_id: "lesson-wed" };
-const MATH_FRI_20 = "Математика 7 · пт, 20.11 · 17:00";
+const MATH_FRI_20 = "пт, 20.11 · 17:00";
 
 async function open(state, { width = 1280, search = "month=2026-11", today = TODAY, wait = '[data-testid="my-profile-summary"]' } = {}) {
   const run = await openPage(ctx.browser, "my-payroll.entry.tsx", teacherServer(state), { width, height: width === 375 ? 812 : 900, today });
@@ -145,13 +145,13 @@ for (const width of WIDTHS) {
     await page.getByTestId("my-remark-lesson").click();
     const options = (await page.getByRole("option").allInnerTexts()).map(plain);
     assert.equal(options.length, 16);
-    assert.equal(options[0], "Математика 7 · ср, 25.11 · 17:00 Перенесён на 27.11");
-    assert.equal(options[1], "Индивидуально: Азизов · вт, 24.11 · 15:00 в зарплате · 25 000 сум");
+    assert.equal(options[0], "ср, 25.11 · 17:00 Математика 7 · Перенесён на 27.11");
+    assert.equal(options[1], "вт, 24.11 · 15:00 Индивидуально: Азизов · в зарплате · 25 000 сум");
     assert.equal(options[15], "Урока нет в списке");
     assert.deepEqual(await page.getByRole("option").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-disabled") === "true")).then((all) => all.map((flag, index) => (flag ? index : -1)).filter((index) => index >= 0)), [2, 14], "the lesson that waits for the centre (23.11) and the one with a remark (04.11)");
-    assert.equal(options[2], "Математика 7 · пн, 23.11 · 17:00 Этот урок уже ждёт решения центра — ответ появится здесь.");
-    assert.equal(options[14], "Математика 7 · ср, 04.11 · 17:00 По этому уроку замечание уже отправлено и ждёт ответа.");
-    assert.equal(options[3], "Математика 7 · пт, 20.11 · 17:00 Без отметки · можно отметить самому");
+    assert.equal(options[2], "пн, 23.11 · 17:00 Математика 7 · Этот урок уже ждёт решения центра — ответ появится здесь.");
+    assert.equal(options[14], "ср, 04.11 · 17:00 Математика 7 · По этому уроку замечание уже отправлено и ждёт ответа.");
+    assert.equal(options[3], "пт, 20.11 · 17:00 Математика 7 · Без отметки · можно отметить самому");
     await shot(page, "P6b-lessons", { asIs: true, viewportOnly: true });
     await page.getByRole("option", { name: new RegExp(`^${MATH_FRI_20}`) }).click();
     await write(page, "Урок был: 20.11 провёл группу, посещаемость отметил в журнале на следующий день.");
@@ -169,7 +169,7 @@ test("P6b: a lesson that cannot be written about (a remark is waiting / the cent
   const { page, calls } = await open(stand(profiles.open()));
   await openWindow(page);
   await page.getByTestId("my-remark-lesson").click();
-  await page.getByRole("option", { name: /^Математика 7 · пн, 23.11/ }).click({ force: true });
+  await page.getByRole("option", { name: /^пн, 23.11/ }).click({ force: true });
   assert.match(await text(page, "my-remark-lesson"), /Выберите урок/, "still nothing chosen");
   await page.keyboard.press("Escape");
   await write(page, "Проверьте этот урок, пожалуйста");
@@ -200,7 +200,7 @@ test("sending a remark about a lesson: ONE POST with the month, the group, the d
   const { page, calls, errors } = await open(state);
   const before = await text(page, "my-profile-summary");
   await openWindow(page);
-  await pick(page, "Математика 7 · ср, 04.11");
+  await pick(page, "ср, 04.11");
   await write(page, "  Урок не вошёл в зарплату, проверьте, пожалуйста  ");
   await page.getByTestId("my-remark-send").click();
   await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
@@ -283,7 +283,7 @@ for (const name of REFUSALS) {
     assert.equal(await text(page, "my-remark-refusal"), plain(EXAMPLES[name].body.detail.message));
     assert.equal(await page.getByTestId("my-remark-dialog").count(), 1);
     assert.equal(await page.getByTestId("my-remark-text-field").inputValue(), "Проверьте, пожалуйста");
-    assert.match(await text(page, "my-remark-lesson"), /Математика 7 · пт, 20.11/);
+    assert.match(await text(page, "my-remark-lesson"), /пт, 20.11 · 17:00/);
     assert.equal(await page.getByTestId("my-remark-send").isDisabled(), false, "another try is possible");
     assert.equal(profileCalls(calls).length, 1);
     assert.deepEqual(clean(errors), []);
@@ -321,7 +321,7 @@ test("one key per opening WHILE the body is the same; a changed text or a change
   await send();
   await write(page, "Проверьте внимательнее");                                         // a changed text
   await send();
-  await pick(page, "Математика 7 · ср, 04.11");                                         // a changed lesson, the text as it was
+  await pick(page, "ср, 04.11");                                         // a changed lesson, the text as it was
   await page.getByTestId("my-remark-send").click();
   await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
   const sent = posts(calls).map((call) => ({ key: call.headers["idempotency-key"], body: JSON.stringify(call.body) }));
@@ -346,7 +346,7 @@ test("the limit of the day is told by the CODE only: another 429 (the general li
   assert.equal(await text(page, "my-remark-refusal"), "Слишком много запросов. Подождите минуту.");
   assert.equal(await page.getByTestId("my-remark-limit").count(), 0, "no «предел дня»");
   assert.equal(await page.getByTestId("my-remark-text-field").inputValue(), "Проверьте, пожалуйста");
-  assert.match(await text(page, "my-remark-lesson"), /Математика 7 · пт, 20.11/);
+  assert.match(await text(page, "my-remark-lesson"), /пт, 20.11 · 17:00/);
   assert.equal(await page.getByTestId("my-remark-send").isDisabled(), false);
   await page.getByTestId("my-remark-send").click();
   await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
@@ -361,7 +361,7 @@ test("a lesson with no id is not offered in the window (a remark cannot be taken
   const { page } = await open(stand(raw));
   await openWindow(page, { list: true });
   assert.equal(await page.getByRole("option").count(), 15);
-  assert.equal(await page.getByRole("option", { name: /^Математика 7 · пт, 20.11/ }).count(), 0);
+  assert.equal(await page.getByRole("option", { name: /^пт, 20.11/ }).count(), 0);
   await page.close();
 });
 
@@ -375,7 +375,7 @@ test("the lesson chosen in the window became unavailable after the quiet reread 
   await openWindow(page);
   await pick(page, MATH_FRI_20);
   await write(page, "Проверьте, пожалуйста");
-  assert.match(await text(page, "my-remark-lesson"), /Математика 7 · пт, 20.11/);
+  assert.match(await text(page, "my-remark-lesson"), /пт, 20.11 · 17:00/);
   assert.equal(await page.getByTestId("my-remark-send").isDisabled(), false);
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await page.waitForFunction(() => /Выберите урок/.test(document.querySelector('[data-testid="my-remark-lesson"]')?.textContent ?? ""));
@@ -570,13 +570,13 @@ test("the close of the window after a success: the lesson that had a remark can 
   const state = { profiles: { "2026-11": () => ({ json: state.posts.length ? profiles.open() : profiles.none() }) } };
   const { page } = await open(state);
   await openWindow(page);
-  await pick(page, "Математика 7 · ср, 04.11");
+  await pick(page, "ср, 04.11");
   await write(page, "Проверьте, пожалуйста");
   await page.getByTestId("my-remark-send").click();
   await page.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
   await page.getByTestId("my-remark-state").first().waitFor();
   await openWindow(page, { list: true });
-  const disabled = await page.getByRole("option", { name: /^Математика 7 · ср, 04.11/ }).getAttribute("aria-disabled");
+  const disabled = await page.getByRole("option", { name: /^ср, 04.11/ }).getAttribute("aria-disabled");
   assert.equal(disabled, "true");
   await page.close();
 });
@@ -596,7 +596,7 @@ test("the send went through but the reread of the profile FAILED: the remark is 
   await page.getByText(/Не удалось обновить — показаны данные на \d{2}:\d{2}/).first().waitFor();
   assert.match(await text(page, "my-profile-summary"), /1 175 000 сум/);
   assert.equal(plain(await page.getByTestId("my-remarks").locator("h2").innerText()), "Замечания · 1");
-  assert.deepEqual(await texts(page, "my-remark-title"), [MATH_FRI_20]);
+  assert.deepEqual(await texts(page, "my-remark-title"), ["Математика 7 · " + MATH_FRI_20]);
   assert.match((await texts(page, "my-remark-state"))[0], /^Замечание отправлено \d{2}\.\d{2}$/);
   assert.equal(await page.getByTestId("my-remark-text").first().innerText(), "Проверьте, пожалуйста");
   assert.equal(plain(await page.getByTestId("my-not-counted").locator("li").filter({ hasText: "пт, 20.11" }).getByTestId("my-remark-trace").innerText()), "замечание отправлено");
@@ -612,7 +612,7 @@ test("the send went through but the reread of the profile FAILED: the remark is 
   await second.getByTestId("my-remark-dialog").waitFor({ state: "detached" });
   await second.getByText(/Не удалось обновить/).first().waitFor();
   await openWindow(second, { list: true });
-  assert.equal(await second.getByRole("option", { name: /^Математика 7 · пт, 20.11/ }).getAttribute("aria-disabled"), "true", "one remark at a time: the lesson cannot be chosen again");
+  assert.equal(await second.getByRole("option", { name: /^пт, 20.11/ }).getAttribute("aria-disabled"), "true", "one remark at a time: the lesson cannot be chosen again");
   assert.equal(await second.getByTestId("my-remark-link").count(), 1);
   await second.close();
   await page.close();
@@ -679,3 +679,44 @@ test("a lesson that cannot be chosen is `aria-disabled` and never takes the focu
   assert.match(await text(page, "my-remark-lesson"), /Выберите урок/, "a click on it chooses nothing");
   await page.close();
 });
+
+// ── FIX4 (walk M35, 02.12): the closed field keeps the day and the time; the open list ends above the footer of the window ──
+for (const width of WIDTHS) {
+  test(`FIX4 @${width}: the chosen lesson in the closed field shows the day and the time (not cut to the group); the options: day-time first, the group opens the second line`, async () => {
+    const { page } = await open(stand(profiles.open()), { width });
+    await openWindow(page);
+    await page.getByTestId("my-remark-lesson").click();
+    const first = page.getByRole("option").nth(3);
+    const lines = await first.locator("div.break-words > div").allInnerTexts();
+    assert.deepEqual(lines.map(plain), ["пт, 20.11 · 17:00", "Математика 7 · Без отметки · можно отметить самому"]);
+    assert.match(plain(await first.getAttribute("aria-label") ?? await first.innerText()), /пт, 20.11 · 17:00.*Математика 7/);
+    await first.click();
+    const shown = await page.getByTestId("my-remark-lesson").evaluate((node) => {
+      const row = node.querySelector("span.truncate");
+      return { text: row.textContent, cut: row.scrollWidth > row.clientWidth, box: node.getBoundingClientRect().width };
+    });
+    assert.equal(plain(shown.text), "пт, 20.11 · 17:00");
+    assert.equal(shown.cut, false, "the row of the day and the time is not cut");
+    await page.close();
+  });
+
+  test(`FIX4 @${width}: the open list ends above the footer of the window; the last option is reached by the scroll and seen whole`, async () => {
+    const { page } = await open(stand(profiles.open()), { width });
+    await openWindow(page, { list: true });
+    const list = page.getByRole("listbox");
+    await list.waitFor();
+    const rect = async (locator) => locator.evaluate((node) => { const r = node.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
+    const footer = await rect(page.locator('[data-modal-part="footer"]'));
+    const box = await rect(list);
+    assert.ok(box.bottom <= footer.top, `the list (bottom ${box.bottom}) ends above the footer (top ${footer.top})`);
+    const scrolls = await list.evaluate((node) => node.scrollHeight > node.clientHeight);
+    assert.equal(scrolls, true, "16 options do not fit: the list scrolls inside");
+    await list.evaluate((node) => { node.scrollTop = node.scrollHeight; });
+    const lastOption = page.getByRole("option").last();
+    const last = await rect(lastOption);
+    const now = await rect(list);
+    assert.ok(last.top >= now.top - 0.5 && last.bottom <= now.bottom + 0.5 && last.bottom <= footer.top, "the last option is whole inside the list, above the footer");
+    assert.equal(plain(await lastOption.innerText()), "Урока нет в списке");
+    await page.close();
+  });
+}

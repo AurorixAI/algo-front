@@ -20,9 +20,9 @@ export const CAN_MARK_HINT = "можно отметить самому";
 export interface LessonChoice {
   /** `lessonKey` of the lesson; `NO_LESSON_VALUE` for «Урока нет в списке». */
   value: string;
-  /** «Математика 7 · пн, 30.11 · 17:00» */
+  /** The day and the time: «пн, 30.11 · 17:00» - the closed field of the window shows it whole (the group opens the second line). */
   label: string;
-  /** The second line: where the lesson is now (the server's words) or the phrase why it cannot be chosen. */
+  /** The second line: the group first, then where the lesson is now (the server's words) or the phrase why it cannot be chosen. */
   sublabel: string;
   disabled: boolean;
   groupId: string;
@@ -43,8 +43,8 @@ export function lessonChoices(profile: Pick<MyPayrollProfile, "groups" | "notCou
       if (!lesson.lessonId) continue;
       const where = lesson.amount === null ? "в зарплате" : `в зарплате · ${formatSum(lesson.amount)}`;
       rows.push({ date: lesson.date, start: lesson.start, choice: {
-        value: lessonKey(group.groupId, lesson.date, lesson.lessonId), label: `${title} · ${lessonStamp(lesson.date, lesson.start)}`, groupId: group.groupId, date: lesson.date, lessonId: lesson.lessonId,
-        sublabel: lesson.canRemark ? where : lesson.remarkBlockedText ?? where, disabled: !lesson.canRemark,
+        value: lessonKey(group.groupId, lesson.date, lesson.lessonId), label: lessonStamp(lesson.date, lesson.start), groupId: group.groupId, date: lesson.date, lessonId: lesson.lessonId,
+        sublabel: `${title} · ${lesson.canRemark ? where : lesson.remarkBlockedText ?? where}`, disabled: !lesson.canRemark,
       } });
     }
   }
@@ -52,8 +52,8 @@ export function lessonChoices(profile: Pick<MyPayrollProfile, "groups" | "notCou
     if (!item.groupId || !item.lessonId) continue;
     const reason = item.canMark ? `${item.reasonText} · ${CAN_MARK_HINT}` : item.reasonText;
     rows.push({ date: item.date, start: item.start, choice: {
-      value: lessonKey(item.groupId, item.date, item.lessonId), label: `${groupTitle({ name: item.groupName, kind: item.kind, kindLabel: item.kindLabel })} · ${lessonStamp(item.date, item.start)}`, groupId: item.groupId, date: item.date, lessonId: item.lessonId,
-      sublabel: item.canRemark ? reason : item.remarkBlockedText ?? reason, disabled: !item.canRemark,
+      value: lessonKey(item.groupId, item.date, item.lessonId), label: lessonStamp(item.date, item.start), groupId: item.groupId, date: item.date, lessonId: item.lessonId,
+      sublabel: `${groupTitle({ name: item.groupName, kind: item.kind, kindLabel: item.kindLabel })} · ${item.canRemark ? reason : item.remarkBlockedText ?? reason}`, disabled: !item.canRemark,
     } });
   }
   const sorted = newestFirst(rows).map((row) => row.choice);
