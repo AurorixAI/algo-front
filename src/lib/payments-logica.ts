@@ -17,9 +17,13 @@ import {
   parseMoneyInput,
   REASON_MAX,
   REASON_MIN,
+  diffPaymentSettings,
+  paymentsScopeKeys,
+  paymentModelOf,
   type MembershipPaymentRow,
   type PayMethod,
   type PaymentPreview,
+  type PaymentSettings,
 } from "./payments";
 import { addIsoDays, daysBetween, daysBetweenInclusive, formatDayMonthRu } from "./business-time";
 import { daysLabel, daysWord, lessonsWord, pluralRu } from "./plural";
@@ -1053,6 +1057,21 @@ export function regimeChangesByMeaning(before: RegimeFields, after: RegimeFields
   const way = regimeWay(before);
   if (way === regimeWay(after)) return regimeChanges(changes, way === "package" ? ["lessons_per_payment"] : ["billing_day"]);
   return regimeChanges(changes, ["period_mode", "billing_anchor", "billing_day", "lessons_per_payment"]);
+}
+
+/**
+ * The ONE place that puts together what the section «Оплаты» sends: the body of «Сохранить» and the body of the dry run of the window are this very `body` (a window never calculates a change that is not saved).
+ * The fields of the way (`period_mode`, `billing_anchor`, `billing_day`, `lessons_per_payment`) go in only when the way changes by its MEANING (`regimeChangesByMeaning`): a leftover of a click through
+ * another card is not sent and does not open a window.  `termChanged`: the term of payment is among the changes (its notice goes out after the saving).
+ */
+export interface PaymentsSavePlan { body: Record<string, unknown>; regimeDiff: Record<string, unknown>; regimeChanged: boolean; termChanged: boolean }
+export function paymentsSavePlan(loaded: PaymentSettings, form: PaymentSettings): PaymentsSavePlan {
+  const diff = diffPaymentSettings(loaded, form, paymentsScopeKeys(paymentModelOf(form))) as Record<string, unknown>;
+  const regimeDiff = regimeChangesByMeaning(loaded, form, diff);
+  const body: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(diff)) if (!(REGIME_KEYS as ReadonlyArray<string>).includes(key)) body[key] = value;
+  Object.assign(body, regimeDiff);
+  return { body, regimeDiff, regimeChanged: Object.keys(regimeDiff).length > 0, termChanged: "pay_due_days" in body || "pay_due_lessons" in body };
 }
 
 /** The decision 3 sentence of «Настройки оплат» and of the payroll help. */

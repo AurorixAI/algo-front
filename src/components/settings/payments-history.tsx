@@ -73,7 +73,7 @@ function EntryList({ entries }: { entries: SettingsHistoryEntry[] }) {
             <span className="tabular-nums">{entry.when} · {entry.actor}</span>
           </p>
           <p className="mt-0.5 break-words text-slate-800">{entry.text}</p>
-          {entry.regime && !entry.cancelled && <div className="mt-2"><RegimeOutcome impact={entry.regime} variant="journal" newIsPackage={entry.newIsPackage} /></div>}
+          {entry.regime && (!entry.cancelled || entry.regime.cancel_rows.length > 0) && <div className="mt-2"><RegimeOutcome impact={entry.regime} variant="journal" newIsPackage={entry.newIsPackage} /></div>}
           {!entry.regime && entry.lines.length > 0 && (
             <details className="mt-1 text-xs text-slate-600">
               <summary className="cursor-pointer font-medium text-primary-700">Подробнее</summary>

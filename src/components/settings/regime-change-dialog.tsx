@@ -50,12 +50,14 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
   const sequence = useRef(createRequestSequence());
   // whether the window is the question of a RETURN: known after the first answer and kept while a new calculation runs (the heading and the width do not jump back)
   const settledCancel = useRef<boolean | null>(null);
+  // a return with rows of students needs the wide window; kept the same way while a new calculation runs
+  const settledWide = useRef(false);
   const noImpact = useRef(onNoImpact);
   noImpact.current = onNoImpact;
   const key = JSON.stringify(body);
   const kind = regimeChangeKind(changes);
 
-  useEffect(() => { if (open) settledCancel.current = null; }, [open]);
+  useEffect(() => { if (open) { settledCancel.current = null; settledWide.current = false; } }, [open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -68,6 +70,7 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
         const impact = normalizeRegimeImpact(answer.regime_impact);
         if (!impact) { setState({ loaded: null, failed: true }); return; }
         settledCancel.current = impact.cancel_today;
+        settledWide.current = impact.cancel_rows.length > 0;
         setState({ loaded: { impact, start: accountingStartImpactLines(answer.impact).filter((line) => line !== NO_DEBT_LINE) }, failed: false });
       })
       .catch(() => { if (sequence.current.isCurrent(token)) setState({ loaded: null, failed: true }); });
@@ -88,6 +91,8 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
   const formRefused = shown && errorKind === "form";
   const cancel = loaded?.impact.cancel_today ?? settledCancel.current ?? false;
   const settled = loaded !== null || settledCancel.current !== null;
+  // a return with rows of students needs the wide window (kept while a new calculation runs); a return with nothing to list is small
+  const wideCancel = loaded ? loaded.impact.cancel_rows.length > 0 : settledWide.current;
   const copy = cancel ? REGIME_CANCEL_COPY : REGIME_WINDOW[kind];
   const primary = refused ? "Пересчитать" : copy.primary;
   const title = settled ? copy.title : REGIME_NEUTRAL_TITLE;
@@ -100,7 +105,7 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
       notice={(serverRefused || formRefused) ? <Notice variant="error" title="Не сохранено" testId="regime-save-error">{error}</Notice> : undefined}
       onClose={onClose}
       busy={saving}
-      size={cancel ? "sm" : "lg"}
+      size={cancel && !wideCancel ? "sm" : "lg"}
       footerClassName={CONFIRM_FOOTER_CLASS}
       footer={(
         <ConfirmFooter

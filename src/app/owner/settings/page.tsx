@@ -51,7 +51,7 @@ import { HELP_LABEL, PAYMENTS_SECTION_DESCRIPTION, PAYMENTS_SECTION_HELP, PAYMEN
 import { CentreCancelSetting, PackageCancelHint } from "@/components/payments/centre-cancel-setting";
 import { DaysOffPanel } from "@/components/schedule/days-off-panel";
 import { openingsHref } from "@/lib/openings";
-import { CANCELLED_LESSON_TEXT, REGIME_HINT, regimeChangesByMeaning } from "@/lib/payments-logica";
+import { CANCELLED_LESSON_TEXT, REGIME_HINT, paymentsSavePlan } from "@/lib/payments-logica";
 import { REGIME_CANCEL_COPY, REGIME_WINDOW, regimeChangeKind } from "@/lib/regime-preview";
 import { RegimeChangeDialog } from "@/components/settings/regime-change-dialog";
 import { PaymentsHistory } from "@/components/settings/payments-history";
@@ -139,7 +139,8 @@ function usePaymentSettingsDraft(enabled: boolean) {
     if (problem) { setSave(scope, { saving: false, saved: false, error: problem, formError: true }); return false; }
     // Only the fields this section shows: a hidden leftover (the other model's size, say) is not sent.
     const keys = scope === "payments" ? paymentsScopeKeys(paymentModelOf(form)) : ATTENDANCE_SCOPE_KEYS;
-    const changes = diffPaymentSettings(loaded, form, keys);
+    // the section «Оплаты» sends the same body the window asked about (one function: `paymentsSavePlan`)
+    const changes = scope === "payments" ? paymentsSavePlan(loaded, form).body : diffPaymentSettings(loaded, form, keys);
     const flashSaved = () => {
       setSave(scope, { saving: false, saved: true, error: null });
       setTimeout(() => setSaves((previous) => ({ ...previous, [scope]: { ...previous[scope], saved: false } })), 3000);
@@ -285,10 +286,8 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
   const model = paymentModelOf(form);
   // F12: a new mode starts for each student from the start of his next period; the dry run says whom it touches and when.
   // the window opens only when the way changes by its MEANING (like the server decides): a leftover of a click through another card is an ordinary change of the section
-  const regimeDiff = regimeChangesByMeaning(loaded, form, diffPaymentSettings(loaded, form, paymentsScopeKeys(model)) as Record<string, unknown>);
-  const regimeChanged = Object.keys(regimeDiff).length > 0;
-  // the dry run of the window is asked with EXACTLY the body that «Сохранить» sends (R3 №5)
-  const saveBody = diffPaymentSettings(loaded, form, paymentsScopeKeys(model)) as Record<string, unknown>;
+  // the dry run of the window is asked with EXACTLY the body that «Сохранить» sends (one function builds both)
+  const { body: saveBody, regimeDiff, regimeChanged, termChanged } = paymentsSavePlan(loaded, form);
   // Money-1 B3: «Сохранить» of a change of the mode opens the window that says, per student, what it does (the dry run is asked inside it)
   const [regimeOpen, setRegimeOpen] = useState(false);
   // the window opens clean: a refusal of an earlier attempt is not shown in it
@@ -308,7 +307,6 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
   const choose = (key: PaymentModel) => patch(paymentModelPatch(key));
   const payDueMaxDays = usePaymentsSummary((summary) => summary.payDueMaxDays);
   // the term is a part of the form: its message («Срок оплаты — 10 дней») comes after the SAVE of the section, when the term was among the changes
-  const termChanged = "pay_due_days" in saveBody || "pay_due_lessons" in saveBody;
   const afterSave = (ok: boolean) => { if (ok && termChanged) onNotify(payDueSavedText(model === "lessons" ? form.pay_due_lessons : form.pay_due_days, model === "lessons")); return ok; };
 
   return (

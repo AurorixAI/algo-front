@@ -7,7 +7,10 @@ import { formatDayMonthRu } from "./business-time";
 import { formatMoney, formatSignedMoney, groupDigits, NBSP } from "./money-format";
 import { pluralRu } from "./plural";
 
-export interface RegimeWithout { from: string; to: string; amount: number; next_charge_on: string | null }
+/** The way before for a student: a period (calendar ways) or a package that is paid but not begun («пакет из 10 уроков — 500 000 сум, начнётся с первого урока»: the text is the server's). */
+export interface RegimePeriodWithout { kind: "period"; from: string; to: string; amount: number; next_charge_on: string | null }
+export interface RegimePackageWithout { kind: "package"; package_size: number; amount: number; text: string }
+export type RegimeWithout = RegimePeriodWithout | RegimePackageWithout;
 export interface RegimeFirst { from: string; to: string; amount: number; part_text: string }
 export interface RegimeNext { from: string; amount: number; unit_text: string }
 
@@ -24,6 +27,8 @@ interface Facts {
   unit_before: string | null;
   unit_after: string | null;
   package_from: string | null;
+  /** The day of the switch depends on the lessons not marked yet (the server groups the rows by it too). */
+  depends_on_marks: boolean;
 }
 /** `student_names` are COMPLETE and in the order of the server (it sorts them). */
 export interface RegimeRow extends Facts { group_id: string; group_name: string; students: number; student_names: string[] }
@@ -41,7 +46,15 @@ export interface RegimeSpecial extends Facts {
   paid_until_after: string | null;
   advance_after: number | null;
   lessons_paid_after: number | null;
+  lessons_paid_before: number | null;
+  advance_before: number | null;
+  debt_after: number | null;
+  /** The sentence of the server about the paid package / the advance / the debt: shown as it is. */
+  advance_text: string | null;
 }
+/** One side of a row of the return: what the student is charged NOW and what he would be charged AFTER the return (a period, a package or nothing). */
+export interface CancelSide { kind: "period" | "package" | "nothing"; from: string | null; to: string | null; /** what is charged (a package too); the price of a package is `price` */ amount: number | null; price: number | null; part_text: string; package_size: number | null; state: string | null; text: string }
+export interface CancelRow { group_id: string; group_name: string; students: number; student_names: string[]; names_more: number; now: CancelSide; after_cancel: CancelSide }
 export type PartialBasis = "lessons" | "days" | "mixed" | "none";
 export interface RegimeImpact {
   students_affected: number;
@@ -63,6 +76,9 @@ export interface RegimeImpact {
   special_total: number;
   special_truncated: boolean;
   special_by_reason: Partial<Record<RegimeReason, number>>;
+  /** Students whose first lessons before today are not marked: the day of the switch may become exact after the marks. */
+  unmarked_before_students: number;
+  cancel_rows: CancelRow[];
 }
 
 const num = (value: unknown): number => { const n = Number(value); return Number.isFinite(n) ? Math.round(n) : 0; };
@@ -76,7 +92,8 @@ function facts(r: Record<string, unknown>): Facts {
   const f = obj(r.after_first);
   const n = obj(r.after_next);
   return {
-    without: w && str(w.from) ? { from: str(w.from)!, to: str(w.to) ?? str(w.from)!, amount: num(w.amount), next_charge_on: str(w.next_charge_on) } : null,
+    without: w && w.kind === "package" ? { kind: "package", package_size: num(w.package_size), amount: num(w.amount), text: String(w.text ?? "") }
+      : w && str(w.from) ? { kind: "period", from: str(w.from)!, to: str(w.to) ?? str(w.from)!, amount: num(w.amount), next_charge_on: str(w.next_charge_on) } : null,
     after_first: f && str(f.from) ? { from: str(f.from)!, to: str(f.to) ?? str(f.from)!, amount: num(f.amount), part_text: String(f.part_text ?? "") } : null,
     after_next: n && str(n.from) ? { from: str(n.from)!, amount: num(n.amount), unit_text: String(n.unit_text ?? "") } : null,
     per_lesson_before: maybeNum(r.per_lesson_before),
@@ -87,7 +104,14 @@ function facts(r: Record<string, unknown>): Facts {
     unit_before: str(r.unit_before),
     unit_after: str(r.unit_after),
     package_from: str(r.package_from),
+    depends_on_marks: Boolean(r.depends_on_marks),
   };
+}
+
+function side(raw: unknown): CancelSide {
+  const s = obj(raw) ?? {};
+  const kind = ["period", "package"].includes(String(s.kind)) ? (s.kind as "period" | "package") : "nothing";
+  return { kind, from: str(s.from), to: str(s.to), amount: maybeNum(s.amount), price: maybeNum(s.price), part_text: String(s.part_text ?? ""), package_size: maybeNum(s.package_size), state: str(s.state), text: String(s.text ?? "") };
 }
 
 /** `null` for anything that is not the new answer (an old record of the journal has no `sections`). */
@@ -118,6 +142,19 @@ export function normalizeRegimeImpact(raw: unknown): RegimeImpact | null {
     paid_until_after: str(s.paid_until_after),
     advance_after: maybeNum(s.advance_after),
     lessons_paid_after: maybeNum(s.lessons_paid_after),
+    lessons_paid_before: maybeNum(s.lessons_paid_before),
+    advance_before: maybeNum(s.advance_before),
+    debt_after: maybeNum(s.debt_after),
+    advance_text: str(s.advance_text),
+  }));
+  const cancel_rows = list(r.cancel_rows).map((c) => ({
+    group_id: String(c.group_id ?? ""),
+    group_name: String(c.group_name ?? ""),
+    students: num(c.students),
+    student_names: Array.isArray(c.student_names) ? c.student_names.map(String) : [],
+    names_more: num(c.names_more),
+    now: side(c.now),
+    after_cancel: side(c.after_cancel),
   }));
   const byReason: Partial<Record<RegimeReason, number>> = {};
   const given = obj(r.special_by_reason);
@@ -143,6 +180,8 @@ export function normalizeRegimeImpact(raw: unknown): RegimeImpact | null {
     special_total: Math.max(special.length, num(r.special_total)),
     special_truncated: Boolean(r.special_truncated),
     special_by_reason: byReason,
+    unmarked_before_students: num(r.unmarked_before_students),
+    cancel_rows,
   };
 }
 
@@ -177,6 +216,8 @@ const JOIN = "⁠";
 export const rangeText = (from: string, to: string | null): string => (!to || to === from ? formatDayMonthRu(from) : `${formatDayMonthRu(from)}${JOIN}–${JOIN}${formatDayMonthRu(to)}`);
 /** «с 01.01 — 800 000 сум»: a piece that never breaks. */
 const fromSum = (from: string, amount: number): string => `с${NBSP}${formatDayMonthRu(from)}${NBSP}—${NBSP}${formatMoney(amount)}`;
+/** The same piece in a narrow cell: «с 01.01 —» and the sum are two pieces that never break inside, the line may break between them. */
+const fromSumWrapping = (from: string, amount: number): string => `с${NBSP}${formatDayMonthRu(from)}${NBSP}— ${formatMoney(amount)}`;
 const cap = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 const low = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 /** After «у»: «у 1 ученика», «у 6 учеников». */
@@ -212,6 +253,11 @@ export const alreadyNewLine = (n: number): string => (n === 1
   ? "У 1 ученика новый способ уже действует — его строка ниже считается от следующего периода"
   : `У ${studentsOf(n)} новый способ уже действует — их строки ниже считаются от следующего периода каждого`);
 export const replacesLine = (words: string): string => `Сегодня уже сохранена смена на ${words} — она будет заменена`;
+/** The quiet line over the list: lessons before today are not marked, so a day of the switch may move (the hint holds the rule). */
+export const unmarkedLine = (n: number): string => `У ${studentsOf(n)} есть неотмеченные уроки до сегодня — после отметки день перехода может уточниться`;
+export const UNMARKED_HINT = "Начат ли пакет, решают уроки до дня смены. Если урок отметят позже, книга пересчитается.";
+/** The note beside the day of the switch of a row whose day waits for marks. */
+export const MARKS_NOTE = "уточнится после отметки";
 export const STALE_LINE = "Расчёт ниже устарел";
 /** The code of the refusal of the server that asks for a new calculation (the day of the calculation is not today). */
 export const REGIME_STALE_CODE = "REGIME_PREVIEW_STALE";
@@ -231,11 +277,12 @@ export function rowCells(row: RegimeRow): RowCells {
   const f = row.after_first;
   const w = row.without;
   return {
-    withoutSum: w ? formatMoney(w.amount) : "—",
-    withoutDates: w ? rangeText(w.from, w.to) : "",
+    // a package that is paid but not begun: the words of the server stand in the cell (never «—»)
+    withoutSum: w ? (w.kind === "package" ? w.text : formatMoney(w.amount)) : "—",
+    withoutDates: w && w.kind === "period" ? rangeText(w.from, w.to) : "",
     afterSum: f ? formatMoney(f.amount) : "—",
     afterParts: f ? [rangeText(f.from, f.to), ...(f.part_text ? [glue(f.part_text)] : [])] : [],
-    nextNote: row.after_next && (!w || row.after_next.amount !== w.amount) ? fromSum(row.after_next.from, row.after_next.amount) : null,
+    nextNote: row.after_next && (!w || w.kind === "package" || row.after_next.amount !== w.amount) ? fromSumWrapping(row.after_next.from, row.after_next.amount) : null,
   };
 }
 
@@ -297,6 +344,7 @@ const firstLine = (f: RegimeFirst): string => firstParts(f).join(" · ");
  * not a month got from a date.  `compact` (a line under the header of the reason): «оплачено до 28.02 (вместо 10.03), остаток 215 000 сум».
  */
 function paidPhrase(s: RegimeSpecial, compact: boolean): string | null {
+  if (s.advance_text) return s.advance_text;
   const rest = s.advance_after ? `, остаток ${formatMoney(s.advance_after)}` : "";
   if (s.lessons_paid_after !== null) return `Оплачено уроков: ${s.lessons_paid_after}${rest}`;
   if (!s.paid_until_after) return null;
@@ -335,7 +383,7 @@ export function specialText(s: RegimeSpecial, compact = false): string {
     if (next) sentences.push(cap(next));
   } else if (!(compact && s.reason === "prepaid")) {
     if (s.after_first) sentences.push(`${firstLine(s.after_first)}${s.reason === "override_price" && next ? `; ${next}` : ""}`);
-    if (s.reason !== "override_price" && next && s.after_next && (!s.without || s.after_next.amount !== s.without.amount)) sentences.push(cap(next));
+    if (s.reason !== "override_price" && next && s.after_next && (!s.without || s.without.kind === "package" || s.after_next.amount !== s.without.amount)) sentences.push(cap(next));
   }
   if (paid) sentences.push(compact ? low(paid) : paid);
   return sentences.filter(Boolean).join(". ");
@@ -396,6 +444,11 @@ export function pendingParts(impact: RegimeImpact, newIsPackage: boolean): Pendi
 }
 /** The students with a running package the server counted beyond its cut of the list. */
 export const pendingMore = (impact: RegimeImpact): number => Math.max(0, (impact.special_by_reason.package_running ?? 0) - impact.special.filter(isPending).length);
+/** The return of today's saving: the rows by group with «Сейчас / После отмены» (the words of each side are the server's); the names are behind the fold, `names_more` are the ones beyond the cut of the list. */
+export const CANCEL_COLS: [string, string, string] = ["Группа", "Сейчас", "После отмены"];
+export const cancelSideText = (side: CancelSide): string => side.text.trim() || "—";
+export const cancelGroups = (impact: RegimeImpact): CancelRow[] => impact.cancel_rows;
+export const moreNamesText = (n: number): string => `и ещё ${n}`;
 /** The return of today's saving: only the students who came today are told (the rows say what is recounted). */
 export const cancelRows = (impact: RegimeImpact): RegimeSpecial[] => impact.special.filter((s) => s.reason === "joined_today");
 
