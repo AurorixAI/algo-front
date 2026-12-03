@@ -22,7 +22,8 @@ import { StaleNotice } from "@/components/money/stale-notice";
 import { assignDoneToast, type EnrolToast } from "@/lib/group-enrol";
 import { pastBalancesOf } from "@/lib/past-balances";
 import { workspaceBases, workspaceOfPath } from "@/lib/ia-links";
-import { asOfOf, expectedCarriedOf, isBalanceChanged, leaveUndoOf } from "@/lib/transfer-effects";
+import { asOfOf, expectedCarriedOf, isBalanceChanged, keptAmountOf, leaveUndoOf, transferStaleText } from "@/lib/transfer-effects";
+import { Notice } from "@/components/ui/notice";
 import { SOURCE_LABEL, SOURCE_PLACEHOLDER, SOURCE_WHY, sourcesFromError, transferSource, type SourceGroup } from "@/lib/transfer-source";
 import { splitTransferNotes } from "@/lib/payments";
 import { usePaymentsSummary } from "@/lib/payments-summary";
@@ -151,6 +152,8 @@ export function AssignGroupModal({
   const [serverSources, setServerSources] = useState<SourceGroup[] | null>(null);
   // Money-2 T5: the server refused the write because the money changed after the dry run (409 BALANCE_CHANGED): the numbers are asked again
   const [balanceChanged, setBalanceChanged] = useState(false);
+  // TRANSFER-PRORATION Э3: the sum that stayed in the old group in the probe the refused write was made from (the new probe is compared with it)
+  const [staleKept, setStaleKept] = useState<number | null>(null);
   // «По периодам» of the bar
   const [periodsOpen, setPeriodsOpen] = useState(false);
   const sources = serverSources ?? sourceGroups ?? (currentGroupId ? [{ id: currentGroupId, name: currentGroupName ?? "" }] : []);
@@ -291,7 +294,7 @@ export function AssignGroupModal({
     } catch (e: any) {
       if (isBalanceChanged(e)) {
         // PAY-TAILS Б11.21: the window stays, says it calmly above the numbers and reads them again; the page behind reads its data again too
-        setBalanceChanged(true); transferPreview.retry(); onStale?.(logicaError(e).message); return;
+        setStaleKept(keptAmountOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null)); setBalanceChanged(true); transferPreview.retry(); onStale?.(logicaError(e).message); return;
       }
       const askedSources = sourcesFromError(e);
       if (askedSources) { setServerSources(askedSources); setFromGroupId(""); }
@@ -402,7 +405,7 @@ export function AssignGroupModal({
       busy={assigning}
       size="md"
       bodyClassName="overflow-y-auto overscroll-contain min-h-0 flex flex-col"
-      notice={balanceChanged ? <StaleNotice /> : undefined}
+      notice={balanceChanged && !isTransfer ? <StaleNotice /> : undefined}
       footerClassName={isTransfer ? MODAL_ACTIONS_FOOTER_CLASS : "flex flex-col"}
       footer={(
         <>
@@ -417,7 +420,9 @@ export function AssignGroupModal({
           {bar?.expandable && periodsOpen && <BarDetails rows={barRows} />}
           {isTransfer ? (
             // PAY-TAILS Б11.22 п.5: a transfer carries no sum of its own - the bottom of the window is the one of every window of money: the main button names the action, «Отмена» beside it
-            <ModalActions primary={buttonText} onPrimary={() => void handleAssign()} disabled={submitOff} busy={assigning} why={!selectedGroupId ? "Выберите группу" : whyOff} whyId="assign-why" testId="assign-submit" onCancel={onClose} />
+            <ModalActions primary={buttonText} onPrimary={() => void handleAssign()} disabled={submitOff} busy={assigning} why={!selectedGroupId ? "Выберите группу" : whyOff} whyId="assign-why" testId="assign-submit" onCancel={onClose}
+              // TRANSFER-PRORATION Э3: the refusal of a transfer is said over the button (where the eyes are after the press), with what changed; the window has already read its numbers again
+              extra={balanceChanged ? <Notice variant="info" compact role="alert" testId="balance-stale">{transferStaleText(staleKept, keptAmountOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null))}</Notice> : undefined} />
           ) : (
           <SummaryBar
             label={forecastSum ? [forecastSum.caption] : bar?.captions}

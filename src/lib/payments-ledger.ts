@@ -1232,6 +1232,11 @@ export function statementMonths(statement: Pick<StatementOut, "rows" | "as_of">)
   return out;
 }
 
+/** The server's quiet line of a row (`StatementRow.sub`): as it is, or nothing. */
+function quiet(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
 /** The method inside a sentence: generic words in lower case («наличные», «карта»), brand names keep their capitals («Click», «Payme»). */
 function lowerMethod(method: PayMethod | null | undefined): string {
   const label = methodLabel(method);
@@ -1251,6 +1256,7 @@ export function buildStatementItems(statement: StatementOut, month: string | nul
   const allocated = new Map<string, number>();
   let writeoffSeen = false;
   const entries: StatementEntry[] = [];
+  const closedMembership = statement.membership?.is_active === false;
 
   for (const row of statement.rows) {
     const d = row.details;
@@ -1258,7 +1264,8 @@ export function buildStatementItems(statement: StatementOut, month: string | nul
     if (row.type === "charge") {
       const words = d.segment ? chargeWords(d.segment) : { title: row.title, sub: "" };
       // the term of the unpaid part is the server's `open_sub` («до 24.11» / «срок был 06.11»), then the price; the field is absent - only the price
-      entries.push({ ...base, title: words.title, sub: [row.open_sub, words.sub].filter(Boolean).join(" · ") || null, tag: null, charged: sum(row.debit), paid: null });
+      // TRANSFER-PRORATION Э1: a charge of a cut period carries the server's own explanation in `sub` («за 9 уроков из 13 · цена периода 700 000»): it stands INSTEAD of the price line
+      entries.push({ ...base, title: words.title, sub: [row.open_sub, quiet(row.sub) ?? words.sub].filter(Boolean).join(" · ") || null, tag: null, charged: sum(row.debit), paid: null });
     } else if (row.type === "payment") {
       const head = [`Оплата${d.receipt_no ? ` № ${d.receipt_no}` : ""}`, lowerMethod(d.method), d.created_by_name ? `внёс ${d.created_by_name}` : ""].filter(Boolean).join(" · ");
       const lines: string[] = [];
@@ -1266,7 +1273,8 @@ export function buildStatementItems(statement: StatementOut, month: string | nul
         if (sum(line.amount) <= 0) continue;
         const segment = segments.get(line.segment_id);
         if (line.bucket === "advance" || line.segment_id === "advance") {
-          lines.push(line.segment_id === "advance" ? `аванс на следующие уроки — ${digitsOf(line.amount)}` : `аванс на ${periodName(line.period_from, line.period_to, segment?.kind)} — ${digitsOf(line.amount)}`);
+          // TRANSFER-PRORATION Э2: the student no longer studies in this group (left / moved) - the money that is left is «остаток», not an advance for the next lessons
+          lines.push(closedMembership ? `остаток ${digitsOf(line.amount)}` : line.segment_id === "advance" ? `аванс на следующие уроки — ${digitsOf(line.amount)}` : `аванс на ${periodName(line.period_from, line.period_to, segment?.kind)} — ${digitsOf(line.amount)}`);
           continue;
         }
         const name = periodName(line.period_from, line.period_to, segment?.kind);
@@ -1302,9 +1310,9 @@ export function buildStatementItems(statement: StatementOut, month: string | nul
       const title = `Возврат аванса — ${lowerMethod(d.method)}${d.created_by_name ? ` · ${d.created_by_name}` : ""}`;
       entries.push({ ...base, title, sub: d.reason ? `причина: ${d.reason}` : null, tag: "возврат", charged: null, paid: -sum(row.outflow) });
     } else if (row.type === "transfer_in") {
-      entries.push({ ...base, title: row.title, sub: null, tag: "перенос", charged: null, paid: sum(row.credit) });
+      entries.push({ ...base, title: row.title, sub: quiet(row.sub), tag: "перенос", charged: null, paid: sum(row.credit) });
     } else if (row.type === "transfer_out") {
-      entries.push({ ...base, title: row.title, sub: null, tag: "перенос", charged: null, paid: -sum(row.outflow) });
+      entries.push({ ...base, title: row.title, sub: quiet(row.sub), tag: "перенос", charged: null, paid: -sum(row.outflow) });
     } else if (row.type === "opening_debt") {
       // The debt «на начало учёта»: a charge in the «Стоимость» column that is paid first.
       entries.push({ ...base, title: row.title || "Долг на начало учёта", sub: "до запуска в ALGO", tag: null, charged: sum(row.debit), paid: null });

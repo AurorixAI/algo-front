@@ -762,6 +762,8 @@ export interface StatementDetails {
 export interface StatementRow {
   /** PAY-TAILS Б1.5: the server's quiet line of a record («использовано 35 000 сум» of a forgiveness). */
   text?: string | null;
+  /** TRANSFER-PRORATION Э1: the server's quiet line under a charge of a cut period («за 9 уроков из 13 · цена периода 700 000») and under the transfer into the group; absent = no line. */
+  sub?: string | null;
   seq: number;
   date: string;
   type: StatementRowType;

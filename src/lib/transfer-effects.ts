@@ -119,6 +119,8 @@ export function effectFullTexts(effects: TransferEffects): string[] {
 
 /** `money_stays` with no sum to speak of (0): nothing to carry - ONE calm sentence in the words of the server instead of a paragraph; null otherwise. */
 export function calmMoneyText(effects: TransferEffects): string | null {
+  // TRANSFER-PRORATION К8: «Переносить нечего» is not said when the part that stays below names a debt of the old group (the sentence would stand next to «Останется — Долг N»)
+  if (effects.stays.some((item) => item.code === "debt")) return null;
   const calm = effects.stays.find((item) => item.code === "money_stays" && !((item.amount ?? 0) > 0));
   return calm ? calm.text : null;
 }
@@ -171,4 +173,23 @@ export function leaveReturnsOfBulk(answer: unknown): { undone: Map<string, Leave
 /** A leaving / archiving window says only what ENDS (the debt and the advance that stay are the headline of its block - one number, once). */
 export function endsOnly(effects: TransferEffects): TransferEffects {
   return { ...effects, moves: [], stays: [] };
+}
+
+/** TRANSFER-PRORATION Э3: the sum that STAYS in the old group (`transfer_explained[].kept_amount`, the server's number) of a probe; null when the server says none (a role without money, a group without a part). */
+export function keptAmountOf(answer: unknown): number | null {
+  const list = (answer as { transfer_explained?: unknown } | null | undefined)?.transfer_explained;
+  if (!Array.isArray(list)) return null;
+  const amounts = list.map((item) => (item as { kept_amount?: unknown } | null)?.kept_amount).filter((value): value is number => typeof value === "number" && Number.isFinite(value));
+  return amounts.length === 0 ? null : amounts.reduce((total, value) => total + value, 0);
+}
+
+const digitsOnly = (value: number): string => formatMoney(value).replace(/\u00a0сум$/, "");
+
+/**
+ * TRANSFER-PRORATION Э3: what the window says over «Перевести» after the server refused the write (409 `BALANCE_CHANGED`) and the window read its numbers again: the sum that stays in the old group
+ * before and now (two answers of the server compared; no sum of its own); when that sum did not change - or one of them is unknown - the calm general sentence.
+ */
+export function transferStaleText(before: number | null, after: number | null): string {
+  if (before !== null && after !== null && Math.round(before) !== Math.round(after)) return `Пока окно было открыто, сумма изменилась: остаётся ${digitsOnly(after)} вместо ${digitsOnly(before)}. Проверьте и нажмите «Перевести»`;
+  return "Пока окно было открыто, расчёт изменился. Проверьте и нажмите «Перевести»";
 }
