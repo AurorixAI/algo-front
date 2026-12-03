@@ -11,7 +11,7 @@ const summary = (over) => ({
   state: "paid", state_text: null, charged: 0, paid: 0, transferred_in: 0, written_off: 0, recalculated: 0, refunded: 0, transferred_out: 0, unpaid: 0, advance: 0, paid_until: null, status: "active", reconciles: true, ...over,
 });
 const SEGMENT = {
-  id: "seg:0:2026-11-11", kind: "period", period_from: "2026-11-11", period_to: "2026-12-02", billable_days: 22, days_text: "(9 уроков из 13)",
+  id: "seg:0:2026-11-11", kind: "period", period_from: "2026-11-11", period_to: "2026-12-02", billable_days: 22, days_text: null,
   price: { amount: 700000, source: "group", valid_from: "2026-01-01", group_amount: 700000, reason: null, set_by_name: null, scheduled: null },
   charge: 485000, basis: "lessons", lessons: { in_part: 9, in_period: 13 }, paid: 485000, written_off: 0, recalculated: 0, unpaid: 0, remaining: 0, covered_days: 9, covered_through: "2026-12-02", partial_credit: 0, state: "closed", bucket: "current", parts: [],
 };

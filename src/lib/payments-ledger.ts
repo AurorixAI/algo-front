@@ -631,9 +631,14 @@ export function statementRowNotes(row: StatementRow): string[] {
         const priceText = segment.price?.amount === null || segment.price?.amount === undefined
           ? "цена не задана"
           : `${formatMoney(price)} · ${priceSourceText(segment.price?.source)}`;
-        notes.push(priceText);
-        if (segment.days_text) notes.push(segment.days_text);
-        else if (segment.kind === "package" && segment.lessons) notes.push(`${segment.lessons.in_part} из ${segment.lessons.in_period} уроков`);
+        // TRANSFER-PRORATION Э4: a cut period has no `days_text` any more - the server's own line of the row (`sub`: «за 9 уроков из 13 · цена периода 700 000») stands INSTEAD of the price line
+        if (isCutPeriodRow(row)) notes.push(quiet(row.sub) as string);
+        else {
+          notes.push(priceText);
+          if (segment.days_text) notes.push(segment.days_text);
+          else if (segment.kind === "package" && segment.lessons) notes.push(`${segment.lessons.in_part} из ${segment.lessons.in_period} уроков`);
+          else if (cutLessonsWords(segment)) notes.push(cutLessonsWords(segment));
+        }
       }
       break;
     }
@@ -1014,6 +1019,13 @@ function digitsOf(value: number): string {
   return formatMoney(value).replace(/ сум$/, "");
 }
 
+/** TRANSFER-PRORATION Э4: a cut period by lessons has no `days_text` (the server explains it in the row's `sub`); without that `sub` the lessons are still said: «9 уроков из 13» (the numbers of the segment). */
+function cutLessonsWords(segment: Segment): string {
+  if (segment.kind === "package" || segment.basis !== "lessons" || !segment.lessons) return "";
+  const part = segment.lessons.in_part;
+  return `${part} ${part % 10 === 1 && part % 100 !== 11 ? "урок" : [2, 3, 4].includes(part % 10) && ![12, 13, 14].includes(part % 100) ? "урока" : "уроков"} из ${segment.lessons.in_period}`;
+}
+
 /** «Август 2026 — неполный месяц (с 28.08, 2 урока из 13)» / «Сентябрь 2026» / «15.09–14.10» / «Пакет уроков 25.09–21.10 (12 уроков из 12)». */
 export function chargeWords(segment: Segment): { title: string; sub: string } {
   const price = segment.price?.amount;
@@ -1025,7 +1037,7 @@ export function chargeWords(segment: Segment): { title: string; sub: string } {
       : `цена ${digitsOf(price)} сум ${unit} · ${priceSourceText(segment.price?.source)}`;
   const part = segment.days_text
     ? partWords(segment.days_text)
-    : segment.kind === "package" && segment.lessons ? `${segment.lessons.in_part} из ${segment.lessons.in_period} ${segment.lessons.in_period % 10 === 1 && segment.lessons.in_period % 100 !== 11 ? "урок" : "уроков"}` : "";
+    : segment.kind === "package" && segment.lessons ? `${segment.lessons.in_part} из ${segment.lessons.in_period} ${segment.lessons.in_period % 10 === 1 && segment.lessons.in_period % 100 !== 11 ? "урок" : "уроков"}` : cutLessonsWords(segment);
   if (segment.kind === "package") {
     return { title: `${paymentModelTitle("lessons")} ${formatDayMonthRu(segment.period_from)}–${formatDayMonthRu(segment.period_to)}${part ? ` (${part})` : ""}`, sub };
   }
@@ -1237,6 +1249,12 @@ function quiet(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
+/** TRANSFER-PRORATION Э1/Э4: a charge of a cut period (not a calendar month, not a package) that the server explains in `sub`, with its own title («Стоимость 11.11–02.12»). */
+function isCutPeriodRow(row: StatementRow): boolean {
+  const segment = row.details.segment;
+  return row.type === "charge" && quiet(row.sub) !== null && quiet(row.title) !== null && segment?.kind !== "package" && !isCalendarMonthPeriod(segment?.period_from ?? "", segment?.period_to ?? "");
+}
+
 /** The method inside a sentence: generic words in lower case («наличные», «карта»), brand names keep their capitals («Click», «Payme»). */
 function lowerMethod(method: PayMethod | null | undefined): string {
   const label = methodLabel(method);
@@ -1266,7 +1284,7 @@ export function buildStatementItems(statement: StatementOut, month: string | nul
       // the term of the unpaid part is the server's `open_sub` («до 24.11» / «срок был 06.11»), then the price; the field is absent - only the price
       // TRANSFER-PRORATION Э1: a charge of a cut period carries the server's own explanation in `sub` («за 9 уроков из 13 · цена периода 700 000»): it stands INSTEAD of the price line
       // a cut period (not a calendar month, not a package) explained by the server's `sub`: the title is the server's «Стоимость 11.11–02.12» - the lessons are said once, in the line under it (the approved layout T4)
-      const cutPeriod = quiet(row.sub) !== null && d.segment?.kind !== "package" && !isCalendarMonthPeriod(d.segment?.period_from ?? "", d.segment?.period_to ?? "") && quiet(row.title) !== null;
+      const cutPeriod = isCutPeriodRow(row);
       entries.push({ ...base, title: cutPeriod ? row.title.trim() : words.title, sub: [row.open_sub, quiet(row.sub) ?? words.sub].filter(Boolean).join(" · ") || null, tag: null, charged: sum(row.debit), paid: null });
     } else if (row.type === "payment") {
       const head = [`Оплата${d.receipt_no ? ` № ${d.receipt_no}` : ""}`, lowerMethod(d.method), d.created_by_name ? `внёс ${d.created_by_name}` : ""].filter(Boolean).join(" · ");

@@ -46,8 +46,8 @@ test("transfer in the middle of a personal month: the statements of the old and 
   const dialog = page.getByRole("dialog");
   await dialog.getByTestId("assign-group-card").filter({ hasText: "Группа Куда" }).click();
   await expect(dialog.getByTestId("transfer-preview")).toBeVisible();
-  // the window does not repeat the quiet line of the explanation (the block «Что изменится» says it)
-  expect(flat(await dialog.innerText())).not.toContain(flat(explained.sub ?? "——"));
+  // the window has no quiet line of the explanation of its own («оплачено 700 000 · за N уроков …»): the block «Что изменится» says it (the server no longer sends `transfer_explained.sub`)
+  expect(flat(await dialog.innerText())).not.toMatch(/оплачено [\d\s]+ · за/);
   await dialog.getByTestId("assign-submit").click();
   await expect(dialog).toBeHidden();
 
