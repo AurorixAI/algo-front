@@ -1,0 +1,83 @@
+{
+ "row": {
+  "seq": 1,
+  "date": "2026-12-02",
+  "type": "transfer_in",
+  "title": "Деньги ученика перешли из группы «Лицей-А»",
+  "debit": 0,
+  "credit": 215000,
+  "outflow": 0,
+  "balance_after": 215000,
+  "balance_text": "Аванс 215 000 сум",
+  "text": null,
+  "sub": "Из «Лицей-А»: оплачено 700 000, начислено 485 000 (9 уроков из 13), перешло 215 000",
+  "open_amount": 215000,
+  "open_name": "advance",
+  "open_text": "Аванс 215 000 сум",
+  "open_sub": null,
+  "open_parts": [
+   {
+    "name": "advance",
+    "amount": 215000,
+    "text": "Аванс 215 000 сум"
+   }
+  ],
+  "voided_at": null,
+  "void_reason": null,
+  "voided_by_name": null,
+  "details": {
+   "segment": null,
+   "payment_id": null,
+   "receipt_no": null,
+   "method": null,
+   "created_by_name": null,
+   "note": null,
+   "allocations": [
+    {
+     "segment_id": "seg:0:2026-12-03",
+     "period_from": "2026-12-03",
+     "period_to": "2027-01-02",
+     "amount": 215000,
+     "days": 9,
+     "bucket": "advance",
+     "closes": false,
+     "label": "Аванс на 03.12–02.01",
+     "price": 700000,
+     "segment_remaining_after": 485000
+    }
+   ],
+   "writeoff_id": null,
+   "refund_id": null,
+   "reason": null,
+   "recorded_on": null,
+   "amount": null,
+   "used": null,
+   "text": null,
+   "from_group_name": "Лицей-А",
+   "from_membership_id": "1d5c8c58-12d0-4f6c-a3c2-57dddc99869b",
+   "transfer": {
+    "paid_amount": 700000,
+    "kept_amount": 485000,
+    "carried_amount": 215000,
+    "debt_amount": 0,
+    "part_from": "2026-11-11",
+    "part_to": "2026-12-02",
+    "lessons_in_part": 9,
+    "lessons_in_period": 13,
+    "days_in_part": null,
+    "days_in_period": null,
+    "part_amount": 485000,
+    "price": 700000,
+    "from_group_name": "Лицей-А",
+    "to_group_name": "Лицей-Б",
+    "sub": "Из «Лицей-А»: оплачено 700 000, начислено 485 000 (9 уроков из 13), перешло 215 000"
+   },
+   "to_group_name": null,
+   "to_membership_id": null,
+   "recalc": null,
+   "replaces_receipt_no": null,
+   "replaces_amount": null,
+   "replaced_by_receipt_no": null
+  }
+ }
+}

@@ -65,12 +65,12 @@ test("А7: a field the structure lacks is not guessed - the sentence of the serv
   await run.page.close();
 });
 
-test("Т5: the sum of the dry run rides in `expected_carried`; 409 `BALANCE_CHANGED` -> the calm sentence of the screen «Счёт изменился, пока окно было открыто…» (Б11.21 п.4) in the window, a NEW dry run, the day of the probe rides in `expected_as_of`, the new sum is sent by the second press", async () => {
+test("Т5: the sum of the dry run rides in `expected_carried`; 409 `BALANCE_CHANGED` -> the sentence over «Перевести» «Пока окно было открыто, сумма изменилась: остаётся … вместо …» (TRANSFER-PRORATION Э3) in the window, a NEW dry run, the day of the probe rides in `expected_as_of`, the new sum is sent by the second press", async () => {
   let carried = 440000;
   let writes = 0;
   const run = await open(1280, F.baseServer((request) => {
     if (request.path !== "/auth/org/groups/gt/students/st1") return null;
-    if (isDry(request)) return { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: true, as_of: "2026-11-21", effects: F.transferEffects({ carried }) } };
+    if (isDry(request)) return { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: true, as_of: "2026-11-21", effects: F.transferEffects({ carried }), transfer_explained: [{ kept_amount: 700000 - carried }] } };
     writes += 1;
     if (writes === 1) { carried = 465000; return { status: 409, json: { detail: { code: "BALANCE_CHANGED", message: "Сумма изменилась, откройте окно заново", fresh: [{ carried: 465000 }], carried: 440000 } } }; }
     return { json: { student_id: "st1", group_id: "gt", status: "added", effects: F.transferEffects({ carried }) } };
@@ -79,8 +79,10 @@ test("Т5: the sum of the dry run rides in `expected_carried`; 409 `BALANCE_CHAN
   assert.ok(/440 000/.test(plain(await run.page.textContent('[data-testid="effects-money"]'))));
   await run.page.click('[data-testid="assign-submit"]');
   await run.page.waitForSelector('[data-testid="balance-stale"]');
-  assert.equal(plain(await run.page.textContent('[data-testid="balance-stale"]')), "Счёт изменился, пока окно было открыто. Проверьте числа и подтвердите ещё раз.");
-  assert.ok(await run.page.evaluate(() => document.querySelector('[data-testid="balance-stale"]').compareDocumentPosition(document.querySelector('[data-testid="transfer-effects"]')) & Node.DOCUMENT_POSITION_FOLLOWING), "the sentence is above the numbers");
+  // TRANSFER-PRORATION Э3: the sentence of a transfer stands over «Перевести» (not over the numbers) and says what changed: the sum that stays in the old group, from the two answers of the server (260 000 -> 235 000)
+  await run.page.waitForFunction(() => /вместо/.test(document.querySelector('[data-testid="balance-stale"]')?.textContent ?? ""));
+  assert.equal(plain(await run.page.textContent('[data-testid="balance-stale"]')), "Пока окно было открыто, сумма изменилась: остаётся 235 000 вместо 260 000. Проверьте и нажмите «Перевести»");
+  assert.ok(await run.page.evaluate(() => document.querySelector('[data-testid="balance-stale"]').compareDocumentPosition(document.querySelector('[data-testid="assign-submit"]')) & Node.DOCUMENT_POSITION_FOLLOWING), "the sentence is over the button");
   assert.equal(posts(run.calls).filter((call) => !isDry(call))[0].body.expected_carried, 440000);
   assert.equal(posts(run.calls).filter((call) => !isDry(call))[0].body.expected_as_of, "2026-11-21", "the business day of the probe is sent back");
   await run.page.waitForFunction(() => /465 000/.test(document.querySelector('[data-testid="effects-money"]')?.textContent ?? ""));

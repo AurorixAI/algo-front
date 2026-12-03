@@ -302,7 +302,7 @@ async function assertStaleInView(page, label) {
 }
 
 for (const width of [1280, 375]) {
-  test(`п.1 (${width}): «Счёт изменился…» stands under the heading, out of the scroll, in view above the footer - in the window of leaving, of a transfer and of the archive of a student`, async () => {
+  test(`п.1 (${width}): «Счёт изменился…» stands under the heading, out of the scroll, in view above the footer - in the window of leaving and of the archive of a student; the window of a transfer says its own sentence over «Перевести» (Э3)`, async () => {
     // leaving
     const memberships = [X2.LEAVE_DEBT()];
     const leave = await openPage(ctx.browser, "money2.entry.tsx", F2.baseServer(X2.leaveServer(memberships, () => X2.STALE_409)), { width, height: width === 375 ? 812 : 900 });
@@ -334,7 +334,13 @@ for (const width of [1280, 375]) {
     await transfer.page.click('[data-testid="assign-submit"]');
     await transfer.page.waitForSelector('[data-testid="balance-stale"]');
     assert.equal(writes, 1);
-    await assertStaleInView(transfer.page, "transfer");
+    // TRANSFER-PRORATION Э3: the refusal of a TRANSFER is said over «Перевести» in the footer (not under the heading): in view, above the button, not inside the scrolling body
+    const placed = await transfer.page.evaluate(() => {
+      const note = document.querySelector('[data-testid="balance-stale"]'); const rect = note.getBoundingClientRect();
+      const button = document.querySelector('[data-testid="assign-submit"]').getBoundingClientRect(); const footer = document.querySelector('[role="dialog"] [data-modal-part="footer"]');
+      return { inBody: Boolean(note.closest('[data-modal-part="body"]')), inFooter: footer.contains(note), aboveButton: rect.bottom <= button.top + 1, inView: rect.top >= 0 && button.bottom <= window.innerHeight };
+    });
+    assert.deepEqual(placed, { inBody: false, inFooter: true, aboveButton: true, inView: true }, "transfer");
     await transfer.page.close();
   });
 }
