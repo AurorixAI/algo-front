@@ -1,6 +1,6 @@
 import { test, expect } from "../support/fixtures";
 import { Org } from "../support/api";
-import { addDays, businessNow } from "../support/time";
+import { addDays, businessNow, weekdayOf } from "../support/time";
 
 /**
  * REGIME-PREVIEW: a centre «Свой месяц у каждого ученика» -> «Общий месяц, 1-го числа».  The students have a period that BEGAN BEFORE today (the date «Оплата с» is in the past), so the answer of the server
@@ -105,22 +105,10 @@ test("regime preview: the window shows the numbers of the server (rows and speci
   expect(cancelImpact.cancel_today).toBe(true);
   expect(cancelImpact.sections).toEqual([]);
   expect(cancelImpact.special).toEqual([]);
-  const cancelRows = cancelImpact.cancel_rows as Array<{ students: number; student_names: string[]; now: { text: string }; after_cancel: { text: string } }>;
-  if (cancelRows.length > 0) {
-    const listed = cancelRows.reduce((n, r) => n + r.students, 0);
-    await expect(back.getByTestId("regime-summary")).toContainText(`У ${listed} `);
-    expect(await back.getByTestId("regime-cancel-row").count()).toBe(cancelRows.length);
-    for (const row_ of cancelRows) {
-      const view = back.getByTestId("regime-cancel-row").filter({ hasText: row_.student_names[0] }).first();
-      // a period is drawn as the sum, the dates and the part (not the one-line text of the server): the beginning of its text (the dates) is in the row, the spaces and the joiners aside
-      const bare = (text: string | null) => (text ?? "").replace(/[\s\u00a0\u202f\u2060]+/g, "");
-      expect(bare(await view.textContent())).toContain(bare(row_.now.text).slice(0, 11));
-      await expect(view.getByText(row_.student_names[0], { exact: true })).toBeHidden();      // the names stay folded
-    }
-  } else {
-    await expect(back.getByTestId("regime-summary")).toContainText("ни у кого ничего не изменится");
-    expect(await back.getByTestId("regime-cancel-row").count()).toBe(0);
-  }
+  // the periods of these students began BEFORE today, so the saving of today moved nobody's charge: the return says so and lists nobody (the case with rows is the test below)
+  expect(cancelImpact.cancel_rows, "nobody's charge moved today").toEqual([]);
+  await expect(back.getByTestId("regime-summary")).toContainText("ни у кого ничего не изменится");
+  expect(await back.getByTestId("regime-cancel-row").count()).toBe(0);
   await back.getByTestId("regime-confirm").click();
   await expect(page.getByTestId("regime-saved")).toHaveText("Смена способа оплаты отменена");
 
@@ -130,9 +118,9 @@ test("regime preview: the window shows the numbers of the server (rows and speci
   const journal = await org.owner.api.get("/auth/org/settings/payments/history");
   expect(journal.items[0].details.kind).toBe("cancel");
   await expect(page.getByTestId("history-entry").first()).toContainText("Смена способа оплаты, сохранённая сегодня, отменена");
-  // fix3: the journal keeps the rows of the return
-  expect(Array.isArray(journal.items[0].details.cancel_rows)).toBe(true);
-  expect(await page.getByTestId("history-entry").first().getByTestId("regime-cancel-row").count()).toBe(journal.items[0].details.cancel_rows.length);
+  // fix3: the journal keeps the rows of the return (here none: nobody's charge moved)
+  expect(journal.items[0].details.cancel_rows).toEqual([]);
+  expect(await page.getByTestId("history-entry").first().getByTestId("regime-cancel-row").count()).toBe(0);
 
   // fix3 (Б5): «Свой месяц» → «Общий месяц» → «Свой месяц» with a new term only: the saving sends the term alone, no `billing_anchor`
   await section.getByRole("radio", { name: /Общий месяц для всех/ }).check();
@@ -147,4 +135,83 @@ test("regime preview: the window shows the numbers of the server (rows and speci
     expect(Object.keys(body), "the way did not change: no field of the way goes to the server").not.toContain("billing_anchor");
     expect(Object.keys(body)).not.toContain("period_mode");
   }
+});
+
+/**
+ * fix4 (п.3): a centre on PACKAGES -> «Общий месяц» with students whose package is PAID BUT NOT BEGUN (no lesson held): the switch is TODAY, so the return the same day has rows
+ * («Сейчас» = the shared month begun today, «После отмены» = the package that waits for its first lesson) - the list is checked WITHOUT a condition and equals the answer of the server the window got.
+ */
+test("regime preview: packages -> the shared month, the package is paid but not begun - the return the same day lists the students (rows = the answer of the server), the way is as before", async ({ signIn }) => {
+  test.setTimeout(240_000);
+  const today = businessNow().date;
+  const org = await Org.create("Смена пакет");
+  const teacher = await org.addStaff("teacher", "Пакетов");
+  const group = await org.createGroup({ name: "Группа Пакет", teacherId: teacher.userId });
+  await org.setGroupPrice(group.id, 700000);
+  // three weekly lessons on the weekdays of tomorrow, +3 and +5 days (never today): no lesson is held, so no package has begun
+  const wrap = (weekday: number) => ((weekday - 1 + 7) % 7) + 1;
+  for (const [i, ahead] of [1, 3, 5].entries()) {
+    await org.owner.api.post("/auth/org/schedule/lessons", { groupId: group.id, dayOfWeek: wrap(weekdayOf(today) + ahead), startTime: "10:00", endTime: "11:00", topic: `Тема ${i + 1}` });
+  }
+  await org.setPaymentSettings({ accounting_start_date: today, period_mode: "lessons", lessons_per_payment: 12 });
+  for (const [first, last] of [["Анвар", "Первый"], ["Бобур", "Второй"], ["Валерий", "Третий"]] as const) {
+    const student = await org.addStudent(group, first, last);
+    await org.pay(student.id, 700000);                                               // the package is paid, no lesson is held
+  }
+  const before = await org.owner.api.get("/auth/org/settings/payments");
+  expect(before).toMatchObject({ period_mode: "lessons", lessons_per_payment: 12 });
+
+  const page = await signIn(org.owner);
+  const answers: any[] = [];                                                          // the answers of the dry runs the windows got
+  page.on("response", async (response) => {
+    if (response.request().method() === "PUT" && response.url().includes("/org/settings/payments") && response.url().includes("dry_run=true")) answers.push(await response.json().catch(() => null));
+  });
+  await page.goto("/owner/settings?section=payments");
+  const section = page.getByRole("region", { name: "Оплаты" });
+  await section.getByRole("radio", { name: /Общий месяц для всех/ }).check();
+  await section.getByRole("button", { name: "Сохранить" }).click();
+  const change = page.getByRole("dialog", { name: "Изменить способ оплаты?" });
+  await expect(change.getByTestId("regime-outcome")).toBeVisible();
+  await change.getByTestId("regime-confirm").click();
+  await expect(page.getByTestId("regime-saved")).toHaveText("Способ оплаты изменён");
+  expect(await org.owner.api.get("/auth/org/settings/payments")).toMatchObject({ period_mode: "calendar", billing_anchor: "fixed_day" });
+
+  // the same day back to the package: the window of the return
+  await section.getByRole("radio", { name: /Пакет уроков/ }).check();
+  await section.getByRole("button", { name: "Сохранить" }).click();
+  const back = page.getByRole("dialog", { name: "Вернуть прежний способ оплаты?" });
+  await expect(back.getByTestId("regime-outcome")).toBeVisible();
+  const cancelImpact = answers.map((a) => a?.regime_impact).filter(Boolean).pop();
+  expect(cancelImpact.cancel_today).toBe(true);
+  const rows = cancelImpact.cancel_rows as Array<{ students: number; student_names: string[]; now: { text: string; kind: string }; after_cancel: { text: string; kind: string; state: string | null } }>;
+  expect(rows.length, "the packages are paid and not begun, the shared month begins today: the return has rows (no condition)").toBeGreaterThan(0);
+  const listed = rows.reduce((n, r) => n + r.students, 0);
+  expect(listed).toBe(3);
+  await expect(back.getByTestId("regime-summary")).toContainText(`У ${listed} `);
+  expect(await back.getByTestId("regime-cancel-row").count()).toBe(rows.length);
+  const bare = (text: string | null) => (text ?? "").replace(/[\s\u00a0\u202f\u2060]+/g, "");
+  for (const row_ of rows) {
+    const view = back.getByTestId("regime-cancel-row").filter({ hasText: row_.student_names[0] }).first();
+    // the package is the words of the server; a period is the sum, the dates and the part (its dates are in the row)
+    const side = (s: { text: string; kind: string }) => (s.kind === "package" ? bare(s.text) : bare(s.text).slice(0, 11));
+    const shown = bare(await view.textContent());
+    expect(shown).toContain(side(row_.now));
+    expect(shown).toContain(side(row_.after_cancel));
+    await expect(view.getByText(row_.student_names[0], { exact: true })).toBeHidden();      // the names stay folded
+  }
+  expect(rows.some((r) => r.after_cancel.state === "not_begun"), "the package that waits for its first lesson is the side after the return").toBe(true);
+  await back.getByTestId("regime-confirm").click();
+  await expect(page.getByTestId("regime-saved")).toHaveText("Смена способа оплаты отменена");
+
+  // the way is as before the first change; the journal keeps the same rows and says «До отмены»
+  const returned = await org.owner.api.get("/auth/org/settings/payments");
+  expect(returned).toMatchObject({ period_mode: before.period_mode, billing_anchor: before.billing_anchor, billing_day: before.billing_day, lessons_per_payment: before.lessons_per_payment });
+  const journal = await org.owner.api.get("/auth/org/settings/payments/history");
+  expect(journal.items[0].details.kind).toBe("cancel");
+  expect(journal.items[0].details.cancel_rows.length).toBe(rows.length);
+  await page.getByRole("button", { name: /Журнал настроек оплат/ }).click();
+  const entry = page.getByTestId("history-entry").first();
+  await expect(entry).toContainText("Смена способа оплаты, сохранённая сегодня, отменена");
+  expect(await entry.getByTestId("regime-cancel-row").count()).toBe(rows.length);
+  expect(await entry.textContent()).toContain("До отмены");
 });
