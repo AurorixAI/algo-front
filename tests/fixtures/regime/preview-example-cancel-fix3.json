@@ -23,7 +23,7 @@
   "unmarked_before_students": 0,
   "cancel_rows": [
     {
-      "group_id": "1807ec80-d0b8-4754-9c76-d258b0bbba56",
+      "group_id": "ed95c126-ea33-4962-986c-6d2571f1e5c0",
       "group_name": "Группа",
       "students": 5,
       "student_names": [
@@ -38,6 +38,7 @@
         "from": "2026-12-07",
         "to": "2026-12-31",
         "amount": 550000,
+        "price": null,
         "part_text": "11 уроков из 13",
         "package_size": null,
         "state": null,
@@ -47,7 +48,8 @@
         "kind": "package",
         "from": null,
         "to": null,
-        "amount": 650000,
+        "amount": null,
+        "price": 650000,
         "part_text": "",
         "package_size": 10,
         "state": "not_begun",
@@ -55,7 +57,7 @@
       }
     },
     {
-      "group_id": "1807ec80-d0b8-4754-9c76-d258b0bbba56",
+      "group_id": "ed95c126-ea33-4962-986c-6d2571f1e5c0",
       "group_name": "Группа",
       "students": 1,
       "student_names": [
@@ -66,6 +68,7 @@
         "from": "2026-12-07",
         "to": "2026-12-31",
         "amount": 423000,
+        "price": null,
         "part_text": "11 уроков из 13",
         "package_size": null,
         "state": null,
@@ -75,7 +78,8 @@
         "kind": "package",
         "from": null,
         "to": null,
-        "amount": 500000,
+        "amount": null,
+        "price": 500000,
         "part_text": "",
         "package_size": 10,
         "state": "not_begun",

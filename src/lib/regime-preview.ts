@@ -220,6 +220,8 @@ const fromSum = (from: string, amount: number): string => `с${NBSP}${formatDayM
 const fromSumWrapping = (from: string, amount: number): string => `с${NBSP}${formatDayMonthRu(from)}${NBSP}— ${formatMoney(amount)}`;
 const cap = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 const low = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
+/** The pieces put together by the screen into sentences: every piece after the first begins with a capital letter (the words of the server are not changed in their meaning, only their first letter after a full stop). */
+export const sentences = (pieces: string[]): string => pieces.filter(Boolean).map((piece, i) => (i === 0 ? piece : cap(piece))).join(". ");
 /** After «у»: «у 1 ученика», «у 6 учеников». */
 const studentsOf = (n: number): string => `${n} ${pluralRu(n, "ученика", "учеников", "учеников")}`;
 const students = (n: number): string => `${n} ${pluralRu(n, "ученик", "ученика", "учеников")}`;
@@ -371,22 +373,22 @@ export function specialText(s: RegimeSpecial, compact = false): string {
   const day = s.switch_on ? formatDayMonthRu(s.switch_on) : "";
   const paid = paidPhrase(s, compact);
   const next = s.after_next ? fromSum(s.after_next.from, s.after_next.amount) : null;
-  const sentences: string[] = [];
-  if (s.reason === "no_price") { if (!compact) sentences.push(`${day ? `Переход ${day}. ` : ""}Начислений нет, пока не задана цена`); }
-  else if (s.reason === "joined_today") sentences.push(joinedToday(s));
+  const pieces: string[] = [];
+  if (s.reason === "no_price") { if (!compact) pieces.push(`${day ? `Переход ${day}. ` : ""}Начислений нет, пока не задана цена`); }
+  else if (s.reason === "joined_today") pieces.push(joinedToday(s));
   else if (s.reason === "pause") {
     const zero = s.after_first !== null && s.after_first.amount === 0;
-    if (s.pause_until) sentences.push(`Пауза до ${formatDayMonthRu(s.pause_until)}`);
-    if (day) sentences.push(`Переход ${day}`);
-    if (zero) sentences.push("Уроков до конца периода нет — начислений за него не будет");
-    else if (s.after_first) sentences.push(firstLine(s.after_first));
-    if (next) sentences.push(cap(next));
+    if (s.pause_until) pieces.push(`Пауза до ${formatDayMonthRu(s.pause_until)}`);
+    if (day) pieces.push(`Переход ${day}`);
+    if (zero) pieces.push("Уроков до конца периода нет — начислений за него не будет");
+    else if (s.after_first) pieces.push(firstLine(s.after_first));
+    if (next) pieces.push(cap(next));
   } else if (!(compact && s.reason === "prepaid")) {
-    if (s.after_first) sentences.push(`${firstLine(s.after_first)}${s.reason === "override_price" && next ? `; ${next}` : ""}`);
-    if (s.reason !== "override_price" && next && s.after_next && (!s.without || s.without.kind === "package" || s.after_next.amount !== s.without.amount)) sentences.push(cap(next));
+    if (s.after_first) pieces.push(`${firstLine(s.after_first)}${s.reason === "override_price" && next ? `; ${next}` : ""}`);
+    if (s.reason !== "override_price" && next && s.after_next && (!s.without || s.without.kind === "package" || s.after_next.amount !== s.without.amount)) pieces.push(cap(next));
   }
-  if (paid) sentences.push(compact ? low(paid) : paid);
-  return sentences.filter(Boolean).join(". ");
+  if (paid) pieces.push(compact ? low(paid) : paid);
+  return sentences(pieces);
 }
 
 const isPending = (s: RegimeSpecial): boolean => s.reason === "package_running";
@@ -432,7 +434,8 @@ export function pendingParts(impact: RegimeImpact, newIsPackage: boolean): Pendi
       const groups = new Map<string, PendingGroup>();
       for (const s of part.rows) {
         const after = s.after_first ? firstParts(s.after_first, part.forecast) : null;
-        const paid = paidPhrase(s, false);
+        const paidRaw = paidPhrase(s, false);
+        const paid = paidRaw ? cap(paidRaw) : paidRaw;
         const key = `${s.group_name}|${s.per_lesson_before}|${s.per_lesson_after}|${after ? after.join(" · ") : ""}|${paid ?? ""}`;
         const group = groups.get(key) ?? { key, group_name: s.group_name, names: [], verdict: pendingVerdict(s, newIsPackage), words, after, paid };
         group.names.push(s.student_name);
@@ -446,7 +449,18 @@ export function pendingParts(impact: RegimeImpact, newIsPackage: boolean): Pendi
 export const pendingMore = (impact: RegimeImpact): number => Math.max(0, (impact.special_by_reason.package_running ?? 0) - impact.special.filter(isPending).length);
 /** The return of today's saving: the rows by group with «Сейчас / После отмены» (the words of each side are the server's); the names are behind the fold, `names_more` are the ones beyond the cut of the list. */
 export const CANCEL_COLS: [string, string, string] = ["Группа", "Сейчас", "После отмены"];
-export const cancelSideText = (side: CancelSide): string => side.text.trim() || "—";
+/**
+ * A side of the return written like «Без смены / После смены»: a period is the sum on the first line and, under it, the dates and the part («07.12–31.12 · 11 уроков из 13»); a package is the words of the server
+ * («пакет из 10 уроков — 650 000 сум, начнётся с первого урока»), built from `price` only when the server has no words: `amount` is what the book charged and is never the price of a package.
+ */
+export interface CancelSideCells { sum: string | null; parts: string[]; words: string | null }
+export function cancelSideCells(side: CancelSide): CancelSideCells {
+  if (side.kind === "period" && side.amount !== null && side.from) return { sum: formatMoney(side.amount), parts: [rangeText(side.from, side.to), ...(side.part_text ? [glue(side.part_text)] : [])], words: null };
+  const words = side.text.trim() || (side.kind === "package" && side.price !== null ? `пакет из ${side.package_size ?? "?"} уроков — ${formatMoney(side.price)}` : "");
+  return { sum: null, parts: [], words: words || "—" };
+}
+/** The note «уточнится после отметки» under a student: not when the sentence of the advance already says «если урок … не отметят: …». */
+export const marksNoteFor = (s: { depends_on_marks: boolean; advance_text: string | null }): boolean => s.depends_on_marks && !/^если урок/i.test((s.advance_text ?? "").trim());
 export const cancelGroups = (impact: RegimeImpact): CancelRow[] => impact.cancel_rows;
 export const moreNamesText = (n: number): string => `и ещё ${n}`;
 /** The return of today's saving: only the students who came today are told (the rows say what is recounted). */

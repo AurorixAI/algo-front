@@ -5,11 +5,11 @@ import { Chip } from "@/components/ui/chip";
 import { Disclosure } from "@/components/ui/disclosure";
 import { HelpHint } from "@/components/ui/help-hint";
 import {
-  CANCEL_COLS, MARKS_NOTE, UNMARKED_HINT, cancelGroups, cancelSideText, moreNamesText, unmarkedLine,
+  CANCEL_COLS, MARKS_NOTE, UNMARKED_HINT, cancelGroups, cancelSideCells, marksNoteFor, moreNamesText, unmarkedLine,
   REASON_CHIP, REASON_WHY, SPECIAL_FLAT_MAX, alreadyNewLine, basisLine, cancelRows, computedLine, generalSpecial, hasSums, moreGroupsLabel, packageBlocks, packageCells,
   packageStartWords, pendingMore, pendingParts, reasonCountText, replacesLine, rowCells, sectionHeading, sectionRight, specialCount, specialGroups, specialHeading, specialText, splitRows, studentsText,
   unchangedLine,
-  type CancelRow, type Heading, type PendingGroup, type RegimeImpact, type RegimeReason, type RegimeRow, type RegimeSection, type RegimeSpecial, type Verdict,
+  type CancelRow, type CancelSideCells, type Heading, type PendingGroup, type RegimeImpact, type RegimeReason, type RegimeRow, type RegimeSection, type RegimeSpecial, type Verdict,
 } from "@/lib/regime-preview";
 
 /**
@@ -212,17 +212,22 @@ function CancelGroupRow({ row }: { row: CancelRow }) {
           <p className="break-words font-semibold text-slate-900">{row.group_name}</p>
           <p className="text-slate-600">{studentsText(row.students)}</p>
         </div>
-        <div className="min-w-0 tabular-nums">
-          <Caption>{CANCEL_COLS[1]}</Caption>
-          <p className="break-words text-slate-800" data-testid="regime-cancel-now">{cancelSideText(row.now)}</p>
-        </div>
-        <div className="min-w-0 tabular-nums">
-          <Caption>{CANCEL_COLS[2]}</Caption>
-          <p className="break-words font-semibold text-slate-900" data-testid="regime-cancel-after">{cancelSideText(row.after_cancel)}</p>
-        </div>
+        <CancelSideCell caption={CANCEL_COLS[1]} cells={cancelSideCells(row.now)} testId="regime-cancel-now" />
+        <CancelSideCell caption={CANCEL_COLS[2]} cells={cancelSideCells(row.after_cancel)} testId="regime-cancel-after" strong />
       </div>
       <Names names={row.student_names} group={row.group_name} more={row.names_more} />
     </li>
+  );
+}
+
+/** A side of the return written like a cell of «Без смены / После смены»: the sum on the first line (bold when it is the side that stays), the dates and the part under it; a package is the words of the server. */
+function CancelSideCell({ caption, cells, testId, strong = false }: { caption: string; cells: CancelSideCells; testId: string; strong?: boolean }) {
+  return (
+    <div className="min-w-0 tabular-nums" data-testid={testId}>
+      <Caption>{caption}</Caption>
+      <p className={`break-words ${strong ? "font-semibold text-slate-900" : "text-slate-800"}`} data-testid={`${testId}-sum`}>{cells.sum ?? cells.words}</p>
+      {cells.parts.length > 0 && <p className="text-slate-600"><DotLine parts={cells.parts} /></p>}
+    </div>
   );
 }
 
@@ -404,7 +409,7 @@ function SpecialCompactRow({ s }: { s: RegimeSpecial }) {
       <p className="min-w-0 break-words font-semibold text-slate-900">{s.student_name}</p>
       <p className="min-w-0 break-words text-slate-600">{s.group_name}</p>
       {text && <DotText testId="regime-special-text" className="min-w-0 tabular-nums text-slate-800" text={text} />}
-      {s.depends_on_marks && <p className="min-w-0 font-medium text-slate-700 sm:col-start-3" data-testid="regime-marks-note">{MARKS_NOTE}</p>}
+      {marksNoteFor(s) && <p className="min-w-0 font-medium text-slate-700 sm:col-start-3" data-testid="regime-marks-note">{MARKS_NOTE}</p>}
     </li>
   );
 }
@@ -419,7 +424,7 @@ function SpecialRow({ s, chip }: { s: RegimeSpecial; chip: boolean }) {
       <div className="min-w-0 tabular-nums">
         {chip && <p className="mb-1"><Chip size="sm" pill>{REASON_CHIP[s.reason]}</Chip></p>}
         <DotText testId="regime-special-text" className="text-slate-800" text={specialText(s)} />
-        <MarksNote row={s} strong />
+        {marksNoteFor(s) && <MarksNote row={s} strong />}
       </div>
     </li>
   );

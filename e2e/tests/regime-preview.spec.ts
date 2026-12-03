@@ -112,7 +112,9 @@ test("regime preview: the window shows the numbers of the server (rows and speci
     expect(await back.getByTestId("regime-cancel-row").count()).toBe(cancelRows.length);
     for (const row_ of cancelRows) {
       const view = back.getByTestId("regime-cancel-row").filter({ hasText: row_.student_names[0] }).first();
-      expect(flat(await view.textContent())).toContain(flat(row_.now.text).slice(0, 12));
+      // a period is drawn as the sum, the dates and the part (not the one-line text of the server): the beginning of its text (the dates) is in the row, the spaces and the joiners aside
+      const bare = (text: string | null) => (text ?? "").replace(/[\s\u00a0\u202f\u2060]+/g, "");
+      expect(bare(await view.textContent())).toContain(bare(row_.now.text).slice(0, 11));
       await expect(view.getByText(row_.student_names[0], { exact: true })).toBeHidden();      // the names stay folded
     }
   } else {

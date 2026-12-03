@@ -27,7 +27,7 @@ test("Б1/Б3 the answer of the server is read whole: `without` is a period or a
   const s = impact.special[0];
   assert.equal(s.reason, "prepaid");
   assert.deepEqual([s.lessons_paid_before, s.advance_before, s.debt_after, s.depends_on_marks], [10, 650000, 0, true]);
-  assert.equal(plain(s.advance_text), "оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум");
+  assert.equal(plain(s.advance_text), "если урок 04.12 не отметят: оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум");
   // an old answer (a period, no new fields) still reads
   const old = RP.normalizeRegimeImpact(F.MAIN);
   assert.equal(old.sections[0].rows[0].without.kind, "period");
@@ -42,8 +42,38 @@ test("Б3 a package that is not begun: the cell «Без смены» is the tex
   assert.equal(plain(cells.withoutSum), "пакет из 10 уроков — 650 000 сум, начнётся с первого урока");
   assert.equal(cells.withoutDates, "");
   assert.equal(cells.afterSum.replace(/\s/g, " "), "550 000 сум");
-  assert.ok(plain(RP.specialText(impact.special[0])).includes("оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум"));
-  assert.ok(plain(RP.specialText(impact.special[0], true)).includes("оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум"));
+  const advance = "если урок 04.12 не отметят: оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум";
+  // after a full stop the sentence of the server begins with a capital letter (the words are the server's); alone at the start of a line under a header it stays as it came
+  assert.ok(plain(RP.specialText(impact.special[0])).includes(`. ${advance[0].toUpperCase()}${advance.slice(1)}`), plain(RP.specialText(impact.special[0])));
+  assert.equal(plain(RP.specialText(impact.special[0], true)), advance);
+  // the caution of the advance is already in the sentence: the note «уточнится после отметки» is not said twice
+  assert.equal(RP.marksNoteFor(impact.special[0]), false);
+  assert.equal(RP.marksNoteFor({ ...impact.special[0], advance_text: "оплата пакета 650 000 сум" }), true);
+  assert.equal(RP.marksNoteFor({ ...impact.special[0], depends_on_marks: false }), false);
+});
+
+test("п.3 the capital letter after a full stop: one helper for the sentences put together by the screen", () => {
+  assert.equal(RP.sentences(["550 000 сум", "если урок 04.12 не отметят: оплата"]), "550 000 сум. Если урок 04.12 не отметят: оплата");
+  assert.equal(RP.sentences(["оплачено до 28.02"]), "оплачено до 28.02", "the first piece is not touched");
+  assert.equal(RP.sentences(["a", "", "b"]), "a. B");
+});
+
+test("п.2 a side of the return: the sum first, the dates and the part under it; a package is the words of the server and never the sum charged (`amount`) instead of the price", () => {
+  const [a, b] = RP.normalizeRegimeImpact(cancel3).cancel_rows;
+  const now = RP.cancelSideCells(a.now);
+  assert.equal(plain(now.sum), "550 000 сум");
+  assert.deepEqual(now.parts.map(plain), ["07.12 – 31.12", "11 уроков из 13"]);
+  assert.equal(now.words, null);
+  const after = RP.cancelSideCells(b.after_cancel);
+  assert.equal(after.sum, null);
+  assert.deepEqual(after.parts, []);
+  assert.equal(plain(after.words), "пакет из 10 уроков — 500 000 сум, начнётся с первого урока");
+  const running = RP.normalizeRegimeImpact(F.read("preview-example-cancel-package-fix3.json")).cancel_rows[0].after_cancel;
+  assert.equal(running.amount, 65000);
+  assert.equal(plain(RP.cancelSideCells(running).words), "пакет из 10 уроков — 650 000 сум, идёт, 1 из 10");
+  // without the words of the server: the price, not the charged sum
+  const bare = RP.cancelSideCells({ ...a.after_cancel, text: "", amount: null });
+  assert.equal(plain(bare.words), "пакет из 10 уроков — 650 000 сум");
 });
 
 test("Б1 the words: the quiet line of the unmarked lessons and the note beside the day", () => {
@@ -66,8 +96,8 @@ test("Б2 the return: the rows are read with both sides (a period, a package tha
   assert.equal(plain(a.now.text), "07.12–31.12: 550 000 сум (11 уроков из 13)");
   assert.equal(a.after_cancel.kind, "package");
   assert.equal(a.after_cancel.state, "not_begun");
-  assert.equal(plain(RP.cancelSideText(b.after_cancel)), "пакет из 10 уроков — 500 000 сум, начнётся с первого урока");
-  assert.equal(RP.cancelSideText({ kind: "nothing", from: null, to: null, amount: null, price: null, part_text: "", package_size: null, state: null, text: "" }), "—");
+  assert.equal(plain(RP.cancelSideCells(b.after_cancel).words), "пакет из 10 уроков — 500 000 сум, начнётся с первого урока");
+  assert.equal(RP.cancelSideCells({ kind: "nothing", from: null, to: null, amount: null, price: null, part_text: "", package_size: null, state: null, text: "" }).words, "—");
   assert.equal(plain(impact.text), "Смена, сохранённая сегодня, отменяется. У 6 учеников изменятся начисления после смены");
 });
 
@@ -79,7 +109,8 @@ test("Б2 the journal keeps the rows of a return (`details.cancel_rows`, the nam
   assert.ok(item.regime, "the record of the return is read as an outcome");
   assert.equal(item.regime.cancel_rows.length, 2);
   assert.equal(item.regime.cancel_rows[0].names_more, 7);
-  assert.equal(item.regime.cancel_rows[1].after_cancel.amount, 500000);
+  assert.equal(item.regime.cancel_rows[1].after_cancel.price, 500000, "the price of the package is `price`");
+  assert.equal(item.regime.cancel_rows[1].after_cancel.amount, null, "a package that is not begun has charged nothing");
 });
 
 test("Б5 «Пакеты → Общий месяц → Пакеты» + a new term of payment: the body is {pay_due_lessons} and there is no window; both bodies are ONE function", () => {

@@ -21,7 +21,7 @@
       "students": 3,
       "rows": [
         {
-          "group_id": "1807ec80-d0b8-4754-9c76-d258b0bbba56",
+          "group_id": "ed95c126-ea33-4962-986c-6d2571f1e5c0",
           "group_name": "Группа",
           "students": 3,
           "student_names": [
@@ -61,7 +61,7 @@
   ],
   "special": [
     {
-      "membership_id": "ca78df8c-6e8b-479d-8c32-1c10c387197f",
+      "membership_id": "13463498-98fa-4dc0-9d41-3d751d6698ee",
       "student_name": "Ученик Аликулов",
       "group_name": "Группа",
       "reason": "prepaid",
@@ -101,7 +101,7 @@
       "lessons_paid_before": 10,
       "advance_before": 650000,
       "debt_after": 0,
-      "advance_text": "оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум"
+      "advance_text": "если урок 04.12 не отметят: оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум"
     }
   ],
   "special_total": 1,

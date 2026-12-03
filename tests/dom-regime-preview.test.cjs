@@ -1099,7 +1099,8 @@ test("Б3 a package paid but not begun: «Без смены» is the text of the
     assert.ok(!/—\s*(?:550|$)/.test(plain(await row.locator("div").nth(1).textContent())), "no dash instead of the package");
     const special = page.locator('[data-testid="regime-special-row"][data-reason="prepaid"]');
     assert.equal(await special.count(), 1);
-    assert.match(plain(await special.textContent()), /Аликулов.*Предоплата вперёд.*550 000 сум.*оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум.*уточнится после отметки/);
+    assert.match(plain(await special.textContent()), /Аликулов.*Предоплата вперёд.*550 000 сум.*Если урок 04\.12 не отметят: оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум/);
+    assert.equal(await special.locator('[data-testid="regime-marks-note"]').count(), 0, "the caution is inside the sentence of the advance: the note is not repeated");
     assert.equal(await page.locator('.text-amber-800').count(), 0, "the amber is only for a lesson that gets dearer");
     await special.scrollIntoViewIfNeeded();
     await page.waitForTimeout(150);
@@ -1116,8 +1117,17 @@ test("Б2 the return with rows: the paragraph of the server, the columns «Се�
     assert.match(await text(page, '[data-testid="regime-summary"]'), /^Смена, сохранённая сегодня, отменяется\. У 6 учеников изменятся начисления после смены$/);
     const rows = page.locator('[data-testid="regime-cancel-row"]');
     assert.equal(await rows.count(), 2);
-    assert.match(plain(await rows.nth(0).textContent()), /Группа.*5 учеников.*07\.12.31\.12: 550 000 сум \(11 уроков из 13\).*пакет из 10 уроков — 650 000 сум, начнётся с первого урока/);
+    assert.match(plain(await rows.nth(0).textContent()), /Группа.*5 учеников.*550 000 сум.*07\.12.31\.12.*11 уроков из 13.*пакет из 10 уроков — 650 000 сум, начнётся с первого урока/);
     assert.match(plain(await rows.nth(1).textContent()), /1 ученик.*423 000 сум.*пакет из 10 уроков — 500 000 сум/);
+    // «Сейчас» is written like «Без смены»: the sum on the first line, the dates under it, «11 уроков из 13» in the DotLine; no «: » and no brackets of the server's one-line text
+    const now = rows.nth(0).locator('[data-testid="regime-cancel-now"]');
+    assert.equal(plain(await now.locator('[data-testid="regime-cancel-now-sum"]').textContent()), "550 000 сум");
+    assert.equal(await now.locator('[data-testid="regime-dotline"]').count(), 1);
+    assert.equal(plain(await now.locator('[data-testid="regime-dotline"]').textContent()), "07.12–31.12 · 11 уроков из 13");
+    assert.ok(!/[:()]/.test(await now.textContent()), "no one-line text of the server");
+    const weights = await rows.nth(0).evaluate((li) => ({ now: getComputedStyle(li.querySelector('[data-testid="regime-cancel-now-sum"]')).fontVariantNumeric, nowSum: Number(getComputedStyle(li.querySelector('[data-testid="regime-cancel-now-sum"]')).fontWeight), afterWords: Number(getComputedStyle(li.querySelector('[data-testid="regime-cancel-after-sum"]')).fontWeight) }));
+    assert.ok(weights.now.includes("tabular-nums"), weights.now);
+    assert.ok(weights.afterWords >= 600, "the side after the return is the bold one, like «После смены»");
     if (width === 1280) assert.equal(await page.locator('[data-modal-part="body"] [aria-hidden="true"].sm\\:grid').count() > 0, true, "the column heads «Группа / Сейчас / После отмены»");
     assert.equal(await page.locator('[data-testid="regime-section"], [data-testid="regime-special-title"], [data-testid="regime-basis"], [data-testid="regime-unmarked"]').count(), 0);
     assert.equal(await page.getByText("Каримова Алия", { exact: true }).first().isVisible(), false, "the names are folded");
@@ -1149,7 +1159,7 @@ test("Б2/Б4 the journal: the record of a return shows its rows (names up to 50
     assert.equal(plain(await back.locator("p").nth(1).textContent()), "Смена способа оплаты, сохранённая сегодня, отменена");
     assert.equal(await back.locator('[data-testid="regime-cancel-row"]').count(), 2, "the rows of the return are in the journal");
     assert.equal(await back.locator('[data-testid="regime-summary"]').count(), 0, "the sentence of the record is not said twice");
-    assert.match(plain(await back.locator('[data-testid="regime-cancel-row"]').first().textContent()), /07\.12.31\.12: 550 000 сум.*пакет из 10 уроков — 650 000 сум/);
+    assert.match(plain(await back.locator('[data-testid="regime-cancel-row"]').first().textContent()), /550 000 сум.*07\.12.31\.12 · 11 уроков из 13.*пакет из 10 уроков — 650 000 сум/);
     await back.locator('[data-testid="regime-cancel-row"] summary').first().click();
     await page.waitForTimeout(250);
     assert.equal(plain(await back.locator('[data-testid="regime-names-more"]').textContent()), "и ещё 7");
