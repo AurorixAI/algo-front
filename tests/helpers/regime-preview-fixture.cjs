@@ -140,4 +140,11 @@ const journal = () => ({ items: [
   { id: "old-1", at: "2026-11-06T05:15:00", actor_id: "u", actor_name: "Owner Иван", action: "billing_regime_changed", text: "Изменён способ оплаты: способ «Свой месяц у каждого ученика» → «Пакет уроков». Перейдут на новый способ 2 ученика.", details: { items: [{ text: "Каримова Алия: оплачено до 30.11 → 31.10" }], items_total: 1, students_affected: 2 } },
 ] });
 
-module.exports = { MAIN, TO_15, PRICE_RISES, PACK12, PACK8, PACK_CHEAPER, PACK_TINY, PACK_TWO, ALL_PACKAGES, PACKAGE_RUNNING_CALENDAR, CANCEL, CANCEL_JOINED, ALREADY, REPLACES, UNCHANGED, NOBODY, EMPTY_CENTRE, JOINED_TODAY, big, journal, read, MATH };
+/** fix3: the real answers of the server (the day of the switch is the day of the saving): a package paid but not begun, the unmarked lessons, the return with rows. */
+const FIX3 = read("preview-example-fix3.json");
+const CANCEL3 = read("preview-example-cancel-fix3.json");
+const journalCancel3 = () => read("journal-example-cancel-fix3.json");
+/** the record of a change in the journal whose answer has a running package (Б4): the same rows as the window */
+const journalPending = () => ({ ...read("journal-example.json"), id: "pending-1", details: { ...ALL_PACKAGES, kind: "change", after: { period_mode: "calendar", billing_anchor: "fixed_day", billing_day: 1, lessons_per_payment: 12 } } });
+
+module.exports = { FIX3, CANCEL3, journalCancel3, journalPending, MAIN, TO_15, PRICE_RISES, PACK12, PACK8, PACK_CHEAPER, PACK_TINY, PACK_TWO, ALL_PACKAGES, PACKAGE_RUNNING_CALENDAR, CANCEL, CANCEL_JOINED, ALREADY, REPLACES, UNCHANGED, NOBODY, EMPTY_CENTRE, JOINED_TODAY, big, journal, read, MATH };

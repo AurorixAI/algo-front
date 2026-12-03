@@ -1,0 +1,86 @@
+{
+  "students_affected": 6,
+  "unchanged_students": 0,
+  "already_on_new_students": 0,
+  "first_switch": null,
+  "latest_switch": null,
+  "all_pay_from": null,
+  "all_pay_day": null,
+  "partial_basis": "none",
+  "per_lesson_changes": false,
+  "computed_on": "2026-12-07",
+  "pending_package_students": 0,
+  "no_forecast_students": 0,
+  "replaces_today": null,
+  "cancel_today": true,
+  "empty_reason": null,
+  "text": "Смена, сохранённая сегодня, отменяется. У 6 учеников изменятся начисления после смены",
+  "sections": [],
+  "special": [],
+  "special_total": 0,
+  "special_truncated": false,
+  "special_by_reason": {},
+  "unmarked_before_students": 0,
+  "cancel_rows": [
+    {
+      "group_id": "1807ec80-d0b8-4754-9c76-d258b0bbba56",
+      "group_name": "Группа",
+      "students": 5,
+      "student_names": [
+        "Каримова Алия",
+        "Орлова Дана",
+        "Ученик Аликулов",
+        "Ученик Новенький",
+        "Юсупов Бек"
+      ],
+      "now": {
+        "kind": "period",
+        "from": "2026-12-07",
+        "to": "2026-12-31",
+        "amount": 550000,
+        "part_text": "11 уроков из 13",
+        "package_size": null,
+        "state": null,
+        "text": "07.12–31.12: 550 000 сум (11 уроков из 13)"
+      },
+      "after_cancel": {
+        "kind": "package",
+        "from": null,
+        "to": null,
+        "amount": 650000,
+        "part_text": "",
+        "package_size": 10,
+        "state": "not_begun",
+        "text": "пакет из 10 уроков — 650 000 сум, начнётся с первого урока"
+      }
+    },
+    {
+      "group_id": "1807ec80-d0b8-4754-9c76-d258b0bbba56",
+      "group_name": "Группа",
+      "students": 1,
+      "student_names": [
+        "Ученик Второй"
+      ],
+      "now": {
+        "kind": "period",
+        "from": "2026-12-07",
+        "to": "2026-12-31",
+        "amount": 423000,
+        "part_text": "11 уроков из 13",
+        "package_size": null,
+        "state": null,
+        "text": "07.12–31.12: 423 000 сум (11 уроков из 13)"
+      },
+      "after_cancel": {
+        "kind": "package",
+        "from": null,
+        "to": null,
+        "amount": 500000,
+        "part_text": "",
+        "package_size": 10,
+        "state": "not_begun",
+        "text": "пакет из 10 уроков — 500 000 сум, начнётся с первого урока"
+      }
+    }
+  ]
+}

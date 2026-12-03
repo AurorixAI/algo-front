@@ -99,6 +99,26 @@ test("regime preview: the window shows the numbers of the server (rows and speci
   await expect(back).toBeVisible();
   await expect(back.getByTestId("regime-confirm")).toHaveText("Вернуть прежний способ");
   await expect(back.getByRole("button", { name: "Оставить смену" })).toBeVisible();
+  // fix3: the window of the return lists the students whose charges the saving of today moved (rows «Сейчас / После отмены» of the server), or says «ни у кого ничего не изменится»
+  const cancelPreview = await org.owner.api.put("/auth/org/settings/payments?dry_run=true", { period_mode: before.period_mode, billing_anchor: before.billing_anchor });
+  const cancelImpact = cancelPreview.regime_impact;
+  expect(cancelImpact.cancel_today).toBe(true);
+  expect(cancelImpact.sections).toEqual([]);
+  expect(cancelImpact.special).toEqual([]);
+  const cancelRows = cancelImpact.cancel_rows as Array<{ students: number; student_names: string[]; now: { text: string }; after_cancel: { text: string } }>;
+  if (cancelRows.length > 0) {
+    const listed = cancelRows.reduce((n, r) => n + r.students, 0);
+    await expect(back.getByTestId("regime-summary")).toContainText(`У ${listed} `);
+    expect(await back.getByTestId("regime-cancel-row").count()).toBe(cancelRows.length);
+    for (const row_ of cancelRows) {
+      const view = back.getByTestId("regime-cancel-row").filter({ hasText: row_.student_names[0] }).first();
+      expect(flat(await view.textContent())).toContain(flat(row_.now.text).slice(0, 12));
+      await expect(view.getByText(row_.student_names[0], { exact: true })).toBeHidden();      // the names stay folded
+    }
+  } else {
+    await expect(back.getByTestId("regime-summary")).toContainText("ни у кого ничего не изменится");
+    expect(await back.getByTestId("regime-cancel-row").count()).toBe(0);
+  }
   await back.getByTestId("regime-confirm").click();
   await expect(page.getByTestId("regime-saved")).toHaveText("Смена способа оплаты отменена");
 
@@ -108,4 +128,21 @@ test("regime preview: the window shows the numbers of the server (rows and speci
   const journal = await org.owner.api.get("/auth/org/settings/payments/history");
   expect(journal.items[0].details.kind).toBe("cancel");
   await expect(page.getByTestId("history-entry").first()).toContainText("Смена способа оплаты, сохранённая сегодня, отменена");
+  // fix3: the journal keeps the rows of the return
+  expect(Array.isArray(journal.items[0].details.cancel_rows)).toBe(true);
+  expect(await page.getByTestId("history-entry").first().getByTestId("regime-cancel-row").count()).toBe(journal.items[0].details.cancel_rows.length);
+
+  // fix3 (Б5): «Свой месяц» → «Общий месяц» → «Свой месяц» with a new term only: the saving sends the term alone, no `billing_anchor`
+  await section.getByRole("radio", { name: /Общий месяц для всех/ }).check();
+  await section.getByRole("radio", { name: /Свой месяц у каждого ученика/ }).check();
+  await section.getByTestId("pay-due-days").fill("7");
+  const sent: Record<string, unknown>[] = [];
+  page.on("request", (request) => { if (request.method() === "PUT" && request.url().includes("/org/settings/payments")) sent.push(JSON.parse(request.postData() ?? "{}")); });
+  await section.getByRole("button", { name: "Сохранить" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect.poll(() => sent.length).toBeGreaterThan(0);
+  for (const body of sent) {
+    expect(Object.keys(body), "the way did not change: no field of the way goes to the server").not.toContain("billing_anchor");
+    expect(Object.keys(body)).not.toContain("period_mode");
+  }
 });

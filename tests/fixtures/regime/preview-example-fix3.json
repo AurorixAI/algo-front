@@ -1,0 +1,114 @@
+{
+  "students_affected": 4,
+  "unchanged_students": 0,
+  "already_on_new_students": 0,
+  "first_switch": "2026-12-07",
+  "latest_switch": "2026-12-07",
+  "all_pay_from": "2027-01-01",
+  "all_pay_day": 1,
+  "partial_basis": "lessons",
+  "per_lesson_changes": true,
+  "computed_on": "2026-12-07",
+  "pending_package_students": 0,
+  "no_forecast_students": 0,
+  "replaces_today": null,
+  "cancel_today": false,
+  "empty_reason": null,
+  "text": "Смена коснётся 4 учеников, с 07.12. С 01.01.2027 все платят 1-го числа.",
+  "sections": [
+    {
+      "switch_on": "2026-12-07",
+      "students": 3,
+      "rows": [
+        {
+          "group_id": "1807ec80-d0b8-4754-9c76-d258b0bbba56",
+          "group_name": "Группа",
+          "students": 3,
+          "student_names": [
+            "Каримова Алия",
+            "Орлова Дана",
+            "Юсупов Бек"
+          ],
+          "without": {
+            "kind": "package",
+            "package_size": 10,
+            "amount": 650000,
+            "text": "пакет из 10 уроков — 650 000 сум, начнётся с первого урока"
+          },
+          "after_first": {
+            "from": "2026-12-07",
+            "to": "2026-12-31",
+            "amount": 550000,
+            "part_text": "11 уроков из 13"
+          },
+          "after_next": {
+            "from": "2027-01-01",
+            "amount": 650000,
+            "unit_text": "за общий месяц"
+          },
+          "per_lesson_before": 65000,
+          "per_lesson_after": 50000,
+          "per_lesson_delta": -15000,
+          "per_lesson_percent": -23,
+          "price_amount": 650000,
+          "unit_before": "пакет, 10 уроков",
+          "unit_after": "месяц, 13 уроков",
+          "package_from": null,
+          "depends_on_marks": true
+        }
+      ]
+    }
+  ],
+  "special": [
+    {
+      "membership_id": "ca78df8c-6e8b-479d-8c32-1c10c387197f",
+      "student_name": "Ученик Аликулов",
+      "group_name": "Группа",
+      "reason": "prepaid",
+      "switch_on": "2026-12-07",
+      "switch_is_forecast": false,
+      "without": {
+        "kind": "package",
+        "package_size": 10,
+        "amount": 650000,
+        "text": "пакет из 10 уроков — 650 000 сум, начнётся с первого урока"
+      },
+      "after_first": {
+        "from": "2026-12-07",
+        "to": "2026-12-31",
+        "amount": 550000,
+        "part_text": "11 уроков из 13"
+      },
+      "after_next": {
+        "from": "2027-01-01",
+        "amount": 650000,
+        "unit_text": "за общий месяц"
+      },
+      "per_lesson_before": 65000,
+      "per_lesson_after": 50000,
+      "per_lesson_delta": -15000,
+      "per_lesson_percent": -23,
+      "price_amount": 650000,
+      "unit_before": "пакет, 10 уроков",
+      "unit_after": "месяц, 13 уроков",
+      "pause_until": null,
+      "package_from": null,
+      "paid_until_before": null,
+      "paid_until_after": null,
+      "lessons_paid_after": null,
+      "advance_after": 100000,
+      "depends_on_marks": true,
+      "lessons_paid_before": 10,
+      "advance_before": 650000,
+      "debt_after": 0,
+      "advance_text": "оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум"
+    }
+  ],
+  "special_total": 1,
+  "special_truncated": false,
+  "special_by_reason": {
+    "prepaid": 1
+  },
+  "unmarked_before_students": 4,
+  "cancel_rows": []
+}

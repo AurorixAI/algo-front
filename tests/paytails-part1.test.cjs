@@ -103,7 +103,8 @@ test("the closed memberships of a group (Б1.2): ONE request `bucket=left_open`,
 });
 
 test("one place reads the contract: the screens do not read `left_students`, `advance_text`, `advance_left_students` themselves", () => {
-  const owners = new Set(["src/lib/paytails.ts", "src/lib/payments.ts"]);
+  // `src/lib/regime-preview.ts` reads the `advance_text` of ANOTHER answer (the special student of the window of a change of the way: `regime_impact.special[]`), not of the payments tabs
+  const owners = new Set(["src/lib/paytails.ts", "src/lib/payments.ts", "src/lib/regime-preview.ts"]);
   const hits = [];
   const walk = (dir) => { for (const f of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) { const rel = `${dir}/${f.name}`; if (f.isDirectory()) walk(rel); else if (/\.tsx?$/.test(f.name) && !owners.has(rel) && /left_students|advance_left_students|\.advance_text|buckets\??\.advance/.test(read(rel))) hits.push(rel); } };
   walk("src");

@@ -1,0 +1,107 @@
+{
+  "id": "99bfeac3-1e1f-43c5-ba9d-c1108c69f33a",
+  "at": "2026-12-07T05:00:00.000034",
+  "action": "billing_regime_changed",
+  "text": "Смена способа оплаты, сохранённая сегодня, отменена",
+  "details": {
+    "kind": "cancel",
+    "text": "Смена способа оплаты, сохранённая сегодня, отменена",
+    "after": {
+      "billing_day": 1,
+      "period_mode": "lessons",
+      "billing_anchor": "fixed_day",
+      "lessons_per_payment": 10
+    },
+    "before": {
+      "billing_day": 1,
+      "period_mode": "calendar",
+      "billing_anchor": "fixed_day",
+      "lessons_per_payment": 10
+    },
+    "special": [],
+    "sections": [],
+    "all_pay_day": null,
+    "cancel_rows": [
+      {
+        "now": {
+          "to": "2026-12-31",
+          "from": "2026-12-07",
+          "kind": "period",
+          "text": "07.12–31.12: 550 000 сум (11 уроков из 13)",
+          "state": null,
+          "amount": 550000,
+          "part_text": "11 уроков из 13",
+          "package_size": null
+        },
+        "group_id": "1807ec80-d0b8-4754-9c76-d258b0bbba56",
+        "students": 5,
+        "group_name": "Группа",
+        "names_more": 0,
+        "after_cancel": {
+          "to": null,
+          "from": null,
+          "kind": "package",
+          "text": "пакет из 10 уроков — 650 000 сум, начнётся с первого урока",
+          "state": "not_begun",
+          "amount": 650000,
+          "part_text": "",
+          "package_size": 10
+        },
+        "student_names": [
+          "Каримова Алия",
+          "Орлова Дана",
+          "Ученик Аликулов",
+          "Ученик Новенький",
+          "Юсупов Бек"
+        ]
+      },
+      {
+        "now": {
+          "to": "2026-12-31",
+          "from": "2026-12-07",
+          "kind": "period",
+          "text": "07.12–31.12: 423 000 сум (11 уроков из 13)",
+          "state": null,
+          "amount": 423000,
+          "part_text": "11 уроков из 13",
+          "package_size": null
+        },
+        "group_id": "1807ec80-d0b8-4754-9c76-d258b0bbba56",
+        "students": 1,
+        "group_name": "Группа",
+        "names_more": 0,
+        "after_cancel": {
+          "to": null,
+          "from": null,
+          "kind": "package",
+          "text": "пакет из 10 уроков — 500 000 сум, начнётся с первого урока",
+          "state": "not_begun",
+          "amount": 500000,
+          "part_text": "",
+          "package_size": 10
+        },
+        "student_names": [
+          "Ученик Второй"
+        ]
+      }
+    ],
+    "computed_on": "2026-12-07",
+    "all_pay_from": null,
+    "cancel_today": true,
+    "empty_reason": null,
+    "first_switch": null,
+    "latest_switch": null,
+    "partial_basis": "none",
+    "special_total": 0,
+    "replaces_today": null,
+    "special_by_reason": {},
+    "special_truncated": false,
+    "students_affected": 6,
+    "per_lesson_changes": false,
+    "unchanged_students": 0,
+    "no_forecast_students": 0,
+    "already_on_new_students": 0,
+    "pending_package_students": 0,
+    "unmarked_before_students": 0
+  }
+}
