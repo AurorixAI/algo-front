@@ -1007,7 +1007,7 @@ export function isCalendarMonthPeriod(from: string, to: string): boolean {
 /** «с 16.10 (7 уроков из 13)» -> «с 16.10, 7 уроков из 13»; «11 дней из 31» stays. */
 function partWords(daysText: string): string {
   const match = /^(.*?)\s*\((.*)\)$/.exec(daysText.trim());
-  return match ? `${match[1]}, ${match[2]}` : daysText.trim();
+  return match ? (match[1] ? `${match[1]}, ${match[2]}` : match[2]) : daysText.trim();
 }
 
 function digitsOf(value: number): string {
@@ -1265,7 +1265,9 @@ export function buildStatementItems(statement: StatementOut, month: string | nul
       const words = d.segment ? chargeWords(d.segment) : { title: row.title, sub: "" };
       // the term of the unpaid part is the server's `open_sub` («до 24.11» / «срок был 06.11»), then the price; the field is absent - only the price
       // TRANSFER-PRORATION Э1: a charge of a cut period carries the server's own explanation in `sub` («за 9 уроков из 13 · цена периода 700 000»): it stands INSTEAD of the price line
-      entries.push({ ...base, title: words.title, sub: [row.open_sub, quiet(row.sub) ?? words.sub].filter(Boolean).join(" · ") || null, tag: null, charged: sum(row.debit), paid: null });
+      // a cut period (not a calendar month, not a package) explained by the server's `sub`: the title is the server's «Стоимость 11.11–02.12» - the lessons are said once, in the line under it (the approved layout T4)
+      const cutPeriod = quiet(row.sub) !== null && d.segment?.kind !== "package" && !isCalendarMonthPeriod(d.segment?.period_from ?? "", d.segment?.period_to ?? "") && quiet(row.title) !== null;
+      entries.push({ ...base, title: cutPeriod ? row.title.trim() : words.title, sub: [row.open_sub, quiet(row.sub) ?? words.sub].filter(Boolean).join(" · ") || null, tag: null, charged: sum(row.debit), paid: null });
     } else if (row.type === "payment") {
       const head = [`Оплата${d.receipt_no ? ` № ${d.receipt_no}` : ""}`, lowerMethod(d.method), d.created_by_name ? `внёс ${d.created_by_name}` : ""].filter(Boolean).join(" · ");
       const lines: string[] = [];

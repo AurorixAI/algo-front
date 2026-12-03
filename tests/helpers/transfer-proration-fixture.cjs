@@ -26,7 +26,7 @@ const chargeRow = (over = {}) => ({
 });
 const paymentRow = () => ({
   seq: 2, date: "2026-11-11", type: "payment", title: "Оплата № 5", debit: 0, credit: 700000, outflow: 0, balance_after: null, balance_text: null, text: null, sub: null,
-  open_amount: 215000, open_name: "advance", open_text: `Аванс 215${NB}000 сум`, open_sub: null, open_parts: [{ name: "advance", amount: 215000, text: `Аванс 215${NB}000 сум` }], voided_at: null, void_reason: null, voided_by_name: null,
+  open_amount: null, open_name: null, open_text: null, open_sub: null, open_parts: [], voided_at: null, void_reason: null, voided_by_name: null,
   details: details({ receipt_no: 5, payment_id: "p5", method: "cash", created_by_name: "Рустам Каримов", allocations: [
     { segment_id: SEGMENT.id, period_from: "2026-11-11", period_to: "2026-12-02", amount: 485000, days: 9, bucket: "current", closes: true, label: "", price: 700000, segment_remaining_after: 0 },
     { segment_id: "advance", period_from: null, period_to: null, amount: 215000, days: 0, bucket: "advance", closes: false, label: "", price: null, segment_remaining_after: null },

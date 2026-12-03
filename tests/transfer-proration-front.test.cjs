@@ -49,11 +49,13 @@ async function noOverflow(page, label) {
 test("Э1 (rows): `sub` of the server stands under the cut charge (instead of the price line) and under the transfer in; the transfer out says nothing unless the server does; a charge without `sub` keeps its price line", () => {
   const old = rowsOf(X.oldGroup());
   assert.equal(old.find((row) => row.type === "charge").sub, X.CHARGE_SUB);
+  assert.equal(old.find((row) => row.type === "charge").title, "Стоимость 11.11–02.12", "a cut period with the server's explanation: the title is the server's, the lessons are said once - in the line under it");
   assert.equal(old.find((row) => row.type === "transfer_out").sub, null, "the giving group: the server sends no `sub` - nothing is drawn");
   assert.equal(rowsOf(X.newGroup()).find((row) => row.type === "transfer_in").sub, X.IN_SUB);
   const bare = X.oldGroup();
   bare.rows[0] = X.chargeRow({ sub: null });
   assert.match(plain(rowsOf(bare).find((row) => row.type === "charge").sub), /цена 700 000 сум в месяц/, "no `sub` - the price line as before");
+  assert.equal(rowsOf(bare).find((row) => row.type === "charge").title, "Период 11.11–02.12 (9 уроков из 13)", "no `sub` - the old title, without the stray comma of «(, 9 уроков…)»");
   const noPay = X.newGroup({ sub: X.NO_PAY_SUB });
   assert.equal(rowsOf(noPay).find((row) => row.type === "transfer_in").sub, X.NO_PAY_SUB, "any words of the server are shown as they are");
   assert.equal(L.normalizeStatement(X.newGroup()).rows[0].details.transfer, undefined, "`details.transfer.sub` is not read: the fixture has none and the row does not need it");
@@ -186,11 +188,12 @@ test("Э4: the window of a transfer does not draw `transfer_explained.sub` (the 
   const sub = "Прошло 9 уроков из 13 · начислено 485 000 из 700 000 · перешло 215 000 в «Физика 9»";
   const run = await openTransfer(1280, F.baseServer((request) => {
     if (request.path !== "/auth/org/groups/gt/students/st1") return null;
-    return { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: true, as_of: "2026-11-21", effects: F.transferEffects({ names: F.SHORT }), transfer_explained: EXPLAINED(485000, sub), others: [{ group_id: "gt", group_name: "Физика 9", text: "В «Физика 9» с 03.12: 700 000, к оплате 485 000" }] } };
+    return { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: true, as_of: "2026-11-21", effects: F.transferEffects({ names: F.SHORT }), transfer_explained: EXPLAINED(485000, sub), recalc: { lines: [{ text: "11.11–10.12: 700 000 → 485 000 сум", basis_text: "пересчёт по день перевода · 9 уроков из 13" }], more: 0 }, others: ["В «Физика 9» с 03.12: 700 000, к оплате 485 000"] } };
   }, F.SHORT));
   const dialog = plain(await run.page.locator('[role="dialog"]').innerText());
   assert.ok(!dialog.includes("Прошло 9 уроков из 13") && !dialog.includes("начислено 485 000 из 700 000"), dialog);
   assert.ok(/Что изменится/.test(dialog), "the block itself is here");
+  assert.ok(/пересчёт по день перевода · 9 уроков из 13/.test(dialog) && /В «Физика 9» с 03\.12: 700 000, к оплате 485 000/.test(dialog), "the server's lines of the block stand as they are (К5, К10)");
   await run.page.close();
 });
 
