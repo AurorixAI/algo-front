@@ -1,12 +1,12 @@
 "use client";
 
-import { type HTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, type HTMLAttributes, type ReactNode } from "react";
 import { Chip } from "@/components/ui/chip";
 import { Disclosure } from "@/components/ui/disclosure";
 import { HelpHint } from "@/components/ui/help-hint";
 import {
-  CANCEL_COLS, MARKS_NOTE, UNMARKED_HINT, cancelGroups, cancelSideCells, marksNoteFor, moreNamesText, unmarkedLine,
-  REASON_CHIP, REASON_WHY, SPECIAL_FLAT_MAX, alreadyNewLine, basisLine, cancelRows, computedLine, generalSpecial, hasSums, moreGroupsLabel, packageBlocks, packageCells,
+  CANCEL_COLS, CANCEL_COLS_JOURNAL, MARKS_NOTE, UNMARKED_HINT, cancelSideCells, marksNoteFor, moreNamesText, unmarkedLine,
+  REASON_CHIP, REASON_WHY, SPECIAL_FLAT_MAX, alreadyNewLine, basisLine, computedLine, generalSpecial, hasSums, moreGroupsLabel, packageBlocks, packageCells,
   packageStartWords, pendingMore, pendingParts, reasonCountText, replacesLine, rowCells, sectionHeading, sectionRight, specialCount, specialGroups, specialHeading, specialText, splitRows, studentsText,
   unchangedLine,
   type CancelRow, type CancelSideCells, type Heading, type PendingGroup, type RegimeImpact, type RegimeReason, type RegimeRow, type RegimeSection, type RegimeSpecial, type Verdict,
@@ -20,7 +20,14 @@ import {
  * `stale`: the calculation was refused as old - it is muted and not reachable by the keyboard (`inert`).
  * `newIsPackage`: the new way is a package - the owner's choice in the window, the way of the record in the journal; the screen does not guess it from the words or the empty cells of the answer.
  */
+/** The record of the journal: it is of the past, so it has no promise of a refinement («уточнится после отметки») and says «До отмены», not «Сейчас». */
+const JournalContext = createContext(false);
+
 export function RegimeOutcome({ impact, variant = "window", stale = false, newIsPackage = false, testId = "regime-outcome" }: { impact: RegimeImpact; variant?: "window" | "journal"; stale?: boolean; newIsPackage?: boolean; testId?: string }) {
+  return <JournalContext.Provider value={variant === "journal"}><OutcomeBody impact={impact} variant={variant} stale={stale} newIsPackage={newIsPackage} testId={testId} /></JournalContext.Provider>;
+}
+
+function OutcomeBody({ impact, variant, stale, newIsPackage, testId }: { impact: RegimeImpact; variant: "window" | "journal"; stale: boolean; newIsPackage: boolean; testId: string }) {
   const journal = variant === "journal";
   const packageOnly = newIsPackage && impact.sections.length > 0;
   const hasPackage = (newIsPackage && impact.sections.length > 0) || impact.special.some((s) => s.reason === "package_running");
@@ -33,13 +40,12 @@ export function RegimeOutcome({ impact, variant = "window", stale = false, newIs
     return (
       <div className={root} data-testid={testId} data-stale={stale ? "true" : undefined} {...inert}>
         {!journal && <p className="text-sm font-medium text-slate-900" data-testid="regime-summary">{impact.text}</p>}
-        {cancelGroups(impact).length > 0 && (
+        {impact.cancel_rows.length > 0 && (
           <section data-testid="regime-cancel-groups">
-            <ColumnHeads cols={CANCEL_COLS} />
-            <ul className="divide-y divide-slate-100">{cancelGroups(impact).map((row, i) => <CancelGroupRow key={`${row.group_id}-${i}`} row={row} />)}</ul>
+            <ColumnHeads cols={journal ? CANCEL_COLS_JOURNAL : CANCEL_COLS} />
+            <ul className="divide-y divide-slate-100">{impact.cancel_rows.map((row, i) => <CancelGroupRow key={`${row.group_id}-${i}`} row={row} journal={journal} />)}</ul>
           </section>
         )}
-        {cancelRows(impact).length > 0 && <ul className="divide-y divide-slate-100" data-testid="regime-cancel-rows">{cancelRows(impact).map((s) => <SpecialRow key={s.membership_id || s.student_name} s={s} chip />)}</ul>}
       </div>
     );
   }
@@ -199,12 +205,14 @@ function Names({ names, group, more = 0 }: { names: string[]; group: string; mor
 }
 
 /** A sign beside the day of the switch: the day waits for the lessons that are not marked yet. */
-function MarksNote({ row, strong = false }: { row: { depends_on_marks: boolean }; strong?: boolean }) {
-  return row.depends_on_marks ? <p className={strong ? "font-medium text-slate-700" : "text-slate-500"} data-testid="regime-marks-note">{MARKS_NOTE}</p> : null;
+function MarksNote({ show, strong = false, className }: { show: boolean; strong?: boolean; className?: string }) {
+  const journal = useContext(JournalContext);
+  return show && !journal ? <p className={className ?? (strong ? "font-medium text-slate-700" : "text-slate-500")} data-testid="regime-marks-note">{MARKS_NOTE}</p> : null;
 }
 
 /** A row of the return: «Сейчас» and «После отмены» are the server's words; the names are behind the fold. */
-function CancelGroupRow({ row }: { row: CancelRow }) {
+function CancelGroupRow({ row, journal }: { row: CancelRow; journal: boolean }) {
+  const cols = journal ? CANCEL_COLS_JOURNAL : CANCEL_COLS;
   return (
     <li className="py-3" data-testid="regime-cancel-row" data-group={row.group_id}>
       <div className={COLS}>
@@ -212,8 +220,8 @@ function CancelGroupRow({ row }: { row: CancelRow }) {
           <p className="break-words font-semibold text-slate-900">{row.group_name}</p>
           <p className="text-slate-600">{studentsText(row.students)}</p>
         </div>
-        <CancelSideCell caption={CANCEL_COLS[1]} cells={cancelSideCells(row.now)} testId="regime-cancel-now" />
-        <CancelSideCell caption={CANCEL_COLS[2]} cells={cancelSideCells(row.after_cancel)} testId="regime-cancel-after" strong />
+        <CancelSideCell caption={cols[1]} cells={cancelSideCells(row.now)} testId="regime-cancel-now" />
+        <CancelSideCell caption={cols[2]} cells={cancelSideCells(row.after_cancel)} testId="regime-cancel-after" strong />
       </div>
       <Names names={row.student_names} group={row.group_name} more={row.names_more} />
     </li>
@@ -249,11 +257,11 @@ function GroupRow({ row }: { row: RegimeRow }) {
           <Caption>После смены</Caption>
           <p className="font-semibold text-slate-900">{cells.afterSum}</p>
           <p className="text-slate-600"><DotLine parts={cells.afterParts} /></p>
-          <MarksNote row={row} />
+          <MarksNote show={row.depends_on_marks} />
           {cells.nextNote && <p className="text-slate-600">{cells.nextNote}</p>}
         </div>
       </div>
-      <Names names={row.student_names} group={row.group_name} />
+      <Names names={row.student_names} group={row.group_name} more={row.names_more} />
     </li>
   );
 }
@@ -277,10 +285,10 @@ function PackageRow({ row, startPerRow }: { row: RegimeRow; startPerRow: boolean
           <p className="font-semibold text-slate-900">{cells.price}</p>
           <p className="text-slate-600">{cells.after}</p>
           {startPerRow && row.package_from && <p className="text-slate-600">{packageStartWords(row.package_from)}</p>}
-          <MarksNote row={row} />
+          <MarksNote show={row.depends_on_marks} />
         </div>
       </div>
-      <Names names={row.student_names} group={row.group_name} />
+      <Names names={row.student_names} group={row.group_name} more={row.names_more} />
     </li>
   );
 }
@@ -318,6 +326,7 @@ function PendingRow({ group }: { group: PendingGroup }) {
           {group.after && <p className="flex gap-x-1 text-slate-800" data-testid="regime-pending-after"><span className="shrink-0 text-slate-500">После смены:</span>{" "}<DotLine className="min-w-0" parts={group.after} /></p>}
           {group.paid && <p className="text-slate-800" data-testid="regime-pending-paid">{group.paid}</p>}
           {group.verdict && <VerdictLine verdict={group.verdict} />}
+          <MarksNote show={group.marks} />
         </div>
       </div>
       <Names names={group.names} group={group.group_name} />
@@ -409,7 +418,7 @@ function SpecialCompactRow({ s }: { s: RegimeSpecial }) {
       <p className="min-w-0 break-words font-semibold text-slate-900">{s.student_name}</p>
       <p className="min-w-0 break-words text-slate-600">{s.group_name}</p>
       {text && <DotText testId="regime-special-text" className="min-w-0 tabular-nums text-slate-800" text={text} />}
-      {marksNoteFor(s) && <p className="min-w-0 font-medium text-slate-700 sm:col-start-3" data-testid="regime-marks-note">{MARKS_NOTE}</p>}
+      <MarksNote show={marksNoteFor(s)} className="min-w-0 font-medium text-slate-700 sm:col-start-3" />
     </li>
   );
 }
@@ -424,7 +433,7 @@ function SpecialRow({ s, chip }: { s: RegimeSpecial; chip: boolean }) {
       <div className="min-w-0 tabular-nums">
         {chip && <p className="mb-1"><Chip size="sm" pill>{REASON_CHIP[s.reason]}</Chip></p>}
         <DotText testId="regime-special-text" className="text-slate-800" text={specialText(s)} />
-        {marksNoteFor(s) && <MarksNote row={s} strong />}
+        <MarksNote show={marksNoteFor(s)} strong />
       </div>
     </li>
   );

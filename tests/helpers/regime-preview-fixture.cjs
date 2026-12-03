@@ -99,12 +99,6 @@ const ALL_PACKAGES = summary({
 /** R5: the way saved today is returned: nobody starts anything (the real answer of the server). */
 const PACKAGE_RUNNING_CALENDAR = read("preview-example-package-running-calendar.json");
 const CANCEL = read("preview-example-cancel.json");
-/** R5 with a list: a student who came today - the period begun today is recounted */
-const CANCEL_JOINED = summary({
-  cancel_today: true, empty_reason: null, students_affected: 1, text: "Смена коснётся 1 ученика, с 02.12.",
-  special_total: 1,
-  special: [special({ student_name: "Новиков Тимур", group_name: "Математика 7", reason: "joined_today", switch_on: "2026-12-02", without: without("2026-12-02", "2026-12-31", 700000, "2027-01-01"), after_first: first("2026-12-02", "2026-12-31", 560000, "") })],
-});
 /** R6: the new way already acts for six students (their rows come in the general order; the note counts them). */
 const ALREADY = summary({ ...TO_15, already_on_new_students: 6, text: "Смена коснётся 5 учеников, с 01.01. С 15.01.2027 все платят 15-го числа." });
 const REPLACES = summary({ ...MAIN, replaces_today: "общий месяц с 15-го числа" });
@@ -147,4 +141,4 @@ const journalCancel3 = () => read("journal-example-cancel-fix3.json");
 /** the record of a change in the journal whose answer has a running package (Б4): the same rows as the window */
 const journalPending = () => ({ ...read("journal-example.json"), id: "pending-1", details: { ...ALL_PACKAGES, kind: "change", after: { period_mode: "calendar", billing_anchor: "fixed_day", billing_day: 1, lessons_per_payment: 12 } } });
 
-module.exports = { FIX3, CANCEL3, journalCancel3, journalPending, MAIN, TO_15, PRICE_RISES, PACK12, PACK8, PACK_CHEAPER, PACK_TINY, PACK_TWO, ALL_PACKAGES, PACKAGE_RUNNING_CALENDAR, CANCEL, CANCEL_JOINED, ALREADY, REPLACES, UNCHANGED, NOBODY, EMPTY_CENTRE, JOINED_TODAY, big, journal, read, MATH };
+module.exports = { FIX3, CANCEL3, journalCancel3, journalPending, MAIN, TO_15, PRICE_RISES, PACK12, PACK8, PACK_CHEAPER, PACK_TINY, PACK_TWO, ALL_PACKAGES, PACKAGE_RUNNING_CALENDAR, CANCEL, ALREADY, REPLACES, UNCHANGED, NOBODY, EMPTY_CENTRE, JOINED_TODAY, big, journal, read, MATH, summary, special };

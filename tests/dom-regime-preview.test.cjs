@@ -462,23 +462,6 @@ test("R5 (п.6): today's saving is returned - a small window without the strip o
   await page.close();
 });
 
-test("R5 (п.13): the return with a NON-EMPTY list - the paragraph of the server, then only the rows of the students who came today (no row of the way, no sections)", async () => {
-  for (const [width, height] of WIDTHS) {
-    const { page } = await open(F.CANCEL_JOINED, { width, height });
-    assert.equal(await text(page, '[role="dialog"] h2'), "Вернуть прежний способ оплаты?");
-    assert.equal(await text(page, '[data-testid="regime-summary"]'), "Смена коснётся 1 ученика, с 02.12.");
-    const rows = page.locator('[data-testid="regime-cancel-rows"] [data-testid="regime-special-row"]');
-    assert.equal(await rows.count(), 1);
-    assert.match(plain(await rows.first().textContent()), /Новиков Тимур.*Математика 7.*Пришёл сегодня.*Период, начатый сегодня, будет пересчитан: 700 000 сум → 560 000 сум/);
-    assert.equal(await page.locator('[data-testid="regime-section"], [data-testid="regime-special-title"], [data-testid="regime-computed"], [data-testid="regime-basis"], [data-testid="regime-replaces"]').count(), 0);
-    const above = await page.evaluate(() => document.querySelector('[data-testid="regime-summary"]').getBoundingClientRect().bottom <= document.querySelector('[data-testid="regime-special-row"]').getBoundingClientRect().top);
-    assert.ok(above, "the rows are UNDER the paragraph");
-    assert.equal(await text(page, '[data-testid="regime-confirm"]'), "Вернуть прежний способ");
-    await noSideways(page, `R5 list ${width}`);
-    await page.close();
-  }
-});
-
 test("R6 / replaced today (п.7, п.4): the students on the new way already - «их строки ниже считаются от следующего периода каждого», set off by a margin; the way saved today that is replaced; a student who came today", async () => {
   let { page } = await open(F.ALREADY);
   assert.equal(await text(page, '[data-testid="regime-already-new"]'), "У 6 учеников новый способ уже действует — их строки ниже считаются от следующего периода каждого");
@@ -1073,7 +1056,7 @@ test("Б1 the lessons before today are not marked: ONE quiet line over the list 
     const { page } = await open(F.FIX3, { width, height });
     const line = page.locator('[data-testid="regime-unmarked"]');
     assert.equal(await line.count(), 1);
-    assert.equal(await text(page, '[data-testid="regime-unmarked-text"]'), "У 4 учеников есть неотмеченные уроки до сегодня — после отметки день перехода может уточниться");
+    assert.equal(await text(page, '[data-testid="regime-unmarked-text"]'), "У 4 учеников есть неотмеченные прошедшие уроки — после отметки день перехода может уточниться");
     assert.equal(await page.locator('[data-testid="regime-unmarked-hint"]').count() > 0, true, "the «?» is there");
     const order = await page.evaluate(() => { const top = (s) => document.querySelector(`[data-testid="${s}"]`).getBoundingClientRect().top; return top("regime-summary") <= top("regime-unmarked") && top("regime-unmarked") <= top("regime-section-title"); });
     assert.ok(order, "the line stands under the sentence of the server and over the sections");
@@ -1129,7 +1112,8 @@ test("Б2 the return with rows: the paragraph of the server, the columns «Се�
     assert.ok(weights.now.includes("tabular-nums"), weights.now);
     assert.ok(weights.afterWords >= 600, "the side after the return is the bold one, like «После смены»");
     if (width === 1280) assert.equal(await page.locator('[data-modal-part="body"] [aria-hidden="true"].sm\\:grid').count() > 0, true, "the column heads «Группа / Сейчас / После отмены»");
-    assert.equal(await page.locator('[data-testid="regime-section"], [data-testid="regime-special-title"], [data-testid="regime-basis"], [data-testid="regime-unmarked"]').count(), 0);
+    assert.equal(await page.locator('[data-testid="regime-section"], [data-testid="regime-special-title"], [data-testid="regime-basis"], [data-testid="regime-unmarked"], [data-testid="regime-computed"], [data-testid="regime-replaces"], [data-testid="regime-special-row"]').count(), 0);
+    assert.ok(await page.evaluate(() => document.querySelector('[data-testid="regime-summary"]').getBoundingClientRect().bottom <= document.querySelector('[data-testid="regime-cancel-row"]').getBoundingClientRect().top), "the rows are UNDER the paragraph");
     assert.equal(await page.getByText("Каримова Алия", { exact: true }).first().isVisible(), false, "the names are folded");
     await rows.nth(0).locator("summary").click();
     await page.waitForTimeout(250);
@@ -1175,4 +1159,63 @@ test("Б2/Б4 the journal: the record of a return shows its rows (names up to 50
     await shot(page, "R9-journal-pending-fix3", width);
     await page.close();
   }
+});
+
+// ── fix4 (03.12): the tails of the check of Opus ──────────────────────────────────────────────────────────────────────────────
+
+test("fix4 п.2 a running package that waits for marks: the note «уточнится после отметки» stands on the row of the group (and only there); the number of the students with the note is the one of the line over the list (1280 and 375)", async () => {
+  const marked = (name, o = {}) => F.special({ student_name: name, group_name: "Математика 7", reason: "package_running", switch_on: "2026-12-20", switch_is_forecast: true, per_lesson_before: 53846, per_lesson_after: 58333, per_lesson_delta: 4487, per_lesson_percent: 8, price_amount: 700000, unit_before: "месяц, 13 уроков", unit_after: "пакет, 12 уроков", depends_on_marks: true, ...o });
+  const impact = F.summary({
+    students_affected: 3, pending_package_students: 3, unmarked_before_students: 2, text: "Новый способ начнётся, когда закончатся пакеты", empty_reason: "all_packages_running",
+    special_total: 3, special: [marked("Абдуллаев Бехруз"), marked("Азизов Хожиакбар"), marked("Джемилев Арслан", { depends_on_marks: false })],
+  });
+  for (const [width, height] of WIDTHS) {
+    const { page } = await open(impact, { width, height, changes: { period_mode: "lessons", lessons_per_payment: 12 } });
+    const rows = page.locator('[data-testid="regime-pending-row"]');
+    assert.equal(await rows.count(), 2, "the sign is in the key of the group: two lines");
+    const noted = rows.filter({ has: page.locator('[data-testid="regime-marks-note"]') });
+    assert.equal(await noted.count(), 1);
+    assert.equal(plain(await noted.locator('[data-testid="regime-marks-note"]').textContent()), "уточнится после отметки");
+    assert.match(plain(await noted.textContent()), /2 ученика/);
+    assert.equal(await page.locator('[data-testid="regime-marks-note"]').count(), 1);
+    assert.match(await text(page, '[data-testid="regime-unmarked-text"]'), /^У 2 учеников /);
+    await noSideways(page, `pending marks ${width}`);
+    await page.close();
+  }
+});
+
+test("fix4 п.4/п.8 the journal: the return says «До отмены / После отмены» (the window says «Сейчас»), no note «уточнится после отметки» in the journal, a row of a part of the list says «и ещё N» for the names the journal cut", async () => {
+  const cancel = F.journalCancel3();
+  const change = JSON.parse(JSON.stringify(F.journalPending()));
+  const marked = F.read("preview-example-fix3.json");
+  const record = { ...F.read("journal-example.json"), id: "marks-1", details: { ...marked, kind: "change", after: { period_mode: "calendar", billing_anchor: "fixed_day", billing_day: 1, lessons_per_payment: 12 } } };
+  record.details.sections[0].rows[0].names_more = 7;
+  const server = (r) => (r.path === "/auth/org/settings/payments/history" ? { json: { items: [cancel, record, change] } } : null);
+  for (const [width, height] of WIDTHS) {
+    const { page } = await openPage(browser, "regime-preview.entry.tsx", server, { width, height });
+    await page.evaluate(() => window.mount("history", { role: "owner", org_role: "owner" }, {}));
+    await page.click('button:has-text("Журнал настроек оплат")');
+    await page.waitForSelector('[data-testid="history-entry"]');
+    const entries = page.locator('[data-testid="history-entry"]');
+    const back = entries.nth(0);
+    const captions = await back.locator("[data-col-caption]").allTextContents();
+    assert.ok(captions.includes("До отмены") && captions.includes("После отмены"), `captions: ${captions}`);
+    assert.ok(!captions.includes("Сейчас"), "«Сейчас» is the word of the window: a record of the journal is of the past");
+    if (width === 1280) assert.deepEqual((await back.locator('[aria-hidden="true"].sm\\:grid span').allTextContents()).map(plain), ["Группа", "До отмены", "После отмены"]);
+    const entry = entries.nth(1);
+    assert.equal(await entry.locator('[data-testid="regime-row"]').count() > 0, true);
+    assert.equal(await entry.locator('[data-testid="regime-marks-note"]').count(), 0, "the journal does not promise a refinement");
+    await entry.locator('[data-testid="regime-row"] summary').first().click();
+    await page.waitForTimeout(250);
+    assert.equal(plain(await entry.locator('[data-testid="regime-names-more"]').first().textContent()), "и ещё 7");
+    await noSideways(page, `journal fix4 ${width}`);
+    await page.close();
+  }
+  // the window keeps its words and its note
+  const { page } = await open(F.CANCEL3);
+  assert.ok((await page.locator("[data-col-caption]").allTextContents()).includes("Сейчас"));
+  await page.close();
+  const { page: win } = await open(F.FIX3);
+  assert.equal(await win.locator('[data-testid="regime-row"] [data-testid="regime-marks-note"]').count() > 0, true, "the window keeps the note");
+  await win.close();
 });

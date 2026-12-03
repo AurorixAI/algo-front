@@ -26,7 +26,8 @@ test("the examples of the final contract are read WHOLE: every field of a row, a
   }
   assert.equal(F.read("journal-example-cancel.json").details.kind, "cancel");
   assert.equal(F.read("journal-example.json").details.kind, "change");
-  assert.ok(!("names_more" in real("preview-example.json").sections[0].rows[0]), "the names are complete: no `names_more`");
+  assert.ok(!("names_more" in F.read("preview-example.json").sections[0].rows[0]), "the names are complete: the answer of the window has no `names_more`");
+  assert.equal(real("preview-example.json").sections[0].rows[0].names_more, 0, "...and the screen reads it as 0 (the names are not cut)");
 });
 
 test("п.4 words of money: the real specials - «в счёт следующего периода» (no month from a date), the pause with its date, the paid-ahead phrase for ANY reason, the lessons paid for a package", () => {

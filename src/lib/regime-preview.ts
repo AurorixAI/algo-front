@@ -31,7 +31,8 @@ interface Facts {
   depends_on_marks: boolean;
 }
 /** `student_names` are COMPLETE and in the order of the server (it sorts them). */
-export interface RegimeRow extends Facts { group_id: string; group_name: string; students: number; student_names: string[] }
+/** `names_more`: the names beyond the cut of the journal (50 a row); the window has the complete names and 0 here. */
+export interface RegimeRow extends Facts { group_id: string; group_name: string; students: number; student_names: string[]; names_more: number }
 export interface RegimeSection { switch_on: string; students: number; rows: RegimeRow[] }
 export type RegimeReason = "override_price" | "prepaid" | "pause" | "no_price" | "package_running" | "joined_today";
 export interface RegimeSpecial extends Facts {
@@ -127,6 +128,7 @@ export function normalizeRegimeImpact(raw: unknown): RegimeImpact | null {
       group_name: String(row.group_name ?? ""),
       students: num(row.students),
       student_names: Array.isArray(row.student_names) ? row.student_names.map(String) : [],
+      names_more: num(row.names_more),
     })),
   }));
   const special = list(r.special).map((s) => ({
@@ -255,9 +257,9 @@ export const alreadyNewLine = (n: number): string => (n === 1
   ? "У 1 ученика новый способ уже действует — его строка ниже считается от следующего периода"
   : `У ${studentsOf(n)} новый способ уже действует — их строки ниже считаются от следующего периода каждого`);
 export const replacesLine = (words: string): string => `Сегодня уже сохранена смена на ${words} — она будет заменена`;
-/** The quiet line over the list: lessons before today are not marked, so a day of the switch may move (the hint holds the rule). */
-export const unmarkedLine = (n: number): string => `У ${studentsOf(n)} есть неотмеченные уроки до сегодня — после отметки день перехода может уточниться`;
-export const UNMARKED_HINT = "Начат ли пакет, решают уроки до дня смены. Если урок отметят позже, книга пересчитается.";
+/** The quiet line over the list: lessons that have passed are not marked, so a day of the switch may move (the hint holds the rule: the lessons that began before the SAVING decide). */
+export const unmarkedLine = (n: number): string => `У ${studentsOf(n)} есть неотмеченные прошедшие уроки — после отметки день перехода может уточниться`;
+export const UNMARKED_HINT = "Начат ли пакет, решают уроки, начавшиеся до сохранения смены. Если урок отметят позже, книга пересчитается.";
 /** The note beside the day of the switch of a row whose day waits for marks. */
 export const MARKS_NOTE = "уточнится после отметки";
 export const STALE_LINE = "Расчёт ниже устарел";
@@ -346,8 +348,9 @@ const firstLine = (f: RegimeFirst): string => firstParts(f).join(" · ");
  * not a month got from a date.  `compact` (a line under the header of the reason): «оплачено до 28.02 (вместо 10.03), остаток 215 000 сум».
  */
 function paidPhrase(s: RegimeSpecial, compact: boolean): string | null {
-  if (s.advance_text) return s.advance_text;
   const rest = s.advance_after ? `, остаток ${formatMoney(s.advance_after)}` : "";
+  // package to package: the lessons paid first, then the sentence of the advance (it holds its own rest, so the rest is not said twice)
+  if (s.advance_text) return s.lessons_paid_after !== null ? sentences([`Оплачено уроков: ${s.lessons_paid_after}`, s.advance_text]) : s.advance_text;
   if (s.lessons_paid_after !== null) return `Оплачено уроков: ${s.lessons_paid_after}${rest}`;
   if (!s.paid_until_after) return null;
   const was = s.paid_until_before && s.paid_until_before !== s.paid_until_after ? formatDayMonthRu(s.paid_until_before) : null;
@@ -411,7 +414,7 @@ export function specialGroups(impact: RegimeImpact): Array<{ reason: RegimeReaso
 }
 
 /** A package that is still running: ONE line per group with the same facts; the part is called by the day the new way begins (or by «когда закончится пакет» when there is no day). */
-export interface PendingGroup { key: string; group_name: string; names: string[]; verdict: Verdict | null; words: string; after: string[] | null; paid: string | null }
+export interface PendingGroup { key: string; group_name: string; names: string[]; verdict: Verdict | null; words: string; after: string[] | null; paid: string | null; /** the day of the switch waits for marks and the sentence of the advance does not say it */ marks: boolean }
 export interface PendingPart { heading: Heading; groups: PendingGroup[]; students: number }
 export const PENDING_NO_DAY = "Когда закончится пакет";
 
@@ -436,8 +439,9 @@ export function pendingParts(impact: RegimeImpact, newIsPackage: boolean): Pendi
         const after = s.after_first ? firstParts(s.after_first, part.forecast) : null;
         const paidRaw = paidPhrase(s, false);
         const paid = paidRaw ? cap(paidRaw) : paidRaw;
-        const key = `${s.group_name}|${s.per_lesson_before}|${s.per_lesson_after}|${after ? after.join(" · ") : ""}|${paid ?? ""}`;
-        const group = groups.get(key) ?? { key, group_name: s.group_name, names: [], verdict: pendingVerdict(s, newIsPackage), words, after, paid };
+        const marks = marksNoteFor(s);
+        const key = `${s.group_name}|${s.per_lesson_before}|${s.per_lesson_after}|${after ? after.join(" · ") : ""}|${paid ?? ""}|${marks}`;
+        const group = groups.get(key) ?? { key, group_name: s.group_name, names: [], verdict: pendingVerdict(s, newIsPackage), words, after, paid, marks };
         group.names.push(s.student_name);
         groups.set(key, group);
       }
@@ -449,22 +453,20 @@ export function pendingParts(impact: RegimeImpact, newIsPackage: boolean): Pendi
 export const pendingMore = (impact: RegimeImpact): number => Math.max(0, (impact.special_by_reason.package_running ?? 0) - impact.special.filter(isPending).length);
 /** The return of today's saving: the rows by group with «Сейчас / После отмены» (the words of each side are the server's); the names are behind the fold, `names_more` are the ones beyond the cut of the list. */
 export const CANCEL_COLS: [string, string, string] = ["Группа", "Сейчас", "После отмены"];
+/** The record of the journal is of the past: «До отмены», not «Сейчас». */
+export const CANCEL_COLS_JOURNAL: [string, string, string] = ["Группа", "До отмены", "После отмены"];
 /**
  * A side of the return written like «Без смены / После смены»: a period is the sum on the first line and, under it, the dates and the part («07.12–31.12 · 11 уроков из 13»); a package is the words of the server
- * («пакет из 10 уроков — 650 000 сум, начнётся с первого урока»), built from `price` only when the server has no words: `amount` is what the book charged and is never the price of a package.
+ * («пакет из 10 уроков — 650 000 сум, начнётся с первого урока»); without its words the cell is «—» (the screen writes no sentence about a package itself).
  */
 export interface CancelSideCells { sum: string | null; parts: string[]; words: string | null }
 export function cancelSideCells(side: CancelSide): CancelSideCells {
   if (side.kind === "period" && side.amount !== null && side.from) return { sum: formatMoney(side.amount), parts: [rangeText(side.from, side.to), ...(side.part_text ? [glue(side.part_text)] : [])], words: null };
-  const words = side.text.trim() || (side.kind === "package" && side.price !== null ? `пакет из ${side.package_size ?? "?"} уроков — ${formatMoney(side.price)}` : "");
-  return { sum: null, parts: [], words: words || "—" };
+  return { sum: null, parts: [], words: side.text.trim() || "—" };
 }
-/** The note «уточнится после отметки» under a student: not when the sentence of the advance already says «если урок … не отметят: …». */
-export const marksNoteFor = (s: { depends_on_marks: boolean; advance_text: string | null }): boolean => s.depends_on_marks && !/^если урок/i.test((s.advance_text ?? "").trim());
-export const cancelGroups = (impact: RegimeImpact): CancelRow[] => impact.cancel_rows;
+/** The note «уточнится после отметки» under a student: not when the server wrote a sentence of the advance (the caution is already inside it). */
+export const marksNoteFor = (s: { depends_on_marks: boolean; advance_text: string | null }): boolean => s.depends_on_marks && !(s.advance_text ?? "").trim();
 export const moreNamesText = (n: number): string => `и ещё ${n}`;
-/** The return of today's saving: only the students who came today are told (the rows say what is recounted). */
-export const cancelRows = (impact: RegimeImpact): RegimeSpecial[] => impact.special.filter((s) => s.reason === "joined_today");
 
 /** At most 12 groups of a day are drawn; the rest wait behind «Ещё N групп».  A group whose lesson gets dearer and a group with nothing to charge are ALWAYS drawn, whatever their size. */
 export const GROUPS_SHOWN = 12;

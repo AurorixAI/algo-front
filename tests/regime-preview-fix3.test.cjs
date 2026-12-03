@@ -48,7 +48,10 @@ test("Б3 a package that is not begun: the cell «Без смены» is the tex
   assert.equal(plain(RP.specialText(impact.special[0], true)), advance);
   // the caution of the advance is already in the sentence: the note «уточнится после отметки» is not said twice
   assert.equal(RP.marksNoteFor(impact.special[0]), false);
-  assert.equal(RP.marksNoteFor({ ...impact.special[0], advance_text: "оплата пакета 650 000 сум" }), true);
+  // the caution is a part of the text of the server whenever there is a text: the screen does not read the words of the server with a pattern (п.5)
+  assert.equal(RP.marksNoteFor({ ...impact.special[0], advance_text: "оплата пакета 650 000 сум" }), false);
+  assert.equal(RP.marksNoteFor({ ...impact.special[0], advance_text: null }), true);
+  assert.equal(RP.marksNoteFor({ depends_on_marks: true, advance_text: "" }), true);
   assert.equal(RP.marksNoteFor({ ...impact.special[0], depends_on_marks: false }), false);
 });
 
@@ -71,16 +74,19 @@ test("п.2 a side of the return: the sum first, the dates and the part under it;
   const running = RP.normalizeRegimeImpact(F.read("preview-example-cancel-package-fix3.json")).cancel_rows[0].after_cancel;
   assert.equal(running.amount, 65000);
   assert.equal(plain(RP.cancelSideCells(running).words), "пакет из 10 уроков — 650 000 сум, идёт, 1 из 10");
-  // without the words of the server: the price, not the charged sum
+  // without the words of the server: the dash (the screen does not write «пакет из … уроков» itself, п.6)
   const bare = RP.cancelSideCells({ ...a.after_cancel, text: "", amount: null });
-  assert.equal(plain(bare.words), "пакет из 10 уроков — 650 000 сум");
+  assert.equal(bare.words, "—");
+  assert.equal(RP.cancelSideCells({ ...a.after_cancel, text: "  ", amount: null }).words, "—");
 });
 
 test("Б1 the words: the quiet line of the unmarked lessons and the note beside the day", () => {
-  assert.equal(RP.unmarkedLine(4), "У 4 учеников есть неотмеченные уроки до сегодня — после отметки день перехода может уточниться");
-  assert.equal(RP.unmarkedLine(1), "У 1 ученика есть неотмеченные уроки до сегодня — после отметки день перехода может уточниться");
+  assert.equal(RP.unmarkedLine(4), "У 4 учеников есть неотмеченные прошедшие уроки — после отметки день перехода может уточниться");
+  assert.equal(RP.unmarkedLine(1), "У 1 ученика есть неотмеченные прошедшие уроки — после отметки день перехода может уточниться");
   assert.equal(RP.MARKS_NOTE, "уточнится после отметки");
-  assert.match(RP.UNMARKED_HINT, /Начат ли пакет, решают уроки до дня смены\. Если урок отметят позже, книга пересчитается/);
+  assert.equal(RP.UNMARKED_HINT, "Начат ли пакет, решают уроки, начавшиеся до сохранения смены. Если урок отметят позже, книга пересчитается.");
+  // the rule (а′): the lessons that decide are those that began before the SAVING, not «до сегодня» / «до дня смены»
+  assert.ok(!/до сегодня|до дня смены/.test(`${RP.unmarkedLine(2)} ${RP.UNMARKED_HINT}`));
 });
 
 test("Б2 the return: the rows are read with both sides (a period, a package that waits for its first lesson), the names and the cut of the names", () => {
@@ -145,4 +151,71 @@ test("Б5 the page builds the body in ONE place: the saving and the window both 
   assert.equal((src.match(/paymentsSavePlan\(/g) || []).length, 2, "the saving and the section");
   assert.ok(!/diffPaymentSettings\(loaded, form, paymentsScopeKeys/.test(src), "no body of the payments section is put together by hand");
   assert.ok(!/regimeChangesByMeaning\(/.test(src), "the decision of the window lives in the function of the lib");
+});
+
+// ── fix4 (03.12): the tails of the check of Opus ──────────────────────────────────────────────────────────────────────────────
+
+const pendingOf = (rows) => RP.normalizeRegimeImpact(F.summary({
+  students_affected: rows.length, pending_package_students: rows.length, unmarked_before_students: rows.filter((r) => r.depends_on_marks).length, text: "У всех учеников идёт пакет",
+  special_total: rows.length, special: rows.map((r) => F.special({ reason: "package_running", switch_on: "2026-12-20", switch_is_forecast: true, ...r })),
+}));
+
+test("п.2 a running package with `depends_on_marks`: the sign is in the key of the group (the rows of the same group with and without it are TWO), the note is on the row of the group", () => {
+  const impact = pendingOf([
+    { student_name: "Абдуллаев Бехруз", depends_on_marks: true },
+    { student_name: "Азизов Хожиакбар", depends_on_marks: true },
+    { student_name: "Джемилев Арслан", depends_on_marks: false },
+  ]);
+  const [part] = RP.pendingParts(impact, true);
+  assert.equal(part.groups.length, 2, "the same facts, a different sign: two lines");
+  const [marked, plainOne] = part.groups.sort((a, b) => b.names.length - a.names.length);
+  assert.deepEqual([marked.names.length, marked.marks], [2, true]);
+  assert.deepEqual([plainOne.names.length, plainOne.marks], [1, false]);
+  // the students with the note = `unmarked_before_students` of the server
+  assert.equal(part.groups.filter((g) => g.marks).reduce((n, g) => n + g.names.length, 0), impact.unmarked_before_students);
+});
+
+test("п.2 a running package whose advance sentence already holds the caution has no second note (the sign is `depends_on_marks && !advance_text`)", () => {
+  const impact = pendingOf([
+    { student_name: "Абдуллаев Бехруз", depends_on_marks: true, advance_text: "если урок 04.12 не отметят: оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум" },
+    { student_name: "Азизов Хожиакбар", depends_on_marks: true },
+  ]);
+  const [part] = RP.pendingParts(impact, true);
+  assert.deepEqual(part.groups.map((g) => g.marks).sort(), [false, true]);
+  const withText = part.groups.find((g) => g.names[0] === "Абдуллаев Бехруз");
+  assert.match(plain(withText.paid), /^Если урок 04\.12 не отметят: оплата пакета 650 000 сум/);
+});
+
+test("п.5 the screen does not read the words of the server with a pattern", () => {
+  const src = fs.readFileSync(path.join(root, "src/lib/regime-preview.ts"), "utf8");
+  assert.ok(!/\^если урок/i.test(src), "no regular expression over the sentence of the advance");
+});
+
+test("п.7 the dead branch of the return is gone: no `cancelRows`, no `cancelGroups`, no `regime-cancel-rows`; the rows of the return are `impact.cancel_rows`", () => {
+  assert.equal(RP.cancelRows, undefined);
+  assert.equal(RP.cancelGroups, undefined);
+  for (const file of ["src/lib/regime-preview.ts", "src/components/money/regime-outcome.tsx"]) {
+    const src = fs.readFileSync(path.join(root, file), "utf8");
+    assert.ok(!/regime-cancel-rows|cancelRows\(|cancelGroups/.test(src), file);
+  }
+});
+
+test("п.8 a row of a part of the list keeps `names_more` (the journal cuts the names at 50): read as a number, 0 when the answer has none", () => {
+  const raw = JSON.parse(JSON.stringify(F.read("journal-example.json").details));
+  raw.sections[0].rows[0].names_more = 7;
+  const impact = RP.normalizeRegimeImpact(raw);
+  assert.equal(impact.sections[0].rows[0].names_more, 7);
+  assert.equal(impact.sections[1].rows[0].names_more, 0);
+  assert.equal(RP.normalizeRegimeImpact(F.MAIN).sections[0].rows[0].names_more, 0, "the window has the complete names: nothing is added");
+});
+
+test("п.9 package to package: «Оплачено уроков: N» first, then the sentence of the advance - both when both came; each alone as before", () => {
+  const base = RP.normalizeRegimeImpact(fix3).special[0];
+  const advance = "если урок 04.12 не отметят: оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум";
+  const both = { ...base, lessons_paid_after: 10, advance_after: 100000 };
+  assert.equal(plain(RP.specialText(both)).includes(`Оплачено уроков: 10. Если урок 04.12 не отметят: оплата пакета 650 000 сум`), true, plain(RP.specialText(both)));
+  assert.equal(plain(RP.specialText(both, true)), `оплачено уроков: 10. Если урок 04.12 не отметят: оплата пакета 650 000 сум — в счёт нового способа, остаток 100 000 сум`);
+  assert.ok(!/остаток 100 000 сум.*остаток 100 000 сум/.test(plain(RP.specialText(both))), "the rest is not said twice");
+  assert.equal(plain(RP.specialText({ ...base, lessons_paid_after: null }, true)), advance);
+  assert.equal(plain(RP.specialText({ ...base, advance_text: null, lessons_paid_after: 10, advance_after: 100000 }, true)), "оплачено уроков: 10, остаток 100 000 сум");
 });
