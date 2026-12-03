@@ -116,11 +116,11 @@ export function payFromRange(today: string, accountingStart: string | null | und
 }
 
 /**
- * The day that goes to the server: only a day the person CHANGED (the default is not sent - the server stores nothing then and says «с первого занятия группы»); "" while the field is empty or not a date.
+ * The day that goes to the server: ALWAYS the day the window shows (also when it equals the default the window got at opening - the server counts its default anew at saving, so the saved day could drift from the shown one); null while the field is empty or not a date.
  * Nothing for a role without access to money, whatever its state is.
  */
 export function payFromRequest(value: string, def: PayFromDefault | null, moneyRight: boolean): string | null {
-  if (!moneyRight || !def || !isIsoDateString(value) || value === def.default_pay_from) return null;
+  if (!moneyRight || !def || !isIsoDateString(value)) return null;
   return value;
 }
 

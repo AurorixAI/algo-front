@@ -339,6 +339,8 @@ export function AddStudentDrawer({
   // Money-1 B1: «Оплата с» belongs to ADDING a student; a transfer has its own day (the server refuses the field there); not for those who all come back
   const payFromAllowed = payFromBase && !allUndone;
   const payBody = payFromAllowed ? payBodyAsked : null;
+  // the day is always SENT (window = record); «entered» for the remark and the single route is only a day the person CHANGED
+  const payChanged = payBody !== null && payBody !== payDef?.default_pay_from;
   const payProblem = payFromAllowed ? payProblemAsked : null;
   // F2: somebody is MOVED and somebody comes NEW («Перевести сюда»): the probe of the transfer is the one that answers, and it says what the new ones pay at once (`students[].billing.immediate`); the moved ones add nothing
   // to the sum (their money is told in their rows).  A failure of that probe is told in the transfer row with its own «Повторить», not twice.
@@ -353,7 +355,7 @@ export function AddStudentDrawer({
   const nameById = new Map(Array.from(selected.values()).map((s) => [s.id, nameOfStudent(s)]));
 
   // the sum at once: the answer of the probe; while the next one is coming, the previous one of the SAME set stays, faded
-  const sharedTermsEntered = !allUndone && (dryException.request !== null || payBody !== null);
+  const sharedTermsEntered = !allUndone && (dryException.request !== null || payChanged);
   const immediateReady = payPreview.status === "ready" ? payPreview : null;
   const [lastImmediate, setLastImmediate] = useState<{ set: string; preview: NonNullable<typeof immediateReady> } | null>(null);
   // the answer of the probe is the dependency (its object is stable); the status object is new on every render
@@ -418,7 +420,7 @@ export function AddStudentDrawer({
       const openingBody = withOpening ? buildOpeningIn(opening) : null;
       // One student with an opening balance - or with a chosen «Оплата с» - goes through the route that answers `billing` (the server's sentence).  Otherwise ONE bulk request for everybody:
       // the server itself applies «Оплата с» / the price to the ones it applies to and leaves a returning student as he was (fix 8, M2).
-      const singleRoute = Boolean(openingBody) || (payBody !== null && picked.length === 1);
+      const singleRoute = Boolean(openingBody) || (payChanged && picked.length === 1);
       let billingLine: string | null = null;
       // the words of the server about those who came back as they were: from the answer of the WRITE (one student: `leave_undo`; a batch: `students[].leave_undo`)
       let returned: Map<string, LeaveUndo> = new Map();
@@ -429,7 +431,7 @@ export function AddStudentDrawer({
           opening_balance: openingBody,
           pay_from: payBody,
         }).then((single) => {
-          billingLine = payBody ? normalizeBilling(single.billing)?.text || null : null;
+          billingLine = payChanged ? normalizeBilling(single.billing)?.text || null : null;
           const undo = leaveUndoOf(single);
           if (undo?.undone) returned = new Map([[picked[0].id, undo]]);
           return {

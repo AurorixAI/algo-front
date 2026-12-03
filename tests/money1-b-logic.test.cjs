@@ -120,10 +120,10 @@ test("Б7 → PAY-DUE: the tab «К оплате» stands next to «Должни
   assert.equal(P.parseBucket("debt"), "debtors");
 });
 
-test("Б1: «Оплата с» - without the money right there is no date and nothing is sent; the default is not sent; the range", () => {
+test("Б1: «Оплата с» - without the money right there is no date and nothing is sent; the shown day is ALWAYS sent (also the default); the range", () => {
   const def = F.normalizePayFromDefault({ today: "2026-10-21", first_lesson: "2026-11-06", default_pay_from: "2026-11-06" });
   assert.equal(F.payFromRequest("2026-10-01", def, false), null, "no money right: nothing");
-  assert.equal(F.payFromRequest("2026-11-06", def, true), null, "the default is not sent");
+  assert.equal(F.payFromRequest("2026-11-06", def, true), "2026-11-06", "the shown day goes also when it equals the default (the server counts its default anew at saving)");
   assert.equal(F.payFromRequest("2026-10-01", def, true), "2026-10-01");
   assert.equal(F.payFromRequest("", def, true), null);
   assert.deepEqual(F.payFromRange("2026-10-21", "2026-09-01"), { min: "2026-09-01", max: "2026-12-22" });

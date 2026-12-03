@@ -139,7 +139,7 @@ const openTerms = async (page) => { await page.waitForSelector('[data-testid="en
 const bulk = (calls) => calls.filter((c) => c.method === "POST" && c.path === "/auth/org/groups/g2/students/bulk" && !isDry(c));
 const single = (calls) => calls.filter((c) => c.method === "POST" && c.path === "/auth/org/groups/g2/students/st9" && !isDry(c));
 
-test("Б1: the owner sees «Оплата с» with the first lesson by default; the default is NOT sent; a changed day is sent", async () => {
+test("Б1: the owner sees «Оплата с» with the first lesson by default; the shown day is ALWAYS sent (also the default); a changed day is sent", async () => {
   for (const user of [OWNER, ADMIN_MONEY]) {
     const { page, calls } = await openDrawer(user);
     await openTerms(page);
@@ -150,7 +150,7 @@ test("Б1: the owner sees «Оплата с» with the first lesson by default; 
     await page.click('[data-testid="enrol-submit"]');
     await page.waitForTimeout(250);
     assert.equal(bulk(calls).length, 1);
-    assert.equal(bulk(calls)[0].body.pay_from, undefined, "the default day is not sent");
+    assert.equal(bulk(calls)[0].body.pay_from, "2026-11-09", "the shown day is sent also when it is the default (the server counts its default anew at saving: window = record)");
     await page.close();
   }
   const { page, calls } = await openDrawer(OWNER);
@@ -478,7 +478,7 @@ test("RB Д3: «Оплата с» = today and a lesson today - the window says �
   await ctx.page.waitForTimeout(600);   // the form settles: every probe it will send is in the list
   const probesSent = ctx.calls.filter((c) => isDry(c) && /students\/bulk$/.test(c.path));
   assert.ok(probesSent.length >= 1, "the bar came from a probe");
-  assert.ok(probesSent.every((c) => c.body.pay_from === undefined), "the default day is not sent by any probe");
+  assert.ok(probesSent.every((c) => c.body.pay_from === undefined || c.body.pay_from === "2026-11-09"), "a probe sends no day or the shown one, never another");
   await ctx.page.close();
   ctx = await openDrawer(OWNER, dry(today));
   await openTerms(ctx.page);

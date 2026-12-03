@@ -55,7 +55,9 @@ function server(o = {}) {
   const billingOf = (id, body) => {
     const p = parts(id, body);
     // the day of the charge is AHEAD (`defaultPayFrom` after today): nothing is charged at once, the answer still says the day (`pay_from`)
-    if (!body.pay_from && o.defaultPayFrom && o.defaultPayFrom > today) return { pay_from: o.defaultPayFrom, explicit: false, default_pay_from: o.defaultPayFrom, first_lesson: o.defaultPayFrom, text: "Оплата с", immediate: null };
+    // the screen sends the day it shows ALWAYS (also the default); the server applies a sent day as it is: a day AHEAD of today charges nothing at once, just like the default does
+    const aheadDay = body.pay_from || o.defaultPayFrom;
+    if (aheadDay && aheadDay > today && (!body.pay_from || body.pay_from === o.defaultPayFrom)) return { pay_from: aheadDay, explicit: false, default_pay_from: o.defaultPayFrom ?? aheadDay, first_lesson: o.defaultPayFrom ?? aheadDay, text: "Оплата с", immediate: null };
     return p ? { pay_from: body.pay_from || today, explicit: Boolean(body.pay_from), default_pay_from: today, first_lesson: today, text: "Оплата с", immediate: { amount: sumOf(p), lessons: p.reduce((s, x) => s + x.lessons, 0), ...(() => { const lines = o.immediateLines ? o.immediateLines(id, p) : o.immediateText ? [o.immediateText(id, p)] : dueLines(sumOf(p), p.reduce((s, x) => s + x.lessons, 0), { until: o.dueUntil ? o.dueUntil(id) : "24.11" }); return { text: lines.join("\n"), lines }; })(), parts: p } } : null;
   };
   return (r) => {

@@ -61,6 +61,25 @@ test("Э1 (rows): `sub` of the server stands under the cut charge (instead of th
   assert.equal(L.normalizeStatement(X.newGroup()).rows[0].details.transfer, undefined, "`details.transfer.sub` is not read: the fixture has none and the row does not need it");
 });
 
+test("Э4 (places): a cut period has no `days_text` (the server sends `sub`): «N из M» is not lost and there is no empty bracket or double line in the table of the statement, in the cancelled rows / journal (`statementRowView`), in the title without `sub`", () => {
+  const cut = X.oldGroup().rows.find((row) => row.type === "charge");
+  assert.equal(cut.details.segment.days_text, null, "the fixture is in the shape of the server now: no days_text for a cut period");
+  const row = L.normalizeStatement(X.oldGroup()).rows.find((item) => item.type === "charge");
+  assert.deepEqual(L.statementRowNotes(row).map(plain), [plain(X.CHARGE_SUB)], "cancelled row / journal: the server's line stands INSTEAD of the price (it holds «за 9 уроков из 13 · цена периода 700 000»), once");
+  assert.ok(/9 уроков из 13/.test(L.statementRowView(row).notes.join(" ")));
+  assert.equal(plain(L.statementRowView(row).title), "Стоимость 11.11–02.12");
+  const bare = X.oldGroup();
+  bare.rows[0] = X.chargeRow({ sub: null });
+  const bareRow = L.normalizeStatement(bare).rows[0];
+  assert.deepEqual(L.statementRowNotes(bareRow).map(plain).length, 2, "no `sub`: the price line and the lessons («9 уроков из 13») as before");
+  assert.ok(L.statementRowNotes(bareRow).some((note) => plain(note) === "9 уроков из 13"), JSON.stringify(L.statementRowNotes(bareRow)));
+  assert.equal(rowsOf(bare).find((item) => item.type === "charge").title, "Период 11.11–02.12 (9 уроков из 13)", "title without `sub`: «N из M» from `lessons`, no empty brackets");
+  assert.ok(!/\(\s*\)|\(,/.test(L.chargeWords(bareRow.details.segment).title));
+  // the screen: the line of the server is drawn once under the charge
+  const shown = rowsOf(X.oldGroup()).find((item) => item.type === "charge");
+  assert.equal((plain(shown.sub).match(/9 уроков из 13/g) ?? []).length, 1);
+});
+
 for (const width of [1280, 375]) {
   test(`Э1 (${width}): the statement of the old group and of the new one - the server's line under the charge and under the transfer in, no overflow; nothing under the transfer out`, async () => {
     const old = await openStatement(width, X.oldGroup());
@@ -111,31 +130,31 @@ async function openTransfer(width, answer) {
   await run.page.waitForSelector('[data-testid="transfer-effects"]');
   return run;
 }
-/** A server of the window: the probe answers `kept()`; the first real write is refused with 409 and changes what the next probe says (`after`). */
+/** A server of the window: the probe answers the sum that carries over (`carried`); the first real write is refused with 409 and changes what the next probe says (`after`). */
 function transferServer({ before, after }) {
-  let kept = before;
+  let carried = before;
   let writes = 0;
   return F.baseServer((request) => {
     if (request.path !== "/auth/org/groups/gt/students/st1") return null;
-    if (isDry(request)) return { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: true, as_of: "2026-11-21", effects: F.transferEffects({ names: F.SHORT }), transfer_explained: EXPLAINED(kept) } };
+    if (isDry(request)) return { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: true, as_of: "2026-11-21", effects: F.transferEffects({ names: F.SHORT, carried }), transfer_explained: EXPLAINED(700000 - carried) } };
     writes += 1;
-    if (writes === 1) { kept = after; return { status: 409, json: { detail: { code: "BALANCE_CHANGED", message: "Сумма изменилась, откройте окно заново" } } }; }
+    if (writes === 1) { carried = after; return { status: 409, json: { detail: { code: "BALANCE_CHANGED", message: "Сумма изменилась, откройте окно заново" } } }; }
     return { json: { student_id: "st1", group_id: "gt", status: "added", effects: F.transferEffects({ names: F.SHORT }) } };
   }, F.SHORT);
 }
-const STALE_NEW = "Пока окно было открыто, сумма изменилась: остаётся 538 000 вместо 485 000. Проверьте и нажмите «Перевести»";
+const STALE_NEW = "Пока окно было открыто, сумма изменилась: перейдёт 162 000 вместо 215 000. Проверьте и нажмите «Перевести»";
 const STALE_SAME = "Пока окно было открыто, расчёт изменился. Проверьте и нажмите «Перевести»";
 
 for (const width of [1280, 375]) {
-  test(`Э3 (${width}): the refusal 409 - the line is over «Перевести» in the footer, role=alert, visible at once, says «остаётся 538 000 вместо 485 000» (two answers of the server); a new press sends the new numbers`, async () => {
-    const run = await openTransfer(width, transferServer({ before: 485000, after: 538000 }));
+  test(`Э3 (${width}): the refusal 409 - the line is over «Перевести» in the footer, role=alert, visible at once, says «перейдёт 162 000 вместо 215 000» (two answers of the server); a new press sends the new numbers`, async () => {
+    const run = await openTransfer(width, transferServer({ before: 215000, after: 162000 }));
     await run.page.click('[data-testid="assign-submit"]');
     await run.page.waitForSelector('[data-testid="balance-stale"]');
     await run.page.waitForFunction((text) => (document.querySelector('[data-testid="balance-stale"]')?.textContent ?? "").replace(/[\s ]+/g, " ").includes(text), STALE_NEW.slice(0, 70));
     const note = run.page.locator('[data-testid="balance-stale"]');
     assert.equal(await note.getAttribute("role"), "alert");
     assert.equal(plain(await note.innerText()), STALE_NEW);
-    assert.ok(/538 000 вместо 485 000/.test(await note.innerText()) || /538 000/.test(await note.textContent()), "the numbers are written with non-breaking spaces");
+    assert.ok(/162 000 вместо 215 000/.test(await note.innerText()) || /162 000/.test(await note.textContent()), "the numbers are written with non-breaking spaces");
     const facts = await run.page.evaluate(() => {
       const n = document.querySelector('[data-testid="balance-stale"]');
       const button = document.querySelector('[data-testid="assign-submit"]');
@@ -155,8 +174,8 @@ for (const width of [1280, 375]) {
   });
 }
 
-test("Э3: the sum in the old group did not change (something else did) - one calm sentence without numbers; no money in the answers - the same sentence", async () => {
-  const same = await openTransfer(1280, transferServer({ before: 485000, after: 485000 }));
+test("Э3: the sum that carries over did not change (something else did) - one calm sentence without numbers; no money in the answers - the same sentence", async () => {
+  const same = await openTransfer(1280, transferServer({ before: 215000, after: 215000 }));
   await same.page.click('[data-testid="assign-submit"]');
   await same.page.waitForSelector('[data-testid="balance-stale"]');
   assert.equal(plain(await same.page.locator('[data-testid="balance-stale"]').innerText()), STALE_SAME);
@@ -174,14 +193,16 @@ test("Э3: the sum in the old group did not change (something else did) - one ca
   await none.page.close();
 });
 
-test("Э3 (pure): the sentence is made of the two answers of the server; the sum is the sum of `kept_amount` of all parts", () => {
-  assert.equal(E.keptAmountOf({ transfer_explained: EXPLAINED(485000) }), 485000);
-  assert.equal(E.keptAmountOf({ transfer_explained: [...EXPLAINED(300000), ...EXPLAINED(185000)] }), 485000);
-  assert.equal(E.keptAmountOf({ effects: {} }), null);
-  assert.equal(E.keptAmountOf(null), null);
-  assert.equal(E.transferStaleText(485000, 538000), STALE_NEW.replace(/(\d) (?=\d{3})/g, "$1 "));
-  assert.equal(E.transferStaleText(485000, 485000), STALE_SAME);
-  assert.equal(E.transferStaleText(null, 538000), STALE_SAME);
+test("Э3 (pure): the sentence is made of the sum that CARRIES OVER (`moves[code=money].amount`) of the two answers; the kept sum is not read", () => {
+  const answer = (carried) => ({ effects: F.transferEffects({ names: F.SHORT, carried }), transfer_explained: EXPLAINED(700000 - carried) });
+  assert.equal(E.expectedCarriedOf(answer(215000)), 215000);
+  assert.equal(E.expectedCarriedOf({ effects: F.transferEffects({ names: F.SHORT, money: false }) }), null);
+  assert.equal(E.expectedCarriedOf(null), null);
+  assert.equal(E.keptAmountOf, undefined, "the kept sum includes the past periods and does not change with a payment: no longer used");
+  assert.equal(E.transferStaleText(215000, 162000), STALE_NEW.replace(/(\d) (?=\d{3})/g, "$1\u00a0"));
+  assert.equal(E.transferStaleText(215000, 215000), STALE_SAME);
+  assert.equal(E.transferStaleText(0, 0), STALE_SAME);
+  assert.equal(E.transferStaleText(null, 162000), STALE_SAME);
 });
 
 test("Э4: the window of a transfer does not draw `transfer_explained.sub` (the block «Что изменится» already says it); К5 the line of the new group stays the server's", async () => {

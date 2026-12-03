@@ -22,7 +22,7 @@ import { StaleNotice } from "@/components/money/stale-notice";
 import { assignDoneToast, type EnrolToast } from "@/lib/group-enrol";
 import { pastBalancesOf } from "@/lib/past-balances";
 import { workspaceBases, workspaceOfPath } from "@/lib/ia-links";
-import { asOfOf, expectedCarriedOf, isBalanceChanged, keptAmountOf, leaveUndoOf, transferStaleText } from "@/lib/transfer-effects";
+import { asOfOf, expectedCarriedOf, isBalanceChanged, leaveUndoOf, transferStaleText } from "@/lib/transfer-effects";
 import { Notice } from "@/components/ui/notice";
 import { SOURCE_LABEL, SOURCE_PLACEHOLDER, SOURCE_WHY, sourcesFromError, transferSource, type SourceGroup } from "@/lib/transfer-source";
 import { splitTransferNotes } from "@/lib/payments";
@@ -153,7 +153,7 @@ export function AssignGroupModal({
   // Money-2 T5: the server refused the write because the money changed after the dry run (409 BALANCE_CHANGED): the numbers are asked again
   const [balanceChanged, setBalanceChanged] = useState(false);
   // TRANSFER-PRORATION Э3: the sum that stayed in the old group in the probe the refused write was made from (the new probe is compared with it)
-  const [staleKept, setStaleKept] = useState<number | null>(null);
+  const [staleCarried, setStaleCarried] = useState<number | null>(null);
   // «По периодам» of the bar
   const [periodsOpen, setPeriodsOpen] = useState(false);
   const sources = serverSources ?? sourceGroups ?? (currentGroupId ? [{ id: currentGroupId, name: currentGroupName ?? "" }] : []);
@@ -271,8 +271,8 @@ export function AssignGroupModal({
         return;
       }
       const notes = splitTransferNotes(result.warnings);
-      // the server's sentence about the day the charge starts (only when the person chose it)
-      const billingLine = payBody ? normalizeBilling(result.billing)?.text : "";
+      // the server's sentence about the day the charge starts (only when the person changed the day)
+      const billingLine = payChanged ? normalizeBilling(result.billing)?.text : "";
       // after the action: the server's words about a student who came back as he was (before it the window says nothing - «как было» is the expected result)
       const undoDone = leaveUndoOf(result);
       const targetGroup = groups.find((g) => g.id === selectedGroupId) || null;
@@ -294,7 +294,7 @@ export function AssignGroupModal({
     } catch (e: any) {
       if (isBalanceChanged(e)) {
         // PAY-TAILS Б11.21: the window stays, says it calmly above the numbers and reads them again; the page behind reads its data again too
-        setStaleKept(keptAmountOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null)); setBalanceChanged(true); transferPreview.retry(); onStale?.(logicaError(e).message); return;
+        setStaleCarried(expectedCarriedOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null)); setBalanceChanged(true); transferPreview.retry(); onStale?.(logicaError(e).message); return;
       }
       const askedSources = sourcesFromError(e);
       if (askedSources) { setServerSources(askedSources); setFromGroupId(""); }
@@ -338,6 +338,8 @@ export function AssignGroupModal({
   // the default is there from the first frame the server answered (no flash of an empty date)
   const payFromValue = payFrom || payDef?.default_pay_from || "";
   const payBody = payFromAllowed ? payFromRequest(payFromValue, payDef, moneyAvailable) : null;
+  // the day is always SENT (window = record); the sentence about it after saving is only for a day the person CHANGED
+  const payChanged = payBody !== null && payBody !== payDef?.default_pay_from;
   const payProblem = payFromAllowed && moneyAvailable ? payFromProblem(payFromValue, payDef, payFromRange(payDef?.today ?? formatBusinessDate(), accountingStart)) : null;
   const payPreviewKey = open && moneyAvailable && payFromAllowed && payDef !== null && selectedGroupId && !dryException.error && !payProblem
     ? `${selectedGroupId}|${studentId}|${payBody ?? ""}|${JSON.stringify(dryException.request)}` : null;
@@ -422,7 +424,7 @@ export function AssignGroupModal({
             // PAY-TAILS Б11.22 п.5: a transfer carries no sum of its own - the bottom of the window is the one of every window of money: the main button names the action, «Отмена» beside it
             <ModalActions primary={buttonText} onPrimary={() => void handleAssign()} disabled={submitOff} busy={assigning} why={!selectedGroupId ? "Выберите группу" : whyOff} whyId="assign-why" testId="assign-submit" onCancel={onClose}
               // TRANSFER-PRORATION Э3: the refusal of a transfer is said over the button (where the eyes are after the press), with what changed; the window has already read its numbers again
-              extra={balanceChanged ? <Notice variant="info" compact role="alert" testId="balance-stale">{transferStaleText(staleKept, keptAmountOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null))}</Notice> : undefined} />
+              extra={balanceChanged ? <Notice variant="info" compact role="alert" testId="balance-stale">{transferStaleText(staleCarried, expectedCarriedOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null))}</Notice> : undefined} />
           ) : (
           <SummaryBar
             label={forecastSum ? [forecastSum.caption] : bar?.captions}
