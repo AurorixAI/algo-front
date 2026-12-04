@@ -393,9 +393,11 @@ test("R3 №11/12: a failed calculation of «сразу начислится» s
   assert.equal(await page.locator('[data-testid="pay-from-immediate"]').count(), 0, "never «ничего не начислится» after a failure");
   assert.equal(await page.locator('[data-testid="summary-bar-sum"]').count(), 0, "no sum after a failure");
   assert.ok(!/Сразу платить не нужно/.test(failed), "a failure is not «nothing to pay»");
+  assert.equal(await page.locator('[data-testid="enrol-submit"]').isDisabled(), true, "fix2 Э3: no answer of the probe - no save (the day could go for a student who only comes back: LEAVE_UNDO_NO_START)");
   fail = false;
   await page.click('[data-testid="pay-from-retry"]');
   await page.waitForSelector('[data-testid="summary-bar-sum"]');
+  assert.equal(await page.locator('[data-testid="enrol-submit"]').isDisabled(), false, "the answer came - the save is on");
   assert.equal(plain(await page.textContent('[data-testid="summary-bar-sum"]')), "600 000 сум");
   await page.click('[data-testid="enrol-by-student-toggle"]');
   const rows = (await page.locator('[data-testid="enrol-by-student-row"]').allInnerTexts()).map(plain);

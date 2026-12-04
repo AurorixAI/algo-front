@@ -1,6 +1,6 @@
 "use client";
 
-import { isStaleRefusal, REFRESH_LABEL, formAllowsConfirm } from "@/lib/money-preview";
+import { isStaleRefusal, REFRESH_LABEL, formAllowsConfirm, effectsWhyOff, refusedInWords } from "@/lib/money-preview";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { X, Search, Loader2, GraduationCap, RotateCcw } from "lucide-react";
 import { orgApi, type GroupJoinMode } from "@/lib/api";
@@ -326,6 +326,9 @@ export function AssignGroupModal({
   // Money-2 T6: coming back the day of the leaving - the dry run of the add says whether the leaving is undone (a transfer says it in its own answer)
   const addKey = !isTransfer && selectedGroupId && !excluded.has(selectedGroupId) && !dryException.error ? `${selectedGroupId}|${studentId}|${JSON.stringify(dryException.request)}` : null;
   const addPreview = useFormMoneyPreview(addKey, (signal) => orgApi.dryRunAddStudent(selectedGroupId as string, studentId, { price_override: dryException.request }, signal));
+  // fix2 Э3: the probe that says whether the leaving is undone must have answered before the save: otherwise the day of «Оплата с» could go for a student who only comes back (LEAVE_UNDO_NO_START)
+  const addAllowed = formAllowsConfirm(addKey, addPreview.preview);
+  const addFailed = addKey !== null && addPreview.preview.status === "failed" && !refusedInWords(addPreview.preview.error) && probeRefusalOfError(addPreview.preview.error) === null; // a refusal in the server's words has its own row (not «Повторить»)
   const undoSource = transferKey !== null ? transferPreview.preview : addKey !== null ? addPreview.preview : null;
   const leaveUndo = undoSource?.status === "ready" ? leaveUndoOf(undoSource.answer) : null;
 
@@ -361,7 +364,7 @@ export function AssignGroupModal({
   const barRows = [{ id: studentId, name: studentName, amount: row?.amount ?? null, parts: row?.parts ?? [], lines: row?.lines ?? [] }];
   const bar = ready ? enrolBarOf(barRows) : null;
   const noPrice = moneyAvailable && selectedGroup !== null && selectedGroup.price_current === null;
-  const whyOff = source.needed && !source.id ? SOURCE_WHY : !transferAllowed ? "Кнопка включится, когда будет посчитано, что изменится" : payProblem;
+  const whyOff = source.needed && !source.id ? SOURCE_WHY : !transferAllowed ? "Кнопка включится, когда будет посчитано, что изменится" : !addAllowed && refusedWords === null ? effectsWhyOff(addPreview.preview) : payProblem;
   // nobody pays at once because the day of the charge is ahead: the muted line says when it starts (the day is the server's `pay_from`)
   const payStart = ready ? payStartOf(ready.answer) : null;
   // PAY-TAILS Б2.5: the charge STARTS LATER (`upcoming` of the probe): the bar says «Начисление с 24 ноября», the forecast sum of the server and the lessons / the term under it
@@ -376,13 +379,13 @@ export function AssignGroupModal({
     : forecastWords && !forecastSum ? <span className="whitespace-nowrap">{forecastWords.caption}</span>
     : bar && bar.total === null && payStart && payStart > (payDef?.today ?? formatBusinessDate()) ? <span className="whitespace-nowrap">{payStartsLine(payStart, payDef?.today ?? formatBusinessDate())}</span>
     : null;
-  const line = failed
-    ? <button type="button" onClick={payPreview.retry} data-testid="pay-from-retry" className="font-semibold text-primary-700 underline">Повторить</button>
+  const line = failed || addFailed
+    ? <button type="button" onClick={() => { if (failed) payPreview.retry(); if (addFailed) addPreview.retry(); }} data-testid="pay-from-retry" className="font-semibold text-primary-700 underline">Повторить</button>
     : whyOff ? <span id="assign-why" data-testid="assign-why">{whyOff}</span>
     : forecastSum?.line ? forecastSum.line
     : bar && bar.total !== null && (bar.line || bar.expandable) ? <>{bar.line}{bar.expandable && <>{" "}<BarMoreButton rows={barRows} open={periodsOpen} onToggle={() => setPeriodsOpen((value) => !value)} /></>}</> : null;
   const buttonText = assigning ? (isTransfer ? "Переводим…" : "Зачисляем…") : isTransfer ? "Перевести" : selectedGroup ? enrolIntoLabel(selectedGroup.name, verb) : "Зачислить";
-  const submitOff = !selectedGroupId || excluded.has(selectedGroupId) || assigning || !transferAllowed || payProblem !== null || (source.needed && !source.id) || counting || refusedWords !== null;
+  const submitOff = !selectedGroupId || excluded.has(selectedGroupId) || assigning || !transferAllowed || payProblem !== null || (source.needed && !source.id) || counting || refusedWords !== null || !addAllowed;
   const notes = addPreview.preview.status === "ready" ? pastBalancesOf(addPreview.preview.answer) : [];
   const undoNote = leaveUndo ? { id: studentId, name: null, past: notes, rewrite: leaveUndo.undone ? null : leaveUndo, undone: leaveUndo.undone ? leaveUndo : null } : { id: studentId, name: null, past: notes, rewrite: null, undone: null };
   const needsNotes = notes.length > 0 || leaveUndo !== null;

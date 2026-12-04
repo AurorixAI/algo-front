@@ -63,3 +63,17 @@ test("Э2 (375): the block fits, no horizontal scroll", async () => {
   assert.deepEqual(facts.bad, [], JSON.stringify(facts.bad));
   await run.page.close();
 });
+
+test("fix2 Э3 (TRANSFER-PRORATION): the save of the window «Зачислить» waits for the answer of the dry run (it says whether the leaving is undone): refused/failed - off with «Повторить», answered - on (no day goes for a student who only comes back: LEAVE_UNDO_NO_START)", async () => {
+  let fail = true;
+  const answer = server([]);
+  const run = await mount(ctx, (request) => (fail && request.method === "POST" && request.path === "/auth/org/groups/gt/students/st1" && isDry(request) ? { status: 500, json: { detail: "boom" } } : answer(request)), "assign", OWNER, props());
+  await pick(run.page);
+  await run.page.waitForSelector('[data-testid="pay-from-retry"]');
+  assert.equal(await run.page.locator('[data-testid="assign-submit"]').isDisabled(), true, "no answer of the dry run - no save");
+  fail = false;
+  await run.page.click('[data-testid="pay-from-retry"]');
+  await run.page.waitForSelector('[data-testid="assign-submit"]:not([disabled])');
+  assert.equal(await run.page.locator('[data-testid="pay-from-retry"]').count(), 0);
+  await run.page.close();
+});

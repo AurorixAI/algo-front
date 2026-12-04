@@ -103,6 +103,8 @@ test("the refusal in the enrolment window is shown once, in the server's words, 
   const words = LOCKED;
   const answer = F.baseServer((r) => {
     if (r.method === "GET" && r.path === "/auth/org/opening-balances/summary") return { json: summaryOf(true) };       // the summary was true a moment ago: the refusal still comes (the start was finished meanwhile)
+    // the dry run answers (the window waits for it: fix2 Э3); only the WRITE is refused
+    if (r.method === "POST" && r.path === "/auth/org/groups/gt/students/st1" && /dry_run=true/.test(r.query)) return { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: true, leave_undo: null } };
     if (r.method === "POST" && r.path === "/auth/org/groups/gt/students/st1") return { status: 403, json: { detail: { code: "OPENING_OWNER_ONLY", message: words } } };
     return null;
   }, F.SHORT);

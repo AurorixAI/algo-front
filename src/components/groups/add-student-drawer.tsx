@@ -539,7 +539,7 @@ export function AddStudentDrawer({
       </>
     ) : null;
   const buttonText = adding ? (movesOnly ? "Перевод…" : "Зачисление…") : enrolButtonLabel(passing, movesOnly ? "transfer" : "enrol");
-  const submitOff = selected.size === 0 || passing === 0 || adding || !transferAllowed || payProblem !== null || calculating;
+  const submitOff = selected.size === 0 || passing === 0 || adding || !transferAllowed || payProblem !== null || calculating || failed; // fix2 Э3: no answer of the probe (loading or failed) - no save: the day could go for somebody who only comes back (LEAVE_UNDO_NO_START); «Повторить» stands in the line
 
   const title = outcome ? outcome.headline : nameOfGroup ? `${movesOnly ? "Перевести" : "Зачислить"} в «${groupNameShown(nameOfGroup)}»` : movesOnly ? TRANSFER_ACTION_LABEL : ENROL_ACTION_LABEL;
   const removeLabel = (label: string) => `Убрать: ${label}`;
