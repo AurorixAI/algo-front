@@ -266,11 +266,13 @@ async function openAssign(server, { width = 1280, props = {}, user = OWNER } = {
   await run.page.waitForTimeout(400);
   return run;
 }
+// an absent element is "" at once (a bare `.innerText().catch()` waits the whole 30 s of Playwright for an element that never comes, x5 widths)
+const textOrEmpty = async (page, sel) => ((await page.locator(sel).count()) ? plain(await page.locator(sel).first().innerText()) : "");
 const barOf = async (page) => ({
-  label: plain(await page.locator('[data-testid="summary-bar-label"]').first().innerText().catch(() => "")),
-  sum: plain(await page.locator('[data-testid="summary-bar-sum"]').innerText().catch(() => "")),
-  line: plain(await page.locator('[data-testid="summary-bar-line"]').innerText().catch(() => "")),
-  idle: plain(await page.locator('[data-testid="summary-bar-idle"]').innerText().catch(() => "")),
+  label: await textOrEmpty(page, '[data-testid="summary-bar-label"]'),
+  sum: await textOrEmpty(page, '[data-testid="summary-bar-sum"]'),
+  line: await textOrEmpty(page, '[data-testid="summary-bar-line"]'),
+  idle: await textOrEmpty(page, '[data-testid="summary-bar-idle"]'),
 });
 
 test("frame 10: «Начисление с 24 ноября» / the forecast sum of the server / «2 урока из 8 в ноябре · платить до 28.11»; the sum is the server's `upcoming.amount`, not counted here", async () => {
