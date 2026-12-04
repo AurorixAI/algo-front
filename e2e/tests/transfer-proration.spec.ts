@@ -5,7 +5,7 @@ import { addDays, businessNow } from "../support/time";
 /**
  * TRANSFER-PRORATION (ALGO-37, Б3): a transfer in the middle of a personal month.  The student pays the whole period in the old group, the window of the transfer tells the sums of the server
  * (`transfer_explained` of the dry run: the same call the window makes), «Перевести» moves him; the statements of BOTH groups show the quiet line `sub` of the server under the cut charge and under the transfer
- * in, and the numbers of the rows are the numbers of the answer - the screen counts nothing.  The old group's transfer out has no quiet line of its own; its payment row says «остаток» (the student studies there no more).
+ * in, and the numbers of the rows are the numbers of the answer - the screen counts nothing.  The old group's transfer out has no quiet line of its own; its payment row says only the part laid on the charge (the rest went by the transfer: no advance line, no «остаток»).
  * Both groups meet 3 days a week (the share of the cut period is counted by lessons).
  */
 let org: Org;
@@ -69,7 +69,8 @@ test("transfer in the middle of a personal month: the statements of the old and 
   const outRow = page.getByTestId("statement-row-transfer_out");
   const outOutput = flat(await outRow.innerText());
   expect(outOutput, "the transfer out of the old group has no quiet line of its own").not.toContain(flat(moved.sub));
-  await expect(page.getByTestId("statement-row-payment")).toContainText("остаток");
+  // the server sends under the payment only what lies on a charge (the rest went by the transfer, no advance line): the screen says no «остаток» and no advance of its own
+  await expect(page.getByTestId("statement-row-payment")).not.toContainText("остаток");
   await expect(page.getByTestId("statement-row-payment")).not.toContainText("аванс на следующие уроки");
 
   await page.goto(`/owner/payments/statement/${newMembership}`);

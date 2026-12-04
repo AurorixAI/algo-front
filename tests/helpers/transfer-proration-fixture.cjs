@@ -24,12 +24,12 @@ const chargeRow = (over = {}) => ({
   seq: 1, date: "2026-11-11", type: "charge", title: "Стоимость 11.11–02.12", debit: 485000, credit: 0, outflow: 0, balance_after: null, balance_text: null, text: null, sub: CHARGE_SUB,
   open_amount: 0, open_name: "paid", open_text: "Оплачено", open_sub: null, open_parts: [{ name: "paid", amount: 0, text: "Оплачено" }], voided_at: null, void_reason: null, voided_by_name: null, details: details({ segment: SEGMENT }), ...over,
 });
-const paymentRow = () => ({
+const paymentRow = (withAdvance = true) => ({
   seq: 2, date: "2026-11-11", type: "payment", title: "Оплата № 5", debit: 0, credit: 700000, outflow: 0, balance_after: null, balance_text: null, text: null, sub: null,
   open_amount: null, open_name: null, open_text: null, open_sub: null, open_parts: [], voided_at: null, void_reason: null, voided_by_name: null,
   details: details({ receipt_no: 5, payment_id: "p5", method: "cash", created_by_name: "Рустам Каримов", allocations: [
     { segment_id: SEGMENT.id, period_from: "2026-11-11", period_to: "2026-12-02", amount: 485000, days: 9, bucket: "current", closes: true, label: "", price: 700000, segment_remaining_after: 0 },
-    { segment_id: "advance", period_from: null, period_to: null, amount: 215000, days: 0, bucket: "advance", closes: false, label: "", price: null, segment_remaining_after: null },
+    ...(withAdvance ? [{ segment_id: "advance", period_from: null, period_to: null, amount: 215000, days: 0, bucket: "advance", closes: false, label: "", price: null, segment_remaining_after: null }] : []),
   ] }),
 });
 const transferOut = (group, sub = null) => ({
@@ -41,18 +41,23 @@ const transferIn = (group, sub) => ({
   open_amount: 215000, open_name: "advance", open_text: `Аванс 215${NB}000 сум`, open_sub: null, open_parts: [{ name: "advance", amount: 215000, text: `Аванс 215${NB}000 сум` }], voided_at: null, void_reason: null, voided_by_name: null, details: details({ from_group_name: group, from_membership_id: "m-old" }),
 });
 
-/** The group the student LEFT by a transfer: the cut charge with the server's explanation, the payment (215 000 of it is not laid on a charge: «остаток»), the transfer out WITHOUT a quiet line. */
+/** The group the student LEFT by a transfer: the cut charge with the server's explanation, the payment laid ONLY on that charge (the rest went by the transfer: the real server sends NO advance line under the payment), the transfer out WITHOUT a quiet line. */
 function oldGroup({ names = ["Лицей-А", "Лицей-Б"], student = "Каримов Фарход", outSub = null } = {}) {
   return {
     membership: membership("m-old", names[0], false, student), as_of: "2026-12-02", mode: "calendar", accounting_start: "2026-01-01",
     summary: summary({ charged: 485000, paid: 700000, transferred_out: 215000, status: "left", state: "paid", state_text: "Расчёт закрыт · переведён 02.12" }),
-    rows: [chargeRow(), paymentRow(), transferOut(names[1], outSub)], voided: [], upcoming: [],
+    rows: [chargeRow(), paymentRow(false), transferOut(names[1], outSub)], voided: [], upcoming: [],
   };
+}
+/** The group the student LEFT (not by a transfer) with money left over: the server sends the advance line under the payment of a closed membership (the example `statement-leave.json`): «остаток». */
+function leftGroup(opts = {}) {
+  const old = oldGroup(opts);
+  return { ...old, rows: [chargeRow(), paymentRow(true)], summary: summary({ charged: 485000, paid: 700000, advance: 215000, status: "left", state_text: "Расчёт закрыт" }) };
 }
 /** The same group while the student still studies in it: the same payment says «аванс на следующие уроки». */
 function activeGroup(opts = {}) {
   const old = oldGroup(opts);
-  return { ...old, membership: { ...old.membership, is_active: true }, rows: old.rows.slice(0, 2), summary: summary({ charged: 485000, paid: 700000, advance: 215000 }) };
+  return { ...old, membership: { ...old.membership, is_active: true }, rows: [chargeRow(), paymentRow(true)], summary: summary({ charged: 485000, paid: 700000, advance: 215000 }) };
 }
 /** The group the student came to: the transfer in with the server's quiet line. */
 function newGroup({ names = ["Лицей-А", "Лицей-Б"], student = "Каримов Фарход", sub = IN_SUB } = {}) {
@@ -61,4 +66,4 @@ function newGroup({ names = ["Лицей-А", "Лицей-Б"], student = "Ка�
     summary: summary({ transferred_in: 215000, advance: 215000, state_text: `Аванс 215${NB}000 сум` }), rows: [transferIn(names[0], sub)], voided: [], upcoming: [],
   };
 }
-module.exports = { oldGroup, activeGroup, newGroup, chargeRow, CHARGE_SUB, IN_SUB, NO_PAY_SUB, NB };
+module.exports = { oldGroup, leftGroup, activeGroup, newGroup, chargeRow, CHARGE_SUB, IN_SUB, NO_PAY_SUB, NB };

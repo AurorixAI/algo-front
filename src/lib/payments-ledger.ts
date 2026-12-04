@@ -632,7 +632,8 @@ export function statementRowNotes(row: StatementRow): string[] {
           ? "цена не задана"
           : `${formatMoney(price)} · ${priceSourceText(segment.price?.source)}`;
         // TRANSFER-PRORATION Э4: a cut period has no `days_text` any more - the server's own line of the row (`sub`: «за 9 уроков из 13 · цена периода 700 000») stands INSTEAD of the price line
-        if (isCutPeriodRow(row)) notes.push(quiet(row.sub) as string);
+        // Э2 (fix2): the quiet line is the server's for ANY charge it explains (a cut piece of a common month too; a package gets none) - the server decides, the screen does not
+        if (hasServerSub(row)) notes.push(quiet(row.sub) as string);
         else {
           notes.push(priceText);
           if (segment.days_text) notes.push(segment.days_text);
@@ -1249,10 +1250,9 @@ function quiet(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-/** TRANSFER-PRORATION Э1/Э4: a charge of a cut period (not a calendar month, not a package) that the server explains in `sub`, with its own title («Стоимость 11.11–02.12»). */
-function isCutPeriodRow(row: StatementRow): boolean {
-  const segment = row.details.segment;
-  return row.type === "charge" && quiet(row.sub) !== null && quiet(row.title) !== null && segment?.kind !== "package" && !isCalendarMonthPeriod(segment?.period_from ?? "", segment?.period_to ?? "");
+/** TRANSFER-PRORATION Э2 (fix2): a charge the server explains in `sub` (any period; the server sends none for a package) - the line stands instead of the price line. */
+function hasServerSub(row: StatementRow): boolean {
+  return row.type === "charge" && quiet(row.sub) !== null && row.details.segment?.kind !== "package";
 }
 
 /** The method inside a sentence: generic words in lower case («наличные», «карта»), brand names keep their capitals («Click», «Payme»). */
@@ -1284,8 +1284,8 @@ export function buildStatementItems(statement: StatementOut, month: string | nul
       // the term of the unpaid part is the server's `open_sub` («до 24.11» / «срок был 06.11»), then the price; the field is absent - only the price
       // TRANSFER-PRORATION Э1: a charge of a cut period carries the server's own explanation in `sub` («за 9 уроков из 13 · цена периода 700 000»): it stands INSTEAD of the price line
       // a cut period (not a calendar month, not a package) explained by the server's `sub`: the title is the server's «Стоимость 11.11–02.12» - the lessons are said once, in the line under it (the approved layout T4)
-      const cutPeriod = isCutPeriodRow(row);
-      entries.push({ ...base, title: cutPeriod ? row.title.trim() : words.title, sub: [row.open_sub, quiet(row.sub) ?? words.sub].filter(Boolean).join(" · ") || null, tag: null, charged: sum(row.debit), paid: null });
+      const cutPeriod = hasServerSub(row) && quiet(row.title) !== null; // fix2: the server explains the row (a cut piece of ANY month) - its own title and its own line, the lessons are said once
+      entries.push({ ...base, title: cutPeriod ? row.title.trim() : words.title, sub: [row.open_sub, hasServerSub(row) ? quiet(row.sub) : words.sub].filter(Boolean).join(" · ") || null, tag: null, charged: sum(row.debit), paid: null });
     } else if (row.type === "payment") {
       const head = [`Оплата${d.receipt_no ? ` № ${d.receipt_no}` : ""}`, lowerMethod(d.method), d.created_by_name ? `внёс ${d.created_by_name}` : ""].filter(Boolean).join(" · ");
       const lines: string[] = [];

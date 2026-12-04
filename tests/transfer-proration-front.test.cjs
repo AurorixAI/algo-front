@@ -80,6 +80,26 @@ test("Э4 (places): a cut period has no `days_text` (the server sends `sub`): «
   assert.equal((plain(shown.sub).match(/9 уроков из 13/g) ?? []).length, 1);
 });
 
+test("Э2 (fix2): the quiet line of the server stands under ANY charge it explains: a cut piece of a COMMON month (title + `sub` once, no repeated «N из M»), a personal cut period (as before), a package (no `sub` - the price line and the lessons as before)", () => {
+  const monthSegment = { ...X.oldGroup().rows[0].details.segment, id: "seg:0:2026-12-01", period_from: "2026-12-01", period_to: "2026-12-11" };
+  const common = X.oldGroup();
+  common.rows[0] = X.chargeRow({ title: "Декабрь 2026 — неполный месяц (с 01.12)", details: { ...common.rows[0].details, segment: monthSegment } });
+  const shown = rowsOf(common).find((row) => row.type === "charge");
+  assert.equal((plain(shown.sub).match(/9 уроков из 13/g) ?? []).length, 1, `table: the line of the server once - ${shown.sub}`);
+  assert.ok(!/цена 700 000 сум в месяц/.test(plain(shown.sub)), "the server's line stands instead of the price line");
+  assert.ok(!/из 13/.test(shown.title), `the title does not repeat «N из M»: ${shown.title}`);
+  const row = L.normalizeStatement(common).rows[0];
+  assert.deepEqual(L.statementRowNotes(row).map(plain), [plain(X.CHARGE_SUB)], "cancelled row / journal of a common month: the server's line once");
+  // personal cut period: as in Э1/Э4
+  assert.equal(rowsOf(X.oldGroup()).find((item) => item.type === "charge").sub, X.CHARGE_SUB);
+  // package: the server sends no `sub` - the price line and the lessons as before
+  const pack = X.oldGroup();
+  pack.rows[0] = X.chargeRow({ sub: null, details: { ...pack.rows[0].details, segment: { ...pack.rows[0].details.segment, kind: "package" } } });
+  const packRow = L.normalizeStatement(pack).rows[0];
+  assert.ok(L.statementRowNotes(packRow).some((note) => plain(note) === "9 из 13 уроков"), JSON.stringify(L.statementRowNotes(packRow)));
+  assert.ok(/цена 700 000/.test(plain(rowsOf(pack).find((item) => item.type === "charge").sub)));
+});
+
 for (const width of [1280, 375]) {
   test(`Э1 (${width}): the statement of the old group and of the new one - the server's line under the charge and under the transfer in, no overflow; nothing under the transfer out`, async () => {
     const old = await openStatement(width, X.oldGroup());
@@ -102,20 +122,27 @@ for (const width of [1280, 375]) {
 
 // ── Э2: the money left on a closed membership ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-test("Э2: a closed membership (left / moved) says «остаток N» for the money not laid on a charge; the active one - «аванс на следующие уроки — N» as before", () => {
-  const closed = rowsOf(X.oldGroup()).find((row) => row.type === "payment");
-  assert.ok(closed.allocations.includes("остаток 215 000"), JSON.stringify(closed.allocations));
-  assert.ok(!closed.allocations.some((line) => /аванс/.test(line)));
+test("Э2: the money left on a CLOSED membership says «остаток N» (a left student: the server sends the advance line); closed by a transfer - the server sends no such line and the screen invents none; the active one - «аванс на следующие уроки — N»", () => {
+  const left = rowsOf(X.leftGroup()).find((row) => row.type === "payment");
+  assert.ok(left.allocations.map(plain).includes("остаток 215 000"), JSON.stringify(left.allocations));
+  assert.ok(!left.allocations.some((line) => /аванс/.test(line)));
+  const moved = rowsOf(X.oldGroup()).find((row) => row.type === "payment");
+  assert.equal(moved.allocations.length, 1, `closed by a transfer: only the part laid on the charge - ${JSON.stringify(moved.allocations)}`);
+  assert.ok(/485 000/.test(plain(moved.allocations[0])) && !/остаток|аванс/.test(moved.allocations[0]), moved.allocations[0]);
   const active = rowsOf(X.activeGroup()).find((row) => row.type === "payment");
-  assert.ok(active.allocations.includes("аванс на следующие уроки — 215 000"), JSON.stringify(active.allocations));
-  assert.ok(active.allocations.some((line) => /^за .*485 000 \(.*оплачен/.test(line) || /485 000/.test(line)), "the part laid on the charge is said the same way in both");
+  assert.ok(active.allocations.map(plain).includes("аванс на следующие уроки — 215 000"), JSON.stringify(active.allocations));
+  assert.ok(active.allocations.map(plain).some((line) => /485 000/.test(line)), "the part laid on the charge is said the same way in both");
 });
 
-test("Э2 (screen): the payment row of a closed membership shows «остаток 215 000»", async () => {
-  const run = await openStatement(1280, X.oldGroup());
+test("Э2 (screen): the payment row of a left student shows «остаток 215 000»; of a group closed by a transfer - no «остаток» and no «аванс на следующие уроки»", async () => {
+  const run = await openStatement(1280, X.leftGroup());
   const text = plain(await run.page.locator('[data-testid="statement-row-payment"]').first().innerText());
   assert.ok(/остаток 215 000/.test(text) && !/аванс на следующие/.test(text), text);
   await run.page.close();
+  const moved = await openStatement(1280, X.oldGroup());
+  const movedText = plain(await moved.page.locator('[data-testid="statement-row-payment"]').first().innerText());
+  assert.ok(!/остаток|аванс на следующие/.test(movedText) && /485 000/.test(movedText), movedText);
+  await moved.page.close();
 });
 
 // ── Э3, Э4, К8: the window of a transfer ─────────────────────────────────────────────────────────────────────────────────────────────────────────
