@@ -127,26 +127,26 @@ test("transfer А -> Б on Monday 20.01 and the day after: what А charged, what
   expect([sum.charged, sum.paid, sum.unpaid, sum.advance]).toEqual([300_000, 200_000, 100_000, 0]);
   await reconcile(org, "17.01 12:00");
 
-  // 20.01 (Mon) 11:00: the transfer.  «А» keeps the days 17..20.01 (the day of leaving counts): lessons 17, 20 = 2 of 14.   600 000 x 2 / 14 = 85 714 -> 86 000.
-  // The money of «А» that has not been spent travels: 200 000 - 86 000 = 114 000 (the advance that can be given back = min(advance, money received)).
+  // 20.01 (Mon) 11:00: the transfer, BEFORE the lesson of 14:00.  The stay pays for the lessons that STARTED before the moment of leaving: only Fri 17.01 (14:00) = 1 of 14.   600 000 x 1 / 14 = 42 857 -> 43 000.
+  // The money of «А» that has not been spent travels: 200 000 - 43 000 = 157 000.
   await travel.toDate("2031-01-20", "11:00");
   await org.owner.api.post(`/auth/org/groups/${b.id}/students/${student.id}`, { from_group_id: a.id });
   const membershipB = await org.membershipId(student.id, b.id);
   sum = await summaryOf(org, student, a);
-  expect([sum.charged, sum.paid, sum.transferred_out, sum.unpaid, sum.advance, sum.reconciles], "«А» on the day of the transfer").toEqual([86_000, 200_000, 114_000, 0, 0, true]);
-  // «Б» is charged from the DAY AFTER the transfer (first_billable_floor): on the day itself - nothing charged, the 114 000 that came lie as an advance.
+  expect([sum.charged, sum.paid, sum.transferred_out, sum.unpaid, sum.advance, sum.reconciles], "«А» on the day of the transfer").toEqual([43_000, 200_000, 157_000, 0, 0, true]);
+  // «Б» is charged from its first lesson after the moment: Tue 21.01.  On the day of the transfer nothing is charged, the 157 000 that came lie as an advance.
   sum = await summaryOf(org, student, b);
-  expect([sum.charged, sum.transferred_in, sum.unpaid, sum.advance, sum.reconciles], "«Б» on the day of the transfer").toEqual([0, 114_000, 0, 114_000, true]);
+  expect([sum.charged, sum.transferred_in, sum.unpaid, sum.advance, sum.reconciles], "«Б» on the day of the transfer").toEqual([0, 157_000, 0, 157_000, true]);
   await reconcile(org, "20.01 11:00");
 
-  // 21.01 (Tue) 10:00: «Б» from 21.01: 21, 23, 28, 30 = 4 lessons of 9 (Tue 7 14 21 28, Thu 2 9 16 23 30).   400 000 x 4 / 9 = 177 778 -> 178 000.   Minus 114 000: a debt of 64 000.
+  // 21.01 (Tue) 10:00: «Б» from 21.01: 21, 23, 28, 30 = 4 lessons of 9 (Tue 7 14 21 28, Thu 2 9 16 23 30).   400 000 x 4 / 9 = 177 778 -> 178 000.   Minus 157 000: a debt of 21 000.
   await travel.toDate("2031-01-21", "10:00");
   sum = await summaryOf(org, student, b);
-  expect([sum.charged, sum.transferred_in, sum.unpaid, sum.advance, sum.reconciles], "«Б» the day after").toEqual([178_000, 114_000, 64_000, 0, true]);
+  expect([sum.charged, sum.transferred_in, sum.unpaid, sum.advance, sum.reconciles], "«Б» the day after").toEqual([178_000, 157_000, 21_000, 0, true]);
   sum = await summaryOf(org, student, a);
-  expect([sum.charged, sum.paid, sum.transferred_out, sum.unpaid, sum.advance], "«А» the day after: unchanged").toEqual([86_000, 200_000, 114_000, 0, 0]);
+  expect([sum.charged, sum.paid, sum.transferred_out, sum.unpaid, sum.advance], "«А» the day after: unchanged").toEqual([43_000, 200_000, 157_000, 0, 0]);
   const page = await signIn(org.owner);
-  expect(await statementCost(page, membershipA)).toBe(86_000);
+  expect(await statementCost(page, membershipA)).toBe(43_000);
   expect(await statementCost(page, membershipB)).toBe(178_000);
   await reconcile(org, "21.01 10:00");
 });
@@ -626,8 +626,8 @@ test("term of payment: enrol on the day of a lesson, term 5 days - «К опла
 // =====================================================================================================================
 // August 2035 begins on a WEDNESDAY and has 31 days: «А» (Mon-Wed-Fri) 14 lessons: Mon 6 13 20 27, Wed 1 8 15 22 29, Fri 3 10 17 24 31.  Term 5 days from 15.08: 15 16 17 18 19 -> D = 19.08.
 // Enrolled on 15.08 (a lesson of the day): 15 17 20 22 24 27 29 31 = 8 of 14 -> 600 000 x 8 / 14 = 342 857 -> 343 000, «к оплате до 19.08».
-// Leaves on Fri 17.08 (the day of leaving counts): the stay 15..17 holds the lessons 15, 17 = 2 of 14 -> 600 000 x 2 / 14 = 85 714 -> 86 000.
-test("leave of the only group before the term: the window says the sum becomes a debt; after it «Долг 86 000» without «просрочено»; after the old term (20.08 00:10) the days count: 1 day", async ({ signIn }) => {
+// Leaves on Fri 17.08 at 10:00, BEFORE the lesson of 14:00: the stay pays for the lessons that started before the moment: only Wed 15.08 = 1 of 14 -> 600 000 x 1 / 14 = 42 857 -> 43 000.
+test("leave of the only group before the term: the window says the sum becomes a debt; after it «Долг 43 000» without «просрочено»; after the old term (20.08 00:10) the days count: 1 day", async ({ signIn }) => {
   await travel.toDate("2035-08-15", "10:00");
   const org = await Org.create("Уход до срока");
   await reconcileBaseline(org);
@@ -646,22 +646,98 @@ test("leave of the only group before the term: the window says the sum becomes a
   const page = await signIn(org.owner);
   const preview = await org.owner.api.get(`/auth/org/groups/${group.id}/students/${student.id}/leave-preview`);
   const stay = preview.memberships[0].effects.stays.find((item: any) => item.code === "debt");
-  expect(String(stay.text).replace(/\u00a0/g, " "), "the server's sentence in the window").toBe("Останется долг 86 000 сум: это единственная группа ученика");      // PAY-TAILS Б1.3 (leave_effects.py:343): the total in one short sentence
-  expect([stay.amount, stay.turns], "the part that turns from «к оплате» into a debt BY the leaving: all of it (the difference stays in the numbers)").toEqual([86_000, 86_000]);
+  expect(String(stay.text).replace(/\u00a0/g, " "), "the server's sentence in the window").toBe("Останется долг 43 000 сум: это единственная группа ученика");      // PAY-TAILS Б1.3 (leave_effects.py:343): the total in one short sentence
+  expect([stay.amount, stay.turns], "the part that turns from «к оплате» into a debt BY the leaving: all of it (the difference stays in the numbers)").toEqual([43_000, 43_000]);
   await org.owner.api.post(`/auth/org/groups/${group.id}/students/${student.id}/leave`, { settle: [] });
 
-  // after the leaving: a DEBT of 86 000 at once, the term was 19.08 (it has not come): no words about being late
+  // after the leaving: a DEBT of 43 000 at once, the term was 19.08 (it has not come): no words about being late
   row = await statusRow(org, "Единственный", "debtors");
-  expect([row.state, row.debt_amount, row.due_amount, row.debt_text], "17.08 after leaving").toEqual(["debt", 86_000, 0, "Долг 86\u00a0000\u00a0сум"]);
+  expect([row.state, row.debt_amount, row.due_amount, row.debt_text], "17.08 after leaving").toEqual(["debt", 43_000, 0, "Долг 43\u00a0000\u00a0сум"]);
   expect(String(row.debt_sub ?? ""), "no word about being late").not.toContain("просрочено");
   const line = await paymentsRow(page, /Должники/, "Единственный");
-  await expect(line).toContainText(new RegExp(`Долг\\s+${moneyPattern(86_000)}`));
+  await expect(line).toContainText(new RegExp(`Долг\\s+${moneyPattern(43_000)}`));
   await expect(line).not.toContainText("просрочено");
   await reconcile(org, "17.08 left");
 
   // Sun 19.08 23:50 -> Mon 20.08 00:10: the old term (19.08) has passed: the debt is overdue by 1 day (the days go by rule 2)
   await travel.toDate("2035-08-20", "00:10");
   row = await statusRow(org, "Единственный", "debtors");
-  expect([row.state, row.debt_amount, row.overdue_days, row.debt_sub], "20.08 00:10").toEqual(["debt", 86_000, 1, "ушёл 17.08 · просрочено 1 день"]);      // PAY-TAILS Б5.4: a closed membership names its leaving before the days
+  expect([row.state, row.debt_amount, row.overdue_days, row.debt_sub], "20.08 00:10").toEqual(["debt", 43_000, 1, "ушёл 17.08 · просрочено 1 день"]);      // PAY-TAILS Б5.4: a closed membership names its leaving before the days
   await reconcile(org, "20.08 00:10");
+});
+
+const flat = (text: string | null) => (text ?? "").replace(/[\s  ⁠]+/g, " ").trim();
+
+// =====================================================================================================================
+// TRANSFER-PRORATION (ALGO-37, Б3), April 2036: a transfer in the middle of a personal month.  The stand clock is set to 04.04.2036 and then 16.04.2036 10:00, so the test does not depend on the hour or the day of the run
+// (the lessons of 14:00 are always in the future of the day, the ban on «a past time of today» never fires).  The student pays the whole period (700 000) in the old group, the window of the transfer tells the
+// sums of the server (`transfer_explained` of the dry run: the same call the window makes), «Перевести» moves him; the statements of BOTH groups show the quiet line `sub` of the server and the numbers of the rows
+// are the numbers of the answer - the screen counts nothing.  The groups meet 3 and 2 days a week (Mon-Wed-Fri / Tue-Thu): the share of the cut period is counted by lessons.
+// The period 04.04 - 03.05 began on Fri 04.04 (the day the centre is set up); the transfer is on Wed 16.04 10:00, in the middle of it: the sums are written by hand below.
+// =====================================================================================================================
+test("transfer in the middle of a personal month: the statements of the old and of the new group say the server's lines and the server's numbers", async ({ signIn }) => {
+  await travel.toDate("2036-04-04", "10:00");
+  const org = await Org.create("Перенос");
+  await reconcileBaseline(org);
+  const today = "2036-04-04";                                                  // the day of the start: the weekly lessons exist from the day they are created, so everything is set up on Fri 04.04
+  const teacher = await org.addStaff("teacher", "Перенос");
+  const from = await org.createGroup({ name: "Группа Откуда", teacherId: teacher.userId });
+  const to = await org.createGroup({ name: "Группа Куда", teacherId: teacher.userId });
+  await org.setPersonalPeriod();
+  await org.setPaymentSettings({ accounting_start_date: plusDays(today, -60) });
+  await org.setGroupPrice(from.id, 700000, { validFrom: plusDays(today, -60) });
+  await org.setGroupPrice(to.id, 700000, { validFrom: plusDays(today, -60) });
+  // 3 days a week in «Откуда», 2 in «Куда» (14:00 on the days of the file): the lessons of the period are counted by the server
+  await weekly(org, from, MON_WED_FRI);
+  await weekly(org, to, TUE_THU);
+  // the period 04.04 - 03.05 begins today; the transfer is 12 days later, in the middle of it
+  const student = await org.addStudent(from, "Анвар", "Переведённый", undefined, today);
+  await org.pay(student.id, 700000, {}, from.id);
+  await travel.toDate("2036-04-16", "10:00");
+  const oldMembership = await org.membershipId(student.id, from.id);
+
+  // what the window will say: the dry run of the server with the body that «Перевести» sends
+  const probe = await org.owner.api.post(`/auth/org/groups/${to.id}/students/${student.id}?dry_run=true`, { mode: "transfer", from_group_id: from.id });
+  const explained = probe.transfer_explained?.[0];
+  expect(explained, "the answer of the transfer carries the explanation of the sums (the test must not pass empty)").toBeTruthy();
+  expect(explained.kept_amount + explained.carried_amount, "700 000 paid = what stays + what goes").toBe(700000);
+  // «Откуда» (Mon-Wed-Fri) in the period 04.04 - 03.05: Fri 4 11 18 25 2, Mon 7 14 21 28, Wed 9 16 23 30 = 13 lessons; started before Wed 16.04 10:00: 4, 7, 9, 11, 14 = 5.   700 000 x 5 / 13 = 269 231 -> 269 000; goes on: 431 000
+  expect([explained.kept_amount, explained.carried_amount]).toEqual([269_000, 431_000]);
+
+  const page = await signIn(org.owner);
+  await page.goto(`/owner/students/${student.id}`);
+  await page.getByTestId("enrol-transfer").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByTestId("assign-group-card").filter({ hasText: "Группа Куда" }).click();
+  await expect(dialog.getByTestId("transfer-preview")).toBeVisible();
+  // the window has no quiet line of the explanation of its own («оплачено 700 000 · за N уроков …»): the block «Что изменится» says it (the server no longer sends `transfer_explained.sub`)
+  expect(flat(await dialog.innerText())).not.toMatch(/оплачено [\d\s]+ · за/);
+  await dialog.getByTestId("assign-submit").click();
+  await expect(dialog).toBeHidden();
+
+  // the statements: the same lines and numbers as the server's
+  const newMembership = await org.membershipId(student.id, to.id);
+  const oldStatement = await org.owner.api.get(`/auth/org/memberships/${oldMembership}/statement`);
+  const newStatement = await org.owner.api.get(`/auth/org/memberships/${newMembership}/statement`);
+  const cut = oldStatement.rows.find((row: any) => row.type === "charge" && row.sub);
+  const moved = newStatement.rows.find((row: any) => row.type === "transfer_in");
+  expect(cut, "the cut charge of the old group has the explanation of the server").toBeTruthy();
+  expect(moved?.sub, "the transfer into the new group has the explanation of the server").toBeTruthy();
+  expect(moved.credit, "what came to the new group = what the window promised").toBe(explained.carried_amount);
+  expect(cut.debit, "what stayed in the old group = what the window promised").toBe(explained.kept_amount);
+
+  await page.goto(`/owner/payments/statement/${oldMembership}`);
+  await page.getByRole("button", { name: "Все месяцы" }).click();
+  await expect(page.getByTestId("statement-row-charge").filter({ hasText: flat(cut.sub) })).toHaveCount(1);
+  await expect(page.getByTestId("statement-row-transfer_out")).toBeVisible();
+  const outRow = page.getByTestId("statement-row-transfer_out");
+  const outOutput = flat(await outRow.innerText());
+  expect(outOutput, "the transfer out of the old group has no quiet line of its own").not.toContain(flat(moved.sub));
+  // the server sends under the payment only what lies on a charge (the rest went by the transfer, no advance line): the screen says no «остаток» and no advance of its own
+  await expect(page.getByTestId("statement-row-payment")).not.toContainText("остаток");
+  await expect(page.getByTestId("statement-row-payment")).not.toContainText("аванс на следующие уроки");
+
+  await page.goto(`/owner/payments/statement/${newMembership}`);
+  await page.getByRole("button", { name: "Все месяцы" }).click();
+  await expect(page.getByTestId("statement-row-transfer_in").filter({ hasText: flat(moved.sub) })).toHaveCount(1);
 });
