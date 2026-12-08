@@ -206,7 +206,7 @@ test("wiring: the owner's dialog and the teacher's page use the same rule, the s
     assert.match(src, /reconcileDayTimes\(/);
     assert.doesNotMatch(src, /sendDays|allPast|pastDays/, "no day is dropped any more");
   }
-  assert.match(owner, /createWeeklyLessons\(group\.id, slots, value\)/);
+  assert.match(owner, /createWeeklyLessons\(group\.id, slots, value, /);          // LEDGER-FREEZE В: + the decision of the person (the probe of the weekdays comes before)
   assert.match(teacher, /createWeeklyLessons\(groupId, addPastPlan\.slots, draft\)/);
   assert.match(read("src/components/schedule/lesson-slot-fields.tsx"), /data-testid="add-past-day-note"/);
 });

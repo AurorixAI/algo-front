@@ -267,7 +267,7 @@ test("#103: every «Подтвердить» / «Отклонить» of the lis
   assert.match(page, /aria-label=\{`Подтвердить: \$\{item\.student\.full_name\}`\}/);
   // ...and `review` (the only caller of the API) is reached from the dialog's submit only
   assert.equal(page.match(/\breview\(/g).length, 1, "the only call of review() is in submitDialog");
-  assert.match(page, /const error = await review\(item, dialog\.decision, note\);\s*if \(error\) \{ setDialogError\(error\); return; \}/);
+  assert.match(page, /const error = await review\(item, dialog\.decision, note, body\?\.confirmDebts\);\s*if \(error\) \{ setDialogError\(conflictRef\.current \? null : error\); return; \}/);
   assert.equal((page.match(/orgApi\.reviewAttendanceExcuse/g) || []).length, 1);
   // a second request for the same excuse is dropped, with or without the dialog
   assert.match(page, /if \(reviewing\.current\.has\(item\.id\)\) return "Решение уже отправляется";/);
@@ -275,13 +275,13 @@ test("#103: every «Подтвердить» / «Отклонить» of the lis
   // the success toasts are unchanged; a refusal is shown inside the dialog, not as a toast
   assert.match(page, /showToast\(decision === "confirmed" \? "Пропуск подтверждён" : "Пропуск отклонён", money\.tone, money\.details\)/);          // Money-1 A3: + what it did to money
   assert.doesNotMatch(page, /showToast\(error instanceof Error \? error\.message : "Не удалось сохранить решение"/);
-  assert.match(page, /<ExcuseDecisionDialog target=\{dialog\} busy=\{dialogBusy\} error=\{dialogError\} onClose=\{closeDialog\}/);
+  assert.match(page, /<ExcuseDecisionDialog target=\{dialog\} busy=\{dialogBusy\} error=\{dialogError\} conflict=\{dialogConflict\} onClose=\{closeDialog\}/);
   const dialog = read("src/components/attendance/excuse-decision-dialog.tsx");
   assert.match(dialog, /if \(!target \|\| sending\.current \|\| !canSubmit\) return;/);
   assert.match(dialog, /disabled=\{!canSubmit\}/);
   assert.match(dialog, /busy=\{busy\}/); // no close while the request runs
   assert.match(dialog, /\{copy\.cancelLabel\}/);
-  assert.match(dialog, /primary=\{decisionLabel\}/);
+  assert.match(dialog, /primary=\{gate\.label\(decisionLabel\)\}/);          // LEDGER-FREEZE Б1: «… и подтвердить долг» when the dry run says there is a debt
 });
 
 // ── #103: one alignment axis ───────────────────────────────────────────────────────────────────
@@ -345,7 +345,7 @@ test("#103: in the journal «Подтвердить» / «Отклонить» o
   assert.match(journal, /if \(reviewingRef\.current\.has\(excuse\.id\)\) return "Решение уже отправляется";/);
   assert.match(journal, /reviewingRef\.current\.delete\(excuse\.id\);/);
   // a failed attempt stays in the dialog (its note survives), a saved one closes it
-  assert.match(journal, /if \(error\) setReviewDialog\(\(current\) => \(current \? \{ \.\.\.current, error \} : current\)\);\s*else closeReviewDialog\(\);/);
+  assert.match(journal, /if \(error\) setReviewDialog\(\(current\) => \(current \? \{ \.\.\.current, error: current\.conflict \? null : error \} : current\)\);\s*else closeReviewDialog\(\);/);
   // role rules are untouched: only the administrator / owner journal (adminMode) can review
   assert.match(journal, /const reviewable = adminMode && moneyRight && !inCorrection && Boolean\(excuse\);/);          // Money-1 A4: + the money right
   // ONE rule for every role (`groupJournalAccess`): the manager's journal is in admin mode, the teacher's is not
@@ -444,7 +444,7 @@ test("UX pack №11: the window of ONE excuse draws the block «Что изме�
   assert.equal((alone.match(/Что изменится/g) || []).length, 1, "a body without a block of the server keeps its own title");
   const dialog = read("src/components/attendance/excuse-decision-dialog.tsx");
   assert.match(dialog, /serverBlock=\{Boolean\(single\)\}/);
-  assert.match(dialog, /primary=\{decisionLabel\}/);
+  assert.match(dialog, /primary=\{gate\.label\(decisionLabel\)\}/);          // LEDGER-FREEZE Б1: «… и подтвердить долг» when the dry run says there is a debt
   assert.match(dialog, /const decisionLabel = count > 1 \? `\$\{verb\} \$\{count\} \$\{excusesWord\(count\)\}` : `\$\{verb\} пропуск`;/);
   assert.doesNotMatch(dialog, /<div className="pb-2" \/>/, "no empty block");
 });

@@ -465,7 +465,8 @@ test("a decision patches the queue in place: the row leaves the pending tab, the
 test("the excuses page patches a decision in place and reads the list again only when it must", () => {
   const page = read("src/components/attendance/excuses-page.tsx");
   assert.match(page, /const updated = await orgApi\.reviewAttendanceExcuse\(/);
-  assert.match(page, /const updated = await orgApi\.resetAttendanceExcuse\(/);
+  // LEDGER-FREEZE Б1: the reset goes through the one helper (the dry run, the question with the block of the debt, then `orgApi.resetAttendanceExcuse`)
+  assert.match(page, /const updated = await resetExcuseConfirmed\(/);
   assert.equal((page.match(/afterDecision\(\(\) => settleChange\(updated\), refreshBadge\)/g) || []).length, 2, "a decision and a reset");
   assert.match(page, /now\.hiddenPending === 0\s*\? applyItemChange/);
   assert.match(page, /\(now\.tab !== "pending" && now\.total > PAGE_SIZE\)/);
@@ -713,13 +714,14 @@ test("excuseChange: only a 409 EXCUSE_CHANGED is a change; the message and the i
 
 test("a decision and a reset carry expected_status (the status the dialog showed) from the list and from the journal", () => {
   const api = read("src/lib/api.ts");
-  assert.match(api, /reviewAttendanceExcuse: \(id: string, data: \{ decision: "confirmed" \| "rejected"; note\?: string; expected_status\?: ExcuseReviewStatus \}, options\?: \{ dryRun\?: boolean; signal\?: AbortSignal \}\)/);          // Money-1 A3: + the dry run
-  assert.match(api, /resetAttendanceExcuse: \(id: string, data\?: \{ expected_status\?: ExcuseReviewStatus \}, options\?: \{ dryRun\?: boolean; signal\?: AbortSignal \}\)/);
+  assert.match(api, /reviewAttendanceExcuse: \(id: string, data: \{ decision: "confirmed" \| "rejected"; note\?: string; expected_status\?: ExcuseReviewStatus; confirmDebts\?: ConfirmDebt\[\] \}, options\?: \{ dryRun\?: boolean; signal\?: AbortSignal \}\)/);          // Money-1 A3: + the dry run; LEDGER-FREEZE Б1: + the list of debts the person saw
+  assert.match(api, /resetAttendanceExcuse: \(id: string, data\?: \{ expected_status\?: ExcuseReviewStatus; confirmDebts\?: ConfirmDebt\[\] \}, options\?: \{ dryRun\?: boolean; signal\?: AbortSignal \}\)/);
   const list = read("src/components/attendance/excuses-page.tsx");
   assert.match(list, /reviewAttendanceExcuse\(item\.id, \{ decision, expected_status: item\.status,/);
-  assert.match(list, /resetAttendanceExcuse\(item\.id, \{ expected_status: item\.status \}\)/);
+  assert.match(list, /resetExcuseConfirmed\(item\)/);
+  assert.match(read("src/components/attendance/confirm-excuse-reset.ts"), /resetAttendanceExcuse\(excuse\.id, \{ expected_status: excuse\.status, \.\.\.confirmDebtsBody/);
   const journal = read("src/components/groups/group-attendance-journal.tsx");
-  assert.match(journal, /resetAttendanceExcuse\(excuse\.id, \{ expected_status: excuse\.status \}\)/);
+  assert.match(journal, /resetExcuseConfirmed\(excuse\)/);
   assert.match(journal, /reviewAttendanceExcuse\(excuse\.id, \{ decision: action, expected_status: excuse\.status,/);
 });
 
@@ -736,8 +738,8 @@ test("on EXCUSE_CHANGED the dialog stays open with the server's message, the row
   assert.match(journal, /const changed = excuseChange\(error\);[\s\S]*return changed\.message;/);
   assert.match(journal, /items: current\.items\.map\(\(entry\) => \(entry\.id === excuse\.id \? \{ \.\.\.entry, status:/);
   // the dialog shows the error and does not close on it (both screens): an error string means «stay open»
-  assert.match(list, /if \(error\) \{ setDialogError\(error\); return; \}/);
-  assert.match(journal, /if \(error\) setReviewDialog\(\(current\) => \(current \? \{ \.\.\.current, error \} : current\)\);\s*else closeReviewDialog\(\);/);
+  assert.match(list, /if \(error\) \{ setDialogError\(conflictRef\.current \? null : error\); return; \}/);
+  assert.match(journal, /if \(error\) setReviewDialog\(\(current\) => \(current \? \{ \.\.\.current, error: current\.conflict \? null : error \} : current\)\);\s*else closeReviewDialog\(\);/);
 });
 
 test("the excuses page: reads and patches go through the guard; a patch bumps the token; focus and visibility read silently", () => {

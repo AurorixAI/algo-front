@@ -220,7 +220,7 @@ test("the dialog layout: both sums on top, the amount, the server's sentence, th
   assert.match(read("src/components/ui/modal-actions.tsx"), /flex flex-col-reverse gap-2 sm:flex-row/);   // the footer of every window of money (ConfirmFooter)
   // the pay2 rules stay: server calculation, idempotency key, duplicate, correction
   assert.match(dialog, /usePaymentPreview\(\{/);
-  assert.match(dialog, /orgApi\.createPayment\(membership\.membership_id, body, idempotencyKey\.current\)/);
+  assert.match(dialog, /orgApi\.createPayment\(membership\.membership_id, \{ \.\.\.body, \.\.\.gate\.body \}, idempotencyKey\.current\)/);          // + the list of debts the person saw (LEDGER-FREEZE Б1)
   assert.match(dialog, /replace_payment_id: payment\.id/);
 });
 

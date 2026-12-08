@@ -229,7 +229,7 @@ for (const width of [1280, 375]) {
     await run.page.fill("#pause-act-reason", "ошиблись в дате");
     assert.equal(await acting.getByRole("button", { name: "Закончить паузу", exact: true }).getAttribute("data-variant"), "primary");
     assert.equal(await acting.getByRole("button", { name: "Назад", exact: true }).count(), 1);
-    assert.deepEqual(await footerButtons(run.page), ["Закрыть"]);
+    assert.deepEqual(await footerButtons(run.page), [], "LEDGER-FREEZE (the mock B1, approved 05.12): while a card asks for a confirmation there is no empty footer with «Закрыть» - the pair of actions is the card's own («Закончить паузу» / «Назад») and the cross");
     assert.equal(askedFor(run, "PATCH", /\/pauses\/pr1$/, true).at(-1).body.last_day, day(-1));
     const probe = await run.page.evaluate(layoutProbe, '[role="dialog"]');
     assert.deepEqual(probe.bad, []);

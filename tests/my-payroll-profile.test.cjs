@@ -128,7 +128,7 @@ test("the white list: a field the server must not send does not reach the screen
   dirty.payouts.push({ date: "2026-11-03", amount: 5, method: "cash", note: "заметка владельца", paid_by: "Админ" });
   const profile = P.normalizeProfile(dirty);
   const keys = (value, path = "") => (value && typeof value === "object" ? Object.entries(value).flatMap(([key, inner]) => [`${path}${key}`, ...keys(inner, `${path}${key}.`)]) : []);
-  const allowed = /^(month|title|state|preliminary|text|payBasis|ruleText|total|noTotalReason|lessonsHeld|lessonsInPay|notCountedCount|paid|balance|advanceTaken|note|groups|notCounted|payouts|remarks|remarksLeftToday)(\.|$)/;   // step 2: the remarks of the teacher; their own white list is tested in lesson-remarks.test.cjs
+  const allowed = /^(month|title|state|preliminary|text|payBasis|ruleText|total|noTotalReason|lessonsHeld|lessonsInPay|notCountedCount|paid|balance|advanceTaken|note|groups|notCounted|waitingOwner|payouts|remarks|remarksLeftToday)(\.|$)/;   // step 2: the remarks of the teacher; their own white list is tested in lesson-remarks.test.cjs
   const names = keys(profile).filter((key) => !/^(groups|notCounted|payouts|remarks)\.\d/.test(key));
   assert.deepEqual(names.filter((key) => !allowed.test(key)), []);
   const group = Object.keys(profile.groups[0]).sort();

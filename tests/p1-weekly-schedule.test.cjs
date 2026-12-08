@@ -306,9 +306,10 @@ test("wiring: the group form is the teacher's one (scope, weekdays, fields) and 
   assert.match(dialogs, /DATE_REQUIRED_TEXT/);
   assert.match(dialogs, /isoDateDayOfWeek\(date\)/, "a one-off lesson is checked against the lessons of its weekday");
   assert.match(dialogs, /<ShiftedDayNote/, "today's past weekday starts a week later and is named, nothing is refused");
-  assert.match(helper, /orgApi\.createLesson\(\{\s*groupId/);
+  assert.match(helper, /orgApi\.createLesson\(\{\s*\.\.\.lessonBody\(groupId/);
+  assert.match(helper, /function lessonBody\(groupId: string,[\s\S]*?\n\s+groupId,/);          // LEDGER-FREEZE В: the body is built once for the probe and for the save
   assert.match(helper, /orgApi\.createOneOffLesson\(\{\s*\.\.\.choicePayload\(choice\),\s*groupId/);
-  assert.match(helper, /validFrom,\s+\}\)/, "each weekday goes with its own «Действует с»");
+  assert.match(helper, /validFrom,\s+\};/, "each weekday goes with its own «Действует с»");
   assert.match(helper, /scheduleErrorText\(failure/);
   assert.match(helper, /warningTexts\(created\)/);
   assert.match(dialogs, /orgApi\.reviseRecurringLesson\(lesson\.id, \{ effectiveFrom, reason: text, \.\.\.changed, /);

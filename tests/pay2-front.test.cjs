@@ -620,8 +620,8 @@ test("the dialog: amount first, due block, live calculation from the server, an 
   const dialog = read("src/components/payments/payment-dialog.tsx");
   assert.match(dialog, /create: "Внести оплату",/); // 15Б.2: the title is the word of the button
   assert.match(dialog, /usePaymentPreview\(\{/);
-  assert.match(dialog, /orgApi\.createPayment\(membership\.membership_id, body, idempotencyKey\.current\)/);
-  assert.match(dialog, /orgApi\.replacePayment\(payment\.id, \{ \.\.\.body, reason \}, idempotencyKey\.current\)/);
+  assert.match(dialog, /orgApi\.createPayment\(membership\.membership_id, \{ \.\.\.body, \.\.\.gate\.body \}, idempotencyKey\.current\)/);          // + the list of debts the person saw (LEDGER-FREEZE Б1)
+  assert.match(dialog, /orgApi\.replacePayment\(payment\.id, \{ \.\.\.body, reason, \.\.\.gate\.body \}, idempotencyKey\.current\)/);
   assert.match(dialog, /replace_payment_id: payment\.id/);
   assert.match(dialog, /failure\.kind === "duplicate"/); // a repeated send is not an error: the payment is there
   assert.match(dialog, /planView\(fresh, amountNow\)/); // the words come from the server's answer (the rows `money_rows`, else the sentence)
