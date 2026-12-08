@@ -20,6 +20,8 @@ import { ModalActions } from "@/components/ui/modal-actions";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
 import { useStaleWindow } from "@/lib/use-transfer-stale";
 import { StaleNotice } from "@/components/money/stale-notice";
+import { LessonNotMarkedNotice, useOpenUnmarked } from "@/components/money/lesson-not-marked-notice";
+import { lessonNotMarkedOfError, type LessonNotMarked } from "@/lib/lesson-not-marked";
 
 interface StudentArchiveModalProps {
   open: boolean;
@@ -46,14 +48,18 @@ export function StudentArchiveModal({ open, studentId, studentName, groupNames, 
   const { stale, markStale, clearStale } = useStaleWindow();
   // LOGIC-A F9: what is left on the account of each group after leaving, and what to do with it (keep / forgive / give back).
   const settle = useSettle(() => orgApi.getArchivePreview(studentId), open, studentId);
+  // LEDGER-FREEZE Б3: a lesson that has begun is not marked - the probe says it, the save refuses with the same words (409)
+  const [refusedSave, setRefusedSave] = useState<LessonNotMarked | null>(null);
+  const notMarked = refusedSave ?? settle.preview?.lessonNotMarked ?? null;
+  const way = useOpenUnmarked(notMarked, onClose);
 
   // A dialog that opens again (or for another student) never keeps the old draft or the old error.
   useEffect(() => {
-    if (open) { setReason(""); setBusy(false); setError(null); clearStale(); }
+    if (open) { setReason(""); setBusy(false); setError(null); setRefusedSave(null); clearStale(); }
   }, [open, studentId, clearStale]);
 
   const submit = async () => {
-    if (busy) return;
+    if (busy || notMarked) return;
     const problem = validateArchiveReason(reason) ?? (settle.failure?.refused ? null : settle.problem);
     if (problem) { setError(problem); return; }
     // The preview is the base of the choice: without it (still loading, or it failed) nothing is archived blindly.
@@ -67,6 +73,8 @@ export function StudentArchiveModal({ open, studentId, studentName, groupNames, 
         : await orgApi.archiveStudent(studentId, normalizeArchiveReason(reason));
       onArchived(result);
     } catch (cause) {
+      const refused = lessonNotMarkedOfError(cause);
+      if (refused) { setRefusedSave(refused); return; }
       const failed = logicaError(cause);
       // PAY-TAILS Б5.1: the shown numbers are out of date - nothing is written; the dialog STAYS, says it calmly above the numbers and reads the probe again
       if (isShownChanged(failed)) { markStale(); settle.reload(); onBalanceChanged?.(); return; }
@@ -87,9 +95,10 @@ export function StudentArchiveModal({ open, studentId, studentName, groupNames, 
       notice={stale ? <StaleNotice /> : undefined}
       onClose={onClose}
       busy={busy}
-      footerClassName={MODAL_ACTIONS_FOOTER_CLASS} footer={<ModalActions primary="В архив" submitFor="student-archive-form" tone="danger" disabled={busy || (!settle.preview && !settle.failure?.refused)} busy={busy} onCancel={onClose} />}
+      footerClassName={MODAL_ACTIONS_FOOTER_CLASS} footer={notMarked ? <ModalActions primary={way.label} onPrimary={way.go} onCancel={onClose} testId="archive-open-lesson" /> : <ModalActions primary="В архив" submitFor="student-archive-form" tone="danger" disabled={busy || (!settle.preview && !settle.failure?.refused)} busy={busy} onCancel={onClose} />}
     >
       <form id="student-archive-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-4 pb-2" noValidate>
+        {notMarked && <LessonNotMarkedNotice value={notMarked} />}
         <div>
           <p id="student-archive-groups" className="text-sm text-slate-700">{archiveGroupsHeading(groupNames.length)}</p>
           {settle.preview && settle.preview.memberships.length > 0 ? (

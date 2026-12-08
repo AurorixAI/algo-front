@@ -127,11 +127,15 @@ export function calmMoneyText(effects: TransferEffects): string | null {
 
 export const effectsEmpty = (effects: TransferEffects): boolean => effects.moves.length + effects.stays.length + effects.ends.length === 0;
 
-/** T5: the sum of the dry run (`moves[code=money].amount`) that the write sends back; null without the right to money (the server sends no sum) or when nothing moves. */
-export function expectedCarriedOf(answer: unknown): number | null {
+/**
+ * T5: the sum of the dry run (`moves[code=money].amount`) that the write sends back.  ALGO-49: «0» and «нет значения» are NOT the same: with the right to money (`hasMoneyRight`) an answer that carries effects but no `money` row
+ * says that NOTHING is carried over - 0 (the server counts the same: no payment carried over is 0, and the write compares it); null is only «no sum to speak of»: no right to money (the server sends no sum) or no answer at all.
+ */
+export function expectedCarriedOf(answer: unknown, hasMoneyRight = false): number | null {
   const effects = effectsOfAnswer(answer);
   const money = effects?.moves.find((item) => item.code === "money");
-  return typeof money?.amount === "number" && Number.isFinite(money.amount) ? money.amount : null;
+  if (typeof money?.amount === "number" && Number.isFinite(money.amount)) return money.amount;
+  return effects !== null && effects !== undefined && hasMoneyRight ? 0 : null;
 }
 
 /** The business day of the probe (`as_of` of the answer) - sent back as `expected_as_of`; null when the server did not say it. */

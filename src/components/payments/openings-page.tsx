@@ -83,6 +83,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FileInput } from "@/components/ui/file-input";
 import { MoneyAccessDenied } from "@/components/payments/money-access-denied";
 import { Button } from "@/components/ui/button";
+import { confirmDebtsBody } from "@/lib/issued-debt";
 
 type Notice = { tone: "info" | "warn"; text: string } | null;
 
@@ -354,7 +355,7 @@ export function OpeningsPage({ paymentsHref }: { paymentsHref: string }) {
     keyRef.current = keyForBody(keyRef.current, { items: reviewItems, reason: reasonText, digest: preview.digest }, newIdempotencyKey);
     setReview({ ...review, phase: "saving", error: null });
     try {
-      const applied = await orgApi.applyOpeningBatch({ items: reviewItems, reason: reasonText, idempotency_key: keyRef.current.key, digest: preview.digest });
+      const applied = await orgApi.applyOpeningBatch({ items: reviewItems, reason: reasonText, idempotency_key: keyRef.current.key, digest: preview.digest, ...confirmDebtsBody(preview.issued ?? null) });
       closePreview();
       setReason("");
       setNotice(null);
@@ -363,6 +364,8 @@ export function OpeningsPage({ paymentsHref }: { paymentsHref: string }) {
     } catch (cause) {
       const failure = classifyOpeningsError(cause, "Не удалось сохранить");
       if (failure.kind === "stale") return handleStale(failure);
+      // LEDGER-FREEZE Б1: the list of debts changed (or was not confirmed): the window shows the FRESH block in place, the person confirms the new list
+      if (failure.kind === "debts") { setReview({ ...review, preview: { ...preview, issued: failure.block }, phase: "ready", error: null, notice: failure.message }); return undefined; }
       if (failure.kind === "preview_stale") {
         // A payment came (or a price changed) between the check and the save: the figures are new, the user decides again
         if (failure.preview) {
@@ -436,7 +439,7 @@ export function OpeningsPage({ paymentsHref }: { paymentsHref: string }) {
     keyRef.current = keyForBody(keyRef.current, { items: report.batch_items, reason: reasonText, digest: report.digest }, newIdempotencyKey);
     setExcel({ ...excel, phase: "saving", error: null });
     try {
-      const applied = await orgApi.applyOpeningBatch({ items: report.batch_items, reason: reasonText, idempotency_key: keyRef.current.key, digest: report.digest });
+      const applied = await orgApi.applyOpeningBatch({ items: report.batch_items, reason: reasonText, idempotency_key: keyRef.current.key, digest: report.digest, ...confirmDebtsBody(report.issued ?? null) });
       setExcel(null);
       setExcelReason("");
       setNotice(null);
@@ -445,11 +448,12 @@ export function OpeningsPage({ paymentsHref }: { paymentsHref: string }) {
     } catch (cause) {
       const failure = classifyOpeningsError(cause, "Не удалось применить файл");
       if (failure.kind === "stale") return handleStale(failure);
+      if (failure.kind === "debts") { setExcel({ ...excel, phase: "ready", error: null, notice: failure.message, report: { ...report, issued: failure.block } }); return undefined; }
       if (failure.kind === "preview_stale") {
         const fresh = failure.preview;
         setExcel({
           ...excel, phase: "ready", error: null, notice: failure.message, reasonForced: false,
-          report: fresh ? { ...report, digest: fresh.digest, ok: fresh.ok, summary: fresh.summary, impact: fresh.impact, needs_reason: fresh.needs_reason, items: fresh.items } : report,
+          report: fresh ? { ...report, digest: fresh.digest, ok: fresh.ok, summary: fresh.summary, impact: fresh.impact, needs_reason: fresh.needs_reason, items: fresh.items, issued: fresh.issued ?? null } : report,
         });
         return undefined;
       }

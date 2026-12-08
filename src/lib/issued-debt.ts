@@ -18,6 +18,8 @@ export interface IssuedLine {
   /** `refund` | `transfer`; the words are `kindText` of the server («возврат», «перевод в «Г2»»). */
   kind: string;
   kindText: string;
+  /** LEDGER-FREEZE Э3: the reason of the row in the words of the server («Возврат 21.11 больше, чем положено после изменения»); empty while the server does not send it (the row then says `kindText` and the date). */
+  reasonText: string;
   /** `YYYY-MM-DD` of the refund / the transfer. */
   date: string;
   amount: number;
@@ -49,7 +51,7 @@ export function issuedOf(value: unknown): IssuedBlock | null {
     if (!item || !isText(item.membershipId) || !isText(item.name) || !isNumber(item.debt)) return null;
     const sourceMembershipId = isText(item.sourceMembershipId) ? item.sourceMembershipId : item.membershipId;
     lines.push({
-      membershipId: item.membershipId, sourceMembershipId, outflowId: isText(item.outflowId) ? item.outflowId : "", studentId: isText(item.studentId) ? item.studentId : "", kind: isText(item.kind) ? item.kind : "", kindText: isText(item.kindText) ? item.kindText : "",
+      membershipId: item.membershipId, sourceMembershipId, outflowId: isText(item.outflowId) ? item.outflowId : "", studentId: isText(item.studentId) ? item.studentId : "", kind: isText(item.kind) ? item.kind : "", kindText: isText(item.kindText) ? item.kindText : "", reasonText: isText(item.reasonText) ? item.reasonText : "",
       date: isText(item.date) ? item.date : "", amount: isNumber(item.amount) ? item.amount : 0, debt: item.debt, name: item.name,
       // «из «группа»»: the money went out of ANOTHER stay than the debt is in (the stays are told apart by their ids - two different groups may share a name); the name is only the text
       fromGroup: isText(item.groupName) && sourceMembershipId !== item.membershipId ? item.groupName.trim() : null,
@@ -71,18 +73,33 @@ export function issuedOfAnswer(answer: unknown): IssuedBlock | null {
 export const DEBTS_CHANGED_CODE = "RECALC_DEBTS_CHANGED";
 export const DEBTS_REQUIRED_CODE = "RECALC_DEBTS_REQUIRED";
 export const ISSUED_NEEDS_RIGHT_CODE = "RECALC_ISSUED_NEEDS_MONEY_RIGHT";
+/** LEDGER-FREEZE Б1: the codes of the ONE check of the money handed out (every action of the list «окна Б1»); the old `RECALC_*` are the cancellation kinds of DAYOFF-2А.  Both families carry the same block. */
+export const ISSUED_DEBTS_CHANGED_CODE = "ISSUED_DEBTS_CHANGED";
+export const ISSUED_DEBTS_REQUIRED_CODE = "ISSUED_DEBTS_REQUIRED";
+export const ISSUED_NEEDS_MONEY_RIGHT_CODE = "ISSUED_NEEDS_MONEY_RIGHT";
+const CONFLICT_CODES: readonly string[] = [DEBTS_CHANGED_CODE, DEBTS_REQUIRED_CODE, ISSUED_DEBTS_CHANGED_CODE, ISSUED_DEBTS_REQUIRED_CODE];
 
 /** A 409 that carries the FRESH block (the list of debts changed, or was not confirmed): the window shows the new block and the new button, nothing is closed; null for any other failure. */
 export function conflictBlockOf(error: unknown): { block: IssuedBlock; message: string } | null {
   const failure = error as { status?: unknown; code?: unknown; message?: unknown; detail?: unknown } | null | undefined;
-  if (!failure || failure.status !== 409 || (failure.code !== DEBTS_CHANGED_CODE && failure.code !== DEBTS_REQUIRED_CODE)) return null;
+  if (!failure || failure.status !== 409 || typeof failure.code !== "string" || !CONFLICT_CODES.includes(failure.code)) return null;
   const block = issuedOf((failure.detail as { issued?: unknown } | null | undefined)?.issued);
   return block ? { block, message: typeof failure.message === "string" ? failure.message.trim() : "" } : null;
 }
 
-/** The refusal of a role without the money right when the return leaves a debt: the sentence of the server, no sums, no «Повторить» (a repeat changes nothing). */
+/** The refusal of a role without the money right: the debt-check code (`ISSUED_NEEDS_MONEY_RIGHT`, `RECALC_ISSUED_NEEDS_MONEY_RIGHT`) or the 403 «Нет доступа к оплатам» that the money routes answer first: the sentence of the server, no sums, no «Повторить» (a repeat changes nothing). */
 export function isIssuedNeedsRight(error: unknown): boolean {
-  return (error as { code?: unknown } | null | undefined)?.code === ISSUED_NEEDS_RIGHT_CODE;
+  const failure = error as { code?: unknown; status?: unknown } | null | undefined;
+  return failure?.code === ISSUED_NEEDS_RIGHT_CODE || failure?.code === ISSUED_NEEDS_MONEY_RIGHT_CODE || failure?.status === 403;
+}
+
+/** The sentence the server gave for a refusal of this kind (403 «Нет доступа к оплатам», `ISSUED_NEEDS_MONEY_RIGHT`): the words are the server's, ours only when the answer had none. */
+export function refusalWords(error: unknown, ours = "Нет доступа к оплатам"): string {
+  const failure = error as { message?: unknown; detail?: unknown } | null | undefined;
+  const detail = failure?.detail as { message?: unknown } | string | null | undefined;
+  const fromDetail = typeof detail === "string" ? detail : typeof detail?.message === "string" ? detail.message : "";
+  const text = fromDetail.trim() || (typeof failure?.message === "string" ? failure.message.trim() : "");
+  return text || ours;
 }
 
 /** The body part of the SAVE: the list the person saw, or nothing when there is no debt. */
@@ -90,9 +107,9 @@ export function confirmDebtsBody(block: IssuedBlock | null): { confirmDebts?: Co
   return block ? { confirmDebts: block.debts.map((item) => ({ membershipId: item.membershipId, debt: item.debt })) } : {};
 }
 
-/** The button names the outcome: «Сохранить, долг 50 000 сум» (the plain label while there is no debt). */
+/** The button names the outcome and is the person's agreement: «Сохранить и подтвердить долг» (the plain label while there is no debt); the sum stands in the block above it, once. */
 export function labelWithDebt(plain: string, block: IssuedBlock | null, base = plain): string {
-  return block ? `${base}, долг ${formatMoney(block.total)}` : plain;
+  return block ? `${base} и подтвердить долг` : plain;
 }
 
 /** The row's debt on the right: «долг 50 000 сум» (the sum is one word: non-breaking spaces, the unit stays with it). */

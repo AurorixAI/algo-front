@@ -33,7 +33,7 @@ export function paymentVoidTarget(payment: VoidablePayment, studentName: string 
     failure: "Не удалось отменить оплату",
     onStale,
     preview: (signal) => orgApi.voidPayment(payment.id, DRY_RUN_REASON, { dryRun: true, signal }),
-    run: async (reason) => { onVoided(await orgApi.voidPayment(payment.id, reason)); },
+    run: async (reason, _expected, body) => { onVoided(await orgApi.voidPayment(payment.id, reason, { confirmDebts: body?.confirmDebts })); },
   };
 }
 
@@ -62,6 +62,6 @@ export function paymentRestoreTarget(payment: VoidablePayment, studentName: stri
     tone: "primary",
     onStale,
     preview: (signal) => orgApi.restorePayment(payment.id, DRY_RUN_REASON, { dryRun: true, signal }),
-    run: async (reason) => { await orgApi.restorePayment(payment.id, reason); onRestored(); },
+    run: async (reason, _expected, body) => { await orgApi.restorePayment(payment.id, reason, { confirmDebts: body?.confirmDebts }); onRestored(); },
   };
 }

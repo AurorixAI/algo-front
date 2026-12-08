@@ -232,6 +232,21 @@ test("Э3 (pure): the sentence is made of the sum that CARRIES OVER (`moves[code
   assert.equal(E.transferStaleText(null, 162000), STALE_SAME);
 });
 
+test("ALGO-49: «0» is not «нет значения» - the refusal «сумма изменилась» says 162 000 → 0 and 0 → 54 000; no sum (no right to money) stays the calm sentence", () => {
+  const nbsp = (text) => text.replace(/(\d) (?=\d{3})/g, "$1\u00a0");
+  const nothingCarried = { effects: F.transferEffects({ names: F.SHORT, money: false }) };
+  // with the right to money an answer that has effects and no `money` row carries 0 - the write compares it (the server counts a missing row as 0); without the right, or without an answer, there is no value
+  assert.equal(E.expectedCarriedOf(nothingCarried, true), 0);
+  assert.equal(E.expectedCarriedOf(nothingCarried, false), null);
+  assert.equal(E.expectedCarriedOf(nothingCarried), null);
+  assert.equal(E.expectedCarriedOf(null, true), null);
+  assert.equal(E.expectedCarriedOf({ effects: F.transferEffects({ names: F.SHORT, carried: 54000 }) }, true), 54000);
+  assert.equal(E.transferStaleText(162000, 0), nbsp("Пока окно было открыто, сумма изменилась: перейдёт 0 вместо 162 000. Проверьте и нажмите «Перевести»"));
+  assert.equal(E.transferStaleText(0, 54000), nbsp("Пока окно было открыто, сумма изменилась: перейдёт 54 000 вместо 0. Проверьте и нажмите «Перевести»"));
+  assert.equal(E.transferStaleText(null, 54000), STALE_SAME, "no value before: the calm sentence");
+  assert.equal(E.transferStaleText(162000, null), STALE_SAME, "no value after: the calm sentence");
+});
+
 test("Э4: the window of a transfer does not draw `transfer_explained.sub` (the block «Что изменится» already says it); К5 the line of the new group stays the server's", async () => {
   const sub = "Прошло 9 уроков из 13 · начислено 485 000 из 700 000 · перешло 215 000 в «Физика 9»";
   const run = await openTransfer(1280, F.baseServer((request) => {

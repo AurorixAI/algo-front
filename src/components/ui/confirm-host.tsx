@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Modal } from "@/components/ui/modal";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter, MONEY_WINDOW_QUESTION } from "@/components/money/dialog-footer";
 import { tidyMoneyText } from "@/lib/money-format";
+import { IssuedDebtBlock } from "@/components/money/issued-debt-block";
 import { answerConfirm, askConfirm, currentConfirm, subscribeConfirm, type ConfirmRequest, type PendingConfirm } from "@/lib/confirm-dialog";
 
 /**
@@ -52,6 +53,7 @@ export function ConfirmHost() {
     >
       <div className="space-y-3 pb-2 text-sm text-slate-600">
         {shown?.message && <p className="whitespace-pre-line" data-testid="confirm-message">{tidyMoneyText(shown.message)}</p>}
+        {shown?.issued && <IssuedDebtBlock block={shown.issued} />}
         {shown?.items && shown.items.length > 0 && (
           <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50 px-3.5" data-testid="confirm-items">
             {shown.items.map((item, index) => (

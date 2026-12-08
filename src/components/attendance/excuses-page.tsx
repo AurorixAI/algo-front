@@ -22,6 +22,7 @@ import {
   type AttendanceExcuseItem,
   type ExcuseReviewStatus,
 } from "@/lib/api";
+import { conflictBlockOf, type ConfirmDebt, type IssuedBlock } from "@/lib/issued-debt";
 import { formatBusinessDate, shiftMonthKey } from "@/lib/business-time";
 import { CHIP_BASE_CLASS, CHIP_TONE_CLASS } from "@/lib/chip-tone";
 import { excuseDeadlineCell, sortExcusesByUrgency } from "@/lib/excuse-deadline";
@@ -64,7 +65,7 @@ import { RowMenu, type RowMenuItem } from "@/components/ui/row-menu";
 import { DataCell, DataRow, DataTable, type DataColumn } from "@/components/ui/data-table";
 import { useToast } from "@/components/ui/toast";
 import { FileInput } from "@/components/ui/file-input";
-import { confirmExcuseReset } from "@/components/attendance/confirm-excuse-reset";
+import { resetExcuseConfirmed } from "@/components/attendance/confirm-excuse-reset";
 import { useClosedMonthDialog } from "@/components/money/closed-month-dialog";
 import { periodClosedOf } from "@/lib/closed-period";
 import { MONEY_RIGHT_TEXT, canManageMoney, toastWithEffects } from "@/lib/money-effects";
@@ -252,6 +253,9 @@ export function ExcusesPage({ studentProfileBasePath, groupsBasePath }: { studen
   // Every «Подтвердить» / «Отклонить» goes through the confirmation dialog before a request is sent.
   const [dialog, setDialog] = useState<ExcuseDecisionTarget | null>(null);
   const [dialogError, setDialogError] = useState<string | null>(null);
+  /** LEDGER-FREEZE Б1: the fresh block of a 409 «список долгов изменился» (the dialog shows it); `conflictRef` says the failure of the last send was that one (its sentence stands in the block, not in red). */
+  const [dialogConflict, setDialogConflict] = useState<{ block: IssuedBlock; message: string } | null>(null);
+  const conflictRef = useRef(false);
   // Excuses whose decision is on its way: a second click (or the dialog after the row button) sends nothing.
   const reviewing = useRef<Set<string>>(new Set());
 
@@ -430,18 +434,21 @@ export function ExcusesPage({ studentProfileBasePath, groupsBasePath }: { studen
    * answers EXCUSE_CHANGED with the excuse as it is now - the row is patched with it, the dialog stays open with the
    * server's message and the new state, and the administrator decides again knowing what happened.
    */
-  const review = async (item: { id: string; status: ExcuseReviewStatus }, decision: ExcuseDecision, noteText = ""): Promise<string | null> => {
+  const review = async (item: { id: string; status: ExcuseReviewStatus }, decision: ExcuseDecision, noteText = "", confirmDebts?: ConfirmDebt[]): Promise<string | null> => {
     if (reviewing.current.has(item.id)) return "Решение уже отправляется";
     reviewing.current.add(item.id);
     markBusy(item.id, true);
     try {
       const note = noteText.trim();
-      const updated = await orgApi.reviewAttendanceExcuse(item.id, { decision, expected_status: item.status, ...(note ? { note } : {}) });
+      const updated = await orgApi.reviewAttendanceExcuse(item.id, { decision, expected_status: item.status, ...(note ? { note } : {}), ...(confirmDebts ? { confirmDebts } : {}) });
       const money = toastWithEffects(updated);
       showToast(decision === "confirmed" ? "Пропуск подтверждён" : "Пропуск отклонён", money.tone, money.details);
       await afterDecision(() => settleChange(updated), refreshBadge);
       return null;
     } catch (error) {
+      // LEDGER-FREEZE Б1: the list of debts changed (or was not confirmed): the dialog shows the FRESH block, the person confirms the new list
+      const debts = conflictBlockOf(error);
+      if (debts) { conflictRef.current = true; setDialogConflict(debts); return debts.message || "Список долгов изменился"; }
       const changed = excuseChange(error);
       if (changed) {
         // The dialog now shows the new state: a second press is a decision about THAT state.
@@ -465,8 +472,9 @@ export function ExcusesPage({ studentProfileBasePath, groupsBasePath }: { studen
     markBusy(item.id, true);
     try {
       // Money-1 A3 (I-5): a reset puts the lesson back into the pack and into the pay - the money of THIS reset is shown first (the dry run of the server), then asked
-      if (!(await confirmExcuseReset(item))) return;
-      const updated = await orgApi.resetAttendanceExcuse(item.id, { expected_status: item.status });
+      // LEDGER-FREEZE Б1: the question carries the block «Появится долг» when the reset leaves a debt; the save carries the list the person saw
+      const updated = await resetExcuseConfirmed(item);
+      if (!updated) return;
       const money = toastWithEffects(updated);
       showToast("Решение сброшено: пропуск снова ожидает", money.tone, money.details);
       await afterDecision(() => settleChange(updated), refreshBadge);
@@ -492,14 +500,16 @@ export function ExcusesPage({ studentProfileBasePath, groupsBasePath }: { studen
     setDialogError(null);
     setDialog({ items: [subjectOfItem(item, businessToday)], decision, noteMode });
   };
-  const closeDialog = () => { setDialog(null); setDialogError(null); };
-  const submitDialog = async (note: string) => {
+  const closeDialog = () => { setDialog(null); setDialogError(null); setDialogConflict(null); };
+  const submitDialog = async (note: string, body?: { confirmDebts?: ConfirmDebt[] }) => {
     if (!dialog) return;
     setDialogError(null);
+    setDialogConflict(null);
+    conflictRef.current = false;
     // One by one, stopping at the first failure: the dialog stays open so a typed note survives an error.
     for (const item of dialog.items) {
-      const error = await review(item, dialog.decision, note);
-      if (error) { setDialogError(error); return; }
+      const error = await review(item, dialog.decision, note, body?.confirmDebts);
+      if (error) { setDialogError(conflictRef.current ? null : error); return; }
     }
     closeDialog();
   };
@@ -857,7 +867,7 @@ export function ExcusesPage({ studentProfileBasePath, groupsBasePath }: { studen
       />
 
       {/* «Подтвердить» / «Отклонить»: who, which lesson, why, what changes - and only then the request */}
-      <ExcuseDecisionDialog target={dialog} busy={dialogBusy} error={dialogError} onClose={closeDialog} onSubmit={submitDialog} />
+      <ExcuseDecisionDialog target={dialog} busy={dialogBusy} error={dialogError} conflict={dialogConflict} onClose={closeDialog} onSubmit={submitDialog} />
 
       {/* Certificate viewer */}
       <Modal

@@ -51,6 +51,8 @@ import { isLeftDebtOnly, LEFT_DEBT_ONLY_TEXT, leftCapApplies, leftPaymentProblem
 import { previewKey, usePaymentPreview } from "@/lib/use-payment-preview";
 import { useReplaceEffects } from "@/lib/use-replace-effects";
 import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
+import { IssuedDebtSection } from "@/components/money/issued-debt-block";
+import { useIssuedGate } from "@/lib/use-issued-gate";
 import { EFFECTS_TITLE } from "@/lib/money-effects";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
 import { groupPriceHref } from "@/lib/group-price";
@@ -168,6 +170,8 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
   const key = previewKey(query);
 
   const replace = useReplaceEffects({ payment: kind === "replace" ? payment ?? null : null, active: open && ready, values, today });
+  // LEDGER-FREEZE Б1: a correction asks the dry run (`issued` of its answer); a new payment has none - its block comes with a 409 and the person confirms it
+  const gate = useIssuedGate(replace.draft, replace.preview.status === "ready" ? replace.preview.answer : null);
   const state = usePaymentPreview({
     enabled: open && ready && Boolean(membership),
     membershipId: membership?.membership_id ?? null,
@@ -224,8 +228,8 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
       signature = JSON.stringify([body, reason]);
       rememberFirstSend(firstSend, signature, body.amount);
       const result = kind === "replace" && payment
-        ? await orgApi.replacePayment(payment.id, { ...body, reason }, idempotencyKey.current)
-        : await orgApi.createPayment(membership.membership_id, body, idempotencyKey.current);
+        ? await orgApi.replacePayment(payment.id, { ...body, reason, ...gate.body }, idempotencyKey.current)
+        : await orgApi.createPayment(membership.membership_id, { ...body, ...gate.body }, idempotencyKey.current);
       const withWords: PaymentSaveResult = { ...result, after_text: fresh?.result?.after_text || null };
       onSaved(withWords);
       const after = warningsAfterSave(result.warnings);
@@ -233,7 +237,11 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
       else onClose();
     } catch (cause) {
       const failure = payError(cause, "Не удалось сохранить оплату");
-      if (failure.kind === "duplicate") {
+      if (gate.take(cause)) {
+        // LEDGER-FREEZE Б1: the list of debts changed / was not confirmed: the fresh block stands in the window; the request goes again with a NEW key (the body is another one now)
+        idempotencyKey.current = newIdempotencyKey();
+        firstSend.current = null;
+      } else if (failure.kind === "duplicate") {
         // The first send did arrive: nothing is entered twice; a CHANGED body is told what was recorded (R3)
         onDuplicate?.(duplicateNotice(firstSend.current, signature, formatMoney, PAYMENT_WORDS));
         onClose();
@@ -266,7 +274,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
         <ConfirmFooter primary="Готово" onPrimary={onClose} testId="payment-done" />
       ) : (
         <ConfirmFooter
-          primary={payButtonLabel(kind, amountNow)}
+          primary={gate.label(payButtonLabel(kind, amountNow))}
           submitFor="payment-form"
           disabled={blocker !== null || state.refused}
           busy={busy}
@@ -369,6 +377,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
             <RecalcNote lines={latest?.recalc} />
             {replace.draft !== null && <MoneyEffectsBlock preview={replace.preview} onRetry={replace.retry} serverText bare className="mt-2" />}
           </section>}
+          {!replace.refused && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} />}
 
           {/* 3. Method (its own full-width row: all five on one line; on a phone 3 + 2 of equal width) and, on the next row, the date */}
           <div>

@@ -1578,7 +1578,7 @@ export const orgApi = {
    * `"add"` keeps them.  The student takes the price of the group; `price_override` is an explicit individual
    * price (sum + reason) and is sent only by roles that may see money (the server answers 403 otherwise).
    */
-  addStudentToGroup: (groupId: string, studentId: string, options?: { mode?: GroupJoinMode; price_override?: EnrolPriceOverride | null; opening_balance?: OpeningIn | null; pay_from?: string | null; /** Money-2 T1: the group a transfer leaves (needed when the student has several). */ from_group_id?: string | null; /** Money-2 T5: the sum of `effects.moves[code=money]` of the dry run. */ expected_carried?: number | null; /** PAY-TAILS: the business day of the probe of a transfer; another day now -> 409 `BALANCE_CHANGED`. */ expected_as_of?: string | null }) => {
+  addStudentToGroup: (groupId: string, studentId: string, options?: { mode?: GroupJoinMode; price_override?: EnrolPriceOverride | null; opening_balance?: OpeningIn | null; pay_from?: string | null; /** Money-2 T1: the group a transfer leaves (needed when the student has several). */ from_group_id?: string | null; /** Money-2 T5: the sum of `effects.moves[code=money]` of the dry run. */ expected_carried?: number | null; /** PAY-TAILS: the business day of the probe of a transfer; another day now -> 409 `BALANCE_CHANGED`. */ expected_as_of?: string | null; /** LEDGER-FREEZE Б1: the debts the person saw in the block of a 409 `ISSUED_DEBTS_REQUIRED` / `ISSUED_DEBTS_CHANGED` (an opening balance over a stay that closed with money handed out). */ confirmDebts?: ConfirmDebt[] }) => {
     const query = options?.mode ? `?mode=${encodeURIComponent(options.mode)}` : "";
     // LOGIC-A decision 1: «оплачено до» / «долг на дату» of the new membership ride along (needs access to money).
     // Money-1 B1: `pay_from` («Оплата с») is a day that changes the charge - the money right only.
@@ -1589,6 +1589,7 @@ export const orgApi = {
       ...(options?.from_group_id ? { from_group_id: options.from_group_id } : {}),
       ...(typeof options?.expected_carried === "number" ? { expected_carried: options.expected_carried } : {}),
       ...(options?.expected_as_of ? { expected_as_of: options.expected_as_of } : {}),
+      ...(options?.confirmDebts ? { confirmDebts: options.confirmDebts } : {}),
     };
     const body = Object.keys(extra).length > 0 ? extra : undefined;
     return api<{
@@ -1828,8 +1829,8 @@ export const orgApi = {
     api<LessonRulesOut>("/auth/org/settings/lessons", { method: "PUT", body }),
   listDaysOff: () => api<DayOffOut[]>("/auth/org/days-off"),
   dayOffForDate: (date: string) => api<DayOffForDate>(`/auth/org/days-off/for-date?date=${encodeURIComponent(date)}`),
-  voidDayOff: (id: string, dryRun = false) =>
-    api<DayOffVoided>(`/auth/org/days-off/${encodePathId(id)}/void${dryRun ? "?dry_run=true" : ""}`, { method: "POST" }),
+  voidDayOff: (id: string, dryRun = false, confirmDebts?: ConfirmDebt[]) =>
+    api<DayOffVoided>(`/auth/org/days-off/${encodePathId(id)}/void${dryRun ? "?dry_run=true" : ""}`, { method: "POST", ...(confirmDebts ? { body: { confirmDebts } } : {}) }),
 
   // ── Excused absences (admin / owner) ──────────────────────────────────
   listAttendanceExcuses: (q: AttendanceExcuseQuery = {}) => {
@@ -1850,9 +1851,9 @@ export const orgApi = {
    * meanwhile the server answers 409 `{code: "EXCUSE_CHANGED", message, item}` and writes nothing (see lib/excuse-conflict.ts).
    */
   /** `dryRun` (Money-1 A3): nothing is written, `money_effects` of the answer is the confirmation «что будет с деньгами». */
-  reviewAttendanceExcuse: (id: string, data: { decision: "confirmed" | "rejected"; note?: string; expected_status?: ExcuseReviewStatus }, options?: { dryRun?: boolean; signal?: AbortSignal }) =>
+  reviewAttendanceExcuse: (id: string, data: { decision: "confirmed" | "rejected"; note?: string; expected_status?: ExcuseReviewStatus; confirmDebts?: ConfirmDebt[] }, options?: { dryRun?: boolean; signal?: AbortSignal }) =>
     api<AttendanceExcuseItem>(`/auth/org/attendance/excuses/${encodePathId(id)}/review${options?.dryRun ? "?dry_run=true" : ""}`, { method: "POST", body: data, signal: options?.signal }),
-  resetAttendanceExcuse: (id: string, data?: { expected_status?: ExcuseReviewStatus }, options?: { dryRun?: boolean; signal?: AbortSignal }) =>
+  resetAttendanceExcuse: (id: string, data?: { expected_status?: ExcuseReviewStatus; confirmDebts?: ConfirmDebt[] }, options?: { dryRun?: boolean; signal?: AbortSignal }) =>
     api<AttendanceExcuseItem>(`/auth/org/attendance/excuses/${encodePathId(id)}/reset${options?.dryRun ? "?dry_run=true" : ""}`, { method: "POST", signal: options?.signal, ...(data ? { body: data } : {}) }),
   uploadAttendanceExcuseFile: (id: string, file: Blob, filename: string) =>
     uploadMultipart<AttendanceExcuseFile>(
@@ -1914,24 +1915,24 @@ export const orgApi = {
   listMembershipPayments: (membershipId: string, includeVoided = true) =>
     api<PaymentOut[]>(`/auth/org/memberships/${encodePathId(membershipId)}/payments?include_voided=${includeVoided}`),
   /** `Idempotency-Key`: one per opening of the dialog, so a double click or a retry cannot enter the money twice (409 `DUPLICATE_PAYMENT`). */
-  createPayment: (membershipId: string, data: PaymentCreate, idempotencyKey?: string) =>
+  createPayment: (membershipId: string, data: PaymentCreate & { confirmDebts?: ConfirmDebt[] }, idempotencyKey?: string) =>
     api<PaymentSaveResult>(`/auth/org/memberships/${encodePathId(membershipId)}/payments`, {
       method: "POST", body: data, headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
     }).then(normalizeSaveResult),
   /** `dryRun` (Money-1 Г-4б): the same request with `?dry_run=true` - nothing is written, `money_effects.text` says what changes (no `Idempotency-Key`). */
-  replacePayment: (paymentId: string, data: PaymentCreate & { reason?: string }, idempotencyKey?: string, options: { dryRun?: boolean; signal?: AbortSignal } = {}) =>
+  replacePayment: (paymentId: string, data: PaymentCreate & { reason?: string; confirmDebts?: ConfirmDebt[] }, idempotencyKey?: string, options: { dryRun?: boolean; signal?: AbortSignal } = {}) =>
     api<PaymentSaveResult>(`/auth/org/payments/${encodePathId(paymentId)}/replace${options.dryRun ? "?dry_run=true" : ""}`, {
       method: "POST", body: data, headers: idempotencyKey && !options.dryRun ? { "Idempotency-Key": idempotencyKey } : undefined, signal: options.signal,
     }).then(normalizeSaveResult),
   /** `dryRun` (Money-1 Г-4): the same request with `?dry_run=true` - what the cancel does to the debt in the other groups and to the pay of the teachers (`money_effects.text`). */
-  voidPayment: (paymentId: string, reason: string, options: { dryRun?: boolean; signal?: AbortSignal } = {}) =>
+  voidPayment: (paymentId: string, reason: string, options: { dryRun?: boolean; signal?: AbortSignal; confirmDebts?: ConfirmDebt[] } = {}) =>
     api<{ payment: PaymentOut; row: MembershipPaymentRow; money_effects?: unknown }>(`/auth/org/payments/${encodePathId(paymentId)}/void${options.dryRun ? "?dry_run=true" : ""}`, {
-      method: "POST", body: { reason }, signal: options.signal,
+      method: "POST", body: { reason, ...(options.confirmDebts ? { confirmDebts: options.confirmDebts } : {}) }, signal: options.signal,
     }).then((result) => ({ ...result, row: normalizeRow(result.row) })),
   /** Money-2 T7: «Восстановить оплату» - a NEW payment of the same sum, date and method in place of the cancelled one (`payment_id`); `dryRun`: the same request with `?dry_run=true` - `money_effects.text` says what changes (nothing is written). */
-  restorePayment: (paymentId: string, reason: string, options: { dryRun?: boolean; signal?: AbortSignal } = {}) =>
+  restorePayment: (paymentId: string, reason: string, options: { dryRun?: boolean; signal?: AbortSignal; confirmDebts?: ConfirmDebt[] } = {}) =>
     api<{ payment: PaymentOut; row?: MembershipPaymentRow; money_effects?: unknown }>(`/auth/org/payments/${encodePathId(paymentId)}/restore${options.dryRun ? "?dry_run=true" : ""}`, {
-      method: "POST", body: { reason }, signal: options.signal,
+      method: "POST", body: { reason, ...(options.confirmDebts ? { confirmDebts: options.confirmDebts } : {}) }, signal: options.signal,
     }),
   /** «Что закроет»: what is due now and, with `amount`, where exactly that money would go.  Pass a `signal` to drop a stale ask. */
   getPaymentPreview: (membershipId: string, q: PreviewQuery, signal?: AbortSignal) => {
@@ -2130,8 +2131,8 @@ export const orgApi = {
     api<OpeningBatchPreview>("/auth/org/opening-balances/batch/preview", { method: "POST", body: { items: body.items, ...(body.reason ? { reason: body.reason } : {}) }, signal: options?.signal })
       .then(normalizeOpeningPreview),
   /** All or nothing.  The same `idempotency_key` with the same body gives the same answer (`replayed`). */
-  applyOpeningBatch: (body: { items: OpeningBatchItem[]; reason?: string | null; idempotency_key: string; digest: string }) =>
-    api<OpeningBatchApplied>("/auth/org/opening-balances/batch", { method: "POST", body: { items: body.items, ...(body.reason ? { reason: body.reason } : {}), idempotency_key: body.idempotency_key, digest: body.digest } })
+  applyOpeningBatch: (body: { items: OpeningBatchItem[]; reason?: string | null; idempotency_key: string; digest: string; confirmDebts?: ConfirmDebt[] }) =>
+    api<OpeningBatchApplied>("/auth/org/opening-balances/batch", { method: "POST", body: { items: body.items, ...(body.reason ? { reason: body.reason } : {}), idempotency_key: body.idempotency_key, digest: body.digest, ...(body.confirmDebts ? { confirmDebts: body.confirmDebts } : {}) } })
       .then(normalizeOpeningApplied),
   /** «Готово» / «Не нужно» of the banner and the checklist (`pending` = «Вернуть запуск учёта», the owner only: the server decides). */
   setOpeningsState: (state: "done" | "skipped" | "pending") =>
@@ -2151,17 +2152,17 @@ export const orgApi = {
   listPauses: (membershipId: string) =>
     api<PauseOut[]>(`/auth/org/memberships/${encodePathId(membershipId)}/pauses`).then((list) => (Array.isArray(list) ? list : [])),
   /** `dryRun`: the calculation and the warnings without writing; `Idempotency-Key` is optional (a repeat of the same range is a no-op). */
-  createPause: (membershipId: string, body: { first_day: string; last_day: string; reason?: string }, options?: { dryRun?: boolean; idempotencyKey?: string }) =>
+  createPause: (membershipId: string, body: { first_day: string; last_day: string; reason?: string; confirmDebts?: ConfirmDebt[] }, options?: { dryRun?: boolean; idempotencyKey?: string }) =>
     api<PauseSaved>(`/auth/org/memberships/${encodePathId(membershipId)}/pauses${options?.dryRun ? "?dry_run=true" : ""}`, {
       method: "POST", body, headers: options?.idempotencyKey ? { "Idempotency-Key": options.idempotencyKey } : undefined,
     }).then((result) => ({ ...result, impact: normalizeImpact(result.impact), row: result.row ? normalizeRow(result.row) : null })),
   /** Shortens (or moves) a pause: «Закончить паузу» sends `last_day` = yesterday. */
-  patchPause: (pauseId: string, body: { first_day?: string | null; last_day?: string | null; reason?: string | null }, options?: { dryRun?: boolean }) =>
+  patchPause: (pauseId: string, body: { first_day?: string | null; last_day?: string | null; reason?: string | null; confirmDebts?: ConfirmDebt[] }, options?: { dryRun?: boolean }) =>
     api<PauseSaved>(`/auth/org/pauses/${encodePathId(pauseId)}${options?.dryRun ? "?dry_run=true" : ""}`, { method: "PATCH", body })
       .then((result) => ({ ...result, impact: normalizeImpact(result.impact), row: result.row ? normalizeRow(result.row) : null })),
   /** `dryRun` (Money-2 T9): what the cancel does in the other groups of the student - nothing is written. */
-  voidPause: (pauseId: string, reason: string, options?: { dryRun?: boolean }) =>
-    api<PauseVoided>(`/auth/org/pauses/${encodePathId(pauseId)}/void${options?.dryRun ? "?dry_run=true" : ""}`, { method: "POST", body: { reason } })
+  voidPause: (pauseId: string, reason: string, options?: { dryRun?: boolean; confirmDebts?: ConfirmDebt[] }) =>
+    api<PauseVoided>(`/auth/org/pauses/${encodePathId(pauseId)}/void${options?.dryRun ? "?dry_run=true" : ""}`, { method: "POST", body: { reason, ...(options?.confirmDebts ? { confirmDebts: options.confirmDebts } : {}) } })
       .then((result) => ({ ...result, impact: normalizeImpact(result.impact), row: result.row ? normalizeRow(result.row) : null })),
   /** What leaving the group would leave on the account of the student (`money` is null for a role without access to money). */
   getLeavePreview: (groupId: string, studentId: string) =>

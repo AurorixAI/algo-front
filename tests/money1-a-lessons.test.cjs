@@ -216,10 +216,12 @@ test("the decision on an excuse: ONE excuse asks the dry run and its button wait
   assert.doesNotMatch(XD.resetDecisionQuestion(null).message, /деньги/, "an older server: nothing is claimed about the money");
   const helper = read("src/components/attendance/confirm-excuse-reset.ts");
   assert.match(helper, /orgApi\.resetAttendanceExcuse\(excuse\.id, \{ expected_status: excuse\.status \}, \{ dryRun: true \}\)/);
+  assert.ok(helper.indexOf("await askReset(dry, note)") < helper.indexOf("orgApi.resetAttendanceExcuse(excuse.id, { expected_status: excuse.status, ...confirmDebtsBody"), "asked before the reset is sent");
   for (const file of ["src/components/attendance/excuses-page.tsx", "src/components/groups/group-attendance-journal.tsx"]) {
     const source = read(file);
-    assert.match(source, /confirmExcuseReset\(/, file);
-    assert.ok(source.indexOf("confirmExcuseReset(") < source.indexOf("orgApi.resetAttendanceExcuse(") , `${file}: asked before the reset is sent`);
+    // LEDGER-FREEZE Б1: the pages call the ONE helper that asks first (the dry run, the question with the block of the debt) and only then sends the reset with the list the person saw
+    assert.match(source, /resetExcuseConfirmed\(/, file);
+    assert.doesNotMatch(source, /orgApi\.resetAttendanceExcuse\(/, `${file}: the reset is sent by the helper only`);
   }
   const api = read("src/lib/api.ts");
   assert.match(api, /\/review\$\{options\?\.dryRun \? "\?dry_run=true" : ""\}/);

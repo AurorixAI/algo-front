@@ -37,6 +37,9 @@ import { tidyMoneyText } from "@/lib/money-format";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { logicaError, type LogicaError } from "@/lib/payments-logica";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter, MONEY_WINDOW_TABLE } from "@/components/money/dialog-footer";
+import { IssuedDebtSection, IssuedRefusal } from "@/components/money/issued-debt-block";
+import { useIssuedGate } from "@/lib/use-issued-gate";
+import { isIssuedNeedsRight, refusalWords } from "@/lib/issued-debt";
 import { Modal } from "@/components/ui/modal";
 import { Notice } from "@/components/ui/notice";
 import { CorrectionSwitch, PriceBlockedBanner, PriceImpactMoneyBlock, UnusualPriceConfirm } from "@/components/payments/price-impact";
@@ -77,6 +80,9 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
   const [error, setError] = useState<string | null>(null);
   const [impact, setImpact] = useState<{ key: string; data: PriceImpact } | null>(null);
   const [checking, setChecking] = useState(false);
+  /** LEDGER-FREEZE Б1: the whole answer of the dry run (its `issued` is the debt to confirm) and the refusal of a role without the money right. */
+  const [dryAnswer, setDryAnswer] = useState<{ key: string; answer: unknown } | null>(null);
+  const [noRight, setNoRight] = useState<{ key: string; text: string } | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
   /** 409 `PRICE_BACKDATE_WITH_PAYMENTS`: the day reaches a period somebody has paid for; the key of the answer says which sum and day. */
   const [blocked, setBlocked] = useState<{ key: string; error: LogicaError } | null>(null);
@@ -136,13 +142,17 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
         .then((result) => {
           if (!sequence.current.isCurrent(token)) return;
           setImpact({ key: askedKey, data: result.impact });
+          setDryAnswer({ key: askedKey, answer: result });
+          setNoRight(null);
           setBlocked(null);
           setChecking(false);
         })
         .catch((cause) => {
           if (!sequence.current.isCurrent(token)) return;
           setImpact(null);
+          setDryAnswer(null);
           setChecking(false);
+          if (isIssuedNeedsRight(cause)) { setNoRight({ key: askedKey, text: refusalWords(cause) }); return; }
           const refusal = logicaError(cause);
           if (isPriceBlocked(refusal.code) || refusedInWords(refusal)) { setBlocked({ key: askedKey, error: refusal }); if (refusal.canCorrect) setOfferKey(baseKey); return; }
           setBlocked(null);
@@ -157,6 +167,8 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, groupId, key, nonce]);
 
+  const gate = useIssuedGate(key, dryAnswer && dryAnswer.key === key ? dryAnswer.answer : null);
+  const noRightNow = noRight && noRight.key === key ? noRight.text : null;
   const blockedNow = blocked && blocked.key === key ? blocked.error : null;
   const shownImpactNow = impact && impact.key === key ? impact.data : null;
   // Money-1 V3: the sum is unusual (more than twice, less than a half, zero) - the server words the question; the person ticks «Да, цена верная» before saving
@@ -185,11 +197,14 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
         ...check.request,
         ...(unusualText !== null && confirmed ? { confirm_unusual: true } : {}),
         ...(correcting ? { correction: true, correction_reason: correctionReason.trim() } : {}),
+        ...gate.body,
       });
       onSaved(result);
       onClose();
     } catch (cause) {
-      if (isPriceConflict(cause)) {
+      if (gate.take(cause)) {
+        // LEDGER-FREEZE Б1: the list of debts changed - the fresh block stands in the window, the person confirms the new list
+      } else if (isPriceConflict(cause)) {
         onConflict();
         setImpact(null);
         setNonce((value) => value + 1);
@@ -220,7 +235,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
       busy={saving}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={`Сохранить цену${check.request ? ` ${formatMoney(check.request.amount)}` : ""}`} submitFor="group-price-form" busy={saving} disabled={!canSave} why={noop ? "Такая цена с этой даты уже сохранена" : unusualText !== null && !confirmed && !blockedNow ? null : reasonProblem ? reasonProblem : ready || blockedNow ? null : "Кнопка включится, когда будут показаны последствия"} whyId="group-price-why" onCancel={onClose} testId="group-price-save" />}
+      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${check.request ? ` ${formatMoney(check.request.amount)}` : ""}`)} submitFor="group-price-form" busy={saving} disabled={!canSave} why={noop ? "Такая цена с этой даты уже сохранена" : unusualText !== null && !confirmed && !blockedNow ? null : reasonProblem ? reasonProblem : ready || blockedNow ? null : "Кнопка включится, когда будут показаны последствия"} whyId="group-price-why" onCancel={onClose} testId="group-price-save" />}
     >
       <form id="group-price-form" onSubmit={(event) => { event.preventDefault(); void save(); }} className="space-y-3.5 pb-2" noValidate>
         <div>
@@ -287,7 +302,8 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
 
         {/* PAY-TAILS Б11.22 п.3: a refusal stands ALONE - the yellow block, no grey frame and no «Что изменится» round a thing that will not change */}
         {check.request && blockedNow && <PriceBlockedBanner error={blockedNow} />}
-        {check.request && !blockedNow && (
+        {check.request && noRightNow && !blockedNow && <IssuedRefusal message={noRightNow} />}
+        {check.request && !blockedNow && !noRightNow && (
           <div aria-live="polite" className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs text-slate-700">
             <p className="font-semibold text-slate-800">Что изменится</p>
             {checking || (!shownImpact && !checkError) ? (
@@ -325,6 +341,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
             {noop && <p className="font-medium text-slate-700">Такая цена с этой даты уже сохранена — менять нечего.</p>}
           </div>
         )}
+        {check.request && !blockedNow && !noRightNow && shownImpact && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} />}
 
         {error && <Notice variant="error" compact>{error}</Notice>}
       </form>

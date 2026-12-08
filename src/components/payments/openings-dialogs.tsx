@@ -5,6 +5,8 @@ import { AlertCircle, AlertTriangle, CalendarCheck, CheckCircle2, Eraser, Loader
 import { FloatingPanel } from "@/components/ui/floating-panel";
 import { Button } from "@/components/ui/button";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
+import { IssuedDebtSection } from "@/components/money/issued-debt-block";
+import { labelWithDebt } from "@/lib/issued-debt";
 import { Modal } from "@/components/ui/modal";
 import { Notice } from "@/components/ui/notice";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -166,7 +168,7 @@ export function OpeningsReviewDialog({
       busy={saving}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={goodCount > 0 ? `Сохранить ${goodCount}` : "Сохранить"} onPrimary={onSave} busy={saving} disabled={!saveable} why={why} whyId="openings-review-why" onCancel={onClose} cancelLabel={errorIds.length > 0 ? "Вернуться к таблице" : "Отмена"} testId="openings-review-save" extra={dropErrors} />}
+      footer={<ConfirmFooter primary={labelWithDebt(goodCount > 0 ? `Сохранить ${goodCount}` : "Сохранить", preview?.issued ?? null)} onPrimary={onSave} busy={saving} disabled={!saveable} why={why} whyId="openings-review-why" onCancel={onClose} cancelLabel={errorIds.length > 0 ? "Вернуться к таблице" : "Отмена"} testId="openings-review-save" extra={dropErrors} />}
     >
       <div className="space-y-3.5 pb-1" data-testid="openings-review">
         {state?.phase === "loading" && (
@@ -221,6 +223,7 @@ export function OpeningsReviewDialog({
                 ))}
               </ul>
             )}
+            <IssuedDebtSection block={preview.issued ?? null} />
             {needReason && (
               <div>
                 <label htmlFor="openings-reason" className="mb-1 block text-xs font-semibold text-slate-600">
@@ -278,7 +281,7 @@ export function OpeningsExcelDialog({
       busy={saving}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={count > 0 ? excelApplyLabel(count) : "Применить"} onPrimary={onApply} busy={saving} disabled={!applyable} why={applyable ? null : "Нет строк, которые можно применить"} whyId="openings-excel-why" onCancel={onClose} testId="openings-excel-apply" />}
+      footer={<ConfirmFooter primary={labelWithDebt(count > 0 ? excelApplyLabel(count) : "Применить", report?.issued ?? null)} onPrimary={onApply} busy={saving} disabled={!applyable} why={applyable ? null : "Нет строк, которые можно применить"} whyId="openings-excel-why" onCancel={onClose} testId="openings-excel-apply" />}
     >
       <div className="space-y-3.5 pb-1" data-testid="openings-excel">
         {state?.phase === "loading" && <div className="flex items-center gap-2.5 py-6 text-sm text-slate-500"><Loader2 className="h-5 w-5 animate-spin text-primary-600" aria-hidden="true" /> Читаем файл…</div>}
@@ -293,6 +296,7 @@ export function OpeningsExcelDialog({
             {review && (
               <p className="rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-800" data-testid="openings-excel-effect">{review.effect}</p>
             )}
+            <IssuedDebtSection block={report.issued ?? null} />
             {rows.errors.length > 0 && (
               <div className="rounded-xl border border-rose-200 bg-rose-50/60 px-3 py-2.5" data-testid="openings-excel-errors">
                 <p className="text-sm font-semibold text-rose-800">Эти строки не будут применены — исправьте их в файле и загрузите снова</p>

@@ -58,11 +58,22 @@ export interface PaymentSettings {
   recalc_hint?: string | null;
   /** The day the center starts to count money (PAY-2): nothing before it is charged.  Always the effective date from the server. */
   accounting_start_date?: string | null;
+  /** LEDGER-FREEZE Б4: how far the start can be moved - `min_date` / `max_date` (inclusive, null: no border on that side) and the server's words of why (`min_reason` / `max_reason`: «Зарплата за октябрь уже сохранена — …»); read only. */
+  accounting_start_bounds?: AccountingStartBounds | null;
   updated_by: string | null;
   updated_at: string | null;
 }
 
-export type PaymentSettingsUpdate = Partial<Omit<PaymentSettings, "updated_by" | "updated_at" | "recalc_hint" | "pay_due_example">> & {
+export interface AccountingStartBounds {
+  min_date: string | null;
+  max_date: string | null;
+  min_reason: string | null;
+  max_reason: string | null;
+}
+
+export type PaymentSettingsUpdate = Partial<Omit<PaymentSettings, "updated_by" | "updated_at" | "recalc_hint" | "pay_due_example" | "accounting_start_bounds">> & {
+  /** LEDGER-FREEZE Б1: the debts the person saw in the block «Появится долг» of the dry run of a new start of the accounting. */
+  confirmDebts?: Array<{ membershipId: string; debt: number }>;
   /** REGIME-PREVIEW: the day of the calculation the owner looked at in the window of a change of the mode; the server refuses the saving when the calculation is older (`REGIME_PREVIEW_STALE`). */
   preview_computed_on?: string;
 };

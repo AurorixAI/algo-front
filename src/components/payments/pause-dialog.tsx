@@ -39,6 +39,9 @@ import { DRY_RUN_REASON } from "@/lib/dry-run";
 import { otherGroupsOf } from "@/lib/other-groups";
 import { OtherGroupsRows } from "@/components/money/other-groups-rows";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
+import { IssuedDebtSection, IssuedRefusal } from "@/components/money/issued-debt-block";
+import { useIssuedGate } from "@/lib/use-issued-gate";
+import { isIssuedNeedsRight, refusalWords } from "@/lib/issued-debt";
 import { PauseMoneyBox } from "@/components/payments/pause-money";
 import { PRICE_FIELD, PRICE_LABEL } from "@/components/payments/price-fields";
 import { DateInput } from "@/components/ui/date-input";
@@ -113,7 +116,7 @@ export function PauseDialog({
   const [pauses, setPauses] = useState<PauseOut[] | null>(null);
   const [calc, setCalc] = useState<PauseSaved | null>(null);
   /** `retry`: the failure has no code (the network, a broken answer) - «Повторить» can change it; a refusal in the server's words cannot be repeated away. */
-  const [calcFailure, setCalcFailure] = useState<{ message: string; code?: string | null; dates: string[]; closed: PeriodClosedInfo | null; retry: boolean } | null>(null);
+  const [calcFailure, setCalcFailure] = useState<{ message: string; code?: string | null; dates: string[]; closed: PeriodClosedInfo | null; retry: boolean; needsRight?: boolean } | null>(null);
   /** Money-1 A1: the month of the teacher is closed (422 `PAUSE_LOCKED`): the sentence of the server and «Переоткрыть месяц» (the right) instead of a bare red line. */
   const [errorClosed, setErrorClosed] = useState<PeriodClosedInfo | null>(null);
   const [calcNonce, setCalcNonce] = useState(0);
@@ -129,7 +132,7 @@ export function PauseDialog({
   /** The fold «Прошлые паузы»: null = by default (closed; open for a student who has left and has no card). */
   const [pastOpen, setPastOpen] = useState<boolean | null>(null);
   /** Money-2 T9: the dry run of the ending / the cancel being confirmed: the money of it (`charge_rows`, the other groups), or the refusal of the server (any refusal blocks the button; closed month - the notice, no code - «Повторить»). */
-  const [actPreview, setActPreview] = useState<{ status: "loading" } | { status: "ready"; answer: unknown } | { status: "failed"; message: string; closed: PeriodClosedInfo | null; retry: boolean } | null>(null);
+  const [actPreview, setActPreview] = useState<{ status: "loading" } | { status: "ready"; answer: unknown } | { status: "failed"; message: string; closed: PeriodClosedInfo | null; retry: boolean; needsRight?: boolean } | null>(null);
   const idempotencyKey = useRef(newIdempotencyKey());
   const sequence = useRef(createRequestSequence());
 
@@ -184,7 +187,8 @@ export function PauseDialog({
           if (!sequence.current.isCurrent(token)) return;
           const failure = logicaError(cause, "Не удалось посчитать паузу");
           setChecking(false);
-          setCalcFailure({ message: failure.code === "PAUSE_OVERLAPS_ATTENDED" && failure.dates.length > 0 ? attendedText(failure.dates) : probeWords(cause, failure, CALC_FAILED_TEXT), code: failure.code, dates: failure.dates, closed: periodClosedOf(cause), retry: !failure.code });
+          const noRight = isIssuedNeedsRight(cause);
+          setCalcFailure({ message: noRight ? refusalWords(cause) : failure.code === "PAUSE_OVERLAPS_ATTENDED" && failure.dates.length > 0 ? attendedText(failure.dates) : probeWords(cause, failure, CALC_FAILED_TEXT), code: failure.code, dates: failure.dates, closed: periodClosedOf(cause), retry: !failure.code && !noRight, needsRight: noRight });
         });
     }, CALC_DEBOUNCE_MS);
     return () => { clearTimeout(timer); sequence.current.next(); };
@@ -195,6 +199,9 @@ export function PauseDialog({
   // Money-2 T9: the ending and the cancel of a pause move money (here and in the groups tied by a transfer) - the server's dry run says it BEFORE the button
   const actingId = acting?.pause.id ?? null;
   const actingAction = acting?.action ?? null;
+  // LEDGER-FREEZE Б1: the money handed out - the block of the dry run (a new pause / its ending / its cancel), the fresh block of a 409, the list the save carries
+  const formGate = useIssuedGate(key, calc);
+  const actGate = useIssuedGate(actingId ? `${actingId}|${actingAction}` : null, actPreview?.status === "ready" ? actPreview.answer : null);
   useEffect(() => {
     if (!open || !actingId || !actingAction) { setActPreview(null); return undefined; }
     let current = true;
@@ -209,7 +216,8 @@ export function PauseDialog({
         const failure = logicaError(cause, "Не удалось посчитать, что изменится");
         // Б11.34 п.4: a leaving cut the pause meanwhile - read the pauses again, the card becomes closed and says it once
         if (failure.code === CLOSED_BY_LEAVE) { void closedMeanwhile(actingId, failure.message); return; }
-        setActPreview({ status: "failed", message: probeWords(cause, failure, ACT_FAILED_TEXT), closed: periodClosedOf(cause), retry: !failure.code });
+        const noRight = isIssuedNeedsRight(cause);
+        setActPreview({ status: "failed", message: noRight ? refusalWords(cause) : probeWords(cause, failure, ACT_FAILED_TEXT), closed: periodClosedOf(cause), retry: !failure.code && !noRight, needsRight: noRight });
       });
     return () => { current = false; };
     // `today` is fixed for an open dialog
@@ -234,10 +242,11 @@ export function PauseDialog({
     setBusy(true);
     clearError();
     try {
-      const result = await orgApi.createPause(membershipId, buildPauseBody(values), { idempotencyKey: idempotencyKey.current });
+      const result = await orgApi.createPause(membershipId, { ...buildPauseBody(values), ...formGate.body }, { idempotencyKey: idempotencyKey.current });
       onChanged(result.row, `Пауза поставлена: ${pauseLine(result.pause)}`);
       onClose();
     } catch (cause) {
+      if (formGate.take(cause)) return;          // 409 «список долгов изменился»: the fresh block replaces the old one, nothing is closed
       const failure = logicaError(cause, "Не удалось поставить паузу");
       setErrorClosed(periodClosedOf(cause));
       setError(failure.code === "PAUSE_OVERLAPS_ATTENDED" && failure.dates.length > 0 ? attendedText(failure.dates) : failure.message);
@@ -253,10 +262,10 @@ export function PauseDialog({
     clearError();
     try {
       if (acting.action === "end") {
-        const result = await orgApi.patchPause(acting.pause.id, { last_day: pauseEndDay(today), reason: cancelReason.trim() });
+        const result = await orgApi.patchPause(acting.pause.id, { last_day: pauseEndDay(today), reason: cancelReason.trim(), ...actGate.body });
         onChanged(result.row, "Пауза закончена: с сегодняшнего дня за уроки снова нужно платить");
       } else {
-        const result = await orgApi.voidPause(acting.pause.id, cancelReason.trim());
+        const result = await orgApi.voidPause(acting.pause.id, cancelReason.trim(), { confirmDebts: actGate.body.confirmDebts });
         onChanged(result.row, "Пауза снята");
       }
       setCancelReason("");
@@ -265,6 +274,7 @@ export function PauseDialog({
       if (pauseGroups(fresh, today, participating).cards.length === 0) { setActing(null); onClose(); return; }
       setActing(null);
     } catch (cause) {
+      if (actGate.take(cause)) return;
       const failure = logicaError(cause, "Не удалось изменить паузу");
       // REASON_REQUIRED: money is affected, the reason field opens; PAUSE_RANGE (a day older than 30 days) says so inline
       setErrorClosed(periodClosedOf(cause));
@@ -331,8 +341,10 @@ export function PauseDialog({
             <OtherGroupsRows answer={answer} testId="pause-act-effects" />
           </PauseMoneyBox>
         )}
+        {actPreview?.status === "ready" && <IssuedDebtSection block={actGate.issued} changedMessage={actGate.changedMessage} />}
         {actPreview?.status === "failed" && (actPreview.closed
           ? <PeriodClosedNotice purpose="pause" info={actPreview.closed} onReopened={() => setActNonce((value) => value + 1)} />
+          : actPreview.needsRight ? <IssuedRefusal message={actPreview.message} />
           : <p role="alert" data-testid="pause-act-effects" className="text-sm font-medium text-rose-700">{actPreview.message}{actPreview.retry && <> {retryButton(() => setActNonce((value) => value + 1))}</>}</p>)}
         <div>
           <label htmlFor="pause-act-reason" className={PRICE_LABEL}>Причина <span className="font-normal text-slate-500">(обязательно)</span></label>
@@ -341,7 +353,7 @@ export function PauseDialog({
         {errorNode}
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button type="button" onClick={() => void finish()} disabled={busy || actPreview?.status === "loading" || blocked} loading={busy} variant="primary" size="md" data-testid="pause-act-confirm" className="w-full sm:w-auto">
-            {action === "end" ? PAUSE_END_CONFIRM_LABEL : voidLabelOf(pause)}
+            {actGate.label(action === "end" ? PAUSE_END_CONFIRM_LABEL : voidLabelOf(pause))}
           </Button>
           <Button type="button" onClick={backFromAction} disabled={busy} variant="secondary" size="md" data-testid="pause-act-back" className="w-full sm:w-auto">Назад</Button>
         </div>
@@ -415,7 +427,7 @@ export function PauseDialog({
         </div>
       </div>
       {refusalText
-        ? <div data-testid="pause-calc" className="-mt-2"><p role="alert" className="text-sm font-medium text-rose-700">{refusalText}</p></div>
+        ? <div data-testid="pause-calc" className="-mt-2">{calcFailure?.needsRight ? <IssuedRefusal message={refusalText} /> : <p role="alert" className="text-sm font-medium text-rose-700">{refusalText}</p>}</div>
         : !calcZone && !problem && <p className="-mt-2 text-xs text-slate-600" data-testid="pause-hint">{PAUSE_FORM_HINT}</p>}
 
       <div>
@@ -439,6 +451,7 @@ export function PauseDialog({
               {calcTail.map((line) => <p key={line} className="text-xs text-slate-700">{line}</p>)}
               <OtherGroupsRows answer={calc} testId="pause-other-groups" />
             </PauseMoneyBox>
+            <IssuedDebtSection block={formGate.issued} changedMessage={formGate.changedMessage} />
             {warnings.length > 0 && (
               <div className="space-y-2" data-testid="pause-warnings">
                 {warnings.map((line) => (
@@ -468,10 +481,10 @@ export function PauseDialog({
       busy={busy}
       initialFocus="dialog"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={showForm ? (
+      footer={acting ? undefined : showForm ? (
         // UX pack №12 / rule 3: the pause can be set - blue; the main button names the action; off - with the line «почему» only while the server counts (a refusal stands in the form in the server's words)
         <ConfirmFooter
-          primary="Поставить на паузу"
+          primary={formGate.label("Поставить на паузу")}
           submitFor="pause-form"
           busy={busy && acting === null}
           disabled={busy || !ready || checking || calcFailure !== null}

@@ -8,6 +8,7 @@
  * preview) are the server's; everything else is arranged here.  Pure: no React, no network.
  */
 import { MONTHS_NOMINATIVE } from "./ru-calendar";
+import { lessonNotMarkedOf, type LessonNotMarked } from "./lesson-not-marked";
 import { formatMoneyInput, formatSignedMoney, NBSP, tidyMoneyText } from "./money-format";
 import {
   formatDateRu,
@@ -165,6 +166,8 @@ export interface OpeningIn {
 export interface OpeningPut extends OpeningIn {
   note?: string | null;
   reason?: string | null;
+  /** LEDGER-FREEZE Б1: the debts the person saw in the block of the dry run. */
+  confirmDebts?: Array<{ membershipId: string; debt: number }>;
 }
 
 export interface OpeningSaved {
@@ -712,6 +715,8 @@ export interface LeaveMembership {
 export interface LeavePreview {
   as_of: string;
   memberships: LeaveMembership[];
+  /** LEDGER-FREEZE Б3: a lesson that has begun is not marked - the probe says it (the save refuses with 409 `LESSON_NOT_MARKED`); null: nothing stops the leave (an older server sends nothing). */
+  lessonNotMarked?: LessonNotMarked | null;
 }
 
 export interface SettleItem {
@@ -738,6 +743,7 @@ export function normalizeLeavePreview(raw: unknown): LeavePreview {
   const data = (raw ?? {}) as Partial<LeavePreview>;
   return {
     as_of: String(data.as_of ?? ""),
+    lessonNotMarked: lessonNotMarkedOf((raw as { lessonNotMarked?: unknown } | null | undefined)?.lessonNotMarked),
     memberships: arr<LeaveMembership>(data.memberships).map((item) => ({
       membership_id: String(item.membership_id),
       group_id: String(item.group_id),

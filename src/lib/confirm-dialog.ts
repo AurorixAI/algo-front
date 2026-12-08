@@ -1,3 +1,4 @@
+import type { IssuedBlock } from "./issued-debt";
 /**
  * WB-P5 (F-A20): the platform's own «are you sure?» - a promise-returning question that replaces the browser's `confirm()`
  * (a native box is blocked in iOS home-screen apps and in in-app browsers, where it either never asks or silently
@@ -25,6 +26,8 @@ export interface ConfirmRequest {
   footnote?: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  /** LEDGER-FREEZE Б1: the debt the action leaves where money was handed out - the host draws the common block `IssuedDebtBlock` under the sentence. */
+  issued?: IssuedBlock | null;
   /** `danger` (red button) for something that cannot be undone; default `primary`. */
   tone?: "primary" | "danger";
   /** A way to the place where the thing is fixed (UX pack №18: «Открыть журнал»); the question is answered «no» when it is followed. */

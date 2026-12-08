@@ -19,6 +19,9 @@ import { orgApi } from "@/lib/api";
 import { effectsAllowConfirm } from "@/lib/money-preview";
 import { useMoneyPreview } from "@/lib/use-money-preview";
 import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
+import { IssuedDebtSection } from "@/components/money/issued-debt-block";
+import { useIssuedGate } from "@/lib/use-issued-gate";
+import type { ConfirmDebt, IssuedBlock } from "@/lib/issued-debt";
 
 /**
  * What the dialog is about: one excuse, or (bulk) several; `noteMode` says whether a note can / must be typed.
@@ -42,6 +45,7 @@ export function ExcuseDecisionDialog({
   target,
   busy,
   error = null,
+  conflict = null,
   onClose,
   onSubmit,
 }: {
@@ -50,9 +54,11 @@ export function ExcuseDecisionDialog({
   busy: boolean;
   /** Why the last attempt failed (shown inside the dialog, which stays open); null when there is nothing to say. */
   error?: string | null;
+  /** LEDGER-FREEZE Б1: the 409 «список долгов изменился» the page caught - the FRESH block and the sentence of the server; the dialog shows it and sends the new list. */
+  conflict?: { block: IssuedBlock; message: string } | null;
   onClose: () => void;
   /** Sends the decision; the page closes the dialog itself when the server accepted it. */
-  onSubmit: (note: string) => Promise<void>;
+  onSubmit: (note: string, body?: { confirmDebts?: ConfirmDebt[] }) => Promise<void>;
 }) {
   const [note, setNote] = useState("");
   // The state `busy` arrives a render later than the second click of a double click: a ref closes that gap.
@@ -69,6 +75,7 @@ export function ExcuseDecisionDialog({
     single ? `${single.id}|${single.status}|${decision}` : null,
     (signal) => orgApi.reviewAttendanceExcuse(single!.id, { decision, expected_status: single!.status }, { dryRun: true, signal }),
   );
+  const gate = useIssuedGate(single ? `${single.id}|${single.status}|${decision}` : null, preview.status === "ready" ? preview.answer : null, conflict);
   const moneyReady = !single || effectsAllowConfirm(preview);
   const canSubmit = canSubmitExcuseDecision(noteMode, note, busy) && moneyReady;
   const count = target?.items.length ?? 1;
@@ -79,7 +86,7 @@ export function ExcuseDecisionDialog({
     if (!target || sending.current || !canSubmit) return;
     sending.current = true;
     try {
-      await onSubmit(excuseNoteToSend(noteMode, note));
+      await onSubmit(excuseNoteToSend(noteMode, note), gate.body);
     } finally {
       sending.current = false;
     }
@@ -95,7 +102,7 @@ export function ExcuseDecisionDialog({
       footer={(
         // UX pack №11 / rule 3: the main button names the action («Подтвердить пропуск», «Отклонить 3 пропуска»); a decision can be reset - blue; off - with the line «почему»
         <ConfirmFooter
-          primary={decisionLabel}
+          primary={gate.label(decisionLabel)}
           onPrimary={() => void submit()}
           busy={busy}
           disabled={!canSubmit}
@@ -111,6 +118,7 @@ export function ExcuseDecisionDialog({
         <>
           <ExcuseDecisionBody items={target.items} decision={target.decision} serverBlock={Boolean(single)} />
           {single && <MoneyEffectsBlock preview={preview} onRetry={retry} className="mt-3" />}
+          {single && <div className="mt-3"><IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} /></div>}
           {noteMode !== "none" && (
             <div className="space-y-1.5 pb-2 pt-3">
               <label htmlFor="excuse-decision-note" className="block text-xs font-medium text-slate-600">

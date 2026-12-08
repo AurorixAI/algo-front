@@ -19,6 +19,9 @@ import {
 } from "@/lib/payments-logica";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
+import { IssuedDebtSection, IssuedRefusal } from "@/components/money/issued-debt-block";
+import { useIssuedGate } from "@/lib/use-issued-gate";
+import { isIssuedNeedsRight, refusalWords } from "@/lib/issued-debt";
 import { Modal } from "@/components/ui/modal";
 import { Notice } from "@/components/ui/notice";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -64,6 +67,9 @@ export function OpeningBalanceDialog({
   const [overPayments, setOverPayments] = useState<string | null>(null);
   const [understoodKey, setUnderstoodKey] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
+  /** LEDGER-FREEZE Б1: the answer of the dry run (its `issued` is the debt to confirm) and the refusal of a role without the money right (amber, the save stays off). */
+  const [dryAnswer, setDryAnswer] = useState<unknown>(null);
+  const [noRight, setNoRight] = useState<string | null>(null);
   const sequence = useRef(createRequestSequence());
 
   // The note of the live record is not in the row: read it when the dialog opens.
@@ -100,18 +106,22 @@ export function OpeningBalanceDialog({
     if (problem || (empty && !opening) || unchanged) {
       setImpact(null);
       setOverPayments(null);
+      setDryAnswer(null);
+      setNoRight(null);
       setChecking(false);
       return () => { sequence.current.next(); };
     }
     setChecking(true);
     const timer = setTimeout(() => {
       orgApi.putOpeningBalance(membershipId, buildOpeningPut({ ...values, reason: "" }), { dryRun: true })
-        .then((result) => { if (sequence.current.isCurrent(token)) { setImpact(result.impact); setOverPayments((result.warnings ?? []).find((warning) => warning.code === "OPENING_OVER_PAYMENTS")?.message ?? null); setChecking(false); } })
+        .then((result) => { if (sequence.current.isCurrent(token)) { setDryAnswer(result); setNoRight(null); setImpact(result.impact); setOverPayments((result.warnings ?? []).find((warning) => warning.code === "OPENING_OVER_PAYMENTS")?.message ?? null); setChecking(false); } })
         .catch((cause) => {
           if (!sequence.current.isCurrent(token)) return;
           setImpact(null);
           setOverPayments(null);
+          setDryAnswer(null);
           setChecking(false);
+          if (isIssuedNeedsRight(cause)) { setNoRight(refusalWords(cause)); return; }
           // A refusal of the dry run (range, a transfer) is the answer the owner needs now.
           const failure = logicaError(cause);
           if (failure.code !== "REASON_REQUIRED") setError(failure.message);
@@ -129,10 +139,11 @@ export function OpeningBalanceDialog({
     setBusy(true);
     setError(null);
     try {
-      const result = await orgApi.putOpeningBalance(membershipId, buildOpeningPut(values));
+      const result = await orgApi.putOpeningBalance(membershipId, { ...buildOpeningPut(values), ...gate.body });
       onSaved(result.row, result.opening === null);
       onClose();
     } catch (cause) {
+      if (gate.take(cause)) return;          // 409 «список долгов изменился»: the fresh block, the window stays open
       const failure = logicaError(cause, "Не удалось сохранить остаток");
       setError(failure.code === "REASON_REQUIRED" ? `${failure.message}. Укажите причину ниже.` : failure.message);
     } finally {
@@ -140,6 +151,7 @@ export function OpeningBalanceDialog({
     }
   };
 
+  const gate = useIssuedGate(key, dryAnswer);
   const lines = openingImpactLines(impact);
   const needsTick = overPayments !== null && !checking && !problem;
   const understood = understoodKey === key;
@@ -152,7 +164,7 @@ export function OpeningBalanceDialog({
       onClose={onClose}
       busy={busy}
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={removing ? "Убрать остаток" : "Сохранить"} tone={removing ? "danger" : "primary"} submitFor="opening-form" busy={busy} disabled={Boolean(problem) || unchanged || (empty && !opening) || (needsTick && !understood)} why={problem ? String(problem) : unchanged ? "Измените остаток, чтобы сохранить" : needsTick && !understood ? null : "Заполните остаток"} whyId="opening-why" onCancel={onClose} testId="opening-save" />}
+      footer={<ConfirmFooter primary={gate.label(removing ? "Убрать остаток" : "Сохранить")} tone={removing ? "danger" : "primary"} submitFor="opening-form" busy={busy} disabled={noRight !== null || Boolean(problem) || unchanged || (empty && !opening) || (needsTick && !understood)} why={problem ? String(problem) : unchanged ? "Измените остаток, чтобы сохранить" : needsTick && !understood ? null : "Заполните остаток"} whyId="opening-why" onCancel={onClose} testId="opening-save" />}
     >
       <form id="opening-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-4 pb-2" noValidate>
         <OpeningBalanceFields
@@ -184,6 +196,9 @@ export function OpeningBalanceDialog({
             {checking ? <p className="inline-flex items-center gap-1.5 text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" />Считаем…</p> : lines.map((line) => <p key={line}>{line}</p>)}
           </div>
         )}
+
+        {noRight !== null && <IssuedRefusal message={noRight} />}
+        {!checking && !problem && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} />}
 
         {needsTick && (
           <div className="space-y-2" data-testid="opening-over-payments">

@@ -10,6 +10,7 @@
  * `paid_until = accounting start - 1` is a REAL opening («на начало долга нет»): it is written, and the row stops being «не заполнено».
  */
 import { MONTHS_NOMINATIVE } from "./ru-calendar";
+import { conflictBlockOf, issuedOf, type IssuedBlock } from "./issued-debt";
 import { formatPrice, plannedPriceOf, priceLabelOf, priceNotInForceText, type GroupPriceScheduled, type PriceInfo } from "./group-price";
 import {
   formatDateRu,
@@ -182,6 +183,8 @@ export interface OpeningBatchPreview {
   impact: OpeningBatchImpact;
   needs_reason: string[];
   items: OpeningItemResult[];
+  /** LEDGER-FREEZE Б1: «Появится долг N сум» - the debts the batch leaves where money was handed out; null / absent when there are none. */
+  issued?: IssuedBlock | null;
 }
 
 export interface OpeningBatchApplied {
@@ -375,6 +378,7 @@ export function normalizePreview(raw: Raw | null | undefined): OpeningBatchPrevi
     impact: normalizeImpact(raw?.impact),
     needs_reason: list<unknown>(raw?.needs_reason).map(String),
     items: list<Raw>(raw?.items).map(normalizeItem),
+    issued: issuedOf(raw?.issued),
   };
 }
 
@@ -1090,6 +1094,8 @@ export type OpeningsFailure =
   | { kind: "reason"; ids: string[]; message: string }
   | { kind: "too_many_rows"; message: string }
   | { kind: "denied"; message: string }
+  /** LEDGER-FREEZE Б1: 409 `ISSUED_DEBTS_REQUIRED` / `ISSUED_DEBTS_CHANGED` - the FRESH block; the window shows it and asks again. */
+  | { kind: "debts"; block: IssuedBlock; message: string }
   | { kind: "other"; code: string | null; message: string };
 
 export const STALE_FRESH_NOTE = "Остальные ваши правки сохранены — проверьте и сохраните ещё раз.";
@@ -1108,6 +1114,8 @@ export function classifyOpeningsError(error: unknown, fallback = "Не удал�
   const known = code ? OPENINGS_ERROR_TEXT[code] : undefined;
   // Money-2 R3c Г1: a 403 in the server's own words - not «no access to money»: the page stays, the text says who may
   if (code === OPENING_OWNER_ONLY_CODE) return { kind: "other", code, message: serverMessage || OPENING_LOCKED_TEXT };
+  const debts = conflictBlockOf(error);
+  if (debts) return { kind: "debts", block: debts.block, message: debts.message };
   if (e.status === 403) return { kind: "denied", message: "Нет доступа к оплатам. Доступ даёт владелец центра в настройках." };
   switch (code) {
     case "STALE_ITEMS": {

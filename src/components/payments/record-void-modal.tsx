@@ -12,6 +12,9 @@ import { useDialogAction } from "@/lib/use-dialog-action";
 import { useMoneyPreview } from "@/lib/use-money-preview";
 import { effectsAllowConfirm, effectsWhyOffBesideBlock, isStaleRefusal, REFRESH_LABEL } from "@/lib/money-preview";
 import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
+import { IssuedDebtSection } from "@/components/money/issued-debt-block";
+import { useIssuedGate } from "@/lib/use-issued-gate";
+import { conflictBlockOf, type ConfirmDebt } from "@/lib/issued-debt";
 import { Modal } from "@/components/ui/modal";
 import { Notice } from "@/components/ui/notice";
 
@@ -29,7 +32,7 @@ export interface VoidTarget {
   /** The words of a failure that has none of its own (the server's sentence comes first): «Не удалось отменить оплату». */
   failure?: string;
   /** `expected`: the debt / the advance the window SHOWED (Money-1 V1); absent for the cancel of a payment, which has no such check. */
-  run: (reason: string, expected?: number) => Promise<void>;
+  run: (reason: string, expected?: number, body?: { confirmDebts?: ConfirmDebt[] }) => Promise<void>;
   /** Money-1 Г: the dry run of this cancel (`?dry_run=true`) - the window shows «Что изменится» from the server's own sentence and its button waits for it.  Absent: the window says nothing about other money. */
   preview?: (signal: AbortSignal) => Promise<unknown>;
   /** The number the window shows and the server checks (debt for a write-off, advance for a refund). */
@@ -57,6 +60,8 @@ export function RecordVoidModal({ target, onClose }: { target: VoidTarget | null
 
   const { preview, retry } = useMoneyPreview(target?.preview ? target.key : null, (signal) => target!.preview!(signal));
   const waits = Boolean(target?.preview) && !effectsAllowConfirm(preview);
+  // LEDGER-FREEZE Б1: the money handed out - the block of the dry run (`issued`), the fresh block of a 409, the list the save carries
+  const gate = useIssuedGate(target?.key ?? null, preview.status === "ready" ? preview.answer : null);
 
   const change = target?.expectedKind ? balanceChangeOf(error, target.expectedKind) : null;
   const voided = alreadyVoidedText(error) ?? (preview.status === "failed" ? alreadyVoidedText(preview.error) : null);      // the dry run found it already cancelled: said at once
@@ -68,7 +73,7 @@ export function RecordVoidModal({ target, onClose }: { target: VoidTarget | null
     if (!target || busy || waits) return;
     const problem = validateReason(reason);
     if (problem) { setTouched(true); if (reason.trim().length >= REASON_MIN) setError(new Error(problem)); return; }
-    if (await run(() => target.run(reason.trim(), expected))) onClose();
+    if (await run(() => target.run(reason.trim(), expected, gate.body), (cause) => { gate.take(cause); })) onClose();
   };
 
   const explain = Array.isArray(target?.explain) ? target?.explain : target?.explain ? [target.explain] : [];
@@ -87,13 +92,14 @@ export function RecordVoidModal({ target, onClose }: { target: VoidTarget | null
         <ConfirmFooter primary={null} cancelLabel={REFRESH_LABEL} onCancel={() => { target?.onStale?.(); onClose(); }} />
       ) : (
         // red: cancelling a payment / a write-off cannot be undone for the money (UX pack, rule 3); the secondary button is «Не отменять»
-        <ConfirmFooter primary={target?.action ?? ""} submitFor="record-void-form" tone={target?.tone ?? "danger"} busy={busy} disabled={change !== null || waits} why={waits ? effectsWhyOffBesideBlock(preview) : null} whyId="record-void-why" onCancel={onClose} />
+        <ConfirmFooter primary={gate.label(target?.action ?? "")} submitFor="record-void-form" tone={target?.tone ?? "danger"} busy={busy} disabled={change !== null || waits} why={waits ? effectsWhyOffBesideBlock(preview) : null} whyId="record-void-why" onCancel={onClose} />
       )}
     >
       <form id="record-void-form" onSubmit={(event) => { event.preventDefault(); event.stopPropagation(); void submit(); }} className="space-y-2 pb-2" noValidate>
         <ReasonField id="record-void-reason" value={reason} onChange={(next) => { setReason(next); setError(null); }} required error={reasonFieldError(reason, touched)} onBlur={() => setTouched(reason.length > 0)} autoFocus maxLength={REASON_MAX} />
         {explain.map((text, index) => <p key={index} className="text-xs text-slate-600">{text}</p>)}
         {target?.preview && voided === null && <MoneyEffectsBlock preview={preview} onRetry={retry} serverText className="mt-1" />}
+        {voided === null && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} />}
         {voided !== null && <Notice variant="info" compact testId="already-voided">{voided}</Notice>}
         {change && (
           <BalanceChangedNotice
@@ -104,7 +110,7 @@ export function RecordVoidModal({ target, onClose }: { target: VoidTarget | null
             onClose={() => { target?.onStale?.(); onClose(); }}
           />
         )}
-        {voided === null && !change && <DialogError error={error} closed={closed} text={(cause) => payError(cause, target?.failure ?? "Не удалось отменить").message} onReopened={() => setError(null)} />}
+        {voided === null && !change && <DialogError error={conflictBlockOf(error) ? null : error} closed={closed} text={(cause) => payError(cause, target?.failure ?? "Не удалось отменить").message} onReopened={() => setError(null)} />}
       </form>
     </Modal>
   );

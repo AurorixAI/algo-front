@@ -208,6 +208,8 @@ export interface GroupPriceRequest {
   /** Money-1 V3: «Исправляю опечатку» - a price backdated although the students have payments (with the reason, 3..200). */
   correction?: boolean;
   correction_reason?: string;
+  /** LEDGER-FREEZE Б1: the debts the person saw in the block «Появится долг» of the dry run. */
+  confirmDebts?: Array<{ membershipId: string; debt: number }>;
 }
 
 export interface PriceOverrideRow {
@@ -251,6 +253,8 @@ export interface PriceOverrideRequest {
   confirm_unusual?: boolean;
   correction?: boolean;
   correction_reason?: string;
+  /** LEDGER-FREEZE Б1: the debts the person saw in the block «Появится долг» of the dry run. */
+  confirmDebts?: Array<{ membershipId: string; debt: number }>;
 }
 
 /** The individual price handed over together with an enrolment (`price_override` of the add / bulk requests). */

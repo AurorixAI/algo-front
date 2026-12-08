@@ -41,6 +41,7 @@ import {
   type PayrollSettings,
 } from "@/lib/payroll";
 import type { PaymentSettingsUpdate } from "@/lib/payments";
+import { confirmDebtsBody, conflictBlockOf, issuedOfAnswer, type IssuedBlock } from "@/lib/issued-debt";
 import { ACCOUNTING_START_MIN, accountingStartImpactLines, accountingStartOpeningsToReview, formatDateRu, formatMoney, isIsoDate } from "@/lib/payments";
 import { usePaymentsSummary } from "@/lib/payments-summary";
 import { AccountingStartLine } from "@/components/payments/accounting-start-line";
@@ -89,7 +90,7 @@ const numberInputClasses = `${inputClasses} !w-24`;
 
 /** `formError`: the refusal is the check of the form (nothing was sent), not an answer of the server. */
 /** `code`: the code of the refusal of the server (`REGIME_PREVIEW_STALE`, ...), when it sent one. */
-type SaveState = { saving: boolean; saved: boolean; error: string | null; formError?: boolean; code?: string | null };
+type SaveState = { saving: boolean; saved: boolean; error: string | null; formError?: boolean; code?: string | null; /** LEDGER-FREEZE Б1: the FRESH block of a 409 «список долгов изменился» (its sentence is `error`). */ issued?: IssuedBlock | null };
 const IDLE_SAVE: SaveState = { saving: false, saved: false, error: null };
 
 /**
@@ -161,7 +162,8 @@ function usePaymentSettingsDraft(enabled: boolean) {
       void refreshSummary(true, { recheck: true });
       return true;
     } catch (e: any) {
-      setSave(scope, { saving: false, saved: false, error: e.message || "Ошибка сохранения", code: e.code ?? null });
+      const debts = conflictBlockOf(e);
+      setSave(scope, { saving: false, saved: false, error: e.message || "Ошибка сохранения", code: e.code ?? null, ...(debts ? { issued: debts.block } : {}) });
       return false;
     }
   };
@@ -268,7 +270,7 @@ const shownModels = PAYMENT_MODEL_ORDER.map((key) => PAYMENT_MODELS.find((option
 function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDraft; onNotify: (text: string) => void }) {
   const { form, loaded, saves } = draft;
   const accountingChanged = Boolean(form.accounting_start_date) && form.accounting_start_date !== loaded.accounting_start_date;
-  const [impact, setImpact] = useState<{ date: string; lines: string[]; toReview: number; error: string | null } | null>(null);
+  const [impact, setImpact] = useState<{ date: string; lines: string[]; toReview: number; error: string | null; issued: IssuedBlock | null } | null>(null);
   // What a new start of the accounting changes (the dry run of the server): asked once the owner stops typing the date.
   useEffect(() => {
     const date = form.accounting_start_date;
@@ -276,13 +278,16 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
     let cancelled = false;
     const timer = setTimeout(() => {
       orgApi.previewPaymentSettings({ accounting_start_date: date })
-        .then((answer) => { if (!cancelled) setImpact({ date, lines: accountingStartImpactLines(answer.impact), toReview: accountingStartOpeningsToReview(answer.impact), error: null }); })
+        .then((answer) => { if (!cancelled) setImpact({ date, lines: accountingStartImpactLines(answer.impact), toReview: accountingStartOpeningsToReview(answer.impact), error: null, issued: issuedOfAnswer(answer) }); })
         // The server refuses a date later than the earliest payment («Есть оплаты до этой даты: …») or before 2020: its sentence goes under the field.
-        .catch((cause) => { if (!cancelled) setImpact({ date, lines: [], toReview: 0, error: cause instanceof Error ? cause.message : "Не удалось проверить дату" }); });
+        .catch((cause) => { if (!cancelled) setImpact({ date, lines: [], toReview: 0, error: cause instanceof Error ? cause.message : "Не удалось проверить дату", issued: null }); });
     }, 400);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [accountingChanged, form.accounting_start_date]);
   const state = saves.payments;
+  // LEDGER-FREEZE Б1: the block of the dry run of a new start (or the fresh one after a 409) - «Сохранить и подтвердить долг» sends the list the person saw
+  const shownIssued = accountingChanged ? (state.issued ?? (impact && impact.date === form.accounting_start_date ? impact.issued : null)) : null;
+  const confirmExtra: Partial<PaymentSettingsUpdate> = shownIssued ? confirmDebtsBody(shownIssued) : {};
   const model = paymentModelOf(form);
   // F12: a new mode starts for each student from the start of his next period; the dry run says whom it touches and when.
   // the window opens only when the way changes by its MEANING (like the server decides): a leftover of a click through another card is an ordinary change of the section
@@ -291,17 +296,17 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
   // Money-1 B3: «Сохранить» of a change of the mode opens the window that says, per student, what it does (the dry run is asked inside it)
   const [regimeOpen, setRegimeOpen] = useState(false);
   // the window opens clean: a refusal of an earlier attempt is not shown in it
-  const saveSection = () => { if (regimeChanged) { draft.dismiss("payments"); setRegimeOpen(true); } else void draft.save("payments").then(afterSave); };
+  const saveSection = () => { if (regimeChanged) { draft.dismiss("payments"); setRegimeOpen(true); } else void draft.save("payments", confirmExtra).then(afterSave); };
   // the words of the notice about a saved change name WHAT was changed (a way, a day, a size of a package, a return); it goes out at the next change of the form
   const [regimeSaved, setRegimeSaved] = useState<string | null>(null);
   // the day of the calculation the owner looked at goes with the saving: a calculation that went stale is refused by the server
   const confirmRegime = (computedOn: string | null, cancel: boolean) => {
     if (state.saving) return;
     const saved = cancel ? REGIME_CANCEL_COPY.saved : REGIME_WINDOW[regimeChangeKind(regimeDiff)].saved;
-    void draft.save("payments", computedOn ? { preview_computed_on: computedOn } : {}).then(afterSave).then((ok) => { if (ok) { setRegimeOpen(false); setRegimeSaved(saved); } });
+    void draft.save("payments", { ...confirmExtra, ...(computedOn ? { preview_computed_on: computedOn } : {}) }).then(afterSave).then((ok) => { if (ok) { setRegimeOpen(false); setRegimeSaved(saved); } });
   };
   // the server says the way does not change after all (`regime_impact: null`): no window is needed, the section is saved as usual
-  const saveWithoutWindow = () => { setRegimeOpen(false); void draft.save("payments").then(afterSave); };
+  const saveWithoutWindow = () => { setRegimeOpen(false); void draft.save("payments", confirmExtra).then(afterSave); };
   useEffect(() => { setRegimeSaved(null); }, [draft.edits]);
   const patch = (next: Partial<PaymentSettings>) => draft.patch("payments", next);
   const choose = (key: PaymentModel) => patch(paymentModelPatch(key));
@@ -317,6 +322,7 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
       onSave={saveSection}
       saving={state.saving}
       saved={state.saved}
+      saveText={shownIssued ? "Сохранить и подтвердить долг" : undefined}
     >
       <RegimeChangeDialog open={regimeOpen} changes={regimeDiff} body={saveBody} newIsPackage={model === "lessons"} saving={state.saving} error={state.error} errorKind={state.formError ? "form" : "server"} errorCode={state.code} onConfirm={confirmRegime} onNoImpact={saveWithoutWindow} onClose={() => setRegimeOpen(false)} />
       <AccountingStartLine
@@ -328,6 +334,9 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
         minDate={ACCOUNTING_START_MIN}
         formatDate={formatDateRu}
         inputClassName={inputClasses}
+        bounds={loaded.accounting_start_bounds ?? null}
+        issued={shownIssued}
+        issuedMessage={state.issued ? state.error : null}
       />
 
       <fieldset>
@@ -433,7 +442,7 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
       {regimeSaved && <Notice variant="info" testId="regime-saved" role="status">{regimeSaved}</Notice>}
       <PaymentsHistory refreshKey={loaded.updated_at ?? ""} />
 
-      {state.error && !regimeOpen && (
+      {state.error && !state.issued && !regimeOpen && (
         <p role="alert" className="rounded-xl border border-rose-100 bg-rose-50 p-3 text-sm font-medium text-rose-700">{state.error}</p>
       )}
     </SettingsSection>

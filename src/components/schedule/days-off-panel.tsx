@@ -13,6 +13,9 @@ import { substitutionsPathFor } from "@/lib/substitutions";
 import { useAuthStore } from "@/lib/store";
 import { DAY_OFF_TITLE, DayOffDialog, DayOffLessonList } from "./day-off-dialog";
 import { Button } from "@/components/ui/button";
+import { IssuedDebtSection, IssuedRefusal } from "@/components/money/issued-debt-block";
+import { useIssuedGate } from "@/lib/use-issued-gate";
+import { isIssuedNeedsRight, refusalWords } from "@/lib/issued-debt";
 
 /** The lines «28.10 · 10:00 · Группа — была замена: Имя Ф.» of the lessons that came back without their substitute, by date and time. */
 function notRestoredLines(result: Pick<DayOffVoided, "restored" | "warnings">): Array<{ key: string; text: string }> {
@@ -64,15 +67,19 @@ function VoidDialog({ day, onClose, onDone }: { day: DayOffOut | null; onClose: 
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);        // a second press in the same tick sees the state of the first one (rule 27)
   const [error, setError] = useState<string | null>(null);
+  // LEDGER-FREEZE Б1: the debt the cancel leaves where money was handed out (the dry run), the fresh block of a 409, the refusal of a role without the money right
+  const [noRight, setNoRight] = useState<string | null>(null);
+  const gate = useIssuedGate(day?.id ?? null, plan);
 
   useEffect(() => {
     setPlan(null);
+    setNoRight(null);
     setError(null);
     if (!day) return undefined;
     let cancelled = false;
     orgApi.voidDayOff(day.id, true)
       .then((answer) => { if (!cancelled) setPlan(answer); })
-      .catch((cause) => { if (!cancelled) setError(cause instanceof Error ? cause.message : "Не удалось проверить уроки"); });
+      .catch((cause) => { if (cancelled) return; if (isIssuedNeedsRight(cause)) setNoRight(refusalWords(cause)); else setError(cause instanceof Error ? cause.message : "Не удалось проверить уроки"); });
     return () => { cancelled = true; };
   }, [day]);
 
@@ -82,9 +89,10 @@ function VoidDialog({ day, onClose, onDone }: { day: DayOffOut | null; onClose: 
     setBusy(true);
     setError(null);
     try {
-      onDone(await orgApi.voidDayOff(day.id));
+      onDone(await orgApi.voidDayOff(day.id, false, gate.body.confirmDebts));
       onClose();
     } catch (cause) {
+      if (gate.take(cause)) return;          // 409 «список долгов изменился»: the fresh block, the window stays open
       setError(cause instanceof Error ? cause.message : "Не удалось отменить выходной");
     } finally {
       sending.current = false;
@@ -102,12 +110,14 @@ function VoidDialog({ day, onClose, onDone }: { day: DayOffOut | null; onClose: 
       footerClassName={CONFIRM_FOOTER_CLASS}
       footer={(
         // the main button is «Отменить выходной» (UX pack №12): the secondary one is «Закрыть» (LESSON-TAILS ЭФ11: nothing is cancelled by it); off - with the line «почему»
-        <ConfirmFooter primary="Отменить выходной" onPrimary={() => void submit()} busy={busy} disabled={!plan} why="Проверяем уроки…" whyId="day-off-void-why" onCancel={onClose} cancelLabel="Закрыть" testId="day-off-void-apply" />
+        <ConfirmFooter primary={gate.label("Отменить выходной")} onPrimary={() => void submit()} busy={busy} disabled={!plan || noRight !== null} why="Проверяем уроки…" whyId="day-off-void-why" onCancel={onClose} cancelLabel="Закрыть" testId="day-off-void-apply" />
       )}
     >
       <div className="space-y-3 pb-2" aria-live="polite">
-        {!plan && !error && <p className="flex items-center gap-1.5 text-sm text-slate-600"><Loader2 className="h-3.5 w-3.5 animate-spin" />Проверяем уроки…</p>}
+        {!plan && !error && noRight === null && <p className="flex items-center gap-1.5 text-sm text-slate-600"><Loader2 className="h-3.5 w-3.5 animate-spin" />Проверяем уроки…</p>}
         {plan && <VoidPlanBody plan={plan} />}
+        {plan && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} />}
+        {noRight !== null && <IssuedRefusal message={noRight} />}
         {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
       </div>
     </Modal>

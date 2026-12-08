@@ -30,6 +30,7 @@ import {
   orgApi,
   type StudentInGroup,
 } from "@/lib/api";
+import { conflictBlockOf, type ConfirmDebt, type IssuedBlock } from "@/lib/issued-debt";
 import {
   formatBusinessDate,
   formatWeekdayDate,
@@ -124,7 +125,7 @@ import { useSubstitutionBadge } from "@/lib/substitution-badge";
 import { DECIDE_WAITING_LABEL, WAITING_CANCEL_LABEL } from "@/lib/payf";
 import { ReconcileLessonDialog, type ReconcileTarget } from "@/components/groups/reconcile-lesson-dialog";
 import { UndoDecisionDialog, type UndoDecisionTarget } from "@/components/groups/undo-decision-dialog";
-import { confirmExcuseReset } from "@/components/attendance/confirm-excuse-reset";
+import { resetExcuseConfirmed } from "@/components/attendance/confirm-excuse-reset";
 import { useClosedMonthDialog } from "@/components/money/closed-month-dialog";
 import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
 import { PeriodClosedNotice } from "@/components/money/period-closed-notice";
@@ -494,7 +495,7 @@ export function GroupAttendanceJournal({
   const [teacherTarget, setTeacherTarget] = useState<LessonTeacherTarget | null>(null);
   // «Подтвердить» / «Отклонить» ask first, like in the «Пропуски» list: the cell it came from rides along with the dialog.
   const [reviewDialog, setReviewDialog] = useState<
-    (ExcuseDecisionTarget & { excuse: AttendanceExcuseInfo; lessonKey: string; studentId: string; error: string | null }) | null
+    (ExcuseDecisionTarget & { excuse: AttendanceExcuseInfo; lessonKey: string; studentId: string; error: string | null; conflict?: { block: IssuedBlock; message: string } | null }) | null
   >(null);
   // An excuse whose decision is on its way: a second click sends nothing.
   const reviewingRef = useRef<Set<string>>(new Set());
@@ -993,6 +994,7 @@ export function GroupAttendanceJournal({
     studentId: string,
     action: ReviewAction,
     note = "",
+    confirmDebts?: ConfirmDebt[],
   ): Promise<string | null> => {
     if (reviewingRef.current.has(excuse.id)) return "Решение уже отправляется";
     reviewingRef.current.add(excuse.id);
@@ -1016,10 +1018,10 @@ export function GroupAttendanceJournal({
       });
     try {
       // Money-1 A3 (I-5): «Сбросить решение» asks first, with the money of this reset (the dry run of the server)
-      if (action === "reset" && !(await confirmExcuseReset(excuse))) return null;
       const item = action === "reset"
-        ? await orgApi.resetAttendanceExcuse(excuse.id, { expected_status: excuse.status })
-        : await orgApi.reviewAttendanceExcuse(excuse.id, { decision: action, expected_status: excuse.status, ...(note ? { note } : {}) });
+        ? await resetExcuseConfirmed(excuse)
+        : await orgApi.reviewAttendanceExcuse(excuse.id, { decision: action, expected_status: excuse.status, ...(note ? { note } : {}), ...(confirmDebts ? { confirmDebts } : {}) });
+      if (!item) return null;          // the person went back at the question of the reset
       patchCell(item);
       void useExcuseBadge.getState().refresh(true);
       // what the decision did to money is told when it touched a pack or a saved sheet (the cell itself shows the decision)
@@ -1027,6 +1029,12 @@ export function GroupAttendanceJournal({
       if (money.details.length > 0) showToast(action === "reset" ? "Решение сброшено" : action === "confirmed" ? "Пропуск подтверждён" : "Пропуск отклонён", money.tone, money.details);
       return null;
     } catch (error) {
+      // LEDGER-FREEZE Б1: the list of debts changed (or was not confirmed): the dialog shows the FRESH block, the person confirms the new list
+      const debts = conflictBlockOf(error);
+      if (debts) {
+        setReviewDialog((current) => (current && current.excuse.id === excuse.id ? { ...current, conflict: debts } : current));
+        return debts.message || "Список долгов изменился";
+      }
       const changed = excuseChange(error);
       const closed = action === "reset" ? periodClosedOf(error) : null;
       if (closed) {
@@ -1102,12 +1110,13 @@ export function GroupAttendanceJournal({
     if (opener) window.setTimeout(() => { if (document.contains(opener)) opener.focus(); }, 0);
   };
 
-  const submitReviewDialog = async (note: string) => {
+  const submitReviewDialog = async (note: string, body?: { confirmDebts?: ConfirmDebt[] }) => {
     if (!reviewDialog) return;
     const { excuse, lessonKey, studentId, decision } = reviewDialog;
-    setReviewDialog((current) => (current ? { ...current, error: null } : current));
-    const error = await sendReview(excuse, lessonKey, studentId, decision, note);
-    if (error) setReviewDialog((current) => (current ? { ...current, error } : current));
+    setReviewDialog((current) => (current ? { ...current, error: null, conflict: null } : current));
+    const error = await sendReview(excuse, lessonKey, studentId, decision, note, body?.confirmDebts);
+    // a 409 with a block: its sentence stands in the block (amber), not in red
+    if (error) setReviewDialog((current) => (current ? { ...current, error: current.conflict ? null : error } : current));
     else closeReviewDialog();
   };
 
@@ -2263,6 +2272,7 @@ export function GroupAttendanceJournal({
         target={reviewDialog}
         busy={reviewDialog ? reviewBusyId === reviewDialog.excuse.id : false}
         error={reviewDialog?.error ?? null}
+        conflict={reviewDialog?.conflict ?? null}
         onClose={closeReviewDialog}
         onSubmit={submitReviewDialog}
       />

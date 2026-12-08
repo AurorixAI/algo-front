@@ -9,6 +9,8 @@ import { ModalActions } from "@/components/ui/modal-actions";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
 import { useStaleWindow } from "@/lib/use-transfer-stale";
 import { StaleNotice } from "@/components/money/stale-notice";
+import { LessonNotMarkedNotice, useOpenUnmarked } from "@/components/money/lesson-not-marked-notice";
+import { lessonNotMarkedOfError, type LessonNotMarked } from "@/lib/lesson-not-marked";
 
 /**
  * «Убрать ученика из группы?» with the money: the server says what is left on the account after leaving; the owner chooses per
@@ -36,13 +38,18 @@ export function LeaveStudentDialog({
   const settle = useSettle(() => orgApi.getLeavePreview(groupId, studentId), open, `${groupId}:${studentId}`);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // LEDGER-FREEZE Б3: a lesson that has begun is not marked - the probe says it, the save refuses with the same words (409): the plaque, the main button leads to the lesson
+  const [refusedSave, setRefusedSave] = useState<LessonNotMarked | null>(null);
+  useEffect(() => { setRefusedSave(null); }, [open, groupId, studentId]);
+  const notMarked = refusedSave ?? settle.preview?.lessonNotMarked ?? null;
+  const way = useOpenUnmarked(notMarked, onClose);
   const { stale, markStale, clearStale } = useStaleWindow();
   useEffect(() => { if (open) clearStale(); }, [open, groupId, studentId, clearStale]);
 
   const legacy = Boolean(settle.failure?.refused);
 
   const submit = async () => {
-    if (busy) return;
+    if (busy || notMarked) return;
     setError(null);
     clearStale();
     if (legacy) {
@@ -66,8 +73,10 @@ export function LeaveStudentDialog({
       onLeft(leaveToastLines(result, settle.preview.memberships.length > 1 ? names : {}));
       onClose();
     } catch (cause) {
+      const refused = lessonNotMarkedOfError(cause);
       const failure = logicaError(cause, "Не удалось убрать ученика");
-      if (isShownChanged(failure)) { markStale(); settle.reload(); onStale?.(failure.message); }
+      if (refused) setRefusedSave(refused);
+      else if (isShownChanged(failure)) { markStale(); settle.reload(); onStale?.(failure.message); }
       else setError(failure.message);
     } finally {
       setBusy(false);
@@ -84,9 +93,10 @@ export function LeaveStudentDialog({
       notice={stale ? <StaleNotice /> : undefined}
       onClose={onClose}
       busy={busy}
-      footerClassName={MODAL_ACTIONS_FOOTER_CLASS} footer={<ModalActions primary="Убрать из группы" onPrimary={() => void submit()} tone="danger" disabled={busy || !ready} busy={busy} onCancel={onClose} />}
+      footerClassName={MODAL_ACTIONS_FOOTER_CLASS} footer={notMarked ? <ModalActions primary={way.label} onPrimary={way.go} onCancel={onClose} testId="leave-open-lesson" /> : <ModalActions primary="Убрать из группы" onPrimary={() => void submit()} tone="danger" disabled={busy || !ready} busy={busy} onCancel={onClose} />}
     >
       <div className="space-y-3 pb-2">
+        {notMarked && <LessonNotMarkedNotice value={notMarked} />}
         <SettleStatus loading={settle.loading} failure={settle.failure} onRetry={settle.reload} />
         {settle.preview && !legacy && (
           <SettleBlock preview={settle.preview} choices={settle.choices} onChoice={settle.setChoice} disabled={busy} showGroup={settle.preview.memberships.length > 1} />

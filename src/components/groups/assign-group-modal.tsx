@@ -45,6 +45,10 @@ import { formatMoney } from "@/lib/money-format";
 import { enrolCardTitle, groupNameShown, serverPhraseShown } from "@/lib/enrol-labels";
 import { Modal } from "@/components/ui/modal";
 import { ModalActions } from "@/components/ui/modal-actions";
+import { IssuedDebtSection } from "@/components/money/issued-debt-block";
+import { LessonNotMarkedNotice, useOpenUnmarked } from "@/components/money/lesson-not-marked-notice";
+import { useIssuedGate } from "@/lib/use-issued-gate";
+import { lessonNotMarkedOf, lessonNotMarkedOfError, type LessonNotMarked } from "@/lib/lesson-not-marked";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -131,6 +135,10 @@ export function AssignGroupModal({
   const [priceError, setPriceError] = useState<OwnPriceError | null>(null);
   // Money-2 fix 3: 409 `TRANSFER_SOURCE_GONE` - the words of the server once and one action, «Обновить»
   const [assignmentStale, setAssignmentStale] = useState(false);
+  // LEDGER-FREEZE Б3: a lesson that has begun is not marked - the probe of a transfer says it, the save refuses with the same words (409)
+  const [refusedSave, setRefusedSave] = useState<LessonNotMarked | null>(null);
+  // LEDGER-FREEZE Б1: «Появится долг» of a 409 on an opening balance over a closed stay: the window shows the block, the next press sends the list
+  const issuedGate = useIssuedGate(`${selectedGroupId ?? ""}|${studentId}`, null);
   const moneyAvailable = usePaymentsSummary((state) => state.available);
   const scheduledPrices = useScheduledGroupPrices(open && moneyAvailable && groups.some((g) => g.price_current === null));      // G3M Ф6: a price planned from a day is not «не задана»
   const accountingStart = usePaymentsSummary((state) => state.accountingStart);
@@ -263,7 +271,8 @@ export function AssignGroupModal({
         // T5: the sum the window showed (only with the right to money: without it the server sends no sum)
         // the business day of the probe rides back too: a midnight that passed between the probe and the button is refused by the server
         expected_as_of: isTransfer && moneyAvailable ? asOfOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null) : null,
-        expected_carried: isTransfer && moneyAvailable ? expectedCarriedOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null) : null,
+        expected_carried: isTransfer && moneyAvailable ? expectedCarriedOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null, true) : null,
+        ...issuedGate.body,
       });
       if (result.status === "unchanged") {
         setSelectedGroupId(null);
@@ -292,9 +301,12 @@ export function AssignGroupModal({
       onAssigned(targetGroup, done);
       onClose();
     } catch (e: any) {
+      if (issuedGate.take(e)) return;
+      const unmarked = lessonNotMarkedOfError(e);
+      if (unmarked) { setRefusedSave(unmarked); return; }
       if (isBalanceChanged(e)) {
         // PAY-TAILS Б11.21: the window stays, says it calmly above the numbers and reads them again; the page behind reads its data again too
-        setStaleCarried(expectedCarriedOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null)); setBalanceChanged(true); transferPreview.retry(); onStale?.(logicaError(e).message); return;
+        setStaleCarried(expectedCarriedOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null, moneyAvailable)); setBalanceChanged(true); transferPreview.retry(); onStale?.(logicaError(e).message); return;
       }
       const askedSources = sourcesFromError(e);
       if (askedSources) { setServerSources(askedSources); setFromGroupId(""); }
@@ -384,7 +396,11 @@ export function AssignGroupModal({
     : whyOff ? <span id="assign-why" data-testid="assign-why">{whyOff}</span>
     : forecastSum?.line ? forecastSum.line
     : bar && bar.total !== null && (bar.line || bar.expandable) ? <>{bar.line}{bar.expandable && <>{" "}<BarMoreButton rows={barRows} open={periodsOpen} onToggle={() => setPeriodsOpen((value) => !value)} /></>}</> : null;
-  const buttonText = assigning ? (isTransfer ? "Переводим…" : "Зачисляем…") : isTransfer ? "Перевести" : selectedGroup ? enrolIntoLabel(selectedGroup.name, verb) : "Зачислить";
+  const transferProbe = transferPreview.preview;
+  const notMarked = isTransfer ? (refusedSave ?? (transferProbe.status === "ready" ? lessonNotMarkedOf((transferProbe.answer as { lessonNotMarked?: unknown } | null)?.lessonNotMarked) : transferProbe.status === "failed" ? lessonNotMarkedOfError(transferProbe.error) : null)) : null;
+  const way = useOpenUnmarked(notMarked, onClose);
+  useEffect(() => { setRefusedSave(null); }, [selectedGroupId, open]);
+  const buttonText = issuedGate.label(assigning ? (isTransfer ? "Переводим…" : "Зачисляем…") : isTransfer ? "Перевести" : selectedGroup ? enrolIntoLabel(selectedGroup.name, verb) : "Зачислить");
   const submitOff = !selectedGroupId || excluded.has(selectedGroupId) || assigning || !transferAllowed || payProblem !== null || (source.needed && !source.id) || counting || refusedWords !== null || !addAllowed;
   const notes = addPreview.preview.status === "ready" ? pastBalancesOf(addPreview.preview.answer) : [];
   const undoNote = leaveUndo ? { id: studentId, name: null, past: notes, rewrite: leaveUndo.undone ? null : leaveUndo, undone: leaveUndo.undone ? leaveUndo : null } : { id: studentId, name: null, past: notes, rewrite: null, undone: null };
@@ -425,9 +441,9 @@ export function AssignGroupModal({
           {bar?.expandable && periodsOpen && <BarDetails rows={barRows} />}
           {isTransfer ? (
             // PAY-TAILS Б11.22 п.5: a transfer carries no sum of its own - the bottom of the window is the one of every window of money: the main button names the action, «Отмена» beside it
-            <ModalActions primary={buttonText} onPrimary={() => void handleAssign()} disabled={submitOff} busy={assigning} why={!selectedGroupId ? "Выберите группу" : whyOff} whyId="assign-why" testId="assign-submit" onCancel={onClose}
+            <ModalActions primary={notMarked ? way.label : buttonText} onPrimary={notMarked ? way.go : () => void handleAssign()} disabled={notMarked ? false : submitOff} busy={assigning} why={!selectedGroupId ? "Выберите группу" : whyOff} whyId="assign-why" testId="assign-submit" onCancel={onClose}
               // TRANSFER-PRORATION Э3: the refusal of a transfer is said over the button (where the eyes are after the press), with what changed; the window has already read its numbers again
-              extra={balanceChanged ? <Notice variant="info" compact role="alert" testId="balance-stale">{transferStaleText(staleCarried, expectedCarriedOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null))}</Notice> : undefined} />
+              extra={balanceChanged ? <Notice variant="info" compact role="alert" testId="balance-stale">{transferStaleText(staleCarried, expectedCarriedOf(transferPreview.preview.status === "ready" ? transferPreview.preview.answer : null, moneyAvailable))}</Notice> : undefined} />
           ) : (
           <SummaryBar
             label={forecastSum ? [forecastSum.caption] : bar?.captions}
@@ -524,7 +540,7 @@ export function AssignGroupModal({
       </div>
 
       {/* Special: only when there is something to say about THIS student and THIS group */}
-      {selectedGroup && (noPrice || needsNotes || transferKey !== null || refusedWords !== null) && (
+      {selectedGroup && (noPrice || needsNotes || transferKey !== null || refusedWords !== null || issuedGate.issued !== null) && (
         <EnrolExceptions>
           {refusedWords !== null && <EnrolRefusedRow id={studentId} name={studentName} reason={refusedWords} />}
           {noPrice && (
@@ -538,6 +554,8 @@ export function AssignGroupModal({
             </ExceptionRow>
           )}
           {needsNotes && <EnrolNoteRows note={undoNote} paymentsBase={paymentsBase} />}
+          {notMarked && <LessonNotMarkedNotice value={notMarked} />}
+          {issuedGate.issued && <IssuedDebtSection block={issuedGate.issued} changedMessage={issuedGate.changedMessage} />}
           {transferKey !== null && <TransferPreviewBlock preview={transferPreview.preview} onRetry={transferPreview.retry} target={selectedGroup.name} className="" />}
         </EnrolExceptions>
       )}
