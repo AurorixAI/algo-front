@@ -3,6 +3,7 @@
  * transfer answers 200 with `lessonNotMarked`, the save answers 409 `LESSON_NOT_MARKED` with the same fields.  The sentence is the server's (`message`); the screen adds only the way to the place where the lesson is marked.  Pure: no React.
  */
 import { journalHref } from "./open-lessons";
+import { formatDayMonthRu } from "./business-time";
 
 export const LESSON_NOT_MARKED_CODE = "LESSON_NOT_MARKED";
 
@@ -59,7 +60,7 @@ export function lessonNotMarkedOfError(error: unknown): LessonNotMarked | null {
 /** «чт 12.11»: the weekday of the date as it is (no timezone drift: the calendar day is read as UTC). */
 export function lessonDayLabel(isoDate: string): string {
   const [year, month, day] = isoDate.split("-").map(Number);
-  return `${WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]} ${isoDate.slice(8, 10)}.${isoDate.slice(5, 7)}`;
+  return `${WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]} ${formatDayMonthRu(isoDate)}`;
 }
 
 /** «Открыть урок чт 12.11» for exactly one unmarked lesson; «Уроки без отметки» when there are more (the way is the journal of the group at the month of the first one). */

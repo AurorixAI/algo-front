@@ -238,9 +238,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
     } catch (cause) {
       const failure = payError(cause, "Не удалось сохранить оплату");
       if (gate.take(cause)) {
-        // LEDGER-FREEZE Б1: the list of debts changed / was not confirmed: the fresh block stands in the window; the request goes again with a NEW key (the body is another one now)
-        idempotencyKey.current = newIdempotencyKey();
-        firstSend.current = null;
+        // LEDGER-FREEZE Б1: the list of debts changed / was not confirmed: the fresh block stands in the window; the same key goes again (the refused write was rolled back: nothing is remembered under it, LESSONS 85)
       } else if (failure.kind === "duplicate") {
         // The first send did arrive: nothing is entered twice; a CHANGED body is told what was recorded (R3)
         onDuplicate?.(duplicateNotice(firstSend.current, signature, formatMoney, PAYMENT_WORDS));
