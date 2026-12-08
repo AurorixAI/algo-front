@@ -29,7 +29,8 @@ test("the row says what is chosen and since when (the server's words); «Изм�
   const { page, errors } = await open({ mode: "paid" });
   assert.equal(await row(page), "За оплаченные уроки · действует с самого начала");
   assert.equal(plain(await page.textContent('[data-testid="basis-setting"] p')), "За что платим преподавателю");
-  await page.getByRole("button", { name: "Изменить…" }).waitFor();
+  await page.getByRole("button", { name: "Изменить: За что платим преподавателю" }).waitFor();
+  assert.equal(plain(await page.locator('[data-testid="basis-change"]').textContent()), "Изменить…", "the words of the button; its name for a reader says which setting it changes");
   assert.equal(await page.locator('[data-testid="basis-pending"]').count(), 0, "nothing is waiting: no line");
   await page.locator("#payroll-divisor").waitFor();
   assert.equal(await page.locator("#payroll-divisor").inputValue(), "12");
@@ -44,7 +45,7 @@ test("the row says what is chosen and since when (the server's words); «Изм�
 test("the window of a change in a month with records: the sentence of the server («с декабря»), the button names the month and is off until ANOTHER variant is chosen; one PUT; the waiting change appears as a line", async () => {
   const state = { mode: "paid", putAnswers: { held: "change/basis_pending", paid: "paid/basis" } };
   const { page } = await open(state);
-  await page.getByRole("button", { name: "Изменить…" }).click();
+  await page.getByRole("button", { name: "Изменить: За что платим преподавателю" }).click();
   const dialog = page.getByRole("dialog", { name: "За что платим преподавателю?" });
   await dialog.waitFor();
   assert.equal(plain(await dialog.locator('[data-modal-part="header"]').innerText()), "За что платим преподавателю?Сейчас: за оплаченные уроки".replace("?", "? "));
@@ -81,7 +82,7 @@ test("«Отменить смену с декабря 2026» withdraws the waiti
 test("a window opened over a waiting change starts from the waiting value; choosing the value in force says «Оставить как сейчас», does NOT say «Начнёт действовать…» and withdraws the change (DELETE, no PUT)", async () => {
   const state = { mode: "paid", basisFile: "change/basis_pending", deleteAnswer: "change/basis_pending_cancelled" };
   const { page } = await open(state);
-  await page.getByRole("button", { name: "Изменить…" }).click();
+  await page.getByRole("button", { name: "Изменить: За что платим преподавателю" }).click();
   const dialog = page.getByRole("dialog");
   assert.equal(await dialog.getByRole("radio", { name: /^За все проведённые уроки/ }).isChecked(), true);
   assert.equal(await dialog.getByRole("button", { name: /^Изменить с/ }).isDisabled(), true);
@@ -98,7 +99,7 @@ test("a window opened over a waiting change starts from the waiting value; choos
 
 test("the value in force chosen WITHOUT a waiting change: the button stays off («Выберите другой вариант»); the phrase still says when a change would start (nothing is withdrawn)", async () => {
   const { page } = await open({ mode: "paid" });
-  await page.getByRole("button", { name: "Изменить…" }).click();
+  await page.getByRole("button", { name: "Изменить: За что платим преподавателю" }).click();
   const dialog = page.getByRole("dialog");
   assert.equal(await dialog.getByRole("radio", { name: /^За оплаченные уроки/ }).isChecked(), true);
   assert.match(plain(await dialog.locator('[data-testid="basis-change-text"]').textContent()), /^Начнёт действовать с декабря 2026/);
@@ -111,7 +112,8 @@ test("nothing is chosen and nothing is written for the payroll yet: the row butt
   const state = { mode: "unset", putAnswers: { held: "unset/first_choice", paid: "unset/first_choice_corrected" } };
   const { page } = await open(state);
   assert.equal(await row(page), "Не выбрано");
-  await page.getByRole("button", { name: "Выбрать…" }).click();
+  assert.equal(plain(await page.locator('[data-testid="basis-change"]').textContent()), "Выбрать…");
+  await page.getByRole("button", { name: "Изменить: За что платим преподавателю" }).click();
   const dialog = page.getByRole("dialog");
   assert.equal(plain(await dialog.locator('[data-modal-part="header"]').innerText()), "За что платим преподавателю? Сейчас: не выбрано");
   assert.equal(await dialog.locator('input[type="radio"]:checked').count(), 0);
@@ -136,7 +138,7 @@ test("a change that acted from a month says «действует с декабр
 test("a refused write (the real 422 POLICY_VALUE_INVALID) keeps the window open with the server's words; the setting is not changed", async () => {
   const state = { mode: "paid", putFails: true };
   const { page } = await open(state, 1280);
-  await page.getByRole("button", { name: "Изменить…" }).click();
+  await page.getByRole("button", { name: "Изменить: За что платим преподавателю" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("radio", { name: /^За все проведённые уроки/ }).check();
   await dialog.getByRole("button", { name: "Изменить с декабря" }).click();
@@ -152,7 +154,7 @@ test("a STALE «сразу» (the first sheet was saved meanwhile): 409 PAYROLL_
   const state = { mode: "paid", basisFile: "unset/first_choice_corrected", putRefused: "change/put_stale_immediate_409" };
   const { page } = await open(state);
   assert.equal(answer("unset/first_choice_corrected").change_immediate, true, "the owner sees «сразу»");
-  await page.getByRole("button", { name: "Изменить…" }).click();
+  await page.getByRole("button", { name: "Изменить: За что платим преподавателю" }).click();
   const dialog = page.getByRole("dialog");
   assert.match(plain(await dialog.locator('[data-testid="basis-change-text"]').textContent()), /^Начнёт действовать сразу/);
   await dialog.getByRole("radio", { name: /^За все проведённые уроки/ }).check();
@@ -185,7 +187,7 @@ test("the error of the ROW («Настройку уже изменили…» af
   const { page } = await open(state);
   await page.getByRole("button", { name: "Отменить смену с декабря 2026", exact: true }).click();
   await page.locator('[data-testid="basis-row-error"]').waitFor();
-  await page.getByRole("button", { name: "Изменить…" }).click();
+  await page.getByRole("button", { name: "Изменить: За что платим преподавателю" }).click();
   const dialog = page.getByRole("dialog");
   assert.equal(await page.locator('[data-testid="basis-row-error"]').count(), 0, "the sentence of the old refusal does not wait behind the window");
   await dialog.getByRole("radio", { name: /^За оплаченные уроки/ }).check();
@@ -200,7 +202,7 @@ test("after a 409 of the window the NEXT action goes with the state of the serve
   const stale = answer("change/put_stale_immediate_409");
   const state = { mode: "paid", basisFile: "unset/first_choice_corrected", putRefused: "change/put_stale_immediate_409" };
   const { page } = await open(state);
-  await page.getByRole("button", { name: "Изменить…" }).click();
+  await page.getByRole("button", { name: "Изменить: За что платим преподавателю" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("radio", { name: /^За все проведённые уроки/ }).check();
   await dialog.getByRole("button", { name: "Изменить", exact: true }).click();
@@ -222,7 +224,7 @@ test("after a 409 of the window the NEXT action goes with the state of the serve
 
 test("the words of the radios: the NAME of a card is its title, the text and the example are its description; the window's title is said once", async () => {
   const { page } = await open({ mode: "paid" });
-  await page.getByRole("button", { name: "Изменить…" }).click();
+  await page.getByRole("button", { name: "Изменить: За что платим преподавателю" }).click();
   const dialog = page.getByRole("dialog");
   const radio = dialog.getByRole("radio", { name: "За все проведённые уроки", exact: true });
   assert.equal(await radio.count(), 1);
@@ -245,7 +247,7 @@ for (const width of [1280, 1024, 375]) {
     assert.ok(cancelBox.y >= pendingBox.y - 1 && cancelBox.y + cancelBox.height <= pendingBox.y + pendingBox.height + 1, "«Отменить» stands in the line of the waiting change");
     if (width === 375) assert.ok(changeBox.y >= pendingBox.y + pendingBox.height - 1 && changeBox.y > rowBox.y, "on a phone «Изменить…» comes AFTER the row of the basis and the waiting change");
     else assert.ok(changeBox.x > rowBox.x + 200, "on a wide screen «Изменить…» stands to the right");
-    await page.getByRole("button", { name: "Изменить…" }).click();
+    await page.getByRole("button", { name: "Изменить: За что платим преподавателю" }).click();
     await page.getByRole("dialog").waitFor();
     probe = await page.evaluate(layoutProbe, '[role="dialog"]');
     assert.deepEqual([probe.bad, probe.scroll > 0], [[], false], "the window");

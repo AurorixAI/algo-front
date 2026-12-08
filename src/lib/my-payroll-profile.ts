@@ -23,6 +23,8 @@ export interface ProfileUnit {
   label: string;
   min: number;
   max: number;
+  /** ALGO-64: the hint of the unit in the mode «от цены группы» (the server's words); null - the hint stays the rule of the profile. */
+  hint: string | null;
 }
 
 /** One reason of the difference between «были» and «в расчёте»: the server's code and how many. */
@@ -140,7 +142,7 @@ function unitOf(value: unknown): ProfileUnit | null {
   const label = plain(raw?.label);
   const min = wholeOrNull(raw?.min);
   const max = wholeOrNull(raw?.max);
-  return label && min !== null && max !== null ? { label, min, max } : null;
+  return label && min !== null && max !== null ? { label, min, max, hint: plain(raw?.hint) } : null;
 }
 
 function lessonOf(value: unknown): ProfileLesson | null {

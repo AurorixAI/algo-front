@@ -59,6 +59,7 @@ import { PaymentsHistory } from "@/components/settings/payments-history";
 import { effectLines, effectLineTexts, moneyEffectsOf } from "@/lib/money-effects";
 import { DivisorEffects } from "@/components/payroll/divisor-effects";
 import { PayrollBasisSetting } from "@/components/payroll/basis-setting";
+import { PayrollPriceBaseSetting } from "@/components/payroll/price-base-setting";
 import { buildDivisorBody, DIVISOR_FROM_LABEL, DIVISOR_HELP, divisorChangeText, divisorFor, divisorHistoryRows, divisorMonthTitle } from "@/lib/payroll-logica";
 import { formatBusinessDate } from "@/lib/business-time";
 import { monthOfDate as payrollMonthOf, rateMonthOptions } from "@/lib/payroll";
@@ -529,6 +530,7 @@ function PayrollSettingsSection({ draft }: { draft: PayrollSettingsDraft }) {
       disabledSave={draft.status !== "ready" || unchanged}
     >
       <PayrollBasisSetting />
+      <PayrollPriceBaseSetting />
       {draft.status === "loading" || draft.status === "idle" ? (
         <div className="flex h-24 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary-500" /></div>
       ) : draft.status === "unavailable" ? (

@@ -38,6 +38,7 @@ import {
   type PayrollSheet,
   type RatesNow,
   type SheetEdits,
+  headerWords,
 } from "@/lib/payroll";
 import { teacherFullName } from "@/lib/person-name";
 import { CLOSE_MONTH_DONE, CLOSE_MONTH_LABEL, periodOf, periodView, reopenToast, type PayrollPeriodItem } from "@/lib/closed-period";
@@ -401,7 +402,7 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
               Ведомость за {monthTitle(sheet.month).toLowerCase()}
               {monthNote ? ` · ${monthNote}` : ""}
               {/* B1: what this sheet is paid for - the server's words of the month of the sheet; quiet */}
-              {sheet.pay_basis_words && <span data-testid="payroll-basis-words" className="text-slate-500"> · {sheet.pay_basis_words}</span>}
+              {headerWords(sheet) && <span data-testid="payroll-basis-words" className="text-slate-500"> · {headerWords(sheet)}</span>}
             </p>
             <p className="mt-1 hidden text-xs text-slate-500 print:block">Сформировано {formatBusinessDate().split("-").reverse().join(".")}</p>
           </header>

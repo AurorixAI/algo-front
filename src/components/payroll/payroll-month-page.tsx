@@ -60,6 +60,7 @@ import {
   type PayrollMonthTeacher,
   type PayrollSheet,
   type SheetEdits,
+  headerWords,
 } from "@/lib/payroll";
 import { Tag } from "@/components/ui/chip";
 import { teacherFullName } from "@/lib/person-name";
@@ -426,7 +427,7 @@ function PayrollMonthContent() {
         <p className="text-sm text-slate-600" data-testid="payroll-page-subtitle">
           {monthSubtitle(month, overview ? teachers.filter(isPayrollRow).length : null)}
           {/* B1: what this month is paid for - the server's words of THIS month (a later change of the setting does not touch it); quiet */}
-          {overview?.pay_basis_words && <span data-testid="payroll-basis-words" className="text-slate-500"> · {overview.pay_basis_words}</span>}
+          {overview && headerWords(overview) && <span data-testid="payroll-basis-words" className="text-slate-500"> · {headerWords(overview)}</span>}
         </p>
       </div>
 

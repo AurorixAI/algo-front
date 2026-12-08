@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, HelpCircle } from "lucide-react";
 import { formatMoney } from "@/lib/payments";
+import { tidyRuleText } from "@/lib/payroll-rule";
 import {
   buildBlocks,
   buildLineViews,
@@ -59,7 +60,7 @@ function PriceCell({ view, compact = false, freshPrice }: { view: LineView; comp
   // saved with no price, but the group has one today (the diff says so): the row says what the recalculation will use
   const after = price.missing && freshPrice !== undefined;
   return (
-    <div className={`flex flex-col gap-0.5 ${compact ? "items-start text-xs text-slate-500" : "items-end"}`}>
+    <div className={`flex flex-col ${line.price_student_text ? "gap-0" : "gap-0.5"} ${compact ? "items-start text-xs text-slate-500" : "items-end"}`}>
       {price.missing ? (
         // the column says only what to do: the link (a phone's line under the name keeps the words «нет цены»)
         after ? null : (
@@ -71,10 +72,12 @@ function PriceCell({ view, compact = false, freshPrice }: { view: LineView; comp
           </span>
         )
       ) : (
-        <span className="whitespace-nowrap tabular-nums">{price.text}</span>
+        <span className={`whitespace-nowrap tabular-nums ${line.price_student_text ? "leading-tight" : ""}`}>{price.text}</span>
       )}
       {after && <span className="whitespace-nowrap text-xs font-medium tabular-nums text-slate-600 print:text-black">после пересчёта: {formatMoney(freshPrice)}</span>}
       {price.tag && <span className="text-xs font-medium text-primary-700 print:text-black">{price.tag}</span>}
+      {/* ALGO-64 (P4): ONE quiet line of the server under the price in the mode «от цены группы»; the height of the line of the code of the student, so the rows of the table stay of one height */}
+      {line.price_student_text && <span data-testid="price-student-text" className="text-xs leading-4 text-slate-600 sm:whitespace-nowrap print:text-black">{tidyRuleText(line.price_student_text)}</span>}
       {price.note && (
         price.steps
           ? <Hint text={price.steps} className="text-xs font-medium text-amber-700 print:text-black">{price.note}</Hint>
@@ -237,7 +240,7 @@ export function PayrollSheetTable({
                   <tr className="border-b border-slate-200 bg-slate-50">
                     <th scope="col" className={`${HEAD} ${showDates ? STICKY : "min-w-[9rem] max-sm:min-w-[5.5rem]"} bg-slate-50`}>Ученик</th>
                     <th scope="col" aria-label={priceColumn} className={`${HEAD} text-right max-sm:hidden`}>
-                      <Hint text={PRICE_HEADER_HINT} className="max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">{priceColumn}</Hint>
+                      <Hint text={sheet.price_header_hint?.trim() || PRICE_HEADER_HINT} className="max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">{priceColumn}</Hint>
                     </th>
                     {showDates && block.columns.map((column) => (
                       <th key={column.key} scope="col" className="min-w-[2.75rem] px-1 py-2 text-center text-xs font-semibold text-slate-500 print:min-w-0 print:px-0.5 print:py-1 print:text-[10px]">

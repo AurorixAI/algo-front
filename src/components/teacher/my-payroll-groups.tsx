@@ -43,6 +43,7 @@ function GroupRow({ group, ruleText, remarks, open, onToggle }: { group: Profile
   const panel = useId();
   const percent = attendancePercent(group);
   const unit = unitLine(group.unit, formatMoney);
+  const hintText = group.unit?.hint || ruleText;
   const title = groupTitle(group);
   return (
     <li data-testid="my-group" data-open={open ? "true" : "false"}>
@@ -65,14 +66,14 @@ function GroupRow({ group, ruleText, remarks, open, onToggle }: { group: Profile
           {unit && (
             <p className="flex items-center gap-1 px-4 pt-3 text-xs leading-5 text-slate-600">
               <span data-testid="my-group-unit">{unit}</span>
-              {ruleText && <span className="md:hidden"><HelpHint text={ruleText} testId="my-rule-hint-phone" /></span>}
+              {hintText && <span className="md:hidden"><HelpHint text={hintText} testId="my-rule-hint-phone" /></span>}
             </p>
           )}
-          {!unit && ruleText && <p className="flex px-4 pt-3 md:hidden"><HelpHint text={ruleText} testId="my-rule-hint-phone" /></p>}
+          {!unit && hintText && <p className="flex px-4 pt-3 md:hidden"><HelpHint text={hintText} testId="my-rule-hint-phone" /></p>}
           <div className={`hidden ${ROW_COLS} border-b border-slate-100 pb-2 pt-3 text-xs font-semibold text-slate-600 md:grid`}>
             <span>Урок</span>
             <span>Были</span>
-            <span className="flex items-center gap-1">В расчёте {ruleText && <HelpHint text={ruleText} testId="my-rule-hint" />}</span>
+            <span className="flex items-center gap-1">В расчёте {hintText && <HelpHint text={hintText} testId="my-rule-hint" />}</span>
             <span className="text-right">Сумма, сум</span>
             <span aria-hidden="true" />
           </div>

@@ -82,7 +82,7 @@ test("no basis: the step and the sentence -> held -> the list and the calculatio
   const afterSheet = await org.owner.api.get("/auth/org/payroll/basis");
   expect(afterSheet.change_immediate).toBe(false);
   expect(afterSheet.change_text).toContain(`с ${afterSheet.change_from_text}`);
-  await ownerPage.getByRole("button", { name: "Изменить…" }).click();
+  await ownerPage.getByRole("button", { name: "Изменить: За что платим преподавателю" }).click();
   const changeWindow = ownerPage.getByRole("dialog", { name: "За что платим преподавателю?" });
   await expect(changeWindow.getByTestId("basis-change-text")).toHaveText(afterSheet.change_text);
   const submit = changeWindow.getByRole("button", { name: /^Изменить с / });

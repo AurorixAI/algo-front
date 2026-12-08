@@ -2051,6 +2051,12 @@ export const orgApi = {
   setPayrollBasis: (basis: PayBasis, expected: PayrollBasisSeen) => api<PayrollBasisInfo>("/auth/org/payroll/basis", { method: "PUT", body: { basis, expected } }),
   /** Withdraws the waiting change that starts in `from` ("YYYY-MM"); it is gone already (started / withdrawn): 409 `PAYROLL_BASIS_CHANGED` with the current state in `detail.current`. */
   cancelPayrollBasisPending: (from: string) => api<PayrollBasisInfo>(`/auth/org/payroll/basis/pending?from=${encodeURIComponent(from)}`, { method: "DELETE" }),
+  /** ALGO-64: the price the pay of the teacher is taken from (`student` | `group`) - the same shape of the routes as the basis (the contract of the spec С1; the answers are read by `priceBaseInfoOf`). */
+  getPayrollPriceBase: () => api<unknown>("/auth/org/payroll/price-base"),
+  setPayrollPriceBase: (body: unknown) => api<unknown>("/auth/org/payroll/price-base", { method: "PUT", body }),
+  cancelPayrollPriceBasePending: (from: string) => api<unknown>(`/auth/org/payroll/price-base/pending?from=${encodeURIComponent(from)}`, { method: "DELETE" }),
+  /** The block «что изменится» of the window (С5): a request of its own, nothing is written. */
+  previewPayrollPriceBase: (value: string, signal?: AbortSignal) => api<unknown>(`/auth/org/payroll/price-base/preview?value=${encodeURIComponent(value)}`, { signal }),
   /** Rates of the teachers (UX-2): by type, in force in `month` (YYYY-MM), and the ones scheduled for later. */
   getPayrollRates: (month: string) =>
     api<PayrollRatesResponse>(`/auth/org/payroll/rates?month=${encodeURIComponent(month)}`),

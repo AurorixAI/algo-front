@@ -263,6 +263,9 @@ export interface PayrollMark {
   price_source?: PriceSource | null;
   /** LOGIC-A: what covered the lesson: money, a forgiven debt (the teacher is paid as for a paid one), a day before the start of the accounting, nothing. */
   cover?: "money" | "writeoff" | "before_start" | "unpaid" | null;
+  /** ALGO-64 (group mode): `price` is the price of the group; what the student pays when that is another number, and the group has no price that day. */
+  student_price?: number | null;
+  group_missing?: boolean;
 }
 
 export interface PayrollLineWarning {
@@ -299,6 +302,10 @@ export interface PayrollLine {
   fee_overridden?: boolean;
   /** #105: where the price comes from: the group, the individual price of the student, or nowhere. Absent on an older sheet. */
   price_source?: PriceSource | null;
+  /** ALGO-64 (С4): in the mode «от цены группы» the quiet line under the price - what the student pays («ученик платит 360 000» / «учится бесплатно»), the server's words; absent for a student with no own price and in the other mode. */
+  price_student_text?: string | null;
+  /** ALGO-64: the group has no price - the price of the student is the base (the words of it are in `price_student_text`). */
+  group_price_missing?: boolean;
   /** #105: the price changed inside the month; `price_steps` lists the first lesson day of every price. */
   price_changed?: boolean;
   price_steps?: PayrollPriceStep[];
@@ -373,9 +380,16 @@ export interface PayrollSheetWarnings {
 }
 
 export interface PayrollSheet {
+  /** ALGO-64: the price the percent of THIS sheet is taken from (`student` | `group`; absent on an older server = `student`).  The server's words of it stand in the head of the sheet (`pay_basis_words`: «… · процент от цены группы»). */
+  price_base?: "student" | "group";
+  /** ALGO-64 (С4): the hint of the header of the price column for the mode of the sheet, the server's words; absent - the static hint of the screen. */
+  price_header_hint?: string | null;
   /** B1: the basis of THIS month (`paid`: за оплаченные уроки, `held`: за все проведённые уроки) and its words, both the server's and always there; a sheet keeps the basis it was saved with. `payout.basis` is another thing. */
   pay_basis: PayBasis;
   pay_basis_words: string;
+  /** ALGO-64: the header of the month in one piece, the server's words (`price_base_words` is its second half); absent while the price is the student's. */
+  pay_header_words?: string | null;
+  price_base_words?: string | null;
   /** null: a preview, nothing is written. */
   id: string | null;
   saved: boolean;
@@ -416,9 +430,19 @@ export interface PayrollSheet {
   updated_at: string | null;
 }
 
+/**
+ * ALGO-64: the words of the head of a month - what it is paid for; in the mode «от цены группы» the server's whole head (`pay_header_words`: «… · процент от цены группы»), in the mode «от цены ученика» (the one that stands by
+ * default) the head stays as it always was (`pay_basis_words`): the default mode is not said twice.  The screen joins nothing.
+ */
+export function headerWords(month: { price_base?: string | null; pay_basis_words?: string | null; pay_header_words?: string | null }): string {
+  return month.price_base === "group" && month.pay_header_words?.trim() ? month.pay_header_words.trim() : (month.pay_basis_words ?? "");
+}
+
 export interface PayrollCalculateResponse {
   pay_basis: PayBasis;
   pay_basis_words: string;
+  /** ALGO-64: the header of the month in one piece («за все проведённые уроки · процент от цены группы»); absent while the price is the student's. */
+  pay_header_words?: string | null;
   month: string;
   month_open: boolean;
   sheets: PayrollSheet[];
@@ -496,6 +520,9 @@ export interface PayrollMonthOverview {
   /** B1: the basis of this month (the server's words in `pay_basis_words`); the screen never reads it from the settings. */
   pay_basis: PayBasis;
   pay_basis_words: string;
+  /** ALGO-64: see `PayrollCalculateResponse`. */
+  pay_header_words?: string | null;
+  price_base?: "student" | "group";
   month: string;
   period_start: string;
   period_end: string;
