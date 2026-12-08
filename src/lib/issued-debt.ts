@@ -87,10 +87,10 @@ export function conflictBlockOf(error: unknown): { block: IssuedBlock; message: 
   return block ? { block, message: typeof failure.message === "string" ? failure.message.trim() : "" } : null;
 }
 
-/** The refusal of a role without the money right: the debt-check code (`ISSUED_NEEDS_MONEY_RIGHT`, `RECALC_ISSUED_NEEDS_MONEY_RIGHT`) or the 403 «Нет доступа к оплатам» that the money routes answer first: the sentence of the server, no sums, no «Повторить» (a repeat changes nothing). */
+/** The refusal of a role without the money right: the debt-check code (`ISSUED_NEEDS_MONEY_RIGHT`, `RECALC_ISSUED_NEEDS_MONEY_RIGHT`) or the 403 «Нет доступа к оплатам» (a plain sentence, NO code: a 403 with a code of its own has its own words) that the money routes answer first: the sentence of the server, no sums, no «Повторить» (a repeat changes nothing). */
 export function isIssuedNeedsRight(error: unknown): boolean {
   const failure = error as { code?: unknown; status?: unknown } | null | undefined;
-  return failure?.code === ISSUED_NEEDS_RIGHT_CODE || failure?.code === ISSUED_NEEDS_MONEY_RIGHT_CODE || failure?.status === 403;
+  return failure?.code === ISSUED_NEEDS_RIGHT_CODE || failure?.code === ISSUED_NEEDS_MONEY_RIGHT_CODE || (failure?.status === 403 && !failure?.code);
 }
 
 /** The sentence the server gave for a refusal of this kind (403 «Нет доступа к оплатам», `ISSUED_NEEDS_MONEY_RIGHT`): the words are the server's, ours only when the answer had none. */

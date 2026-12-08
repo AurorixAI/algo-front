@@ -33,7 +33,7 @@ const server = ({ kindDry = REMOVED, restoreDry = RESTORE_FUTURE, real = null, r
 };
 const reals = (calls, pattern) => calls.filter((c) => pattern.test(c.path) && !dry(c));
 /** LEDGER-FREEZE Э3: «имя» and «долг N сум» of a row stand only with SEVERAL students (one student: the title has the sum, the row is the reason) - the same row for two students with the names given. */
-const twoStudents = (block, names) => ({ ...block, students: 2, total: block.total * 2, lines: names.slice(0, 2).map((name, i) => ({ ...block.lines[0], name, membershipId: `${block.lines[0].membershipId}-${i}`, outflowId: `${block.lines[0].outflowId}-${i}` })), debts: names.slice(0, 2).map((_, i) => ({ ...block.debts[0], membershipId: `${block.debts[0].membershipId}-${i}` })) });
+const twoStudents = (block, names) => ({ ...block, students: 2, total: block.total * 2, lines: names.slice(0, 2).map((name, i) => ({ ...block.lines[0], name, membershipId: `${block.lines[0].membershipId}-${i}`, sourceMembershipId: `${block.lines[0].sourceMembershipId ?? block.lines[0].membershipId}-${i}`, outflowId: `${block.lines[0].outflowId}-${i}` })), debts: names.slice(0, 2).map((_, i) => ({ ...block.debts[0], membershipId: `${block.debts[0].membershipId}-${i}` })) });
 const withNames = (block, names) => ({ ...block, lines: block.lines.map((l, i) => ({ ...l, name: names[i % names.length] })) });
 const longRemoved = (names) => ({ ...REMOVED, removed: { ...REMOVED.removed, lines: REMOVED.removed.lines.map((l, i) => ({ ...l, name: names[i % names.length] })) } });
 const SUMMARY = "Ученикам снимем перерасчёт: " + money(150000) + " · 3 ученика";

@@ -502,7 +502,9 @@ test("п.10 (Б11.39 Э3 / Э7'): the pause that has not begun - the confirmatio
   assert.equal(await block.locator('[data-testid="pause-act-confirm"]').count(), 1);
   assert.equal(await colour(block.getByRole("button", { name: "Назад", exact: true })), "rgb(255, 255, 255)", "«Назад» stays the outline one");
   assert.equal(await run.page.locator('button[form="pause-form"]').count(), 0, "no form of a new pause, no blue main button under a confirmation");
-  assert.equal(plain(await run.page.locator('[role="dialog"] [data-modal-part="footer"] [data-testid="confirm-cancel"]').innerText()), "Закрыть", "the only way out is «Закрыть»");
+  // LEDGER-FREEZE (the mock B1, approved 05.12): no empty footer with «Закрыть» under a confirmation - the ways out are «Назад» of the card (asserted above) and the cross
+  assert.equal(await run.page.locator('[role="dialog"] [data-modal-part="footer"]').count(), 0, "no footer under the confirmation");
+  assert.equal(await run.page.locator('[role="dialog"] button[aria-label="Закрыть"]').count() >= 1 || await run.page.getByRole("button", { name: "Назад", exact: true }).count() >= 1, true, "the way out is there");
   await run.page.close();
 });
 

@@ -369,7 +369,7 @@ test("R3 №19/20: the journal is read again when the settings are saved (the ke
   const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
   assert.match(read("src/components/settings/payments-history.tsx"), /\}, \[open, nonce, refreshKey\]\);/);
   assert.match(read("src/app/owner/settings/page.tsx"), /<PaymentsHistory refreshKey=\{loaded\.updated_at \?\? ""\} \/>/);
-  assert.match(read("src/app/owner/settings/page.tsx"), /\{state\.error && !regimeOpen && \(/);
+  assert.match(read("src/app/owner/settings/page.tsx"), /\{state\.error && !state\.issued && !regimeOpen && \(/);
 });
 
 test("R3 №11/12: a failed calculation of «сразу начислится» says so with «Повторить» (never «ничего не начислится»); several students - a row each and the total", async () => {
