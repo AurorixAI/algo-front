@@ -742,6 +742,12 @@ for (const width of WIDTHS) {
     assert.equal(await submit.isDisabled(), true, "one choice is not enough");
     await run.page.getByRole("radio", { name: "Включить", exact: true }).click();
     assert.equal(await submit.isDisabled(), false);
+    // LESSONS 235: the four tiles are of ONE height; side by side (from 640) the two rows stand on ONE top edge, on a phone the second row is under the first
+    const tiles = await run.page.evaluate(() => ["series-decision-students", "series-decision-payroll"].map((id) => [...document.querySelectorAll(`[data-testid="${id}"] [role="radio"]`)].map((el) => { const r = el.getBoundingClientRect(); return { top: Math.round(r.top * 10) / 10, height: Math.round(r.height * 10) / 10 }; })));
+    assert.equal(new Set(tiles.flat().map((tile) => tile.height)).size, 1, `heights ${JSON.stringify(tiles)}`);
+    for (const row of tiles) assert.equal(new Set(row.map((tile) => tile.top)).size, 1, `tops of a row ${JSON.stringify(row)}`);
+    if (width >= 640) assert.equal(tiles[0][0].top, tiles[1][0].top, "the two rows stand on one top edge");
+    else assert.ok(tiles[1][0].top > tiles[0][0].top, "on a phone the second row is under the first");
     await shot(run.page, "A6-series-card", width);
     await noSideways(run.page, `series card ${width}`);
     await submit.click();
@@ -931,3 +937,41 @@ if (WANT_SHOTS) {
     }
   });
 }
+
+// ═══════════════════════════════════════ ALGO-58: no id in the address - nothing is asked, «не найдено»
+const RS = require(path.join(root, "src/lib/request-sequence.ts"));
+test("ALGO-58 (pure): a missing, empty or literal «undefined» / «null» code is no id", () => {
+  for (const bad of [undefined, null, "", "  ", "undefined", "null", 5]) assert.equal(RS.usableId(bad), "", String(bad));
+  assert.equal(RS.usableId("st-1"), "st-1");
+  assert.equal(RS.usableId(["st-2"]), "st-2");
+});
+for (const [name, entryName, saying, text] of [["student", "studentPage", "Не удалось открыть профиль", /Ученик не найден/], ["group", "groupPage", null, /Группа не найдена/]]) {
+  test(`ALGO-58 (${name}): the page with «undefined» in the address sends NO request to the server and says «не найдено»`, async () => {
+    for (const id of ["undefined", ""]) {
+      const run = await mount("ledger-freeze.entry.tsx", entryName, () => null, { props: { id } });
+      await run.page.waitForFunction((re) => new RegExp(re).test(document.body.innerText), text.source);
+      await run.page.waitForTimeout(600);
+      const asked = run.calls.filter((call) => /\/(students|groups|memberships)\//.test(call.path) && !/\/(payments\/summary|members)$/.test(call.path));
+      assert.deepEqual(asked.map((call) => `${call.method} ${call.path}`), [], `id «${id}»`);
+      await run.page.close();
+    }
+  });
+}
+test("ALGO-58 (statement): a membership code «undefined» asks nothing", async () => {
+  const run = await mount("money2.entry.tsx", "statement", () => null, { props: { membershipId: "undefined", moneyAvailable: true } });
+  await run.page.waitForTimeout(800);
+  assert.deepEqual(run.calls.filter((call) => /memberships\/undefined|statement/.test(call.path)).map((call) => call.path), []);
+  await run.page.close();
+});
+
+// ═══════════════════════════════════════ ALGO-50: the line of the rest of a closed stay is the server's `advanceText`
+test("ALGO-50: the allocation line with `advanceText` is printed as it came; without it the screen words it as before («остаток N» for a closed stay)", () => {
+  const X2 = require("./helpers/transfer-proration-fixture.cjs");
+  const L = require(path.join(root, "src/lib/payments-ledger.ts"));
+  const build = (advanceText) => {
+    const statement = X2.leftGroup ? X2.leftGroup() : X2.oldGroup();
+    statement.rows.push({ seq: 99, date: "2026-11-20", type: "payment", title: "Оплата", debit: 0, credit: 50000, outflow: 0, balance_after: 0, balance_text: "", voided_at: null, void_reason: null, voided_by_name: null, details: { segment: null, method: "cash", created_by_name: "Р", note: null, allocations: [{ segment_id: "advance", period_from: "2026-11-01", period_to: "2026-11-30", amount: 50000, days: 0, bucket: "advance", closes: false, label: "", price: null, ...(advanceText ? { advanceText } : {}) }], receipt_no: 7, payment_id: "p9" } });
+    return JSON.stringify(L.buildStatementItems(L.normalizeStatement(statement), null));
+  };
+  assert.match(build("остаток 50 000 сум (ушёл 20.11)"), /остаток 50 000 сум \(ушёл 20\.11\)/);
+});

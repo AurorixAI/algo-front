@@ -31,3 +31,13 @@ export function createRequestSequence(): RequestSequence {
 export function canStartRequest(requestedFor: string | null | undefined, onScreen: string | null | undefined): boolean {
   return !!requestedFor && requestedFor === onScreen;
 }
+
+/**
+ * ALGO-58: the id of a page taken from the address.  A missing, empty or literal «undefined» / «null» code is NO id: the page asks the server nothing and says «не найдено» (a request for `/students/undefined/profile` is a
+ * wasted round trip and a noisy 404 / 422 in the log).  Returns "" for no id.
+ */
+export function usableId(value: unknown): string {
+  const text = (Array.isArray(value) ? value[0] : value);
+  const id = typeof text === "string" ? text.trim() : "";
+  return id === "" || id === "undefined" || id === "null" ? "" : id;
+}

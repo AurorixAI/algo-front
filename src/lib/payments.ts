@@ -161,6 +161,8 @@ export interface CarriedOut {
 
 /** One line of «куда пошла оплата»: the label is the server's own sentence. */
 export interface Allocation {
+  /** ALGO-50 (part Д п.12): the ready line of the money that is left on a stay that closed («остаток 50 000») / of an advance, on the allocation with `bucket == "advance"`; absent while the server does not send it. */
+  advanceText?: string | null;
   segment_id: string;
   period_from: string;
   period_to: string;

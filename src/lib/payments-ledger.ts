@@ -1246,6 +1246,12 @@ export function statementMonths(statement: Pick<StatementOut, "rows" | "as_of">)
   return out;
 }
 
+/** ALGO-50: the ONE place that reads the server's line of the rest of a closed stay / of an advance (`advanceText` of an allocation); the name of the field changes here only. */
+function advanceTextOf(line: Allocation): string | null {
+  const text = (line as { advanceText?: unknown }).advanceText;
+  return typeof text === "string" && text.trim() !== "" ? text.trim() : null;
+}
+
 /** The server's quiet line of a row (`StatementRow.sub`): as it is, or nothing. */
 function quiet(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
@@ -1294,6 +1300,8 @@ export function buildStatementItems(statement: StatementOut, month: string | nul
         if (sum(line.amount) <= 0) continue;
         const segment = segments.get(line.segment_id);
         if (line.bucket === "advance" || line.segment_id === "advance") {
+          const said = advanceTextOf(line);          // ALGO-50: the server's own line when it sends one; otherwise the screen words it as before
+          if (said) { lines.push(said); continue; }
           // TRANSFER-PRORATION Э2: the student no longer studies in this group (left / moved) - the money that is left is «остаток», not an advance for the next lessons
           lines.push(closedMembership ? `остаток ${digitsOf(line.amount)}` : line.segment_id === "advance" ? `аванс на следующие уроки — ${digitsOf(line.amount)}` : `аванс на ${periodName(line.period_from, line.period_to, segment?.kind)} — ${digitsOf(line.amount)}`);
           continue;

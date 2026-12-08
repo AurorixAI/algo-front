@@ -1,5 +1,6 @@
 "use client";
 
+import { usableId } from "@/lib/request-sequence";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -135,7 +136,7 @@ function ReceiptViewContent({ paymentsHref }: { paymentsHref: string }) {
   const router = useRouter();
   const queryContext = receiptContextOf(useSearchParams());
   const bases = basesOfPayments(paymentsHref);
-  const paymentId = String(params?.id ?? "");
+  const paymentId = usableId(params?.id);
 
   const noRight = useMoneyDenied();
 

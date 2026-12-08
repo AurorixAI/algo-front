@@ -8,6 +8,8 @@ import { normalizeProfile } from "@/lib/my-payroll-profile";
 import { SeriesNotDecidedNotice } from "@/components/payroll/series-not-decided-notice";
 import { IssuedDebtBlock } from "@/components/money/issued-debt-block";
 import { issuedOf } from "@/lib/issued-debt";
+import { StudentProfileView } from "@/components/students/student-profile-view";
+import { GroupDetailView } from "@/components/groups/group-detail-view";
 import { useToast } from "@/components/ui/toast";
 import { useAuthStore } from "@/lib/store";
 
@@ -44,6 +46,14 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
       break;
     case "seriesNotDecided":
       root.render(<div className="mx-auto max-w-[760px] p-4"><SeriesNotDecidedNotice message={props.message} /></div>);
+      break;
+    case "studentPage":
+      w.__params = { id: props.id };
+      root.render(<StudentProfileView />);
+      break;
+    case "groupPage":
+      w.__params = { id: props.id };
+      root.render(<GroupDetailView workspace="owner" />);
       break;
     case "issuedBlock":
       root.render(<div className="mx-auto max-w-[520px] p-4">{issuedOf(props.block) ? <IssuedDebtBlock block={issuedOf(props.block)!} /> : null}</div>);

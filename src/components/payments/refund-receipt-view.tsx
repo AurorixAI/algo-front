@@ -1,5 +1,6 @@
 "use client";
 
+import { usableId } from "@/lib/request-sequence";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Printer, Wallet } from "lucide-react";
@@ -73,7 +74,7 @@ function RefundReceiptSkeleton() {
 function RefundReceiptContent({ paymentsHref }: { paymentsHref: string }) {
   const params = useParams();
   const router = useRouter();
-  const refundId = String(params?.id ?? "");
+  const refundId = usableId(params?.id);
   const noRight = useMoneyDenied();
   const [receipt, setReceipt] = useState<RefundReceiptOut | null>(null);
   const [failure, setFailure] = useState<{ status: number | undefined; message: string } | null>(null);

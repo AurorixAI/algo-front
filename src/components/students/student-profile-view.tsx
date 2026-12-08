@@ -1,5 +1,6 @@
 "use client";
 
+import { usableId } from "@/lib/request-sequence";
 import { Select } from "@/components/ui/select";
 import { Suspense, useEffect, useRef, useState, useCallback } from "react";
 import { useParams, useRouter, usePathname, useSearchParams } from "next/navigation";
@@ -84,7 +85,7 @@ function StudentProfileViewContent({ studentId: propStudentId, backHref }: Stude
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const studentId = propStudentId || (params?.id as string);
+  const studentId = usableId(propStudentId || params?.id);
 
   const { user } = useAuthStore();
   const isTeacher = pathname?.startsWith("/teacher") || (user?.role === "teacher" && !pathname?.startsWith("/admin") && !pathname?.startsWith("/owner"));
@@ -98,8 +99,9 @@ function StudentProfileViewContent({ studentId: propStudentId, backHref }: Stude
   const defaultBackPath = isTeacher ? "/teacher/groups" : isOwnerPath ? "/owner/students" : "/admin/students";
 
   const [profile, setProfile] = useState<StudentProfile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // ALGO-58: no id in the address - nothing is asked, the page says «не найдено» at once
+  const [loading, setLoading] = useState(studentId !== "");
+  const [error, setError] = useState<string | null>(studentId === "" ? "Ученик не найден" : null);
   // Money is shown only to a role that may see it, and only after the server confirmed it (owner; an administrator with the right).
   const paymentsAvailable = usePaymentsSummary((state) => state.available);
   const paymentsLoaded = usePaymentsSummary((state) => state.loaded);

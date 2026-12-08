@@ -1,5 +1,6 @@
 "use client";
 
+import { usableId } from "@/lib/request-sequence";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -122,7 +123,7 @@ function StatementViewContent({ paymentsHref }: { paymentsHref: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const membershipId = String(params?.id ?? "");
+  const membershipId = usableId(params?.id);
   const paymentsBase = paymentsHref.replace(/\/+$/, "");
 
   const refreshSummary = usePaymentsSummary((state) => state.refresh);

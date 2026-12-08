@@ -1,5 +1,6 @@
 "use client";
 
+import { usableId } from "@/lib/request-sequence";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -77,12 +78,13 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const groupId = params?.id as string;
+  const groupId = usableId(params?.id);
 
   const [group, setGroup] = useState<GroupDetail | null>(null);
   const [members, setMembers] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  // ALGO-58: no id in the address - nothing is asked, the page says «не найдена» at once
+  const [loading, setLoading] = useState(groupId !== "");
+  const [loadError, setLoadError] = useState<string | null>(groupId === "" ? "Группа не найдена" : null);
 
   const requestedTab = searchParams?.get("tab");
   // #126: the tab «Оплаты» is for the owner and for an administrator with the money right; never on an archived group
