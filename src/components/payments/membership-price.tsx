@@ -53,6 +53,8 @@ import { useIssuedGate } from "@/lib/use-issued-gate";
 import { isIssuedNeedsRight, refusalWords } from "@/lib/issued-debt";
 import { Modal } from "@/components/ui/modal";
 import { MoneyField, PRICE_FIELD, PRICE_LABEL, ReasonField } from "./price-fields";
+import { TeacherShareNote } from "./teacher-share-note";
+import { useKeptTeacherShare } from "@/lib/teacher-share";
 import { DateInput } from "@/components/ui/date-input";
 
 type Dialog = "assign" | "return" | { cancel: PriceOverrideRow } | null;
@@ -374,6 +376,7 @@ export function AssignOverrideDialog({
   const whatIf = useOverrideImpact(open, row.membership_id, dryRequest);
   const askKey = JSON.stringify(dryRequest);
   const gate = useIssuedGate(askKey, whatIf.answer);
+  const teacherShare = useKeptTeacherShare(open, whatIf.answer, whatIf.checking);
   const unusualText = unusualPriceText(whatIf.impact) ?? (unusual409 && unusual409.key === askKey ? unusual409.text : null);
   const confirmed = confirmedKey === askKey;
   const offerNow = offered || Boolean(whatIf.blocked?.canCorrect) || correcting;
@@ -418,13 +421,16 @@ export function AssignOverrideDialog({
       busy={busy}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${formCheck.request?.amount ? ` ${formatMoney(formCheck.request.amount)}` : ""}`)} submitFor="membership-price-form" busy={busy} disabled={whatIf.noRight !== null || (unusualText !== null && !confirmed && !whatIf.blocked) || (whatIf.blocked !== null && refusedInWords(whatIf.blocked) !== null)} why={null} whyId="membership-price-why" onCancel={onClose} testId="membership-price-save" />}
+      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${formCheck.request?.amount ? ` ${formatMoney(formCheck.request.amount)}` : ""}`)} submitFor="membership-price-form" busy={busy} disabled={whatIf.noRight !== null || (unusualText !== null && !confirmed && !whatIf.blocked) || (whatIf.blocked !== null && refusedInWords(whatIf.blocked) !== null) || whatIf.blocked?.code === "PERIOD_CLOSED" || blocked?.code === "PERIOD_CLOSED"} why={null} whyId="membership-price-why" onCancel={onClose} testId="membership-price-save" />}
     >
       <form id="membership-price-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-3.5 pb-2" noValidate>
         <p data-testid="assign-others-pay" className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
           Это исключение только для этого ученика. {othersPayText(price.group_amount, label, groupPlanned)}
         </p>
-        <MoneyField id="membership-price-amount" label={`Индивидуальная ${label.charAt(0).toLowerCase()}${label.slice(1)}`} value={amount} onChange={(text) => { setError(null); setAmount(text); }} autoFocus />
+        <div>
+          <MoneyField id="membership-price-amount" label={`Индивидуальная ${label.charAt(0).toLowerCase()}${label.slice(1)}`} value={amount} onChange={(text) => { setError(null); setAmount(text); }} autoFocus describedBy={teacherShare ? "membership-price-teacher-share" : undefined} />
+          <TeacherShareNote text={teacherShare} id="membership-price-teacher-share" />
+        </div>
         <div>
           <label htmlFor="membership-price-from" className={PRICE_LABEL}>Действует с</label>
           <DateInput

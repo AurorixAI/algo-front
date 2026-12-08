@@ -13,6 +13,7 @@ import { IncomePage } from "@/components/payments/income-page";
 import { JournalSection } from "@/components/payments/income-journal";
 import { periodOf } from "@/lib/payments-income-v2";
 import { GroupPriceDialog } from "@/components/groups/group-price-dialog";
+import { GroupLessonTypeDialog } from "@/components/groups/group-lesson-type-dialog";
 import { AssignOverrideDialog, MembershipPriceLine, ReturnPriceDialog } from "@/components/payments/membership-price";
 import { GroupCard } from "@/components/groups/group-card";
 import { OpeningBalanceDialog } from "@/components/payments/opening-balance-dialog";
@@ -90,6 +91,9 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
       break;
     case "groupPrice":
       root.render(<GroupPriceDialog open groupId="g1" groupName="Алгебра 7" label="Цена в месяц" current={{ amount: 300000, valid_from: "2026-09-01" } as never} history={props.history ?? []} onClose={() => log("close")} onSaved={() => log("saved")} onConflict={() => log("conflict")} />);
+      break;
+    case "groupLessonType":
+      root.render(<GroupLessonTypeDialog open groupId="g1" groupName="Алгебра 7" initialType="individual" onSaved={() => log("saved")} onClose={() => log("close")} />);
       break;
     case "assignOverride":
       root.render(<AssignOverrideDialog open row={{ ...ROW, price: { amount: 300000, source: "group", group_amount: 300000 } } as never} studentName="Иванов Иван" label="Цена в месяц" onClose={() => log("close")} onConflict={() => log("conflict")} onSaved={() => log("saved")} />);

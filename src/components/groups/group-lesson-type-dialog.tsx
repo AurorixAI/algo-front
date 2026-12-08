@@ -134,7 +134,7 @@ export function GroupLessonTypeDialog({ open, groupId, groupName, initialType, o
   }, [open, groupId, key, noop, state, impactNonce]);
 
   const shown = impact && impact.key === key ? impact : null;
-  const ready = Boolean(check.request) && !noop && shown !== null && !checking;
+  const ready = Boolean(check.request) && !noop && shown !== null && !checking && closed === null;      // a closed month that refused the save keeps the button off until the form changes
   const stale = shown ? lessonTypeStaleText(shown.data) : null;
   const range = lessonTypeDateRange(today);
   const past = check.request ? lessonTypeFutureNote(check.request.valid_from, today) : null;

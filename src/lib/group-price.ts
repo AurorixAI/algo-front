@@ -588,10 +588,10 @@ export function isPriceConflict(cause: unknown): boolean {
 
 /**
  * A 409 the price window shows as its blocked notice (the server's sentence and the names): the backdated price over a paid period (`PRICE_BACKDATE_WITH_PAYMENTS`) and the refused «typo»
- * correction that would turn a forgiven debt into an advance (`PRICE_CORRECTION_FORGIVENESS`, Б11.8 п. 9).
+ * correction (and a closed month of a saved sheet that the price would change: 409 `PERIOD_CLOSED`, the server's sentence, probe and save alike) that would turn a forgiven debt into an advance (`PRICE_CORRECTION_FORGIVENESS`, Б11.8 п. 9).
  */
 export function isPriceBlocked(code: string | null | undefined): boolean {
-  return code === "PRICE_BACKDATE_WITH_PAYMENTS" || code === "PRICE_CORRECTION_FORGIVENESS";
+  return code === "PRICE_BACKDATE_WITH_PAYMENTS" || code === "PRICE_CORRECTION_FORGIVENESS" || code === "PERIOD_CLOSED";
 }
 
 export function reasonProblem(reason: string): string | null {
