@@ -13,13 +13,16 @@ import { addIsoDays, businessDayOfWeek, businessTimeMinutes, formatBusinessDate,
 import { REASON_LIMITS, reasonProblemFor } from "@/lib/reason-rules";
 import { validFromError } from "@/lib/schedule-slots";
 import { warningTexts } from "@/lib/ops-errors";
-import { laterChangeNote, removalNote, createOneOff, createWeeklyLessons, endSeriesNotes, examsToConfirm, laterRevisionNotes, mergeNotices, refusalText, reviseWeeklyLessons, type ExamsToConfirm } from "@/lib/weekly-lessons";
+import { laterChangeNote, removalNote, createOneOff, createWeeklyLessons, probeWeeklyLessons, type WeeklyProbeResult, endSeriesNotes, examsToConfirm, laterRevisionNotes, mergeNotices, refusalText, reviseWeeklyLessons, type ExamsToConfirm } from "@/lib/weekly-lessons";
 import {
   DAYS, DAY_REQUIRED_TEXT, NO_TEACHER_SCHEDULE_HINT, canVaryTimes, dayList, dayShort, dayTimeProblem, dayTimesOf, isTimeRequiredText, nextBusinessDate, overlappingLesson, pastDayPlan,
   reconcileDayTimes, timeRangeProblem, weeklyResultText, revisionPatch, sharedRevisionPatch, CHANGED_WORDS, type DayTimes, type WeeklyLesson,
 } from "@/lib/lesson-slot-form";
 import { LessonScopeFields, LessonSlotFields, ShiftedDayNote, SLOT_FIELD_CLASS, WeekdayChips, type LessonScope, type SlotFormValue } from "@/components/schedule/lesson-slot-fields";
 import { ModalActions } from "@/components/ui/modal-actions";
+import { NewLessonsFields, type NewLessonsRow } from "@/components/schedule/new-lessons-block";
+import { choiceWords, SAFE_SERIES_CHOICE, type SeriesChoice } from "@/lib/series-decisions";
+import { createRequestSequence } from "@/lib/request-sequence";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
 
 const DATE_REQUIRED_TEXT = "Выберите дату";
@@ -85,9 +88,18 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
   const sending = useRef(false);       // a second submit in the same tick (double click, Enter + click) sees the state of the first one: the state alone is not read yet
   const [error, setError] = useState<string | null>(null);
   const [details, setDetails] = useState<string[]>([]);
+  // LEDGER-FREEZE В: the probes of ALL weekdays (what the new lessons do to the months that are already running) come before any write; the choice is ONE pair for the window
+  const [probe, setProbe] = useState<{ key: string; status: "loading" | "ready"; result: WeeklyProbeResult | null } | null>(null);
+  const [probeNonce, setProbeNonce] = useState(0);
+  const [seriesChoice, setSeriesChoice] = useState<SeriesChoice>(SAFE_SERIES_CHOICE);
+  const choiceTouched = useRef(false);
+  const probeSequence = useRef(createRequestSequence());
 
   useEffect(() => {
     if (!open) return;
+    setProbe(null);
+    setSeriesChoice(SAFE_SERIES_CHOICE);
+    choiceTouched.current = false;
     setScope("recurring");
     setDays([]);
     setDate(formatBusinessDate());
@@ -146,6 +158,31 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
   const blocking = timeProblem || pastOneOff || dateProblem || overlaps.length > 0;
   const blockingButton = timeProblemsShown.length > 0 || pastOneOff || dateProblem || overlaps.length > 0;
 
+  // LEDGER-FREEZE В: the probe of every chosen weekday, asked once the form stands still; a refusal of ANY day means nothing is written (the person fixes the days first)
+  const probeKey = open && scope === "recurring" && slots.length > 0 && !blocking ? JSON.stringify(slots) : null;
+  useEffect(() => {
+    if (probeKey === null) { probeSequence.current.next(); setProbe(null); return undefined; }
+    const token = probeSequence.current.next();
+    setProbe({ key: probeKey, status: "loading", result: null });
+    const timer = setTimeout(() => {
+      void probeWeeklyLessons(group.id, slots, value).then((result) => {
+        if (!probeSequence.current.isCurrent(token)) return;
+        const first = result.probes.find((item) => item.block !== null)?.block ?? null;
+        if (first && !choiceTouched.current) setSeriesChoice({ students: first.studentsDefault, payroll: first.payrollDefault });
+        setProbe({ key: probeKey, status: "ready", result });
+      });
+    }, 400);
+    return () => { clearTimeout(timer); probeSequence.current.next(); };
+    // `slots` / `value` are new objects on every render; `probeKey` stands for the slots, the answer does not depend on the rest
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [probeKey, probeNonce, group.id]);
+  const probed = probe && probe.key === probeKey ? probe : null;
+  const probeResult = probed?.status === "ready" ? probed.result : null;
+  const probeRows: NewLessonsRow[] = probeResult ? probeResult.probes.flatMap((item) => (item.block ? [{ day: item.day, block: item.block }] : [])) : [];
+  const probeFailed = probeResult?.failed ?? [];
+  const probePending = probeKey !== null && probed !== null && probed.status === "loading";
+  const probeOff = probeKey !== null && (probed === null || probed.status === "loading" || probeFailed.length > 0);
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy || sending.current) return;
@@ -163,7 +200,8 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
         onAdded({ text: oneOffAddedText(choice), notices, closed: true });
         return;
       }
-      const result = await createWeeklyLessons(group.id, slots, value);
+      const decideRows = probeRows.filter((item) => item.block.canDecide);
+      const result = await createWeeklyLessons(group.id, slots, value, decideRows.length > 0 ? { choice: seriesChoice, days: new Set(decideRows.map((item) => item.day)) } : null);
       const failed = result.failed;
       if (failed.length === 0) {
         onAdded({
@@ -175,7 +213,11 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
       }
       // no silent partial success: say which days were added and which were not; only the refused days stay chosen
       setError(weeklyResultText(result.added, failed));
-      setDetails(failed.map((item) => item.detail.startsWith(`${dayShort(item.day)}:`) ? item.detail : `${dayShort(item.day)}: ${item.detail}`));
+      // what was written is named WITH the decision it was written with (a failure in the middle of the write leaves the first days saved)
+      setDetails([
+        ...(result.decided.length > 0 ? [`${dayList(result.decided)} — записано: ${choiceWords(seriesChoice)}`] : []),
+        ...failed.map((item) => item.detail.startsWith(`${dayShort(item.day)}:`) ? item.detail : `${dayShort(item.day)}: ${item.detail}`),
+      ]);
       applyDays(failed.map((item) => item.day));
       if (result.added.length > 0) onAdded({ text: `${dayList(result.added)} — добавлено`, notices: result.notices, closed: false });
     } catch (failure) {
@@ -193,7 +235,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
       description={`Урок группы «${group.name}»`}
       onClose={onClose}
       busy={busy}
-      footerClassName={MODAL_ACTIONS_FOOTER_CLASS} footer={<ModalActions primary={"Сохранить урок"} submitFor="lesson-add-form" disabled={busy || Boolean(blockingButton)} busy={busy} onCancel={onClose} />}
+      footerClassName={MODAL_ACTIONS_FOOTER_CLASS} footer={<ModalActions primary={"Сохранить урок"} submitFor="lesson-add-form" disabled={busy || Boolean(blockingButton) || probeOff} busy={busy} why={probePending ? "Проверяем уроки…" : null} whyId="lesson-add-why" onCancel={onClose} />}
     >
       <form id="lesson-add-form" onSubmit={submit} className="space-y-4 pb-1" noValidate>
         {!teacherAssigned && (
@@ -242,6 +284,14 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
           perDay={scope === "recurring" ? { days, times: dayTimes, onTimes: setDayTimes, invalidDays: timeProblems.map((item) => item.day) } : undefined}
         />
 
+        {probeRows.length > 0 && <NewLessonsFields rows={probeRows} choice={seriesChoice} onChoice={(next) => { choiceTouched.current = true; setSeriesChoice(next); }} disabled={busy} idPrefix="weekly-add" />}
+        {probeFailed.length > 0 && (
+          <div role="alert" data-testid="weekly-add-probe-refused" className="space-y-1.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+            <p className="flex items-start gap-2 font-semibold"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{weeklyResultText([], probeFailed)}</span></p>
+            {probeFailed.map((item) => <p key={item.day} className="pl-6 font-normal leading-relaxed">{item.detail.startsWith(`${dayShort(item.day)}:`) ? item.detail : `${dayShort(item.day)}: ${item.detail}`}</p>)}
+            <button type="button" onClick={() => setProbeNonce((value) => value + 1)} data-testid="weekly-add-probe-retry" className="ml-6 min-h-8 text-xs font-semibold underline">Проверить ещё раз</button>
+          </div>
+        )}
         {overlaps.map((item) => item.lesson && <OverlapNote key={item.day} lesson={item.lesson} day={byDay ? item.day : undefined} />)}
         {timeProblemsShown.map((item) => <Problem key={item.day}>{item.text}</Problem>)}
         {pastOneOff && <Problem>{pastOneOff}</Problem>}

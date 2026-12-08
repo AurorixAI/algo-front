@@ -6,6 +6,7 @@
  * Pure (no React): the hook lives in `use-money-preview.ts`, so node:test drives this file with fake timers.
  */
 import { periodClosedOf } from "./closed-period";
+import { isIssuedNeedsRight, refusalWords } from "./issued-debt";
 import { EFFECTS_LOADING_TEXT, moneyEffectsOf, type MoneyEffects } from "./money-effects";
 import type { RequestSequence } from "./request-sequence";
 
@@ -75,6 +76,8 @@ export const REFRESH_LABEL = "Обновить";
 /** A refusal the server says in its own words and that «Повторить» cannot change (G3M С1: «Ученик ушёл из группы: при исправлении сумма не может быть больше N сум»). */
 export function refusedInWords(error: unknown): string | null {
   const source = error as { code?: unknown; message?: unknown } | null | undefined;
+  // LEDGER-FREEZE Б1: a role without the money right (the 403 of the money routes, `ISSUED_NEEDS_MONEY_RIGHT`): the server's sentence, amber, nothing to repeat
+  if (isIssuedNeedsRight(error)) return refusalWords(error);
   // Money-2 Т17: «Запись старше 7 дней меняет владелец» - the administrator cannot do it at all: «Повторить» changes nothing
   return typeof source?.code === "string" && REFUSED_IN_WORDS.has(source.code) && typeof source.message === "string" && source.message.trim() ? source.message.trim() : null;
 }

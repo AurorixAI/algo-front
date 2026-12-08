@@ -39,6 +39,8 @@ export interface DecisionRow {
   /** The day of the operation itself - only when it is not the day of the record. */
   paid_on: string | null;
   carried_pay_from: string | null;
+  /** LEDGER-FREEZE (part Д п.7, contract): the quiet line of the row in the server's words, no matter the kind («отметка: Рахимова Д. · уход 21.11»); absent while the server does not send it. */
+  sub?: string | null;
   restored: Record<string, number> | null;
 }
 
@@ -74,7 +76,7 @@ export function normalizeDecisions(raw: Partial<DecisionsPage> | null | undefine
       receipt_no: numOrNull(row?.receipt_no), reason: textOrNull(row?.reason), actor_name: textOrNull(row?.actor_name),
       debt_before: numOrNull(row?.debt_before), debt_after: numOrNull(row?.debt_after), consequence: textOrNull(row?.consequence), text: textOrNull(row?.text),
       from_group_name: textOrNull(row?.from_group_name), to_group_name: textOrNull(row?.to_group_name), first_day: textOrNull(row?.first_day), last_day: textOrNull(row?.last_day),
-      new_receipt_no: numOrNull(row?.new_receipt_no), paid_on: textOrNull(row?.paid_on), used_text: textOrNull(row?.used_text), carried_pay_from: textOrNull(row?.carried_pay_from),
+      new_receipt_no: numOrNull(row?.new_receipt_no), paid_on: textOrNull(row?.paid_on), used_text: textOrNull(row?.used_text), carried_pay_from: textOrNull(row?.carried_pay_from), sub: textOrNull(row?.sub),
       restored: row?.restored && typeof row.restored === "object" && !Array.isArray(row.restored) ? (row.restored as Record<string, number>) : null,
     })),
   };
@@ -94,7 +96,15 @@ export const DECISION_KINDS: Array<{ value: string; label: string }> = [
   { value: "leave_undone", label: "Вернули в день ухода" },
   { value: "payment_restored", label: "Оплата восстановлена" },
   { value: "pause_moved", label: "Пауза перенесена" },
+  // LEDGER-FREEZE: the money handed out (the debt confirmed with a correction, left by a mark, taken back) and the decision on the new weekly lessons - the words are the server's `kind_label`
+  { value: "debt_confirmed_after_correction", label: "Долг после исправления" },
+  { value: "debt_after_attendance_mark", label: "Долг после отметки" },
+  { value: "debt_confirmed_undone", label: "Долг после исправления снят" },
+  { value: "series_decided", label: "Решение по новым урокам" },
 ];
+
+/** The kinds of LEDGER-FREEZE: the second line of the row is the sentence of the server (`text`, printed as it came), the name of the group stays beside the student - there is no structure of a transfer / a pause to build it from. */
+export const LEDGER_FREEZE_KINDS = new Set(["debt_confirmed_after_correction", "debt_after_attendance_mark", "debt_confirmed_undone", "series_decided"]);
 
 /** Colour = meaning (LESSONS 108): a cancel is quiet, a correction is blue, a forgiveness is amber, a refund is neutral. */
 export function decisionTone(kind: string): ChipTone {

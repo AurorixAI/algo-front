@@ -82,6 +82,15 @@ export interface NotCountedLesson {
   remarkBlockedText: string | null;
 }
 
+/** LEDGER-FREEZE (part Д п.6, contract): the lessons of a NEW weekly lesson whose pay waits for the owner (the unit is LESSONS, as in the refusal of the sheet); every row is a lesson with its number of students. */
+export interface WaitingOwner {
+  lessons: number;
+  pairs: number;
+  /** The heading in the words of the server («Ждут решения владельца · 1»). */
+  text: string;
+  items: Array<{ date: string; group: string; students: number; /** the server's row («ср 18.11 · 5А · 2 ученика») when it sends one */ text: string | null }>;
+}
+
 export interface ProfilePayout {
   date: string;
   amount: number;
@@ -110,6 +119,8 @@ export interface MyPayrollProfile {
   groups: ProfileGroup[];
   /** null: the block is not built (an old month); [] and null are both «no block». */
   notCounted: NotCountedLesson[] | null;
+  /** null while the server does not send the block (nothing waits, or an older server): the screen shows nothing. */
+  waitingOwner: WaitingOwner | null;
   payouts: ProfilePayout[];
   /** Step 2: the teacher's own remarks of the month (all states); always a list, also for a month with no sum. */
   remarks: ProfileRemark[];
@@ -182,6 +193,18 @@ function payoutOf(value: unknown): ProfilePayout | null {
  * The profile of the answer; null when it is not a profile at all (no month or no known state): the screen shows a failure, never an invented month.
  * A group or a lesson that is broken is dropped (the rest stays); `balance`, `paid`, `total` keep `null` as «no value» - never 0.
  */
+function waitingOwnerOf(value: unknown): WaitingOwner | null {
+  const raw = record(value);
+  const text = plain(raw?.text);
+  if (!raw || !text) return null;
+  const items = list(raw.items).flatMap((entry) => {
+    const row = record(entry);
+    const date = plain(row?.date);
+    return row && date ? [{ date, group: plain(row.group) ?? "", students: count(row.students), text: words(row.text) }] : [];
+  });
+  return { lessons: count(raw.lessons), pairs: count(raw.pairs), text, items };
+}
+
 export function normalizeProfile(raw: unknown): MyPayrollProfile | null {
   const item = record(raw);
   const month = plain(item?.month);
@@ -194,7 +217,7 @@ export function normalizeProfile(raw: unknown): MyPayrollProfile | null {
     payBasis: plain(item.pay_basis) ?? "", ruleText: words(item.rule_text) ?? "", total: wholeOrNull(item.total), noTotalReason: reason === "no_rate" || reason === "not_saved" ? reason : null,
     lessonsHeld: count(item.lessons_held), lessonsInPay: wholeOrNull(item.lessons_in_pay), notCountedCount: count(item.not_counted_count),
     paid: wholeOrNull(item.paid), balance: wholeOrNull(item.balance), advanceTaken: wholeOrNull(item.advance_taken), note: words(item.note),
-    groups: list(item.groups).flatMap((entry) => groupOf(entry) ?? []), notCounted,
+    groups: list(item.groups).flatMap((entry) => groupOf(entry) ?? []), notCounted, waitingOwner: waitingOwnerOf(item.waiting_owner ?? item.waitingOwner),
     payouts: list(item.payouts).flatMap((entry) => payoutOf(entry) ?? []).sort((a, b) => a.date.localeCompare(b.date)),
     remarks: remarksOf(item.remarks), remarksLeftToday: leftTodayOf(item.remarks_left_today),
   };

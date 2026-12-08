@@ -6,7 +6,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { orgApi } from "@/lib/api";
 import { basesOfPayments, studentHref } from "@/lib/ia-links";
 import {
-  DECISION_KINDS, DECISIONS_EMPTY_TEXT, DECISIONS_FILTERED_EMPTY_TEXT, DECISIONS_PAGE_SIZE, decisionAmountText, decisionDebtText, decisionKindLabel, decisionsSinceText, decisionSummary, decisionPaidOn, decisionCarriedPayFrom, decisionRestoredText, decisionTone, decisionWhen,
+  DECISION_KINDS, LEDGER_FREEZE_KINDS, DECISIONS_EMPTY_TEXT, DECISIONS_FILTERED_EMPTY_TEXT, DECISIONS_PAGE_SIZE, decisionAmountText, decisionDebtText, decisionKindLabel, decisionsSinceText, decisionSummary, decisionPaidOn, decisionCarriedPayFrom, decisionRestoredText, decisionTone, decisionWhen,
   type DecisionRow, type DecisionsPage,
 } from "@/lib/payments-decisions";
 import { incomeErrorText, type JournalAuthor, type Period } from "@/lib/payments-income-v2";
@@ -172,7 +172,10 @@ function DecisionLine({ row, open, onToggle, studentLink }: { row: DecisionRow; 
           {row.group_name && summary === null && <> · <span data-testid="decision-group" className="inline-block max-w-full"><Words text={row.group_name} /></span></>}
         </span>
         {/* Money-2 А8: a transfer / a restoration / an undone leaving / a moved pause: ONE short line from the structure of the row; the whole sentence of the server is in the opened row */}
+        {LEDGER_FREEZE_KINDS.has(row.kind) && row.text && <span className="mt-0.5 block text-sm text-slate-700 [overflow-wrap:anywhere]" data-testid="decision-line">{tidyMoneyText(row.text)}</span>}
         {summary && <span className="mt-0.5 block text-sm text-slate-700 [overflow-wrap:anywhere]" data-testid="decision-line">{tidyMoneyText(summary)}</span>}
+        {/* LEDGER-FREEZE: the quiet line of the row in the server's words («отметка: Рахимова Д. · уход 21.11»); printed as it came */}
+        {row.sub && <span className="mt-0.5 block text-xs text-slate-500 [overflow-wrap:anywhere]" data-testid="decision-sub">{tidyMoneyText(row.sub)}</span>}
         {/* PAY-TAILS Б11.21 п.1: a forgiveness used only in part says it quietly, the words are the server's */}
         {row.used_text && <span className="mt-0.5 block text-xs text-slate-500 [overflow-wrap:anywhere]" data-testid="decision-used">{tidyMoneyText(row.used_text)}</span>}
       </DataCell>

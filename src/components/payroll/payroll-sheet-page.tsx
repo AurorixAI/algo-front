@@ -3,6 +3,8 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Notice } from "@/components/ui/notice";
 import { orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
 import {
@@ -114,6 +116,8 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
   const [refreshing, setRefreshing] = useState(false);
   /** A recalculation was refused for want of a rate: the server's words; the notice leads to «Сотрудники». */
   const [rateMissing, setRateMissing] = useState<string | null>(null);
+  /** LEDGER-FREEZE В: 409 `SERIES_NOT_DECIDED` - the sheet cannot be saved while a new weekly lesson waits for a decision: the server's sentence (with the number of lessons) stands over the table, the way is «Замены». */
+  const [seriesWaiting, setSeriesWaiting] = useState<string | null>(null);
   /** The recalculation was refused because the data moved after the diff the owner looked at (409 SHEET_DATA_CHANGED). */
   const [dataChanged, setDataChanged] = useState<{ message: string; fingerprint: string | null; acknowledged: boolean; actionLabel?: string } | null>(null);
 
@@ -278,6 +282,7 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
     setSaving(true);
     setSaveError(null);
     setRateMissing(null);
+    setSeriesWaiting(null);
     try {
       const outcome = await sendConfirmingOpenLessons(
         (confirmOpenLessons) => orgApi.patchPayrollSheet(sheet.id!, buildPatchBody(sheet, edits, note, { recalculate, expectedFingerprint: fingerprint, confirmOpenLessons })),
@@ -310,6 +315,7 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
       else if (isDataChanged(error)) setDataChanged({ message: payrollErrorText(error), fingerprint: freshFingerprintOf(error), acknowledged: false });
       else if (isFingerprintRequired(error)) setDataChanged({ message: FINGERPRINT_REQUIRED_TEXT, fingerprint: null, acknowledged: false, actionLabel: "Проверить данные" });
       else if (isRateRequired(error)) setRateMissing(payrollErrorText(error));
+      else if (error.code === "SERIES_NOT_DECIDED") setSeriesWaiting(payrollErrorText(error));
       else setSaveError(payrollErrorText(error));
     } finally {
       setSaving(false);
@@ -456,6 +462,9 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
                 />
               )}
               {saveError && !dirty && <p role="alert" className="text-sm font-medium text-rose-700 print:hidden">{saveError}</p>}
+              {seriesWaiting && (
+                <Notice variant="warning" testId="series-not-decided" action={<Link href="/owner/substitutions" className="inline-flex min-h-10 items-center justify-center rounded-lg border border-warning-200 bg-white px-3 text-sm font-semibold text-warning-900 hover:bg-warning-50">Решить в «Заменах»</Link>}>{seriesWaiting}</Notice>
+              )}
               {rateMissing && <RateRequiredNotice teacherId={sheet.teacher_id} message={rateMissing} month={sheet.month} />}
               <SheetTodoBlock items={todo} onSave={() => void apply(true)} saving={saving} saveLabel={period?.state === "reopened" ? CLOSE_MONTH_LABEL : RESAVE_LABEL} />
               <SheetSummaryCard

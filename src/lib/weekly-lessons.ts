@@ -9,6 +9,7 @@ import { roomForSave } from "./schedule-slots";
 import { substitutionErrorText } from "./substitutions";
 import { choicePayload, oneOffErrorText, type OneOffChoice } from "./one-off";
 import { addIsoDays, formatDayMonthRu } from "./business-time";
+import { decisionBody, newLessonsOfAnswer, type NewLessonsBlock, type SeriesChoice } from "./series-decisions";
 import { LESSON_SUBJECT, firstOccurrenceOf, sharedRevisionPatch, snapshotFromOccurrence, type LessonColor, type LessonFormat, type WeeklyLesson, type WeeklySlot } from "./lesson-slot-form";
 
 export interface WeeklyDraft {
@@ -32,6 +33,8 @@ export interface WeeklyFailure {
 
 export interface WeeklyAddResult {
   added: number[];
+  /** LEDGER-FREEZE В: the days that were saved WITH the decision of the person (the slot had a block to decide). */
+  decided: number[];
   failed: WeeklyFailure[];
   /** Notes of the saved lessons (a busy room): shown, never blocking. */
   notices: string[];
@@ -84,25 +87,60 @@ export function mergeNotices(items: ReadonlyArray<{ note: string; day: number }>
  * One request per weekly lesson (`slots`: its weekday, its own time and its own «Действует с»), in the order of the week.  What the days
  * share (format, room, topic, colour) comes once; the plan of the days (`pastDayPlan`, «Разное время по дням») decides the rest.
  */
-export async function createWeeklyLessons(groupId: string, slots: readonly WeeklySlot[], draft: Omit<WeeklyDraft, "startTime" | "endTime" | "validFrom">): Promise<WeeklyAddResult> {
-  const result: WeeklyAddResult = { added: [], failed: [], notices: [] };
-  const found: Array<{ note: string; day: number }> = [];
-  for (const { day, startTime, endTime, validFrom } of [...slots].sort((a, b) => a.day - b.day)) {
+/** The body of the add of one weekly lesson (the same for the probe and for the save). */
+function lessonBody(groupId: string, { day, startTime, endTime, validFrom }: WeeklySlot, draft: Omit<WeeklyDraft, "startTime" | "endTime" | "validFrom">) {
+  return {
+    groupId,
+    dayOfWeek: day,
+    startTime,
+    endTime,
+    subject: LESSON_SUBJECT,
+    room: roomForSave(draft.room),
+    format: draft.format,
+    color: draft.color,
+    topic: draft.topic.trim() || undefined,
+    validFrom,
+  };
+}
+
+/** LEDGER-FREEZE В: the probe of ONE weekday: its block of students (null: nobody is touched) or the refusal. */
+export interface WeeklyProbe { day: number; block: NewLessonsBlock | null }
+export interface WeeklyProbeResult { probes: WeeklyProbe[]; failed: WeeklyFailure[] }
+
+/**
+ * LEDGER-FREEZE В: the probes of ALL the weekdays come BEFORE any write (`dryRun` in the body: the server writes nothing and answers the block `newLessons`): at any refusal NOTHING is written - the person fixes the days first.  A failure of
+ * the network is a failure of that day as well (said by `shortRefusal`).
+ */
+export async function probeWeeklyLessons(groupId: string, slots: readonly WeeklySlot[], draft: Omit<WeeklyDraft, "startTime" | "endTime" | "validFrom">): Promise<WeeklyProbeResult> {
+  const result: WeeklyProbeResult = { probes: [], failed: [] };
+  for (const slot of [...slots].sort((a, b) => a.day - b.day)) {
     try {
-      const created = await orgApi.createLesson({
-        groupId,
-        dayOfWeek: day,
-        startTime,
-        endTime,
-        subject: LESSON_SUBJECT,
-        room: roomForSave(draft.room),
-        format: draft.format,
-        color: draft.color,
-        topic: draft.topic.trim() || undefined,
-        validFrom,
-      });
+      const answer = await orgApi.createLesson({ ...lessonBody(groupId, slot, draft), dryRun: true });
+      result.probes.push({ day: slot.day, block: newLessonsOfAnswer(answer) });
+    } catch (failure) {
+      result.failed.push({ day: slot.day, reason: shortRefusal(failure), detail: refusalText(failure, "Не удалось проверить урок. Расписание не изменено — повторите попытку.") });
+    }
+  }
+  return result;
+}
+
+export async function createWeeklyLessons(
+  groupId: string,
+  slots: readonly WeeklySlot[],
+  draft: Omit<WeeklyDraft, "startTime" | "endTime" | "validFrom">,
+  /** LEDGER-FREEZE В: the choice of the person and the weekdays whose probe had a block to decide (a slot with nobody touched carries nothing). */
+  decide: { choice: SeriesChoice; days: ReadonlySet<number> } | null = null,
+): Promise<WeeklyAddResult> {
+  const result: WeeklyAddResult = { added: [], decided: [], failed: [], notices: [] };
+  const found: Array<{ note: string; day: number }> = [];
+  for (const slot of [...slots].sort((a, b) => a.day - b.day)) {
+    const { day } = slot;
+    const decided = decide !== null && decide.days.has(day);
+    try {
+      const created = await orgApi.createLesson({ ...lessonBody(groupId, slot, draft), ...(decided ? decisionBody(decide.choice) : {}) });
       if (!created?.id) throw new Error("Сервер не вернул идентификатор урока");
       result.added.push(day);
+      if (decided) result.decided.push(day);
       for (const note of warningTexts(created)) found.push({ note, day });
     } catch (failure) {
       result.failed.push({ day, reason: shortRefusal(failure), detail: refusalText(failure, "Не удалось добавить урок. Расписание не изменено — повторите попытку.") });

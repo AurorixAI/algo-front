@@ -70,8 +70,19 @@ export interface OneOffDecisionItem {
   lessonDate: string;
   startTime: string;
   endTime: string;
-  /** #159: only an additional lesson waits for a decision (a make-up is an ordinary lesson and never does). */
-  purpose: "extra";
+  /** #159: only an additional lesson waits for a decision (a make-up is an ordinary lesson and never does); LEDGER-FREEZE В: `series` - a NEW weekly lesson added in the middle of a running month. */
+  purpose: "extra" | "series";
+  /** LEDGER-FREEZE В: `series` is the card of a new weekly lesson (decided per group and slot: `groupId` + `lessonId`); absent / `one_off` - an additional lesson. */
+  kind?: "one_off" | "series";
+  /** Series: the dates inside the running months of the students and the server's words for them («ср 18.11, ср 25.11»). */
+  dates?: string[];
+  datesText?: string;
+  /** Series: what is decided already - `wait` | `free` | `paid` / `wait` | `include` | `none`. */
+  studentsDecision?: "wait" | "free" | "paid";
+  payrollDecision?: "wait" | "include" | "none";
+  /** Part Д п.4 (contract, the server does not send it yet): the server's line of the calculation «если решить сейчас» (past lessons are free - said in it), null for a role without the money; false: «Платно» is not possible any more (the first lesson began). */
+  calcText?: string | null;
+  canMakePaid?: boolean;
   /** The question of the server («Дополнительный урок — оплатить преподавателю?») - the screen words its own question (`decisionQuestion`, §1: «Включить урок в зарплату …?»). */
   title: string;
   teacher: { id: string; name: string } | null;

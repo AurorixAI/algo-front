@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { HelpHint } from "@/components/ui/help-hint";
 import { OWNER_DECIDES_NOTE, ownerDecidesLine } from "@/lib/lesson-rules";
 import { WaitingReportedRow } from "@/components/substitutions/waiting-rows";
+import { SeriesDecisionRow } from "@/components/substitutions/series-decision-row";
 import type { WaitingCancellationItem } from "@/lib/substitution-types";
 
 /**
@@ -202,7 +203,9 @@ export function OneOffDecisionsBlock({ items, waiting = [], waitingTotal = waiti
       {!mayDecide && viewOpen && <p className="border-t border-slate-100 px-4 py-2 text-xs text-slate-500" data-testid="one-off-decisions-hint">{waiting.length > 0 ? OWNER_DECIDES_NOTE : DECISIONS_GROUP_HINT_VIEW}</p>}
       {(mayDecide || viewOpen) && (
         <ul className="divide-y divide-slate-100 border-t border-slate-100">
-          {items.map((item) => <PaymentRow key={item.lessonId} item={item} canDecide={mayDecide} onPick={pick} onReopened={onRetry} />)}
+          {items.map((item) => (item.kind === "series"
+            ? <SeriesDecisionRow key={`series|${item.groupId}|${item.lessonId}`} item={item} canDecide={mayDecide} onDecided={onDecided} onRightLost={onRightLost} showToast={showToast} />
+            : <PaymentRow key={item.lessonId} item={item} canDecide={mayDecide} onPick={pick} onReopened={onRetry} />))}
           {!mayDecide && waiting.map((entry) => <WaitingReportedRow key={entry.id} item={entry} onWithdraw={onWithdrawWaiting} busy={withdrawingId !== null} />)}
         </ul>
       )}

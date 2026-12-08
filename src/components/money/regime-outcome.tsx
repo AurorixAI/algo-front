@@ -67,7 +67,7 @@ function OutcomeBody({ impact, variant, stale, newIsPackage, testId }: { impact:
       )}
       {impact.unchanged_students > 0 && <p className="text-slate-600" data-testid="regime-unchanged">{unchangedLine(impact.unchanged_students)}</p>}
       {impact.already_on_new_students > 0 && <p className="pb-2 text-slate-600" data-testid="regime-already-new">{alreadyNewLine(impact.already_on_new_students)}</p>}
-      {impact.sections.map((section) => <Section key={section.switch_on} section={section} flat={packageOnly} startPerRow={packageStartsDiffer(impact)} newIsPackage={newIsPackage} />)}
+      {impact.sections.map((section) => <Section key={section.switch_on} section={section} flat={packageOnly} startPerRow={packageStartsDiffer(impact)} newIsPackage={newIsPackage} replacing={Boolean(impact.replaces_today)} />)}
       <PendingParts impact={impact} newIsPackage={newIsPackage} />
       {specialCount(impact) > 0 && (journal ? <SpecialFolded impact={impact} /> : <Special impact={impact} />)}
       {computed && <p className="text-xs text-slate-500" data-testid="regime-computed">{computed}</p>}
@@ -142,16 +142,19 @@ function Caption({ children }: { children: ReactNode }) {
   return <span data-col-caption="" className="mb-0.5 block text-xs text-slate-500 sm:hidden">{children}</span>;
 }
 
-function Section({ section, flat, startPerRow, newIsPackage }: { section: RegimeSection; flat: boolean; startPerRow: boolean; newIsPackage: boolean }) {
+/** ALGO-47: the left column of a window that REPLACES today's saved switch is «Сейчас» - the book as it stands with that record (the server counts it); «Без смены» / «Было» would name the way before the record. */
+const NOW_LABEL = "Сейчас";
+
+function Section({ section, flat, startPerRow, newIsPackage, replacing }: { section: RegimeSection; flat: boolean; startPerRow: boolean; newIsPackage: boolean; replacing: boolean }) {
   const { shown, rest } = splitRows(section.rows);
   return (
     <section data-testid="regime-section" data-switch={section.switch_on}>
       {!flat && <PartHeading heading={sectionHeading(section)} testId="regime-section-title" right={sectionRight(section)} />}
-      <RowsTable rows={shown} startPerRow={startPerRow} newIsPackage={newIsPackage} />
+      <RowsTable rows={shown} startPerRow={startPerRow} newIsPackage={newIsPackage} replacing={replacing} />
       {rest.length > 0 && (
         <div data-testid="regime-more-groups">
           <Disclosure label={moreGroupsLabel(rest.length)} ariaLabel={`${moreGroupsLabel(rest.length)}: показать`}>
-            <RowsTable rows={rest} startPerRow={startPerRow} newIsPackage={newIsPackage} />
+            <RowsTable rows={rest} startPerRow={startPerRow} newIsPackage={newIsPackage} replacing={replacing} />
           </Disclosure>
         </div>
       )}
@@ -160,7 +163,7 @@ function Section({ section, flat, startPerRow, newIsPackage }: { section: Regime
 }
 
 /** The rows of a part of the list: a package has its verdict over its columns (one per lesson price), the others have «Без смены / После смены». */
-function RowsTable({ rows, startPerRow, newIsPackage }: { rows: RegimeRow[]; startPerRow: boolean; newIsPackage: boolean }) {
+function RowsTable({ rows, startPerRow, newIsPackage, replacing }: { rows: RegimeRow[]; startPerRow: boolean; newIsPackage: boolean; replacing: boolean }) {
   const packages = newIsPackage ? rows : [];
   const others = newIsPackage ? [] : rows;
   return (
@@ -168,14 +171,14 @@ function RowsTable({ rows, startPerRow, newIsPackage }: { rows: RegimeRow[]; sta
       {packageBlocks(packages).map((block, index) => (
         <div key={index} className="space-y-1" data-testid="regime-package-block">
           <VerdictLine verdict={block.verdict} />
-          <ColumnHeads cols={["Группа", "Было", "Станет"]} />
-          <ul className="divide-y divide-slate-100">{block.rows.map((row, i) => <PackageRow key={`${row.group_id}-${i}`} row={row} startPerRow={startPerRow} />)}</ul>
+          <ColumnHeads cols={["Группа", replacing ? NOW_LABEL : "Было", "Станет"]} />
+          <ul className="divide-y divide-slate-100">{block.rows.map((row, i) => <PackageRow key={`${row.group_id}-${i}`} row={row} startPerRow={startPerRow} left={replacing ? NOW_LABEL : "Было"} />)}</ul>
         </div>
       ))}
       {others.length > 0 && (
         <>
-          <ColumnHeads cols={["Группа", "Без смены", "После смены"]} />
-          <ul className="divide-y divide-slate-100">{others.map((row, i) => <GroupRow key={`${row.group_id}-${i}`} row={row} />)}</ul>
+          <ColumnHeads cols={["Группа", replacing ? NOW_LABEL : "Без смены", "После смены"]} />
+          <ul className="divide-y divide-slate-100">{others.map((row, i) => <GroupRow key={`${row.group_id}-${i}`} row={row} left={replacing ? NOW_LABEL : "Без смены"} />)}</ul>
         </>
       )}
     </>
@@ -239,7 +242,7 @@ function CancelSideCell({ caption, cells, testId, strong = false }: { caption: s
   );
 }
 
-function GroupRow({ row }: { row: RegimeRow }) {
+function GroupRow({ row, left }: { row: RegimeRow; left: string }) {
   const cells = rowCells(row);
   return (
     <li className="py-3" data-testid="regime-row" data-group={row.group_id}>
@@ -249,7 +252,7 @@ function GroupRow({ row }: { row: RegimeRow }) {
           <p className="text-slate-600">{studentsText(row.students)}</p>
         </div>
         <div className="min-w-0 tabular-nums">
-          <Caption>Без смены</Caption>
+          <Caption>{left}</Caption>
           <p className="text-slate-800">{cells.withoutSum}</p>
           {cells.withoutDates && <p className="text-slate-600">{cells.withoutDates}</p>}
         </div>
@@ -266,7 +269,7 @@ function GroupRow({ row }: { row: RegimeRow }) {
   );
 }
 
-function PackageRow({ row, startPerRow }: { row: RegimeRow; startPerRow: boolean }) {
+function PackageRow({ row, startPerRow, left }: { row: RegimeRow; startPerRow: boolean; left: string }) {
   const cells = packageCells(row);
   return (
     <li className="py-3" data-testid="regime-row" data-group={row.group_id}>
@@ -276,7 +279,7 @@ function PackageRow({ row, startPerRow }: { row: RegimeRow; startPerRow: boolean
           <p className="text-slate-600">{studentsText(row.students)}</p>
         </div>
         <div className="min-w-0 tabular-nums">
-          <Caption>Было</Caption>
+          <Caption>{left}</Caption>
           <p className="text-slate-800">{cells.price}</p>
           <p className="text-slate-600">{cells.before}</p>
         </div>

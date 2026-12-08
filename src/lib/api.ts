@@ -1665,8 +1665,9 @@ export const orgApi = {
     if (teacherId) query.set("teacher_id", teacherId);
     return api<ScheduleOccurrence[]>(`/auth/org/schedule/occurrences?${query.toString()}`);
   },
-  createLesson: (data: Omit<LessonEvent, "id" | "groupName" | "classLevel">) =>
-    api<LessonEvent>(`/auth/org/schedule/lessons`, { method: "POST", body: data }),
+  /** LEDGER-FREEZE В: `dryRun` (in the BODY) asks the probe - nothing is written, `newLessons` of the answer is the block of the students it touches; `studentsDecision` / `payrollDecision` carry the choice of the person. */
+  createLesson: (data: Omit<LessonEvent, "id" | "groupName" | "classLevel"> & { dryRun?: boolean; studentsDecision?: "free" | "paid"; payrollDecision?: "include" | "none" }) =>
+    api<LessonEvent & { newLessons?: unknown; dryRun?: boolean }>(`/auth/org/schedule/lessons`, { method: "POST", body: data }),
   createOneOffLesson: (data: {
     groupId: string;
     lessonDate: string;
@@ -1689,6 +1690,9 @@ export const orgApi = {
     api<MakeupCandidates>(`/auth/org/groups/${encodePathId(groupId)}/makeup-candidates`),
   /** #154 (owner / administrator): the additional lessons that wait for «Оплатить / Не оплачивать» (#159: a make-up never waits). */
   getOneOffDecisions: () => api<OneOffDecisionsOut>(`/auth/org/one-off-decisions`),
+  /** LEDGER-FREEZE В: «Решить» a NEW weekly lesson (`students` / `payroll`: only what is decided now; the other stays as it is).  No `confirmDebts`: the check of the money handed out is not on this decision.  The answer: `text` (the server's sentence about the decision) and, by the contract of part Д, `calcText` (what was really charged). */
+  decideSeries: (groupId: string, lessonId: string, body: { students?: "free" | "paid" | null; payroll?: "include" | "none" | null }) =>
+    api<{ groupId?: string; lessonId?: string; students?: string; payroll?: string; changed?: boolean; text?: string; calcText?: string | null }>(`/auth/org/groups/${encodePathId(groupId)}/series/${encodePathId(lessonId)}/decision`, { method: "POST", body }),
   /** R3 #28 (the money right): the additional lessons that were decided in a month, the newest first. */
   getDecidedOneOffs: (month: string, signal?: AbortSignal) =>
     api<unknown>(`/auth/org/one-off-decisions/decided?month=${encodeURIComponent(month)}&limit=200`, { signal }).then(normalizeDecided),

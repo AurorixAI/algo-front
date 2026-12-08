@@ -19,6 +19,7 @@ import { SkeletonBlock, SkeletonRows } from "@/components/ui/skeleton";
 import { MyPayrollGroups } from "./my-payroll-groups";
 import { QuietCard } from "./my-payroll-quiet";
 import { MyPayrollNotCounted, NOT_COUNTED_ID } from "./my-payroll-not-counted";
+import { MyPayrollWaitingOwner } from "./my-payroll-waiting-owner";
 import { MyPayrollRemarks, RemarkDialog, RemarkLink, type RemarkSent } from "./my-payroll-remarks";
 
 const ADVANCE_LINE = "Аванс прошлых месяцев";
@@ -159,6 +160,7 @@ function ProfileBody({ profile, onRemarkSent }: { profile: MyPayrollProfile; onR
       ) : (
         <>
           {profile.groups.length > 0 && <MyPayrollGroups groups={profile.groups} ruleText={profile.ruleText} remarks={placement.byLesson} />}
+          <MyPayrollWaitingOwner waiting={profile.waitingOwner} />
           <MyPayrollNotCounted items={notCounted} remarks={placement.byLesson} />
           {tail}
         </>
