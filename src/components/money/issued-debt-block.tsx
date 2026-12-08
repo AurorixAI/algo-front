@@ -12,7 +12,7 @@ export function IssuedDebtBlock({ block }: { block: IssuedBlock }) {
   const single = !several && block.lines.length <= 1;
   return (
     <section data-testid="issued-debt" aria-label={block.title} className="space-y-2.5 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-3 text-warning-900">
-      <h3 className="text-xs font-semibold" data-testid="issued-debt-title">{block.title}</h3>
+      <h3 className="text-sm font-semibold" data-testid="issued-debt-title">{block.title}</h3>
       <ul className="space-y-2" data-testid="issued-debt-rows">
         {block.lines.map((line) => {
           const reason = line.reasonText || `${line.kindText}${line.fromGroup ? ` из «${line.fromGroup}»` : ""} ${(formatDayMonthRu(line.date) || line.date)}`;

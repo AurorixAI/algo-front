@@ -31,11 +31,11 @@ export function NewLessonsFields({ rows, choice, onChoice, disabled = false, idP
   const several = rows.length > 1;
   const calc = choice.students === "paid" ? rows.filter((row) => row.block.canDecide && row.block.calcText) : [];
   return (
-    <section data-testid="new-lessons" aria-label="Новые уроки в идущем месяце" className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3">
+    <section data-testid="new-lessons" aria-label="Новые уроки в идущем месяце" className="space-y-3 border-t border-slate-100 pt-4">
       <ul className="space-y-1.5">
         {rows.map((row) => (
           <li key={row.day} data-testid="new-lessons-row" className="text-sm text-slate-900 [overflow-wrap:anywhere]">
-            <p className="font-medium">{several ? `${dayShort(row.day)} — ${titleOf(row.block)}` : titleOf(row.block)}</p>
+            <p className="font-semibold">{several ? `${dayShort(row.day)} — ${titleOf(row.block)}` : titleOf(row.block)}</p>
             {row.block.headline && row.block.sameDates !== false && row.block.datesText && <p className="text-xs text-slate-600" data-testid="new-lessons-dates">{row.block.datesText}</p>}
           </li>
         ))}

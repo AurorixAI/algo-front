@@ -14,6 +14,8 @@ const F = require("./helpers/money2-fixture.cjs");
 require("./helpers/money1-env.cjs");
 const SHOTS = path.join(root, "..", "artifacts", "design-ledger-freeze", "shots");
 const WANT_SHOTS = Boolean(process.env.LEDGER_SHOTS);
+/** The ordinary run checks 1280 and 375; the run of the snapshots (LEDGER_SHOTS=1) adds 1024 (the brief: every window on 1280 / 1024 / 375). */
+const WIDTHS = WANT_SHOTS ? [1280, 1024, 375] : [1280, 375];
 let browser;
 test.before(async () => { browser = await start(); if (WANT_SHOTS) fs.mkdirSync(SHOTS, { recursive: true }); });
 test.after(async () => { await browser.close(); });
@@ -116,10 +118,10 @@ test("В (pure): `newLessons` is read field by field; a field that the server do
 test("Э5 (pure): the journal keeps the four new kinds in the filter and the line `sub` as it came; «Моя зарплата» reads `waitingOwner` and shows nothing without it", () => {
   const kinds = PD.DECISION_KINDS.map((item) => item.value);
   for (const kind of ["debt_confirmed_after_correction", "debt_after_attendance_mark", "debt_confirmed_undone", "series_decided"]) assert.ok(kinds.includes(kind), kind);
-  const page = PD.normalizeDecisions({ rows: [{ id: "d1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, text: "Долг после отметки: отметка урока 12.11, 100 000 сум", sub: "отметка: Рахимова Д. · уход 21.11" }, { id: "d2", kind: "series_decided", kind_label: "Решение по новым урокам", student_name: "", amount: 0 }] });
+  const page = PD.normalizeDecisions({ rows: [{ id: "n1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, text: "Долг после отметки: отметка урока 12.11, 100 000 сум", sub: "отметка: Рахимова Д. · уход 21.11" }, { id: "d2", kind: "series_decided", kind_label: "Решение по новым урокам", student_name: "", amount: 0 }] });
   assert.equal(page.rows[0].sub, "отметка: Рахимова Д. · уход 21.11");
   assert.equal(page.rows[1].sub, null, "no `sub` - no line");
-  const profile = (extra) => ({ month: "2026-11", state: "preliminary", title: "Ноябрь 2026", total: 120000, groups: [], not_counted: [], payouts: [], remarks: [], ...extra });
+  const profile = (extra) => ({ month: "2026-11", state: "going", title: "Ноябрь 2026", total: 120000, groups: [], not_counted: [], payouts: [], remarks: [], ...extra });
   assert.equal(MP.normalizeProfile(profile({})).waitingOwner, null, "an older server: no block");
   const waiting = MP.normalizeProfile(profile({ waitingOwner: { lessons: 2, pairs: 3, text: "Ждут решения владельца · 2", items: [{ date: "2026-11-18", group: "5А", students: 2 }, { date: "2026-11-25", group: "5А", students: 1, text: "ср 25.11 · 5А · 1 ученик" }] } })).waitingOwner;
   assert.deepEqual([waiting.lessons, waiting.pairs, waiting.text, waiting.items.length], [2, 3, "Ждут решения владельца · 2", 2]);
@@ -139,7 +141,7 @@ test("Э5 (rows): a statement row «Новые уроки» (segment kind `serie
 });
 
 // ═══════════════════════════════════════ Э3: the common block (the shape of the mock B1)
-for (const width of [1280, 375]) {
+for (const width of WIDTHS) {
   test(`Э3 (${width}): «Появится долг 40 000 сум» + the reason in the server's words; NO name for one student; with several - the names, the debt of each on one line, a long name wraps by words`, async () => {
     const one = await mount("ledger-freeze.entry.tsx", "issuedBlock", () => null, { width, props: { block: issued() } });
     await one.page.waitForSelector('[data-testid="issued-debt"]');
@@ -191,7 +193,7 @@ const openPause = async (width, server, user = OWNER) => {
 };
 const realCalls = (run, method, pattern) => run.calls.filter((call) => call.method === method && pattern.test(call.path) && !isDry(call));
 
-for (const width of [1280, 375]) {
+for (const width of WIDTHS) {
   test(`Б1 пауза (${width}): «Закончить паузу» - the block of the dry run stands in the card, the button says «… и подтвердить долг», the save carries the list the person saw; no back button twice`, async () => {
     const run = await openPause(width, pauseServer());
     await run.page.locator('[data-testid="pause-end"]').click();
@@ -250,7 +252,7 @@ test("Б1 пауза: «Снять паузу» (cancel) and a NEW pause carry t
   const cancel = await openPause(1280, pauseServer());
   await cancel.page.locator('[data-testid="pause-void"]').first().click();
   await cancel.page.waitForSelector('[data-testid="issued-debt"]');
-  assert.match(await label(cancel.page, '[data-testid="pause-act-confirm"]'), /^Снять паузу и подтвердить долг$/);
+  assert.match(await label(cancel.page, '[data-testid="pause-act-confirm"]'), /^Снять паузу целиком и подтвердить долг$/);
   await cancel.page.fill("#pause-act-reason", "ученик передумал");
   await cancel.page.locator('[data-testid="pause-act-confirm"]').click();
   await cancel.page.waitForFunction(() => window.__log.some((line) => line.startsWith("changed:")));
@@ -268,7 +270,7 @@ test("Б1 пауза: «Снять паузу» (cancel) and a NEW pause carry t
   await make.page.close();
 });
 
-for (const width of [1280, 375]) {
+for (const width of WIDTHS) {
   test(`Б1 пауза, роль без права (${width}): the 403 of the money route is an amber plaque with the server's sentence, no sums, the action is off`, async () => {
     const run = await openPause(width, pauseServer({ dryAnswer: FORBIDDEN }), ADMIN_NO_RIGHT);
     await run.page.locator('[data-testid="pause-end"]').click();
@@ -423,33 +425,39 @@ test("Б1 справка: «Подтвердить пропуск» shows the bl
 });
 
 test("Б1 выходной: «Отменить выходной» - the plan, the block, the label, the body with confirmDebts (the window used to send no body); 409 shows the fresh block; the 403 is amber and the button is off", async () => {
-  const day1 = { id: "d1", date_from: "2026-11-25", date_to: "2026-11-25", reason: "Праздник", created_by_name: null, created_at: "2026-11-01T09:00:00", voided_at: null };
+  const { answer } = require("./helpers/lesson-rules-answers.cjs");
+  const day1 = answer("day_off_applied").dayOff;
   const outcomes = [fresh("ISSUED_DEBTS_CHANGED", issued({ total: 52000, tag: "d" }), CHANGED_TEXT)];
   const plan = (extra = {}) => ({ dayOff: day1, restored: [], kept: [], dryRun: true, summary: "Вернём в расписание: 1 урок", ...extra });
   const server = (right = true) => (request) => {
-    if (request.method === "GET" && /\/auth\/org\/days-off/.test(request.path) && !/void/.test(request.path)) return { json: [day1] };
-    if (request.method === "POST" && request.path === "/auth/org/days-off/d1/void") {
+    if (request.method === "GET" && request.path === "/auth/org/days-off") return { json: [day1] };
+    if (request.method === "POST" && /\/days-off\/[^/]+\/void$/.test(request.path)) {
       if (isDry(request)) return right ? { json: plan({ issued: issued() }) } : FORBIDDEN;
       return outcomes.shift() ?? { json: plan({ dryRun: false, summary: "Выходной отменён" }) };
     }
     return null;
   };
-  const run = await mount("lesson-rules.entry.tsx", "days-off", server(), { props: {} });
-  await run.page.getByRole("button", { name: /Отменить/ }).first().click();
+  const open = async (srv, user = OWNER) => {
+    const run = await mount("lesson-rules.entry.tsx", "days-off", srv, { user, props: {} });
+    await run.page.waitForSelector('[data-testid="days-off-panel"]');
+    await run.page.getByRole("button", { name: /^Отменить выходной:/ }).click();
+    return run;
+  };
+  const footerButton = (page) => page.locator('[data-modal-part="footer"] button').last();
+  const run = await open(server());
   await run.page.waitForSelector('[data-testid="issued-debt"]');
-  const confirm = run.page.getByRole("button", { name: /Отменить выходной/ });
-  assert.match(plain(await confirm.textContent()), /^Отменить выходной и подтвердить долг$/);
-  await confirm.click();
+  assert.match(plain(await footerButton(run.page).textContent()), /^Отменить выходной и подтвердить долг$/);
+  await footerButton(run.page).click();
   await run.page.waitForSelector('[data-testid="issued-debt-changed"]');
-  await run.page.getByRole("button", { name: /Отменить выходной/ }).click();
-  await run.page.waitForFunction(() => document.querySelectorAll('[data-testid="issued-debt-changed"]').length === 0);
-  const writes = run.calls.filter((call) => call.method === "POST" && call.path === "/auth/org/days-off/d1/void" && !isDry(call));
+  assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(52000)}`);
+  await footerButton(run.page).click();
+  await run.page.waitForFunction(() => document.querySelectorAll('[data-testid="issued-debt"]').length === 0);
+  const writes = run.calls.filter((call) => call.method === "POST" && /\/days-off\/[^/]+\/void$/.test(call.path) && !isDry(call));
   assert.deepEqual(writes.map((call) => call.body && call.body.confirmDebts), [[{ membershipId: "m1", debt: 40000 }], [{ membershipId: "m1d", debt: 52000 }]]);
   await run.page.close();
-  const denied = await mount("lesson-rules.entry.tsx", "days-off", server(false), { props: {} });
-  await denied.page.getByRole("button", { name: /Отменить/ }).first().click();
+  const denied = await open(server(false));
   await denied.page.waitForSelector('[data-testid="issued-refusal"]');
-  assert.equal(await denied.page.getByRole("button", { name: /Отменить выходной/ }).isDisabled(), true);
+  assert.equal(await footerButton(denied.page).isDisabled(), true);
   await denied.page.close();
 });
 
@@ -459,7 +467,7 @@ const NOT_MARKED_ONE = { message: "Сначала отметьте урок чт
 const NOT_MARKED_MANY = { ...NOT_MARKED_ONE, message: "Сначала отметьте урок чт 12.11 и ещё 2 — затем уберите ученика", more: 2 };
 const lastPush = (page) => page.evaluate(() => (window.__push || []).slice(-1)[0] ?? null);
 
-for (const width of [1280, 375]) {
+for (const width of WIDTHS) {
   test(`Б3 уход (${width}): the probe says it - the amber plaque with the sentence of the server, the main button is «Открыть урок чт 12.11» (the real weekday) beside «Отмена»; the money part of the window stays; the button leads to the lesson`, async () => {
     const membership = F.leaveMembership(0);
     const run = await mount("money2.entry.tsx", "leave", F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/groups/ga/students/st1/leave-preview" ? { json: { as_of: "2026-11-16", memberships: [membership], lessonNotMarked: NOT_MARKED_ONE } } : null)), { width });
@@ -562,7 +570,7 @@ test("Б4 + Б1 начало учёта: the border of the server stands under t
     }
     return null;
   };
-  for (const width of [1280, 375]) {
+  for (const width of WIDTHS) {
     outcomes.length = 0;
     outcomes.push(fresh("ISSUED_DEBTS_CHANGED", issued({ total: 65000, tag: "s" }), CHANGED_TEXT));
     const run = await mount("paydue.entry.tsx", "settings", server, { width, props: { moneyAvailable: true } });
@@ -577,7 +585,8 @@ test("Б4 + Б1 начало учёта: the border of the server stands under t
     await run.page.waitForSelector('[data-testid="issued-debt-changed"]');
     assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(65000)}`);
     await shot(run.page, "B1-accounting-start", width);
-    await noSideways(run.page, `accounting start ${width}`);
+    const scoped = await run.page.evaluate(layoutProbe, '[data-testid="accounting-start"]');
+    assert.deepEqual(scoped.bad, [], `accounting start ${width}: ${scoped.bad.join(" | ")}`);
     await run.page.getByRole("button", { name: /^Сохранить и подтвердить долг$/ }).click();
     await run.page.waitForFunction(() => !document.querySelector('[data-testid="issued-debt"]') || true);
     const writes = run.calls.filter((call) => call.method === "PUT" && call.path === "/auth/org/settings/payments" && !isDry(call));
@@ -601,7 +610,7 @@ async function fillLesson(page, days, start = "17:00", end = "18:30") {
 }
 const futureOnly = { today: "2026-11-09" };      // Monday, the world of the tests: Wed / Fri are ahead, nothing is shifted
 
-for (const width of [1280, 375]) {
+for (const width of WIDTHS) {
   test(`В Э1 (${width}): two weekdays - the probes of BOTH come first, ONE block with a row per weekday in the words of the server and ONE pair of tiles (preselected «Бесплатно» / «Не включать»); the save carries the pair; tiles of one height and one top edge`, async () => {
     const blocks = { 3: BLOCK, 5: { ...BLOCK, headline: "У 4 учеников месяц уже идёт", students: 4, sameDates: false, calcText: "1 урок × 100 000 = 100 000 сум с ученика" } };
     const run = await mount("ledger-freeze.entry.tsx", "addLesson", (request) => (request.method === "POST" && request.path === "/auth/org/schedule/lessons" ? lessonAnswer(request.body, blocks[request.body.dayOfWeek]) : null), { width, ...futureOnly });
@@ -622,13 +631,14 @@ for (const width of [1280, 375]) {
     for (const row of geometry) { assert.equal(row.length, 2); assert.equal(new Set(row.map((tile) => tile.top)).size, 1, `tops ${JSON.stringify(row)}`); assert.equal(new Set(row.map((tile) => tile.height)).size, 1, `heights ${JSON.stringify(row)}`); }
     assert.equal(geometry[0][0].height, geometry[1][0].height, "the two rows are of one height");
     await shot(run.page, "A1-default", width);
-    await run.page.getByRole("radio", { name: "Платно" }).click();
-    await run.page.getByRole("radio", { name: "Включить" }).click();
+    await run.page.getByRole("radio", { name: "Платно", exact: true }).click();
+    await run.page.getByRole("radio", { name: "Включить", exact: true }).click();
     const calc = (await run.page.locator('[data-testid="new-lessons-calc"] li').allTextContents()).map(plain);
     assert.deepEqual(calc, ["Ср — 2 урока × 100 000 = 200 000 сум с ученика", "Пт — 1 урок × 100 000 = 100 000 сум с ученика"], "per weekday, the words of the server; the screen adds up nothing");
     assert.ok(!/всего|итого/i.test(await run.page.locator('[data-testid="new-lessons"]').textContent()), "no common total");
     await shot(run.page, "A1b-paid", width);
-    await noSideways(run.page, `add lesson ${width}`);
+    const scopedBlock = await run.page.evaluate(layoutProbe, '[data-testid="new-lessons"]');
+    assert.deepEqual(scopedBlock.bad, [], `new-lessons block ${width}: ${scopedBlock.bad.join(" | ")}`);
     await dialog.getByRole("button", { name: "Сохранить урок" }).click();
     await run.page.waitForFunction(() => window.__log.some((line) => line.startsWith("added:")));
     const writes = lessonCalls(run, false);
@@ -649,6 +659,7 @@ test("В Э1: a refusal of ANY weekday at the probe - nothing is written, the re
   await run.page.waitForSelector('[data-testid="weekly-add-probe-refused"]');
   assert.match(plain(await run.page.textContent('[data-testid="weekly-add-probe-refused"]')), /Не добавлено: Пт — преподаватель занят/);
   assert.equal(await dialog.getByRole("button", { name: "Сохранить урок" }).isDisabled(), true);
+  assert.equal(await run.page.locator('[data-testid="new-lessons"]').count(), 0, "one problem at a time: the block of the other days waits for the fix");
   assert.equal(lessonCalls(run, false).length, 0, "nothing is written");
   busy = false;
   await run.page.locator('[data-testid="weekly-add-probe-retry"]').click();
@@ -665,7 +676,7 @@ test("В Э1: a failure in the MIDDLE of the write (the network) - the screen na
   }, { ...futureOnly });
   const dialog = await fillLesson(run.page, [3, 5]);
   await run.page.waitForSelector('[data-testid="new-lessons"]');
-  await run.page.getByRole("radio", { name: "Платно" }).click();
+  await run.page.getByRole("radio", { name: "Платно", exact: true }).click();
   await dialog.getByRole("button", { name: "Сохранить урок" }).click();
   await run.page.waitForSelector('[data-testid="weekly-add-error"]');
   const text = plain(await run.page.textContent('[data-testid="weekly-add-error"]'));
@@ -701,7 +712,7 @@ test("В Э1: a role without the money right - ONE quiet line, no tiles, the sav
 const SERIES = { kind: "series", lessonId: "lesson-ab12", groupId: "g1", groupName: "5А", lessonDate: "2026-11-18", startTime: "15:00", endTime: "16:00", purpose: "series", title: "Новые уроки по расписанию — решить", teacher: null, dates: ["2026-11-18", "2026-11-25"], datesText: "ср 18.11, ср 25.11", studentsPresent: 0, studentsTotal: 6, createdBy: { id: "u2", name: "Рахимова Д.", role: "teacher" }, addedAt: "2026-11-14T08:12:00", studentsDecision: "wait", payrollDecision: "wait", payrollSheet: null, calcText: "Если решить сейчас: 2 урока × 100 000 = 200 000 сум с ученика; прошедшие уроки бесплатны", canMakePaid: true };
 const DECISION_PATH = "/auth/org/groups/g1/series/lesson-ab12/decision";
 const checked = (page, id) => page.locator(`[data-testid="${id}"] [aria-checked="true"]`).allTextContents();
-for (const width of [1280, 375]) {
+for (const width of WIDTHS) {
   test(`В Э2 (${width}): the card - the line of the server, NO preselection, «Решить» is off until BOTH are chosen; the save carries the pair; the outcome is the words of the ANSWER, visible at once`, async () => {
     const run = await mount("ledger-freeze.entry.tsx", "series", (request) => (request.method === "POST" && request.path === DECISION_PATH ? { json: { groupId: "g1", lessonId: "lesson-ab12", students: "paid", payroll: "include", changed: true, dryRun: false, text: "ученикам платно, в зарплату включить", calcText: "Начислено: 1 урок × 100 000 = 100 000 сум с ученика (первый урок уже прошёл)" } } : null), { width, props: { items: [SERIES] } });
     await run.page.waitForSelector('[data-testid="series-decision-row"]');
@@ -710,9 +721,9 @@ for (const width of [1280, 375]) {
     assert.deepEqual([await checked(run.page, "series-decision-students"), await checked(run.page, "series-decision-payroll")], [[], []], "no preselection: the owner decides");
     const submit = run.page.locator('[data-testid="series-decision-submit"]');
     assert.equal(await submit.isDisabled(), true);
-    await run.page.getByRole("radio", { name: "Платно" }).click();
+    await run.page.getByRole("radio", { name: "Платно", exact: true }).click();
     assert.equal(await submit.isDisabled(), true, "one choice is not enough");
-    await run.page.getByRole("radio", { name: "Включить" }).click();
+    await run.page.getByRole("radio", { name: "Включить", exact: true }).click();
     assert.equal(await submit.isDisabled(), false);
     await shot(run.page, "A6-series-card", width);
     await noSideways(run.page, `series card ${width}`);
@@ -731,14 +742,14 @@ for (const width of [1280, 375]) {
 test("В Э2: `canMakePaid: false` - «Платно» is off; a part that is decided stands chosen and cannot be changed (only the other is sent); the refusal of the server stands on the card, amber; a role without the right sees the line and no tiles", async () => {
   const no = await mount("ledger-freeze.entry.tsx", "series", () => null, { props: { items: [{ ...SERIES, canMakePaid: false }] } });
   await no.page.waitForSelector('[data-testid="series-decision-row"]');
-  assert.equal(await no.page.getByRole("radio", { name: "Платно" }).isDisabled(), true);
-  assert.equal(await no.page.getByRole("radio", { name: "Бесплатно" }).isDisabled(), false);
+  assert.equal(await no.page.getByRole("radio", { name: "Платно", exact: true }).isDisabled(), true);
+  assert.equal(await no.page.getByRole("radio", { name: "Бесплатно", exact: true }).isDisabled(), false);
   await no.page.close();
   const part = await mount("ledger-freeze.entry.tsx", "series", (request) => (request.method === "POST" && request.path === DECISION_PATH ? conflict("SERIES_ONLY_BEFORE_FIRST_LESSON", "Выбрать «платно» можно только до первого урока серии", {}) : null), { props: { items: [{ ...SERIES, studentsDecision: "paid" }] } });
   await part.page.waitForSelector('[data-testid="series-decision-row"]');
   assert.deepEqual(await checked(part.page, "series-decision-students"), ["Платно"]);
-  assert.equal(await part.page.getByRole("radio", { name: "Бесплатно" }).isDisabled(), true, "decided already");
-  await part.page.getByRole("radio", { name: "Включить" }).click();
+  assert.equal(await part.page.getByRole("radio", { name: "Бесплатно", exact: true }).isDisabled(), true, "decided already");
+  await part.page.getByRole("radio", { name: "Включить", exact: true }).click();
   await part.page.locator('[data-testid="series-decision-submit"]').click();
   await part.page.waitForSelector('[data-testid="series-decision-error"]');
   assert.equal(plain(await part.page.textContent('[data-testid="series-decision-error"]')), "Выбрать «платно» можно только до первого урока серии", "the sentence of the server, visible at once");
@@ -758,13 +769,13 @@ test("Э5 «Оплаты → Решения»: the four new kinds - the sentence
   const base = { id: "x", at: "2026-11-22T09:00:00", student_id: "st1", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, new_amount: null, receipt_no: null, reason: null, actor_name: "Рахимова Д.", debt_before: null, debt_after: null, consequence: null, from_group_name: null, to_group_name: null, first_day: null, last_day: null, new_receipt_no: null, paid_on: null, used_text: null, carried_pay_from: null, restored: null };
   const page = F.decisionsPage();
   page.rows = [
-    { ...base, id: "d1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "Долг после отметки: отметка урока 12.11, 100 000 сум", sub: "отметка: Рахимова Д. · уход 21.11" },
-    { ...base, id: "d2", kind: "debt_confirmed_after_correction", kind_label: "Долг после исправления", amount: 300000, text: "Долг после исправления: пауза 12.11–19.11 снята, 300 000 сум", sub: null },
-    { ...base, id: "d3", kind: "series_decided", kind_label: "Решение по новым урокам", student_id: null, student_name: "", amount: 0, text: "Новые уроки по расписанию, группа «5А»: ученикам платно, в зарплату включить", sub: "решил: Рустам Каримов" },
+    { ...base, id: "n1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "Долг после отметки: отметка урока 12.11, 100 000 сум", sub: "отметка: Рахимова Д. · уход 21.11" },
+    { ...base, id: "n2", kind: "debt_confirmed_after_correction", kind_label: "Долг после исправления", amount: 300000, text: "Долг после исправления: пауза 12.11–19.11 снята, 300 000 сум", sub: null },
+    { ...base, id: "n3", kind: "series_decided", kind_label: "Решение по новым урокам", student_id: null, student_name: "", amount: 0, text: "Новые уроки по расписанию, группа «5А»: ученикам платно, в зарплату включить", sub: "решил: Рустам Каримов" },
     ...page.rows,
   ];
   page.total = page.rows.length;
-  for (const width of [1280, 375]) {
+  for (const width of WIDTHS) {
     const run = await mount("money2.entry.tsx", "decisions", F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/payments/decisions" ? { json: page } : null)), { width, props: { moneyAvailable: true } });
     await run.page.waitForSelector('[data-testid="decision-row"]');
     const rows = run.page.locator('[data-testid="decision-row"]');
@@ -784,9 +795,9 @@ test("Э5 «Оплаты → Решения»: the four new kinds - the sentence
 });
 
 test("Э5 «Моя зарплата»: «Ждут решения владельца · 2» from `waitingOwner` - the heading of the server, a row per lesson with the number of students, no sums; no block without the field", async () => {
-  const profile = (extra) => ({ month: "2026-11", state: "preliminary", title: "Ноябрь 2026", total: 120000, groups: [], not_counted: [], payouts: [], remarks: [], ...extra });
+  const profile = (extra) => ({ month: "2026-11", state: "going", title: "Ноябрь 2026", total: 120000, groups: [], not_counted: [], payouts: [], remarks: [], ...extra });
   const waiting = { lessons: 2, pairs: 3, text: "Ждут решения владельца · 2", items: [{ date: "2026-11-18", group: "5А", students: 2 }, { date: "2026-11-25", group: "5А", students: 1 }] };
-  for (const width of [1280, 375]) {
+  for (const width of WIDTHS) {
     const run = await mount("ledger-freeze.entry.tsx", "waitingOwner", () => null, { width, user: { role: "teacher", org_role: "teacher" }, props: { profile: profile({ waitingOwner: waiting }) } });
     await run.page.waitForSelector('[data-testid="my-waiting-owner"]');
     assert.equal(plain(await run.page.textContent("#my-waiting-owner-title")), "Ждут решения владельца · 2");
@@ -837,4 +848,38 @@ test("ALGO-47: the left column of the window that replaces today's switch is «�
     assert.ok(before.includes(item.was) && !before.includes("Сейчас"), `${item.name}: without a saved switch the column stays «${item.was}"`);
     await normal.page.close();
   }
+});
+
+// ═══════════════════════════════════════ Б1: the batch of openings (the review window), «Вернуть урок», the correction of a payment - and what a role without the right gets
+test("Б1 остатки пакетом: the review window shows the block of the preview and the button «Сохранить N и подтвердить долг»; without a block the plain label", async () => {
+  const rawOk = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "openings", "O04_preview_ok.json"), "utf8"));
+  const withBlock = await mount("money-v.entry.tsx", "openingsReview", () => null, { props: { preview: { ...rawOk, issued: issued({ total: 120000, names: ["Иванов Иван", "Каримова Дилноза"] }) } } });
+  await withBlock.page.waitForSelector('[data-testid="issued-debt"]');
+  assert.equal(plain(await withBlock.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(120000)} у 2 учеников`);
+  assert.deepEqual((await withBlock.page.locator('[data-testid="issued-debt-name"]').allTextContents()).map(plain), ["Иванов Иван", "Каримова Дилноза"]);
+  assert.match(await label(withBlock.page, '[data-testid="openings-review-save"]'), /^Сохранить \d+ и подтвердить долг$/);
+  await shot(withBlock.page, "B2-openings-batch", 1280);
+  await withBlock.page.close();
+  const plainRun = await mount("money-v.entry.tsx", "openingsReview", () => null, { props: { preview: rawOk } });
+  await plainRun.page.waitForSelector('[data-testid="openings-review-save"]');
+  assert.equal(await plainRun.page.locator('[data-testid="issued-debt"]').count(), 0);
+  assert.match(await label(plainRun.page, '[data-testid="openings-review-save"]'), /^Сохранить( \d+)?$/);
+  await plainRun.page.close();
+});
+
+test("Б1 вернуть урок, роль без права: the 403 of the dry run is the amber sentence of the server in the block of effects, no «Повторить», the button is off", async () => {
+  const lesson = await mount("money.entry.tsx", "return", (request) => (request.method === "POST" && /attendance\/return$/.test(request.path) ? FORBIDDEN : null), { user: ADMIN_NO_RIGHT, props: {} });
+  await lesson.page.waitForSelector('[data-testid="money-effects"][data-state="failed"]');
+  assert.equal(plain(await lesson.page.locator('[data-testid="money-effects"]').textContent()), "Нет доступа к оплатам");
+  assert.equal(await lesson.page.locator('[data-testid="money-effects-retry"]').count(), 0);
+  assert.equal(await lesson.page.locator('[data-testid="lesson-return-submit"]').isDisabled(), true);
+  await lesson.page.close();
+});
+
+test("Э3: the 409 of the check inside the host «Сбросить решение» (a question with the block): the question carries the block and the label «… и подтвердить долг»", async () => {
+  const C = require(path.join(root, "src/lib/confirm-dialog.ts"));
+  const pending = C.askConfirm({ title: "Сбросить решение по пропуску?", message: "x", issued: I.issuedOf(issued()), confirmLabel: "Сбросить решение и подтвердить долг" });
+  assert.equal(C.currentConfirm().issued.total, 40000);
+  C.answerConfirm(true);
+  assert.equal(await pending, true);
 });

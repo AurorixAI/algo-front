@@ -32,6 +32,8 @@ const server = ({ kindDry = REMOVED, restoreDry = RESTORE_FUTURE, real = null, r
   return null;
 };
 const reals = (calls, pattern) => calls.filter((c) => pattern.test(c.path) && !dry(c));
+/** LEDGER-FREEZE Э3: «имя» and «долг N сум» of a row stand only with SEVERAL students (one student: the title has the sum, the row is the reason) - the same row for two students with the names given. */
+const twoStudents = (block, names) => ({ ...block, students: 2, total: block.total * 2, lines: names.slice(0, 2).map((name, i) => ({ ...block.lines[0], name, membershipId: `${block.lines[0].membershipId}-${i}`, outflowId: `${block.lines[0].outflowId}-${i}` })), debts: names.slice(0, 2).map((_, i) => ({ ...block.debts[0], membershipId: `${block.debts[0].membershipId}-${i}` })) });
 const withNames = (block, names) => ({ ...block, lines: block.lines.map((l, i) => ({ ...l, name: names[i % names.length] })) });
 const longRemoved = (names) => ({ ...REMOVED, removed: { ...REMOVED.removed, lines: REMOVED.removed.lines.map((l, i) => ({ ...l, name: names[i % names.length] })) } });
 const SUMMARY = "Ученикам снимем перерасчёт: " + money(150000) + " · 3 ученика";
@@ -124,13 +126,13 @@ test("Э1: nothing to remove (a real answer: removed is empty) - the window is w
 // ── Э2 / Р2-14 / Р2-15: the block «уже выдано», the button names the outcome, the list «участие → долг» goes with the save ──
 for (const width of [1280, 375]) {
   test(`Э2 (${width}): the block «выдано» is the server's words; a long name wraps by words, «долг 50 000» stays on one line; the button names the debt; no sentence «оплаты и выписку менять не нужно»`, async () => {
-    const withLong = { ...ISSUED, issued: withNames(ISSUED.issued, LONG) };
+    const withLong = { ...ISSUED, issued: twoStudents(ISSUED.issued, LONG) };
     const { page, errors } = await openKind(server({ kindDry: withLong }), { width });
     await page.waitForSelector('[data-testid="issued-debt"]');
     assert.equal(plain(await page.textContent('[data-testid="issued-debt-title"]')), ISSUED.issued.title);
-    assert.equal(plain(await page.textContent('[data-testid="issued-debt-name"]')), LONG[0]);
-    assert.equal(plain(await page.textContent('[data-testid="issued-debt-sum"]')), `долг ${money(50000)}`.replace(new RegExp(NB, "g"), " "), "ЭФ6: «долг 50 000 сум» - the unit is with the sum");
-    assert.match(await page.textContent('[data-testid="issued-debt-sum"]'), new RegExp(`долг 50${NB}000${NB}сум`), "ЭФ6: non-breaking spaces");
+    assert.deepEqual((await page.locator('[data-testid="issued-debt-name"]').allTextContents()).map(plain), [LONG[0], LONG[1]]);
+    assert.equal(plain(await page.locator('[data-testid="issued-debt-sum"]').first().textContent()), `долг ${money(50000)}`.replace(new RegExp(NB, "g"), " "), "ЭФ6: «долг 50 000 сум» - the unit is with the sum");
+    assert.match(await page.locator('[data-testid="issued-debt-sum"]').first().textContent(), new RegExp(`долг 50${NB}000${NB}сум`), "ЭФ6: non-breaking spaces");
     // ЭФ4: ONE order on every width - the total, the debt, the students; on a phone the debt is seen without scrolling (the footer's top is the fold)
     const [sum, debt, toggle, footer] = await Promise.all(['[data-testid="removal-summary"]', '[data-testid="issued-debt"]', '[data-testid="removal-toggle"]', '[data-modal-part="footer"]'].map((sel) => box(page, sel)));
     assert.ok(sum.bottom <= debt.top && debt.bottom <= toggle.top, "the total, then the debt, then the students");
@@ -140,7 +142,7 @@ for (const width of [1280, 375]) {
     else { const rows = await box(page, '[data-testid="removal-rows"]'); assert.ok(debt.bottom <= rows.top, "from 768 the rows follow the debt"); }
     // ЭФ7: the window names the sums - no grey sentence «появится или исчезнет сам»
     assert.ok(!/появится или исчезнет/.test(plain(await page.textContent('[data-testid="sheet-kind-form"]'))));
-    assert.equal(plain(await page.textContent('[data-testid="issued-debt-kind"]')), "возврат 26.11");
+    assert.equal(plain(await page.locator('[data-testid="issued-debt-kind"]').first().textContent()), "возврат 26.11");
     assert.equal(await primary(page), "Сохранить и подтвердить долг");
     assert.ok(!/оплаты и выписку менять не нужно/.test(plain(await page.textContent("body"))));
     assert.equal(await page.locator('[role="dialog"] input[type="checkbox"]').count(), 0, "no tick: the button names the outcome");
@@ -168,7 +170,7 @@ test("Э2 / Р2-14: the save carries the list «участие → долг» th
 });
 
 test("Э2 / Р2-14: 409 «список долгов изменился» - the window stays open, shows the NEW block and the NEW button; the next save carries the new list", async () => {
-  const fresh = { ...KIND_409_CHANGED, issued: { ...KIND_409_CHANGED.issued, total: 70000, debts: [{ ...KIND_409_CHANGED.issued.debts[0], debt: 70000 }], lines: [{ ...KIND_409_CHANGED.issued.lines[0], debt: 70000 }] } };
+  const fresh = { ...KIND_409_CHANGED, issued: { ...KIND_409_CHANGED.issued, title: `Появится долг ${money(70000)}`, total: 70000, debts: [{ ...KIND_409_CHANGED.issued.debts[0], debt: 70000 }], lines: [{ ...KIND_409_CHANGED.issued.lines[0], debt: 70000 }] } };
   const first = { status: 409, json: { detail: fresh } };
   let n = 0;
   const srv = server({ kindDry: ISSUED });
@@ -177,7 +179,7 @@ test("Э2 / Р2-14: 409 «список долгов изменился» - the w
   await page.fill("#sheet-reason", "Это был праздник");
   const button = page.locator('[data-modal-part="footer"] button').last();
   await button.click();
-  await page.waitForFunction(() => /70.000/.test(document.querySelector('[data-testid="issued-debt-sum"]')?.textContent ?? ""));
+  await page.waitForFunction(() => /70.000/.test(document.querySelector('[data-testid="issued-debt-title"]')?.textContent ?? ""));      // one student: the sum stands once, in the title of the server
   assert.equal(await page.locator('[role="dialog"]').count(), 1, "nothing was closed");
   assert.equal(await primary(page), "Сохранить и подтвердить долг");
   assert.equal(plain(await page.textContent('[data-testid="issued-debt-changed"]')), fresh.message);
@@ -189,11 +191,13 @@ test("Э2 / Р2-14: 409 «список долгов изменился» - the w
 });
 
 test("Э2: a transfer is named by the server's words («перевод в «Г2»») and the debt is the server's (40 000), not the sum of the transfer", async () => {
-  const transfer = answer("r2_9_window_transfer");
+  const transfer0 = answer("r2_9_window_transfer");
+  const transfer = { ...transfer0, issued: { ...transfer0.issued, title: `Появится долг ${money(40000)}` } };
   const { page } = await openKind(server({ kindDry: transfer }));
   await page.waitForSelector('[data-testid="issued-debt"]');
   assert.equal(plain(await page.textContent('[data-testid="issued-debt-kind"]')), "перевод в «Г2» из «Г» 26.11");
-  assert.equal(plain(await page.textContent('[data-testid="issued-debt-sum"]')), `долг ${money(40000)}`.replace(new RegExp(NB, "g"), " "));
+  assert.equal(plain(await page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${money(40000)}`.replace(new RegExp(NB, "g"), " "), "the debt is the server's (40 000), once, in the title");
+  assert.equal(await page.locator('[data-testid="issued-debt-sum"]').count(), 0, "one student, one row: no second sum");
   assert.equal(await primary(page), "Сохранить и подтвердить долг");
   await page.close();
 });
@@ -224,8 +228,8 @@ test("Э2 (К20): «Вернуть урок» of a lesson to come with a refund 
 
 for (const width of [1280, 375]) {
   test(`Э2 (К20, К25, ${width}): «Вернуть на отметку» with a refund and a long name - the block under the rows, the button «Вернуть урок и подтвердить долг»; 409 shows the new list`, async () => {
-    const past = { ...RESTORE_PAST, issued: withNames(RESTORE_PAST.issued, LONG) };
-    const fresh = { code: "RECALC_DEBTS_CHANGED", message: "Список долгов изменился: проверьте новый список и подтвердите его", issued: { ...past.issued, total: 60000, debts: [{ ...past.issued.debts[0], debt: 60000 }], lines: [{ ...past.issued.lines[0], debt: 60000 }] } };
+    const past = { ...RESTORE_PAST, issued: { ...withNames(RESTORE_PAST.issued, LONG), title: `Появится долг ${money(50000)}` } };
+    const fresh = { code: "RECALC_DEBTS_CHANGED", message: "Список долгов изменился: проверьте новый список и подтвердите его", issued: { ...past.issued, title: `Появится долг ${money(60000)}`, total: 60000, debts: [{ ...past.issued.debts[0], debt: 60000 }], lines: [{ ...past.issued.lines[0], debt: 60000 }] } };
     let n = 0;
     const { page, calls } = await (async () => {
       const run = await openPage(ctx.browser, "money.entry.tsx", (r) => {
@@ -250,7 +254,7 @@ for (const width of [1280, 375]) {
     assert.deepEqual([probe.bad, probe.scroll > 0], [[], false]);
     await page.fill("#return-review-reason", "нажали по ошибке");
     await page.locator('[data-testid="return-review-submit"]').click();
-    await page.waitForFunction(() => /60.000/.test(document.querySelector('[data-testid="issued-debt-sum"]')?.textContent ?? ""));
+    await page.waitForFunction(() => /60.000/.test(document.querySelector('[data-testid="issued-debt-title"]')?.textContent ?? ""));
     assert.equal(await primary(page), "Вернуть урок и подтвердить долг");
     assert.equal(plain(await page.textContent('[data-testid="issued-debt-changed"]')), fresh.message);
     await page.locator('[data-testid="return-review-submit"]').click();

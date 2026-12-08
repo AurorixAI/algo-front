@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/radio";
 import { isMoneyRightRefusal, oneOffRefusalText, type OneOffDecisionItem } from "@/lib/one-off";
 import { pluralRu } from "@/lib/plural";
+import { formatDayMonthRu } from "@/lib/business-time";
 import { PAYROLL_CHOICE_LABEL, PAYROLL_OPTIONS, STUDENTS_CHOICE_LABEL, STUDENTS_OPTIONS, type PayrollChoice, type StudentsChoice } from "@/lib/series-decisions";
 
 /** «5А · новые уроки по расписанию: ср 18.11, ср 25.11 · 15:00–16:00» - the group, the dates in the words of the server, the time of the slot (no sums here). */
@@ -41,8 +42,9 @@ export function SeriesDecisionRow({ item, canDecide, onDecided, onRightLost, sho
   const shownPayroll = payrollDone ?? payroll;
   const ready = shownStudents !== null && shownPayroll !== null;
   const noPaid = item.canMakePaid === false && studentsDone !== "paid";
-  const people = item.studentsTotal > 0 ? studentsWord(item.studentsTotal) : "";
-  const author = item.createdBy?.name ? `Добавил: ${item.createdBy.name}` : "";
+  const people = item.studentsTotal > 0 ? `в идущих месяцах: ${studentsWord(item.studentsTotal)}` : "";
+  const added = item.addedAt ? formatDayMonthRu(item.addedAt.slice(0, 10)) : "";
+  const author = item.createdBy?.name ? `Автор: ${item.createdBy.name}` : "";
 
   const submit = async () => {
     if (busy || !ready) return;
@@ -64,11 +66,12 @@ export function SeriesDecisionRow({ item, canDecide, onDecided, onRightLost, sho
     <li data-testid="series-decision-row" className="space-y-2.5 px-4 py-3">
       <div className="min-w-0">
         <p className="text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]" data-testid="series-decision-title">{seriesLine(item)}</p>
-        <p className="mt-0.5 text-xs text-slate-600">{[author, people].filter(Boolean).join(" · ")}</p>
+        <p className="mt-0.5 text-xs text-slate-600">{[author, added, people].filter(Boolean).join(" · ")}</p>
         {item.calcText && <p className="mt-0.5 text-xs text-slate-700 [overflow-wrap:anywhere]" data-testid="series-decision-calc">{item.calcText}</p>}
       </div>
       {canDecide && (
-        <div className="space-y-2" data-testid="series-decision-choices">
+        <div className="space-y-3" data-testid="series-decision-choices">
+          <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <p id={`series-students-${item.lessonId}`} className="mb-1 text-xs font-semibold text-slate-600">{STUDENTS_CHOICE_LABEL}</p>
             <SegmentedControl<StudentsChoice>
@@ -82,6 +85,7 @@ export function SeriesDecisionRow({ item, canDecide, onDecided, onRightLost, sho
               ariaLabelledBy={`series-payroll-${item.lessonId}`} testId="series-decision-payroll" value={shownPayroll} disabled={busy || payrollDone !== null}
               options={PAYROLL_OPTIONS} onChange={setPayroll}
             />
+          </div>
           </div>
           <Button type="button" variant="primary" size="md" disabled={!ready} loading={busy} onClick={() => void submit()} data-testid="series-decision-submit" aria-label={`Решить: ${item.groupName}`} className="w-full sm:w-auto">Решить</Button>
         </div>

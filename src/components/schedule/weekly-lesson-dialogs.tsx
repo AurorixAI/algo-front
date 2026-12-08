@@ -178,7 +178,8 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
   }, [probeKey, probeNonce, group.id]);
   const probed = probe && probe.key === probeKey ? probe : null;
   const probeResult = probed?.status === "ready" ? probed.result : null;
-  const probeRows: NewLessonsRow[] = probeResult ? probeResult.probes.flatMap((item) => (item.block ? [{ day: item.day, block: item.block }] : [])) : [];
+  // a refused day means nothing is written: the block of the other days waits until the refusal is fixed (one problem at a time)
+  const probeRows: NewLessonsRow[] = probeResult && probeResult.failed.length === 0 ? probeResult.probes.flatMap((item) => (item.block ? [{ day: item.day, block: item.block }] : [])) : [];
   const probeFailed = probeResult?.failed ?? [];
   const probePending = probeKey !== null && probed !== null && probed.status === "loading";
   const probeOff = probeKey !== null && (probed === null || probed.status === "loading" || probeFailed.length > 0);

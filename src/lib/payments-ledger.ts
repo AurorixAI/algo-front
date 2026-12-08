@@ -1006,7 +1006,8 @@ export function monthRange(key: string): { from: string; to: string } {
 }
 
 /** A period inside one calendar month that starts on its 1st or ends on its last day: it is called by the month. */
-export function isCalendarMonthPeriod(from: string, to: string): boolean {
+export function isCalendarMonthPeriod(from: string | null | undefined, to: string | null | undefined): boolean {
+  if (!from || !to) return false;      // LEDGER-FREEZE: a segment of «Новые уроки» is a list of dates, it may have no period of its own
   return monthKey(from) === monthKey(to) && (from.endsWith("-01") || to === lastDayOf(monthKey(from)));
 }
 

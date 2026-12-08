@@ -77,6 +77,8 @@ export interface OneOffDecisionItem {
   /** Series: the dates inside the running months of the students and the server's words for them («ср 18.11, ср 25.11»). */
   dates?: string[];
   datesText?: string;
+  /** Series: when the record of the slot was made (naive UTC, ISO). */
+  addedAt?: string | null;
   /** Series: what is decided already - `wait` | `free` | `paid` / `wait` | `include` | `none`. */
   studentsDecision?: "wait" | "free" | "paid";
   payrollDecision?: "wait" | "include" | "none";
