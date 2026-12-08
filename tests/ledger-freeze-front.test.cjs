@@ -43,7 +43,13 @@ const fresh = (code, block, message) => conflict(code, message, { issued: block 
 const CHANGED_TEXT = "Список долгов изменился: проверьте новый список и подтвердите его";
 const REQUIRED_TEXT = "Изменение создаёт долг у ученика. Проверьте список и подтвердите его";
 const rect = (page, selector) => page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height, width: r.width }; }, selector);
-const shot = async (page, name, width) => { if (WANT_SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-${width}.png`) }); };
+/** `scrollTo`: the block the frame is about is brought into view first (a tall window scrolls inside its body); the frame is what a person sees after the action. */
+const shot = async (page, name, width, scrollTo = null) => {
+  if (!WANT_SHOTS) return;
+  if (scrollTo) await page.locator(scrollTo).last().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(350);          // the window finishes sliding in
+  await page.screenshot({ path: path.join(SHOTS, `${name}-${width}.png`) });
+};
 const noSideways = async (page, label) => {
   const facts = await page.evaluate(layoutProbe, "body");
   assert.equal(facts.scroll, 0, `${label}: sideways scroll`);
@@ -220,7 +226,6 @@ test("Б1 пауза: no debt - no block, the button is plain and the save carri
   const run = await openPause(1280, pauseServer({ dryIssued: null }));
   await run.page.locator('[data-testid="pause-end"]').click();
   await run.page.waitForSelector('[data-testid="pause-act-confirm"]');
-  await run.page.waitForFunction(() => !document.querySelector('[data-testid="pause-act-effects"]') || true);
   assert.equal(await run.page.locator('[data-testid="issued-debt"]').count(), 0);
   assert.ok(!/и подтвердить долг/.test(await label(run.page, '[data-testid="pause-act-confirm"]')));
   await run.page.fill("#pause-act-reason", "ошибся датой");
@@ -584,11 +589,11 @@ test("Б4 + Б1 начало учёта: the border of the server stands under t
     await save.click();
     await run.page.waitForSelector('[data-testid="issued-debt-changed"]');
     assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(65000)}`);
-    await shot(run.page, "B1-accounting-start", width);
+    await shot(run.page, "B1-accounting-start", width, '[data-testid="issued-debt"]');
     const scoped = await run.page.evaluate(layoutProbe, '[data-testid="accounting-start"]');
     assert.deepEqual(scoped.bad, [], `accounting start ${width}: ${scoped.bad.join(" | ")}`);
     await run.page.getByRole("button", { name: /^Сохранить и подтвердить долг$/ }).click();
-    await run.page.waitForFunction(() => !document.querySelector('[data-testid="issued-debt"]') || true);
+    await run.page.waitForFunction(() => document.querySelectorAll('[data-testid="issued-debt-changed"]').length === 0);
     const writes = run.calls.filter((call) => call.method === "PUT" && call.path === "/auth/org/settings/payments" && !isDry(call));
     assert.deepEqual(writes.map((call) => call.body.confirmDebts), [[{ membershipId: "m1", debt: 40000 }], [{ membershipId: "m1s", debt: 65000 }]], String(width));
     await run.page.close();
@@ -630,13 +635,13 @@ for (const width of WIDTHS) {
     const geometry = await run.page.evaluate(() => ["new-lessons-students", "new-lessons-payroll"].map((id) => [...document.querySelectorAll(`[data-testid="${id}"] [role="radio"]`)].map((el) => { const r = el.getBoundingClientRect(); return { top: Math.round(r.top * 10) / 10, height: Math.round(r.height * 10) / 10 }; })));
     for (const row of geometry) { assert.equal(row.length, 2); assert.equal(new Set(row.map((tile) => tile.top)).size, 1, `tops ${JSON.stringify(row)}`); assert.equal(new Set(row.map((tile) => tile.height)).size, 1, `heights ${JSON.stringify(row)}`); }
     assert.equal(geometry[0][0].height, geometry[1][0].height, "the two rows are of one height");
-    await shot(run.page, "A1-default", width);
+    await shot(run.page, "A1-default", width, '[data-testid="new-lessons-payroll"]');
     await run.page.getByRole("radio", { name: "Платно", exact: true }).click();
     await run.page.getByRole("radio", { name: "Включить", exact: true }).click();
     const calc = (await run.page.locator('[data-testid="new-lessons-calc"] li').allTextContents()).map(plain);
     assert.deepEqual(calc, ["Ср — 2 урока × 100 000 = 200 000 сум с ученика", "Пт — 1 урок × 100 000 = 100 000 сум с ученика"], "per weekday, the words of the server; the screen adds up nothing");
     assert.ok(!/всего|итого/i.test(await run.page.locator('[data-testid="new-lessons"]').textContent()), "no common total");
-    await shot(run.page, "A1b-paid", width);
+    await shot(run.page, "A1b-paid", width, '[data-testid="new-lessons-calc"]');
     const scopedBlock = await run.page.evaluate(layoutProbe, '[data-testid="new-lessons"]');
     assert.deepEqual(scopedBlock.bad, [], `new-lessons block ${width}: ${scopedBlock.bad.join(" | ")}`);
     await dialog.getByRole("button", { name: "Сохранить урок" }).click();
@@ -686,6 +691,18 @@ test("В Э1: a failure in the MIDDLE of the write (the network) - the screen na
   await run.page.close();
 });
 
+test("В Э1: while the server does not send `headline` the block shows the static words and the server's dates; with `headline` and `sameDates: true` the dates stand under it; the tiles and the choice are there either way", async () => {
+  const { headline, sameDates, calcText, ...old } = BLOCK;
+  const run = await mount("ledger-freeze.entry.tsx", "addLesson", (request) => (request.method === "POST" && request.path === "/auth/org/schedule/lessons" ? lessonAnswer(request.body, old) : null), { ...futureOnly });
+  await fillLesson(run.page, [3]);
+  await run.page.waitForSelector('[data-testid="new-lessons-row"]');
+  assert.equal(plain(await run.page.textContent('[data-testid="new-lessons-row"]')), "Попадают в идущий месяц учеников: ср 18.11, ср 25.11");
+  assert.equal(await run.page.locator('[data-testid="new-lessons-dates"]').count(), 0, "no second line of dates without the headline");
+  assert.equal(await run.page.locator('[data-testid="new-lessons-students"]').count(), 1);
+  assert.equal(await run.page.locator('[data-testid="new-lessons-calc"]').count(), 0, "no sub-line without `calcText`");
+  await run.page.close();
+});
+
 test("В Э1: a role without the money right - ONE quiet line, no tiles, the save carries no decision; no block at all when nobody is touched", async () => {
   const none = await mount("ledger-freeze.entry.tsx", "addLesson", (request) => (request.method === "POST" && request.path === "/auth/org/schedule/lessons" ? lessonAnswer(request.body, null) : null), { ...futureOnly });
   const dialog1 = await fillLesson(none.page, [3]);
@@ -704,7 +721,7 @@ test("В Э1: a role without the money right - ONE quiet line, no tiles, the sav
   const write = lessonCalls(quiet, false)[0];
   assert.equal(write.body.studentsDecision, undefined);
   assert.equal(write.body.payrollDecision, undefined);
-  await shot(quiet.page, "A3-quiet", 1280);
+  await shot(quiet.page, "A3-quiet", 1280, '[data-testid="new-lessons-note"]');
   await quiet.page.close();
 });
 
@@ -760,7 +777,7 @@ test("В Э2: `canMakePaid: false` - «Платно» is off; a part that is dec
   await quiet.page.click('[data-testid="one-off-decisions-toggle"]');
   await quiet.page.waitForSelector('[data-testid="series-decision-row"]');
   assert.equal(await quiet.page.locator('[data-testid="series-decision-choices"]').count(), 0, "no tiles, no button");
-  assert.ok(!/\d\s*сум/.test(await quiet.page.locator('[data-testid="series-decision-row"]').textContent()) || true);
+  assert.equal(await quiet.page.locator('[data-testid="series-decision-submit"]').count(), 0, "nothing to press for this role");
   await quiet.page.close();
 });
 
@@ -787,6 +804,7 @@ test("Э5 «Оплаты → Решения»: the four new kinds - the sentence
     assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-sub"]').textContent()), "отметка: Рахимова Д. · уход 21.11", "`sub` as it came");
     assert.equal(await rows.nth(1).locator('[data-testid="decision-sub"]').count(), 0, "no `sub` - no line");
     assert.equal(plain(await rows.nth(2).locator('[data-testid="decision-sub"]').textContent()), "решил: Рустам Каримов");
+    assert.equal(await rows.nth(2).getByText(/^·\s*5А/).count(), 0, "a row of a series has no student: no dot before the group");
     await shot(run.page, "B4-decisions", width);
     await noSideways(run.page, `decisions ${width}`);
     assert.ok(noise(run.errors).length === 0, run.errors.join("|"));
@@ -883,3 +901,33 @@ test("Э3: the 409 of the check inside the host «Сбросить решени�
   C.answerConfirm(true);
   assert.equal(await pending, true);
 });
+
+// ═══════════════════════════════════════ the frames of the states that the tests above check on one width: the run of the snapshots (LEDGER_SHOTS=1) takes them on every width
+if (WANT_SHOTS) {
+  test("snapshots: the quiet line of a role without the right, the excuse, the batch of openings, ALGO-47 - every width", async () => {
+    for (const width of WIDTHS) {
+      const quiet = await mount("ledger-freeze.entry.tsx", "addLesson", (request) => (request.method === "POST" && request.path === "/auth/org/schedule/lessons" ? lessonAnswer(request.body, { ...BLOCK, canDecide: false, unitPrice: null, calcText: null }) : null), { width, user: ADMIN_NO_RIGHT, ...futureOnly });
+      await fillLesson(quiet.page, [3]);
+      await quiet.page.waitForSelector('[data-testid="new-lessons-note"]');
+      await shot(quiet.page, "A3-quiet", width, '[data-testid="new-lessons-note"]');
+      await quiet.page.close();
+      const target = { items: [{ id: "e1", status: "pending", studentName: "Иванов Иван", groupName: "7-А Алгебра", lessonDate: "2026-11-05", reason: "болел", createdBy: null }], decision: "confirmed", noteMode: "none" };
+      const excuse = await mount("money.entry.tsx", "excuse", (request) => (request.method === "POST" && /attendance\/excuses\/e1\/review$/.test(request.path) && isDry(request) ? { json: { id: "e1", status: "pending", money_effects: { students: [], payroll: [], text: "" }, issued: issued() } } : null), { width, props: { target } });
+      await excuse.page.waitForSelector('[data-testid="issued-debt"]');
+      await shot(excuse.page, "B2-excuse", width);
+      await excuse.page.close();
+      const rawOk = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "openings", "O04_preview_ok.json"), "utf8"));
+      const batch = await mount("money-v.entry.tsx", "openingsReview", () => null, { width, props: { preview: { ...rawOk, issued: issued({ total: 120000, names: ["Иванов Иван", "Каримова Дилноза"] }) } } });
+      await batch.page.waitForSelector('[data-testid="issued-debt"]');
+      await shot(batch.page, "B2-openings-batch", width);
+      await batch.page.close();
+      const dry = (impact) => (request) => (request.method === "PUT" && request.path === "/auth/org/settings/payments" && isDry(request) ? { json: { dry_run: true, regime_impact: impact } } : null);
+      for (const [name, impact, changes] of [["calendar", R.REPLACES, { period_mode: "calendar", billing_anchor: "fixed_day" }], ["package", { ...R.PACK12, replaces_today: "пакет по 12 уроков" }, { period_mode: "lessons", lessons_per_payment: 12 }]]) {
+        const regime = await mount("regime-preview.entry.tsx", "dialog", dry(impact), { width, props: { changes, newIsPackage: changes.period_mode === "lessons" } });
+        await regime.page.waitForSelector('[data-testid="regime-outcome"]');
+        await shot(regime.page, `ALGO47-${name}`, width);
+        await regime.page.close();
+      }
+    }
+  });
+}

@@ -169,7 +169,7 @@ function DecisionLine({ row, open, onToggle, studentLink }: { row: DecisionRow; 
         <span className="text-sm font-medium text-slate-900">
           <Words text={row.student_name} />
           {/* the name of the group is ONE piece: «Алгебра 7 (вт/пт)» goes to the next line whole (cut inside only when it is wider than the line) */}
-          {row.group_name && summary === null && <> · <span data-testid="decision-group" className="inline-block max-w-full"><Words text={row.group_name} /></span></>}
+          {row.group_name && summary === null && <>{row.student_name ? " · " : null}<span data-testid="decision-group" className="inline-block max-w-full"><Words text={row.group_name} /></span></>}
         </span>
         {/* Money-2 А8: a transfer / a restoration / an undone leaving / a moved pause: ONE short line from the structure of the row; the whole sentence of the server is in the opened row */}
         {LEDGER_FREEZE_KINDS.has(row.kind) && row.text && <span className="mt-0.5 block text-sm text-slate-700 [overflow-wrap:anywhere]" data-testid="decision-line">{tidyMoneyText(row.text)}</span>}
