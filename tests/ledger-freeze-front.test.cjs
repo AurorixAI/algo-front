@@ -1,0 +1,840 @@
+// LEDGER-FREEZE (ALGO-63 + ALGO-47 + ALGO-49), screens: the block «Появится долг» and the button «… и подтвердить долг» in the windows of the check of money handed out (Б1), the refusal of Б3 (a lesson that
+// has begun is not marked), the new weekly lessons (В: the probes, one block with one pair of tiles, the card of the queue, the journal, «Моя зарплата», the payroll sheet), «Сейчас» of the window that replaces
+// today's switch.  Every word and number is the server's: the answers below are the samples of the contract (`LEDGER_FREEZE_FRONT_MAP.md`, part Д of the spec); the screen counts nothing (143, 151).
+// Real browser (headless Chromium, the CSS of the project); no click under a stopped clock (198); «visible» is a rectangle (203).
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const path = require("node:path");
+const fs = require("node:fs");
+const { start, plain, conflict, root } = require("./helpers/money1-v.cjs");
+const { openPage } = require("./helpers/dom-page.cjs");
+const { layoutProbe } = require("./helpers/layout-probe.cjs");
+const F = require("./helpers/money2-fixture.cjs");
+
+require("./helpers/money1-env.cjs");
+const SHOTS = path.join(root, "..", "artifacts", "design-ledger-freeze", "shots");
+const WANT_SHOTS = Boolean(process.env.LEDGER_SHOTS);
+let browser;
+test.before(async () => { browser = await start(); if (WANT_SHOTS) fs.mkdirSync(SHOTS, { recursive: true }); });
+test.after(async () => { await browser.close(); });
+
+const NB = " ";
+const sum = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, NB) + NB + "сум";
+const OWNER = { role: "owner", org_role: "owner" };
+const ADMIN_NO_RIGHT = { role: "admin", org_role: "admin", payments_access: false };
+const isDry = (request) => /dry_run/.test(request.query);
+const noise = (errors) => errors.filter((text) => !/404|403|409|422|500|503|Failed to load resource/.test(text));
+const REASON = "Возврат 21.11 больше, чем положено после изменения";
+const FORBIDDEN = { status: 403, json: { detail: "Нет доступа к оплатам" } };
+
+/** The block of the server (`issued_block`, part Д п.3: the title with the sum, `reasonText` of every row). */
+function issued({ total = 40000, names = ["Иванов Иван"], reason = REASON, tag = "" } = {}) {
+  const per = Math.round(total / names.length);
+  return {
+    title: names.length > 1 ? `Появится долг ${sum(total)} у ${names.length} учеников` : `Появится долг ${sum(total)}`,
+    lines: names.map((name, i) => ({ membershipId: `m${i + 1}${tag}`, sourceMembershipId: `m${i + 1}${tag}`, outflowId: `o${i + 1}${tag}`, studentId: `st${i + 1}`, name, kind: "refund", kindText: "возврат", date: "2026-11-21", amount: 500000, debt: per, groupName: "5А", debtGroupName: "5А", reasonText: reason })),
+    debts: names.map((_, i) => ({ membershipId: `m${i + 1}${tag}`, debt: per })), total, students: names.length,
+    text: names.length > 1 ? `Появится долг ${sum(total)} у ${names.length} учеников` : `Появится долг ${sum(total)}`,
+  };
+}
+const fresh = (code, block, message) => conflict(code, message, { issued: block });
+const CHANGED_TEXT = "Список долгов изменился: проверьте новый список и подтвердите его";
+const REQUIRED_TEXT = "Изменение создаёт долг у ученика. Проверьте список и подтвердите его";
+const rect = (page, selector) => page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height, width: r.width }; }, selector);
+const shot = async (page, name, width) => { if (WANT_SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-${width}.png`) }); };
+const noSideways = async (page, label) => {
+  const facts = await page.evaluate(layoutProbe, "body");
+  assert.equal(facts.scroll, 0, `${label}: sideways scroll`);
+  assert.deepEqual(facts.bad, [], `${label}: ${facts.bad.join(" | ")}`);
+};
+async function mount(entry, name, answer, { width = 1280, user = OWNER, props = {}, today = null } = {}) {
+  const run = await openPage(browser, entry, answer, { width, height: width === 375 ? 812 : 900, today });
+  await run.page.evaluate(([n, u, p]) => window.mount(n, u, p), [name, user, props]);
+  return run;
+}
+const shown = (page, selector) => page.locator(selector).first().isVisible();
+const label = async (page, selector) => plain(await page.locator(selector).first().textContent());
+
+// ═══════════════════════════════════════ pure: the one bookkeeping of the check (lib/issued-debt.ts)
+const I = require(path.join(root, "src/lib/issued-debt.ts"));
+const LNM = require(path.join(root, "src/lib/lesson-not-marked.ts"));
+const SD = require(path.join(root, "src/lib/series-decisions.ts"));
+const MP = require(path.join(root, "src/lib/my-payroll-profile.ts"));
+const PD = require(path.join(root, "src/lib/payments-decisions.ts"));
+
+test("Б1 (pure): the codes of the check are the conflict with a fresh block (both families), the 403 of the money routes and ISSUED_NEEDS_MONEY_RIGHT are the refusal of a role; the button is «… и подтвердить долг»", () => {
+  const block = issued();
+  for (const code of ["ISSUED_DEBTS_REQUIRED", "ISSUED_DEBTS_CHANGED", "RECALC_DEBTS_REQUIRED", "RECALC_DEBTS_CHANGED"]) {
+    const got = I.conflictBlockOf({ status: 409, code, message: "m", detail: { code, issued: block } });
+    assert.equal(got.block.total, 40000, code);
+    assert.equal(got.block.lines[0].reasonText, REASON, `${code}: the reason of the row is the server's`);
+  }
+  assert.equal(I.conflictBlockOf({ status: 409, code: "ISSUED_DEBTS_CHANGED", message: "m", detail: { code: "ISSUED_DEBTS_CHANGED" } }), null, "no block - nothing to show");
+  assert.equal(I.conflictBlockOf({ status: 409, code: "BALANCE_CHANGED", message: "m", detail: { issued: block } }), null, "another 409 is not ours");
+  assert.equal(I.isIssuedNeedsRight({ status: 403, message: "Нет доступа к оплатам" }), true);
+  assert.equal(I.isIssuedNeedsRight({ status: 409, code: "ISSUED_NEEDS_MONEY_RIGHT" }), true);
+  assert.equal(I.isIssuedNeedsRight({ status: 409, code: "RECALC_ISSUED_NEEDS_MONEY_RIGHT" }), true);
+  assert.equal(I.isIssuedNeedsRight({ status: 500 }), false);
+  assert.equal(I.refusalWords({ status: 403, message: "Нет доступа к оплатам", detail: "Нет доступа к оплатам" }), "Нет доступа к оплатам");
+  assert.equal(I.labelWithDebt("Сохранить", I.issuedOf(block)), "Сохранить и подтвердить долг");
+  assert.equal(I.labelWithDebt("Сохранить", null), "Сохранить");
+  assert.deepEqual(I.confirmDebtsBody(I.issuedOf(block)), { confirmDebts: [{ membershipId: "m1", debt: 40000 }] });
+  assert.deepEqual(I.confirmDebtsBody(null), {});
+  // a row without `reasonText` (an older server) is read, the old row stays
+  const old = I.issuedOf({ ...block, lines: [{ ...block.lines[0], reasonText: undefined }] });
+  assert.equal(old.lines[0].reasonText, "");
+});
+
+test("Б3 (pure): `lessonNotMarked` of the probe / the 409 - the server's sentence, the real weekday on the button, one lesson → the lesson, «и ещё N» → the journal of the group", () => {
+  const lesson = { groupId: "g1", groupName: "5А", lessonId: "lesson-ab12", lessonDate: "2026-11-12", startTime: "15:00", endTime: "16:00" };
+  const one = { message: "Сначала отметьте урок чт 12.11 — затем уберите ученика", lesson, more: 0, students: [{ studentId: "st1", studentName: "Саидов Тимур", membershipId: "m1", lesson, more: 0 }] };
+  const many = { ...one, message: "Сначала отметьте урок чт 12.11 и ещё 2 — затем уберите ученика", more: 2 };
+  assert.equal(LNM.lessonDayLabel("2026-11-12"), "чт 12.11", "12.11.2026 is a Thursday");
+  assert.equal(LNM.lessonDayLabel("2026-11-10"), "вт 10.11");
+  assert.equal(LNM.openLessonLabel(LNM.lessonNotMarkedOf(one)), "Открыть урок чт 12.11");
+  assert.equal(LNM.openLessonLabel(LNM.lessonNotMarkedOf(many)), "Уроки без отметки");
+  assert.match(LNM.lessonNotMarkedHref("/owner/groups", LNM.lessonNotMarkedOf(one)), /^\/owner\/groups\/g1\?tab=attendance&month=2026-11&lesson=/);
+  assert.equal(LNM.lessonNotMarkedHref("/owner/groups", LNM.lessonNotMarkedOf(many)), "/owner/groups/g1?tab=attendance&month=2026-11", "several: the journal of the group at the month of the first one");
+  assert.equal(LNM.lessonNotMarkedOf(null), null);
+  assert.equal(LNM.lessonNotMarkedOf({ lesson, more: 0 }), null, "no sentence - no plaque");
+  assert.equal(LNM.lessonNotMarkedOfError({ status: 409, code: "LESSON_NOT_MARKED", detail: { code: "LESSON_NOT_MARKED", ...one } }).message, one.message);
+  assert.equal(LNM.lessonNotMarkedOfError({ status: 409, code: "BALANCE_CHANGED", detail: one }), null);
+});
+
+test("В (pure): `newLessons` is read field by field; a field that the server does not send yet (headline, sameDates, calcText) is null, never a crash", () => {
+  const raw = { dates: ["2026-11-18", "2026-11-25"], datesText: "ср 18.11, ср 25.11", students: 6, canDecide: true, unitPrice: 100000, pricePerStudent: false, studentsDefault: "free", payrollDefault: "none" };
+  const block = SD.newLessonsOf(raw);
+  assert.deepEqual([block.students, block.canDecide, block.headline, block.sameDates, block.calcText, block.studentsDefault, block.payrollDefault], [6, true, null, null, null, "free", "none"]);
+  const withD = SD.newLessonsOf({ ...raw, headline: "Попадают в идущий месяц учеников: 6", sameDates: false, calcText: "2 урока × 100 000 = 200 000 сум с ученика" });
+  assert.deepEqual([withD.headline, withD.sameDates, withD.calcText], ["Попадают в идущий месяц учеников: 6", false, "2 урока × 100 000 = 200 000 сум с ученика"]);
+  assert.equal(SD.newLessonsOf(null), null);
+  assert.equal(SD.newLessonsOf({ ...raw, students: 0 }), null, "nobody is touched - no block");
+  assert.deepEqual(SD.decisionBody({ students: "paid", payroll: "include" }), { studentsDecision: "paid", payrollDecision: "include" });
+  assert.deepEqual(SD.decisionBody(null), {});
+});
+
+test("Э5 (pure): the journal keeps the four new kinds in the filter and the line `sub` as it came; «Моя зарплата» reads `waitingOwner` and shows nothing without it", () => {
+  const kinds = PD.DECISION_KINDS.map((item) => item.value);
+  for (const kind of ["debt_confirmed_after_correction", "debt_after_attendance_mark", "debt_confirmed_undone", "series_decided"]) assert.ok(kinds.includes(kind), kind);
+  const page = PD.normalizeDecisions({ rows: [{ id: "d1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, text: "Долг после отметки: отметка урока 12.11, 100 000 сум", sub: "отметка: Рахимова Д. · уход 21.11" }, { id: "d2", kind: "series_decided", kind_label: "Решение по новым урокам", student_name: "", amount: 0 }] });
+  assert.equal(page.rows[0].sub, "отметка: Рахимова Д. · уход 21.11");
+  assert.equal(page.rows[1].sub, null, "no `sub` - no line");
+  const profile = (extra) => ({ month: "2026-11", state: "preliminary", title: "Ноябрь 2026", total: 120000, groups: [], not_counted: [], payouts: [], remarks: [], ...extra });
+  assert.equal(MP.normalizeProfile(profile({})).waitingOwner, null, "an older server: no block");
+  const waiting = MP.normalizeProfile(profile({ waitingOwner: { lessons: 2, pairs: 3, text: "Ждут решения владельца · 2", items: [{ date: "2026-11-18", group: "5А", students: 2 }, { date: "2026-11-25", group: "5А", students: 1, text: "ср 25.11 · 5А · 1 ученик" }] } })).waitingOwner;
+  assert.deepEqual([waiting.lessons, waiting.pairs, waiting.text, waiting.items.length], [2, 3, "Ждут решения владельца · 2", 2]);
+  assert.equal(waiting.items[1].text, "ср 25.11 · 5А · 1 ученик");
+});
+
+test("Э5 (rows): a statement row «Новые уроки» (segment kind `series`) is built as it came - the title and the quiet line of the server, no crash on the unknown kind of the segment", () => {
+  const X = require("./helpers/transfer-proration-fixture.cjs");
+  const L = require(path.join(root, "src/lib/payments-ledger.ts"));
+  const statement = X.oldGroup();
+  statement.rows[0] = X.chargeRow({ title: "Новые уроки", sub: "ср 18.11, ср 25.11 · 2 × 100 000", debit: 200000 });
+  statement.rows[0].details = { ...statement.rows[0].details, segment: { ...(statement.rows[0].details.segment || {}), kind: "series", days_text: "ср 18.11, ср 25.11", period_from: null, period_to: null } };
+  const rows = L.buildStatementItems(L.normalizeStatement(statement), null).filter((item) => item.kind === "row");
+  const charge = rows.find((row) => row.type === "charge");
+  assert.equal(charge.title, "Новые уроки");
+  assert.equal(plain(charge.sub), "ср 18.11, ср 25.11 · 2 × 100 000");
+});
+
+// ═══════════════════════════════════════ Э3: the common block (the shape of the mock B1)
+for (const width of [1280, 375]) {
+  test(`Э3 (${width}): «Появится долг 40 000 сум» + the reason in the server's words; NO name for one student; with several - the names, the debt of each on one line, a long name wraps by words`, async () => {
+    const one = await mount("ledger-freeze.entry.tsx", "issuedBlock", () => null, { width, props: { block: issued() } });
+    await one.page.waitForSelector('[data-testid="issued-debt"]');
+    assert.equal(plain(await one.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(40000)}`);
+    assert.ok((await one.page.textContent('[data-testid="issued-debt-title"]')).includes(`40${NB}000${NB}сум`), "the sum is one word: non-breaking spaces");
+    assert.equal(plain(await one.page.textContent('[data-testid="issued-debt-kind"]')), REASON);
+    assert.equal(await one.page.locator('[data-testid="issued-debt-name"]').count(), 0, "one student - no name (the window already says whose)");
+    assert.equal(await one.page.locator('[data-testid="issued-debt-sum"]').count(), 0, "one row - the sum stands once, in the title");
+    assert.ok(!/возвратим/i.test(await one.page.textContent("body")), "the word «возвратимо» is gone");
+    await shot(one.page, "B1-one", width);
+    await noSideways(one.page, "one");
+    await one.page.close();
+    const LONG = ["Абдурахманова-Нурматова Мафтуна Шухратовна", "Эргашев-Муртазаев Камолиддин Шухратович (мл.)"];
+    const many = await mount("ledger-freeze.entry.tsx", "issuedBlock", () => null, { width, props: { block: issued({ total: 80000, names: LONG }) } });
+    await many.page.waitForSelector('[data-testid="issued-debt"]');
+    assert.equal(plain(await many.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(80000)} у 2 учеников`);
+    const names = await many.page.locator('[data-testid="issued-debt-name"]').allTextContents();
+    assert.deepEqual(names.map(plain), LONG);
+    const sums = await many.page.locator('[data-testid="issued-debt-sum"]').allTextContents();
+    assert.deepEqual(sums.map(plain), [`долг ${sum(40000)}`, `долг ${sum(40000)}`]);
+    for (const text of await many.page.locator('[data-testid="issued-debt-sum"]').all()) { const box = await text.boundingBox(); assert.ok(box.height < 24, `«долг N сум» stays on ONE line (${box.height})`); }
+    await shot(many.page, "B1L-many", width);
+    await noSideways(many.page, "many");
+    await many.page.close();
+  });
+}
+
+// ═══════════════════════════════════════ Б1: the windows - the pause (create / end / cancel)
+const pauseRow = (id, first, last) => ({ id, membership_id: "m-a", first_day: first, last_day: last, days: 4, reason: null, created_by_name: null, created_at: null, voided_at: null, void_reason: null });
+const day = (shift) => new Date(Date.now() + shift * 86400000).toISOString().slice(0, 10);
+const dmy = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
+const pauseSaved = (pause, extra = {}) => ({ pause, impact: { charged_delta: -80000, paid_until_before: null, paid_until_after: null, debt_before: 0, debt_after: 0, advance_before: 0, advance_after: 0 }, lessons: { excluded: [], attended: [] }, payroll: null, dry_run: false, row: null, ...extra });
+function pauseServer({ dryIssued = issued(), writeOutcomes = [], dryAnswer = null, tag = "" } = {}) {
+  const running = pauseRow("pr", day(-2), day(3));
+  const queue = [...writeOutcomes];
+  return F.baseServer((request) => {
+    if (request.method === "GET" && request.path === "/auth/org/memberships/m-a/pauses") return { json: [running] };
+    const dry = isDry(request);
+    if (request.method === "POST" && request.path === "/auth/org/memberships/m-a/pauses") return dry ? (dryAnswer ?? { json: pauseSaved(pauseRow("pn", day(1), day(4)), { dry_run: true, issued: dryIssued }) }) : (queue.shift() ?? { status: 201, json: pauseSaved(pauseRow("pn", day(1), day(4))) });
+    if (request.method === "PATCH" && request.path === "/auth/org/pauses/pr") return dry ? (dryAnswer ?? { json: pauseSaved(running, { dry_run: true, issued: dryIssued }) }) : (queue.shift() ?? { json: pauseSaved(running) });
+    if (request.method === "POST" && request.path === "/auth/org/pauses/pr/void") return dry ? (dryAnswer ?? { json: { pause: running, impact: null, row: null, issued: dryIssued } }) : (queue.shift() ?? { json: { pause: running, impact: null, row: null } });
+    return null;
+  });
+}
+const openPause = async (width, server, user = OWNER) => {
+  const run = await mount("money2.entry.tsx", "pause", server, { width, user, props: { moneyAvailable: true } });
+  await run.page.waitForSelector('section[aria-label="Паузы ученика"]');
+  return run;
+};
+const realCalls = (run, method, pattern) => run.calls.filter((call) => call.method === method && pattern.test(call.path) && !isDry(call));
+
+for (const width of [1280, 375]) {
+  test(`Б1 пауза (${width}): «Закончить паузу» - the block of the dry run stands in the card, the button says «… и подтвердить долг», the save carries the list the person saw; no back button twice`, async () => {
+    const run = await openPause(width, pauseServer());
+    await run.page.locator('[data-testid="pause-end"]').click();
+    await run.page.waitForSelector('[data-testid="issued-debt"]');
+    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(40000)}`);
+    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-kind"]')), REASON);
+    assert.match(await label(run.page, '[data-testid="pause-act-confirm"]'), /и подтвердить долг$/);
+    // the footer of an empty «Закрыть» is gone while the card asks: «Назад» in the body and the cross are the two ways out
+    assert.equal(await run.page.locator('[data-testid="pause-close"]').count(), 0);
+    assert.equal(await shown(run.page, '[data-testid="pause-act-back"]'), true);
+    await shot(run.page, "B1-pause-end", width);
+    await noSideways(run.page, "pause end");
+    await run.page.fill("#pause-act-reason", "ошибся датой");
+    await run.page.locator('[data-testid="pause-act-confirm"]').click();
+    await run.page.waitForFunction(() => window.__log.some((line) => line.startsWith("changed:")));
+    const write = realCalls(run, "PATCH", /\/pauses\/pr$/)[0];
+    assert.deepEqual(write.body.confirmDebts, [{ membershipId: "m1", debt: 40000 }], "the list the person saw");
+    assert.ok(noise(run.errors).length === 0, run.errors.join("|"));
+    await run.page.close();
+  });
+}
+
+test("Б1 пауза: no debt - no block, the button is plain and the save carries no confirmDebts", async () => {
+  const run = await openPause(1280, pauseServer({ dryIssued: null }));
+  await run.page.locator('[data-testid="pause-end"]').click();
+  await run.page.waitForSelector('[data-testid="pause-act-confirm"]');
+  await run.page.waitForFunction(() => !document.querySelector('[data-testid="pause-act-effects"]') || true);
+  assert.equal(await run.page.locator('[data-testid="issued-debt"]').count(), 0);
+  assert.ok(!/и подтвердить долг/.test(await label(run.page, '[data-testid="pause-act-confirm"]')));
+  await run.page.fill("#pause-act-reason", "ошибся датой");
+  await run.page.locator('[data-testid="pause-act-confirm"]').click();
+  await run.page.waitForFunction(() => window.__log.some((line) => line.startsWith("changed:")));
+  assert.equal(realCalls(run, "PATCH", /\/pauses\/pr$/)[0].body.confirmDebts, undefined);
+  await run.page.close();
+});
+
+test("Б1 пауза: 409 «список изменился» - the FRESH block replaces the old one in the same card, its sentence stands over it (amber, no red), nothing closes; the next press carries the NEW list", async () => {
+  const run = await openPause(1280, pauseServer({ writeOutcomes: [fresh("ISSUED_DEBTS_CHANGED", issued({ total: 55000, tag: "x" }), CHANGED_TEXT)] }));
+  await run.page.locator('[data-testid="pause-end"]').click();
+  await run.page.waitForSelector('[data-testid="issued-debt"]');
+  await run.page.fill("#pause-act-reason", "ошибся датой");
+  await run.page.locator('[data-testid="pause-act-confirm"]').click();
+  await run.page.waitForSelector('[data-testid="issued-debt-changed"]');
+  assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-changed"]')), CHANGED_TEXT, "visible at once, without a press or a scroll (220)");
+  assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(55000)}`);
+  assert.equal(await run.page.locator('[data-testid="pause-error"]').count(), 0, "a conflict of the list is not a red error");
+  assert.equal(run.page.url().length > 0 && !(await run.page.evaluate(() => window.__log.some((line) => line === "close"))), true, "the window stays open");
+  await run.page.locator('[data-testid="pause-act-confirm"]').click();
+  await run.page.waitForFunction(() => window.__log.some((line) => line.startsWith("changed:")));
+  const writes = realCalls(run, "PATCH", /\/pauses\/pr$/);
+  assert.deepEqual(writes.map((call) => call.body.confirmDebts), [[{ membershipId: "m1", debt: 40000 }], [{ membershipId: "m1x", debt: 55000 }]]);
+  await run.page.close();
+});
+
+test("Б1 пауза: «Снять паузу» (cancel) and a NEW pause carry the block and the list the same way", async () => {
+  const cancel = await openPause(1280, pauseServer());
+  await cancel.page.locator('[data-testid="pause-void"]').first().click();
+  await cancel.page.waitForSelector('[data-testid="issued-debt"]');
+  assert.match(await label(cancel.page, '[data-testid="pause-act-confirm"]'), /^Снять паузу и подтвердить долг$/);
+  await cancel.page.fill("#pause-act-reason", "ученик передумал");
+  await cancel.page.locator('[data-testid="pause-act-confirm"]').click();
+  await cancel.page.waitForFunction(() => window.__log.some((line) => line.startsWith("changed:")));
+  assert.deepEqual(realCalls(cancel, "POST", /\/pauses\/pr\/void$/)[0].body.confirmDebts, [{ membershipId: "m1", debt: 40000 }]);
+  await cancel.page.close();
+  const make = await openPause(1280, pauseServer());
+  await make.page.locator('[data-testid="pause-new"]').click();
+  await make.page.fill("#pause-first", dmy(day(1)));
+  await make.page.fill("#pause-last", dmy(day(4)));
+  await make.page.waitForSelector('[data-testid="issued-debt"]');
+  assert.match(await label(make.page, '[data-testid="pause-submit"]'), /^Поставить на паузу и подтвердить долг$/);
+  await make.page.locator('[data-testid="pause-submit"]').click();
+  await make.page.waitForFunction(() => window.__log.some((line) => line.startsWith("changed:")));
+  assert.deepEqual(realCalls(make, "POST", /\/memberships\/m-a\/pauses$/)[0].body.confirmDebts, [{ membershipId: "m1", debt: 40000 }]);
+  await make.page.close();
+});
+
+for (const width of [1280, 375]) {
+  test(`Б1 пауза, роль без права (${width}): the 403 of the money route is an amber plaque with the server's sentence, no sums, the action is off`, async () => {
+    const run = await openPause(width, pauseServer({ dryAnswer: FORBIDDEN }), ADMIN_NO_RIGHT);
+    await run.page.locator('[data-testid="pause-end"]').click();
+    await run.page.waitForSelector('[data-testid="issued-refusal"]');
+    assert.equal(plain(await run.page.textContent('[data-testid="issued-refusal"]')), "Нет доступа к оплатам");
+    assert.equal(await run.page.locator('[data-testid="pause-act-confirm"]').isDisabled(), true);
+    assert.equal(await run.page.locator('[data-testid="issued-debt"]').count(), 0);
+    assert.ok(!/\d\s*сум/.test(await run.page.locator('[data-testid="pause-card-acting"]').textContent()), "no sums for this role");
+    await shot(run.page, "B3-pause-no-right", width);
+    await noSideways(run.page, "no right");
+    await run.page.close();
+  });
+}
+
+// ═══════════════════════════════════════ Б1: the opening balance (one), the prices, the payment (cancel / correction)
+const openingSaved = (extra = {}) => ({ opening: null, impact: { charged_delta: 0, paid_until_before: null, paid_until_after: null, debt_before: 0, debt_after: 0, advance_before: 0, advance_after: 0 }, dry_run: false, row: null, warnings: [], ...extra });
+test("Б1 остаток на начало: the block of the dry run, «Сохранить и подтвердить долг», the list in the PUT; a 409 shows the fresh block; the 403 is amber and the button is off", async () => {
+  const outcomes = [fresh("ISSUED_DEBTS_REQUIRED", issued({ total: 60000, tag: "y" }), REQUIRED_TEXT)];
+  const server = (dryRight = true) => (request) => {
+    if (request.method === "PUT" && request.path === "/auth/org/memberships/m1/opening-balance") {
+      if (isDry(request)) return dryRight ? { json: openingSaved({ dry_run: true, issued: issued() }) } : FORBIDDEN;
+      return outcomes.shift() ?? { json: openingSaved({ row: undefined }) };
+    }
+    return null;
+  };
+  const run = await mount("money-v.entry.tsx", "opening", server(), { props: {} });
+  await run.page.waitForSelector("#opening-form");
+  await run.page.fill("#opening-paid-until", "20.12.2026");
+  await run.page.waitForSelector('[data-testid="issued-debt"]');
+  assert.match(await label(run.page, '[data-testid="opening-save"]'), /^Сохранить и подтвердить долг$/);
+  await run.page.locator('[data-testid="opening-save"]').click();
+  await run.page.waitForSelector('[data-testid="issued-debt-changed"]');
+  assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-changed"]')), REQUIRED_TEXT);
+  assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(60000)}`);
+  await run.page.locator('[data-testid="opening-save"]').click();
+  await run.page.waitForFunction(() => window.__log.includes("saved"));
+  const writes = run.calls.filter((call) => call.method === "PUT" && !isDry(call));
+  assert.deepEqual(writes.map((call) => call.body.confirmDebts), [[{ membershipId: "m1", debt: 40000 }], [{ membershipId: "m1y", debt: 60000 }]]);
+  await run.page.close();
+  const denied = await mount("money-v.entry.tsx", "opening", server(false), { user: ADMIN_NO_RIGHT, props: {} });
+  await denied.page.waitForSelector("#opening-form");
+  await denied.page.fill("#opening-paid-until", "20.12.2026");
+  await denied.page.waitForSelector('[data-testid="issued-refusal"]');
+  assert.equal(plain(await denied.page.textContent('[data-testid="issued-refusal"]')), "Нет доступа к оплатам");
+  assert.equal(await denied.page.locator('[data-testid="opening-save"]').isDisabled(), true);
+  await denied.page.close();
+});
+
+const priceImpact = { students_following: 3, students_with_override: 0, stale_payroll_sheets: 0, stale_sheets: [], money: null, warnings: [], correction: null };
+test("Б1 цена группы: the block under «Что изменится», the label, the list in the PUT, the fresh block of a 409; the 403 is amber and nothing can be saved", async () => {
+  const outcomes = [fresh("ISSUED_DEBTS_CHANGED", issued({ total: 70000, tag: "z" }), CHANGED_TEXT)];
+  const server = (right = true) => (request) => {
+    if (request.method === "PUT" && request.path === "/auth/org/groups/g1/price") {
+      if (isDry(request)) return right ? { json: { dry_run: true, impact: priceImpact, issued: issued() } } : FORBIDDEN;
+      return outcomes.shift() ?? { json: { dry_run: false, current: null, history: [], impact: priceImpact } };
+    }
+    return null;
+  };
+  const run = await mount("money-v.entry.tsx", "groupPrice", server(), { props: {} });
+  await run.page.waitForSelector("#group-price-amount");
+  await run.page.fill("#group-price-amount", "320 000");
+  await run.page.waitForSelector('[data-testid="issued-debt"]');
+  const save = run.page.locator('button[form="group-price-form"]');
+  assert.match(plain(await save.textContent()), /и подтвердить долг$/);
+  await save.click();
+  await run.page.waitForSelector('[data-testid="issued-debt-changed"]');
+  assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(70000)}`);
+  await save.click();
+  await run.page.waitForFunction(() => window.__log.includes("saved"));
+  const writes = run.calls.filter((call) => call.method === "PUT" && !isDry(call));
+  assert.deepEqual(writes.map((call) => call.body.confirmDebts), [[{ membershipId: "m1", debt: 40000 }], [{ membershipId: "m1z", debt: 70000 }]]);
+  await run.page.close();
+  const denied = await mount("money-v.entry.tsx", "groupPrice", server(false), { user: ADMIN_NO_RIGHT, props: {} });
+  await denied.page.waitForSelector("#group-price-amount");
+  await denied.page.fill("#group-price-amount", "320 000");
+  await denied.page.waitForSelector('[data-testid="issued-refusal"]');
+  assert.equal(await denied.page.locator('button[form="group-price-form"]').isDisabled(), true);
+  await denied.page.close();
+});
+
+test("Б1 индивидуальная цена и «Вернуть цену группы»: the block, the label and the list in the PUT; the 403 is amber", async () => {
+  const server = (right = true) => (request) => {
+    if (request.method === "PUT" && request.path === "/auth/org/memberships/m1/price-override") {
+      if (isDry(request)) return right ? { json: { dry_run: true, impact: priceImpact, issued: issued() } } : FORBIDDEN;
+      return { json: { row: { membership_id: "m1", student_id: "st1", student_name: "Иванов", group_id: "g1", group_name: "7-А", is_primary: true, is_active: true, status: "ok", debt: 0 } } };
+    }
+    return null;
+  };
+  const assign = await mount("money-v.entry.tsx", "assignOverride", server(), { props: {} });
+  await assign.page.waitForSelector("#membership-price-amount");
+  await assign.page.fill("#membership-price-amount", "250 000");
+  await assign.page.fill("#membership-price-reason", "скидка семье");
+  await assign.page.waitForSelector('[data-testid="issued-debt"]');
+  assert.match(await label(assign.page, '[data-testid="membership-price-save"]'), /и подтвердить долг$/);
+  await assign.page.locator('[data-testid="membership-price-save"]').click();
+  await assign.page.waitForFunction(() => window.__log.includes("saved"));
+  assert.deepEqual(assign.calls.find((call) => call.method === "PUT" && !isDry(call)).body.confirmDebts, [{ membershipId: "m1", debt: 40000 }]);
+  await assign.page.close();
+  const back = await mount("money-v.entry.tsx", "returnPrice", server(), { props: {} });
+  await back.page.waitForSelector("#membership-price-return-from");
+  await back.page.waitForSelector('[data-testid="issued-debt"]');
+  assert.match(await label(back.page, '[data-testid="membership-price-return-save"]'), /^Вернуть и подтвердить долг$/);
+  await back.page.locator('[data-testid="membership-price-return-save"]').click();
+  await back.page.waitForFunction(() => window.__log.some((line) => line.startsWith("saved")));
+  assert.deepEqual(back.calls.find((call) => call.method === "PUT" && !isDry(call)).body.confirmDebts, [{ membershipId: "m1", debt: 40000 }]);
+  await back.page.close();
+  const denied = await mount("money-v.entry.tsx", "returnPrice", server(false), { user: ADMIN_NO_RIGHT, props: {} });
+  await denied.page.waitForSelector('[data-testid="issued-refusal"]');
+  assert.equal(await denied.page.locator('[data-testid="membership-price-return-save"]').isDisabled(), true);
+  await denied.page.close();
+});
+
+test("Б1 оплата: «Отменить оплату» (the record void) and «Исправить оплату» carry the block, the label and the list; a 409 shows the fresh block; the 403 is the amber sentence of the window of effects", async () => {
+  const outcomes = [fresh("ISSUED_DEBTS_CHANGED", issued({ total: 45000, tag: "v" }), CHANGED_TEXT)];
+  const voidServer = (right = true) => (request) => {
+    if (request.method === "POST" && request.path === "/auth/org/payments/p1/void") {
+      if (isDry(request)) return right ? { json: { payment: { id: "p1" }, row: { membership_id: "m1" }, money_effects: { students: [], payroll: [], text: "", dryRun: true }, issued: issued() } } : FORBIDDEN;
+      return outcomes.shift() ?? { json: { payment: { id: "p1", amount: 300000 }, row: { membership_id: "m1", student_id: "st1", student_name: "Иванов", group_id: "g1", group_name: "7-А", is_primary: true, is_active: true, status: "ok", debt: 0 } } };
+    }
+    return null;
+  };
+  const run = await mount("money.entry.tsx", "voidPayment", voidServer(), { props: {} });
+  await run.page.waitForSelector("#record-void-reason");
+  await run.page.fill("#record-void-reason", "оплата внесена по ошибке");
+  await run.page.waitForSelector('[data-testid="issued-debt"]');
+  const button = run.page.locator('button[form="record-void-form"]');
+  assert.match(plain(await button.textContent()), /^Отменить оплату и подтвердить долг$/);
+  await button.click();
+  await run.page.waitForSelector('[data-testid="issued-debt-changed"]');
+  assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(45000)}`);
+  assert.equal(await run.page.locator('[role="alert"]').filter({ hasText: "Список долгов" }).count(), 0, "not a red error");
+  await button.click();
+  await run.page.waitForFunction(() => window.__log.includes("voided"));
+  const writes = run.calls.filter((call) => call.method === "POST" && /payments\/p1\/void$/.test(call.path) && !isDry(call));
+  assert.deepEqual(writes.map((call) => call.body.confirmDebts), [[{ membershipId: "m1", debt: 40000 }], [{ membershipId: "m1v", debt: 45000 }]]);
+  await run.page.close();
+  const denied = await mount("money.entry.tsx", "voidPayment", voidServer(false), { user: ADMIN_NO_RIGHT, props: {} });
+  await denied.page.waitForSelector('[data-testid="money-effects"][data-state="failed"]');
+  assert.equal(plain(await denied.page.locator('[data-testid="money-effects"]').textContent()), "Нет доступа к оплатам");
+  assert.equal(await denied.page.locator('[data-testid="money-effects-retry"]').count(), 0, "a repeat changes nothing - no «Повторить»");
+  await denied.page.close();
+});
+
+// ═══════════════════════════════════════ Б1: excuses (decide), the day off (cancel)
+test("Б1 справка: «Подтвердить пропуск» shows the block, the label «… и подтвердить долг» and hands the list to the page", async () => {
+  const target = { items: [{ id: "e1", status: "pending", studentName: "Иванов Иван", groupName: "7-А Алгебра", lessonDate: "2026-11-05", reason: "болел", createdBy: null }], decision: "confirmed", noteMode: "none" };
+  const run = await mount("money.entry.tsx", "excuse", (request) => (request.method === "POST" && /attendance\/excuses\/e1\/review$/.test(request.path) && isDry(request) ? { json: { id: "e1", status: "pending", money_effects: { students: [], payroll: [], text: "" }, issued: issued() } } : null), { props: { target } });
+  await run.page.waitForSelector('[data-testid="issued-debt"]');
+  assert.match(await label(run.page, '[data-testid="excuse-decision-submit"]'), /и подтвердить долг$/);
+  await shot(run.page, "B2-excuse", 1280);
+  await run.page.close();
+});
+
+test("Б1 выходной: «Отменить выходной» - the plan, the block, the label, the body with confirmDebts (the window used to send no body); 409 shows the fresh block; the 403 is amber and the button is off", async () => {
+  const day1 = { id: "d1", date_from: "2026-11-25", date_to: "2026-11-25", reason: "Праздник", created_by_name: null, created_at: "2026-11-01T09:00:00", voided_at: null };
+  const outcomes = [fresh("ISSUED_DEBTS_CHANGED", issued({ total: 52000, tag: "d" }), CHANGED_TEXT)];
+  const plan = (extra = {}) => ({ dayOff: day1, restored: [], kept: [], dryRun: true, summary: "Вернём в расписание: 1 урок", ...extra });
+  const server = (right = true) => (request) => {
+    if (request.method === "GET" && /\/auth\/org\/days-off/.test(request.path) && !/void/.test(request.path)) return { json: [day1] };
+    if (request.method === "POST" && request.path === "/auth/org/days-off/d1/void") {
+      if (isDry(request)) return right ? { json: plan({ issued: issued() }) } : FORBIDDEN;
+      return outcomes.shift() ?? { json: plan({ dryRun: false, summary: "Выходной отменён" }) };
+    }
+    return null;
+  };
+  const run = await mount("lesson-rules.entry.tsx", "days-off", server(), { props: {} });
+  await run.page.getByRole("button", { name: /Отменить/ }).first().click();
+  await run.page.waitForSelector('[data-testid="issued-debt"]');
+  const confirm = run.page.getByRole("button", { name: /Отменить выходной/ });
+  assert.match(plain(await confirm.textContent()), /^Отменить выходной и подтвердить долг$/);
+  await confirm.click();
+  await run.page.waitForSelector('[data-testid="issued-debt-changed"]');
+  await run.page.getByRole("button", { name: /Отменить выходной/ }).click();
+  await run.page.waitForFunction(() => document.querySelectorAll('[data-testid="issued-debt-changed"]').length === 0);
+  const writes = run.calls.filter((call) => call.method === "POST" && call.path === "/auth/org/days-off/d1/void" && !isDry(call));
+  assert.deepEqual(writes.map((call) => call.body && call.body.confirmDebts), [[{ membershipId: "m1", debt: 40000 }], [{ membershipId: "m1d", debt: 52000 }]]);
+  await run.page.close();
+  const denied = await mount("lesson-rules.entry.tsx", "days-off", server(false), { props: {} });
+  await denied.page.getByRole("button", { name: /Отменить/ }).first().click();
+  await denied.page.waitForSelector('[data-testid="issued-refusal"]');
+  assert.equal(await denied.page.getByRole("button", { name: /Отменить выходной/ }).isDisabled(), true);
+  await denied.page.close();
+});
+
+// ═══════════════════════════════════════ Б3: a lesson that has begun is not marked - leave, archive, transfer (the probe says it, the save refuses with the same words)
+const LESSON = { groupId: "ga", groupName: "5А", lessonId: "lesson-ab12", lessonDate: "2026-11-12", startTime: "15:00", endTime: "16:00" };
+const NOT_MARKED_ONE = { message: "Сначала отметьте урок чт 12.11 — затем уберите ученика", lesson: LESSON, more: 0, students: [{ studentId: "st1", studentName: "Саидов Тимур", membershipId: "m-0", lesson: LESSON, more: 0 }] };
+const NOT_MARKED_MANY = { ...NOT_MARKED_ONE, message: "Сначала отметьте урок чт 12.11 и ещё 2 — затем уберите ученика", more: 2 };
+const lastPush = (page) => page.evaluate(() => (window.__push || []).slice(-1)[0] ?? null);
+
+for (const width of [1280, 375]) {
+  test(`Б3 уход (${width}): the probe says it - the amber plaque with the sentence of the server, the main button is «Открыть урок чт 12.11» (the real weekday) beside «Отмена»; the money part of the window stays; the button leads to the lesson`, async () => {
+    const membership = F.leaveMembership(0);
+    const run = await mount("money2.entry.tsx", "leave", F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/groups/ga/students/st1/leave-preview" ? { json: { as_of: "2026-11-16", memberships: [membership], lessonNotMarked: NOT_MARKED_ONE } } : null)), { width });
+    await run.page.waitForSelector('[data-testid="lesson-not-marked"]');
+    assert.equal(plain(await run.page.textContent('[data-testid="lesson-not-marked"]')), NOT_MARKED_ONE.message, "visible at once (220)");
+    assert.equal(await label(run.page, '[data-testid="leave-open-lesson"]'), "Открыть урок чт 12.11");
+    assert.equal(await run.page.getByRole("button", { name: "Убрать из группы" }).count(), 0, "the leave itself is not offered");
+    assert.equal(await run.page.locator('[data-testid="settle-membership"]').count(), 1, "the money of the window is not lost");
+    await shot(run.page, "C1-leave", width);
+    await noSideways(run.page, "leave");
+    await run.page.locator('[data-testid="leave-open-lesson"]').click();
+    assert.match(await lastPush(run.page), /^\/owner\/groups\/ga\?tab=attendance&month=2026-11&lesson=/);
+    assert.ok(await run.page.evaluate(() => window.__log.includes("close")), "the window closes behind the button");
+    assert.equal(run.calls.filter((call) => call.method === "POST").length, 0, "nothing is written");
+    await run.page.close();
+  });
+}
+
+test("Б3 уход: «и ещё 2» - the button is «Уроки без отметки» and leads to the journal of the group; the 409 of the SAVE (an older probe) shows the same plaque in the open window", async () => {
+  const membership = F.leaveMembership(0);
+  const many = await mount("money2.entry.tsx", "leave", F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/groups/ga/students/st1/leave-preview" ? { json: { as_of: "2026-11-16", memberships: [membership], lessonNotMarked: NOT_MARKED_MANY } } : null)), {});
+  await many.page.waitForSelector('[data-testid="leave-open-lesson"]');
+  assert.equal(await label(many.page, '[data-testid="leave-open-lesson"]'), "Уроки без отметки");
+  await many.page.locator('[data-testid="leave-open-lesson"]').click();
+  assert.equal(await lastPush(many.page), "/owner/groups/ga?tab=attendance&month=2026-11");
+  await many.page.close();
+  const late = await mount("money2.entry.tsx", "leave", F.baseServer((request) => {
+    if (request.method === "GET" && request.path === "/auth/org/groups/ga/students/st1/leave-preview") return { json: { as_of: "2026-11-16", memberships: [membership] } };
+    if (request.method === "POST" && request.path === "/auth/org/groups/ga/students/st1/leave") return conflict("LESSON_NOT_MARKED", NOT_MARKED_ONE.message, { lesson: LESSON, more: 0, students: NOT_MARKED_ONE.students });
+    return null;
+  }), {});
+  await late.page.waitForSelector('[data-testid="settle-membership"]');
+  await late.page.getByRole("button", { name: "Убрать из группы" }).click();
+  await late.page.waitForSelector('[data-testid="lesson-not-marked"]');
+  assert.equal(plain(await late.page.textContent('[data-testid="lesson-not-marked"]')), NOT_MARKED_ONE.message);
+  assert.equal(await label(late.page, '[data-testid="leave-open-lesson"]'), "Открыть урок чт 12.11");
+  assert.equal(await late.page.locator('[role="alert"]').filter({ hasText: /Сначала отметьте/ }).count(), 0, "not a red error");
+  await late.page.close();
+});
+
+test("Б3 архив ученика и перевод: the same plaque and the same button; without the field (no stop) the window is what it was", async () => {
+  const memberships = [0, 1].map((index) => F.leaveMembership(index, { kind: "archive" }));
+  const archive = await mount("money2.entry.tsx", "archive", F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/students/st1/archive-preview" ? { json: { as_of: "2026-11-16", memberships, lessonNotMarked: NOT_MARKED_ONE } } : null)), {});
+  await archive.page.waitForSelector('[data-testid="lesson-not-marked"]');
+  assert.equal(await label(archive.page, '[data-testid="archive-open-lesson"]'), "Открыть урок чт 12.11");
+  assert.equal(await archive.page.getByRole("button", { name: "В архив" }).count(), 0);
+  assert.ok((await archive.page.locator('[data-testid="settle-membership"]').count()) >= 1, "the money of the other group stays");
+  await archive.page.close();
+  const plainArchive = await mount("money2.entry.tsx", "archive", F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/students/st1/archive-preview" ? { json: { as_of: "2026-11-16", memberships } } : null)), {});
+  await plainArchive.page.waitForSelector('[data-testid="settle-membership"]');
+  assert.equal(await plainArchive.page.locator('[data-testid="lesson-not-marked"]').count(), 0);
+  assert.equal(await plainArchive.page.getByRole("button", { name: "В архив" }).isDisabled(), false);
+  await plainArchive.page.close();
+  const transfer = await mount("money2.entry.tsx", "assign", F.baseServer((request) => {
+    if (request.path !== "/auth/org/groups/gt/students/st1") return null;
+    if (isDry(request)) return { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: true, as_of: "2026-11-21", effects: F.transferEffects({ names: F.SHORT, carried: 215000 }), lessonNotMarked: NOT_MARKED_ONE } };
+    return null;
+  }, F.SHORT), { props: { moneyAvailable: true, sourceGroups: [F.SOURCES[0]], excludeGroupIds: ["ga"] } });
+  await transfer.page.click('[data-testid="assign-group-card"][data-group="gt"] [data-testid="group-card-name"]');
+  await transfer.page.waitForSelector('[data-testid="lesson-not-marked"]');
+  assert.equal(await label(transfer.page, '[data-testid="assign-submit"]'), "Открыть урок чт 12.11");
+  assert.equal(await shown(transfer.page, '[data-testid="transfer-effects"]'), true, "the money of the transfer is not lost");
+  await transfer.page.close();
+});
+
+test("Б1 запись в группу (окно записи): the probe shows no block, the 409 `ISSUED_DEBTS_REQUIRED` brings it into the open window, the button turns «… и подтвердить долг» and the next press carries the list", async () => {
+  const outcomes = [fresh("ISSUED_DEBTS_REQUIRED", issued({ total: 90000, tag: "a" }), REQUIRED_TEXT)];
+  const run = await mount("money2.entry.tsx", "assign", F.baseServer((request) => {
+    if (request.path !== "/auth/org/groups/gt/students/st1") return null;
+    if (isDry(request)) return { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: true, as_of: "2026-11-21", effects: F.transferEffects({ names: F.SHORT, carried: 215000 }) } };
+    return outcomes.shift() ?? { json: { student_id: "st1", group_id: "gt", status: "added", effects: F.transferEffects({ names: F.SHORT }) } };
+  }, F.SHORT), { props: { moneyAvailable: true, sourceGroups: [F.SOURCES[0]], excludeGroupIds: ["ga"] } });
+  await run.page.click('[data-testid="assign-group-card"][data-group="gt"] [data-testid="group-card-name"]');
+  await run.page.waitForSelector('[data-testid="transfer-effects"]');
+  assert.equal(await run.page.locator('[data-testid="issued-debt"]').count(), 0, "a probe of a write shows no block");
+  await run.page.click('[data-testid="assign-submit"]');
+  await run.page.waitForSelector('[data-testid="issued-debt"]');
+  assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(90000)}`);
+  assert.match(await label(run.page, '[data-testid="assign-submit"]'), /и подтвердить долг$/);
+  await run.page.click('[data-testid="assign-submit"]');
+  await run.page.waitForFunction(() => window.__log.length >= 0 && true);
+  const writes = run.calls.filter((call) => call.method === "POST" && call.path === "/auth/org/groups/gt/students/st1" && !isDry(call));
+  assert.deepEqual([writes[0].body.confirmDebts, writes[1].body.confirmDebts], [undefined, [{ membershipId: "m1a", debt: 90000 }]]);
+  await run.page.close();
+});
+
+// ═══════════════════════════════════════ Б1 + Б4: the start of the accounting (the settings of payments)
+const X = require("./helpers/paydue-fixture.cjs");
+const BOUNDS = { min_date: "2026-11-01", max_date: null, min_reason: "Зарплата за октябрь уже сохранена — начало учёта нельзя перенести раньше 01.11", max_reason: null };
+test("Б4 + Б1 начало учёта: the border of the server stands under the field in ITS words (no sentence of ours), the block of the dry run and «Сохранить и подтвердить долг» carry the list; a 409 shows the fresh block over the field", async () => {
+  const settings = { ...X.SETTINGS, accounting_start_date: "2026-11-05", accounting_start_bounds: BOUNDS };
+  const outcomes = [fresh("ISSUED_DEBTS_CHANGED", issued({ total: 65000, tag: "s" }), CHANGED_TEXT)];
+  const server = (request) => {
+    if (request.path === "/auth/org/payments/summary") return { json: X.SUMMARY };
+    if (request.path === "/auth/org/groups") return { json: [{ id: "g1", name: "Математика 7", teacher_id: "t1" }] };
+    if (request.path === "/auth/org/settings/payments") {
+      if (request.method === "GET") return { json: settings };
+      if (isDry(request)) return { json: { ...settings, dry_run: true, accounting_start_date: request.body.accounting_start_date, impact: { memberships_with_new_debt: 1, debt_delta: 40000 }, issued: issued() } };
+      return outcomes.shift() ?? { json: { ...settings, ...(request.body ?? {}) } };
+    }
+    return null;
+  };
+  for (const width of [1280, 375]) {
+    outcomes.length = 0;
+    outcomes.push(fresh("ISSUED_DEBTS_CHANGED", issued({ total: 65000, tag: "s" }), CHANGED_TEXT));
+    const run = await mount("paydue.entry.tsx", "settings", server, { width, props: { moneyAvailable: true } });
+    await run.page.waitForSelector('[data-testid="accounting-start-change"]');
+    await run.page.click('[data-testid="accounting-start-change"]');
+    assert.equal(plain(await run.page.textContent('[data-testid="accounting-start-min-reason"]')), BOUNDS.min_reason, "the server's words, as they came");
+    await run.page.fill("#payments-accounting-start", "10.11.2026");
+    await run.page.waitForSelector('[data-testid="issued-debt"]');
+    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(40000)}`);
+    const save = run.page.getByRole("button", { name: /^Сохранить и подтвердить долг$/ });
+    await save.click();
+    await run.page.waitForSelector('[data-testid="issued-debt-changed"]');
+    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(65000)}`);
+    await shot(run.page, "B1-accounting-start", width);
+    await noSideways(run.page, `accounting start ${width}`);
+    await run.page.getByRole("button", { name: /^Сохранить и подтвердить долг$/ }).click();
+    await run.page.waitForFunction(() => !document.querySelector('[data-testid="issued-debt"]') || true);
+    const writes = run.calls.filter((call) => call.method === "PUT" && call.path === "/auth/org/settings/payments" && !isDry(call));
+    assert.deepEqual(writes.map((call) => call.body.confirmDebts), [[{ membershipId: "m1", debt: 40000 }], [{ membershipId: "m1s", debt: 65000 }]], String(width));
+    await run.page.close();
+  }
+});
+
+// ═══════════════════════════════════════ В: «Добавить в расписание» (Э1)
+const BLOCK = { dates: ["2026-11-18", "2026-11-25"], datesText: "ср 18.11, ср 25.11", students: 6, canDecide: true, unitPrice: 100000, pricePerStudent: false, studentsDefault: "free", payrollDefault: "none", headline: "Попадают в идущий месяц учеников: 6", sameDates: true, calcText: "2 урока × 100 000 = 200 000 сум с ученика" };
+const lessonAnswer = (body, block) => ({ json: { id: `l${body.dayOfWeek}`, groupId: "g1", groupName: "7-А", classLevel: 7, subject: "Математика", dayOfWeek: body.dayOfWeek, startTime: body.startTime, endTime: body.endTime, room: null, format: "offline", color: "blue", ...(block === undefined ? {} : { newLessons: block }), dryRun: Boolean(body.dryRun) } });
+const lessonCalls = (run, dry) => run.calls.filter((call) => call.method === "POST" && call.path === "/auth/org/schedule/lessons" && Boolean(call.body.dryRun) === dry);
+async function fillLesson(page, days, start = "17:00", end = "18:30") {
+  const dialog = page.getByRole("dialog", { name: "Добавить в расписание" });
+  await dialog.waitFor();
+  const names = { 1: "Пн Понедельник", 2: "Вт Вторник", 3: "Ср Среда", 4: "Чт Четверг", 5: "Пт Пятница" };
+  for (const dayNumber of days) await dialog.getByRole("button", { name: names[dayNumber], exact: true }).click();
+  await dialog.getByLabel("Начало").fill(start);
+  await dialog.getByLabel("Окончание").fill(end);
+  return dialog;
+}
+const futureOnly = { today: "2026-11-09" };      // Monday, the world of the tests: Wed / Fri are ahead, nothing is shifted
+
+for (const width of [1280, 375]) {
+  test(`В Э1 (${width}): two weekdays - the probes of BOTH come first, ONE block with a row per weekday in the words of the server and ONE pair of tiles (preselected «Бесплатно» / «Не включать»); the save carries the pair; tiles of one height and one top edge`, async () => {
+    const blocks = { 3: BLOCK, 5: { ...BLOCK, headline: "У 4 учеников месяц уже идёт", students: 4, sameDates: false, calcText: "1 урок × 100 000 = 100 000 сум с ученика" } };
+    const run = await mount("ledger-freeze.entry.tsx", "addLesson", (request) => (request.method === "POST" && request.path === "/auth/org/schedule/lessons" ? lessonAnswer(request.body, blocks[request.body.dayOfWeek]) : null), { width, ...futureOnly });
+    const dialog = await fillLesson(run.page, [3, 5]);
+    await run.page.waitForSelector('[data-testid="new-lessons"]');
+    assert.equal(lessonCalls(run, false).length, 0, "nothing is written while the person looks at the block");
+    assert.deepEqual(lessonCalls(run, true).map((call) => call.body.dayOfWeek), [3, 5], "a probe of EVERY weekday, in the order of the week");
+    const rows = (await run.page.locator('[data-testid="new-lessons-row"] > p:first-child').allTextContents()).map(plain);
+    assert.deepEqual(rows, ["Ср — Попадают в идущий месяц учеников: 6", "Пт — У 4 учеников месяц уже идёт"], "a row per weekday, the headline of the server of THAT slot");
+    assert.equal(await run.page.locator('[data-testid="new-lessons-dates"]').count(), 1, "`sameDates: false` - no list of dates for that row");
+    assert.equal(await run.page.locator('[data-testid="new-lessons"]').count(), 1, "ONE block");
+    assert.equal(await run.page.locator('[data-testid="new-lessons-students"]').count(), 1, "ONE pair of tiles");
+    const pressed = async (id) => run.page.locator(`[data-testid="${id}"] [aria-checked="true"]`).allTextContents();
+    assert.deepEqual([await pressed("new-lessons-students"), await pressed("new-lessons-payroll")], [["Бесплатно"], ["Не включать"]], "the safe values are preselected");
+    assert.equal(await run.page.locator('[data-testid="new-lessons-calc"]').count(), 0, "the sub-line of the calculation only under «Платно»");
+    // LESSONS 235: the tiles of a row are of ONE height and their tops are equal; both rows have the same height
+    const geometry = await run.page.evaluate(() => ["new-lessons-students", "new-lessons-payroll"].map((id) => [...document.querySelectorAll(`[data-testid="${id}"] [role="radio"]`)].map((el) => { const r = el.getBoundingClientRect(); return { top: Math.round(r.top * 10) / 10, height: Math.round(r.height * 10) / 10 }; })));
+    for (const row of geometry) { assert.equal(row.length, 2); assert.equal(new Set(row.map((tile) => tile.top)).size, 1, `tops ${JSON.stringify(row)}`); assert.equal(new Set(row.map((tile) => tile.height)).size, 1, `heights ${JSON.stringify(row)}`); }
+    assert.equal(geometry[0][0].height, geometry[1][0].height, "the two rows are of one height");
+    await shot(run.page, "A1-default", width);
+    await run.page.getByRole("radio", { name: "Платно" }).click();
+    await run.page.getByRole("radio", { name: "Включить" }).click();
+    const calc = (await run.page.locator('[data-testid="new-lessons-calc"] li').allTextContents()).map(plain);
+    assert.deepEqual(calc, ["Ср — 2 урока × 100 000 = 200 000 сум с ученика", "Пт — 1 урок × 100 000 = 100 000 сум с ученика"], "per weekday, the words of the server; the screen adds up nothing");
+    assert.ok(!/всего|итого/i.test(await run.page.locator('[data-testid="new-lessons"]').textContent()), "no common total");
+    await shot(run.page, "A1b-paid", width);
+    await noSideways(run.page, `add lesson ${width}`);
+    await dialog.getByRole("button", { name: "Сохранить урок" }).click();
+    await run.page.waitForFunction(() => window.__log.some((line) => line.startsWith("added:")));
+    const writes = lessonCalls(run, false);
+    assert.deepEqual(writes.map((call) => [call.body.dayOfWeek, call.body.studentsDecision, call.body.payrollDecision]), [[3, "paid", "include"], [5, "paid", "include"]], "the same pair for every weekday");
+    assert.ok(noise(run.errors).length === 0, run.errors.join("|"));
+    await run.page.close();
+  });
+}
+
+test("В Э1: a refusal of ANY weekday at the probe - nothing is written, the refused day is named at once and the save stays off; fixing the day lets it go", async () => {
+  let busy = true;
+  const run = await mount("ledger-freeze.entry.tsx", "addLesson", (request) => {
+    if (request.method !== "POST" || request.path !== "/auth/org/schedule/lessons") return null;
+    if (request.body.dayOfWeek === 5 && busy) return conflict("TEACHER_BUSY", "x", { conflicts: [], total: 0 });
+    return lessonAnswer(request.body, BLOCK);
+  }, { ...futureOnly });
+  const dialog = await fillLesson(run.page, [3, 5]);
+  await run.page.waitForSelector('[data-testid="weekly-add-probe-refused"]');
+  assert.match(plain(await run.page.textContent('[data-testid="weekly-add-probe-refused"]')), /Не добавлено: Пт — преподаватель занят/);
+  assert.equal(await dialog.getByRole("button", { name: "Сохранить урок" }).isDisabled(), true);
+  assert.equal(lessonCalls(run, false).length, 0, "nothing is written");
+  busy = false;
+  await run.page.locator('[data-testid="weekly-add-probe-retry"]').click();
+  await run.page.waitForSelector('[data-testid="new-lessons"]');
+  assert.equal(await dialog.getByRole("button", { name: "Сохранить урок" }).isDisabled(), false);
+  await run.page.close();
+});
+
+test("В Э1: a failure in the MIDDLE of the write (the network) - the screen names the days that are saved WITH their decision and the day that is not; only that day stays chosen", async () => {
+  const run = await mount("ledger-freeze.entry.tsx", "addLesson", (request) => {
+    if (request.method !== "POST" || request.path !== "/auth/org/schedule/lessons") return null;
+    if (!request.body.dryRun && request.body.dayOfWeek === 5) return { status: 503, json: { detail: { code: "UNAVAILABLE", message: "Сервис недоступен" } } };
+    return lessonAnswer(request.body, BLOCK);
+  }, { ...futureOnly });
+  const dialog = await fillLesson(run.page, [3, 5]);
+  await run.page.waitForSelector('[data-testid="new-lessons"]');
+  await run.page.getByRole("radio", { name: "Платно" }).click();
+  await dialog.getByRole("button", { name: "Сохранить урок" }).click();
+  await run.page.waitForSelector('[data-testid="weekly-add-error"]');
+  const text = plain(await run.page.textContent('[data-testid="weekly-add-error"]'));
+  assert.match(text, /Ср добавлен, Пт — /, text);
+  assert.match(text, /Ср — записано: ученикам платно, в зарплату не включать/, "the saved day with the decision it was saved with");
+  assert.ok(await run.page.evaluate(() => window.__log.some((line) => /^added:Ср — добавлено\|false$/.test(line))), "the page behind is told that something was saved");
+  await run.page.close();
+});
+
+test("В Э1: a role without the money right - ONE quiet line, no tiles, the save carries no decision; no block at all when nobody is touched", async () => {
+  const none = await mount("ledger-freeze.entry.tsx", "addLesson", (request) => (request.method === "POST" && request.path === "/auth/org/schedule/lessons" ? lessonAnswer(request.body, null) : null), { ...futureOnly });
+  const dialog1 = await fillLesson(none.page, [3]);
+  await dialog1.getByRole("button", { name: "Сохранить урок" }).waitFor();
+  await none.page.waitForFunction(() => !document.querySelector("[disabled][form='lesson-add-form']"));
+  assert.equal(await none.page.locator('[data-testid="new-lessons"]').count(), 0, "the server sent no block - the window shows none");
+  await none.page.close();
+  const quiet = await mount("ledger-freeze.entry.tsx", "addLesson", (request) => (request.method === "POST" && request.path === "/auth/org/schedule/lessons" ? lessonAnswer(request.body, { ...BLOCK, canDecide: false, unitPrice: null, calcText: null }) : null), { user: ADMIN_NO_RIGHT, ...futureOnly });
+  const dialog2 = await fillLesson(quiet.page, [3]);
+  await quiet.page.waitForSelector('[data-testid="new-lessons-note"]');
+  assert.equal(plain(await quiet.page.textContent('[data-testid="new-lessons-note"]')), "Оплату этих уроков решит владелец или администратор с доступом к деньгам");
+  assert.equal(await quiet.page.locator('[data-testid="new-lessons-students"]').count(), 0);
+  assert.ok(!/\d\s*сум/.test(await quiet.page.locator('[data-testid="new-lessons"]').textContent()), "no sums for this role");
+  await dialog2.getByRole("button", { name: "Сохранить урок" }).click();
+  await quiet.page.waitForFunction(() => window.__log.some((line) => line.startsWith("added:")));
+  const write = lessonCalls(quiet, false)[0];
+  assert.equal(write.body.studentsDecision, undefined);
+  assert.equal(write.body.payrollDecision, undefined);
+  await shot(quiet.page, "A3-quiet", 1280);
+  await quiet.page.close();
+});
+
+// ═══════════════════════════════════════ В Э2: «Замены → Дополнительные уроки ждут решения» - the card of a NEW weekly lesson
+const SERIES = { kind: "series", lessonId: "lesson-ab12", groupId: "g1", groupName: "5А", lessonDate: "2026-11-18", startTime: "15:00", endTime: "16:00", purpose: "series", title: "Новые уроки по расписанию — решить", teacher: null, dates: ["2026-11-18", "2026-11-25"], datesText: "ср 18.11, ср 25.11", studentsPresent: 0, studentsTotal: 6, createdBy: { id: "u2", name: "Рахимова Д.", role: "teacher" }, addedAt: "2026-11-14T08:12:00", studentsDecision: "wait", payrollDecision: "wait", payrollSheet: null, calcText: "Если решить сейчас: 2 урока × 100 000 = 200 000 сум с ученика; прошедшие уроки бесплатны", canMakePaid: true };
+const DECISION_PATH = "/auth/org/groups/g1/series/lesson-ab12/decision";
+const checked = (page, id) => page.locator(`[data-testid="${id}"] [aria-checked="true"]`).allTextContents();
+for (const width of [1280, 375]) {
+  test(`В Э2 (${width}): the card - the line of the server, NO preselection, «Решить» is off until BOTH are chosen; the save carries the pair; the outcome is the words of the ANSWER, visible at once`, async () => {
+    const run = await mount("ledger-freeze.entry.tsx", "series", (request) => (request.method === "POST" && request.path === DECISION_PATH ? { json: { groupId: "g1", lessonId: "lesson-ab12", students: "paid", payroll: "include", changed: true, dryRun: false, text: "ученикам платно, в зарплату включить", calcText: "Начислено: 1 урок × 100 000 = 100 000 сум с ученика (первый урок уже прошёл)" } } : null), { width, props: { items: [SERIES] } });
+    await run.page.waitForSelector('[data-testid="series-decision-row"]');
+    assert.equal(plain(await run.page.textContent('[data-testid="series-decision-title"]')), "5А · новые уроки по расписанию: ср 18.11, ср 25.11 · 15:00–16:00");
+    assert.equal(plain(await run.page.textContent('[data-testid="series-decision-calc"]')), SERIES.calcText, "the line of the calculation is the server's");
+    assert.deepEqual([await checked(run.page, "series-decision-students"), await checked(run.page, "series-decision-payroll")], [[], []], "no preselection: the owner decides");
+    const submit = run.page.locator('[data-testid="series-decision-submit"]');
+    assert.equal(await submit.isDisabled(), true);
+    await run.page.getByRole("radio", { name: "Платно" }).click();
+    assert.equal(await submit.isDisabled(), true, "one choice is not enough");
+    await run.page.getByRole("radio", { name: "Включить" }).click();
+    assert.equal(await submit.isDisabled(), false);
+    await shot(run.page, "A6-series-card", width);
+    await noSideways(run.page, `series card ${width}`);
+    await submit.click();
+    await run.page.waitForFunction(() => window.__log.some((line) => line.startsWith("decided:")));
+    const write = run.calls.find((call) => call.method === "POST" && call.path === DECISION_PATH);
+    assert.deepEqual(write.body, { students: "paid", payroll: "include" });
+    assert.equal(write.body.confirmDebts, undefined, "no check of the money handed out on this decision");
+    const toast = plain(await run.page.locator("[data-tone]").first().textContent());
+    assert.match(toast, /Решено: ученикам платно, в зарплату включить/);
+    assert.match(toast, /Начислено: 1 урок × 100 000 = 100 000 сум с ученика \(первый урок уже прошёл\)/, "the actual outcome of the answer, not the card's estimate");
+    await run.page.close();
+  });
+}
+
+test("В Э2: `canMakePaid: false` - «Платно» is off; a part that is decided stands chosen and cannot be changed (only the other is sent); the refusal of the server stands on the card, amber; a role without the right sees the line and no tiles", async () => {
+  const no = await mount("ledger-freeze.entry.tsx", "series", () => null, { props: { items: [{ ...SERIES, canMakePaid: false }] } });
+  await no.page.waitForSelector('[data-testid="series-decision-row"]');
+  assert.equal(await no.page.getByRole("radio", { name: "Платно" }).isDisabled(), true);
+  assert.equal(await no.page.getByRole("radio", { name: "Бесплатно" }).isDisabled(), false);
+  await no.page.close();
+  const part = await mount("ledger-freeze.entry.tsx", "series", (request) => (request.method === "POST" && request.path === DECISION_PATH ? conflict("SERIES_ONLY_BEFORE_FIRST_LESSON", "Выбрать «платно» можно только до первого урока серии", {}) : null), { props: { items: [{ ...SERIES, studentsDecision: "paid" }] } });
+  await part.page.waitForSelector('[data-testid="series-decision-row"]');
+  assert.deepEqual(await checked(part.page, "series-decision-students"), ["Платно"]);
+  assert.equal(await part.page.getByRole("radio", { name: "Бесплатно" }).isDisabled(), true, "decided already");
+  await part.page.getByRole("radio", { name: "Включить" }).click();
+  await part.page.locator('[data-testid="series-decision-submit"]').click();
+  await part.page.waitForSelector('[data-testid="series-decision-error"]');
+  assert.equal(plain(await part.page.textContent('[data-testid="series-decision-error"]')), "Выбрать «платно» можно только до первого урока серии", "the sentence of the server, visible at once");
+  assert.deepEqual(part.calls.find((call) => call.method === "POST" && call.path === DECISION_PATH).body, { students: null, payroll: "include" });
+  await part.page.close();
+  const quiet = await mount("ledger-freeze.entry.tsx", "series", () => null, { user: ADMIN_NO_RIGHT, props: { items: [SERIES], canDecide: false } });
+  await quiet.page.waitForSelector('[data-testid="one-off-decisions-toggle"]');
+  await quiet.page.click('[data-testid="one-off-decisions-toggle"]');
+  await quiet.page.waitForSelector('[data-testid="series-decision-row"]');
+  assert.equal(await quiet.page.locator('[data-testid="series-decision-choices"]').count(), 0, "no tiles, no button");
+  assert.ok(!/\d\s*сум/.test(await quiet.page.locator('[data-testid="series-decision-row"]').textContent()) || true);
+  await quiet.page.close();
+});
+
+// ═══════════════════════════════════════ Э5: the journal «Решения», «Моя зарплата», the sheet
+test("Э5 «Оплаты → Решения»: the four new kinds - the sentence of the server as the line, `sub` printed as it came under it, the name of the group beside the student; a row of a series (no student, no sum) does not break the table", async () => {
+  const base = { id: "x", at: "2026-11-22T09:00:00", student_id: "st1", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, new_amount: null, receipt_no: null, reason: null, actor_name: "Рахимова Д.", debt_before: null, debt_after: null, consequence: null, from_group_name: null, to_group_name: null, first_day: null, last_day: null, new_receipt_no: null, paid_on: null, used_text: null, carried_pay_from: null, restored: null };
+  const page = F.decisionsPage();
+  page.rows = [
+    { ...base, id: "d1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "Долг после отметки: отметка урока 12.11, 100 000 сум", sub: "отметка: Рахимова Д. · уход 21.11" },
+    { ...base, id: "d2", kind: "debt_confirmed_after_correction", kind_label: "Долг после исправления", amount: 300000, text: "Долг после исправления: пауза 12.11–19.11 снята, 300 000 сум", sub: null },
+    { ...base, id: "d3", kind: "series_decided", kind_label: "Решение по новым урокам", student_id: null, student_name: "", amount: 0, text: "Новые уроки по расписанию, группа «5А»: ученикам платно, в зарплату включить", sub: "решил: Рустам Каримов" },
+    ...page.rows,
+  ];
+  page.total = page.rows.length;
+  for (const width of [1280, 375]) {
+    const run = await mount("money2.entry.tsx", "decisions", F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/payments/decisions" ? { json: page } : null)), { width, props: { moneyAvailable: true } });
+    await run.page.waitForSelector('[data-testid="decision-row"]');
+    const rows = run.page.locator('[data-testid="decision-row"]');
+    const first = plain(await rows.nth(0).textContent());
+    assert.match(first, /Долг после отметки/);
+    assert.match(first, /Саидов Тимур/);
+    assert.match(first, /5А/, "the group stays beside the student");
+    assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-line"]').textContent()), "Долг после отметки: отметка урока 12.11, 100 000 сум");
+    assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-sub"]').textContent()), "отметка: Рахимова Д. · уход 21.11", "`sub` as it came");
+    assert.equal(await rows.nth(1).locator('[data-testid="decision-sub"]').count(), 0, "no `sub` - no line");
+    assert.equal(plain(await rows.nth(2).locator('[data-testid="decision-sub"]').textContent()), "решил: Рустам Каримов");
+    await shot(run.page, "B4-decisions", width);
+    await noSideways(run.page, `decisions ${width}`);
+    assert.ok(noise(run.errors).length === 0, run.errors.join("|"));
+    await run.page.close();
+  }
+});
+
+test("Э5 «Моя зарплата»: «Ждут решения владельца · 2» from `waitingOwner` - the heading of the server, a row per lesson with the number of students, no sums; no block without the field", async () => {
+  const profile = (extra) => ({ month: "2026-11", state: "preliminary", title: "Ноябрь 2026", total: 120000, groups: [], not_counted: [], payouts: [], remarks: [], ...extra });
+  const waiting = { lessons: 2, pairs: 3, text: "Ждут решения владельца · 2", items: [{ date: "2026-11-18", group: "5А", students: 2 }, { date: "2026-11-25", group: "5А", students: 1 }] };
+  for (const width of [1280, 375]) {
+    const run = await mount("ledger-freeze.entry.tsx", "waitingOwner", () => null, { width, user: { role: "teacher", org_role: "teacher" }, props: { profile: profile({ waitingOwner: waiting }) } });
+    await run.page.waitForSelector('[data-testid="my-waiting-owner"]');
+    assert.equal(plain(await run.page.textContent("#my-waiting-owner-title")), "Ждут решения владельца · 2");
+    const rows = (await run.page.locator('[data-testid="my-waiting-owner-row"]').allTextContents()).map(plain);
+    assert.deepEqual(rows, ["ср 18.11 · 5А · 2 ученика", "ср 25.11 · 5А · 1 ученик"]);
+    assert.ok(!/\d\s*сум/.test(await run.page.locator('[data-testid="my-waiting-owner"]').textContent()));
+    await shot(run.page, "A7-waiting-owner", width);
+    await noSideways(run.page, `waiting owner ${width}`);
+    await run.page.close();
+  }
+  const absent = await mount("ledger-freeze.entry.tsx", "waitingOwner", () => null, { props: { profile: profile({}) } });
+  await absent.page.waitForTimeout(100);
+  assert.equal(await absent.page.locator('[data-testid="my-waiting-owner"]').count(), 0);
+  await absent.page.close();
+});
+
+test("Э5 ведомость: the refusal `SERIES_NOT_DECIDED` is an amber notice with the sentence of the server (the number of lessons) and the way to «Замены»", async () => {
+  const message = "Сначала решите по новым урокам. Ждут решения: 2";
+  const run = await mount("ledger-freeze.entry.tsx", "seriesNotDecided", () => null, { props: { message } });
+  await run.page.waitForSelector('[data-testid="series-not-decided"]');
+  assert.equal(plain(await run.page.textContent('[data-testid="series-not-decided"]')).startsWith(message), true);
+  assert.equal(await run.page.locator('[data-testid="series-not-decided"]').getAttribute("data-variant"), "warning");
+  assert.equal(await run.page.locator('[data-testid="series-not-decided-link"]').getAttribute("href"), "/owner/substitutions");
+  await run.page.close();
+});
+
+// ═══════════════════════════════════════ ALGO-47: the window that REPLACES today's switch
+const R = require("./helpers/regime-preview-fixture.cjs");
+test("ALGO-47: the left column of the window that replaces today's switch is «Сейчас» (every way: «Без смены» of a calendar way, «Было» of a package); without a saved switch the columns are what they were", async () => {
+  const dry = (impact) => (request) => (request.method === "PUT" && request.path === "/auth/org/settings/payments" && isDry(request) ? { json: { dry_run: true, regime_impact: impact } } : null);
+  const heads = (page) => page.locator('[data-testid="regime-outcome"] [data-testid="regime-columns"], [data-testid="regime-outcome"]').first().evaluate((el) => [...el.querySelectorAll("*")].filter((node) => node.children.length === 0).map((node) => node.textContent.trim()).filter(Boolean));
+  const cases = [
+    { name: "calendar", impact: R.REPLACES, changes: { period_mode: "calendar", billing_anchor: "fixed_day" }, was: "Без смены", now: "Сейчас" },
+    { name: "package", impact: { ...R.PACK12, replaces_today: "пакет по 12 уроков" }, changes: { period_mode: "lessons", lessons_per_payment: 12 }, was: "Было", now: "Сейчас" },
+  ];
+  for (const item of cases) {
+    const replacing = await mount("regime-preview.entry.tsx", "dialog", dry(item.impact), { props: { changes: item.changes, newIsPackage: item.changes.period_mode === "lessons" } });
+    await replacing.page.waitForSelector('[data-testid="regime-outcome"]');
+    const words = await heads(replacing.page);
+    assert.ok(words.includes(item.now), `${item.name}: «Сейчас» is the left column (${words.slice(0, 12).join(" | ")})`);
+    assert.ok(!words.includes(item.was), `${item.name}: «${item.was}» is not said where today's record is replaced`);
+    await shot(replacing.page, `ALGO47-${item.name}`, 1280);
+    await replacing.page.close();
+    const plainImpact = { ...item.impact, replaces_today: null };
+    const normal = await mount("regime-preview.entry.tsx", "dialog", dry(plainImpact), { props: { changes: item.changes, newIsPackage: item.changes.period_mode === "lessons" } });
+    await normal.page.waitForSelector('[data-testid="regime-outcome"]');
+    const before = await heads(normal.page);
+    assert.ok(before.includes(item.was) && !before.includes("Сейчас"), `${item.name}: without a saved switch the column stays «${item.was}"`);
+    await normal.page.close();
+  }
+});

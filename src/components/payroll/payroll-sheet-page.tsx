@@ -3,8 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
-import Link from "next/link";
-import { Notice } from "@/components/ui/notice";
+import { SeriesNotDecidedNotice } from "@/components/payroll/series-not-decided-notice";
 import { orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
 import {
@@ -462,9 +461,7 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
                 />
               )}
               {saveError && !dirty && <p role="alert" className="text-sm font-medium text-rose-700 print:hidden">{saveError}</p>}
-              {seriesWaiting && (
-                <Notice variant="warning" testId="series-not-decided" action={<Link href="/owner/substitutions" className="inline-flex min-h-10 items-center justify-center rounded-lg border border-warning-200 bg-white px-3 text-sm font-semibold text-warning-900 hover:bg-warning-50">Решить в «Заменах»</Link>}>{seriesWaiting}</Notice>
-              )}
+              {seriesWaiting && <SeriesNotDecidedNotice message={seriesWaiting} />}
               {rateMissing && <RateRequiredNotice teacherId={sheet.teacher_id} message={rateMissing} month={sheet.month} />}
               <SheetTodoBlock items={todo} onSave={() => void apply(true)} saving={saving} saveLabel={period?.state === "reopened" ? CLOSE_MONTH_LABEL : RESAVE_LABEL} />
               <SheetSummaryCard

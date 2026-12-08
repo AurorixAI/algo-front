@@ -1,7 +1,7 @@
 import { test, expect } from "../support/fixtures";
 import { Org } from "../support/api";
 import { travel } from "../support/clock";
-import { dm, expectNoHorizontalScroll, moneyPattern, pickOption, toast } from "../support/ui";
+import { dm, expectNoHorizontalScroll, fillDate, fillTime, moneyPattern, pickOption, toast } from "../support/ui";
 import { FRI, MON_WED_FRI, TUE_THU, holdLesson, lessonOn, mondayOf, openCard, openPayDialog, paymentsRow, plusDays, reconcile, reconcileBaseline, rowOf, statementCost, statusRow, summaryOf, weekly } from "./days-support";
 
 /**
@@ -740,4 +740,116 @@ test("transfer in the middle of a personal month: the statements of the old and 
   await page.goto(`/owner/payments/statement/${newMembership}`);
   await page.getByRole("button", { name: "Все месяцы" }).click();
   await expect(page.getByTestId("statement-row-transfer_in").filter({ hasText: flat(moved.sub) })).toHaveCount(1);
+});
+
+
+// =====================================================================================================================
+// LEDGER-FREEZE (ALGO-63): November 2037 has the layout of November 2026 of the spec (1.11 is a Sunday, 30 days): Tue 3 10 17 24, Thu 5 12 19 26 (= 8 lessons), Wed 4 11 18 25.
+// The numbers are the ones of the spec (A-1, Б-1, В-2) with the calculation in a comment.  The days go forward: this block is the last of the file.
+// =====================================================================================================================
+test("А-1: a student joins on Wed 11.11 («Оплата с» 11.11), pays 500 000; on 14.11 a Wednesday lesson is added from 18.11 - the period stays «5 lessons of 8» = 500 000 (12, 17, 19, 24, 26); 18.11 and 25.11 are outside the composition", async ({ signIn }) => {
+  await travel.toDate("2037-11-11", "10:00");
+  const org = await Org.create("А-1 состав");
+  await reconcileBaseline(org);
+  const teacher = await org.addStaff("teacher", "Составов");
+  const group = await org.createGroup({ name: "5А", teacherId: teacher.userId });
+  await org.setGroupPrice(group.id, 800_000);                                  // the whole month: 800 000 / 8 lessons = 100 000 a lesson
+  await weekly(org, group, TUE_THU);                                           // the ORIGINAL schedule of the group: Tue + Thu
+  const student = await org.addStudent(group, "Аля", "Составова", undefined, "2037-11-11");
+  await org.pay(student.id, 500_000);
+  // from 11.11: Thu 12, Tue 17, Thu 19, Tue 24, Thu 26 = 5 lessons of 8: 800 000 x 5 / 8 = 500 000 - paid in full
+  let sum = await summaryOf(org, student, group);
+  expect([sum.charged, sum.paid, sum.unpaid, sum.advance], "before the new lesson").toEqual([500_000, 500_000, 0, 0]);
+  await reconcile(org, "11.11 paid");
+
+  // 14.11 (Sat): a Wednesday lesson from 18.11 is added to the group.  Before the rule: 7 of 10 = 560 000, a false debt of 60 000.  Now the period keeps its composition (the moment of the agreement 11.11 is before the record 14.11).
+  await travel.toDate("2037-11-14", "10:00");
+  await org.owner.api.post("/auth/org/schedule/lessons", { groupId: group.id, dayOfWeek: 3, startTime: "14:00", endTime: "15:00", topic: "Ср новая", validFrom: "2037-11-18" });
+  sum = await summaryOf(org, student, group);
+  expect([sum.charged, sum.paid, sum.unpaid, sum.advance], "after the new lesson: 5 of 8, 500 000, no debt").toEqual([500_000, 500_000, 0, 0]);
+  const page = await signIn(org.owner);
+  expect(await statementCost(page, await org.membershipId(student.id, group.id)), "the statement says the same").toBe(500_000);
+  await reconcile(org, "14.11 Wed added");
+});
+
+test("Б-1: a student with a full November (paid 800 000) is on a pause 12-19.11 and leaves on Sat 21.11 with a refund 500 000 (3 of 8 = 300 000); on 05.12 the owner removes the pause: the probe shows «появится долг 300 000», the write WITHOUT confirmation is 409, WITH it - the debt 300 000", async () => {
+  await travel.toDate("2037-11-01", "10:00");
+  const org = await Org.create("Б-1 долг");
+  await reconcileBaseline(org);
+  const teacher = await org.addStaff("teacher", "Долгов");
+  const group = await org.createGroup({ name: "5А", teacherId: teacher.userId });
+  await org.setGroupPrice(group.id, 800_000);
+  const slots = await weekly(org, group, TUE_THU);
+  const student = await org.addStudent(group, "Тимур", "Долгов", undefined, "2037-11-01");
+  await org.pay(student.id, 800_000);
+  const membership = await org.membershipId(student.id, group.id);
+  // the held lessons before the pause: Tue 3, Thu 5, Tue 10
+  for (const [date, weekday] of [["2037-11-03", 2], ["2037-11-05", 4], ["2037-11-10", 2]] as const) {
+    await travel.toDate(date, "14:50");
+    await holdLesson(teacher, lessonOn(group, slots[weekday], date), [student]);
+  }
+  await travel.toDate("2037-11-11", "10:00");
+  await org.owner.api.post(`/auth/org/memberships/${membership}/pauses`, { first_day: "2037-11-12", last_day: "2037-11-19", reason: "Поездка" });
+  // 21.11 (Sat): leaves, the lessons 3, 5, 10 = 3 of 8 -> 800 000 x 3 / 8 = 300 000 charged, the advance 500 000 is given back
+  await travel.toDate("2037-11-21", "10:00");
+  const preview = await org.owner.api.get(`/auth/org/groups/${group.id}/students/${student.id}/leave-preview`);
+  const money = preview.memberships.find((m: any) => m.group_id === group.id).money;
+  expect([money.charged_after_leave, money.advance], "the preview of the leaving").toEqual([300_000, 500_000]);
+  await org.owner.api.post(`/auth/org/groups/${group.id}/students/${student.id}/leave`, {
+    settle: [{ membership_id: membership, action: "refund", method: "cash", reason: "Уход", expected_unpaid: 0, expected_advance: 500_000, expected_as_of: "2037-11-21", expected_refundable: 500_000 }],
+  });
+  // 05.12: the owner takes the pause off.  The probe: the debt of 300 000 (6 of 8 = 600 000, 200 000 may be given back, 500 000 was); the write without the list is 409 and writes nothing.
+  await travel.toDate("2037-12-05", "10:00");
+  const pauses: any[] = await org.owner.api.get(`/auth/org/memberships/${membership}/pauses`);
+  const pause = pauses.find((item) => item.first_day === "2037-11-12");
+  expect(pause, "the pause is there").toBeTruthy();
+  const probe = await org.owner.api.post(`/auth/org/pauses/${pause.id}/void`, { reason: "Ошибка" }, { dry_run: true });
+  expect(probe.issued?.total, "the block «появится долг»").toBe(300_000);
+  const refused: any = await org.owner.api.post(`/auth/org/pauses/${pause.id}/void`, { reason: "Ошибка" }).then(() => null, (error: unknown) => error);
+  expect(refused?.status, "no confirmation - 409").toBe(409);
+  expect(refused?.detail?.code).toBe("ISSUED_DEBTS_REQUIRED");
+  await org.owner.api.post(`/auth/org/pauses/${pause.id}/void`, { reason: "Ошибка", confirmDebts: probe.issued.debts });
+  const sum = await summaryOf(org, student, group);
+  expect(sum.unpaid, "the debt 300 000 is confirmed").toBe(300_000);
+  await reconcile(org, "05.12 debt confirmed");
+});
+
+test("В-2: on Sat 14.11 the owner adds a Wednesday lesson from 18.11 in the window «Добавить в расписание», sees «Попадают в идущий месяц учеников», chooses «Платно» - the statement says «Новые уроки» 2 x 100 000 = 200 000 and the debt is 200 000", async ({ signIn }) => {
+  await travel.toDate("2037-11-01", "10:00");
+  const org = await Org.create("В-2 серия");
+  await reconcileBaseline(org);
+  const teacher = await org.addStaff("teacher", "Серийный");
+  const group = await org.createGroup({ name: "5А", teacherId: teacher.userId });
+  await org.setGroupPrice(group.id, 800_000);
+  await weekly(org, group, TUE_THU);
+  const student = await org.addStudent(group, "Дилноза", "Серийная", undefined, "2037-11-01");
+  await org.pay(student.id, 800_000);                                          // the full month, paid
+  await travel.toDate("2037-11-14", "10:00");
+  const page = await signIn(org.owner);
+  await page.goto(`/owner/groups/${group.id}?tab=schedule`);
+  await page.getByRole("button", { name: "Добавить в расписание" }).click();
+  const dialog = page.getByRole("dialog", { name: "Добавить в расписание" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Ср Среда", exact: true }).click();
+  await fillTime(dialog.getByLabel("Начало"), "14:00");
+  await fillTime(dialog.getByLabel("Окончание"), "15:00");
+  await fillDate(dialog.getByLabel("Действует с"), "2037-11-18");
+  // the probe: the new lessons 18.11 and 25.11 fall into the month that is already running for the student - ONE block, the safe values are preselected
+  const block = dialog.getByTestId("new-lessons");
+  await expect(block).toBeVisible();
+  await expect(block).toContainText("Попадают в идущий месяц учеников");
+  await expect(dialog.getByTestId("new-lessons-students").getByRole("radio", { name: "Бесплатно" })).toHaveAttribute("aria-checked", "true");
+  await dialog.getByTestId("new-lessons-students").getByRole("radio", { name: "Платно" }).click();
+  await dialog.getByRole("button", { name: "Сохранить урок" }).click();
+  await expect(dialog).toBeHidden();
+  // the pair of the lessons 18.11 and 25.11 outside the composition of the month: 2 x 100 000 = 200 000 (800 000 / 8 a lesson) - a NEW row of the statement, the debt 200 000
+  const membership = await org.membershipId(student.id, group.id);
+  const statement = await org.owner.api.get(`/auth/org/memberships/${membership}/statement`);
+  const series = statement.rows.find((row: any) => row.type === "charge" && row.title === "Новые уроки");
+  expect(series, "the row «Новые уроки»").toBeTruthy();
+  expect(series.debit).toBe(200_000);
+  expect(series.sub).toContain("2 × 100");
+  const sum = await summaryOf(org, student, group);
+  expect([sum.paid, sum.unpaid], "paid 800 000, owed 200 000").toEqual([800_000, 200_000]);
+  await reconcile(org, "14.11 series paid");
 });
