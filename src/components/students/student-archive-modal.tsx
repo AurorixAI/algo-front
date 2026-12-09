@@ -99,46 +99,51 @@ export function StudentArchiveModal({ open, studentId, studentName, groupNames, 
     >
       <form id="student-archive-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-4 pb-2" noValidate>
         {notMarked && <LessonNotMarkedNotice value={notMarked} />}
-        <div>
-          <p id="student-archive-groups" className="text-sm text-slate-700">{archiveGroupsHeading(groupNames.length)}</p>
-          {settle.preview && settle.preview.memberships.length > 0 ? (
-            <div className="mt-2">
-              <SettleBlock preview={settle.preview} choices={settle.choices} onChoice={settle.setChoice} disabled={busy} />
-            </div>
-          ) : groupNames.length > 0 && (
-            <ul aria-labelledby="student-archive-groups" className="mt-2 space-y-1">
-              {groupNames.map((name) => (
-                <li key={name} className="break-words rounded-lg bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800">{name}</li>
+        {/* кадр C1: under the plaque of the refusal - no list of the groups, no reason, no sums: only the plaque and the two buttons */}
+        {!notMarked && (
+          <>
+          <div>
+            <p id="student-archive-groups" className="text-sm text-slate-700">{archiveGroupsHeading(groupNames.length)}</p>
+            {settle.preview && settle.preview.memberships.length > 0 ? (
+              <div className="mt-2">
+                <SettleBlock preview={settle.preview} choices={settle.choices} onChoice={settle.setChoice} disabled={busy} />
+              </div>
+            ) : groupNames.length > 0 && (
+              <ul aria-labelledby="student-archive-groups" className="mt-2 space-y-1">
+                {groupNames.map((name) => (
+                  <li key={name} className="break-words rounded-lg bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800">{name}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <SettleStatus loading={settle.loading} failure={settle.failure} onRetry={settle.reload} />
+
+          <div className="space-y-1.5">
+            <label htmlFor="student-archive-reason" className="block text-xs font-semibold text-slate-600">Причина (необязательно)</label>
+            <textarea
+              id="student-archive-reason"
+              value={reason}
+              onChange={(event) => { setReason(event.target.value); setError(null); }}
+              maxLength={ARCHIVE_REASON_MAX}
+              rows={3}
+              className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10"
+            />
+            <p className="text-right text-[11px] tabular-nums text-slate-500" aria-hidden>{archiveReasonCounter(reason)}</p>
+          </div>
+
+          {diagnosticLines.length > 0 && (
+            <ul className="space-y-1" aria-label="Диагностика">
+              {diagnosticLines.map((line) => (
+                <li key={line} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-sm text-amber-900">{line}</li>
               ))}
             </ul>
           )}
-        </div>
 
-        <SettleStatus loading={settle.loading} failure={settle.failure} onRetry={settle.reload} />
-
-        <div className="space-y-1.5">
-          <label htmlFor="student-archive-reason" className="block text-xs font-semibold text-slate-600">Причина (необязательно)</label>
-          <textarea
-            id="student-archive-reason"
-            value={reason}
-            onChange={(event) => { setReason(event.target.value); setError(null); }}
-            maxLength={ARCHIVE_REASON_MAX}
-            rows={3}
-            className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10"
-          />
-          <p className="text-right text-[11px] tabular-nums text-slate-500" aria-hidden>{archiveReasonCounter(reason)}</p>
-        </div>
-
-        {diagnosticLines.length > 0 && (
-          <ul className="space-y-1" aria-label="Диагностика">
-            {diagnosticLines.map((line) => (
-              <li key={line} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-sm text-amber-900">{line}</li>
-            ))}
-          </ul>
+          <p className="text-xs text-slate-500">{ARCHIVE_KEEPS_NOTE}</p>
+          {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
+          </>
         )}
-
-        <p className="text-xs text-slate-500">{ARCHIVE_KEEPS_NOTE}</p>
-        {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
       </form>
     </Modal>
   );

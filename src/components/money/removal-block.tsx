@@ -18,7 +18,7 @@ const openAtStart = (rows: number): boolean => rows <= REMOVAL_ROWS_OPEN_MAX && 
  * was already handed out (the amber block: the debt is the person's decision, so it stands where the eye is), then the students (the rows by the server's order; on a phone folded).  No frame of its own: the
  * window around it (the chosen kind, the block «Что изменится») is the only frame.  The words and the numbers are the server's.
  */
-export function RemovalBlock({ removal, issued = null, testId = "removal" }: { removal: Removal; issued?: IssuedBlock | null; testId?: string }) {
+export function RemovalBlock({ removal, issued = null, issuedMessage = null, testId = "removal" }: { removal: Removal; issued?: IssuedBlock | null; /** The sentence of the server after a 409 «список изменился»: inside the block of the debt. */ issuedMessage?: string | null; testId?: string }) {
   const summary = removalSummary(removal);
   const [open, setOpen] = useState(() => openAtStart(removal.rows.length));
   return (
@@ -28,7 +28,7 @@ export function RemovalBlock({ removal, issued = null, testId = "removal" }: { r
         <span className="whitespace-nowrap font-semibold tabular-nums">{summary.total}</span>
         <span className="whitespace-nowrap text-slate-600"> · {summary.students}</span>
       </p>
-      {issued && <IssuedDebtBlock block={issued} />}
+      {issued && <IssuedDebtBlock block={issued} changedMessage={issuedMessage} />}
       <div>
         <button type="button" onClick={() => setOpen((previous) => !previous)} aria-expanded={open} data-testid="removal-toggle" className="inline-flex min-h-[32px] items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900">
           <ChevronRight aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-90" : ""}`} />

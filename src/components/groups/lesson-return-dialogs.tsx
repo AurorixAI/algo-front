@@ -204,8 +204,7 @@ export function ReturnToReviewDialog({
               <p>{RETURN_REVIEW_EXPLAIN}</p>
               <p>{RETURN_REVIEW_PAY}</p>
             </div>
-            <RestoreConsequences preview={preview} onRetry={retry} aboveLessonPanel={aboveLessonPanel} noneText={RETURN_REVIEW_NONE_TEXT} noneClassName="pb-3" issued={issued} />
-            {fresh && fresh.message && <p role="status" data-testid="issued-debt-changed" className="text-xs font-medium text-warning-900">{fresh.message}</p>}
+            <RestoreConsequences preview={preview} onRetry={retry} aboveLessonPanel={aboveLessonPanel} noneText={RETURN_REVIEW_NONE_TEXT} noneClassName="pb-3" issued={issued} issuedMessage={fresh?.message || null} />
             <ReasonField id="return-review-reason" value={reason} onChange={(text) => { setReason(text); setReasonError(null); setError(null); }} disabled={busy} />
             {reasonError && <p role="alert" className="text-xs font-medium text-rose-700">{reasonError}</p>}
             <DialogError error={conflictBlockOf(error) ? null : error} closed={closed} text={returnErrorText} onReopened={() => { setError(null); retry(); }} aboveLessonPanel={aboveLessonPanel} />

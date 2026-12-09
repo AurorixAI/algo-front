@@ -117,7 +117,7 @@ export function ExcuseDecisionDialog({
       {target && (
         <>
           <ExcuseDecisionBody items={target.items} decision={target.decision} serverBlock={Boolean(single)} />
-          {single && <MoneyEffectsBlock preview={preview} onRetry={retry} className="mt-3" />}
+          {single && <MoneyEffectsBlock preview={preview} onRetry={retry} className="mt-3" variant={gate.issued ? "quiet" : undefined} />}
           {single && <div className="mt-3"><IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} /></div>}
           {noteMode !== "none" && (
             <div className="space-y-1.5 pb-2 pt-3">

@@ -8,7 +8,7 @@ import { SegmentedControl } from "@/components/ui/radio";
 import { isMoneyRightRefusal, oneOffRefusalText, type OneOffDecisionItem } from "@/lib/one-off";
 import { pluralRu } from "@/lib/plural";
 import { formatDayMonthRu } from "@/lib/business-time";
-import { PAYROLL_CHOICE_LABEL, PAYROLL_OPTIONS, STUDENTS_CHOICE_LABEL, STUDENTS_OPTIONS, type PayrollChoice, type StudentsChoice } from "@/lib/series-decisions";
+import { PAYROLL_CHOICE_LABEL, PAYROLL_OPTIONS, STUDENTS_CHOICE_LABEL, studentsOptions, type PayrollChoice, type StudentsChoice } from "@/lib/series-decisions";
 
 /** «5А · новые уроки по расписанию: ср 18.11, ср 25.11 · 15:00–16:00» - the group, the dates in the words of the server, the time of the slot (no sums here). */
 export function seriesLine(item: OneOffDecisionItem): string {
@@ -67,7 +67,6 @@ export function SeriesDecisionRow({ item, canDecide, onDecided, onRightLost, sho
       <div className="min-w-0">
         <p className="text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]" data-testid="series-decision-title">{seriesLine(item)}</p>
         <p className="mt-0.5 text-xs text-slate-600">{[author, added, people].filter(Boolean).join(" · ")}</p>
-        {item.calcText && <p className="mt-0.5 text-xs text-slate-700 [overflow-wrap:anywhere]" data-testid="series-decision-calc">{item.calcText}</p>}
       </div>
       {canDecide && (
         <div className="space-y-3" data-testid="series-decision-choices">
@@ -76,8 +75,9 @@ export function SeriesDecisionRow({ item, canDecide, onDecided, onRightLost, sho
             <p id={`series-students-${item.lessonId}`} className="mb-1 text-xs font-semibold text-slate-600">{STUDENTS_CHOICE_LABEL}</p>
             <SegmentedControl<StudentsChoice>
               ariaLabelledBy={`series-students-${item.lessonId}`} testId="series-decision-students" value={shownStudents} disabled={busy || studentsDone !== null}
-              options={STUDENTS_OPTIONS.map((option) => ({ ...option, disabled: option.value === "paid" && noPaid }))} onChange={setStudents}
+              options={studentsOptions(item.paidLabel).map((option) => ({ ...option, disabled: option.value === "paid" && noPaid }))} onChange={setStudents}
             />
+            {shownStudents === "paid" && item.calcText && <p className="mt-1.5 text-xs text-slate-600 [overflow-wrap:anywhere]" data-testid="series-decision-calc">{item.calcText}</p>}
           </div>
           <div>
             <p id={`series-payroll-${item.lessonId}`} className="mb-1 text-xs font-semibold text-slate-600">{PAYROLL_CHOICE_LABEL}</p>

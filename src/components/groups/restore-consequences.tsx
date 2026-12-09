@@ -33,7 +33,7 @@ export function useRestorePreview(target: { groupId: string; lessonId: string; l
  */
 export const restoreBlockSpeaks = (preview: EffectsPreview): boolean => preview.status === "ready" && preview.effects !== null && !preview.effects.unavailable;
 
-export function RestoreConsequences({ preview, onRetry, aboveLessonPanel = false, noneText, noneClassName, silentWhenNone = false, issued = null }: { preview: EffectsPreview; onRetry: () => void; aboveLessonPanel?: boolean; noneText?: string; noneClassName?: string; silentWhenNone?: boolean; /** DAYOFF-2А ЭФ4: the block «выдано» stands INSIDE the block, between the total and the students (the debt is seen without scrolling on a phone). */ issued?: IssuedBlock | null }) {
+export function RestoreConsequences({ preview, onRetry, aboveLessonPanel = false, noneText, noneClassName, silentWhenNone = false, issued = null, issuedMessage = null }: { preview: EffectsPreview; onRetry: () => void; aboveLessonPanel?: boolean; noneText?: string; noneClassName?: string; silentWhenNone?: boolean; /** DAYOFF-2А ЭФ4: the block «выдано» stands INSIDE the block, between the total and the students (the debt is seen without scrolling on a phone). */ issued?: IssuedBlock | null; /** The sentence of the server after a 409 «список изменился»: INSIDE the block. */ issuedMessage?: string | null }) {
   const deductions = preview.status === "ready" ? deductionsOf(preview.answer) : [];
   // re-audit В4: ONE block «Что изменится» - the students' recalculation (a table: name, sum) and the pay of the teacher under it; the deductions that go away are money, so «деньги не изменятся» is never said next to them
   if (preview.status === "ready" && deductions.length > 0) {
@@ -48,14 +48,14 @@ export function RestoreConsequences({ preview, onRetry, aboveLessonPanel = false
     return (
       <section aria-label={EFFECTS_TITLE} data-testid="return-review-deductions" className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3">
         <h3 className="text-xs font-semibold text-slate-600">{EFFECTS_TITLE}</h3>
-        {removal && <RemovalBlock removal={removal} issued={issued} testId="return-review-removal" />}
+        {removal && <RemovalBlock removal={removal} issued={issued} issuedMessage={issuedMessage} testId="return-review-removal" />}
         {lines.length > 0 && rest && <div className="border-t border-slate-200 pt-2.5"><EffectLines effects={rest as MoneyEffects} /></div>}
       </section>
     );
   }
   // ЭФ5 (`noneClassName`): in the window the bare grey line «… не изменятся» stands above the field of the reason - as far from it as the text inside the block «Что изменится» does (the block has the padding of its own, the line has none)
   // Э2Ф1 (`silentWhenNone`): a person without the money right gets from the server NO numbers and NO sentence (an empty block): that is not «nothing changes» - the screen does not say it (the general sentence of the panel does)
-  return <><MoneyEffectsBlock preview={preview} onRetry={onRetry} aboveLessonPanel={aboveLessonPanel} noneText={noneText} noneClassName={noneClassName} variant={silentWhenNone ? "quiet" : undefined} />{issued && <IssuedDebtBlock block={issued} />}</>;
+  return <><MoneyEffectsBlock preview={preview} onRetry={onRetry} aboveLessonPanel={aboveLessonPanel} noneText={issued ? undefined : noneText} noneClassName={noneClassName} variant={silentWhenNone || issued ? "quiet" : undefined} />{issued && <IssuedDebtBlock block={issued} changedMessage={issuedMessage} />}</>;
 }
 
 /**
@@ -69,8 +69,7 @@ export function RestoreSheetBody({ preview, onRetry, aboveLessonPanel, refused, 
   return (
     <div className="space-y-3">
       {/* Э2Ф1: the block speaks («не изменятся» / the rows) only to the person with the money right: for the others the server sends an empty block, and an empty block is not «nothing changes» */}
-      <RestoreConsequences preview={preview} onRetry={onRetry} aboveLessonPanel={aboveLessonPanel} issued={issued} silentWhenNone={silentWhenNone} />
-      {message && <p role="status" data-testid="issued-debt-changed" className="text-xs font-medium text-warning-900">{message}</p>}
+      <RestoreConsequences preview={preview} onRetry={onRetry} aboveLessonPanel={aboveLessonPanel} issued={issued} issuedMessage={message} silentWhenNone={silentWhenNone} />
       <div>
         <label htmlFor="sheet-reason" className={LABEL}>{RESTORE_REASON_LABEL}</label>
         <textarea id="sheet-reason" rows={2} value={reason} onChange={(event) => onReason(event.target.value)} className={`${FIELD} resize-none`} />

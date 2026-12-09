@@ -44,10 +44,10 @@ export function AccountingStartLine({ loaded, value, onChange, impact, openingsH
       </p>
       {editing && (
         <div className="mt-2 space-y-2 rounded-xl bg-slate-50 px-4 py-3" data-testid="accounting-start-editor">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-3">
             <label htmlFor="payments-accounting-start" className="sr-only">{ACCOUNTING_DATE_LABEL}</label>
-            <DateInput id="payments-accounting-start" min={bounds?.min_date || minDate} max={bounds?.max_date || undefined} value={value ?? ""} onChange={(next) => onChange(next || loaded || null)} wrapperClassName="w-48" className={inputClassName} />
-            <button type="button" onClick={() => { onChange(loaded); setEditing(false); }} className="text-sm font-medium text-slate-600 hover:underline">{ACCOUNTING_CANCEL_LABEL}</button>
+            <DateInput id="payments-accounting-start" min={bounds?.min_date || minDate} max={bounds?.max_date || undefined} value={value ?? ""} onChange={(next) => onChange(next || loaded || null)} wrapperClassName="min-w-0 flex-1 sm:w-48 sm:flex-none" className={inputClassName} />
+            <button type="button" onClick={() => { onChange(loaded); setEditing(false); }} className="shrink-0 whitespace-nowrap text-sm font-medium text-slate-600 hover:underline">{ACCOUNTING_CANCEL_LABEL}</button>
           </div>
           <p className="text-xs text-slate-500">
             {ACCOUNTING_HINT.before}<Link href={openingsHref} data-testid="accounting-start-openings-link" className="font-semibold text-primary-700 underline">{ACCOUNTING_HINT.link}</Link>{ACCOUNTING_HINT.after}

@@ -29,7 +29,7 @@ export function useIssuedGate(resetKey: string | null, answer: unknown, external
 
 /** «и подтвердить долг»: the label of the main button when the change leaves a debt (the person agrees by pressing it); the plain label otherwise. */
 export function confirmDebtLabel(plain: string, issued: IssuedBlock | null): string {
-  return issued ? `${plain} и подтвердить долг` : plain;
+  return labelWithDebt(plain, issued);
 }
 
 export { isIssuedNeedsRight };

@@ -38,6 +38,8 @@ import { createRequestSequence } from "@/lib/request-sequence";
 import { logicaError, type LogicaError } from "@/lib/payments-logica";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter, MONEY_WINDOW_TABLE } from "@/components/money/dialog-footer";
 import { IssuedDebtSection, IssuedRefusal } from "@/components/money/issued-debt-block";
+import { TeacherShareNote } from "@/components/payments/teacher-share-note";
+import { useKeptTeacherShare } from "@/lib/teacher-share";
 import { useIssuedGate } from "@/lib/use-issued-gate";
 import { isIssuedNeedsRight, refusalWords } from "@/lib/issued-debt";
 import { Modal } from "@/components/ui/modal";
@@ -168,6 +170,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
   }, [open, groupId, key, nonce]);
 
   const gate = useIssuedGate(key, dryAnswer && dryAnswer.key === key ? dryAnswer.answer : null);
+  const teacherShare = useKeptTeacherShare(open, dryAnswer && dryAnswer.key === key ? dryAnswer.answer : null, checking);
   const noRightNow = noRight && noRight.key === key ? noRight.text : null;
   const blockedNow = blocked && blocked.key === key ? blocked.error : null;
   const shownImpactNow = impact && impact.key === key ? impact.data : null;
@@ -245,7 +248,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
             value={amount}
             onChange={(text) => { setError(null); setAmount(text); }}
             autoFocus
-            describedBy="group-price-amount-note"
+            describedBy={teacherShare ? "group-price-amount-note group-price-teacher-share" : "group-price-amount-note"}
           />
           <p id="group-price-amount-note" data-testid="group-price-now" className="mt-1 text-xs text-slate-500">
             {current
@@ -253,6 +256,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
               : `${groupPriceNotSetText(groupPlannedFromHistory(history))} `}
             Цена 0 — занятия бесплатные.
           </p>
+          <TeacherShareNote text={teacherShare} id="group-price-teacher-share" />
         </div>
 
         <div>

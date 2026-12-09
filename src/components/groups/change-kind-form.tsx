@@ -32,11 +32,10 @@ export function ChangeKindForm({ kind, onKind, reason, onReason, busy, removal =
         canChooseKind known={centre} value={kind} onChange={onKind} name="sheet-change-kind" disabled={busy}
         holidayLine={removal ? CANCELLATION_TEACHER_LINE : undefined}
         holidayTeacherInside={!removal}
-        holidayExtra={removal ? <RemovalBlock removal={removal} issued={issued} testId="kind-removal" /> : null}
+        holidayExtra={removal ? <RemovalBlock removal={removal} issued={issued} issuedMessage={conflict} testId="kind-removal" /> : null}
       />
       {preview && preview.status !== "ready" && <MoneyEffectsBlock preview={preview} onRetry={onRetry ?? (() => {})} variant="quiet" />}
-      {issued && !removal && <IssuedDebtBlock block={issued} />}
-      {conflict && <p role="status" data-testid="issued-debt-changed" className="text-xs font-medium text-warning-900">{conflict}</p>}
+      {issued && !removal && <IssuedDebtBlock block={issued} changedMessage={conflict} />}
       <div>
         <label htmlFor="sheet-reason" className="mb-1 block text-xs font-semibold text-slate-600">Почему меняете (останется в журнале)</label>
         <textarea id="sheet-reason" rows={2} value={reason} onChange={(event) => onReason(event.target.value)} className={FIELD} />

@@ -930,10 +930,10 @@ async function openDecisions(rows, width) {
   return run;
 }
 
-test("Ф-9 «Решения»: an unchanged debt shows «—» in the column «Долг»; a changed one shows both numbers", async () => {
+test("Ф-9 «Решения»: an unchanged debt leaves the cell of the column «Долг» EMPTY (owner 09.12: no dash in this table); a changed one shows both numbers", async () => {
   const run = await openDecisions([DECISION("1", { debt_before: 0, debt_after: 0 }), DECISION("2", { debt_before: 700000, debt_after: 700000 }), DECISION("3", { debt_before: 0, debt_after: 300000 })], 1280);
   const cells = (await run.page.locator('[data-testid="decision-debt"]').evaluateAll((nodes) => nodes.map((node) => node.innerText))).map(plain);
-  assert.deepEqual(cells, ["—", "—", "0 → 300 000 сум"]);
+  assert.deepEqual(cells, ["", "", "0 → 300 000 сум"]);
   await run.page.close();
 });
 

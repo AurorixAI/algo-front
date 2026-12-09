@@ -84,6 +84,8 @@ export interface OneOffDecisionItem {
   payrollDecision?: "wait" | "include" | "none";
   /** Part Д п.4 (contract, the server does not send it yet): the server's line of the calculation «если решить сейчас» (past lessons are free - said in it), null for a role without the money; false: «Платно» is not possible any more (the first lesson began). */
   calcText?: string | null;
+  /** Part Д п.16: the label of the tile «Платно» (the price of a lesson); absent - «Платно». */
+  paidLabel?: string | null;
   canMakePaid?: boolean;
   /** The question of the server («Дополнительный урок — оплатить преподавателю?») - the screen words its own question (`decisionQuestion`, §1: «Включить урок в зарплату …?»). */
   title: string;

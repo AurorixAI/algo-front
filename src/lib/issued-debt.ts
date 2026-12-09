@@ -107,9 +107,9 @@ export function confirmDebtsBody(block: IssuedBlock | null): { confirmDebts?: Co
   return block ? { confirmDebts: block.debts.map((item) => ({ membershipId: item.membershipId, debt: item.debt })) } : {};
 }
 
-/** The button names the outcome and is the person's agreement: «Сохранить и подтвердить долг» (the plain label while there is no debt); the sum stands in the block above it, once. */
+/** The button names the outcome and is the person's agreement: «Сохранить и подтвердить долг» (an action that is already «Подтвердить …» says «Подтвердить пропуск и долг», no double word; the plain label while there is no debt); the sum stands in the block above it, once. */
 export function labelWithDebt(plain: string, block: IssuedBlock | null, base = plain): string {
-  return block ? `${base} и подтвердить долг` : plain;
+  return block ? `${base} и ${/^Подтвердить(\s|$)/.test(base) ? "" : "подтвердить "}долг` : plain;
 }
 
 /** The row's debt on the right: «долг 50 000 сум» (the sum is one word: non-breaking spaces, the unit stays with it). */

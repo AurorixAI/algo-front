@@ -13,7 +13,7 @@ import { addIsoDays, businessDayOfWeek, businessTimeMinutes, formatBusinessDate,
 import { REASON_LIMITS, reasonProblemFor } from "@/lib/reason-rules";
 import { validFromError } from "@/lib/schedule-slots";
 import { warningTexts } from "@/lib/ops-errors";
-import { laterChangeNote, removalNote, createOneOff, createWeeklyLessons, probeWeeklyLessons, type WeeklyProbeResult, endSeriesNotes, examsToConfirm, laterRevisionNotes, mergeNotices, refusalText, reviseWeeklyLessons, type ExamsToConfirm } from "@/lib/weekly-lessons";
+import { laterChangeNote, removalNote, createOneOff, createWeeklyLessons, endSeriesNotes, examsToConfirm, laterRevisionNotes, mergeNotices, refusalText, reviseWeeklyLessons, type ExamsToConfirm } from "@/lib/weekly-lessons";
 import {
   DAYS, DAY_REQUIRED_TEXT, NO_TEACHER_SCHEDULE_HINT, canVaryTimes, dayList, dayShort, dayTimeProblem, dayTimesOf, isTimeRequiredText, nextBusinessDate, overlappingLesson, pastDayPlan,
   reconcileDayTimes, timeRangeProblem, weeklyResultText, revisionPatch, sharedRevisionPatch, CHANGED_WORDS, type DayTimes, type WeeklyLesson,
@@ -22,7 +22,7 @@ import { LessonScopeFields, LessonSlotFields, ShiftedDayNote, SLOT_FIELD_CLASS, 
 import { ModalActions } from "@/components/ui/modal-actions";
 import { NewLessonsFields, type NewLessonsRow } from "@/components/schedule/new-lessons-block";
 import { choiceWords, SAFE_SERIES_CHOICE, type SeriesChoice } from "@/lib/series-decisions";
-import { createRequestSequence } from "@/lib/request-sequence";
+import { useWeeklyProbe } from "@/lib/use-weekly-probe";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
 
 const DATE_REQUIRED_TEXT = "Выберите дату";
@@ -89,15 +89,11 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
   const [error, setError] = useState<string | null>(null);
   const [details, setDetails] = useState<string[]>([]);
   // LEDGER-FREEZE В: the probes of ALL weekdays (what the new lessons do to the months that are already running) come before any write; the choice is ONE pair for the window
-  const [probe, setProbe] = useState<{ key: string; status: "loading" | "ready"; result: WeeklyProbeResult | null } | null>(null);
-  const [probeNonce, setProbeNonce] = useState(0);
   const [seriesChoice, setSeriesChoice] = useState<SeriesChoice>(SAFE_SERIES_CHOICE);
   const choiceTouched = useRef(false);
-  const probeSequence = useRef(createRequestSequence());
 
   useEffect(() => {
     if (!open) return;
-    setProbe(null);
     setSeriesChoice(SAFE_SERIES_CHOICE);
     choiceTouched.current = false;
     setScope("recurring");
@@ -160,29 +156,14 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
 
   // LEDGER-FREEZE В: the probe of every chosen weekday, asked once the form stands still; a refusal of ANY day means nothing is written (the person fixes the days first)
   const probeKey = open && scope === "recurring" && slots.length > 0 && !blocking ? JSON.stringify(slots) : null;
-  useEffect(() => {
-    if (probeKey === null) { probeSequence.current.next(); setProbe(null); return undefined; }
-    const token = probeSequence.current.next();
-    setProbe({ key: probeKey, status: "loading", result: null });
-    const timer = setTimeout(() => {
-      void probeWeeklyLessons(group.id, slots, value).then((result) => {
-        if (!probeSequence.current.isCurrent(token)) return;
-        const first = result.probes.find((item) => item.block !== null)?.block ?? null;
-        if (first && !choiceTouched.current) setSeriesChoice({ students: first.studentsDefault, payroll: first.payrollDefault });
-        setProbe({ key: probeKey, status: "ready", result });
-      });
-    }, 400);
-    return () => { clearTimeout(timer); probeSequence.current.next(); };
-    // `slots` / `value` are new objects on every render; `probeKey` stands for the slots, the answer does not depend on the rest
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [probeKey, probeNonce, group.id]);
-  const probed = probe && probe.key === probeKey ? probe : null;
-  const probeResult = probed?.status === "ready" ? probed.result : null;
-  // a refused day means nothing is written: the block of the other days waits until the refusal is fixed (one problem at a time)
-  const probeRows: NewLessonsRow[] = probeResult && probeResult.failed.length === 0 ? probeResult.probes.flatMap((item) => (item.block ? [{ day: item.day, block: item.block }] : [])) : [];
-  const probeFailed = probeResult?.failed ?? [];
-  const probePending = probeKey !== null && probed !== null && probed.status === "loading";
-  const probeOff = probeKey !== null && (probed === null || probed.status === "loading" || probeFailed.length > 0);
+  const probe = useWeeklyProbe({
+    key: probeKey, groupId: group.id, slots, draft: value,
+    onReady: (result) => {
+      const first = result.probes.find((item) => item.block !== null)?.block ?? null;
+      if (first && !choiceTouched.current) setSeriesChoice({ students: first.studentsDefault, payroll: first.payrollDefault });
+    },
+  });
+  const { rows: probeRows, failed: probeFailed, pending: probePending, off: probeOff } = probe;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -290,7 +271,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
           <div role="alert" data-testid="weekly-add-probe-refused" className="space-y-1.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
             <p className="flex items-start gap-2 font-semibold"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{weeklyResultText([], probeFailed)}</span></p>
             {probeFailed.map((item) => <p key={item.day} className="pl-6 font-normal leading-relaxed">{item.detail.startsWith(`${dayShort(item.day)}:`) ? item.detail : `${dayShort(item.day)}: ${item.detail}`}</p>)}
-            <button type="button" onClick={() => setProbeNonce((value) => value + 1)} data-testid="weekly-add-probe-retry" className="ml-6 min-h-8 text-xs font-semibold underline">Проверить ещё раз</button>
+            <button type="button" onClick={probe.retry} data-testid="weekly-add-probe-retry" className="ml-6 min-h-8 text-xs font-semibold underline">Проверить ещё раз</button>
           </div>
         )}
         {overlaps.map((item) => item.lesson && <OverlapNote key={item.day} lesson={item.lesson} day={byDay ? item.day : undefined} />)}

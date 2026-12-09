@@ -29,6 +29,8 @@ export interface NewLessonsBlock {
   sameDates: boolean | null;
   /** The server's line of the calculation for «Платно» («2 урока × 100 000 = 200 000 сум с ученика»); only for a role with the money; null while the server does not send it. */
   calcText: string | null;
+  /** Part Д п.16: the label of the tile «Платно» («Платно — 100 000 за урок»); null: no field (an older server / a role without the money) - the tile says «Платно». */
+  paidLabel: string | null;
 }
 
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
@@ -51,6 +53,7 @@ export function newLessonsOf(value: unknown): NewLessonsBlock | null {
     headline: text(raw.headline) || null,
     sameDates: typeof raw.sameDates === "boolean" ? raw.sameDates : null,
     calcText: text(raw.calcText) || null,
+    paidLabel: text(raw.paidLabel) || null,
   };
 }
 
@@ -63,7 +66,11 @@ export function newLessonsOfAnswer(answer: unknown): NewLessonsBlock | null {
 export const STUDENTS_CHOICE_LABEL = "Ученикам";
 export const PAYROLL_CHOICE_LABEL = "Зарплата за урок";
 export const STUDENTS_OPTIONS = [{ value: "free", label: "Бесплатно" }, { value: "paid", label: "Платно" }] as const;
-export const PAYROLL_OPTIONS = [{ value: "none", label: "Не включать" }, { value: "include", label: "Включить" }] as const;
+/** The tiles of «Ученикам»: «Платно» carries the label of the server (`paidLabel`, «Платно — 100 000 за урок»); without it - the plain word. */
+export function studentsOptions(paidLabel: string | null | undefined): ReadonlyArray<{ value: StudentsChoice; label: string }> {
+  return [{ value: "free", label: "Бесплатно" }, { value: "paid", label: paidLabel?.trim() || "Платно" }];
+}
+export const PAYROLL_OPTIONS = [{ value: "none", label: "Не включать в зарплату" }, { value: "include", label: "Включить в зарплату" }] as const;
 /** The role without the money right: ONE quiet line, no tiles (the same sentence as the one of the additional lessons of a teacher). */
 export const SERIES_OWNER_DECIDES_NOTE = "Оплату этих уроков решит владелец или администратор с доступом к деньгам";
 

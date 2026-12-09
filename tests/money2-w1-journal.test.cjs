@@ -74,7 +74,7 @@ test("Б1 (375): the card shows only the cells that have a value - no «Сумм
   assert.deepEqual(dashes, [[], [], [], [], [], []], JSON.stringify(dashes));
   await run.page.close();
   const wide = await open(1280, (request) => (request.path === "/auth/org/payments/decisions" ? { json: page } : null));
-  assert.ok((await wide.page.locator('[data-testid="decision-row"]').nth(1).locator("[data-testid=decision-debt]").evaluate((el) => el.textContent.includes("—"))), "the table keeps the dash in its column");
+  assert.equal((await wide.page.locator('[data-testid="decision-row"]').nth(1).locator("[data-testid=decision-debt]").evaluate((el) => el.textContent.includes("—"))), false, "owner 09.12: the table has no dash either - an empty cell stays empty");
   await wide.page.close();
 });
 

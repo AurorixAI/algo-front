@@ -348,7 +348,7 @@ export function PauseDialog({
           : <p role="alert" data-testid="pause-act-effects" className="text-sm font-medium text-rose-700">{actPreview.message}{actPreview.retry && <> {retryButton(() => setActNonce((value) => value + 1))}</>}</p>)}
         <div>
           <label htmlFor="pause-act-reason" className={PRICE_LABEL}>Причина <span className="font-normal text-slate-500">(обязательно)</span></label>
-          <input id="pause-act-reason" data-testid="pause-act-reason" value={cancelReason} onChange={(event) => { clearError(); setCancelReason(event.target.value); }} placeholder={action === "cancel" ? "Например: ученик передумал" : "Например: ошиблись в дате"} className={PRICE_FIELD} autoComplete="off" />
+          <input id="pause-act-reason" data-testid="pause-act-reason" disabled={actPreview?.status === "failed" && actPreview.needsRight === true} value={cancelReason} onChange={(event) => { clearError(); setCancelReason(event.target.value); }} placeholder={action === "cancel" ? "Например: ученик передумал" : "Например: ошиблись в дате"} className={PRICE_FIELD} autoComplete="off" />
         </div>
         {errorNode}
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -412,6 +412,8 @@ export function PauseDialog({
 
   // ── the form of a new pause ──
   const refusalText = ready && !checking && calcFailure && !calcFailure.closed && !calcFailure.retry ? calcFailure.message : null;
+  // кадр B3: a role without the money right sees the refusal and cannot type: the fields of the window are off
+  const noRightForm = refusalText !== null && calcFailure?.needsRight === true;
   const calcZone = ready && (checking || calc || (calcFailure && (calcFailure.closed || calcFailure.retry)));
   const renderForm = () => (
     <form id="pause-form" onSubmit={(event) => { event.preventDefault(); void save(); }} className="space-y-4 pb-2" noValidate>
@@ -419,11 +421,11 @@ export function PauseDialog({
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label htmlFor="pause-first" className={PRICE_LABEL}>С</label>
-          <DateInput id="pause-first" value={values.first} onChange={(next) => { clearError(); setValues({ ...values, first: next }); }} className={PRICE_FIELD} />
+          <DateInput id="pause-first" disabled={noRightForm} value={values.first} onChange={(next) => { clearError(); setValues({ ...values, first: next }); }} className={PRICE_FIELD} />
         </div>
         <div>
           <label htmlFor="pause-last" className={PRICE_LABEL}>По</label>
-          <DateInput id="pause-last" value={values.last} min={values.first || undefined} onChange={(next) => { clearError(); setValues({ ...values, last: next }); }} className={PRICE_FIELD} />
+          <DateInput id="pause-last" disabled={noRightForm} value={values.last} min={values.first || undefined} onChange={(next) => { clearError(); setValues({ ...values, last: next }); }} className={PRICE_FIELD} />
         </div>
       </div>
       {refusalText
@@ -432,7 +434,7 @@ export function PauseDialog({
 
       <div>
         <label htmlFor="pause-reason" className={PRICE_LABEL}>Причина <span className="font-normal text-slate-500">(необязательно)</span></label>
-        <input id="pause-reason" value={values.reason} maxLength={PAUSE_REASON_MAX} onChange={(event) => { clearError(); setValues({ ...values, reason: event.target.value }); }} autoComplete="off" placeholder="Например: уехал к родственникам" className={PRICE_FIELD} />
+        <input id="pause-reason" disabled={noRightForm} value={values.reason} maxLength={PAUSE_REASON_MAX} onChange={(event) => { clearError(); setValues({ ...values, reason: event.target.value }); }} autoComplete="off" placeholder="Например: уехал к родственникам" className={PRICE_FIELD} />
       </div>
 
       {problem && <p role="alert" className="text-xs font-medium text-rose-700">{problem}</p>}
@@ -501,7 +503,8 @@ export function PauseDialog({
       {loadingList && <p className="inline-flex items-center gap-1.5 text-sm text-slate-500" data-testid="pause-loading"><Loader2 className="h-3.5 w-3.5 animate-spin" />Загрузка…</p>}
 
       {!loadingList && acting && (
-        <section aria-label="Паузы ученика">
+        // the window of a confirmation has no footer: the buttons are in the body, and the body keeps the bottom padding of the windows that have one (not 8 px from the edge)
+        <section aria-label="Паузы ученика" className="pb-4">
           <ul>{renderActing()}</ul>
         </section>
       )}

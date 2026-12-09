@@ -41,6 +41,8 @@ export interface DecisionRow {
   carried_pay_from: string | null;
   /** LEDGER-FREEZE (part Д п.7, contract): the quiet line of the row in the server's words, no matter the kind («отметка: Рахимова Д. · уход 21.11»); absent while the server does not send it. */
   sub?: string | null;
+  /** LEDGER-FREEZE (part Д п.17, contract): the text after «Ученик · группа — » of a row of a debt («долг 100 000 после отметки 12.11»), without the name of the kind (it is in the chip); absent while the server does not send it. */
+  line?: string | null;
   restored: Record<string, number> | null;
 }
 
@@ -76,7 +78,7 @@ export function normalizeDecisions(raw: Partial<DecisionsPage> | null | undefine
       receipt_no: numOrNull(row?.receipt_no), reason: textOrNull(row?.reason), actor_name: textOrNull(row?.actor_name),
       debt_before: numOrNull(row?.debt_before), debt_after: numOrNull(row?.debt_after), consequence: textOrNull(row?.consequence), text: textOrNull(row?.text),
       from_group_name: textOrNull(row?.from_group_name), to_group_name: textOrNull(row?.to_group_name), first_day: textOrNull(row?.first_day), last_day: textOrNull(row?.last_day),
-      new_receipt_no: numOrNull(row?.new_receipt_no), paid_on: textOrNull(row?.paid_on), used_text: textOrNull(row?.used_text), carried_pay_from: textOrNull(row?.carried_pay_from), sub: textOrNull(row?.sub),
+      new_receipt_no: numOrNull(row?.new_receipt_no), paid_on: textOrNull(row?.paid_on), used_text: textOrNull(row?.used_text), carried_pay_from: textOrNull(row?.carried_pay_from), sub: textOrNull(row?.sub), line: textOrNull(row?.line),
       restored: row?.restored && typeof row.restored === "object" && !Array.isArray(row.restored) ? (row.restored as Record<string, number>) : null,
     })),
   };
@@ -104,6 +106,8 @@ export const DECISION_KINDS: Array<{ value: string; label: string }> = [
 ];
 
 /** The kinds of LEDGER-FREEZE: the second line of the row is the sentence of the server (`text`, printed as it came), the name of the group stays beside the student - there is no structure of a transfer / a pause to build it from. */
+/** The rows of a debt of the money handed out (кадр B4): «Сумма» and «Кто» of the row are empty - the sub-line already says who marked, the column «Долг» says «0 → 100 000 сум». */
+export const DEBT_ROW_KINDS = new Set(["debt_confirmed_after_correction", "debt_after_attendance_mark", "debt_confirmed_undone"]);
 export const LEDGER_FREEZE_KINDS = new Set(["debt_confirmed_after_correction", "debt_after_attendance_mark", "debt_confirmed_undone", "series_decided"]);
 
 /** Colour = meaning (LESSONS 108): a cancel is quiet, a correction is blue, a forgiveness is amber, a refund is neutral. */

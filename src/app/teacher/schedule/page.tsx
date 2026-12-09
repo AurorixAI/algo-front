@@ -40,6 +40,9 @@ import { useToast } from "@/components/ui/toast";
 import { useCancelResult } from "@/components/teacher/cancel-result-dialog";
 import { LessonScopeFields, LessonSlotFields, ShiftedDayNote } from "@/components/schedule/lesson-slot-fields";
 import { createOneOff, createWeeklyLessons, refusalText, weeklyResolver } from "@/lib/weekly-lessons";
+import { useWeeklyProbe } from "@/lib/use-weekly-probe";
+import { NewLessonsFields } from "@/components/schedule/new-lessons-block";
+import { SAFE_SERIES_CHOICE } from "@/lib/series-decisions";
 import { EditWeeklyLessonDialog, EndWeeklyLessonDialog } from "@/components/schedule/weekly-lesson-dialogs";
 import { COLOR_CLASSES, nextBusinessDate, DAY_REQUIRED_TEXT, canVaryTimes, dayShort, dayTimeProblem, dayTimesOf, isTimeRequiredText, overlappingLesson, pastDayPlan, reconcileDayTimes, weeklyResultText, type DayTimes } from "@/lib/lesson-slot-form";
 import { Button } from "@/components/ui/button";
@@ -412,6 +415,14 @@ export default function TeacherSchedulePage() {
   const addTimeBlocking = isTimeRequiredText(addTimeProblem) ? null : addTimeProblem;
   const addPastTimeConflict = addTimeBlocking ?? addPastPlan.pastOneOff;
   const addShifted = addPastTimeConflict ? null : addPastPlan.shifted;
+  // LEDGER-FREEZE В (кадр A3): the probe of the weekly lesson - when the new lessons fall into a month that is running, the server sends the block and the teacher sees ONE quiet line under the form (no choice: the owner decides).
+  // The probe is a hint only: a refusal of it stays silent here, the save says its own.
+  const addProbeKey = isAddModalOpen && newLessonScope === "recurring" && addPastPlan.slots.length > 0 && !addTimeProblem && !addConflict && !addPastTimeConflict && !validFromError(newValidFrom, formatBusinessDate()) ? JSON.stringify(addPastPlan.slots) : null;
+  const addProbe = useWeeklyProbe({
+    key: addProbeKey, groupId: newGroupId || (groups[0]?.id ?? "custom-group"), slots: addPastPlan.slots,
+    draft: { format: newFormat, room: newRoom, topic: newTopic, color: newColor },
+  });
+  const addProbeRows = addProbe.rows.filter((row) => !row.block.canDecide);
 
   const filteredWeekLessons = useMemo(() => {
     return weekOccurrences.filter((l) => {
@@ -1789,6 +1800,7 @@ export default function TeacherSchedulePage() {
             }}
           />
 
+          {addProbeRows.length > 0 && <NewLessonsFields rows={addProbeRows} choice={SAFE_SERIES_CHOICE} onChoice={() => undefined} idPrefix="sched-add" />}
           {addShifted && <ShiftedDayNote shifted={addShifted} />}
           {/* Conflict warning / Past time warning */}
           {(addConflict || addPastTimeConflict) && (

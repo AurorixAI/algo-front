@@ -555,13 +555,13 @@ export function AssignGroupModal({
           )}
           {needsNotes && <EnrolNoteRows note={undoNote} paymentsBase={paymentsBase} />}
           {notMarked && <LessonNotMarkedNotice value={notMarked} />}
-          {issuedGate.issued && <IssuedDebtSection block={issuedGate.issued} changedMessage={issuedGate.changedMessage} />}
-          {transferKey !== null && <TransferPreviewBlock preview={transferPreview.preview} onRetry={transferPreview.retry} target={selectedGroup.name} className="" />}
+          {issuedGate.issued && !notMarked && <IssuedDebtSection block={issuedGate.issued} changedMessage={issuedGate.changedMessage} />}
+          {transferKey !== null && !notMarked && <TransferPreviewBlock preview={transferPreview.preview} onRetry={transferPreview.retry} target={selectedGroup.name} className="" />}
         </EnrolExceptions>
       )}
 
       {/* Conditions: one line; a role without money and a student who comes back as he was have none */}
-      {moneyAvailable && selectedGroup && !leavingUndone && (
+      {moneyAvailable && selectedGroup && !leavingUndone && !notMarked && (
         <EnrolTerms
           idPrefix="assign-group"
           payDef={payFromAllowed ? payDef : null}

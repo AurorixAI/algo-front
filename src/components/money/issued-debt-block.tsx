@@ -1,50 +1,60 @@
-import { debtCell, type IssuedBlock } from "@/lib/issued-debt";
+import { debtCell, type IssuedBlock, type IssuedLine } from "@/lib/issued-debt";
 import { formatDayMonthRu } from "@/lib/business-time";
 import { Notice } from "@/components/ui/notice";
+import { MONEY_DENIED_HINT, MONEY_DENIED_TITLE } from "@/lib/payments";
+import { Disclosure } from "@/components/ui/disclosure";
+
+const reasonOf = (line: IssuedLine): string => line.reasonText || `${line.kindText}${line.fromGroup ? ` из «${line.fromGroup}»` : ""} ${(formatDayMonthRu(line.date) || line.date)}`;
 
 /**
- * «Появится долг N сум» (LEDGER-FREEZE Э3; the block of DAYOFF-2А is the same component): the title (with the sum) and the reason of every row are the words of the server.  A row is the reason, quiet; the NAME of the student only when
- * there are several students (it wraps by words, never cut), «долг N сум» on the right only when there is more than one row to tell apart (on a phone, when the name needs the width, the sum goes under it at the right).
- * Old answers without `reasonText` keep the old row: the kind and the date of the money that was handed out («возврат 26.11»).  Amber: a decision is needed (the button names the outcome).
+ * «Появится долг N сум» (LEDGER-FREEZE Э3; the block of DAYOFF-2А is the same component): the title (with the sum) and the reason of every row are the words of the server.
+ * One student: the title and the reason under it (no name).  SEVERAL students (кадр B1 + the rule of the owner for lists): the title, the reason ONCE under it when it is the same for all (else the reason stands in the rows), and the
+ * names with their sums folded in «Ученики ˅» - a name on the left (it wraps by words, never cut), «долг N сум» on the right in ONE line (it never moves under the name).  A refreshed list (a 409 «список изменился») says it in
+ * `changedMessage` - the server's sentence, an amber strip INSIDE the block.  Old answers without `reasonText` keep the old row: the kind and the date of the money that was handed out («возврат 26.11»).
  */
-export function IssuedDebtBlock({ block }: { block: IssuedBlock }) {
+export function IssuedDebtBlock({ block, changedMessage }: { block: IssuedBlock; changedMessage?: string | null }) {
   const several = block.students > 1;
   const single = !several && block.lines.length <= 1;
+  const reasons = Array.from(new Set(block.lines.map(reasonOf)));
+  const sharedReason = several && reasons.length === 1 ? reasons[0] : null;
+  const rows = (
+    <ul className="space-y-2" data-testid="issued-debt-rows">
+      {block.lines.map((line) => (
+        <li key={line.outflowId || `${line.membershipId}|${line.kind}|${line.date}|${line.amount}`} data-testid="issued-debt-row">
+          {(several || !single) && (
+            <div className="flex items-baseline justify-between gap-x-3 text-sm tabular-nums">
+              {several && <span className="min-w-0 flex-1 [overflow-wrap:anywhere]" data-testid="issued-debt-name">{line.name}</span>}
+              <span className="ml-auto shrink-0 whitespace-nowrap text-right font-semibold" data-testid="issued-debt-sum">{debtCell(line.debt)}</span>
+            </div>
+          )}
+          {sharedReason === null && <p className={`${several || !single ? "mt-0.5 border-l-2 border-warning-300 pl-2 " : ""}text-xs text-warning-800 [overflow-wrap:anywhere]`} data-testid="issued-debt-kind">{reasonOf(line)}</p>}
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <section data-testid="issued-debt" aria-label={block.title} className="space-y-2.5 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-3 text-warning-900">
+      {changedMessage && <p role="status" data-testid="issued-debt-changed" className="rounded-lg bg-warning-100 px-2.5 py-1.5 text-xs font-medium text-warning-900 [overflow-wrap:anywhere]">{changedMessage}</p>}
       <h3 className="text-sm font-semibold" data-testid="issued-debt-title">{block.title}</h3>
-      <ul className="space-y-2" data-testid="issued-debt-rows">
-        {block.lines.map((line) => {
-          const reason = line.reasonText || `${line.kindText}${line.fromGroup ? ` из «${line.fromGroup}»` : ""} ${(formatDayMonthRu(line.date) || line.date)}`;
-          return (
-            <li key={line.outflowId || `${line.membershipId}|${line.kind}|${line.date}|${line.amount}`} data-testid="issued-debt-row">
-              {(several || !single) && (
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm tabular-nums">
-                  {several && <span className="min-w-0 flex-1 basis-[11rem] [overflow-wrap:anywhere]" data-testid="issued-debt-name">{line.name}</span>}
-                  <span className="ml-auto shrink-0 whitespace-nowrap text-right font-semibold" data-testid="issued-debt-sum">{debtCell(line.debt)}</span>
-                </div>
-              )}
-              <p className={`${several || !single ? "mt-0.5 border-l-2 border-warning-300 pl-2 " : ""}text-xs text-warning-800 [overflow-wrap:anywhere]`} data-testid="issued-debt-kind">{reason}</p>
-            </li>
-          );
-        })}
-      </ul>
+      {sharedReason !== null && <p className="text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-kind">{sharedReason}</p>}
+      {several ? <Disclosure label="Ученики" testId="issued-debt-students">{rows}</Disclosure> : rows}
     </section>
   );
 }
 
-/** The block, and (after a 409 «список изменился») the sentence of the server over it: the window shows the FRESH list and nothing is closed. */
+/** The block, and (after a 409 «список изменился») the sentence of the server INSIDE it: the window shows the FRESH list and nothing is closed. */
 export function IssuedDebtSection({ block, changedMessage }: { block: IssuedBlock | null; changedMessage?: string | null }) {
   if (!block) return null;
   return (
-    <div className="space-y-2" data-testid="issued-debt-section">
-      {changedMessage && <p role="status" data-testid="issued-debt-changed" className="text-xs font-medium text-warning-900">{changedMessage}</p>}
-      <IssuedDebtBlock block={block} />
+    <div data-testid="issued-debt-section">
+      <IssuedDebtBlock block={block} changedMessage={changedMessage} />
     </div>
   );
 }
 
 /** The refusal of a role without the money right: the sentence the server gave, amber, no sums; the action of the window stays off (the window decides that). */
 export function IssuedRefusal({ message }: { message: string }) {
-  return <Notice variant="warning" compact testId="issued-refusal">{message}</Notice>;
+  // the bare 403 «Нет доступа к оплатам» does not say who decides: it is replaced by the words of the card «Оплаты вам недоступны» (`MoneyAccessDenied`: what is closed and who opens it); a sentence of the server with a code of its own stays
+  const bare = /^нет доступа к оплатам\.?$/i.test(message.trim());
+  return <Notice variant="warning" compact testId="issued-refusal">{bare ? `${MONEY_DENIED_TITLE} ${MONEY_DENIED_HINT}` : message}</Notice>;
 }

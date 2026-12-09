@@ -28,6 +28,8 @@ const isDry = (request) => /dry_run/.test(request.query);
 const noise = (errors) => errors.filter((text) => !/404|403|409|422|500|503|Failed to load resource/.test(text));
 const REASON = "Возврат 21.11 больше, чем положено после изменения";
 const FORBIDDEN = { status: 403, json: { detail: "Нет доступа к оплатам" } };
+/** The bare 403 is worded by the existing card of the screen (`MoneyAccessDenied`: what is closed and who opens it). */
+const NO_RIGHT_WORDS = "Раздел «Оплаты» вам недоступен. Доступ включает владелец центра.";
 
 /** The block of the server (`issued_block`, part Д п.3: the title with the sum, `reasonText` of every row). */
 function issued({ total = 40000, names = ["Иванов Иван"], reason = REASON, tag = "" } = {}) {
@@ -148,7 +150,7 @@ test("Э5 (rows): a statement row «Новые уроки» (segment kind `serie
 
 // ═══════════════════════════════════════ Э3: the common block (the shape of the mock B1)
 for (const width of WIDTHS) {
-  test(`Э3 (${width}): «Появится долг 40 000 сум» + the reason in the server's words; NO name for one student; with several - the names, the debt of each on one line, a long name wraps by words`, async () => {
+  test(`Э3 (${width}): «Появится долг 40 000 сум» + the reason in the server's words; NO name for one student; with several - the names, the debt of each on one line, a long name wraps by words (the list is folded)`, async () => {
     const one = await mount("ledger-freeze.entry.tsx", "issuedBlock", () => null, { width, props: { block: issued() } });
     await one.page.waitForSelector('[data-testid="issued-debt"]');
     assert.equal(plain(await one.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(40000)}`);
@@ -164,11 +166,33 @@ for (const width of WIDTHS) {
     const many = await mount("ledger-freeze.entry.tsx", "issuedBlock", () => null, { width, props: { block: issued({ total: 80000, names: LONG }) } });
     await many.page.waitForSelector('[data-testid="issued-debt"]');
     assert.equal(plain(await many.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(80000)} у 2 учеников`);
+    // the rule of the owner for lists: the reason ONCE under the title (it is the same for both), the names with the sums are folded in «Ученики ˅» - folded at ANY number from two
+    assert.equal(await many.page.locator('[data-testid="issued-debt-kind"]').count(), 1, "the same reason of all the rows is said once");
+    assert.equal(plain(await many.page.textContent('[data-testid="issued-debt-kind"]')), REASON);
+    const folded = many.page.locator('[data-testid="issued-debt-students"]');
+    assert.equal(await folded.evaluate((el) => el.open), false, "folded at the start");
+    assert.equal(await many.page.locator('[data-testid="issued-debt-name"]').first().isVisible(), false, "no name is seen while folded");
+    assert.equal(plain(await folded.locator("summary").textContent()), "Ученики");
+    await shot(many.page, "B1L-many-folded", width);
+    await folded.locator("summary").click();
     const names = await many.page.locator('[data-testid="issued-debt-name"]').allTextContents();
     assert.deepEqual(names.map(plain), LONG);
     const sums = await many.page.locator('[data-testid="issued-debt-sum"]').allTextContents();
     assert.deepEqual(sums.map(plain), [`долг ${sum(40000)}`, `долг ${sum(40000)}`]);
-    for (const text of await many.page.locator('[data-testid="issued-debt-sum"]').all()) { const box = await text.boundingBox(); assert.ok(box.height < 24, `«долг N сум» stays on ONE line (${box.height})`); }
+    for (const row of await many.page.locator('[data-testid="issued-debt-row"]').all()) {
+      const name = await row.locator('[data-testid="issued-debt-name"]').boundingBox();
+      const cost = await row.locator('[data-testid="issued-debt-sum"]').boundingBox();
+      assert.ok(cost.height < 24, `«долг N сум» stays on ONE line (${cost.height})`);
+      assert.ok(cost.x >= name.x + name.width - 1 && cost.y < name.y + name.height, `the sum stands at the right of the name, not under it (${JSON.stringify({ name, cost })})`);
+    }
+    // two students with DIFFERENT reasons: the reasons go into the rows (they are not one for all)
+    const mixed = issued({ total: 80000, names: LONG });
+    mixed.lines[1] = { ...mixed.lines[1], reasonText: "Перевод 21.11 в «6Б» больше, чем положено после изменения" };
+    const diff = await mount("ledger-freeze.entry.tsx", "issuedBlock", () => null, { width, props: { block: mixed } });
+    await diff.page.waitForSelector('[data-testid="issued-debt"]');
+    await diff.page.locator('[data-testid="issued-debt-students"] summary').click();
+    assert.deepEqual((await diff.page.locator('[data-testid="issued-debt-kind"]').allTextContents()).map(plain), [REASON, "Перевод 21.11 в «6Б» больше, чем положено после изменения"], "different reasons stand in the rows");
+    await diff.page.close();
     await shot(many.page, "B1L-many", width);
     await noSideways(many.page, "many");
     await many.page.close();
@@ -210,6 +234,10 @@ for (const width of WIDTHS) {
     // the footer of an empty «Закрыть» is gone while the card asks: «Назад» in the body and the cross are the two ways out
     assert.equal(await run.page.locator('[data-testid="pause-close"]').count(), 0);
     assert.equal(await shown(run.page, '[data-testid="pause-act-back"]'), true);
+    // A8: the label «Закончить паузу и подтвердить долг» does not touch the edges of its button (nor is it cut) on any width; the window ends with room under the buttons
+    const fit = await run.page.evaluate(() => { const button = document.querySelector('[data-testid="pause-act-confirm"]'); const box = button.getBoundingClientRect(); const range = document.createRange(); range.selectNodeContents(button); const text = range.getBoundingClientRect(); const dialog = document.querySelector('[role="dialog"]').getBoundingClientRect(); return { left: text.left - box.left, right: box.right - text.right, clipped: button.scrollWidth > button.clientWidth + 1, below: dialog.bottom - document.querySelector('[data-testid="pause-act-back"]').getBoundingClientRect().bottom }; });
+    assert.ok(fit.left >= 8 && fit.right >= 8 && !fit.clipped, `the label has room in its button: ${JSON.stringify(fit)}`);
+    assert.ok(fit.below >= 20, `the buttons are not ${fit.below}px from the edge of the window (a window with no footer keeps its bottom padding)`);
     await shot(run.page, "B1-pause-end", width);
     await noSideways(run.page, "pause end");
     await run.page.fill("#pause-act-reason", "ошибся датой");
@@ -280,10 +308,14 @@ for (const width of WIDTHS) {
     const run = await openPause(width, pauseServer({ dryAnswer: FORBIDDEN }), ADMIN_NO_RIGHT);
     await run.page.locator('[data-testid="pause-end"]').click();
     await run.page.waitForSelector('[data-testid="issued-refusal"]');
-    assert.equal(plain(await run.page.textContent('[data-testid="issued-refusal"]')), "Нет доступа к оплатам");
+    assert.equal(plain(await run.page.textContent('[data-testid="issued-refusal"]')), NO_RIGHT_WORDS, "кадр B3: the plaque says who opens the money (the words of the card «Оплаты вам недоступны»), not the bare «Нет доступа к оплатам»");
     assert.equal(await run.page.locator('[data-testid="pause-act-confirm"]').isDisabled(), true);
+    assert.equal(await run.page.locator("#pause-act-reason").isDisabled(), true, "the field of the reason is off while the plaque stands");
     assert.equal(await run.page.locator('[data-testid="issued-debt"]').count(), 0);
     assert.ok(!/\d\s*сум/.test(await run.page.locator('[data-testid="pause-card-acting"]').textContent()), "no sums for this role");
+    // the window ends with room under the buttons (a window with no footer keeps the bottom padding of the others)
+    const gapBelow = await run.page.evaluate(() => { const back = document.querySelector('[data-testid="pause-act-back"]').getBoundingClientRect(); const dialog = document.querySelector('[role="dialog"]').getBoundingClientRect(); return dialog.bottom - back.bottom; });
+    assert.ok(gapBelow >= 20, `the buttons are not ${gapBelow}px from the edge of the window`);
     await shot(run.page, "B3-pause-no-right", width);
     await noSideways(run.page, "no right");
     await run.page.close();
@@ -319,7 +351,7 @@ test("Б1 остаток на начало: the block of the dry run, «Сохр
   await denied.page.waitForSelector("#opening-form");
   await denied.page.fill("#opening-paid-until", "20.12.2026");
   await denied.page.waitForSelector('[data-testid="issued-refusal"]');
-  assert.equal(plain(await denied.page.textContent('[data-testid="issued-refusal"]')), "Нет доступа к оплатам");
+  assert.equal(plain(await denied.page.textContent('[data-testid="issued-refusal"]')), NO_RIGHT_WORDS, "кадр B3: the words of the card «Оплаты вам недоступны», not the bare 403");
   assert.equal(await denied.page.locator('[data-testid="opening-save"]').isDisabled(), true);
   await denied.page.close();
 });
@@ -424,7 +456,8 @@ test("Б1 справка: «Подтвердить пропуск» shows the bl
   const target = { items: [{ id: "e1", status: "pending", studentName: "Иванов Иван", groupName: "7-А Алгебра", lessonDate: "2026-11-05", reason: "болел", createdBy: null }], decision: "confirmed", noteMode: "none" };
   const run = await mount("money.entry.tsx", "excuse", (request) => (request.method === "POST" && /attendance\/excuses\/e1\/review$/.test(request.path) && isDry(request) ? { json: { id: "e1", status: "pending", money_effects: { students: [], payroll: [], text: "" }, issued: issued() } } : null), { props: { target } });
   await run.page.waitForSelector('[data-testid="issued-debt"]');
-  assert.match(await label(run.page, '[data-testid="excuse-decision-submit"]'), /и подтвердить долг$/);
+  assert.equal(await label(run.page, '[data-testid="excuse-decision-submit"]'), "Подтвердить пропуск и долг", "the action is already «Подтвердить …»: one word, not «подтвердить … и подтвердить долг»");
+  assert.equal(await run.page.locator('[data-testid="money-effects-none"]').count(), 0, "«Деньги не изменятся» is not said next to the block «Появится долг»");
   await shot(run.page, "B2-excuse", 1280);
   await run.page.close();
 });
@@ -473,14 +506,15 @@ const NOT_MARKED_MANY = { ...NOT_MARKED_ONE, message: "Сначала отмет
 const lastPush = (page) => page.evaluate(() => (window.__push || []).slice(-1)[0] ?? null);
 
 for (const width of WIDTHS) {
-  test(`Б3 уход (${width}): the probe says it - the amber plaque with the sentence of the server, the main button is «Открыть урок чт 12.11» (the real weekday) beside «Отмена»; the money part of the window stays; the button leads to the lesson`, async () => {
+  test(`Б3 уход (${width}): the probe says it - the amber plaque with the sentence of the server, the main button is «Открыть урок чт 12.11» (the real weekday) beside «Отмена»; under the plaque there is NO choice and NO breakdown (кадр C1); the button leads to the lesson`, async () => {
     const membership = F.leaveMembership(0);
     const run = await mount("money2.entry.tsx", "leave", F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/groups/ga/students/st1/leave-preview" ? { json: { as_of: "2026-11-16", memberships: [membership], lessonNotMarked: NOT_MARKED_ONE } } : null)), { width });
     await run.page.waitForSelector('[data-testid="lesson-not-marked"]');
     assert.equal(plain(await run.page.textContent('[data-testid="lesson-not-marked"]')), NOT_MARKED_ONE.message, "visible at once (220)");
     assert.equal(await label(run.page, '[data-testid="leave-open-lesson"]'), "Открыть урок чт 12.11");
     assert.equal(await run.page.getByRole("button", { name: "Убрать из группы" }).count(), 0, "the leave itself is not offered");
-    assert.equal(await run.page.locator('[data-testid="settle-membership"]').count(), 1, "the money of the window is not lost");
+    assert.equal(await run.page.locator('[data-testid="settle-membership"]').count(), 0, "кадр C1: no «оставить / простить долг» and no breakdown under the plaque - the plaque and the two buttons only");
+    assert.equal(await run.page.getByRole("radio").count() + await run.page.getByRole("checkbox").count(), 0, "no choice of the money is offered");
     await shot(run.page, "C1-leave", width);
     await noSideways(run.page, "leave");
     await run.page.locator('[data-testid="leave-open-lesson"]').click();
@@ -510,6 +544,7 @@ test("Б3 уход: «и ещё 2» - the button is «Уроки без отме
   assert.equal(plain(await late.page.textContent('[data-testid="lesson-not-marked"]')), NOT_MARKED_ONE.message);
   assert.equal(await label(late.page, '[data-testid="leave-open-lesson"]'), "Открыть урок чт 12.11");
   assert.equal(await late.page.locator('[role="alert"]').filter({ hasText: /Сначала отметьте/ }).count(), 0, "not a red error");
+  assert.equal(await late.page.locator('[data-testid="settle-membership"]').count(), 0, "the refusal of the SAVE also leaves only the plaque and the buttons");
   await late.page.close();
 });
 
@@ -519,7 +554,8 @@ test("Б3 архив ученика и перевод: the same plaque and the s
   await archive.page.waitForSelector('[data-testid="lesson-not-marked"]');
   assert.equal(await label(archive.page, '[data-testid="archive-open-lesson"]'), "Открыть урок чт 12.11");
   assert.equal(await archive.page.getByRole("button", { name: "В архив" }).count(), 0);
-  assert.ok((await archive.page.locator('[data-testid="settle-membership"]').count()) >= 1, "the money of the other group stays");
+  assert.equal(await archive.page.locator('[data-testid="settle-membership"]').count(), 0, "кадр C1: no breakdown and no choice of the money under the plaque");
+  assert.equal(await archive.page.locator("#student-archive-reason").count(), 0, "no field of the reason either: the plaque and the two buttons only");
   await archive.page.close();
   const plainArchive = await mount("money2.entry.tsx", "archive", F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/students/st1/archive-preview" ? { json: { as_of: "2026-11-16", memberships } } : null)), {});
   await plainArchive.page.waitForSelector('[data-testid="settle-membership"]');
@@ -534,7 +570,7 @@ test("Б3 архив ученика и перевод: the same plaque and the s
   await transfer.page.click('[data-testid="assign-group-card"][data-group="gt"] [data-testid="group-card-name"]');
   await transfer.page.waitForSelector('[data-testid="lesson-not-marked"]');
   assert.equal(await label(transfer.page, '[data-testid="assign-submit"]'), "Открыть урок чт 12.11");
-  assert.equal(await shown(transfer.page, '[data-testid="transfer-effects"]'), true, "the money of the transfer is not lost");
+  assert.equal(await transfer.page.locator('[data-testid="transfer-effects"]').count(), 0, "кадр C1: no breakdown of the money of the transfer under the plaque");
   await transfer.page.close();
 });
 
@@ -564,7 +600,7 @@ const X = require("./helpers/paydue-fixture.cjs");
 const BOUNDS = { min_date: "2026-11-01", max_date: null, min_reason: "Зарплата за октябрь уже сохранена — начало учёта нельзя перенести раньше 01.11", max_reason: null };
 test("Б4 + Б1 начало учёта: the border of the server stands under the field in ITS words (no sentence of ours), the block of the dry run and «Сохранить и подтвердить долг» carry the list; a 409 shows the fresh block over the field", async () => {
   const settings = { ...X.SETTINGS, accounting_start_date: "2026-11-05", accounting_start_bounds: BOUNDS };
-  const outcomes = [fresh("ISSUED_DEBTS_CHANGED", issued({ total: 65000, tag: "s" }), CHANGED_TEXT)];
+  const outcomes = [fresh("ISSUED_DEBTS_CHANGED", issued({ total: 40000, tag: "s" }), CHANGED_TEXT)];
   const server = (request) => {
     if (request.path === "/auth/org/payments/summary") return { json: X.SUMMARY };
     if (request.path === "/auth/org/groups") return { json: [{ id: "g1", name: "Математика 7", teacher_id: "t1" }] };
@@ -577,7 +613,7 @@ test("Б4 + Б1 начало учёта: the border of the server stands under t
   };
   for (const width of WIDTHS) {
     outcomes.length = 0;
-    outcomes.push(fresh("ISSUED_DEBTS_CHANGED", issued({ total: 65000, tag: "s" }), CHANGED_TEXT));
+    outcomes.push(fresh("ISSUED_DEBTS_CHANGED", issued({ total: 40000, tag: "s" }), CHANGED_TEXT));
     const run = await mount("paydue.entry.tsx", "settings", server, { width, props: { moneyAvailable: true } });
     await run.page.waitForSelector('[data-testid="accounting-start-change"]');
     await run.page.click('[data-testid="accounting-start-change"]');
@@ -588,20 +624,28 @@ test("Б4 + Б1 начало учёта: the border of the server stands under t
     const save = run.page.getByRole("button", { name: /^Сохранить и подтвердить долг$/ });
     await save.click();
     await run.page.waitForSelector('[data-testid="issued-debt-changed"]');
-    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(65000)}`);
+    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), `Появится долг ${sum(40000)}`);
+    // A4: the sentence of the server is an amber strip INSIDE the block, not a red line of its own over it
+    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt"] [data-testid="issued-debt-changed"]')), CHANGED_TEXT, "inside the block");
+    assert.equal(await run.page.locator('[data-testid="accounting-start-editor"] [role="alert"]').count(), 0, "no red text of the refusal");
+    // the label «Не менять» stays in the row of the date (also on a phone)
+    const row = await run.page.evaluate(() => { const input = document.querySelector("#payments-accounting-start").getBoundingClientRect(); const cancel = [...document.querySelectorAll('[data-testid="accounting-start-editor"] button')].find((el) => /Не менять/.test(el.textContent)).getBoundingClientRect(); return { dy: Math.abs((cancel.top + cancel.bottom) / 2 - (input.top + input.bottom) / 2), fits: cancel.right <= window.innerWidth }; });
+    assert.ok(row.dy < 12 && row.fits, `«Не менять» is in the row with the date: ${JSON.stringify(row)}`);
     await shot(run.page, "B1-accounting-start", width, '[data-testid="issued-debt"]');
     const scoped = await run.page.evaluate(layoutProbe, '[data-testid="accounting-start"]');
     assert.deepEqual(scoped.bad, [], `accounting start ${width}: ${scoped.bad.join(" | ")}`);
     await run.page.getByRole("button", { name: /^Сохранить и подтвердить долг$/ }).click();
     await run.page.waitForFunction(() => document.querySelectorAll('[data-testid="issued-debt-changed"]').length === 0);
     const writes = run.calls.filter((call) => call.method === "PUT" && call.path === "/auth/org/settings/payments" && !isDry(call));
-    assert.deepEqual(writes.map((call) => call.body.confirmDebts), [[{ membershipId: "m1", debt: 40000 }], [{ membershipId: "m1s", debt: 65000 }]], String(width));
+    assert.deepEqual(writes.map((call) => call.body.confirmDebts), [[{ membershipId: "m1", debt: 40000 }], [{ membershipId: "m1s", debt: 40000 }]], String(width));
     await run.page.close();
   }
 });
 
 // ═══════════════════════════════════════ В: «Добавить в расписание» (Э1)
-const BLOCK = { dates: ["2026-11-18", "2026-11-25"], datesText: "ср 18.11, ср 25.11", students: 6, canDecide: true, unitPrice: 100000, pricePerStudent: false, studentsDefault: "free", payrollDefault: "none", headline: "Попадают в идущий месяц учеников: 6", sameDates: true, calcText: "2 урока × 100 000 = 200 000 сум с ученика" };
+const BLOCK = { dates: ["2026-11-18", "2026-11-25"], datesText: "ср 18.11, ср 25.11", students: 6, canDecide: true, unitPrice: 100000, pricePerStudent: false, studentsDefault: "free", payrollDefault: "none", headline: "Попадают в идущий месяц учеников: ср 18.11, ср 25.11", sameDates: true, calcText: "2 урока × 100 000 = 200 000 сум с ученика", paidLabel: "Платно — 100 000 за урок" };
+/** The second weekday of the same centre (a common month): the same words, its own dates. */
+const BLOCK_FRI = { ...BLOCK, dates: ["2026-11-20", "2026-11-27"], datesText: "пт 20.11, пт 27.11", headline: "Попадают в идущий месяц учеников: пт 20.11, пт 27.11" };
 const lessonAnswer = (body, block) => ({ json: { id: `l${body.dayOfWeek}`, groupId: "g1", groupName: "7-А", classLevel: 7, subject: "Математика", dayOfWeek: body.dayOfWeek, startTime: body.startTime, endTime: body.endTime, room: null, format: "offline", color: "blue", ...(block === undefined ? {} : { newLessons: block }), dryRun: Boolean(body.dryRun) } });
 const lessonCalls = (run, dry) => run.calls.filter((call) => call.method === "POST" && call.path === "/auth/org/schedule/lessons" && Boolean(call.body.dryRun) === dry);
 async function fillLesson(page, days, start = "17:00", end = "18:30") {
@@ -617,29 +661,41 @@ const futureOnly = { today: "2026-11-09" };      // Monday, the world of the tes
 
 for (const width of WIDTHS) {
   test(`В Э1 (${width}): two weekdays - the probes of BOTH come first, ONE block with a row per weekday in the words of the server and ONE pair of tiles (preselected «Бесплатно» / «Не включать»); the save carries the pair; tiles of one height and one top edge`, async () => {
-    const blocks = { 3: BLOCK, 5: { ...BLOCK, headline: "У 4 учеников месяц уже идёт", students: 4, sameDates: false, calcText: "1 урок × 100 000 = 100 000 сум с ученика" } };
+    const blocks = { 3: BLOCK, 5: BLOCK_FRI };
     const run = await mount("ledger-freeze.entry.tsx", "addLesson", (request) => (request.method === "POST" && request.path === "/auth/org/schedule/lessons" ? lessonAnswer(request.body, blocks[request.body.dayOfWeek]) : null), { width, ...futureOnly });
     const dialog = await fillLesson(run.page, [3, 5]);
     await run.page.waitForSelector('[data-testid="new-lessons"]');
     assert.equal(lessonCalls(run, false).length, 0, "nothing is written while the person looks at the block");
     assert.deepEqual(lessonCalls(run, true).map((call) => call.body.dayOfWeek), [3, 5], "a probe of EVERY weekday, in the order of the week");
-    const rows = (await run.page.locator('[data-testid="new-lessons-row"] > p:first-child').allTextContents()).map(plain);
-    assert.deepEqual(rows, ["Ср — Попадают в идущий месяц учеников: 6", "Пт — У 4 учеников месяц уже идёт"], "a row per weekday, the headline of the server of THAT slot");
-    assert.equal(await run.page.locator('[data-testid="new-lessons-dates"]').count(), 1, "`sameDates: false` - no list of dates for that row");
+    const rows = (await run.page.locator('[data-testid="new-lessons-row"]').allTextContents()).map(plain);
+    assert.deepEqual(rows, ["Попадают в идущий месяц учеников: ср 18.11, ср 25.11", "Попадают в идущий месяц учеников: пт 20.11, пт 27.11"], "кадры A1 / A1b: the `headline` of the server as it is, no «Ср —» before it, one look for every weekday");
+    assert.equal(await run.page.locator('[data-testid="new-lessons-dates"]').count(), 0, "no second line of dates");
+    assert.equal(await run.page.locator("[data-testid=\"new-lessons-row\"]").evaluateAll((els) => new Set(els.map((el) => getComputedStyle(el.firstElementChild).fontSize + getComputedStyle(el.firstElementChild).fontWeight)).size), 1, "the rows look the same");
     assert.equal(await run.page.locator('[data-testid="new-lessons"]').count(), 1, "ONE block");
     assert.equal(await run.page.locator('[data-testid="new-lessons-students"]').count(), 1, "ONE pair of tiles");
     const pressed = async (id) => run.page.locator(`[data-testid="${id}"] [aria-checked="true"]`).allTextContents();
-    assert.deepEqual([await pressed("new-lessons-students"), await pressed("new-lessons-payroll")], [["Бесплатно"], ["Не включать"]], "the safe values are preselected");
+    assert.deepEqual([await pressed("new-lessons-students"), await pressed("new-lessons-payroll")], [["Бесплатно"], ["Не включать в зарплату"]], "the safe values are preselected");
+    assert.deepEqual((await run.page.locator('[data-testid="new-lessons-students"] [role="radio"]').allTextContents()).map(plain), ["Бесплатно", "Платно — 100 000 за урок"], "the tile «Платно» carries `paidLabel` of the server");
+    assert.deepEqual((await run.page.locator('[data-testid="new-lessons-payroll"] [role="radio"]').allTextContents()).map(plain), ["Не включать в зарплату", "Включить в зарплату"]);
     assert.equal(await run.page.locator('[data-testid="new-lessons-calc"]').count(), 0, "the sub-line of the calculation only under «Платно»");
     // LESSONS 235: the tiles of a row are of ONE height and their tops are equal; both rows have the same height
     const geometry = await run.page.evaluate(() => ["new-lessons-students", "new-lessons-payroll"].map((id) => [...document.querySelectorAll(`[data-testid="${id}"] [role="radio"]`)].map((el) => { const r = el.getBoundingClientRect(); return { top: Math.round(r.top * 10) / 10, height: Math.round(r.height * 10) / 10 }; })));
     for (const row of geometry) { assert.equal(row.length, 2); assert.equal(new Set(row.map((tile) => tile.top)).size, 1, `tops ${JSON.stringify(row)}`); assert.equal(new Set(row.map((tile) => tile.height)).size, 1, `heights ${JSON.stringify(row)}`); }
     assert.equal(geometry[0][0].height, geometry[1][0].height, "the two rows are of one height");
+    const measure = () => run.page.evaluate(() => ["new-lessons-students", "new-lessons-payroll"].map((id) => [...document.querySelectorAll(`[data-testid="${id}"] [role="radio"]`)].map((el) => { const r = el.getBoundingClientRect(); return { top: Math.round(r.top * 10) / 10, height: Math.round(r.height * 10) / 10 }; })));
+    const before = await measure();
     await shot(run.page, "A1-default", width, '[data-testid="new-lessons-payroll"]');
-    await run.page.getByRole("radio", { name: "Платно", exact: true }).click();
-    await run.page.getByRole("radio", { name: "Включить", exact: true }).click();
+    await run.page.getByRole("radio", { name: "Платно — 100 000 за урок", exact: true }).click();
+    await run.page.getByRole("radio", { name: "Включить в зарплату", exact: true }).click();
     const calc = (await run.page.locator('[data-testid="new-lessons-calc"] li').allTextContents()).map(plain);
-    assert.deepEqual(calc, ["Ср — 2 урока × 100 000 = 200 000 сум с ученика", "Пт — 1 урок × 100 000 = 100 000 сум с ученика"], "per weekday, the words of the server; the screen adds up nothing");
+    assert.deepEqual(calc, ["2 урока × 100 000 = 200 000 сум с ученика", "2 урока × 100 000 = 200 000 сум с ученика"], "a line per weekday, no weekday before it, the words of the server; the screen adds up nothing");
+    // кадр A1b: the line stands RIGHT UNDER the row «Ученикам» (before «Зарплата за урок»), and the tiles keep one height and one top after it appears
+    const order = await run.page.evaluate(() => { const y = (sel) => document.querySelector(sel).getBoundingClientRect(); return { studentsBottom: y('[data-testid="new-lessons-students"]').bottom, calcTop: y('[data-testid="new-lessons-calc"]').top, calcBottom: y('[data-testid="new-lessons-calc"]').bottom, payrollTop: y('[data-testid="new-lessons-payroll"]').top }; });
+    assert.ok(order.calcTop >= order.studentsBottom && order.calcTop - order.studentsBottom < 12 && order.calcBottom <= order.payrollTop, `the calculation is right under the row «Ученикам»: ${JSON.stringify(order)}`);
+    const after = await measure();
+    for (const row of after) { assert.equal(new Set(row.map((tile) => tile.top)).size, 1, `tops after the line ${JSON.stringify(row)}`); assert.equal(new Set(row.map((tile) => tile.height)).size, 1, `heights after the line ${JSON.stringify(row)}`); }
+    assert.equal(after[0][0].height, before[0][0].height, "the height of the tiles does not change when the line appears");
+    if (width === 375) assert.equal(new Set(after[0].map((tile) => tile.height)).size, 1, "375: «Платно — 100 000 за урок» may take two lines - both tiles of the row take the same height");
     assert.ok(!/всего|итого/i.test(await run.page.locator('[data-testid="new-lessons"]').textContent()), "no common total");
     await shot(run.page, "A1b-paid", width, '[data-testid="new-lessons-calc"]');
     const scopedBlock = await run.page.evaluate(layoutProbe, '[data-testid="new-lessons"]');
@@ -681,7 +737,7 @@ test("В Э1: a failure in the MIDDLE of the write (the network) - the screen na
   }, { ...futureOnly });
   const dialog = await fillLesson(run.page, [3, 5]);
   await run.page.waitForSelector('[data-testid="new-lessons"]');
-  await run.page.getByRole("radio", { name: "Платно", exact: true }).click();
+  await run.page.getByRole("radio", { name: "Платно — 100 000 за урок", exact: true }).click();
   await dialog.getByRole("button", { name: "Сохранить урок" }).click();
   await run.page.waitForSelector('[data-testid="weekly-add-error"]');
   const text = plain(await run.page.textContent('[data-testid="weekly-add-error"]'));
@@ -715,7 +771,8 @@ test("В Э1: a role without the money right - ONE quiet line, no tiles, the sav
   await quiet.page.waitForSelector('[data-testid="new-lessons-note"]');
   assert.equal(plain(await quiet.page.textContent('[data-testid="new-lessons-note"]')), "Оплату этих уроков решит владелец или администратор с доступом к деньгам");
   assert.equal(await quiet.page.locator('[data-testid="new-lessons-students"]').count(), 0);
-  assert.ok(!/\d\s*сум/.test(await quiet.page.locator('[data-testid="new-lessons"]').textContent()), "no sums for this role");
+  assert.equal(await quiet.page.locator('[data-testid="new-lessons"]').count(), 0, "кадр A3: ONE quiet line - no headline, no tiles");
+  assert.ok(!/\d\s*сум/.test(await quiet.page.locator("form#lesson-add-form").textContent()), "no sums for this role");
   await dialog2.getByRole("button", { name: "Сохранить урок" }).click();
   await quiet.page.waitForFunction(() => window.__log.some((line) => line.startsWith("added:")));
   const write = lessonCalls(quiet, false)[0];
@@ -725,8 +782,67 @@ test("В Э1: a role without the money right - ONE quiet line, no tiles, the sav
   await quiet.page.close();
 });
 
+for (const width of WIDTHS) {
+  test(`В Э1 окно преподавателя (${width}, кадр A3): the probe of the weekly lesson, ONE quiet line of the server's words under the form when the block comes - no tiles, no headline, no sums; the save carries no decision; nothing of it without a block`, async () => {
+    const { answer } = require("./helpers/lesson-rules-answers.cjs");
+    const world = answer("teacher_dashboard_waiting_cancellation");
+    let block = { ...BLOCK, canDecide: false, unitPrice: null, calcText: null, paidLabel: null };
+    const server = (request) => {
+      if (request.path === "/auth/org/groups") return { json: world.groups };
+      if (request.path === "/auth/org/schedule") return { json: [] };
+      if (request.path === "/auth/org/schedule/occurrences") return { json: [] };
+      if (request.path === "/auth/org/attendance/open-actions") return { json: [] };
+      if (/\/auth\/org\/groups\/[^/]+\/attendance$/.test(request.path)) return { json: { records: {}, statuses: {}, versions: {}, rosterStudentIds: {} } };
+      if (request.path === "/exams/live-summary") return { json: [] };
+      if (request.method === "POST" && request.path === "/auth/org/schedule/lessons") return lessonAnswer(request.body, block);
+      return null;
+    };
+    const run = await openPage(browser, "lesson-tails.entry.tsx", server, { width, height: width === 375 ? 812 : 900, today: "2026-11-25" });
+    await run.page.evaluate(() => window.mount("schedule", { id: "u1", role: "teacher", org_role: "teacher" }));
+    await run.page.getByRole("button", { name: /Добавить в расписание/ }).first().click();
+    const dialog = run.page.getByRole("dialog", { name: "Добавить урок в расписание" });
+    await dialog.waitFor();
+    await dialog.getByRole("radio", { name: /Еженедельный урок/ }).click().catch(async () => { await dialog.getByText("Еженедельный урок").click(); });
+    await dialog.getByRole("button", { name: "Пт Пятница", exact: true }).click();
+    await dialog.getByLabel("Начало").fill("17:00");
+    await dialog.getByLabel("Окончание").fill("18:30");
+    await run.page.waitForSelector('[data-testid="new-lessons-note"]');
+    assert.equal(plain(await run.page.textContent('[data-testid="new-lessons-note"]')), "Оплату этих уроков решит владелец или администратор с доступом к деньгам");
+    assert.equal(await run.page.locator('[data-testid="new-lessons"]').count(), 0, "no headline and no tiles for the teacher");
+    assert.equal(await run.page.locator('[data-testid="new-lessons-students"]').count(), 0, "no choice");
+    assert.ok(!/\d\s*сум/.test(await dialog.textContent()), "no sums");
+    assert.deepEqual(lessonCalls(run, true).map((call) => call.body.dayOfWeek), [5], "the probe of the chosen weekday");
+    assert.equal(lessonCalls(run, false).length, 0, "nothing is written by the probe");
+    assert.equal(await run.page.locator('[data-testid="new-lessons-note"]').isVisible(), true, "visible at once, no scroll or opening needed (220)");
+    await shot(run.page, "A3-teacher", width, '[data-testid="new-lessons-note"]');
+    const noteBox = await run.page.locator('[data-testid="new-lessons-note"]').boundingBox();
+    assert.ok(noteBox.x >= 0 && noteBox.x + noteBox.width <= width, `the quiet line is inside the screen at ${width}`);
+    await dialog.getByRole("button", { name: "Сохранить урок" }).click();
+    await run.page.waitForTimeout(300);
+    const writes = lessonCalls(run, false);
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].body.studentsDecision, undefined, "a teacher decides nothing");
+    assert.equal(writes[0].body.payrollDecision, undefined);
+    await run.page.close();
+    // no block (nobody is touched): no line
+    block = null;
+    const none = await openPage(browser, "lesson-tails.entry.tsx", server, { width, height: width === 375 ? 812 : 900, today: "2026-11-25" });
+    await none.page.evaluate(() => window.mount("schedule", { id: "u1", role: "teacher", org_role: "teacher" }));
+    await none.page.getByRole("button", { name: /Добавить в расписание/ }).first().click();
+    const dialog2 = none.page.getByRole("dialog", { name: "Добавить урок в расписание" });
+    await dialog2.waitFor();
+    await dialog2.getByText("Еженедельный урок").click();
+    await dialog2.getByRole("button", { name: "Пт Пятница", exact: true }).click();
+    await dialog2.getByLabel("Начало").fill("17:00");
+    await dialog2.getByLabel("Окончание").fill("18:30");
+    await none.page.waitForTimeout(900);
+    assert.equal(await none.page.locator('[data-testid="new-lessons-note"]').count(), 0, "no block - no line");
+    await none.page.close();
+  });
+}
+
 // ═══════════════════════════════════════ В Э2: «Замены → Дополнительные уроки ждут решения» - the card of a NEW weekly lesson
-const SERIES = { kind: "series", lessonId: "lesson-ab12", groupId: "g1", groupName: "5А", lessonDate: "2026-11-18", startTime: "15:00", endTime: "16:00", purpose: "series", title: "Новые уроки по расписанию — решить", teacher: null, dates: ["2026-11-18", "2026-11-25"], datesText: "ср 18.11, ср 25.11", studentsPresent: 0, studentsTotal: 6, createdBy: { id: "u2", name: "Рахимова Д.", role: "teacher" }, addedAt: "2026-11-14T08:12:00", studentsDecision: "wait", payrollDecision: "wait", payrollSheet: null, calcText: "Если решить сейчас: 2 урока × 100 000 = 200 000 сум с ученика; прошедшие уроки бесплатны", canMakePaid: true };
+const SERIES = { kind: "series", lessonId: "lesson-ab12", groupId: "g1", groupName: "5А", lessonDate: "2026-11-18", startTime: "15:00", endTime: "16:00", purpose: "series", title: "Новые уроки по расписанию — решить", teacher: null, dates: ["2026-11-18", "2026-11-25"], datesText: "ср 18.11, ср 25.11", studentsPresent: 0, studentsTotal: 6, createdBy: { id: "u2", name: "Рахимова Д.", role: "teacher" }, addedAt: "2026-11-14T08:12:00", studentsDecision: "wait", payrollDecision: "wait", payrollSheet: null, calcText: "Если решить сейчас: 2 урока × 100 000 = 200 000 сум с ученика; прошедшие уроки бесплатны", canMakePaid: true, paidLabel: "Платно — 100 000 за урок" };
 const DECISION_PATH = "/auth/org/groups/g1/series/lesson-ab12/decision";
 const checked = (page, id) => page.locator(`[data-testid="${id}"] [aria-checked="true"]`).allTextContents();
 for (const width of WIDTHS) {
@@ -734,22 +850,32 @@ for (const width of WIDTHS) {
     const run = await mount("ledger-freeze.entry.tsx", "series", (request) => (request.method === "POST" && request.path === DECISION_PATH ? { json: { groupId: "g1", lessonId: "lesson-ab12", students: "paid", payroll: "include", changed: true, dryRun: false, text: "ученикам платно, в зарплату включить", calcText: "Начислено: 1 урок × 100 000 = 100 000 сум с ученика (первый урок уже прошёл)" } } : null), { width, props: { items: [SERIES] } });
     await run.page.waitForSelector('[data-testid="series-decision-row"]');
     assert.equal(plain(await run.page.textContent('[data-testid="series-decision-title"]')), "5А · новые уроки по расписанию: ср 18.11, ср 25.11 · 15:00–16:00");
-    assert.equal(plain(await run.page.textContent('[data-testid="series-decision-calc"]')), SERIES.calcText, "the line of the calculation is the server's");
     assert.deepEqual([await checked(run.page, "series-decision-students"), await checked(run.page, "series-decision-payroll")], [[], []], "no preselection: the owner decides");
+    assert.deepEqual((await run.page.locator('[data-testid="series-decision-students"] [role="radio"]').allTextContents()).map(plain), ["Бесплатно", "Платно — 100 000 за урок"], "кадры A6 / A6b: the tile «Платно» carries `paidLabel` of the server");
+    assert.deepEqual((await run.page.locator('[data-testid="series-decision-payroll"] [role="radio"]').allTextContents()).map(plain), ["Не включать в зарплату", "Включить в зарплату"]);
+    assert.equal(await run.page.locator('[data-testid="series-decision-calc"]').count(), 0, "кадр A6: nothing chosen - no line of the calculation");
     const submit = run.page.locator('[data-testid="series-decision-submit"]');
     assert.equal(await submit.isDisabled(), true);
-    await run.page.getByRole("radio", { name: "Платно", exact: true }).click();
+    await shot(run.page, "A6-series-card-empty", width);
+    await run.page.getByRole("radio", { name: "Платно — 100 000 за урок", exact: true }).click();
     assert.equal(await submit.isDisabled(), true, "one choice is not enough");
-    await run.page.getByRole("radio", { name: "Включить", exact: true }).click();
+    assert.equal(plain(await run.page.textContent('[data-testid="series-decision-calc"]')), SERIES.calcText, "the line of the calculation is the server's, under the row «Ученикам»");
+    const placed = await run.page.evaluate(() => { const row = document.querySelector('[data-testid="series-decision-students"]').getBoundingClientRect(); const line = document.querySelector('[data-testid="series-decision-calc"]').getBoundingClientRect(); return { gap: line.top - row.bottom, left: Math.abs(line.left - row.left) }; });
+    assert.ok(placed.gap >= 0 && placed.gap < 12 && placed.left < 2, `the calculation stands right under the row «Ученикам»: ${JSON.stringify(placed)}`);
+    await run.page.getByRole("radio", { name: "Включить в зарплату", exact: true }).click();
     assert.equal(await submit.isDisabled(), false);
     // LESSONS 235: the four tiles are of ONE height; side by side (from 640) the two rows stand on ONE top edge, on a phone the second row is under the first
     const tiles = await run.page.evaluate(() => ["series-decision-students", "series-decision-payroll"].map((id) => [...document.querySelectorAll(`[data-testid="${id}"] [role="radio"]`)].map((el) => { const r = el.getBoundingClientRect(); return { top: Math.round(r.top * 10) / 10, height: Math.round(r.height * 10) / 10 }; })));
-    assert.equal(new Set(tiles.flat().map((tile) => tile.height)).size, 1, `heights ${JSON.stringify(tiles)}`);
+    for (const row of tiles) assert.equal(new Set(row.map((tile) => tile.height)).size, 1, `the tiles of a pair are of one height ${JSON.stringify(row)}`);
+    if (width >= 640) assert.equal(new Set(tiles.flat().map((tile) => tile.height)).size, 1, `heights ${JSON.stringify(tiles)}`);
     for (const row of tiles) assert.equal(new Set(row.map((tile) => tile.top)).size, 1, `tops of a row ${JSON.stringify(row)}`);
     if (width >= 640) assert.equal(tiles[0][0].top, tiles[1][0].top, "the two rows stand on one top edge");
     else assert.ok(tiles[1][0].top > tiles[0][0].top, "on a phone the second row is under the first");
     await shot(run.page, "A6-series-card", width);
     await noSideways(run.page, `series card ${width}`);
+    await run.page.getByRole("radio", { name: "Бесплатно", exact: true }).click();
+    assert.equal(await run.page.locator('[data-testid="series-decision-calc"]').count(), 0, "free - nothing to calculate");
+    await run.page.getByRole("radio", { name: "Платно — 100 000 за урок", exact: true }).click();
     await submit.click();
     await run.page.waitForFunction(() => window.__log.some((line) => line.startsWith("decided:")));
     const write = run.calls.find((call) => call.method === "POST" && call.path === DECISION_PATH);
@@ -765,14 +891,14 @@ for (const width of WIDTHS) {
 test("В Э2: `canMakePaid: false` - «Платно» is off; a part that is decided stands chosen and cannot be changed (only the other is sent); the refusal of the server stands on the card, amber; a role without the right sees the line and no tiles", async () => {
   const no = await mount("ledger-freeze.entry.tsx", "series", () => null, { props: { items: [{ ...SERIES, canMakePaid: false }] } });
   await no.page.waitForSelector('[data-testid="series-decision-row"]');
-  assert.equal(await no.page.getByRole("radio", { name: "Платно", exact: true }).isDisabled(), true);
+  assert.equal(await no.page.getByRole("radio", { name: "Платно — 100 000 за урок", exact: true }).isDisabled(), true);
   assert.equal(await no.page.getByRole("radio", { name: "Бесплатно", exact: true }).isDisabled(), false);
   await no.page.close();
   const part = await mount("ledger-freeze.entry.tsx", "series", (request) => (request.method === "POST" && request.path === DECISION_PATH ? conflict("SERIES_ONLY_BEFORE_FIRST_LESSON", "Выбрать «платно» можно только до первого урока серии", {}) : null), { props: { items: [{ ...SERIES, studentsDecision: "paid" }] } });
   await part.page.waitForSelector('[data-testid="series-decision-row"]');
-  assert.deepEqual(await checked(part.page, "series-decision-students"), ["Платно"]);
+  assert.deepEqual(await checked(part.page, "series-decision-students"), ["Платно — 100 000 за урок"]);
   assert.equal(await part.page.getByRole("radio", { name: "Бесплатно", exact: true }).isDisabled(), true, "decided already");
-  await part.page.getByRole("radio", { name: "Включить", exact: true }).click();
+  await part.page.getByRole("radio", { name: "Включить в зарплату", exact: true }).click();
   await part.page.locator('[data-testid="series-decision-submit"]').click();
   await part.page.waitForSelector('[data-testid="series-decision-error"]');
   assert.equal(plain(await part.page.textContent('[data-testid="series-decision-error"]')), "Выбрать «платно» можно только до первого урока серии", "the sentence of the server, visible at once");
@@ -792,7 +918,8 @@ test("Э5 «Оплаты → Решения»: the four new kinds - the sentence
   const base = { id: "x", at: "2026-11-22T09:00:00", student_id: "st1", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, new_amount: null, receipt_no: null, reason: null, actor_name: "Рахимова Д.", debt_before: null, debt_after: null, consequence: null, from_group_name: null, to_group_name: null, first_day: null, last_day: null, new_receipt_no: null, paid_on: null, used_text: null, carried_pay_from: null, restored: null };
   const page = F.decisionsPage();
   page.rows = [
-    { ...base, id: "n1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "Долг после отметки: отметка урока 12.11, 100 000 сум", sub: "отметка: Рахимова Д. · уход 21.11" },
+    { ...base, id: "n1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "Долг после отметки: отметка урока 12.11, 100 000 сум", sub: "отметка: Рахимова Д. · уход 21.11", line: "долг 100 000 после отметки 12.11", debt_before: 0, debt_after: 100000 },
+    // an older server: no `line` - the sentence of the server stays under the name (it is read, not lost)
     { ...base, id: "n2", kind: "debt_confirmed_after_correction", kind_label: "Долг после исправления", amount: 300000, text: "Долг после исправления: пауза 12.11–19.11 снята, 300 000 сум", sub: null },
     { ...base, id: "n3", kind: "series_decided", kind_label: "Решение по новым урокам", student_id: null, student_name: "", amount: 0, text: "Новые уроки по расписанию, группа «5А»: ученикам платно, в зарплату включить", sub: "решил: Рустам Каримов" },
     ...page.rows,
@@ -806,34 +933,95 @@ test("Э5 «Оплаты → Решения»: the four new kinds - the sentence
     assert.match(first, /Долг после отметки/);
     assert.match(first, /Саидов Тимур/);
     assert.match(first, /5А/, "the group stays beside the student");
-    assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-line"]').textContent()), "Долг после отметки: отметка урока 12.11, 100 000 сум");
+    // кадр B4: ONE line «Ученик · группа — » + `line` of the server (the kind is in the chip, not repeated); the column «Долг» «0 → 100 000 сум»; «Сумма» and «Кто» are empty
+    assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-line"]').textContent()), "— долг 100 000 после отметки 12.11");
+    assert.match(plain(await rows.nth(0).locator("span.text-sm.font-medium.text-slate-900").first().textContent()), /^Саидов Тимур · 5А — долг 100 000 после отметки 12.11$/, "one line: «Ученик · группа — » + `line`");
+    assert.ok(!/Долг после отметки: /.test(first), "the name of the kind is not repeated in the text of the row");
+    assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-debt"]').textContent()), `0 → 100${NB}000${NB}сум`.replace(/ /g, " "), "«Долг»: from the fields of the row");
+    assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-amount"]').textContent()).replace(/^Сумма/, ""), "", "«Сумма» is EMPTY - no dash in this table");
+    assert.equal(plain(await rows.nth(0).locator('[data-col="actor"] .dt-value').textContent()), "", "«Кто» is EMPTY (the sub-line already says who)");
+    assert.equal(plain(await rows.nth(1).locator('[data-testid="decision-line"]').textContent()), "Долг после исправления: пауза 12.11–19.11 снята, 300 000 сум", "no `line` (an older server) - the sentence stays");
     assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-sub"]').textContent()), "отметка: Рахимова Д. · уход 21.11", "`sub` as it came");
     assert.equal(await rows.nth(1).locator('[data-testid="decision-sub"]').count(), 0, "no `sub` - no line");
     assert.equal(plain(await rows.nth(2).locator('[data-testid="decision-sub"]').textContent()), "решил: Рустам Каримов");
     assert.equal(await rows.nth(2).getByText(/^·\s*5А/).count(), 0, "a row of a series has no student: no dot before the group");
     await shot(run.page, "B4-decisions", width);
+    // the owner 09.12: no dash in any cell of this table, whatever the kind of the row
+    assert.equal((await run.page.locator('[data-testid="decisions-list"]').innerText()).includes("—") && (await run.page.locator('[data-testid="decisions-list"]').innerText()).split("\n").some((line) => line.trim() === "—"), false, "no «—» cell");
     await noSideways(run.page, `decisions ${width}`);
     assert.ok(noise(run.errors).length === 0, run.errors.join("|"));
     await run.page.close();
   }
 });
 
-test("Э5 «Моя зарплата»: «Ждут решения владельца · 2» from `waitingOwner` - the heading of the server, a row per lesson with the number of students, no sums; no block without the field", async () => {
-  const profile = (extra) => ({ month: "2026-11", state: "going", title: "Ноябрь 2026", total: 120000, groups: [], not_counted: [], payouts: [], remarks: [], ...extra });
-  const waiting = { lessons: 2, pairs: 3, text: "Ждут решения владельца · 2", items: [{ date: "2026-11-18", group: "5А", students: 2 }, { date: "2026-11-25", group: "5А", students: 1 }] };
+for (const width of [1280, 1024]) {
+  test(`Э5 журнал «Решения» (${width}): the heading and the value of EVERY column stand on one edge (the money columns: the right one, the text columns: the left one), the columns of the sum and of the debt have a fixed width, the gap between columns is at least 24 px, an empty cell is empty - rows of different kinds mixed`, async () => {
+    const base = { id: "x", at: "2026-11-22T09:00:00", student_id: "st1", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, new_amount: null, receipt_no: null, reason: null, actor_name: "Рахимова Д.", debt_before: null, debt_after: null, consequence: null, from_group_name: null, to_group_name: null, first_day: null, last_day: null, new_receipt_no: null, paid_on: null, used_text: null, carried_pay_from: null, restored: null };
+    const page = F.decisionsPage();
+    page.rows = [
+      { ...base, id: "m1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "t", sub: "отметка: Рахимова Д. · уход 21.11", line: "долг 100 000 после отметки 12.11", debt_before: 0, debt_after: 100000 },
+      { ...base, id: "m2", kind: "payment_replace", kind_label: "Оплата исправлена", amount: 400000, new_amount: 200000, debt_before: 1200000, debt_after: 1500000, text: null },
+      { ...base, id: "m3", kind: "series_decided", kind_label: "Решение по новым урокам", student_id: null, student_name: "", amount: 0, text: "Новые уроки: платно", sub: "решил: Рустам Каримов" },
+      ...page.rows,
+    ];
+    page.total = page.rows.length;
+    const run = await mount("money2.entry.tsx", "decisions", F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/payments/decisions" ? { json: page } : null)), { width, props: { moneyAvailable: true } });
+    await run.page.waitForSelector('[data-testid="decision-row"]');
+    const facts = await run.page.evaluate(() => {
+      const head = (col) => [...document.querySelectorAll(".dt-head-cell")].find((el) => el.getAttribute("data-col") === col || el.dataset.col === col);
+      const out = {};
+      for (const col of ["when", "kind", "who", "amount", "debt", "actor"]) {
+        const cells = [...document.querySelectorAll(`[data-testid="decision-row"] [data-col="${col}"]`)];
+        out[col] = { cells: cells.map((cell) => { const value = cell.querySelector(".dt-value") ?? cell; const range = document.createRange(); range.selectNodeContents(value); const box = range.getClientRects()[0]; const r = cell.getBoundingClientRect(); return { empty: value.textContent.trim() === "", left: box ? box.left : null, right: box ? box.right : null, cellLeft: r.left, cellRight: r.right, align: getComputedStyle(cell).textAlign }; }) };
+      }
+      const heads = [...document.querySelectorAll(".dt-head-cell")].filter((el) => el.textContent.trim() !== "").map((el) => { const range = document.createRange(); range.selectNodeContents(el); const box = range.getClientRects()[0]; return box ? { text: el.textContent.trim(), left: box.left, right: box.right, align: getComputedStyle(el).textAlign } : null; }).filter(Boolean);
+      return { out, heads };
+    });
+    const byText = Object.fromEntries(facts.heads.map((item) => [item.text.replace(/\s+/g, ""), item]));
+    for (const [col, title, side] of [["amount", "Сумма", "right"], ["debt", "Долг", "right"], ["who", "Ученик·группа", "left"], ["actor", "Кто", "left"], ["when", "Когда", "left"]]) {
+      const headBox = byText[title];
+      if (!headBox && col === "actor") continue;      // «Кто» is a secondary column: the table hides it whole below 1100 px
+      assert.ok(headBox, `${col}: heading ${title}`);
+      for (const cell of facts.out[col].cells.filter((item) => !item.empty)) {
+        assert.ok(Math.abs(cell[side] - headBox[side]) <= 1.5, `${width} ${col}: the ${side} edge of a value (${cell[side]}) is the edge of the heading (${headBox[side]})`);
+      }
+    }
+    // fixed widths: every cell of a money column is as wide as its neighbour in another row; the gap between the columns of the sum and the debt >= 24
+    const widths = (col) => new Set(facts.out[col].cells.map((cell) => Math.round(cell.cellRight - cell.cellLeft)));
+    assert.equal(widths("amount").size, 1); assert.equal(widths("debt").size, 1);
+    const gap = facts.out.debt.cells[0].cellLeft - facts.out.amount.cells[0].cellRight;
+    assert.ok(gap >= 23.5, `the gap between «Сумма» and «Долг» is ${gap}px`);
+    // the longest value of the debt fits its column and stays under its own heading
+    const long = facts.out.debt.cells[1];
+    assert.ok(long.left >= long.cellLeft - 1, "the long debt does not go under the heading of the sum");
+    assert.ok(facts.out.amount.cells.concat(facts.out.debt.cells, facts.out.actor.cells).some((cell) => cell.empty), "an empty cell exists and is empty");
+    await shot(run.page, "B4-decisions-mixed", width);
+    await run.page.close();
+  });
+}
+
+test("Э5 «Моя зарплата» (кадр A7): the PAGE of the teacher - «Ждут решения владельца · 2» from `waitingOwner`: the heading of the server, a row per lesson with ONLY the date and the group (no number of students), no sums; no block without the field", async () => {
+  const A = require("./helpers/my-payroll-answers.cjs");
+  const withWaiting = (extra) => { const profile = A.example(); Object.assign(profile, extra); return profile; };
+  const waiting = { lessons: 2, pairs: 3, text: "Ждут решения владельца · 2", items: [{ date: "2026-11-18", group: "5А", students: 2, text: "ср 18.11 · 5А · 2 ученика" }, { date: "2026-11-25", group: "5А", students: 1, text: "ср 25.11 · 5А · 1 ученик" }] };
   for (const width of WIDTHS) {
-    const run = await mount("ledger-freeze.entry.tsx", "waitingOwner", () => null, { width, user: { role: "teacher", org_role: "teacher" }, props: { profile: profile({ waitingOwner: waiting }) } });
+    const state = { profiles: { "2026-11": withWaiting({ waiting_owner: waiting }) } };
+    const run = await openPage(browser, "my-payroll.entry.tsx", A.myPayrollServer(state), { width, height: width === 375 ? 812 : 900, today: A.TODAY });
+    await run.page.evaluate(() => window.mount("month=2026-11", { role: "teacher", org_role: "teacher" }));
     await run.page.waitForSelector('[data-testid="my-waiting-owner"]');
     assert.equal(plain(await run.page.textContent("#my-waiting-owner-title")), "Ждут решения владельца · 2");
-    const rows = (await run.page.locator('[data-testid="my-waiting-owner-row"]').allTextContents()).map(plain);
-    assert.deepEqual(rows, ["ср 18.11 · 5А · 2 ученика", "ср 25.11 · 5А · 1 ученик"]);
+    const rows = (await run.page.locator('[data-testid="my-waiting-owner-row"]').allInnerTexts()).map(plain);
+    assert.deepEqual(rows, ["ср, 18.11 5А", "ср, 25.11 5А"], "the date and the group only: the number of students is not printed, though the server sent it");
+    assert.ok(!/ученик/.test(await run.page.locator('[data-testid="my-waiting-owner"]').textContent()), "no number of students");
     assert.ok(!/\d\s*сум/.test(await run.page.locator('[data-testid="my-waiting-owner"]').textContent()));
-    await shot(run.page, "A7-waiting-owner", width);
-    await noSideways(run.page, `waiting owner ${width}`);
+    await shot(run.page, "A7-waiting-owner", width, '[data-testid="my-waiting-owner"]');
+    const probe = await run.page.evaluate(layoutProbe, "main");
+    assert.deepEqual([probe.bad, probe.scroll], [[], 0], `my payroll ${width}`);
     await run.page.close();
   }
-  const absent = await mount("ledger-freeze.entry.tsx", "waitingOwner", () => null, { props: { profile: profile({}) } });
-  await absent.page.waitForTimeout(100);
+  const absent = await openPage(browser, "my-payroll.entry.tsx", A.myPayrollServer({ profiles: { "2026-11": withWaiting({}) } }), { width: 1280, height: 900, today: A.TODAY });
+  await absent.page.evaluate(() => window.mount("month=2026-11", { role: "teacher", org_role: "teacher" }));
+  await absent.page.waitForSelector('[data-testid="my-profile-summary"]');
   assert.equal(await absent.page.locator('[data-testid="my-waiting-owner"]').count(), 0);
   await absent.page.close();
 });

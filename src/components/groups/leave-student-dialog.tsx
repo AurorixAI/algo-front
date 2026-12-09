@@ -97,8 +97,8 @@ export function LeaveStudentDialog({
     >
       <div className="space-y-3 pb-2">
         {notMarked && <LessonNotMarkedNotice value={notMarked} />}
-        <SettleStatus loading={settle.loading} failure={settle.failure} onRetry={settle.reload} />
-        {settle.preview && !legacy && (
+        {!notMarked && <SettleStatus loading={settle.loading} failure={settle.failure} onRetry={settle.reload} />}
+        {settle.preview && !legacy && !notMarked && (
           <SettleBlock preview={settle.preview} choices={settle.choices} onChoice={settle.setChoice} disabled={busy} showGroup={settle.preview.memberships.length > 1} />
         )}
         {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}

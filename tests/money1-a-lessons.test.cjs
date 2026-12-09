@@ -205,7 +205,7 @@ test("the decision on an excuse: ONE excuse asks the dry run and its button wait
   assert.match(dialog, /const single = target && target\.items\.length === 1 \? target\.items\[0\] : null;/);
   assert.match(dialog, /const moneyReady = !single \|\| effectsAllowConfirm\(preview\);/);
   assert.match(dialog, /const canSubmit = canSubmitExcuseDecision\(noteMode, note, busy\) && moneyReady;/);
-  assert.match(dialog, /\{single && <MoneyEffectsBlock preview=\{preview\} onRetry=\{retry\} className="mt-3" \/>\}/);
+  assert.match(dialog, /\{single && <MoneyEffectsBlock preview=\{preview\} onRetry=\{retry\} className="mt-3" variant=\{gate\.issued \? "quiet" : undefined\} \/>\}/);
   const q = XD.resetDecisionQuestion(["Иванов Иван: занятие вернётся в пакет", "Изменится ведомость: Каримова К., октябрь 2026"]);
   assert.equal(q.title, "Сбросить решение по пропуску?");
   assert.equal(q.confirmLabel, "Сбросить решение");
