@@ -10,7 +10,7 @@ type Draft = Omit<WeeklyDraft, "startTime" | "endTime" | "validFrom">;
 /**
  * LEDGER-FREEZE В: the probes of ALL the chosen weekdays (`probeWeeklyLessons`: the server writes nothing and answers the block of the new lessons), asked once the form stands still (400 ms) - the one place for the window of the
  * owner / administrator (`AddLessonDialog`) and the window of the teacher.  `key` is the JSON of the slots while the form is ready to be probed, `null` while it is not (no days, a problem in the form, the window closed): nothing is asked and the
- * old answer is dropped.  A newer key makes an older answer void.  `onReady` gets the answer that is still the latest one.  The retry asks again with the same slots.
+ * old answer is dropped.  A newer key makes an older answer void.  `onReady` gets the answer that is still the latest one.  A refused day is in `failed` and holds nothing.
  */
 export function useWeeklyProbe({ key, groupId, slots, draft, onReady }: {
   key: string | null;
@@ -20,7 +20,6 @@ export function useWeeklyProbe({ key, groupId, slots, draft, onReady }: {
   onReady?: (result: WeeklyProbeResult) => void;
 }) {
   const [probe, setProbe] = useState<{ key: string; status: "loading" | "ready"; result: WeeklyProbeResult | null } | null>(null);
-  const [nonce, setNonce] = useState(0);
   const sequence = useRef(createRequestSequence());
   const latest = useRef({ slots, draft, onReady });
   latest.current = { slots, draft, onReady };
@@ -37,7 +36,7 @@ export function useWeeklyProbe({ key, groupId, slots, draft, onReady }: {
       });
     }, 400);
     return () => { clearTimeout(timer); sequence.current.next(); };
-  }, [key, nonce, groupId]);
+  }, [key, groupId]);
 
   const current = probe && probe.key === key ? probe : null;
   const result = current?.status === "ready" ? current.result : null;
@@ -45,11 +44,10 @@ export function useWeeklyProbe({ key, groupId, slots, draft, onReady }: {
   return {
     result,
     failed,
-    /** The rows of the block: nothing while a day is refused (one problem at a time). */
-    rows: result && failed.length === 0 ? result.probes.flatMap((item) => (item.block ? [{ day: item.day, block: item.block }] : [])) : [],
+    /** The rows of the block: the days whose probe passed (a refused day holds nobody: the save names it, as before). */
+    rows: result ? result.probes.flatMap((item) => (item.block ? [{ day: item.day, block: item.block }] : [])) : [],
     pending: key !== null && current !== null && current.status === "loading",
-    /** The save must wait: the probe is not answered yet or some day is refused. */
-    off: key !== null && (current === null || current.status === "loading" || failed.length > 0),
-    retry: () => setNonce((value) => value + 1),
+    /** The save must wait only while the probe is not answered yet; a refused day does not switch it off (the write says its own refusal). */
+    off: key !== null && (current === null || current.status === "loading"),
   };
 }

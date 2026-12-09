@@ -866,23 +866,23 @@ for (const width of WIDTHS) {
   });
 }
 
-test("В Э1: a refusal of ANY weekday at the probe - nothing is written, the refused day is named at once and the save stays off; fixing the day lets it go", async () => {
-  let busy = true;
+test("В Э1: the probe of ONE weekday is refused (the teacher is busy) - the block shows the other days, the save stays ON, the save writes both days and names the refused one; the refused day stays chosen", async () => {
   const run = await mount("ledger-freeze.entry.tsx", "addLesson", (request) => {
     if (request.method !== "POST" || request.path !== "/auth/org/schedule/lessons") return null;
-    if (request.body.dayOfWeek === 5 && busy) return conflict("TEACHER_BUSY", "x", { conflicts: [], total: 0 });
+    if (request.body.dayOfWeek === 5) return conflict("TEACHER_BUSY", "x", { conflicts: [], total: 0 });
     return lessonAnswer(request.body, BLOCK);
   }, { ...futureOnly });
   const dialog = await fillLesson(run.page, [3, 5]);
-  await run.page.waitForSelector('[data-testid="weekly-add-probe-refused"]');
-  assert.match(plain(await run.page.textContent('[data-testid="weekly-add-probe-refused"]')), /Не добавлено: Пт — преподаватель занят/);
-  assert.equal(await dialog.getByRole("button", { name: "Сохранить урок" }).isDisabled(), true);
-  assert.equal(await run.page.locator('[data-testid="new-lessons"]').count(), 0, "one problem at a time: the block of the other days waits for the fix");
-  assert.equal(lessonCalls(run, false).length, 0, "nothing is written");
-  busy = false;
-  await run.page.locator('[data-testid="weekly-add-probe-retry"]').click();
   await run.page.waitForSelector('[data-testid="new-lessons"]');
-  assert.equal(await dialog.getByRole("button", { name: "Сохранить урок" }).isDisabled(), false);
+  assert.equal(await run.page.locator('[data-testid="weekly-add-probe-refused"]').count(), 0, "no second message before the save: the save names the refused day");
+  assert.ok((await run.page.locator('[data-testid="new-lessons-row"]').allTextContents()).map(plain).length > 0, "the block of the day that passed is shown");
+  assert.equal(await dialog.getByRole("button", { name: "Сохранить урок" }).isDisabled(), false, "a refused probe of one day does not switch the save off");
+  assert.equal(lessonCalls(run, false).length, 0, "nothing is written before the click");
+  await dialog.getByRole("button", { name: "Сохранить урок" }).click();
+  await run.page.waitForSelector('[data-testid="weekly-add-error"]');
+  const text = plain(await run.page.textContent('[data-testid="weekly-add-error"]'));
+  assert.match(text, /Ср добавлен, Пт — преподаватель занят/, text);
+  assert.deepEqual(lessonCalls(run, false).map((call) => call.body.dayOfWeek), [3, 5], "both days are tried: the day that passed is written, the refused one is named");
   await run.page.close();
 });
 

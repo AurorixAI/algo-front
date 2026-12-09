@@ -88,7 +88,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
   const sending = useRef(false);       // a second submit in the same tick (double click, Enter + click) sees the state of the first one: the state alone is not read yet
   const [error, setError] = useState<string | null>(null);
   const [details, setDetails] = useState<string[]>([]);
-  // LEDGER-FREEZE В: the probes of ALL weekdays (what the new lessons do to the months that are already running) come before any write; the choice is ONE pair for the window
+  // LEDGER-FREEZE В: the probes of ALL weekdays (what the new lessons do to the months that are already running) come before the writes; the choice is ONE pair for the window
   const [seriesChoice, setSeriesChoice] = useState<SeriesChoice>(SAFE_SERIES_CHOICE);
   const choiceTouched = useRef(false);
 
@@ -154,7 +154,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
   const blocking = timeProblem || pastOneOff || dateProblem || overlaps.length > 0;
   const blockingButton = timeProblemsShown.length > 0 || pastOneOff || dateProblem || overlaps.length > 0;
 
-  // LEDGER-FREEZE В: the probe of every chosen weekday, asked once the form stands still; a refusal of ANY day means nothing is written (the person fixes the days first)
+  // LEDGER-FREEZE В: the probe of every chosen weekday, asked once the form stands still; a day whose probe is refused does not hold the others: the block shows the days that passed, the save writes every day and names the refused one (partial save)
   const probeKey = open && scope === "recurring" && slots.length > 0 && !blocking ? JSON.stringify(slots) : null;
   const probe = useWeeklyProbe({
     key: probeKey, groupId: group.id, slots, draft: value,
@@ -163,7 +163,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
       if (first && !choiceTouched.current) setSeriesChoice({ students: first.studentsDefault, payroll: first.payrollDefault });
     },
   });
-  const { rows: probeRows, failed: probeFailed, pending: probePending, off: probeOff } = probe;
+  const { rows: probeRows, pending: probePending, off: probeOff } = probe;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -267,13 +267,6 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
         />
 
         {probeRows.length > 0 && <NewLessonsFields rows={probeRows} choice={seriesChoice} onChoice={(next) => { choiceTouched.current = true; setSeriesChoice(next); }} disabled={busy} idPrefix="weekly-add" />}
-        {probeFailed.length > 0 && (
-          <div role="alert" data-testid="weekly-add-probe-refused" className="space-y-1.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
-            <p className="flex items-start gap-2 font-semibold"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{weeklyResultText([], probeFailed)}</span></p>
-            {probeFailed.map((item) => <p key={item.day} className="pl-6 font-normal leading-relaxed">{item.detail.startsWith(`${dayShort(item.day)}:`) ? item.detail : `${dayShort(item.day)}: ${item.detail}`}</p>)}
-            <button type="button" onClick={probe.retry} data-testid="weekly-add-probe-retry" className="ml-6 min-h-8 text-xs font-semibold underline">Проверить ещё раз</button>
-          </div>
-        )}
         {overlaps.map((item) => item.lesson && <OverlapNote key={item.day} lesson={item.lesson} day={byDay ? item.day : undefined} />)}
         {timeProblemsShown.map((item) => <Problem key={item.day}>{item.text}</Problem>)}
         {pastOneOff && <Problem>{pastOneOff}</Problem>}
