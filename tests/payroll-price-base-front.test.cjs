@@ -10,6 +10,7 @@ const fs = require("node:fs");
 const { start, plain, conflict, root } = require("./helpers/money1-v.cjs");
 const { openPage } = require("./helpers/dom-page.cjs");
 const { layoutProbe } = require("./helpers/layout-probe.cjs");
+const { assertButtonsFit } = require("./helpers/button-fit.cjs");
 const { answer, payrollServer } = require("./helpers/payroll-basis-answers.cjs");
 const A = require("./helpers/my-payroll-answers.cjs");
 const { deferred } = require("./helpers/dom-answers.cjs");
@@ -236,6 +237,7 @@ for (const width of WIDTHS) {
     assert.ok(Math.abs(chosen[0] - chosen[1]) <= 1, `the cards stay of one height after the block (${chosen})`);
     await shot(run.page, "P2-group", width);
     await noSideways(run.page, `window ${width}`, '[role="dialog"]');
+    await assertButtonsFit(run.page, `Э1 (fix-stage) окно «От какой цены» ${width}: «Изменить с 1 января» is read whole`);
     await noDashStarts(run.page, '[role="dialog"] [data-testid="price-base-preview"] p, [role="dialog"] [data-testid="price-base-intro"], [role="dialog"] [data-choice-card] span');
     // the write carries what the owner SAW
     await submit.click();

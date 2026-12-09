@@ -63,6 +63,18 @@ async function checkPlate(page, win, variant, state) {
     assert.equal(await plate.getByRole("link").count(), 0, "no link without can_reopen");
   }
   assert.equal(await dialog.getByRole("button", { name: "Переоткрыть месяц" }).count(), 0, "no button of reopening in the window");
+  // fix-stage Э4: the plate and its link are IN VIEW the moment the plate appears - inside the visible part of the scrolling body of the window, with no scroll by the person (the test scrolls nothing)
+  const view = await page.evaluate(() => {
+    const plateBox = document.querySelector('[data-testid="closed-month-notice"]').getBoundingClientRect();
+    const linkEl = document.querySelector('[data-testid="closed-month-open-sheet"]');
+    const bodyBox = document.querySelector('[role="dialog"] [data-modal-part="body"]').getBoundingClientRect();
+    const footerEl = document.querySelector('[role="dialog"] [data-modal-part="footer"]');
+    const floor = Math.min(bodyBox.bottom, footerEl ? footerEl.getBoundingClientRect().top : bodyBox.bottom, innerHeight);
+    const last = (linkEl ? linkEl : document.querySelector('[data-testid="closed-month-message"]')).getBoundingClientRect();
+    return { plateTop: plateBox.top, plateBottom: plateBox.bottom, lastTop: last.top, lastBottom: last.bottom, top: bodyBox.top, floor };
+  });
+  assert.ok(view.lastBottom <= view.floor + 0.5 && view.lastTop >= view.top - 0.5, `${win.name} ${state}: the last line of the plate (${variant.canReopen ? "the link" : "the text"}) is in the visible part of the window ${JSON.stringify(view)}`);
+  assert.ok(view.plateBottom <= view.floor + 0.5, `${win.name} ${state}: the whole plate ends above the buttons ${JSON.stringify(view)}`);
   // the probe and the save show the same lines under the fields: the line about the pay of the teacher is in neither
   assert.equal(await dialog.locator('[data-testid="teacher-share-text"]').count(), 0, `${win.name} ${state}: the line about the pay of the teacher is not shown`);
   if (win.mount === "groupLessonType") {

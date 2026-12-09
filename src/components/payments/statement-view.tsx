@@ -8,6 +8,7 @@ import { AlertCircle, ArrowLeft, ArrowLeftRight, Ban, CalendarDays, ChevronLeft,
 import { orgApi } from "@/lib/api";
 import { referencesOf } from "@/lib/paytails-contract";
 import { saveBlobAs } from "@/lib/download";
+import { tidyMoneyText } from "@/lib/money-format";
 import { formatBusinessDate, shiftMonthKey } from "@/lib/business-time";
 import {
   formatDateRu,
@@ -670,7 +671,7 @@ function StatementRowItem({ entry, menu, extra }: { entry: StatementEntry; menu:
               {entry.title}
               {entry.tag && <span data-testid="statement-row-tag" className="ml-1.5 inline-block rounded-md border border-slate-200 bg-slate-50 px-1.5 py-px align-middle text-xs font-semibold text-slate-600">{entry.tag}</span>}
             </p>
-            {entry.sub && <p className="break-words text-xs text-slate-500">{entry.sub}</p>}
+            {entry.sub && <p className="break-words text-xs text-slate-500">{tidyMoneyText(entry.sub)}</p>}
             {entry.replaced && <p className="text-xs font-medium text-amber-800">{entry.replaced}</p>}
             {entry.allocations.length > 0 && (
               <ul aria-label="Куда пошли деньги" className="mt-1 space-y-px border-l-2 border-slate-100 pl-2.5 text-xs text-slate-600">

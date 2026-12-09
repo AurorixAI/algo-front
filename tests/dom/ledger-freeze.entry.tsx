@@ -10,6 +10,7 @@ import { IssuedDebtBlock } from "@/components/money/issued-debt-block";
 import { issuedOf } from "@/lib/issued-debt";
 import { StudentProfileView } from "@/components/students/student-profile-view";
 import { GroupDetailView } from "@/components/groups/group-detail-view";
+import { GroupScheduleOverview } from "@/components/groups/group-schedule-overview";
 import { useToast } from "@/components/ui/toast";
 import { useAuthStore } from "@/lib/store";
 
@@ -54,6 +55,9 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
     case "groupPage":
       w.__params = { id: props.id };
       root.render(<GroupDetailView workspace="owner" />);
+      break;
+    case "scheduleHost":
+      root.render(<div className="mx-auto max-w-[960px] p-4"><GroupScheduleOverview groupId="g1" groupName="7-А Алгебра" viewerRole="owner" teacherAssigned /></div>);
       break;
     case "issuedBlock":
       root.render(<div className="mx-auto max-w-[520px] p-4">{issuedOf(props.block) ? <IssuedDebtBlock block={issuedOf(props.block)!} /> : null}</div>);

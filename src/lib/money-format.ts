@@ -28,7 +28,7 @@ export function formatMoneyInput(value: number | null | undefined): string {
 
 /**
  * Re-audit В5 / §5.1-четв: a sentence that came from the SERVER (or was put together out of pieces) is written with ordinary spaces, so «360 000 сум» could break between «360» and «000».  ONE function for every screen:
- * a space inside a run of digit groups («1 200 000»), before «сум» and between a surname and its initial («Мирзаева Л.») becomes non-breaking.  Nothing else is touched, and a text without such places is returned as is.
+ * a space inside a run of digit groups («1 200 000»), before «сум», around the «×» between two numbers («3 × 89 000») and between a surname and its initial («Мирзаева Л.») becomes non-breaking.  Nothing else is touched, and a text without such places is returned as is.
  */
 export function tidyMoneyText<T extends string | null | undefined>(text: T): T {
   if (typeof text !== "string" || text === "") return text;
@@ -36,6 +36,8 @@ export function tidyMoneyText<T extends string | null | undefined>(text: T): T {
     .replace(/(\d) (?=\d{3}(?!\d))/g, `$1${NBSP}`)
     .replace(/(\d)[ \u202f](?=сум)/g, `$1${NBSP}`)
     .replace(/(\d)\u202f(?=\d{3}(?!\d))/g, `$1${NBSP}`)
-    .replace(/([А-ЯЁ][а-яё]+) (?=[А-ЯЁ]\.)/g, `$1${NBSP}`);
+    .replace(/([А-ЯЁ][а-яё]+) (?=[А-ЯЁ]\.)/g, `$1${NBSP}`)
+    // fix-stage Э3: «3 × 89 000» is one piece (lessons × price) - a line may break between the dates, never inside it
+    .replace(/(\d) × (?=\d)/g, `$1${NBSP}×${NBSP}`);
   return tidy as T;
 }
