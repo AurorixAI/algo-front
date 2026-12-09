@@ -575,8 +575,8 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
         siblings={templates ?? []}
         onClose={() => setAddOpen(false)}
         onAdded={({ text, notices, closed }) => {
-          if (closed) setAddOpen(false);
-          showToast(text, "success", notices);
+          // fix-stage Э2: the toast is for the window that is DONE; a window that stays open (some weekdays refused) says the same in its own plaque, and a toast over the button «Сохранить урок» would cover it on a phone
+          if (closed) { setAddOpen(false); showToast(text, "success", notices); }
           void loadSchedule();
           void loadTemplates(); // also after a partial save: the dialog stays open and must see what was just added
         }}

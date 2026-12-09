@@ -88,6 +88,9 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
   const sending = useRef(false);       // a second submit in the same tick (double click, Enter + click) sees the state of the first one: the state alone is not read yet
   const [error, setError] = useState<string | null>(null);
   const [details, setDetails] = useState<string[]>([]);
+  const errorBox = useRef<HTMLDivElement | null>(null);
+  // fix-stage Э2 (220): the outcome of the save stands where the person looks - the window scrolls to the plaque the moment it appears (the last block of a long form on a phone)
+  useEffect(() => { if (error) errorBox.current?.scrollIntoView({ block: "nearest" }); }, [error, details]);
   // LEDGER-FREEZE В: the probes of ALL weekdays (what the new lessons do to the months that are already running) come before the writes; the choice is ONE pair for the window
   const [seriesChoice, setSeriesChoice] = useState<SeriesChoice>(SAFE_SERIES_CHOICE);
   const choiceTouched = useRef(false);
@@ -199,6 +202,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
       setDetails([
         ...(result.decided.length > 0 ? [`${dayList(result.decided)} — записано: ${choiceWords(seriesChoice)}`] : []),
         ...failed.map((item) => item.detail.startsWith(`${dayShort(item.day)}:`) ? item.detail : `${dayShort(item.day)}: ${item.detail}`),
+        ...result.notices, // the notes of the saved days (a busy room) stand in the window: no toast is shown while it stays open
       ]);
       applyDays(failed.map((item) => item.day));
       if (result.added.length > 0) onAdded({ text: `${dayList(result.added)} — добавлено`, notices: result.notices, closed: false });
@@ -273,7 +277,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
         {shifted && <ShiftedDayNote shifted={shifted} />}
         {dateProblem && <Problem>{dateProblem}</Problem>}
         {error && (
-          <div role="alert" data-testid="weekly-add-error" className="space-y-1.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+          <div ref={errorBox} role="alert" data-testid="weekly-add-error" className="space-y-1.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
             <p className="flex items-start gap-2 font-semibold"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{error}</span></p>
             {details.map((line) => <p key={line} className="pl-6 font-normal leading-relaxed">{line}</p>)}
           </div>
