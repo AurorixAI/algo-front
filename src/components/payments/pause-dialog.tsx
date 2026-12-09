@@ -352,10 +352,10 @@ export function PauseDialog({
         </div>
         {errorNode}
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button type="button" onClick={() => void finish()} disabled={busy || actPreview?.status === "loading" || blocked} loading={busy} variant="primary" size="md" data-testid="pause-act-confirm" className="w-full sm:w-auto">
+          <Button type="button" onClick={() => void finish()} disabled={busy || actPreview?.status === "loading" || blocked} loading={busy} variant="primary" size="md" data-testid="pause-act-confirm" className="w-full max-md:min-h-[44px] sm:w-auto">
             {actGate.label(action === "end" ? PAUSE_END_CONFIRM_LABEL : voidLabelOf(pause))}
           </Button>
-          <Button type="button" onClick={backFromAction} disabled={busy} variant="secondary" size="md" data-testid="pause-act-back" className="w-full sm:w-auto">Назад</Button>
+          <Button type="button" onClick={backFromAction} disabled={busy} variant="secondary" size="md" data-testid="pause-act-back" className="w-full max-md:min-h-[44px] sm:w-auto">Назад</Button>
         </div>
       </li>
     );
@@ -374,8 +374,8 @@ export function PauseDialog({
         {pause.reason && <p className="mt-1 text-xs text-slate-600" data-testid="pause-reason">{pause.reason}</p>}
         {locked && pause.days_locked_text && <p className="mt-1 text-xs text-slate-600" data-testid="pause-locked-text">{pause.days_locked_text}</p>}
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          {canEnd && <Button type="button" variant="primary" size="md" data-testid="pause-end" className="w-full sm:w-auto" onClick={() => startAction(pause, "end")} aria-label={nameWithDates(PAUSE_END_LABEL, pause)}>{PAUSE_END_LABEL}</Button>}
-          <Button type="button" variant="secondary" size="md" data-testid="pause-void" className="w-full sm:w-auto" onClick={() => startAction(pause, "cancel")} aria-label={nameWithDates(voidLabelOf(pause), pause)}>{voidLabelOf(pause)}</Button>
+          {canEnd && <Button type="button" variant="primary" size="md" data-testid="pause-end" className="w-full max-md:min-h-[44px] sm:w-auto" onClick={() => startAction(pause, "end")} aria-label={nameWithDates(PAUSE_END_LABEL, pause)}>{PAUSE_END_LABEL}</Button>}
+          <Button type="button" variant="secondary" size="md" data-testid="pause-void" className="w-full max-md:min-h-[44px] sm:w-auto" onClick={() => startAction(pause, "cancel")} aria-label={nameWithDates(voidLabelOf(pause), pause)}>{voidLabelOf(pause)}</Button>
         </div>
       </li>
     );

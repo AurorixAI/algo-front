@@ -11,11 +11,27 @@ function buttonFacts(scopeSelector) {
     const text = range.getBoundingClientRect();
     const label = (el.textContent || el.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim();
     const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || 20;
+    // the width of every line of the label (Э7: a wrapped label has no orphan - the last line is not a lone word): the letters are grouped by the line they stand on
+    const lineWidths = [];
+    const textNodes = []; const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+    let rowTop = null; let rowLeft = 0; let rowRight = 0;
+    for (const node of textNodes) {
+      for (let i = 0; i < node.textContent.length; i += 1) {
+        range.setStart(node, i); range.setEnd(node, i + 1);
+        const rect = range.getClientRects()[0];
+        if (!rect || rect.width === 0) continue;
+        if (rowTop === null || Math.abs(rect.top - rowTop) > 4) { if (rowTop !== null) lineWidths.push(Math.round((rowRight - rowLeft) * 10) / 10); rowTop = rect.top; rowLeft = rect.left; rowRight = rect.right; }
+        else { rowLeft = Math.min(rowLeft, rect.left); rowRight = Math.max(rowRight, rect.right); }
+      }
+    }
+    if (rowTop !== null) lineWidths.push(Math.round((rowRight - rowLeft) * 10) / 10);
+    range.selectNodeContents(el);
     return {
       label, testId: el.getAttribute("data-testid") || "", sw: el.scrollWidth, cw: el.clientWidth, sh: el.scrollHeight, ch: el.clientHeight,
       leftGap: Math.round((text.left - box.left) * 10) / 10, rightGap: Math.round((box.right - text.right) * 10) / 10,
       left: Math.round(box.left * 10) / 10, right: Math.round(box.right * 10) / 10, vw: innerWidth, height: Math.round(box.height * 10) / 10,
-      lines: text.height > 0 ? Math.round(text.height / lineHeight) : 0,
+      lines: text.height > 0 ? Math.round(text.height / lineHeight) : 0, lineWidths,
     };
   });
 }

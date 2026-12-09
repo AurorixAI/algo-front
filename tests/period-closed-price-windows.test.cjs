@@ -59,6 +59,12 @@ async function checkPlate(page, win, variant, state) {
   if (variant.canReopen) {
     assert.equal(await link.count(), 1, "the link to the sheet");
     assert.equal(await link.getAttribute("href"), `/owner/payroll/${SHEET_ID}`);
+    // fix-stage Э9: on a phone the area to press is not lower than 44 px (the height of the area, not the size of the letters); from 768 - as before (one line of the text)
+    const phone = (page.viewportSize()?.width ?? 1280) < 768;
+    const area = await link.evaluate((el) => ({ height: el.getBoundingClientRect().height, font: parseFloat(getComputedStyle(el).fontSize) }));
+    if (phone) assert.ok(area.height >= 44 - 0.5, `${win.name} ${state}: «Открыть ведомость» is at least 44 px high on a phone (${area.height})`);
+    else assert.ok(area.height < 30, `${win.name} ${state}: from 768 the link is one line as before (${area.height})`);
+    assert.ok(area.font <= 14.5, `${win.name} ${state}: the letters stay the size of the text (${area.font})`);
   } else {
     assert.equal(await plate.getByRole("link").count(), 0, "no link without can_reopen");
   }
