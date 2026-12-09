@@ -115,7 +115,7 @@ async function waitHttp(url, ms, what) {
 const AUTH_API = `http://localhost:${AUTH_PORT}/api/v1`;
 const EXAM_API = `http://localhost:${EXAM_PORT}/api/v1`;
 const SERVICES_SETTLE_MS = 250; // exam has two workers, each with its own 0.2 s cache of the offset: after the offsets agree, wait one cache out
-const DAYS_FIRST_DATE = "2030-05-01"; // the first date of the `days` project (e2e/days/days.spec.ts): a stand already at or past it cannot go back
+const DAYS_FIRST_DATE = "2028-10-01"; // the first date of the `days` project (e2e/days/closed-month.spec.ts runs first, then days.spec.ts from 2030-05): a stand already at or past it cannot go back
 const REUSE_MAX_AHEAD_SECONDS = STAND_MAX_AHEAD_SECONDS; // up to the 11th of the next month: from the 28th after 10:00 it is up to 14 days ahead (stand-time.mjs)
 
 /** The nearest 10:00 AHEAD by Tashkent on the 11th-28th of a month (otherwise 10:00 of the nearest such day; see stand-time.mjs); E2E_CLOCK_AT replaces it. */

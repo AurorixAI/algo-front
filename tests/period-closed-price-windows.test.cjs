@@ -14,12 +14,12 @@ const WANT_SHOTS = Boolean(process.env.LEDGER_SHOTS);
 const WIDTHS = WANT_SHOTS ? [1280, 1024, 375] : [1280, 375];
 const TODAY = "2026-12-15";
 const OWNER = { role: "owner", org_role: "owner" };
-// one sentence of the server for every role (the pack 4 of the lead, 09.12): the roles differ only in the link - `can_reopen` + `sheetId`; the screen prints `message` as it came
-const MESSAGE = "Это изменение меняет зарплату за ноябрь (Рахимова Д.), а она уже сохранена 03.12.2026. Сначала переоткройте месяц — это делает владелец или администратор с доступом к деньгам.";
+// one sentence of the server for every role (the final server, contract П5, 09.12): the roles differ only in the link - `can_reopen` + `sheetId`; the screen prints `message` as it came
+const MESSAGE = "Это изменение меняет зарплату за ноябрь 2026 (Эргашев К.), а она уже сохранена 03.12.2026. Сначала переоткройте месяц — это делает владелец или администратор с доступом к деньгам.";
 const SHEET_ID = "sheet-nov-1";
 /** The two answers: a role with the money access (`can_reopen`, the sheet named) and a role without it (the same sentence, no link). */
 const VARIANTS = [{ name: "with the right", canReopen: true }, { name: "without the right", canReopen: false }];
-const refusal = (message, canReopen) => conflict("PERIOD_CLOSED", message, { month: "2026-11", can_reopen: canReopen, teacherId: "t1", teacherName: "Рахимова Д.", closedOn: "2026-12-03", sheetId: SHEET_ID });
+const refusal = (message, canReopen) => conflict("PERIOD_CLOSED", message, { month: "2026-11", can_reopen: canReopen, teacherId: "t1", teacherName: "Эргашев К.", closedOn: "2026-12-03", sheetId: SHEET_ID });
 const IMPACT = { students_following: 3, students_with_override: 0, stale_payroll_sheets: 0, stale_sheets: [], money: null, warnings: [], correction: null };
 const TYPES = { current: "group", history: [{ valid_from: "2026-09-01", lesson_type: "group", created_by_name: "Админ" }] };
 let browser;
@@ -42,7 +42,8 @@ const WINDOWS = [
   },
   {
     name: "kind of lessons", mount: "groupLessonType", message: MESSAGE, shot: "G3-period-closed-lesson-type", ready: "#group-lesson-type-from",
-    fill: async (page) => { await page.getByRole("combobox").click(); await page.getByRole("option", { name: "Парный" }).click(); },
+    // a refusal needs a day INSIDE the closed month: «Тип занятий меняется с» = 01.11.2026 (today is 15.12, the closed month is November)
+    fill: async (page) => { await page.fill("#group-lesson-type-from", "01.11.2026"); await page.keyboard.press("Tab"); await page.getByRole("combobox").click(); await page.getByRole("option", { name: "Парный" }).click(); },
     isWrite: (r) => r.method === "PUT" && r.path === "/auth/org/groups/g1/lesson-type",
   },
 ];
@@ -69,6 +70,7 @@ async function checkPlate(page, win, variant, state) {
     assert.ok(!/Что изменится/.test(all), "the kind of lessons: no block «Что изменится» in the refusal");
     assert.ok(!/Кнопка включится/.test(all), "the kind of lessons: no hint «Кнопка включится…» in the refusal");
     assert.ok(!/вид занятий/i.test(all), "the word is «тип занятий»");
+    assert.equal(await dialog.locator("#group-lesson-type-from").inputValue(), "01.11.2026", "the day of the change is inside the closed month (not today)");
     assert.equal(await dialog.locator('[data-testid="lesson-type-impact"]').count(), 0);
   }
 }

@@ -126,8 +126,8 @@ test("В (pure): `newLessons` is read field by field; a field that the server do
 test("Э5 (pure): the journal keeps the four new kinds in the filter and the line `sub` as it came; «Моя зарплата» reads `waitingOwner` and shows nothing without it", () => {
   const kinds = PD.DECISION_KINDS.map((item) => item.value);
   for (const kind of ["debt_confirmed_after_correction", "debt_after_attendance_mark", "debt_confirmed_undone", "series_decided"]) assert.ok(kinds.includes(kind), kind);
-  const page = PD.normalizeDecisions({ rows: [{ id: "n1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, text: "Долг после отметки: отметка урока 12.11, 100 000 сум", sub: "отметка: Рахимова Д. · уход 21.11" }, { id: "d2", kind: "series_decided", kind_label: "Решение по новым урокам", student_name: "", amount: 0 }] });
-  assert.equal(page.rows[0].sub, "отметка: Рахимова Д. · уход 21.11");
+  const page = PD.normalizeDecisions({ rows: [{ id: "n1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, text: "Долг 100 000 сум после отметки урока 10.11", sub: "Отмечено после ухода ученика 21.11 — Рахимова Д." }, { id: "d2", kind: "series_decided", kind_label: "Решение по новым урокам", student_name: "", amount: 0 }] });
+  assert.equal(page.rows[0].sub, "Отмечено после ухода ученика 21.11 — Рахимова Д.");
   assert.equal(page.rows[1].sub, null, "no `sub` - no line");
   const profile = (extra) => ({ month: "2026-11", state: "going", title: "Ноябрь 2026", total: 120000, groups: [], not_counted: [], payouts: [], remarks: [], ...extra });
   assert.equal(MP.normalizeProfile(profile({})).waitingOwner, null, "an older server: no block");
@@ -305,11 +305,8 @@ test("Б1 пауза: «Снять паузу» (cancel) and a NEW pause carry t
 });
 
 // The refusal of a role without the right in the PAUSE window: the plaque prints the words of the server about THIS refusal, as they came (no words of the card «Раздел «Оплаты» вам недоступен» instead).
-// Two samples: (1) the answer of the real server for every pause route (`require_payments_access`: the bare 403 «Нет доступа к оплатам», no code) - checked on the tree d19a54b; (2) the answer with the code
-// `ISSUED_NEEDS_MONEY_RIGHT` and its sentence (the check of the money handed out: what the other routes of the product answer) - the sample of the lead, 09.12.
-const NEEDS_RIGHT_WORDS = "Изменение создаёт долг у ученика — нужно решение владельца или администратора с доступом к деньгам";
-const NEEDS_RIGHT = { status: 403, json: { detail: { code: "ISSUED_NEEDS_MONEY_RIGHT", message: NEEDS_RIGHT_WORDS } } };
-for (const [name, answer, words, shotName] of [["the sentence of the check of the money handed out", NEEDS_RIGHT, NEEDS_RIGHT_WORDS, "B3-pause-no-right"], ["the bare 403 of the route (the real answer of the server for a pause)", FORBIDDEN, "Нет доступа к оплатам", "B3-pause-no-right-bare"]]) {
+// The sample is the REAL answer of the server for every pause route (`require_payments_access`: the bare 403 «Нет доступа к оплатам», no code); the invented sentence «Изменение создаёт долг у ученика — …» is gone (pack 5, п.2).
+for (const [name, answer, words, shotName] of [["the bare 403 of the route (the real answer of the server for a pause)", FORBIDDEN, "Нет доступа к оплатам", "B3-pause-no-right-bare"]]) {
   for (const width of WIDTHS) {
     test(`Б1 пауза, роль без права (${width}): ${name} - the plaque prints the words of the server as they came, no sums, the action is off`, async () => {
       const run = await openPause(width, pauseServer({ dryAnswer: answer }), ADMIN_NO_RIGHT);
@@ -324,7 +321,7 @@ for (const [name, answer, words, shotName] of [["the sentence of the check of th
       // the window ends with room under the buttons (a window with no footer keeps the bottom padding of the others)
       const gapBelow = await run.page.evaluate(() => { const back = document.querySelector('[data-testid="pause-act-back"]').getBoundingClientRect(); const dialog = document.querySelector('[role="dialog"]').getBoundingClientRect(); return dialog.bottom - back.bottom; });
       assert.ok(gapBelow >= 20, `the buttons are not ${gapBelow}px from the edge of the window`);
-      if (shotName === "B3-pause-no-right" || width === 1280) await shot(run.page, shotName, width);
+      await shot(run.page, shotName, width);
       await noSideways(run.page, "no right");
       await run.page.close();
     });
@@ -901,7 +898,7 @@ const CLOSED_WORDS = "Это изменение меняет зарплату з
 for (const [name, canReopen] of [["a role with the money access: the link to the sheet", true], ["a role without it: the same sentence, no link", false]]) {
   for (const width of WIDTHS) {
     test(`В Э2 (${width}): 409 PERIOD_CLOSED on the decision of the series - ONE plate on the card, the words of the server whole in the usual weight; ${name}`, async () => {
-      const refusal = conflict("PERIOD_CLOSED", CLOSED_WORDS, { month: "2026-11", can_reopen: canReopen, teacherId: "t1", teacherName: "Рахимова Д.", closedOn: "2026-12-03", sheetId: "sheet-nov-1" });
+      const refusal = conflict("PERIOD_CLOSED", CLOSED_WORDS, { month: "2026-11", can_reopen: canReopen, teacherId: "t1", teacherName: "Эргашев К.", closedOn: "2026-12-03", sheetId: "sheet-nov-1" });
       const run = await mount("ledger-freeze.entry.tsx", "series", (request) => (request.method === "POST" && request.path === DECISION_PATH ? refusal : null), { width, props: { items: [SERIES] } });
       await run.page.waitForSelector('[data-testid="series-decision-row"]');
       await run.page.getByRole("radio", { name: "Бесплатно", exact: true }).click();
@@ -954,10 +951,12 @@ test("Э5 «Оплаты → Решения»: the four new kinds - the sentence
   const base = { id: "x", at: "2026-11-22T09:00:00", student_id: "st1", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, new_amount: null, receipt_no: null, reason: null, actor_name: "Рахимова Д.", debt_before: null, debt_after: null, consequence: null, from_group_name: null, to_group_name: null, first_day: null, last_day: null, new_receipt_no: null, paid_on: null, used_text: null, carried_pay_from: null, restored: null };
   const page = F.decisionsPage();
   page.rows = [
-    { ...base, id: "n1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "Урок 12.11 отмечен после ухода ученика", sub: "отметка: Рахимова Д. · уход 21.11", line: "после урока 12.11", debt_before: 0, debt_after: 100000 },
-    // an older server: no `line` - the sentence of the server stays under the name (it is read, not lost)
-    { ...base, id: "n2", kind: "debt_confirmed_after_correction", kind_label: "Долг после исправления", amount: 300000, text: "Пауза 12.11–19.11 снята", sub: null },
+    { ...base, id: "n1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "Долг 100 000 сум после отметки урока 10.11", sub: "Отмечено после ухода ученика 21.11 — Рахимова Д.", line: "урок 10.11", debt_before: 0, debt_after: 100000 },
+    // the final server (contract П6): `line` = what was corrected; `text` is the whole sentence WITH the sum (not printed in the row)
+    { ...base, id: "n2", kind: "debt_confirmed_after_correction", kind_label: "Долг после исправления", amount: 0, text: "Долг 300 000 сум после исправления: пауза 12.11–19.11 снята", line: "пауза 12.11–19.11 снята", sub: null, debt_before: 0, debt_after: 300000 },
     { ...base, id: "n3", kind: "series_decided", kind_label: "Решение по новым урокам", student_id: null, student_name: "", amount: 0, text: "Новые уроки по расписанию: ученикам платно, в зарплату включить", sub: "решил: Рустам Каримов" },
+    // `line` may be null (contract П6): the row is «Ученик · группа» with no tail - the sentence with the sum is NOT printed instead
+    { ...base, id: "n4", kind: "debt_confirmed_after_correction", kind_label: "Долг после исправления", amount: 0, text: "Долг 50 000 сум после исправления", line: null, sub: null, debt_before: 0, debt_after: 50000 },
     ...page.rows,
   ];
   page.total = page.rows.length;
@@ -971,15 +970,19 @@ test("Э5 «Оплаты → Решения»: the four new kinds - the sentence
     assert.match(first, /5А/, "the group stays beside the student");
     // кадр B4: ONE line «Ученик · группа — » + `line` of the server (the kind is in the chip, not repeated); the column «Долг» «0 → 100 000 сум»; «Сумма» and «Кто» are empty
     // the line of the server is its own line under «Ученик · группа» (the group can be cut by «…», the line never is); the number is in the column «Долг» only - the screen does not repeat it in the words
-    assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-line"]').textContent()), "после урока 12.11");
+    assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-line"]').textContent()), "урок 10.11");
     assert.equal(plain(await rows.nth(0).locator("span.text-sm.font-medium.text-slate-900").first().textContent()), "Саидов Тимур · 5А", "the first line: «Ученик · группа»");
     assert.ok(!/100.000/.test(first.replace(/\s/g, " ").replace(/0\s*→\s*100.000.сум/, "")), "the sum is not repeated in the words of the row (it is in the column «Долг»)");
     assert.ok(!/Долг после отметки: /.test(first), "the name of the kind is not repeated in the text of the row");
     assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-debt"]').textContent()), `0 → 100${NB}000${NB}сум`.replace(/ /g, " "), "«Долг»: from the fields of the row");
     assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-amount"]').textContent()).replace(/^Сумма/, ""), "", "«Сумма» is EMPTY - no dash in this table");
     assert.equal(plain(await rows.nth(0).locator('[data-col="actor"] .dt-value').textContent()), "", "«Кто» is EMPTY (the sub-line already says who)");
-    assert.equal(plain(await rows.nth(1).locator('[data-testid="decision-line"]').textContent()), "Пауза 12.11–19.11 снята", "no `line` (an older server) - the sentence stays");
-    assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-sub"]').textContent()), "отметка: Рахимова Д. · уход 21.11", "`sub` as it came");
+    assert.equal(plain(await rows.nth(1).locator('[data-testid="decision-line"]').textContent()), "пауза 12.11–19.11 снята", "`line` as it came");
+    assert.equal(await rows.nth(3).locator('[data-testid="decision-line"]').count(), 0, "`line: null` - no tail under «Ученик · группа»");
+    assert.equal(plain(await rows.nth(3).locator('[data-testid="decision-who"]').textContent()), "Саидов Тимур · 5А", "`line: null` - the first line alone, no dangling dot");
+    assert.ok(!/50.000/.test(plain(await rows.nth(3).locator('[data-col="who"]').textContent())), "the sum of `text` is not printed in the words (it is in «Долг»)");
+    assert.equal(plain(await rows.nth(2).locator('[data-testid="decision-line"]').textContent()), "Новые уроки по расписанию: ученикам платно, в зарплату включить", "the decision of a series: `text` without the name of the group");
+    assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-sub"]').textContent()), "Отмечено после ухода ученика 21.11 — Рахимова Д.", "`sub` as it came");
     assert.equal(await rows.nth(1).locator('[data-testid="decision-sub"]').count(), 0, "no `sub` - no line");
     assert.equal(plain(await rows.nth(2).locator('[data-testid="decision-sub"]').textContent()), "решил: Рустам Каримов");
     // one field - one meaning: the quiet line names who decided, so the column / the line «Кто» of the same row does not name another person (the base of the sample has «Рахимова Д.» as the actor)
@@ -999,12 +1002,57 @@ test("Э5 «Оплаты → Решения»: the four new kinds - the sentence
   }
 });
 
+// pack 5, п.3: the dot between the student and the group is the start of the SECOND piece and is clipped when the group has moved to the next line: never the last character of a line, never the first.
+// Measured: for every row the dot is either between the name and the group on ONE line (name | dot | group), or wholly outside the clipping box (left of the text column).
+for (const width of [1280, 1024, 375]) {
+  test(`Э5 журнал «Решения» (${width}): the dot between the name and the group is not the last and not the first character of a line - rows of every kind, long and short names of the group, a long name of the student`, async () => {
+    const LONG_GROUP = "Алгебра 7 класс, углублённая программа подготовки к олимпиаде (вторник и пятница, 16:00)";
+    const base = { id: "x", at: "2026-11-22T09:00:00", student_id: "st1", student_name: "Каримов Фарход Абдуллаевич", group_name: "5А", amount: 100000, new_amount: null, receipt_no: 1, reason: "Ошибка кассира", actor_name: "Рахимова Д.", debt_before: null, debt_after: null, consequence: null, from_group_name: null, to_group_name: null, first_day: null, last_day: null, new_receipt_no: null, paid_on: null, used_text: null, sub: null, text: null };
+    const page = F.decisionsPage();
+    page.rows = [
+      { ...base, id: "d1", kind: "payment_void", kind_label: "Оплата отменена", group_name: LONG_GROUP },
+      { ...base, id: "d2", kind: "payment_refund", kind_label: "Аванс возвращён", group_name: "Алгебра 7 (вт/пт)" },
+      { ...base, id: "d3", kind: "payment_void", kind_label: "Оплата отменена", group_name: "5А", student_name: "Саидов Тимур" },
+      { ...base, id: "d4", kind: "payment_refund", kind_label: "Аванс возвращён", group_name: LONG_GROUP, student_name: "Саидов Тимур" },
+      { ...base, id: "d5", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", group_name: "Алгебра 7 (вт/пт)", text: "t", sub: "Отмечено — Рахимова Д.", line: "урок 10.11", debt_before: 0, debt_after: 100000 },
+      { ...base, id: "d6", kind: "series_decided", kind_label: "Решение по новым урокам", student_id: null, student_name: "", amount: 0, group_name: LONG_GROUP, text: "Новые уроки по расписанию: платно", sub: "решил: Рустам Каримов" },
+    ];
+    page.total = page.rows.length;
+    const run = await mount("money2.entry.tsx", "decisions", F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/payments/decisions" ? { json: page } : null)), { width, props: { moneyAvailable: true } });
+    await run.page.waitForSelector('[data-testid="decision-row"]');
+    await run.page.waitForTimeout(300);
+    const facts = await run.page.evaluate(() => [...document.querySelectorAll('[data-testid="decision-row"]')].map((row) => {
+      const who = row.querySelector('[data-testid="decision-who"]').getBoundingClientRect();
+      const dot = row.querySelector('[data-testid="decision-dot"]');
+      const group = row.querySelector('[data-testid="decision-group"]');
+      const student = row.querySelector('[data-testid="decision-student"]');
+      const rect = (node) => { const range = document.createRange(); range.selectNodeContents(node); const list = [...range.getClientRects()].filter((r) => r.width > 0); return list[list.length - 1]; };
+      if (!student || !group) return { dot: Boolean(dot), student: Boolean(student), group: Boolean(group), text: row.querySelector('[data-testid="decision-who"]').textContent };
+      const d = rect(dot), n = rect(student), g = rect(group);
+      const clipped = d.right <= who.left + 0.5;                       // wholly outside the box that clips
+      const sameLine = g.top < n.bottom - 2 && n.top < g.bottom + 2;   // the group stands on the last line of the name
+      return { dot: true, student: true, group: true, clipped, sameLine, between: d.left >= n.right - 1.5 && d.right <= g.left + 1.5, dotLine: Math.abs((d.top + d.bottom) / 2 - (g.top + g.bottom) / 2) <= 3, whoLeft: who.left, d: [d.left, d.right], n: [n.left, n.right], g: [g.left, g.right] };
+    }));
+    let together = 0, wrapped = 0;
+    for (const [index, item] of facts.entries()) {
+      if (!item.student) { assert.equal(item.dot, false, `row ${index}: no student - no dot at all (${item.text})`); continue; }
+      if (item.sameLine) { together += 1; assert.ok(item.between && item.dotLine && !item.clipped, `row ${index}: name, dot and group on one line, the dot between them ${JSON.stringify(item)}`); }
+      else { wrapped += 1; assert.ok(item.clipped, `row ${index}: the group is on the next line - the dot is hidden, not left at the end of the line ${JSON.stringify(item)}`); }
+    }
+    assert.ok(together >= 1 && wrapped >= 1 || width === 1280 && together >= 1, `${width}: the probe saw both states (together ${together}, wrapped ${wrapped})`);
+    if (width !== 1280) assert.ok(wrapped >= 1, `${width}: at least one group really moved to the next line`);
+    await noSideways(run.page, `decisions dot ${width}`);
+    await shot(run.page, "B4-decisions-dot", width);
+    await run.page.close();
+  });
+}
+
 for (const width of [1280, 1024]) {
   test(`Э5 журнал «Решения» (${width}): the heading and the value of EVERY column stand on one edge (the money columns: the right one, the text columns: the left one), the columns of the sum and of the debt have a fixed width, the gap between columns is at least 24 px, an empty cell is empty - rows of different kinds mixed`, async () => {
     const base = { id: "x", at: "2026-11-22T09:00:00", student_id: "st1", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, new_amount: null, receipt_no: null, reason: null, actor_name: "Рахимова Д.", debt_before: null, debt_after: null, consequence: null, from_group_name: null, to_group_name: null, first_day: null, last_day: null, new_receipt_no: null, paid_on: null, used_text: null, carried_pay_from: null, restored: null };
     const page = F.decisionsPage();
     page.rows = [
-      { ...base, id: "m1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "t", sub: "отметка: Рахимова Д. · уход 21.11", line: "после урока 12.11", debt_before: 0, debt_after: 100000 },
+      { ...base, id: "m1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "t", sub: "Отмечено после ухода ученика 21.11 — Рахимова Д.", line: "урок 10.11", debt_before: 0, debt_after: 100000 },
       { ...base, id: "m2", kind: "payment_replace", kind_label: "Оплата исправлена", amount: 400000, new_amount: 200000, debt_before: 1200000, debt_after: 1500000, text: null },
       { ...base, id: "m3", kind: "series_decided", kind_label: "Решение по новым урокам", student_id: null, student_name: "", amount: 0, text: "Новые уроки: платно", sub: "решил: Рустам Каримов" },
       ...page.rows,
@@ -1215,7 +1263,7 @@ for (const width of [1280, 1024, 1440]) {
     const base = { id: "x", at: "2026-11-22T09:00:00", student_id: "st1", student_name: "Каримов Фарход Абдуллаевич", group_name: LONG_GROUP, amount: 100000, new_amount: null, receipt_no: null, reason: null, actor_name: "Рахимова Д.", debt_before: null, debt_after: null, consequence: null, from_group_name: null, to_group_name: null, first_day: null, last_day: null, new_receipt_no: null, paid_on: null, used_text: null, carried_pay_from: null, restored: null };
     const page = F.decisionsPage();
     page.rows = [
-      { ...base, id: "l1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "Урок 12.11 отмечен после ухода ученика", sub: "отметка: Рахимова Д. · уход 21.11", line: "после урока 12.11", debt_before: 0, debt_after: 100000 },
+      { ...base, id: "l1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "Долг 100 000 сум после отметки урока 10.11", sub: "Отмечено после ухода ученика 21.11 — Рахимова Д.", line: "урок 10.11", debt_before: 0, debt_after: 100000 },
       { ...base, id: "l2", kind: "payment_void", kind_label: "Оплата отменена", receipt_no: 1, reason: "Ошибка кассира", text: null },
       ...page.rows,
     ];

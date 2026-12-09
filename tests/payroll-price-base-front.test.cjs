@@ -495,23 +495,32 @@ for (const width of WIDTHS) {
 }
 
 // ═══════════════════════════════════════ Э6 (кадр P5): «Моя зарплата» - the hint of «За ученика на уроке»
-test("Э6 (кадр P5): the hint «?» of «За ученика на уроке — 18 750 сум» is the words of the server (`rule_text` of the month by `sheet.price_base`); no new block on the page", async () => {
-  const HINT = "Ваш процент от цены группы, делённый на 12 уроков. Индивидуальные цены учеников на эту сумму не влияют.";
-  const profile = A.example();
-  profile.rule_text = HINT;
-  for (const width of WIDTHS) {
-    const run = await openPage(browser, "my-payroll.entry.tsx", A.myPayrollServer({ profiles: { "2026-11": profile } }), { width, height: width === 375 ? 812 : 900, today: A.TODAY });
-    await run.page.evaluate(() => window.mount("month=2026-11", { role: "teacher", org_role: "teacher" }));
-    await run.page.waitForSelector('[data-testid="my-profile-summary"]');
-    const group = run.page.locator('[data-testid="my-group-row"], [data-testid="my-group"]').first();
-    await group.click().catch(() => {});
-    const hint = run.page.getByTestId(width === 375 ? "my-rule-hint-phone" : "my-rule-hint").first();
-    await hint.waitFor({ state: "attached" });
-    await hint.click({ trial: false }).catch(() => {});
-    await run.page.waitForTimeout(200);
-    const said = plain(await run.page.locator('[role="tooltip"], [data-testid="help-hint-text"]').first().textContent().catch(() => ""));
-    assert.equal(said, plain(HINT), `${width}: the text of the hint is the server's`);
-    await shot(run.page, "P5-my-payroll-hint", width);
-    await run.page.close();
-  }
-});
+// The words are the sample of the final server (contract «Дополнение П5–П7», П7): `unit.hint` of a group - «от цены группы» / «от цены ученика»; the divisor is the real one (a non-breaking space before «уроков»).
+// The screen prints the hint of the unit ONCE (the `rule_text` of the month is not printed beside it).
+const UNIT_HINTS = [["от цены группы", "Цена группы за месяц ÷ 12\u00a0уроков × ваш процент"], ["от цены ученика", "Цена ученика за месяц ÷ 12\u00a0уроков × ваш процент"]];
+for (const [mode, UNIT_HINT] of UNIT_HINTS) {
+  test(`Э6 (кадр P5): the hint «?» of «За ученика на уроке — 18 750 сум» is \`unit.hint\` of the server (${mode}), once; the \`rule_text\` of the month does not stand beside it; no new block on the page`, async () => {
+    const RULE = "Ваш процент от цены группы, делённый на 12 уроков. Индивидуальные цены учеников на эту сумму не влияют.";
+    const profile = A.example();
+    profile.rule_text = RULE;
+    profile.groups[0].unit.hint = UNIT_HINT;
+    for (const width of WIDTHS) {
+      const run = await openPage(browser, "my-payroll.entry.tsx", A.myPayrollServer({ profiles: { "2026-11": profile } }), { width, height: width === 375 ? 812 : 900, today: A.TODAY });
+      await run.page.evaluate(() => window.mount("month=2026-11", { role: "teacher", org_role: "teacher" }));
+      await run.page.waitForSelector('[data-testid="my-profile-summary"]');
+      const group = run.page.locator('[data-testid="my-group-row"], [data-testid="my-group"]').first();
+      await group.click().catch(() => {});
+      const hint = run.page.getByTestId(width === 375 ? "my-rule-hint-phone" : "my-rule-hint").first();
+      await hint.waitFor({ state: "attached" });
+      assert.equal(await run.page.getByTestId(width === 375 ? "my-rule-hint-phone" : "my-rule-hint").count(), 1, `${width}: ONE «?» in the opened group`);
+      await hint.click({ trial: false }).catch(() => {});
+      await run.page.waitForTimeout(200);
+      const said = plain(await run.page.locator('[role="tooltip"], [data-testid="help-hint-text"]').first().textContent().catch(() => ""));
+      assert.equal(said, plain(UNIT_HINT), `${width}: the text of the hint is the server's \`unit.hint\``);
+      assert.ok(!said.includes("Индивидуальные цены"), `${width}: the \`rule_text\` of the month is not printed instead of / beside the hint of the unit`);
+      assert.equal(await run.page.locator("body").evaluate((el, text) => (el.innerText.split(text).length - 1), RULE), 0, `${width}: the \`rule_text\` is not on the page twice either`);
+      if (mode === "от цены группы") await shot(run.page, "P5-my-payroll-hint", width);
+      await run.page.close();
+    }
+  });
+}

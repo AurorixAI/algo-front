@@ -960,9 +960,8 @@ for (const width of [1280, 375]) {
     const run = await openDecisions([DECISION("1", { student_name: "Каримов Ж.", group_name: "Алгебра 7 (вт/пт)" })], width);
     await run.page.waitForTimeout(300);
     const facts = await run.page.evaluate(() => {
-      const who = document.querySelector('[data-testid="decision-row"] [data-testid="decision-group"]').parentElement;
       const box = (node) => { const range = document.createRange(); range.selectNodeContents(node); const rects = [...range.getClientRects()].filter((r) => r.width > 0); return rects[rects.length - 1]; };
-      const name = box(who.firstElementChild), group = box(who.querySelector('[data-testid="decision-group"]'));
+      const name = box(document.querySelector('[data-testid="decision-row"] [data-testid="decision-student"]')), group = box(document.querySelector('[data-testid="decision-row"] [data-testid="decision-group"]'));
       return { nameTop: name.top, nameBottom: name.bottom, groupTop: group.top, groupBottom: group.bottom };
     });
     assert.ok(facts.groupTop < facts.nameBottom && facts.nameTop < facts.groupBottom, `${width}: the name and the group are not on one line ${JSON.stringify(facts)}`);

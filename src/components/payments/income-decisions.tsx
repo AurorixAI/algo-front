@@ -174,14 +174,22 @@ function DecisionLine({ row, open, onToggle, studentLink }: { row: DecisionRow; 
         {decisionPaidOn(row) && <span className="ml-1.5 whitespace-nowrap text-xs text-slate-500 sm:ml-0 sm:block" data-testid="decision-paid-on">{decisionPaidOn(row)}</span>}</DataCell>
       <DataCell col="kind"><StatusChip tone={decisionTone(row.kind)} bleed className="!whitespace-normal" testId="decision-kind">{decisionKindLabel(row)}</StatusChip></DataCell>
       <DataCell col="who">
-        <span className="text-sm font-medium text-slate-900">
-          <Words text={row.student_name} />
-          {/* the name of the group is ONE piece: «Алгебра 7 (вт/пт)» goes to the next line whole (cut inside only when it is wider than the line) */}
-          {row.group_name && summary === null && <>{row.student_name ? " · " : null}<span data-testid="decision-group" className="inline-block max-w-full truncate align-[-0.39em]" title={row.group_name}><Words text={row.group_name} /></span></>}
+        {/* the dot between the student and the group is the START of the second piece: a container that clips (overflow-hidden) with a negative margin hides it when the group has moved to the next line - no dot at the end of a line, none at the start (pack 5 п.3) */}
+        <span className="block overflow-hidden text-sm font-medium text-slate-900" data-testid="decision-who">
+          <span className="-ml-3 flex flex-wrap items-baseline" data-testid="decision-who-flow">
+            {row.student_name ? <span className="min-w-0 pl-3" data-testid="decision-student"><Words text={row.student_name} /></span> : null}
+            {row.group_name && summary === null && (
+              <span className="relative min-w-0 max-w-full pl-3" data-testid="decision-group-item">
+                {row.student_name ? <span aria-hidden className="absolute left-0 top-0 whitespace-pre" data-testid="decision-dot"> · </span> : null}
+                <span data-testid="decision-group" className="block truncate" title={row.group_name}><Words text={row.group_name} /></span>
+              </span>
+            )}
+          </span>
         </span>
         {inlineLine && <span className="mt-0.5 block text-sm text-slate-700 [overflow-wrap:anywhere]" data-testid="decision-line">{inlineLine}</span>}
         {/* Money-2 А8: a transfer / a restoration / an undone leaving / a moved pause: ONE short line from the structure of the row; the whole sentence of the server is in the opened row */}
-        {LEDGER_FREEZE_KINDS.has(row.kind) && !inlineLine && row.text && <span className="mt-0.5 block text-sm text-slate-700 [overflow-wrap:anywhere]" data-testid="decision-line">{tidyMoneyText(row.text)}</span>}
+        {/* a debt row without `line` has no tail («Ученик · группа» alone): its `text` is the whole sentence WITH the sum (for the hint and the exports), the sum is in the column «Долг»; the decision of a series has no `line` - its `text` is the line */}
+        {row.kind === "series_decided" && row.text && <span className="mt-0.5 block text-sm text-slate-700 [overflow-wrap:anywhere]" data-testid="decision-line">{tidyMoneyText(row.text)}</span>}
         {summary && <span className="mt-0.5 block truncate text-sm text-slate-700" data-testid="decision-line" title={tidyMoneyText(summary)}>{tidyMoneyText(summary)}</span>}
         {/* LEDGER-FREEZE: the quiet line of the row in the server's words («отметка: Рахимова Д. · уход 21.11»); printed as it came */}
         {row.sub && <span className="mt-0.5 block text-xs text-slate-500 [overflow-wrap:anywhere]" data-testid="decision-sub">{tidyMoneyText(row.sub)}</span>}
