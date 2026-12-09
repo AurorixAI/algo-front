@@ -25,7 +25,7 @@ import { LESSON_TYPES, type LessonType } from "@/lib/payroll";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { logicaError } from "@/lib/payments-logica";
 import { periodClosedOf, type PeriodClosedInfo } from "@/lib/closed-period";
-import { PeriodClosedNotice } from "@/components/money/period-closed-notice";
+import { ClosedMonthNotice } from "@/components/money/closed-month-notice";
 import { Modal } from "@/components/ui/modal";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
 import { Select } from "@/components/ui/select";
@@ -166,7 +166,7 @@ export function GroupLessonTypeDialog({ open, groupId, groupName, initialType, o
       busy={saving}
       footerClassName={CONFIRM_FOOTER_CLASS}
       footer={(
-        <ConfirmFooter primary="Сохранить тип занятий" submitFor="group-lesson-type-form" busy={saving} disabled={!ready} why={noop ? "Такой тип с этого дня уже действует." : "Кнопка включится, когда будут показаны последствия."} whyId="lesson-type-why" onCancel={onClose} testId="lesson-type-submit" />
+        <ConfirmFooter primary="Сохранить тип занятий" submitFor="group-lesson-type-form" busy={saving} disabled={!ready} why={noop ? "Такой тип с этого дня уже действует." : closed ? null : "Кнопка включится, когда будут показаны последствия."} whyId="lesson-type-why" onCancel={onClose} testId="lesson-type-submit" />
       )}
     >
       {loadError ? (
@@ -214,13 +214,11 @@ export function GroupLessonTypeDialog({ open, groupId, groupName, initialType, o
             </p>
           )}
 
-          {check.request && !noop && (
+          {check.request && !noop && !closed && (
             <div aria-live="polite" className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs text-slate-700" data-testid="lesson-type-impact">
               <p className="font-semibold text-slate-800">Что изменится</p>
               {checking || (!shown && !checkError) ? (
                 <p className="inline-flex items-center gap-1.5 text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" />Считаем последствия…</p>
-              ) : checkError && closed ? (
-                <PeriodClosedNotice info={closed} onReopened={() => { setClosed(null); setImpact(null); setImpactNonce((value) => value + 1); }} />
               ) : checkError ? (
                 <p role="alert" className="text-rose-700">
                   {checkError}{" "}
@@ -250,9 +248,9 @@ export function GroupLessonTypeDialog({ open, groupId, groupName, initialType, o
             </div>
           )}
 
-          {error && (closed && !checkError
-            ? <PeriodClosedNotice info={closed} onReopened={() => { setClosed(null); setError(null); }} />
-            : <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>)}
+          {/* ALGO-70: a closed month (the probe and the save alike) is ONE plate with the words of the server; «Что изменится» is not shown then (nothing changes) */}
+          {closed && <ClosedMonthNotice message={closed.message} canReopen={closed.canReopen === true} sheetId={closed.sheetId ?? null} />}
+          {error && !closed && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
         </form>
       )}
     </Modal>

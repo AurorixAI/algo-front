@@ -172,8 +172,8 @@ test("R3 item 5: the type of the lessons moves the pay of the teacher - the fiel
   assert.match(view, /\{moneyRight \? LESSON_TYPE_EDIT_NOTE : LESSON_TYPE_NO_RIGHT_NOTE\}/);
   assert.match(view, /showToast\(e\.message \|\| "Ошибка сохранения", "error"\);/, "no text of ours for MONEY_RIGHT_REQUIRED");
   assert.equal(lib("group-lesson-type.ts").LESSON_TYPE_NO_RIGHT_NOTE, "Тип занятий меняет зарплату преподавателя: его меняет владелец или администратор с доступом к деньгам");
-  // R3 #4: no window «с начала прошлого месяца» in the form; a closed month is the server's 409 PERIOD_CLOSED with the way out
-  assert.match(read("src/components/groups/group-lesson-type-dialog.tsx"), /PeriodClosedNotice/);
+  // R3 #4: no window «с начала прошлого месяца» in the form; a closed month is the server's 409 PERIOD_CLOSED with the way out (ALGO-70, pack 4: ONE plate `ClosedMonthNotice` - the words of the server whole and the link to the sheet)
+  assert.match(read("src/components/groups/group-lesson-type-dialog.tsx"), /ClosedMonthNotice/);
 });
 
 // ── the states of a confirmation (pure) ──────────────────────────────────────────────────────────────

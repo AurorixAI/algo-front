@@ -1,5 +1,6 @@
 "use client";
 
+import { ClosedMonthNotice } from "@/components/money/closed-month-notice";
 import type { LogicaError, PriceImpactMoney } from "@/lib/payments-logica";
 import { normalizeWhatIf } from "@/lib/whatif";
 import { tidyMoneyText } from "@/lib/money-format";
@@ -24,6 +25,8 @@ export function PriceImpactMoneyBlock({ money, single = false }: { money: PriceI
  * The ways out: forgive the debt / give the money back - or, for a typo, `CorrectionSwitch` below it.
  */
 export function PriceBlockedBanner({ error }: { error: LogicaError }) {
+  // ALGO-70: a closed month is ONE plate for every window (the words of the server whole, the link to the sheet when the server allows reopening)
+  if (error.code === "PERIOD_CLOSED") return <ClosedMonthNotice message={error.message} canReopen={error.canReopen} sheetId={error.sheetId} />;
   const message = /[.!?]$/.test(error.message) ? error.message : `${error.message}.`;
   // PAY-TAILS Б11.22 п.3: the FIRST sentence is the refusal (bold), the second is the way out («Сначала отмените…») - plain
   const split = /^(.+?[.!?])\s+(\S[\s\S]*)$/.exec(message);

@@ -21,13 +21,13 @@ import { Select } from "@/components/ui/select";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { IncomeError } from "./income-parts";
 
-/** The columns: when, what, whom - text (left); the sum and the debt - money (RIGHT, FIXED widths under the longest value «400 000 → 200 000 сум» / «1 200 000 → 1 500 000 сум»; the gap between columns is at least 24 px; an empty cell stays EMPTY - no dash in this table); who decided - text; the arrow shows that the row opens. */
+/** The columns: when, what, whom - text (left); the sum and the debt - money (RIGHT, ONE width for the whole column = the longest value of the page, not less than 7 / 8 rem: the free width goes to the text column;  the gap between columns is at least 24 px; an empty cell stays EMPTY - no dash in this table); who decided - text; the arrow shows that the row opens. */
 const DECISION_COLUMNS: DataColumn[] = [
   { key: "when", header: "Когда", width: "max-content" },
   { key: "kind", header: "Что", width: "max-content" },
   { key: "who", header: "Ученик · группа", width: "minmax(10rem,1fr)" },
-  { key: "amount", header: "Сумма", align: "end", width: "10.5rem", cardLabel: "Сумма" },
-  { key: "debt", header: "Долг", align: "end", width: "12rem", cardLabel: "Долг" },
+  { key: "amount", header: "Сумма", align: "end", width: "minmax(7rem,max-content)", cardLabel: "Сумма" },
+  { key: "debt", header: "Долг", align: "end", width: "minmax(8rem,max-content)", cardLabel: "Долг" },
   { key: "actor", header: "Кто", width: "max-content", cardLabel: "Кто", priority: "low" },
   { key: "open", header: "", align: "end", width: "max-content" },
 ];
@@ -144,6 +144,9 @@ function DecisionLine({ row, open, onToggle, studentLink }: { row: DecisionRow; 
   // a phone card shows a cell only when it has a value (no «Сумма —»); the table keeps every column
   const hideEmpty = (empty: boolean) => (empty ? "dt-card-hidden" : undefined);
   const debtRow = DEBT_ROW_KINDS.has(row.kind);
+  // the quiet line of a row of the new kinds already says WHO decided / marked («решил: Рустам Каримов»): a second «Кто» (the table column and the line of the phone card) would name another person for the same fact
+  const subSaysWho = LEDGER_FREEZE_KINDS.has(row.kind) && Boolean(row.sub);
+  const noActor = !row.actor_name || debtRow || subSaysWho;
   const noAmount = debtRow || (row.amount === 0 && row.new_amount === null);
   // кадр B4: the line of a row of the new kinds is ONE line «Ученик · группа — » + the `line` of the server; an older server without `line` keeps the sentence under the name
   const inlineLine = LEDGER_FREEZE_KINDS.has(row.kind) && row.line ? tidyMoneyText(row.line) : null;
@@ -154,8 +157,10 @@ function DecisionLine({ row, open, onToggle, studentLink }: { row: DecisionRow; 
       expanded={open}
       detail={open && (
         <div className="dt-detail dec-detail space-y-1 border-t border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-700" data-testid="decision-details">
+          {summary && <p className="break-words font-medium text-slate-900" data-testid="decision-summary-full">{tidyMoneyText(summary)}</p>}
           {row.text && <p className="break-words font-medium text-slate-900" data-testid="decision-text">{tidyMoneyText(row.text)}</p>}
-          {row.actor_name && <p className="dec-who" data-testid="decision-actor-detail">Решение принял(а): <span className="font-medium text-slate-900">{row.actor_name}</span></p>}
+          {row.group_name && summary === null && <p data-testid="decision-group-full">Группа: <span className="break-words font-medium text-slate-900">{row.group_name}</span></p>}
+          {row.actor_name && !subSaysWho && <p className="dec-who" data-testid="decision-actor-detail">Решение принял(а): <span className="font-medium text-slate-900">{row.actor_name}</span></p>}
           <p>Причина: <span className="break-words font-medium text-slate-900">{row.reason ?? "не указана"}</span></p>
           {row.consequence && <p className="break-words" data-testid="decision-consequence">{row.consequence}</p>}
           {decisionRestoredText(row) && <p className="break-words" data-testid="decision-restored">{decisionRestoredText(row)}</p>}
@@ -172,12 +177,12 @@ function DecisionLine({ row, open, onToggle, studentLink }: { row: DecisionRow; 
         <span className="text-sm font-medium text-slate-900">
           <Words text={row.student_name} />
           {/* the name of the group is ONE piece: «Алгебра 7 (вт/пт)» goes to the next line whole (cut inside only when it is wider than the line) */}
-          {row.group_name && summary === null && <>{row.student_name ? " · " : null}<span data-testid="decision-group" className="inline-block max-w-full"><Words text={row.group_name} /></span></>}
-          {inlineLine && <span className="font-normal text-slate-700" data-testid="decision-line"> — {inlineLine}</span>}
+          {row.group_name && summary === null && <>{row.student_name ? " · " : null}<span data-testid="decision-group" className="inline-block max-w-full truncate align-[-0.39em]" title={row.group_name}><Words text={row.group_name} /></span></>}
         </span>
+        {inlineLine && <span className="mt-0.5 block text-sm text-slate-700 [overflow-wrap:anywhere]" data-testid="decision-line">{inlineLine}</span>}
         {/* Money-2 А8: a transfer / a restoration / an undone leaving / a moved pause: ONE short line from the structure of the row; the whole sentence of the server is in the opened row */}
         {LEDGER_FREEZE_KINDS.has(row.kind) && !inlineLine && row.text && <span className="mt-0.5 block text-sm text-slate-700 [overflow-wrap:anywhere]" data-testid="decision-line">{tidyMoneyText(row.text)}</span>}
-        {summary && <span className="mt-0.5 block text-sm text-slate-700 [overflow-wrap:anywhere]" data-testid="decision-line">{tidyMoneyText(summary)}</span>}
+        {summary && <span className="mt-0.5 block truncate text-sm text-slate-700" data-testid="decision-line" title={tidyMoneyText(summary)}>{tidyMoneyText(summary)}</span>}
         {/* LEDGER-FREEZE: the quiet line of the row in the server's words («отметка: Рахимова Д. · уход 21.11»); printed as it came */}
         {row.sub && <span className="mt-0.5 block text-xs text-slate-500 [overflow-wrap:anywhere]" data-testid="decision-sub">{tidyMoneyText(row.sub)}</span>}
         {/* PAY-TAILS Б11.21 п.1: a forgiveness used only in part says it quietly, the words are the server's */}
@@ -185,7 +190,7 @@ function DecisionLine({ row, open, onToggle, studentLink }: { row: DecisionRow; 
       </DataCell>
       <DataCell col="amount" className={hideEmpty(noAmount)}><span className="whitespace-nowrap text-sm font-medium text-slate-800" data-testid="decision-amount">{noAmount ? null : decisionAmountText(row)}</span></DataCell>
       <DataCell col="debt" className={hideEmpty(debt === "—")}><span className="whitespace-nowrap text-sm text-slate-600" data-testid="decision-debt">{debt === "—" ? null : debt}</span></DataCell>
-      <DataCell col="actor" className={hideEmpty(!row.actor_name || debtRow)}><span className="text-sm text-slate-600">{row.actor_name && !debtRow ? <Words text={row.actor_name} /> : null}</span></DataCell>
+      <DataCell col="actor" className={hideEmpty(noActor)}><span className="text-sm text-slate-600">{noActor || !row.actor_name ? null : <Words text={row.actor_name} />}</span></DataCell>
       <DataCell col="open"><ChevronDown aria-hidden className={`h-4 w-4 text-slate-500 transition-transform ${open ? "rotate-180" : ""}`} /></DataCell>
     </DataRow>
   );

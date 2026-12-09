@@ -205,6 +205,10 @@ export interface PeriodClosedInfo {
   closedOn: string | null;
   /** The server's sentence (it says who reopens the month). */
   message: string;
+  /** ALGO-70 (`can_reopen`): the server says the person may reopen the month: the notice links to the sheet. */
+  canReopen?: boolean;
+  /** The sheet that closed the month (`sheetId`): the link «Открыть ведомость» goes to it. */
+  sheetId?: string | null;
 }
 
 /**
@@ -224,6 +228,8 @@ export function periodClosedOf(error: unknown): PeriodClosedInfo | null {
     teacherName: typeof detail.teacherName === "string" && detail.teacherName.trim() ? detail.teacherName.trim() : null,
     closedOn: typeof detail.closedOn === "string" ? detail.closedOn : null,
     message,
+    canReopen: detail.can_reopen === true,
+    sheetId: typeof detail.sheetId === "string" && detail.sheetId ? detail.sheetId : null,
   };
 }
 

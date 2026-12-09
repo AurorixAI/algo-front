@@ -173,6 +173,7 @@ for (const width of WIDTHS) {
     assert.equal(await folded.evaluate((el) => el.open), false, "folded at the start");
     assert.equal(await many.page.locator('[data-testid="issued-debt-name"]').first().isVisible(), false, "no name is seen while folded");
     assert.equal(plain(await folded.locator("summary").textContent()), "Ученики");
+    assert.equal(await folded.locator("summary").evaluate((el) => getComputedStyle(el).fontSize), "14px", "the word of the fold «Ученики» is 14 px (pack 4)");
     await shot(many.page, "B1L-many-folded", width);
     await folded.locator("summary").click();
     const names = await many.page.locator('[data-testid="issued-debt-name"]').allTextContents();
@@ -303,23 +304,31 @@ test("Б1 пауза: «Снять паузу» (cancel) and a NEW pause carry t
   await make.page.close();
 });
 
-for (const width of WIDTHS) {
-  test(`Б1 пауза, роль без права (${width}): the 403 of the money route is an amber plaque with the server's sentence, no sums, the action is off`, async () => {
-    const run = await openPause(width, pauseServer({ dryAnswer: FORBIDDEN }), ADMIN_NO_RIGHT);
-    await run.page.locator('[data-testid="pause-end"]').click();
-    await run.page.waitForSelector('[data-testid="issued-refusal"]');
-    assert.equal(plain(await run.page.textContent('[data-testid="issued-refusal"]')), NO_RIGHT_WORDS, "кадр B3: the plaque says who opens the money (the words of the card «Оплаты вам недоступны»), not the bare «Нет доступа к оплатам»");
-    assert.equal(await run.page.locator('[data-testid="pause-act-confirm"]').isDisabled(), true);
-    assert.equal(await run.page.locator("#pause-act-reason").isDisabled(), true, "the field of the reason is off while the plaque stands");
-    assert.equal(await run.page.locator('[data-testid="issued-debt"]').count(), 0);
-    assert.ok(!/\d\s*сум/.test(await run.page.locator('[data-testid="pause-card-acting"]').textContent()), "no sums for this role");
-    // the window ends with room under the buttons (a window with no footer keeps the bottom padding of the others)
-    const gapBelow = await run.page.evaluate(() => { const back = document.querySelector('[data-testid="pause-act-back"]').getBoundingClientRect(); const dialog = document.querySelector('[role="dialog"]').getBoundingClientRect(); return dialog.bottom - back.bottom; });
-    assert.ok(gapBelow >= 20, `the buttons are not ${gapBelow}px from the edge of the window`);
-    await shot(run.page, "B3-pause-no-right", width);
-    await noSideways(run.page, "no right");
-    await run.page.close();
-  });
+// The refusal of a role without the right in the PAUSE window: the plaque prints the words of the server about THIS refusal, as they came (no words of the card «Раздел «Оплаты» вам недоступен» instead).
+// Two samples: (1) the answer of the real server for every pause route (`require_payments_access`: the bare 403 «Нет доступа к оплатам», no code) - checked on the tree d19a54b; (2) the answer with the code
+// `ISSUED_NEEDS_MONEY_RIGHT` and its sentence (the check of the money handed out: what the other routes of the product answer) - the sample of the lead, 09.12.
+const NEEDS_RIGHT_WORDS = "Изменение создаёт долг у ученика — нужно решение владельца или администратора с доступом к деньгам";
+const NEEDS_RIGHT = { status: 403, json: { detail: { code: "ISSUED_NEEDS_MONEY_RIGHT", message: NEEDS_RIGHT_WORDS } } };
+for (const [name, answer, words, shotName] of [["the sentence of the check of the money handed out", NEEDS_RIGHT, NEEDS_RIGHT_WORDS, "B3-pause-no-right"], ["the bare 403 of the route (the real answer of the server for a pause)", FORBIDDEN, "Нет доступа к оплатам", "B3-pause-no-right-bare"]]) {
+  for (const width of WIDTHS) {
+    test(`Б1 пауза, роль без права (${width}): ${name} - the plaque prints the words of the server as they came, no sums, the action is off`, async () => {
+      const run = await openPause(width, pauseServer({ dryAnswer: answer }), ADMIN_NO_RIGHT);
+      await run.page.locator('[data-testid="pause-end"]').click();
+      await run.page.waitForSelector('[data-testid="issued-refusal"]');
+      assert.equal(plain(await run.page.textContent('[data-testid="issued-refusal"]')), words, "кадр B3: the words of the server about THIS refusal");
+      assert.ok(!/Раздел «Оплаты» вам недоступен/.test(plain(await run.page.textContent('[role="dialog"]'))), "not the words of the card of the section");
+      assert.equal(await run.page.locator('[data-testid="pause-act-confirm"]').isDisabled(), true);
+      assert.equal(await run.page.locator("#pause-act-reason").isDisabled(), true, "the field of the reason is off while the plaque stands");
+      assert.equal(await run.page.locator('[data-testid="issued-debt"]').count(), 0);
+      assert.ok(!/\d\s*сум/.test(await run.page.locator('[data-testid="pause-card-acting"]').textContent()), "no sums for this role");
+      // the window ends with room under the buttons (a window with no footer keeps the bottom padding of the others)
+      const gapBelow = await run.page.evaluate(() => { const back = document.querySelector('[data-testid="pause-act-back"]').getBoundingClientRect(); const dialog = document.querySelector('[role="dialog"]').getBoundingClientRect(); return dialog.bottom - back.bottom; });
+      assert.ok(gapBelow >= 20, `the buttons are not ${gapBelow}px from the edge of the window`);
+      if (shotName === "B3-pause-no-right" || width === 1280) await shot(run.page, shotName, width);
+      await noSideways(run.page, "no right");
+      await run.page.close();
+    });
+  }
 }
 
 // ═══════════════════════════════════════ Б1: the opening balance (one), the prices, the payment (cancel / correction)
@@ -871,7 +880,7 @@ for (const width of WIDTHS) {
     for (const row of tiles) assert.equal(new Set(row.map((tile) => tile.top)).size, 1, `tops of a row ${JSON.stringify(row)}`);
     if (width >= 640) assert.equal(tiles[0][0].top, tiles[1][0].top, "the two rows stand on one top edge");
     else assert.ok(tiles[1][0].top > tiles[0][0].top, "on a phone the second row is under the first");
-    await shot(run.page, "A6-series-card", width);
+    await shot(run.page, "A6-series-card-after-choice", width);   // the state AFTER the choices (the card opens with nothing chosen: A6-series-card-empty)
     await noSideways(run.page, `series card ${width}`);
     await run.page.getByRole("radio", { name: "Бесплатно", exact: true }).click();
     assert.equal(await run.page.locator('[data-testid="series-decision-calc"]').count(), 0, "free - nothing to calculate");
@@ -886,6 +895,33 @@ for (const width of WIDTHS) {
     assert.match(toast, /Начислено: 1 урок × 100 000 = 100 000 сум с ученика \(первый урок уже прошёл\)/, "the actual outcome of the answer, not the card's estimate");
     await run.page.close();
   });
+}
+
+const CLOSED_WORDS = "Это изменение меняет зарплату за ноябрь (Рахимова Д.), а она уже сохранена 03.12.2026. Сначала переоткройте месяц — это делает владелец или администратор с доступом к деньгам.";
+for (const [name, canReopen] of [["a role with the money access: the link to the sheet", true], ["a role without it: the same sentence, no link", false]]) {
+  for (const width of WIDTHS) {
+    test(`В Э2 (${width}): 409 PERIOD_CLOSED on the decision of the series - ONE plate on the card, the words of the server whole in the usual weight; ${name}`, async () => {
+      const refusal = conflict("PERIOD_CLOSED", CLOSED_WORDS, { month: "2026-11", can_reopen: canReopen, teacherId: "t1", teacherName: "Рахимова Д.", closedOn: "2026-12-03", sheetId: "sheet-nov-1" });
+      const run = await mount("ledger-freeze.entry.tsx", "series", (request) => (request.method === "POST" && request.path === DECISION_PATH ? refusal : null), { width, props: { items: [SERIES] } });
+      await run.page.waitForSelector('[data-testid="series-decision-row"]');
+      await run.page.getByRole("radio", { name: "Бесплатно", exact: true }).click();
+      await run.page.getByRole("radio", { name: "Включить в зарплату", exact: true }).click();
+      await run.page.locator('[data-testid="series-decision-submit"]').click();
+      const plate = run.page.locator('[data-testid="closed-month-notice"]');
+      await plate.waitFor();
+      assert.equal(plain(await plate.locator('[data-testid="closed-month-message"]').textContent()), CLOSED_WORDS, "the sentence of the server whole, visible at once");
+      assert.equal(await plate.locator(".font-semibold").count(), 0, "no bold title");
+      assert.equal(await run.page.locator('[data-testid="series-decision-error"]').count(), 0, "one plate: no second amber line");
+      if (canReopen) {
+        assert.equal(await plate.getByRole("link", { name: "Открыть ведомость" }).getAttribute("href"), "/owner/payroll/sheet-nov-1");
+      } else {
+        assert.equal(await plate.getByRole("link").count(), 0, "no link without can_reopen");
+      }
+      if (canReopen) await shot(run.page, "A6-series-card-closed", width);
+      await noSideways(run.page, `series closed ${width}`);
+      await run.page.close();
+    });
+  }
 }
 
 test("В Э2: `canMakePaid: false` - «Платно» is off; a part that is decided stands chosen and cannot be changed (only the other is sent); the refusal of the server stands on the card, amber; a role without the right sees the line and no tiles", async () => {
@@ -918,10 +954,10 @@ test("Э5 «Оплаты → Решения»: the four new kinds - the sentence
   const base = { id: "x", at: "2026-11-22T09:00:00", student_id: "st1", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, new_amount: null, receipt_no: null, reason: null, actor_name: "Рахимова Д.", debt_before: null, debt_after: null, consequence: null, from_group_name: null, to_group_name: null, first_day: null, last_day: null, new_receipt_no: null, paid_on: null, used_text: null, carried_pay_from: null, restored: null };
   const page = F.decisionsPage();
   page.rows = [
-    { ...base, id: "n1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "Долг после отметки: отметка урока 12.11, 100 000 сум", sub: "отметка: Рахимова Д. · уход 21.11", line: "долг 100 000 после отметки 12.11", debt_before: 0, debt_after: 100000 },
+    { ...base, id: "n1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "Урок 12.11 отмечен после ухода ученика", sub: "отметка: Рахимова Д. · уход 21.11", line: "после урока 12.11", debt_before: 0, debt_after: 100000 },
     // an older server: no `line` - the sentence of the server stays under the name (it is read, not lost)
-    { ...base, id: "n2", kind: "debt_confirmed_after_correction", kind_label: "Долг после исправления", amount: 300000, text: "Долг после исправления: пауза 12.11–19.11 снята, 300 000 сум", sub: null },
-    { ...base, id: "n3", kind: "series_decided", kind_label: "Решение по новым урокам", student_id: null, student_name: "", amount: 0, text: "Новые уроки по расписанию, группа «5А»: ученикам платно, в зарплату включить", sub: "решил: Рустам Каримов" },
+    { ...base, id: "n2", kind: "debt_confirmed_after_correction", kind_label: "Долг после исправления", amount: 300000, text: "Пауза 12.11–19.11 снята", sub: null },
+    { ...base, id: "n3", kind: "series_decided", kind_label: "Решение по новым урокам", student_id: null, student_name: "", amount: 0, text: "Новые уроки по расписанию: ученикам платно, в зарплату включить", sub: "решил: Рустам Каримов" },
     ...page.rows,
   ];
   page.total = page.rows.length;
@@ -934,16 +970,25 @@ test("Э5 «Оплаты → Решения»: the four new kinds - the sentence
     assert.match(first, /Саидов Тимур/);
     assert.match(first, /5А/, "the group stays beside the student");
     // кадр B4: ONE line «Ученик · группа — » + `line` of the server (the kind is in the chip, not repeated); the column «Долг» «0 → 100 000 сум»; «Сумма» and «Кто» are empty
-    assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-line"]').textContent()), "— долг 100 000 после отметки 12.11");
-    assert.match(plain(await rows.nth(0).locator("span.text-sm.font-medium.text-slate-900").first().textContent()), /^Саидов Тимур · 5А — долг 100 000 после отметки 12.11$/, "one line: «Ученик · группа — » + `line`");
+    // the line of the server is its own line under «Ученик · группа» (the group can be cut by «…», the line never is); the number is in the column «Долг» only - the screen does not repeat it in the words
+    assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-line"]').textContent()), "после урока 12.11");
+    assert.equal(plain(await rows.nth(0).locator("span.text-sm.font-medium.text-slate-900").first().textContent()), "Саидов Тимур · 5А", "the first line: «Ученик · группа»");
+    assert.ok(!/100.000/.test(first.replace(/\s/g, " ").replace(/0\s*→\s*100.000.сум/, "")), "the sum is not repeated in the words of the row (it is in the column «Долг»)");
     assert.ok(!/Долг после отметки: /.test(first), "the name of the kind is not repeated in the text of the row");
     assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-debt"]').textContent()), `0 → 100${NB}000${NB}сум`.replace(/ /g, " "), "«Долг»: from the fields of the row");
     assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-amount"]').textContent()).replace(/^Сумма/, ""), "", "«Сумма» is EMPTY - no dash in this table");
     assert.equal(plain(await rows.nth(0).locator('[data-col="actor"] .dt-value').textContent()), "", "«Кто» is EMPTY (the sub-line already says who)");
-    assert.equal(plain(await rows.nth(1).locator('[data-testid="decision-line"]').textContent()), "Долг после исправления: пауза 12.11–19.11 снята, 300 000 сум", "no `line` (an older server) - the sentence stays");
+    assert.equal(plain(await rows.nth(1).locator('[data-testid="decision-line"]').textContent()), "Пауза 12.11–19.11 снята", "no `line` (an older server) - the sentence stays");
     assert.equal(plain(await rows.nth(0).locator('[data-testid="decision-sub"]').textContent()), "отметка: Рахимова Д. · уход 21.11", "`sub` as it came");
     assert.equal(await rows.nth(1).locator('[data-testid="decision-sub"]').count(), 0, "no `sub` - no line");
     assert.equal(plain(await rows.nth(2).locator('[data-testid="decision-sub"]').textContent()), "решил: Рустам Каримов");
+    // one field - one meaning: the quiet line names who decided, so the column / the line «Кто» of the same row does not name another person (the base of the sample has «Рахимова Д.» as the actor)
+    assert.equal(plain(await rows.nth(2).locator('[data-col="actor"] .dt-value').textContent()), "", "a row with `sub`: no «Кто» (the table cell is empty, the phone card hides it)");
+    assert.equal(await rows.nth(2).getByText("Рахимова").count(), 0, "the row says «решил: Рустам Каримов» and names nobody else");
+    await rows.nth(2).click();
+    assert.equal(await run.page.locator('[data-testid="decision-actor-detail"]').count(), 0, "the opened row does not say «Решение принял(а): Рахимова Д.» beside «решил: Рустам Каримов»");
+    await rows.nth(2).click();
+    await run.page.waitForTimeout(450);      // the arrow of the row turns (a transition): measure when it stands
     assert.equal(await rows.nth(2).getByText(/^·\s*5А/).count(), 0, "a row of a series has no student: no dot before the group");
     await shot(run.page, "B4-decisions", width);
     // the owner 09.12: no dash in any cell of this table, whatever the kind of the row
@@ -959,7 +1004,7 @@ for (const width of [1280, 1024]) {
     const base = { id: "x", at: "2026-11-22T09:00:00", student_id: "st1", student_name: "Саидов Тимур", group_name: "5А", amount: 100000, new_amount: null, receipt_no: null, reason: null, actor_name: "Рахимова Д.", debt_before: null, debt_after: null, consequence: null, from_group_name: null, to_group_name: null, first_day: null, last_day: null, new_receipt_no: null, paid_on: null, used_text: null, carried_pay_from: null, restored: null };
     const page = F.decisionsPage();
     page.rows = [
-      { ...base, id: "m1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "t", sub: "отметка: Рахимова Д. · уход 21.11", line: "долг 100 000 после отметки 12.11", debt_before: 0, debt_after: 100000 },
+      { ...base, id: "m1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "t", sub: "отметка: Рахимова Д. · уход 21.11", line: "после урока 12.11", debt_before: 0, debt_after: 100000 },
       { ...base, id: "m2", kind: "payment_replace", kind_label: "Оплата исправлена", amount: 400000, new_amount: 200000, debt_before: 1200000, debt_after: 1500000, text: null },
       { ...base, id: "m3", kind: "series_decided", kind_label: "Решение по новым урокам", student_id: null, student_name: "", amount: 0, text: "Новые уроки: платно", sub: "решил: Рустам Каримов" },
       ...page.rows,
@@ -1163,3 +1208,38 @@ test("ALGO-50: the allocation line with `advanceText` is printed as it came; wit
   };
   assert.match(build("остаток 50 000 сум (ушёл 20.11)"), /остаток 50 000 сум \(ушёл 20\.11\)/);
 });
+
+for (const width of [1280, 1024, 1440]) {
+  test(`Э5 журнал «Решения» (${width}): a long name of a group is ONE line cut by «…» (the whole one is in the opened row), the text column takes the free width, the lines of a transfer / a pause are one line too`, async () => {
+    const LONG_GROUP = "Алгебра 7 класс, углублённая программа подготовки к олимпиаде (вторник и пятница, 16:00)";
+    const base = { id: "x", at: "2026-11-22T09:00:00", student_id: "st1", student_name: "Каримов Фарход Абдуллаевич", group_name: LONG_GROUP, amount: 100000, new_amount: null, receipt_no: null, reason: null, actor_name: "Рахимова Д.", debt_before: null, debt_after: null, consequence: null, from_group_name: null, to_group_name: null, first_day: null, last_day: null, new_receipt_no: null, paid_on: null, used_text: null, carried_pay_from: null, restored: null };
+    const page = F.decisionsPage();
+    page.rows = [
+      { ...base, id: "l1", kind: "debt_after_attendance_mark", kind_label: "Долг после отметки", text: "Урок 12.11 отмечен после ухода ученика", sub: "отметка: Рахимова Д. · уход 21.11", line: "после урока 12.11", debt_before: 0, debt_after: 100000 },
+      { ...base, id: "l2", kind: "payment_void", kind_label: "Оплата отменена", receipt_no: 1, reason: "Ошибка кассира", text: null },
+      ...page.rows,
+    ];
+    page.total = page.rows.length;
+    const run = await mount("money2.entry.tsx", "decisions", F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/payments/decisions" ? { json: page } : null)), { width, props: { moneyAvailable: true } });
+    await run.page.waitForSelector('[data-testid="decision-row"]');
+    const facts = await run.page.evaluate(() => {
+      const one = (el) => { const style = getComputedStyle(el); const line = parseFloat(style.lineHeight) || 20; return { oneLine: el.getBoundingClientRect().height <= line * 1.3, cut: el.scrollWidth > el.clientWidth + 1, ellipsis: style.textOverflow === "ellipsis", width: el.getBoundingClientRect().width }; };
+      const groups = [...document.querySelectorAll('[data-testid="decision-group"]')].map(one);
+      const lines = [...document.querySelectorAll('[data-testid="decision-line"]')].filter((el) => el.classList.contains("truncate")).map(one);
+      const who = document.querySelector('[data-testid="decision-row"] [data-col="who"]').getBoundingClientRect().width;
+      return { groups, lines, who, table: document.querySelector('[data-testid="decisions-list"]').getBoundingClientRect().width };
+    });
+    assert.ok(facts.groups.length >= 2 && facts.groups.every((item) => item.oneLine && item.ellipsis), `${width}: the group beside the student is one line with an ellipsis ${JSON.stringify(facts.groups)}`);
+    assert.ok(facts.groups.some((item) => item.cut), `${width}: the long name is really cut`);
+    assert.ok(facts.lines.length >= 1 && facts.lines.every((item) => item.oneLine && item.ellipsis), `${width}: the line of a transfer / a pause is one line ${JSON.stringify(facts.lines)}`);
+    // the free width goes to the text column: it is at least a third of the table (it was ~250 px of 1066 at 1280)
+    assert.ok(facts.who >= facts.table * 0.3, `${width}: the text column is ${Math.round(facts.who)} px of ${Math.round(facts.table)}`);
+    const first = run.page.locator('[data-testid="decision-row"]').nth(1);
+    await first.click();
+    await run.page.waitForTimeout(450);      // the arrow of the row turns (a transition): measure when it stands
+    assert.equal(plain(await run.page.locator('[data-testid="decision-group-full"]').first().textContent()), `Группа: ${LONG_GROUP}`, "the whole name is in the opened row");
+    await noSideways(run.page, `decisions long ${width}`);
+    if (width === 1280 || width === 1024) await shot(run.page, "B4-decisions-long-group", width);
+    await run.page.close();
+  });
+}

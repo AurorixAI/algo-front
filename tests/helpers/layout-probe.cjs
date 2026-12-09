@@ -9,6 +9,8 @@ async function layoutProbe(rootSelector) {
   const vw = window.innerWidth;
   const bad = [];
   const quiet = (el) => el.closest(".sr-only, [data-allow-hscroll]");
+  // a name cut by «…» (`truncate`: overflow hidden + text-overflow ellipsis) is a cut BY DESIGN: the whole text is somewhere else (the opened row); its content is wider than its box on purpose
+  const cutByDesign = (el) => { for (let node = el; node && node !== document.body; node = node.parentElement) { const style = getComputedStyle(node); if (style.textOverflow === "ellipsis" && style.overflowX !== "visible") return true; } return false; };
   const label = (el) => `${el.tagName.toLowerCase()}${el.getAttribute("data-testid") ? `[${el.getAttribute("data-testid")}]` : ""} «${(el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 36)}»`;
   for (const el of root.querySelectorAll("*")) {
     if (quiet(el)) continue;
@@ -16,12 +18,13 @@ async function layoutProbe(rootSelector) {
     const style = getComputedStyle(el);
     if (style.display === "inline" || style.display === "contents" || style.display === "none") continue;
     if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "svg" || el.closest("svg")) continue;
+    if (cutByDesign(el)) continue;
     if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) bad.push(`${label(el)}: content ${el.scrollWidth} > box ${el.clientWidth}`);
   }
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const parent = node.parentElement;
-    if (!node.textContent.trim() || !parent || quiet(parent)) continue;
+    if (!node.textContent.trim() || !parent || quiet(parent) || cutByDesign(parent)) continue;
     let block = parent;
     while (block && block !== document.body && ["inline", "contents"].includes(getComputedStyle(block).display)) block = block.parentElement;
     const box = block.getBoundingClientRect();

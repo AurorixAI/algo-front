@@ -344,7 +344,7 @@ export function PauseDialog({
         {actPreview?.status === "ready" && <IssuedDebtSection block={actGate.issued} changedMessage={actGate.changedMessage} />}
         {actPreview?.status === "failed" && (actPreview.closed
           ? <PeriodClosedNotice purpose="pause" info={actPreview.closed} onReopened={() => setActNonce((value) => value + 1)} />
-          : actPreview.needsRight ? <IssuedRefusal message={actPreview.message} />
+          : actPreview.needsRight ? <IssuedRefusal message={actPreview.message} verbatim />
           : <p role="alert" data-testid="pause-act-effects" className="text-sm font-medium text-rose-700">{actPreview.message}{actPreview.retry && <> {retryButton(() => setActNonce((value) => value + 1))}</>}</p>)}
         <div>
           <label htmlFor="pause-act-reason" className={PRICE_LABEL}>Причина <span className="font-normal text-slate-500">(обязательно)</span></label>
@@ -429,7 +429,7 @@ export function PauseDialog({
         </div>
       </div>
       {refusalText
-        ? <div data-testid="pause-calc" className="-mt-2">{calcFailure?.needsRight ? <IssuedRefusal message={refusalText} /> : <p role="alert" className="text-sm font-medium text-rose-700">{refusalText}</p>}</div>
+        ? <div data-testid="pause-calc" className="-mt-2">{calcFailure?.needsRight ? <IssuedRefusal message={refusalText} verbatim /> : <p role="alert" className="text-sm font-medium text-rose-700">{refusalText}</p>}</div>
         : !calcZone && !problem && <p className="-mt-2 text-xs text-slate-600" data-testid="pause-hint">{PAUSE_FORM_HINT}</p>}
 
       <div>

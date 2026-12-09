@@ -352,10 +352,12 @@ const sheetOf = () => {
   sheet.price_base_words = "процент от цены группы";
   sheet.pay_header_words = "за все проведённые уроки · процент от цены группы";
   sheet.price_header_hint = "Цена группы: на неё считается процент преподавателя. Что платит ученик, подписано под ценой.";
-  const lines = sheet.lines.filter((line) => line.group_name === "Математика 7").slice(0, 3);
+  const lines = sheet.lines.filter((line) => line.group_name === "Математика 7").slice(0, 4);
   lines[0].student_name = "Каримова Аля"; lines[0].monthly_fee = 450000; lines[0].price_source = "group"; lines[0].price_student_text = "ученик платит 360 000";
   lines[1].student_name = "Юсупов Тимур"; lines[1].monthly_fee = 450000; lines[1].price_source = "group"; lines[1].price_student_text = "учится бесплатно";
   lines[2].student_name = "Бекова Мадина"; lines[2].monthly_fee = 450000; lines[2].price_source = "group"; lines[2].price_student_text = "цена ученика: у группы цена не задана"; lines[2].group_price_missing = true;
+  // a student with no price of his own: his price is the price of the group - the server sends NO line for him (it is there only when it differs from the price of the group)
+  lines[3].student_name = "Назарова Дина"; lines[3].monthly_fee = 450000; lines[3].price_source = "group"; lines[3].price_student_text = null;
   for (const line of lines) line.display_id = "S-0142";
   sheet.lines = lines;
   sheet.groups = (sheet.groups ?? []).filter((group) => (group.name ?? group.group_name) === "Математика 7");
@@ -369,16 +371,34 @@ for (const width of WIDTHS) {
     const run = await openPage(browser, "payroll-basis.entry.tsx", server, { width, height: width === 375 ? 812 : 900, today: "2027-02-03" });
     await run.page.evaluate(([n, u, p]) => window.mount(n, u, p), ["sheetPage", OWNER, { search: "", sheetId: sheet.id }]);
     await run.page.waitForSelector('[data-testid="payroll-basis-words"]');
-    assert.equal(plain(await run.page.textContent('[data-testid="payroll-basis-words"]')), "· за все проведённые уроки · процент от цены группы");
+    // pack 4 (LESSONS 146): the first line «Ведомость за <месяц> · <состояние месяца>» is as it was before release 2; the basis and «от какой цены» are a quiet second line of the server's words
+    assert.equal(plain(await run.page.textContent('[data-testid="payroll-basis-words"]')), "за все проведённые уроки · процент от цены группы");
+    const head = await run.page.evaluate(() => { const ps = [...document.querySelectorAll("header p")]; return ps.slice(0, 2).map((p) => ({ text: p.textContent, fs: parseFloat(getComputedStyle(p).fontSize), testid: p.getAttribute("data-testid") })); });
+    assert.ok(/^Ведомость за /.test(plain(head[0].text)) && !/процент от цены группы|проведённые уроки/.test(head[0].text), `the first line does not carry the basis: ${head[0].text}`);
+    assert.equal(head[1].testid, "payroll-basis-words", "the basis is the second line");
     const quiet = (await run.page.locator('[data-testid="price-student-text"]').allInnerTexts()).map(plain);
     assert.deepEqual([...new Set(quiet)].sort(), ["ученик платит 360 000", "учится бесплатно", "цена ученика: у группы цена не задана"].sort(), "the words of the server under the price; no words «цена группы» in the cell");
     assert.ok(!/процент от цены группы/.test(await run.page.locator("table").first().textContent()), "the mode is named in the head, not in the cell");
     assert.equal(await run.page.locator('[data-testid="price-student-text"]:visible').count(), 3, "the line stands under the price of each of the three students (the server sends it only when it has something to say)");
     // the rows are of one height: the quiet line is as high as the line of the code of the student under the name
-    const heights = await run.page.evaluate(() => [...document.querySelectorAll("table tbody tr")].slice(0, 3).map((row) => Math.round(row.getBoundingClientRect().height * 10) / 10));
-    assert.equal(heights.length, 3);
+    const heights = await run.page.evaluate(() => [...document.querySelectorAll("table tbody tr")].slice(0, 4).map((row) => Math.round(row.getBoundingClientRect().height * 10) / 10));
+    assert.equal(heights.length, 4);
     // a table (1280, 1024): the quiet line is as high as the line of the code under the name - the rows are of ONE height; a phone has the price under the name as one more line - the row with the line is a line taller (≤ 16 px)
-    assert.ok(Math.max(...heights) - Math.min(...heights) <= (width >= 768 ? 1 : 16), `the rows of the table (${width}) are of one height (${heights})`);
+    // the row of «Назарова» has no line: in a table it keeps the height of the others (the line is as high as the line of the code), on a phone it is shorter by that line - the rows WITH the line are compared
+    const withLine = width >= 768 ? heights : heights.filter((_, index) => index !== 2);
+    assert.ok(Math.max(...withLine) - Math.min(...withLine) <= (width >= 768 ? 1 : 16), `the rows of the table (${width}) are of one height (${heights})`);
+    // LESSONS 235: the quiet line stands on the same right edge as the number of the price (a table: right-aligned money); the fourth row has no line and shows only the price
+    const edges = await run.page.evaluate(() => [...document.querySelectorAll("table tbody tr")].slice(0, 4).map((row) => {
+      const note = [...row.querySelectorAll('[data-testid="price-student-text"]')].find((el) => el.getClientRects().length > 0) ?? null;   // the phone copy under the name is hidden from 640 px
+      const cell = note ? note.parentElement : null;
+      const number = cell ? [...cell.children].find((el) => el !== note && /\d/.test(el.textContent)) : null;
+      const right = (el) => { const range = document.createRange(); range.selectNodeContents(el); const boxes = [...range.getClientRects()]; return Math.max(...boxes.map((box) => box.right)); };
+      return note && number ? { note: right(note), number: right(number) } : null;
+    }));
+    if (width >= 768) {
+      assert.deepEqual(edges.map((item) => item !== null), [true, true, false, true], "the rows go by surname: Бекова, Каримова, Назарова (no line), Юсупов");
+      for (const item of edges.filter(Boolean)) assert.ok(Math.abs(item.note - item.number) <= 1.5, `the right edge of the line (${item.note}) is the edge of the number (${item.number})`);
+    }
     // the «индивидуальная» tag is the server's to put out: the screen draws nothing of its own in the mode
     assert.equal(await run.page.getByText("индивидуальная", { exact: true }).count(), 0);
     await shot(run.page, "P4-sheet", width);

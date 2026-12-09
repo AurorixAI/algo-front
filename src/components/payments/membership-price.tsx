@@ -376,7 +376,9 @@ export function AssignOverrideDialog({
   const whatIf = useOverrideImpact(open, row.membership_id, dryRequest);
   const askKey = JSON.stringify(dryRequest);
   const gate = useIssuedGate(askKey, whatIf.answer);
-  const teacherShare = useKeptTeacherShare(open, whatIf.answer, whatIf.checking);
+  const keptTeacherShare = useKeptTeacherShare(open, whatIf.answer, whatIf.checking);
+  // ALGO-70: the probe and the save say the same under the field: a refusal carries no line about the pay of the teacher, so the line is not shown in either state
+  const teacherShare = blocked || whatIf.blocked ? null : keptTeacherShare;
   const unusualText = unusualPriceText(whatIf.impact) ?? (unusual409 && unusual409.key === askKey ? unusual409.text : null);
   const confirmed = confirmedKey === askKey;
   const offerNow = offered || Boolean(whatIf.blocked?.canCorrect) || correcting;

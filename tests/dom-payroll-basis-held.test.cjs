@@ -120,8 +120,10 @@ test("the saved sheet of a month on `held` (its own `pay_basis`): the words unde
   const id = answer("held/sheet_get").id;
   const { page, errors } = await open(state, { name: "sheetPage", search: "", sheetId: id });
   await page.waitForSelector('[data-testid="payroll-total"]');
-  assert.match(plain(await page.locator("header p").first().innerText()), /^Ведомость за ноябрь 2026 .*за все проведённые уроки$/);
-  assert.equal(plain(await page.textContent('[data-testid="payroll-basis-words"]')), "· за все проведённые уроки");
+  // pack 4 (LESSONS 146): the first line is the month and its state; the basis is a quiet line of its own under it, the server's words with no dot before them
+  assert.match(plain(await page.locator("header p").first().innerText()), /^Ведомость за ноябрь 2026/);
+  assert.doesNotMatch(plain(await page.locator("header p").first().innerText()), /за все проведённые уроки/, "the basis is not a piece of the first line");
+  assert.equal(plain(await page.textContent('[data-testid="payroll-basis-words"]')), "за все проведённые уроки");
   assert.equal(await page.locator('th:has-text("Без оплаты")').count(), 0);
   assert.equal(await page.locator('input[type="checkbox"]').count(), 0);
   assert.doesNotMatch(await page.locator("main").innerText(), UNPAID_WORDS);
@@ -133,7 +135,7 @@ test("the saved sheet of a month on `paid` keeps its column and its words «за
   const state = { mode: "paid", sheetSaved: true };
   const { page } = await open(state, { name: "sheetPage", search: "", sheetId: answer("paid/sheet_get").id });
   await page.waitForSelector('[data-testid="payroll-total"]');
-  assert.equal(plain(await page.textContent('[data-testid="payroll-basis-words"]')), "· за оплаченные уроки");
+  assert.equal(plain(await page.textContent('[data-testid="payroll-basis-words"]')), "за оплаченные уроки");
   assert.ok(await page.locator('th:has-text("Без оплаты")').count() > 0);
   await page.close();
 });

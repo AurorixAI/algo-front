@@ -70,7 +70,7 @@ test("no basis: the step and the sentence -> held -> the list and the calculatio
   expect(sheetsOfMonth).toHaveLength(1);
   expect(sheetsOfMonth[0]).toMatchObject({ pay_basis: "held", pay_basis_words: HELD, total_amount: held });
   await ownerPage.goto(`/owner/payroll/${sheetsOfMonth[0].id}`);
-  await expect(ownerPage.getByTestId("payroll-basis-words")).toHaveText(`· ${HELD}`);
+  await expect(ownerPage.getByTestId("payroll-basis-words")).toHaveText(HELD);      // the sheet: a quiet line of its own under the first one (pack 4, LESSONS 146)
   await expect(ownerPage.getByRole("columnheader", { name: /^Без оплаты/ })).toHaveCount(0);
   await expect(ownerPage.getByTestId("payroll-total")).toContainText(groupedDigits(held));
 

@@ -37,7 +37,7 @@ export function IssuedDebtBlock({ block, changedMessage }: { block: IssuedBlock;
       {changedMessage && <p role="status" data-testid="issued-debt-changed" className="rounded-lg bg-warning-100 px-2.5 py-1.5 text-xs font-medium text-warning-900 [overflow-wrap:anywhere]">{changedMessage}</p>}
       <h3 className="text-sm font-semibold" data-testid="issued-debt-title">{block.title}</h3>
       {sharedReason !== null && <p className="text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-kind">{sharedReason}</p>}
-      {several ? <Disclosure label="Ученики" testId="issued-debt-students">{rows}</Disclosure> : rows}
+      {several ? <Disclosure label="Ученики" size="md" testId="issued-debt-students">{rows}</Disclosure> : rows}
     </section>
   );
 }
@@ -53,8 +53,8 @@ export function IssuedDebtSection({ block, changedMessage }: { block: IssuedBloc
 }
 
 /** The refusal of a role without the money right: the sentence the server gave, amber, no sums; the action of the window stays off (the window decides that). */
-export function IssuedRefusal({ message }: { message: string }) {
+export function IssuedRefusal({ message, verbatim = false }: { message: string; /** The window prints the words of the server as they came (the pause window: the refusal is about THIS action, the screen does not replace it with the words of the card). */ verbatim?: boolean }) {
   // the bare 403 «Нет доступа к оплатам» does not say who decides: it is replaced by the words of the card «Оплаты вам недоступны» (`MoneyAccessDenied`: what is closed and who opens it); a sentence of the server with a code of its own stays
-  const bare = /^нет доступа к оплатам\.?$/i.test(message.trim());
+  const bare = !verbatim && /^нет доступа к оплатам\.?$/i.test(message.trim());
   return <Notice variant="warning" compact testId="issued-refusal">{bare ? `${MONEY_DENIED_TITLE} ${MONEY_DENIED_HINT}` : message}</Notice>;
 }

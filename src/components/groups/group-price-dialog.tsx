@@ -170,9 +170,11 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
   }, [open, groupId, key, nonce]);
 
   const gate = useIssuedGate(key, dryAnswer && dryAnswer.key === key ? dryAnswer.answer : null);
-  const teacherShare = useKeptTeacherShare(open, dryAnswer && dryAnswer.key === key ? dryAnswer.answer : null, checking);
+  const keptTeacherShare = useKeptTeacherShare(open, dryAnswer && dryAnswer.key === key ? dryAnswer.answer : null, checking);
   const noRightNow = noRight && noRight.key === key ? noRight.text : null;
   const blockedNow = blocked && blocked.key === key ? blocked.error : null;
+  // ALGO-70: the probe and the save say the same under the field: a refusal carries no line about the pay of the teacher, so the line is not shown in either state
+  const teacherShare = blockedNow ? null : keptTeacherShare;
   const shownImpactNow = impact && impact.key === key ? impact.data : null;
   // Money-1 V3: the sum is unusual (more than twice, less than a half, zero) - the server words the question; the person ticks «Да, цена верная» before saving
   const unusualText = unusualPriceText(shownImpactNow) ?? (unusual409 && unusual409.key === key ? unusual409.text : null);

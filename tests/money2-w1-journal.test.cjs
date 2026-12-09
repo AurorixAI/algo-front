@@ -132,13 +132,20 @@ test("fix3 п.2: в раскрытии - что вернулось при отм
   await run.page.close();
 });
 
-test("fix3 п.2 (375): длинные названия переносятся целиком, пометка «за ДД.ММ» есть, страница не шире экрана", async () => {
+test("fix3 п.2 (375): длинные названия одной строкой с «…» (целиком - в раскрытии строки, pack 4), пометка «за ДД.ММ» есть, страница не шире экрана", async () => {
   const run = await openPage(browser, "money2.entry.tsx", F.baseServer(answer), { width: 375, height: 900 });
   await run.page.evaluate(() => window.mount("decisions", { role: "owner", org_role: "owner" }));
   await run.page.waitForSelector('[data-testid="decision-row"]');
   assert.equal(await run.page.locator('[data-testid="decision-paid-on"]').count(), 2);
   assert.equal(await run.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1), false);
-  const cut = await run.page.evaluate(() => [...document.querySelectorAll('[data-testid="decision-line"]')].filter((el) => el.scrollWidth > el.clientWidth + 1).length);
-  assert.equal(cut, 0, "a line is cut");
+  // a name that does not fit is cut by «…» IN ONE LINE (the lead, 09.12: the long name of a group is one line); a cut without «…» or a second line of it is a defect
+  const cut = await run.page.evaluate(() => [...document.querySelectorAll('[data-testid="decision-line"]')].map((el) => { const style = getComputedStyle(el); const line = parseFloat(style.lineHeight) || 20; return { cut: el.scrollWidth > el.clientWidth + 1, ellipsis: style.textOverflow === "ellipsis", oneLine: el.getBoundingClientRect().height <= line * 1.3 }; }));
+  assert.ok(cut.some((item) => item.cut), "the long names are really cut at 375");
+  assert.deepEqual(cut.filter((item) => item.cut && !(item.ellipsis && item.oneLine)), [], "a line is cut without «…» or runs to a second line");
+  // the whole name is in the opened row: the same words as the line, uncut
+  const first = run.page.locator('[data-testid="decision-row"]').first();
+  const whole = plain(await first.locator('[data-testid="decision-line"]').textContent());
+  await first.click();
+  assert.equal(plain(await run.page.locator('[data-testid="decision-summary-full"]').first().textContent()), whole, "the opened row says the whole line");
   await run.page.close();
 });

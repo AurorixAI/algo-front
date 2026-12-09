@@ -401,9 +401,9 @@ function PayrollSheetContent({ sheetId }: { sheetId: string }) {
             <p className="mt-0.5 text-sm text-slate-500">
               Ведомость за {monthTitle(sheet.month).toLowerCase()}
               {monthNote ? ` · ${monthNote}` : ""}
-              {/* B1: what this sheet is paid for - the server's words of the month of the sheet; quiet */}
-              {headerWords(sheet) && <span data-testid="payroll-basis-words" className="text-slate-500"> · {headerWords(sheet)}</span>}
             </p>
+            {/* B1: what this sheet is paid for and from which price - the server's words of the month of the sheet, a quiet line of its own (LESSONS 146: not a fourth piece of the line above) */}
+            {headerWords(sheet) && <p data-testid="payroll-basis-words" className="mt-0.5 text-xs text-slate-500">{headerWords(sheet)}</p>}
             <p className="mt-1 hidden text-xs text-slate-500 print:block">Сформировано {formatBusinessDate().split("-").reverse().join(".")}</p>
           </header>
 

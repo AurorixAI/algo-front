@@ -117,6 +117,9 @@ export interface LogicaError {
   payoutId: string | null;
   /** Money-1 V3: `PRICE_BACKDATE_WITH_PAYMENTS` - the window may offer «Исправляю опечатку в цене». */
   canCorrect: boolean;
+  /** ALGO-70: `PERIOD_CLOSED` - the person may reopen the month (the money right) and the sheet that closed it (`sheetId`): the notice links to it. */
+  canReopen: boolean;
+  sheetId: string | null;
 }
 
 /** The refusal of a LOGIC-A call in one shape: the code, the server's words and the lists some codes carry. */
@@ -134,6 +137,8 @@ export function logicaError(error: unknown, fallback = "Не удалось вы
     debt: detail?.debt === null || detail?.debt === undefined ? null : num(detail.debt),
     payoutId: (detail?.payout_id as string | null | undefined) ?? null,
     canCorrect: detail?.can_correct === true,
+    canReopen: detail?.can_reopen === true,
+    sheetId: typeof detail?.sheetId === "string" && detail.sheetId ? detail.sheetId : null,
   };
 }
 
