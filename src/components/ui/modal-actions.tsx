@@ -67,7 +67,7 @@ export function ModalActions({
             icon={icon}
             data-testid={testId}
             aria-describedby={disabled && why ? whyId : undefined}
-            className="max-md:min-h-11"
+            className="max-md:min-h-11 max-md:whitespace-normal max-md:text-center"
           >
             {primary}
           </Button>
