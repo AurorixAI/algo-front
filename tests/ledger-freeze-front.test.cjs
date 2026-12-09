@@ -52,6 +52,17 @@ const shot = async (page, name, width, scrollTo = null) => {
   await page.waitForTimeout(350);          // the window finishes sliding in
   await page.screenshot({ path: path.join(SHOTS, `${name}-${width}.png`) });
 };
+// LESSONS 235 (pack 8): the chevron of a fold turns for 150 ms; a turning square is wider than itself on the way (+3 px at 45°) and used to widen the scroll width of the summary - the box of the summary must hold the content at EVERY frame of the turn, not only when it stops
+const openFoldWatched = async (page, summarySelector, label) => {
+  const samples = await page.evaluate((selector) => new Promise((resolve) => {
+    const summary = document.querySelector(selector); const out = []; const t0 = performance.now();
+    const tick = () => { out.push({ at: Math.round(performance.now() - t0), box: summary.clientWidth, content: summary.scrollWidth }); if (performance.now() - t0 < 450) requestAnimationFrame(tick); else resolve(out); };
+    summary.click(); tick();
+  }), summarySelector);
+  assert.ok(samples.length > 10, `${label}: the turn was watched frame by frame (${samples.length})`);
+  const over = samples.filter((sample) => sample.content > sample.box + 1);
+  assert.deepEqual(over, [], `${label}: the content of the summary is wider than its box while the chevron turns`);
+};
 const noSideways = async (page, label) => {
   const facts = await page.evaluate(layoutProbe, "body");
   assert.equal(facts.scroll, 0, `${label}: sideways scroll`);
@@ -175,7 +186,7 @@ for (const width of WIDTHS) {
     assert.equal(plain(await folded.locator("summary").textContent()), "Ученики");
     assert.equal(await folded.locator("summary").evaluate((el) => getComputedStyle(el).fontSize), "14px", "the word of the fold «Ученики» is 14 px (pack 4)");
     await shot(many.page, "B1L-many-folded", width);
-    await folded.locator("summary").click();
+    await openFoldWatched(many.page, '[data-testid="issued-debt-students"] summary', `«Ученики» ${width}`);
     const names = await many.page.locator('[data-testid="issued-debt-name"]').allTextContents();
     assert.deepEqual(names.map(plain), LONG);
     const sums = await many.page.locator('[data-testid="issued-debt-sum"]').allTextContents();
@@ -754,7 +765,7 @@ for (const width of WIDTHS) {
     assert.equal(await run.page.locator('[data-testid="settle-details"]').evaluate((el) => el.open), false, "folded");
     assert.ok(!OLD_REFERENCE.test(await run.page.locator('[role="dialog"]').textContent()));
     await shot(run.page, "C1-leave-advance", width);
-    await run.page.locator('[data-testid="settle-details"] summary').click();
+    await openFoldWatched(run.page, '[data-testid="settle-details"] summary', `«Подробнее» ${width}`);
     assert.deepEqual((await run.page.locator('[data-testid="settle-details"] li').allTextContents()).map(plain), ["Индивидуальная цена 300 000 сум"]);
     await noSideways(run.page, `leave advance ${width}`);
     await run.page.close();
