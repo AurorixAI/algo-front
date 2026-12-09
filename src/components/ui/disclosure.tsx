@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 /**
  * «Подробнее» with a chevron: the short thing stays in view, the rest opens under it (native `<details>`: works with the keyboard and on a phone).  A click inside does not reach the parent
@@ -14,10 +14,9 @@ export function Disclosure({ children, label = "Подробнее", ariaLabel, 
     <details className={`group/disclosure ${className}`} data-testid={testId} onClick={(event) => event.stopPropagation()} onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary aria-label={ariaLabel} aria-expanded={open} className={`inline-flex min-h-8 max-sm:-my-1.5 max-sm:min-h-11 cursor-pointer list-none items-center gap-1 ${size === "md" ? "text-sm" : "text-xs"} font-medium text-primary-700 marker:hidden [&::-webkit-details-marker]:hidden`}>
         {label}
-        {/* the chevron turns inside a box of its own size: a turning square is wider than itself for a moment and would widen the summary's scroll width (3 px at 45°) while it turns; the glyph stays inside the box */}
-        <span aria-hidden="true" className="inline-flex shrink-0 overflow-hidden">
-          <ChevronDown aria-hidden="true" className={`${size === "md" ? "h-4 w-4" : "h-3.5 w-3.5"} transition-transform group-open/disclosure:rotate-180`} />
-        </span>
+        {/* two chevrons, one shown at a time (no turning square: a square that turns is wider than itself on the way - +3 px at 45° - and widened the summary's scroll width for 150 ms) */}
+        <ChevronDown aria-hidden="true" className={`${size === "md" ? "h-4 w-4" : "h-3.5 w-3.5"} group-open/disclosure:hidden`} />
+        <ChevronUp aria-hidden="true" className={`${size === "md" ? "h-4 w-4" : "h-3.5 w-3.5"} hidden group-open/disclosure:block`} />
       </summary>
       <div className="pb-1 pt-0.5 text-xs leading-relaxed text-slate-600">{children}</div>
     </details>

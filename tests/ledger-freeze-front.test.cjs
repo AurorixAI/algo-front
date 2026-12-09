@@ -56,12 +56,12 @@ const shot = async (page, name, width, scrollTo = null) => {
 const openFoldWatched = async (page, summarySelector, label) => {
   const samples = await page.evaluate((selector) => new Promise((resolve) => {
     const summary = document.querySelector(selector); const out = []; const t0 = performance.now();
-    const tick = () => { out.push({ at: Math.round(performance.now() - t0), box: summary.clientWidth, content: summary.scrollWidth }); if (performance.now() - t0 < 450) requestAnimationFrame(tick); else resolve(out); };
+    const tick = () => { for (const el of [summary, ...summary.querySelectorAll('*')]) out.push({ at: Math.round(performance.now() - t0), tag: el.tagName, box: el.clientWidth, content: el.scrollWidth }); if (performance.now() - t0 < 450) requestAnimationFrame(tick); else resolve(out); };
     summary.click(); tick();
   }), summarySelector);
   assert.ok(samples.length > 10, `${label}: the turn was watched frame by frame (${samples.length})`);
-  const over = samples.filter((sample) => sample.content > sample.box + 1);
-  assert.deepEqual(over, [], `${label}: the content of the summary is wider than its box while the chevron turns`);
+  const over = samples.filter((sample) => sample.box > 0 && sample.content > sample.box + 1);
+  assert.deepEqual(over, [], `${label}: the content of the summary (or of a part of it) is wider than its box while the chevron turns`);
 };
 const noSideways = async (page, label) => {
   const facts = await page.evaluate(layoutProbe, "body");
