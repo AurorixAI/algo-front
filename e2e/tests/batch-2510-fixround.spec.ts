@@ -189,8 +189,13 @@ test("three weekdays at once: one request per weekday and ONE line about a busy 
   const days = [wrap(base + 1), wrap(base + 3), wrap(base + 5)].sort((a, b) => a - b);
   for (const day of days) await org.owner.api.post("/auth/org/schedule/lessons", { groupId: g2.id, dayOfWeek: day, startTime: "16:00", endTime: "17:30", room: "12", topic: "Занято" });
   const page = await signIn(org.owner);
+  // since LEDGER-FREEZE the window asks the server first (`dryRun`: nothing is written) and then writes: the WRITES are the requests without `dryRun`, the probes are counted apart
   const posts: string[] = [];
-  page.on("request", (request) => { if (request.method() === "POST" && /\/org\/schedule\/lessons$/.test(request.url())) posts.push(request.url()); });
+  const probes: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() !== "POST" || !/\/org\/schedule\/lessons$/.test(request.url())) return;
+    (request.postDataJSON()?.dryRun === true ? probes : posts).push(request.url());
+  });
 
   await page.goto(`/owner/groups/${g1.id}?tab=schedule`);
   await page.getByRole("button", { name: "Добавить в расписание" }).click();
@@ -206,7 +211,10 @@ test("three weekdays at once: one request per weekday and ONE line about a busy 
   const line = page.getByText(/Кабинет «12»/);
   await expect(line).toHaveCount(1);
   await expect(line).toContainText(`занят группой «Группа К-2»: ${days.map((d) => SHORT[d]).join(", ")}`);
-  expect(posts).toHaveLength(3);
+  expect(posts, "one WRITE per weekday (a double click writes nothing twice)").toHaveLength(3);
+  expect(probes, "one probe per weekday, nothing written by it").toHaveLength(3);
+  const saved = (await org.owner.api.get("/auth/org/schedule")).filter((l: any) => l.groupId === g1.id);
+  expect(saved.map((l: any) => l.dayOfWeek).sort(), "three lessons in the schedule, no duplicates").toEqual([...days].sort());
   await expectNoHorizontalScroll(page);
   await shot(page, `21-room-busy-one-line-${project}`);
 });

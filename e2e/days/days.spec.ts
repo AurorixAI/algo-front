@@ -851,7 +851,7 @@ test("В-2: on Sat 14.06 the owner adds a Wednesday lesson from 18.06 in the win
   await expect(block.getByTestId("new-lessons-row")).toHaveText(/^ср 18\.06, ср 25\.06\s—\s1\sученик$/);
   await expect(dialog.getByTestId("new-lessons-students").getByRole("radio", { name: /^Бесплатно$/ })).toHaveAttribute("aria-checked", "true");
   await dialog.getByTestId("new-lessons-students").getByRole("radio", { name: /^Платно/ }).click();
-  await expect(block.getByTestId("new-lessons-calc")).toHaveText(/^2 урока × 100\s000 = 200\s000 сум с ученика$/);
+  await expect(block.getByTestId("new-lessons-calc")).toHaveText(/^2 урока × 100\s000 = 200\s000\sсум с ученика$/);
   await dialog.getByRole("button", { name: "Сохранить урок" }).click();
   await expect(dialog).toBeHidden();
   // the pair of the lessons 18.06 and 25.06 outside the composition of the month: 2 x 100 000 = 200 000 (800 000 / 8 a lesson) - a NEW row of the statement, the debt 200 000
