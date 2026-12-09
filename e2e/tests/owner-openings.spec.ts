@@ -185,8 +185,14 @@ test("Excel round trip: the file without edits changes nothing; edited cells cha
   const byName = (surname: string) => sheet.find((r) => r.cells.A === surname);
   // the house-style file keeps the keys in hidden columns at the end: find «ID членства» by its header, not by a letter
   const head = sheet.find((r) => Object.values(r.cells).some((v) => v.startsWith("ID членства")));
-  const keyColumn = head ? Object.entries(head.cells).find(([, v]) => v.startsWith("ID членства"))?.[0] : undefined;
+  const columnOf = (title: string) => (head ? Object.entries(head.cells).find(([, v]) => v.startsWith(title))?.[0] : undefined);
+  const keyColumn = columnOf("ID членства");
+  // the columns the test writes into are found by their header too: the file of release 2 has no «Телефон» and «Цена», the letters moved (ALGO-59)
+  const paidColumn = columnOf("Оплачено до");
+  const debtColumn = columnOf("Долг, сум");
   expect(keyColumn).toBeTruthy();
+  expect(paidColumn).toBeTruthy();
+  expect(debtColumn).toBeTruthy();
   expect(byName(students[0].lastName)?.cells[keyColumn!]).toBe(memberships[0]); // the key of the row: «ID членства»
 
   // --- the file as it is: 0 changes
@@ -204,9 +210,9 @@ test("Excel round trip: the file without edits changes nothing; edited cells cha
   const a = byName(students[0].lastName)!;
   const b = byName(students[1].lastName)!;
   const c = byName(students[2].lastName)!;
-  setCellText(parts, "Остатки", `G${a.row}`, dmy(paidUntil));
-  setCellText(parts, "Остатки", `H${b.row}`, "120000");
-  setCellText(parts, "Остатки", `G${c.row}`, "31.13.2026");
+  setCellText(parts, "Остатки", `${paidColumn}${a.row}`, dmy(paidUntil));
+  setCellText(parts, "Остатки", `${debtColumn}${b.row}`, "120000");
+  setCellText(parts, "Остатки", `${paidColumn}${c.row}`, "31.13.2026");
   const edited = test.info().outputPath("ostatki-edited.xlsx");
   writeFileSync(edited, writeZip(parts));
 

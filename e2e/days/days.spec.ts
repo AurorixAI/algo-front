@@ -18,9 +18,9 @@ import { FRI, MON_WED_FRI, TUE_THU, holdLesson, lessonOn, mondayOf, openCard, op
  *
  * WHY NOT ALL IN ONE MONTH.  The first scenario runs 15.10 -> 01.11 and the clock never goes back, so the others live in months of their own with the SAME layout
  * (the same day numbers), the file goes in the order of the dates:
- *   May 2030 packages (31 d) · Jan 2031 weekly-once / transfer / pause (31 d) · Oct 2031 the first scenario (31 d, then Nov 2031: 30 d) ·
+ *   May 2030 packages (31 d) · Sep 2030 А-1 (30 d) · Jan 2031 weekly-once / transfer / pause (31 d) · Jun 2031 Б-1 (30 d) · Oct 2031 the first scenario (31 d, then Nov 2031: 30 d) ·
  *   Sep 2032 personal period (30 d) · Dec 2032 leave and return (31 d) · Jun 2033 the 15th: «Общий месяц» with the recalculation (30 d) ·
- *   Mar 2034 the 30th, billing day 28 (31 d, then Apr 2034).
+ *   Mar 2034 the 30th, billing day 28 (31 d, then Apr 2034) · Jun 2036 В-2 (30 d).
  */
 test.beforeAll(({}, info) => {
   // the clock of the stand never goes back and the dates of the file grow: a second thread would put a test into the past of the other
@@ -74,6 +74,34 @@ test("packages: a package of 8 paid on 15.05, lessons 15, 17, 20.05 held - the r
   expect([sum.charged, sum.paid, sum.unpaid, sum.advance], "the 9th lesson, nobody paid it").toEqual([450_000, 400_000, 50_000, 0]);
   expect([row.lessons_left, row.lessons_unpaid]).toEqual([0, 1]);
   await reconcile(org, "03.06 14:50");
+});
+
+// =====================================================================================================================
+// LEDGER-FREEZE (ALGO-63), scenario А-1: September 2030 has the layout of November 2026 of the spec (1.09 is a Sunday, 30 days): Tue 3 10 17 24, Thu 5 12 19 26 (= 8 lessons), Wed 4 11 18 25.
+// =====================================================================================================================
+test("А-1: a student joins on Wed 11.09 («Оплата с» 11.09), pays 500 000; on 14.09 a Wednesday lesson is added from 18.09 - the period stays «5 lessons of 8» = 500 000 (12, 17, 19, 24, 26); 18.09 and 25.09 are outside the composition", async ({ signIn }) => {
+  await travel.toDate("2030-09-11", "10:00");
+  const org = await Org.create("А-1 состав");
+  await reconcileBaseline(org);
+  const teacher = await org.addStaff("teacher", "Составов");
+  const group = await org.createGroup({ name: "5А", teacherId: teacher.userId });
+  await org.setGroupPrice(group.id, 800_000);                                  // the whole month: 800 000 / 8 lessons = 100 000 a lesson
+  await weekly(org, group, TUE_THU);                                           // the ORIGINAL schedule of the group: Tue + Thu
+  const student = await org.addStudent(group, "Аля", "Составова", undefined, "2030-09-11");
+  await org.pay(student.id, 500_000);
+  // from 11.09: Thu 12, Tue 17, Thu 19, Tue 24, Thu 26 = 5 lessons of 8: 800 000 x 5 / 8 = 500 000 - paid in full
+  let sum = await summaryOf(org, student, group);
+  expect([sum.charged, sum.paid, sum.unpaid, sum.advance], "before the new lesson").toEqual([500_000, 500_000, 0, 0]);
+  await reconcile(org, "11.09 paid");
+
+  // 14.09 (Sat): a Wednesday lesson from 18.09 is added to the group.  Before the rule: 7 of 10 = 560 000, a false debt of 60 000.  Now the period keeps its composition (the moment of the agreement 11.09 is before the record 14.09).
+  await travel.toDate("2030-09-14", "10:00");
+  await org.owner.api.post("/auth/org/schedule/lessons", { groupId: group.id, dayOfWeek: 3, startTime: "14:00", endTime: "15:00", topic: "Ср новая", validFrom: "2030-09-18" });
+  sum = await summaryOf(org, student, group);
+  expect([sum.charged, sum.paid, sum.unpaid, sum.advance], "after the new lesson: 5 of 8, 500 000, no debt").toEqual([500_000, 500_000, 0, 0]);
+  const page = await signIn(org.owner);
+  expect(await statementCost(page, await org.membershipId(student.id, group.id)), "the statement says the same").toBe(500_000);
+  await reconcile(org, "14.09 Wed added");
 });
 
 // =====================================================================================================================
@@ -191,6 +219,54 @@ test("pause 23.01 - 28.01 (across a weekend and the borders of the days): the ch
   expect([sum.charged, sum.paid, sum.unpaid, sum.advance]).toEqual([129_000, 129_000, 0, 0]);
   expect(row.paid_until).toBe("2031-01-31");
   await reconcile(org, "29.01 paid");
+});
+
+// =====================================================================================================================
+// LEDGER-FREEZE (ALGO-63), scenario Б-1: June 2031 has the same layout (1.06 is a Sunday, 30 days; July 2031 begins on a Tuesday, 05.07 is a Saturday as in 2036).
+// =====================================================================================================================
+test("Б-1: a student with a full June (paid 800 000) is on a pause 12-19.06 and leaves on Sat 21.06 with a refund 500 000 (3 of 8 = 300 000); on 05.07 the owner removes the pause: the probe shows «появится долг 300 000», the write WITHOUT confirmation is 409, WITH it - the debt 300 000", async ({ signIn }) => {
+  await travel.toDate("2031-06-01", "10:00");
+  const org = await Org.create("Б-1 долг");
+  await reconcileBaseline(org);
+  const teacher = await org.addStaff("teacher", "Долгов");
+  const group = await org.createGroup({ name: "5А", teacherId: teacher.userId });
+  await org.setGroupPrice(group.id, 800_000);
+  const slots = await weekly(org, group, TUE_THU);
+  const student = await org.addStudent(group, "Тимур", "Долгов", undefined, "2031-06-01");
+  await org.pay(student.id, 800_000);
+  const membership = await org.membershipId(student.id, group.id);
+  // the held lessons before the pause: Tue 3, Thu 5, Tue 10
+  for (const [date, weekday] of [["2031-06-03", 2], ["2031-06-05", 4], ["2031-06-10", 2]] as const) {
+    await travel.toDate(date, "14:50");
+    await holdLesson(teacher, lessonOn(group, slots[weekday], date), [student]);
+  }
+  await travel.toDate("2031-06-11", "10:00");
+  await org.owner.api.post(`/auth/org/memberships/${membership}/pauses`, { first_day: "2031-06-12", last_day: "2031-06-19", reason: "Поездка" });
+  // 21.06 (Sat): leaves, the lessons 3, 5, 10 = 3 of 8 -> 800 000 x 3 / 8 = 300 000 charged, the advance 500 000 is given back
+  await travel.toDate("2031-06-21", "10:00");
+  const preview = await org.owner.api.get(`/auth/org/groups/${group.id}/students/${student.id}/leave-preview`);
+  const money = preview.memberships.find((m: any) => m.group_id === group.id).money;
+  expect([money.charged_after_leave, money.advance], "the preview of the leaving").toEqual([300_000, 500_000]);
+  await org.owner.api.post(`/auth/org/groups/${group.id}/students/${student.id}/leave`, {
+    settle: [{ membership_id: membership, action: "refund", method: "cash", reason: "Уход", expected_unpaid: 0, expected_advance: 500_000, expected_as_of: "2031-06-21", expected_refundable: 500_000 }],
+  });
+  // 05.07: the owner takes the pause off.  The probe: the debt of 300 000 (6 of 8 = 600 000, 200 000 may be given back, 500 000 was); the write without the list is 409 and writes nothing.
+  await travel.toDate("2031-07-05", "10:00");
+  const pauses: any[] = await org.owner.api.get(`/auth/org/memberships/${membership}/pauses`);
+  const pause = pauses.find((item) => item.first_day === "2031-06-12");
+  expect(pause, "the pause is there").toBeTruthy();
+  const probe = await org.owner.api.post(`/auth/org/pauses/${pause.id}/void`, { reason: "Ошибка" }, { dry_run: true });
+  expect(probe.issued?.total, "the block «появится долг»").toBe(300_000);
+  const refused: any = await org.owner.api.post(`/auth/org/pauses/${pause.id}/void`, { reason: "Ошибка" }).then(() => null, (error: unknown) => error);
+  expect(refused?.status, "no confirmation - 409").toBe(409);
+  expect(refused?.detail?.code).toBe("ISSUED_DEBTS_REQUIRED");
+  // the window of the pauses of a FORMER stay shows its action only while a pause has locked days or is not over (PAY-TAILS Б11.50 Э7): this pause ended (19.06) before the leaving (21.06) and nothing cut it, so the card of
+  // the student has no «Паузы» for it - the block «Появится долг» and the button of the agreement in the window are the screen tests of the window (tests/ledger-freeze-front.test.cjs, frames B1 / B1-pause-end); here the write
+  // goes with the list the probe showed
+  await org.owner.api.post(`/auth/org/pauses/${pause.id}/void`, { reason: "Ошибка", confirmDebts: probe.issued.debts });
+  const sum = await summaryOf(org, student, group);
+  expect(sum.unpaid, "the debt 300 000 is confirmed").toBe(300_000);
+  await reconcile(org, "05.07 debt confirmed");
 });
 
 // =====================================================================================================================
@@ -744,79 +820,9 @@ test("transfer in the middle of a personal month: the statements of the old and 
 
 
 // =====================================================================================================================
-// LEDGER-FREEZE (ALGO-63): June 2036 has the layout of November 2026 of the spec (the stand clock goes at most about ten years ahead: November 2037 is out of its reach) (1.06 is a Sunday, 30 days): Tue 3 10 17 24, Thu 5 12 19 26 (= 8 lessons), Wed 4 11 18 25.
-// The numbers are the ones of the spec (A-1, Б-1, В-2) with the calculation in a comment.  The days go forward: this block is the last of the file.
+// LEDGER-FREEZE (ALGO-63), scenario В-2: June 2036 has the layout of November 2026 of the spec (1.06 is a Sunday, 30 days): Tue 3 10 17 24, Thu 5 12 19 26 (= 8 lessons), Wed 4 11 18 25.
+// The scenarios А-1 (Sep 2030) and Б-1 (Jun 2031) have the same layout in months of their own, earlier in this file: the stand clock never goes back, so each of the three lives in a month of its own.
 // =====================================================================================================================
-test("А-1: a student joins on Wed 11.06 («Оплата с» 11.06), pays 500 000; on 14.06 a Wednesday lesson is added from 18.06 - the period stays «5 lessons of 8» = 500 000 (12, 17, 19, 24, 26); 18.06 and 25.06 are outside the composition", async ({ signIn }) => {
-  await travel.toDate("2036-06-11", "10:00");
-  const org = await Org.create("А-1 состав");
-  await reconcileBaseline(org);
-  const teacher = await org.addStaff("teacher", "Составов");
-  const group = await org.createGroup({ name: "5А", teacherId: teacher.userId });
-  await org.setGroupPrice(group.id, 800_000);                                  // the whole month: 800 000 / 8 lessons = 100 000 a lesson
-  await weekly(org, group, TUE_THU);                                           // the ORIGINAL schedule of the group: Tue + Thu
-  const student = await org.addStudent(group, "Аля", "Составова", undefined, "2036-06-11");
-  await org.pay(student.id, 500_000);
-  // from 11.06: Thu 12, Tue 17, Thu 19, Tue 24, Thu 26 = 5 lessons of 8: 800 000 x 5 / 8 = 500 000 - paid in full
-  let sum = await summaryOf(org, student, group);
-  expect([sum.charged, sum.paid, sum.unpaid, sum.advance], "before the new lesson").toEqual([500_000, 500_000, 0, 0]);
-  await reconcile(org, "11.06 paid");
-
-  // 14.06 (Sat): a Wednesday lesson from 18.06 is added to the group.  Before the rule: 7 of 10 = 560 000, a false debt of 60 000.  Now the period keeps its composition (the moment of the agreement 11.06 is before the record 14.06).
-  await travel.toDate("2036-06-14", "10:00");
-  await org.owner.api.post("/auth/org/schedule/lessons", { groupId: group.id, dayOfWeek: 3, startTime: "14:00", endTime: "15:00", topic: "Ср новая", validFrom: "2036-06-18" });
-  sum = await summaryOf(org, student, group);
-  expect([sum.charged, sum.paid, sum.unpaid, sum.advance], "after the new lesson: 5 of 8, 500 000, no debt").toEqual([500_000, 500_000, 0, 0]);
-  const page = await signIn(org.owner);
-  expect(await statementCost(page, await org.membershipId(student.id, group.id)), "the statement says the same").toBe(500_000);
-  await reconcile(org, "14.06 Wed added");
-});
-
-test("Б-1: a student with a full June (paid 800 000) is on a pause 12-19.06 and leaves on Sat 21.06 with a refund 500 000 (3 of 8 = 300 000); on 05.07 the owner removes the pause: the probe shows «появится долг 300 000», the write WITHOUT confirmation is 409, WITH it - the debt 300 000", async ({ signIn }) => {
-  await travel.toDate("2036-06-01", "10:00");
-  const org = await Org.create("Б-1 долг");
-  await reconcileBaseline(org);
-  const teacher = await org.addStaff("teacher", "Долгов");
-  const group = await org.createGroup({ name: "5А", teacherId: teacher.userId });
-  await org.setGroupPrice(group.id, 800_000);
-  const slots = await weekly(org, group, TUE_THU);
-  const student = await org.addStudent(group, "Тимур", "Долгов", undefined, "2036-06-01");
-  await org.pay(student.id, 800_000);
-  const membership = await org.membershipId(student.id, group.id);
-  // the held lessons before the pause: Tue 3, Thu 5, Tue 10
-  for (const [date, weekday] of [["2036-06-03", 2], ["2036-06-05", 4], ["2036-06-10", 2]] as const) {
-    await travel.toDate(date, "14:50");
-    await holdLesson(teacher, lessonOn(group, slots[weekday], date), [student]);
-  }
-  await travel.toDate("2036-06-11", "10:00");
-  await org.owner.api.post(`/auth/org/memberships/${membership}/pauses`, { first_day: "2036-06-12", last_day: "2036-06-19", reason: "Поездка" });
-  // 21.06 (Sat): leaves, the lessons 3, 5, 10 = 3 of 8 -> 800 000 x 3 / 8 = 300 000 charged, the advance 500 000 is given back
-  await travel.toDate("2036-06-21", "10:00");
-  const preview = await org.owner.api.get(`/auth/org/groups/${group.id}/students/${student.id}/leave-preview`);
-  const money = preview.memberships.find((m: any) => m.group_id === group.id).money;
-  expect([money.charged_after_leave, money.advance], "the preview of the leaving").toEqual([300_000, 500_000]);
-  await org.owner.api.post(`/auth/org/groups/${group.id}/students/${student.id}/leave`, {
-    settle: [{ membership_id: membership, action: "refund", method: "cash", reason: "Уход", expected_unpaid: 0, expected_advance: 500_000, expected_as_of: "2036-06-21", expected_refundable: 500_000 }],
-  });
-  // 05.07: the owner takes the pause off.  The probe: the debt of 300 000 (6 of 8 = 600 000, 200 000 may be given back, 500 000 was); the write without the list is 409 and writes nothing.
-  await travel.toDate("2036-07-05", "10:00");
-  const pauses: any[] = await org.owner.api.get(`/auth/org/memberships/${membership}/pauses`);
-  const pause = pauses.find((item) => item.first_day === "2036-06-12");
-  expect(pause, "the pause is there").toBeTruthy();
-  const probe = await org.owner.api.post(`/auth/org/pauses/${pause.id}/void`, { reason: "Ошибка" }, { dry_run: true });
-  expect(probe.issued?.total, "the block «появится долг»").toBe(300_000);
-  const refused: any = await org.owner.api.post(`/auth/org/pauses/${pause.id}/void`, { reason: "Ошибка" }).then(() => null, (error: unknown) => error);
-  expect(refused?.status, "no confirmation - 409").toBe(409);
-  expect(refused?.detail?.code).toBe("ISSUED_DEBTS_REQUIRED");
-  // the window of the pauses of a FORMER stay shows its action only while a pause has locked days or is not over (PAY-TAILS Б11.50 Э7): this pause ended (19.06) before the leaving (21.06) and nothing cut it, so the card of
-  // the student has no «Паузы» for it - the block «Появится долг» and the button of the agreement in the window are the screen tests of the window (tests/ledger-freeze-front.test.cjs, frames B1 / B1-pause-end); here the write
-  // goes with the list the probe showed
-  await org.owner.api.post(`/auth/org/pauses/${pause.id}/void`, { reason: "Ошибка", confirmDebts: probe.issued.debts });
-  const sum = await summaryOf(org, student, group);
-  expect(sum.unpaid, "the debt 300 000 is confirmed").toBe(300_000);
-  await reconcile(org, "05.07 debt confirmed");
-});
-
 test("В-2: on Sat 14.06 the owner adds a Wednesday lesson from 18.06 in the window «Добавить в расписание», sees «Попадают в идущий месяц учеников», chooses «Платно» - the statement says «Новые уроки» 2 x 100 000 = 200 000 and the debt is 200 000", async ({ signIn }) => {
   await travel.toDate("2036-06-01", "10:00");
   const org = await Org.create("В-2 серия");
