@@ -56,7 +56,7 @@ export function NewLessonsFields({ rows, choice, onChoice, disabled = false, idP
         <div data-testid="new-lessons-head" className="space-y-1 text-sm text-slate-900 [overflow-wrap:anywhere]">
           {headline && <p className="font-semibold" data-testid="new-lessons-headline">{headline}</p>}
           {dayLines.length > 0 && (
-            <ul className="space-y-0.5 text-slate-700" data-testid="new-lessons-days">
+            <ul className="space-y-0.5 text-xs text-slate-600" data-testid="new-lessons-days">
               {dayLines.map((item) => <li key={item.day} data-testid="new-lessons-row">{item.line}</li>)}
             </ul>
           )}

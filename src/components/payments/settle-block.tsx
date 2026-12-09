@@ -129,7 +129,8 @@ function MembershipSettle({
   return (
     <div className="space-y-2">
       {showGroup && <p className="break-words text-sm font-semibold text-slate-900">{membership.group_name}</p>}
-      <RecalcLines block={membership.recalc} testId="settle-recalc" />
+      {/* with `details` the server puts the recalculation line first under «Подробнее»: the screen does not print it twice */}
+      {!(folded && membership.details && membership.details.length > 0) && <RecalcLines block={membership.recalc} testId="settle-recalc" />}
       {!folded && <OtherGroupLines lines={membership.others} testId="settle-others" />}
       {tiles
         ? <p data-testid="settle-words" className="text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">{membership.debtLine}</p>

@@ -655,10 +655,11 @@ const LEAVE_PREVIEW = "/auth/org/groups/ga/students/st1/leave-preview";
 const MONEY120 = `120${NBSP}000${NBSP}сум`;
 const LEAVE_WORDS = {
   debtLine: `Останется долг ${MONEY120}`, keepLabel: "Оставить долг", keepHint: "оплатить можно и после ухода", forgiveLabel: `Простить ${MONEY120}`,
-  details: [`Индивидуальная цена 300${NBSP}000${NBSP}сум`, `Цена с 01.12 — 250${NBSP}000${NBSP}сум`, "Пауза 12.11–19.11"],
+  details: ["Ноябрь: 600 000 → 415 000", `Индивидуальная цена 300${NBSP}000${NBSP}сум`, `Цена с 01.12 — 250${NBSP}000${NBSP}сум`, "Пауза 12.11–19.11"],
 };
 /** The leave probe of one stay with a debt 120 000 in the words of the final server (no `recalc`, as the frame w2). */
-const leaveDebt = (over = {}) => ({ ...F.leaveMembership(0), recalc: null, ...LEAVE_WORDS, ...over });
+const RECALC_NOV_BLOCK = { lines: [{ label: "Ноябрь", before: 600000, after: 415000, basis_text: null, text: "Ноябрь: 600 000 → 415 000 сум" }], more: 0 };
+const leaveDebt = (over = {}) => ({ ...F.leaveMembership(0), recalc: RECALC_NOV_BLOCK, ...LEAVE_WORDS, ...over });
 const leaveMount = (membership, opts = {}) => mount("money2.entry.tsx", "leave", F.baseServer((request) => (request.method === "GET" && request.path === LEAVE_PREVIEW ? { json: { as_of: "2026-11-16", memberships: [].concat(membership) } } : request.method === "POST" && /\/leave$/.test(request.path) ? { json: { message: "Ученик убран из группы", settled: [], effects: null } } : null)), opts);
 const dialogLines = async (page) => (await page.locator('[role="dialog"]').innerText()).split("\n").map(plain).filter(Boolean);
 const OLD_REFERENCE = /Индивидуальная цена в группе|Запланированная с 01\.12\.2026|Пауза 23\.11\.2026/;
@@ -683,11 +684,12 @@ for (const width of WIDTHS) {
     const summary = details.locator("summary");
     assert.equal(plain(await summary.textContent()), "Подробнее");
     assert.equal(await summary.evaluate((el) => getComputedStyle(el).fontSize), "14px", "«Подробнее» is 14 px like «Ученики»");
+    assert.equal(await run.page.locator('[data-testid="settle-recalc"]').count(), 0, "pack 7: the recalculation line is not in view - it is the first line under «Подробнее»");
     await shot(run.page, "C1-leave-debt", width);
     await summary.click();
     assert.equal(await details.evaluate((el) => el.open), true);
-    assert.deepEqual((await details.locator("li").allTextContents()).map(plain), ["Индивидуальная цена 300 000 сум", "Цена с 01.12 — 250 000 сум", "Пауза 12.11–19.11"], "the `details` as they came, in their order");
-    for (const line of ["Индивидуальная цена 300 000 сум", "Цена с 01.12 — 250 000 сум", "Пауза 12.11–19.11"]) assert.equal(await run.page.getByText(line, { exact: true }).isVisible(), true, `${line}: visible once opened`);
+    assert.deepEqual((await details.locator("li").allTextContents()).map(plain), ["Ноябрь: 600 000 → 415 000", "Индивидуальная цена 300 000 сум", "Цена с 01.12 — 250 000 сум", "Пауза 12.11–19.11"], "the `details` as they came, in their order");
+    for (const line of ["Ноябрь: 600 000 → 415 000", "Индивидуальная цена 300 000 сум", "Цена с 01.12 — 250 000 сум", "Пауза 12.11–19.11"]) assert.equal(await run.page.getByText(line, { exact: true }).isVisible(), true, `${line}: visible once opened`);
     await shot(run.page, "C1-leave-debt-open", width);
     await noSideways(run.page, `leave debt ${width}`);
     // the choice works as before: «Простить» asks the reason and sends `writeoff`; «Оставить долг» sends `keep`
@@ -702,6 +704,24 @@ for (const width of WIDTHS) {
     await run.page.close();
   });
 }
+
+test("pack 7, leave: with `details` the recalculation line stands once, only inside «Подробнее»; without `details` (an older server) it stays in view", async () => {
+  const NOV = "Ноябрь: 600 000 → 415 000";
+  const withDetails = await leaveMount(leaveDebt());
+  await withDetails.page.waitForSelector('[data-testid="settle-tiles"]');
+  assert.equal(await withDetails.page.locator('[data-testid="settle-recalc"]').count(), 0, "no separate recalculation line in view");
+  const text = (await withDetails.page.locator('[role="dialog"]').textContent()).replace(/\s/g, " ");
+  assert.equal(text.split("Ноябрь: 600 000 → 415 000").length - 1, 1, "once on the screen");
+  assert.equal(await withDetails.page.getByText(NOV, { exact: true }).isVisible(), false, "while folded it is not shown");
+  await withDetails.page.locator('[data-testid="settle-details"] summary').click();
+  assert.equal(await withDetails.page.getByText(NOV, { exact: true }).isVisible(), true, "opened - the first line of the reference");
+  assert.equal((await withDetails.page.locator('[data-testid="settle-details"] li').allTextContents()).map(plain)[0], NOV);
+  await withDetails.page.close();
+  const old = await leaveMount({ ...F.leaveMembership(0), recalc: RECALC_NOV_BLOCK });
+  await old.page.waitForSelector('[data-testid="settle-recalc"]');
+  assert.equal(await old.page.locator('[data-testid="settle-recalc"]').isVisible(), true, "no `details` - as before, in view");
+  await old.page.close();
+});
 
 test("Т3 уход: `details` is empty - no «Подробнее» at all; a sum «к оплате» stays - the label is the server's «Оставить как есть», the line is the whole `debtLine`; one tile when the forgiveness is not allowed", async () => {
   const none = await leaveMount(leaveDebt({ details: [] }));
@@ -800,6 +820,13 @@ for (const width of WIDTHS) {
     assert.deepEqual(rows, ["ср 18.11, ср 25.11 — 6 учеников", "пт 20.11, пт 27.11 — 4 ученика"], "кадр w1 (b): under the headline a `dayLine` per weekday, as it came, one look for every weekday");
     assert.ok(!/Попадают в идущий|уже идёт/.test(await run.page.locator('[data-testid="new-lessons"]').textContent()), "the old lines are gone");
     assert.equal(await run.page.locator("[data-testid=\"new-lessons-row\"]").evaluateAll((els) => new Set(els.map((el) => getComputedStyle(el).fontSize + getComputedStyle(el).fontWeight)).size), 1, "the rows look the same");
+    // pack 7: the day rows are as quiet as the calculation lines under the tiles (the same class, 12 px) - measured, not assumed
+    await run.page.locator('[data-testid="new-lessons-students"] [role="radio"]').nth(1).click();
+    await run.page.waitForSelector('[data-testid="new-lessons-calc"] li');
+    const sizes = await run.page.evaluate(() => ({ rows: [...document.querySelectorAll('[data-testid="new-lessons-row"]')].map((el) => getComputedStyle(el).fontSize), calc: [...document.querySelectorAll('[data-testid="new-lessons-calc"] li')].map((el) => getComputedStyle(el).fontSize) }));
+    assert.ok(sizes.calc.length > 0, "the calculation lines are on the screen");
+    assert.deepEqual([...new Set(sizes.rows.concat(sizes.calc))], ["12px"], `the day rows and the calculation lines are of one size ${JSON.stringify(sizes)}`);
+    await run.page.locator('[data-testid="new-lessons-students"] [role="radio"]').nth(0).click();
     assert.equal(await run.page.evaluate(() => { const h = document.querySelector('[data-testid="new-lessons-headline"]').getBoundingClientRect(); const r = document.querySelector('[data-testid="new-lessons-row"]').getBoundingClientRect(); return r.top >= h.bottom - 1; }), true, "the lines stand under the headline");
     assert.equal(await run.page.locator('[data-testid="new-lessons"]').count(), 1, "ONE block");
     assert.equal(await run.page.locator('[data-testid="new-lessons-students"]').count(), 1, "ONE pair of tiles");
