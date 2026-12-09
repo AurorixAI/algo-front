@@ -6,8 +6,6 @@ import { orgApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/radio";
 import { isMoneyRightRefusal, oneOffRefusalText, type OneOffDecisionItem } from "@/lib/one-off";
-import { pluralRu } from "@/lib/plural";
-import { formatDayMonthRu } from "@/lib/business-time";
 import { periodClosedOf, type PeriodClosedInfo } from "@/lib/closed-period";
 import { ClosedMonthNotice } from "@/components/money/closed-month-notice";
 import { PAYROLL_CHOICE_LABEL, PAYROLL_OPTIONS, STUDENTS_CHOICE_LABEL, studentsOptions, type PayrollChoice, type StudentsChoice } from "@/lib/series-decisions";
@@ -17,8 +15,6 @@ export function seriesLine(item: OneOffDecisionItem): string {
   const when = item.startTime && item.endTime ? ` · ${item.startTime}–${item.endTime}` : "";
   return `${item.groupName} · новые уроки по расписанию${item.datesText ? `: ${item.datesText}` : ""}${when}`;
 }
-
-const studentsWord = (count: number): string => `${count} ${pluralRu(count, "ученик", "ученика", "учеников")}`;
 
 /**
  * LEDGER-FREEZE В (Э2): the card of a NEW weekly lesson that waits for the owner («Замены → Дополнительные уроки ждут решения»).  Two rows of tiles, NO preselection (the owner decides, the teacher / administrator only added it);
@@ -46,9 +42,8 @@ export function SeriesDecisionRow({ item, canDecide, onDecided, onRightLost, sho
   const shownPayroll = payrollDone ?? payroll;
   const ready = shownStudents !== null && shownPayroll !== null;
   const noPaid = item.canMakePaid === false && studentsDone !== "paid";
-  const people = item.studentsTotal > 0 ? `в идущих месяцах: ${studentsWord(item.studentsTotal)}` : "";
-  const added = item.addedAt ? formatDayMonthRu(item.addedAt.slice(0, 10)) : "";
-  const author = item.createdBy?.name ? `Автор: ${item.createdBy.name}` : "";
+  /** Pack 6 (T2): the line under the title is the server's `cardLine` whole (the author, the day, how many students the month is already issued to); an older server sends none - no line */
+  const cardLine = typeof item.cardLine === "string" ? item.cardLine.trim() : "";
 
   const submit = async () => {
     if (busy || !ready) return;
@@ -72,7 +67,7 @@ export function SeriesDecisionRow({ item, canDecide, onDecided, onRightLost, sho
     <li data-testid="series-decision-row" className="space-y-2.5 px-4 py-3">
       <div className="min-w-0">
         <p className="text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]" data-testid="series-decision-title">{seriesLine(item)}</p>
-        <p className="mt-0.5 text-xs text-slate-600">{[author, added, people].filter(Boolean).join(" · ")}</p>
+        {cardLine && <p className="mt-0.5 text-xs text-slate-600 [overflow-wrap:anywhere]" data-testid="series-decision-line">{cardLine}</p>}
       </div>
       {canDecide && (
         <div className="space-y-3" data-testid="series-decision-choices">

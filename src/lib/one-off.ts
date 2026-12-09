@@ -86,6 +86,8 @@ export interface OneOffDecisionItem {
   calcText?: string | null;
   /** Part Д п.16: the label of the tile «Платно» (the price of a lesson); absent - «Платно». */
   paidLabel?: string | null;
+  /** Pack 6 (T2): the ready line under the title of the card of a series - «Автор: Рахимова Д., 14.11 · 6 ученикам месяц уже начислен»; absent (an older server) - no line. */
+  cardLine?: string | null;
   canMakePaid?: boolean;
   /** The question of the server («Дополнительный урок — оплатить преподавателю?») - the screen words its own question (`decisionQuestion`, §1: «Включить урок в зарплату …?»). */
   title: string;

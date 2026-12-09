@@ -23,12 +23,16 @@ export interface NewLessonsBlock {
   pricePerStudent: boolean;
   studentsDefault: StudentsChoice;
   payrollDefault: PayrollChoice;
-  /** Part Д п.5: the ready headline for the method of the centre («Попадают в идущий месяц учеников: 6» / «У 6 учеников месяц уже идёт»); null while the server does not send it. */
+  /** Pack 6 (T1): ONE headline of the block for any method of the centre («Этим ученикам месяц уже начислен — новые уроки в него не вошли»); null while the server does not send it. */
   headline: string | null;
+  /** Pack 6 (T1): the line of THIS weekday under the headline («ср 18.11, ср 25.11 — 6 учеников» / «6 учеников — даты у них разные»); null while the server does not send it. */
+  dayLine: string | null;
   /** Part Д п.5: false - the dates differ between the students (a common month, a pause): the list of dates is not shown. */
   sameDates: boolean | null;
   /** The server's line of the calculation for «Платно» («2 урока × 100 000 = 200 000 сум с ученика»); only for a role with the money; null while the server does not send it. */
   calcText: string | null;
+  /** Pack 6 (T1): the same line with the weekday in front («ср: 2 урока × 100 000 = 200 000 сум с ученика») - printed when the window has several weekdays; only for a role with the money. */
+  calcTextDay: string | null;
   /** Part Д п.16: the label of the tile «Платно» («Платно — 100 000 за урок»); null: no field (an older server / a role without the money) - the tile says «Платно». */
   paidLabel: string | null;
 }
@@ -51,8 +55,10 @@ export function newLessonsOf(value: unknown): NewLessonsBlock | null {
     studentsDefault: raw.studentsDefault === "paid" ? "paid" : "free",
     payrollDefault: raw.payrollDefault === "include" ? "include" : "none",
     headline: text(raw.headline) || null,
+    dayLine: text(raw.dayLine) || null,
     sameDates: typeof raw.sameDates === "boolean" ? raw.sameDates : null,
     calcText: text(raw.calcText) || null,
+    calcTextDay: text(raw.calcTextDay) || null,
     paidLabel: text(raw.paidLabel) || null,
   };
 }

@@ -715,6 +715,13 @@ export interface LeaveMembership {
   /** PAY-TAILS Б1.3: «что было → что станет» (the lines of the server; null - the charge does not change) and what the closing does to the student's OTHER groups. */
   recalc: RecalcBlock | null;
   others: string[];
+  /** Pack 6 (T3), the words of the window in the server's voice (only the money roles; null: an older server / no debt / no right): «Останется долг 120 000 сум», «Оставить долг» + «оплатить можно и после ухода», «Простить 120 000 сум». */
+  debtLine: string | null;
+  keepLabel: string | null;
+  keepHint: string | null;
+  forgiveLabel: string | null;
+  /** Pack 6 (T3): the reference lines under «Подробнее» (the individual price, the prices of the future, the pauses, the other groups); `null` - the server does not send the field (an older server: the old lines stand where they were), `[]` - nothing to show. */
+  details: string[] | null;
 }
 
 export interface LeavePreview {
@@ -744,6 +751,8 @@ export interface SettledOut {
   writeoff_id: string | null;
 }
 
+const wordOrNull = (value: unknown): string | null => (typeof value === "string" && value.trim() !== "" ? value.trim() : null);
+
 export function normalizeLeavePreview(raw: unknown): LeavePreview {
   const data = (raw ?? {}) as Partial<LeavePreview>;
   return {
@@ -769,6 +778,11 @@ export function normalizeLeavePreview(raw: unknown): LeavePreview {
       effects: effectsOfAnswer({ effects: (item as { effects?: unknown }).effects }),
       recalc: recalcOf(item),
       others: othersOf(item),
+      debtLine: wordOrNull((item as { debtLine?: unknown }).debtLine),
+      keepLabel: wordOrNull((item as { keepLabel?: unknown }).keepLabel),
+      keepHint: wordOrNull((item as { keepHint?: unknown }).keepHint),
+      forgiveLabel: wordOrNull((item as { forgiveLabel?: unknown }).forgiveLabel),
+      details: Array.isArray((item as { details?: unknown }).details) ? ((item as { details: unknown[] }).details).filter((line): line is string => typeof line === "string" && line.trim() !== "").map((line) => line.trim()) : null,
     })),
   };
 }

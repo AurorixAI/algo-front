@@ -68,7 +68,7 @@ test("a debt, «Простить N сум»: the fact and what was forgiven", as
   const student = await org.addStudent({ id: groupId, name: "", teacherId: null }, "Дильноза", "Прощаемая", undefined, addDays(businessNow().date, -10));
   const page = await signIn(org.owner);
   const text = await leaveFromRoster(page, student.fullName, async (dialog) => {
-    await dialog.getByLabel(/^Простить\s[\d\s]+сум/).check();
+    await dialog.getByRole("radio", { name: /^Простить\s[\d\s]+сум/ }).check();
     await dialog.getByLabel(/Причина/).fill("Болезнь");
   });
   expect(text).toMatch(/^Ученик убран из группы.*Прощено [\d\s\u00a0\u202f]+ сум/);

@@ -14,13 +14,15 @@ import {
   settleKind,
   settleOutcomeLines,
   validateSettle,
+  type SettleAction,
   type LeaveMembership,
   type LeavePreview,
   type SettleChoice,
   type SettleItem,
 } from "@/lib/payments-logica";
 import { createRequestSequence } from "@/lib/request-sequence";
-import { Radio } from "@/components/ui/radio";
+import { Radio, SegmentedControl } from "@/components/ui/radio";
+import { Disclosure } from "@/components/ui/disclosure";
 import { EffectsSections } from "@/components/money/effects-sections";
 import { OtherGroupLines, RecalcLines } from "@/components/money/recalc-lines";
 import { endsOnly } from "@/lib/transfer-effects";
@@ -76,6 +78,8 @@ const FIELD = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text
  * A block per membership (PAY-TAILS Б2.4, frames 6-9): «что было → что станет» (`recalc`, bold with the basis grey), what happens to the other groups (`others`), the outcome in ONE sentence of the server
  * («Останется долг 415 000 сум» / «Останется аванс 185 000 сум»), then the choice: «Оставить долг — …» / «Простить 415 000 сум» [reason]; «Вернуть 185 000 сум» [how] / «Оставить на счёте»;
  * «Расчётов нет — можно убирать»; without access to money: «У ученика есть расчёты по оплате — их видит владелец».
+ * Pack 6 (T3): a debt is ONE line of the server (`debtLine`) and a choice of two tiles (`keepLabel` with `keepHint` / `forgiveLabel`); every reference line (`details`: the individual price, the future prices, the pauses, the other
+ * groups) stands folded under «Подробнее» in every state (not for a role without the money right; an older server without the fields: the old lines stay).
  */
 export function SettleBlock({
   preview, choices, onChoice, disabled = false, showGroup = true,
@@ -89,7 +93,8 @@ export function SettleBlock({
   return (
     <ul className="space-y-2.5" aria-label="Расчёты при уходе">
       {preview.memberships.map((membership) => (
-        <li key={membership.membership_id} className="rounded-xl border border-slate-200 bg-white px-3.5 py-3" data-testid="settle-membership">
+        // one stay: the block stands on the window itself (no frame inside the window, the frame w2); several stays: a card per group
+        <li key={membership.membership_id} className={showGroup ? "rounded-xl border border-slate-200 bg-white px-3.5 py-3" : undefined} data-testid="settle-membership">
           <MembershipSettle membership={membership} choice={choices[membership.membership_id] ?? defaultSettleChoice()} onChoice={(next) => onChoice(membership.membership_id, next)} disabled={disabled} showGroup={showGroup} />
         </li>
       ))}
@@ -118,28 +123,42 @@ function MembershipSettle({
   const kind = settleKind(membership);
   const name = `settle-${membership.membership_id}`;
   const money = membership.money;
+  // the reference lines are folded under «Подробнее» when the server sends them (`details`; a role without the right to money stays as it was)
+  const folded = membership.details !== null && kind !== "hidden";
+  const tiles = kind === "debt" && !!money && !!membership.debtLine && !!membership.keepLabel;
   return (
     <div className="space-y-2">
       {showGroup && <p className="break-words text-sm font-semibold text-slate-900">{membership.group_name}</p>}
       <RecalcLines block={membership.recalc} testId="settle-recalc" />
-      <OtherGroupLines lines={membership.others} testId="settle-others" />
-      {kind === "debt" || kind === "advance"
-        // the sentences of the server by the state AFTER the closing, one per name; silent - nothing is said
-        ? settleOutcomeLines(membership).map((words) => <p key={words} data-testid="settle-words" className="text-sm text-slate-800 [overflow-wrap:anywhere]">{words}</p>)
-        : <p className={`text-sm ${kind === "none" ? "text-slate-500" : "text-slate-800"}`}>{settleHeadline(membership)}</p>}
+      {!folded && <OtherGroupLines lines={membership.others} testId="settle-others" />}
+      {tiles
+        ? <p data-testid="settle-words" className="text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">{membership.debtLine}</p>
+        : kind === "debt" || kind === "advance"
+          // the sentences of the server by the state AFTER the closing, one per name; silent - nothing is said
+          ? settleOutcomeLines(membership).map((words) => <p key={words} data-testid="settle-words" className="text-sm text-slate-800 [overflow-wrap:anywhere]">{words}</p>)
+          : <p className={`text-sm ${kind === "none" ? "text-slate-500" : "text-slate-800"}`}>{settleHeadline(membership)}</p>}
 
-      {kind === "debt" && money && (
+      {tiles && money && (
+        <div className="space-y-2">
+          <SegmentedControl<SettleAction>
+            ariaLabel="Что сделать с долгом" testId="settle-tiles" value={choice.action === "writeoff" ? "writeoff" : "keep"} disabled={disabled}
+            onChange={(action) => onChoice({ action })} buttonClassName="min-h-[52px] sm:min-h-[48px]"
+            options={[
+              { value: "keep", label: <><span className="block">{membership.keepLabel}</span>{membership.keepHint && <span className="mt-0.5 block text-xs font-normal text-slate-500">{membership.keepHint}</span>}</> },
+              ...(membership.allowed.includes("writeoff") && membership.forgiveLabel ? [{ value: "writeoff" as const, label: membership.forgiveLabel }] : []),
+            ]}
+          />
+          {choice.action === "writeoff" && <ReasonField name={name} reason={choice.reason} disabled={disabled} onChange={(reason) => onChoice({ reason })} />}
+        </div>
+      )}
+
+      {kind === "debt" && money && !tiles && (
         <div className="space-y-2">
           <ChoiceRow name={name} checked={choice.action === "keep"} onChange={() => onChoice({ action: "keep" })} disabled={disabled}>{keepUnpaidLabel(money)}</ChoiceRow>
           {membership.allowed.includes("writeoff") && (
             <ChoiceRow name={name} checked={choice.action === "writeoff"} onChange={() => onChoice({ action: "writeoff" })} disabled={disabled}>{SETTLE_LABEL.forgive(money.unpaid)}</ChoiceRow>
           )}
-          {choice.action === "writeoff" && (
-            <div className="pl-6">
-              <label htmlFor={`${name}-reason`} className="mb-1 block text-xs font-semibold text-slate-600">Причина <span className="font-normal text-slate-500">(обязательно)</span></label>
-              <input id={`${name}-reason`} value={choice.reason} onChange={(event) => onChoice({ reason: event.target.value })} maxLength={REASON_MAX} disabled={disabled} autoComplete="off" placeholder="Например: договорённость с родителем" className={FIELD} />
-            </div>
-          )}
+          {choice.action === "writeoff" && <ReasonField name={name} reason={choice.reason} disabled={disabled} onChange={(reason) => onChoice({ reason })} indent />}
         </div>
       )}
 
@@ -172,7 +191,24 @@ function MembershipSettle({
         </div>
       )}
 
-      {membership.effects && <EffectsSections effects={endsOnly(membership.effects)} testId="settle-effects" />}
+      {!folded && membership.effects && <EffectsSections effects={endsOnly(membership.effects)} testId="settle-effects" />}
+      {folded && membership.details && membership.details.length > 0 && (
+        <Disclosure label="Подробнее" size="md" testId="settle-details">
+          <ul className="space-y-1 text-sm text-slate-700">
+            {membership.details.map((line) => <li key={line} className="[overflow-wrap:anywhere]">{line}</li>)}
+          </ul>
+        </Disclosure>
+      )}
+    </div>
+  );
+}
+
+/** The reason of a forgiven debt (3..500 characters): under the choice, in the form's field. */
+function ReasonField({ name, reason, disabled, onChange, indent = false }: { name: string; reason: string; disabled: boolean; onChange: (reason: string) => void; indent?: boolean }) {
+  return (
+    <div className={indent ? "pl-6" : undefined}>
+      <label htmlFor={`${name}-reason`} className="mb-1 block text-xs font-semibold text-slate-600">Причина <span className="font-normal text-slate-500">(обязательно)</span></label>
+      <input id={`${name}-reason`} value={reason} onChange={(event) => onChange(event.target.value)} maxLength={REASON_MAX} disabled={disabled} autoComplete="off" placeholder="Например: договорённость с родителем" className={FIELD} />
     </div>
   );
 }

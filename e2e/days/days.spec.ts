@@ -823,7 +823,7 @@ test("transfer in the middle of a personal month: the statements of the old and 
 // LEDGER-FREEZE (ALGO-63), scenario В-2: June 2036 has the layout of November 2026 of the spec (1.06 is a Sunday, 30 days): Tue 3 10 17 24, Thu 5 12 19 26 (= 8 lessons), Wed 4 11 18 25.
 // The scenarios А-1 (Sep 2030) and Б-1 (Jun 2031) have the same layout in months of their own, earlier in this file: the stand clock never goes back, so each of the three lives in a month of its own.
 // =====================================================================================================================
-test("В-2: on Sat 14.06 the owner adds a Wednesday lesson from 18.06 in the window «Добавить в расписание», sees «Попадают в идущий месяц учеников», chooses «Платно» - the statement says «Новые уроки» 2 x 100 000 = 200 000 and the debt is 200 000", async ({ signIn }) => {
+test("В-2: on Sat 14.06 the owner adds a Wednesday lesson from 18.06 in the window «Добавить в расписание», sees the block «Этим ученикам месяц уже начислен…», chooses «Платно» - the statement says «Новые уроки» 2 x 100 000 = 200 000 and the debt is 200 000", async ({ signIn }) => {
   await travel.toDate("2036-06-01", "10:00");
   const org = await Org.create("В-2 серия");
   await reconcileBaseline(org);
@@ -846,9 +846,12 @@ test("В-2: on Sat 14.06 the owner adds a Wednesday lesson from 18.06 in the win
   // the probe: the new lessons 18.06 and 25.06 fall into the month that is already running for the student - ONE block, the safe values are preselected
   const block = dialog.getByTestId("new-lessons");
   await expect(block).toBeVisible();
-  await expect(block).toContainText("Попадают в идущий месяц учеников");
+  // pack 6 (T1): ONE headline of the server, under it the line of the day with the number of students, the calculation right under «Платно» (the words of the final server: wording T1)
+  await expect(block.getByTestId("new-lessons-headline")).toHaveText("Этим ученикам месяц уже начислен — новые уроки в него не вошли");
+  await expect(block.getByTestId("new-lessons-row")).toHaveText(/^ср 18\.06, ср 25\.06\s—\s1\sученик$/);
   await expect(dialog.getByTestId("new-lessons-students").getByRole("radio", { name: /^Бесплатно$/ })).toHaveAttribute("aria-checked", "true");
   await dialog.getByTestId("new-lessons-students").getByRole("radio", { name: /^Платно/ }).click();
+  await expect(block.getByTestId("new-lessons-calc")).toHaveText(/^2 урока × 100\s000 = 200\s000 сум с ученика$/);
   await dialog.getByRole("button", { name: "Сохранить урок" }).click();
   await expect(dialog).toBeHidden();
   // the pair of the lessons 18.06 and 25.06 outside the composition of the month: 2 x 100 000 = 200 000 (800 000 / 8 a lesson) - a NEW row of the statement, the debt 200 000
