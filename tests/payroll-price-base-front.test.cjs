@@ -50,7 +50,7 @@ const WAITING = INFO({ pending: PENDING, pending_line: "С 1 января: от 
 const PREVIEW = {
   change_text: "Начнёт действовать с 1 января. Декабрь и прошлые месяцы не меняются.",
   students_text: "У 7 учеников сейчас индивидуальная цена.",
-  example_text: "Пример на ноябре по текущим данным: зарплата 4 440 000 вместо 4 125 000 сум, на 315 000 больше.",
+  example_text: "Пример за ноябрь по текущим данным: зарплата 4 440 000 вместо 4 125 000 сум, на 315 000 больше.",
 };
 PREVIEW.lines = [PREVIEW.change_text, PREVIEW.students_text, PREVIEW.example_text];
 const withLines = (preview) => ({ ...preview, lines: [preview.change_text, preview.students_text, preview.example_text, preview.groups_text].filter(Boolean) });
@@ -236,6 +236,9 @@ for (const width of WIDTHS) {
     const chosen = await cardHeights(run.page);
     assert.ok(Math.abs(chosen[0] - chosen[1]) <= 1, `the cards stay of one height after the block (${chosen})`);
     await shot(run.page, "P2-group", width);
+    // Э11 (fix-stage): the sample is the real sentence of the server («за ноябрь» - the accusative, not «на ноябре»); the snapshot of the window with it
+    assert.match(lines[2], /^Пример за ноябрь по текущим данным: /, "the example line of the server");
+    if (process.env.LEDGER_SHOTS) { await run.page.waitForTimeout(350); await run.page.screenshot({ path: path.join(root, "..", "artifacts", "design-ledger-freeze", "shots", `S-E5-price-base-${width}.png`) }); }
     await noSideways(run.page, `window ${width}`, '[role="dialog"]');
     await assertButtonsFit(run.page, `Э1 (fix-stage) окно «От какой цены» ${width}: «Изменить с 1 января» is read whole`);
     await noDashStarts(run.page, '[role="dialog"] [data-testid="price-base-preview"] p, [role="dialog"] [data-testid="price-base-intro"], [role="dialog"] [data-choice-card] span');
