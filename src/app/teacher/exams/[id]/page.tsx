@@ -1299,7 +1299,7 @@ export default function ExamHubPage() {
                       onClick={() => runPrintDownload("student", () => examsApi.downloadStudentPrintPdf(examId, 1))}
                       loading={printing === "student"}
                       disabled={printing === "teacher-key"}
-                      className="font-bold shadow-sm shadow-primary-500/20"
+                      className={printing === "teacher-key" ? "font-bold" : "font-bold shadow-sm shadow-primary-500/20"}
                     >
                       {printing === "student" ? "Готовится…" : "Скачать бланк PDF"}
                     </Button>

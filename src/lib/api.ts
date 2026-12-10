@@ -569,6 +569,17 @@ class PrintRefusal extends Error {
   }
 }
 
+/** The exam service's own «busy» sentence of a print (exam-service: the lock for the next document was not free in time). */
+const PRINTER_BUSY_TEXT = "Сейчас формируются другие отчёты и печатные файлы";
+
+async function isPrinterBusyBody(response: Response): Promise<boolean> {
+  try {
+    return parseErrorBody(await readErrorBody(response)).message?.includes(PRINTER_BUSY_TEXT) === true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * A print PDF of the exam service.  One browser prints one document at a time, so a busy printer answers 503 +
  * `Retry-After: 5` (the lock wait ran out, nothing was done): the screen waits and asks again by the clock - up to
@@ -580,7 +591,12 @@ async function fetchPrintPdf(path: string, fallback: string): Promise<Response> 
     return await retryWithin(async () => {
       // only the printer's own «busy» is waited for: a lost network or a session that could not be renewed ends at once with its own words
       const response = await fetchAuthed(`${EXAM_API_V1}${path}`, { credentials: "include", cache: "no-store" }).catch((error: unknown) => { throw new GiveUp(error); });
-      if (!response.ok) throw new PrintRefusal(response, response.status, retryAfterSeconds(response));
+      if (!response.ok) {
+        const retryAfter = retryAfterSeconds(response);
+        // only the printer's own «busy» is asked again; a dead service (502/504, a bare 503 of nginx) ends at once with the old sentence
+        if (response.status === 503 && (retryAfter !== undefined || (await isPrinterBusyBody(response.clone())))) throw new PrintRefusal(response, response.status, retryAfter);
+        throw new GiveUp(await apiErrorOf(response, { method: "GET", endpoint: path, fallback }));
+      }
       return response;
     }, PRINT_RETRY);
   } catch (error) {
@@ -2397,10 +2413,11 @@ export const diagnosticInviteApi = {
   // no repeat of its own: the page repeats this step itself, inside one window (lib/busy-retry.ts)
   getInfo: (code: string, signal?: AbortSignal) =>
     api<any>(`/auth/diagnostic/${encodePathId(code)}`, { noAuth: true, signal, noRepeat: true }),
-  confirm: (code: string) =>
+  confirm: (code: string, signal?: AbortSignal) =>
     api<any>(`/auth/diagnostic/${encodePathId(code)}/confirm`, {
       method: "POST",
       noAuth: true,
+      signal,
     }),
 };
 
@@ -2464,10 +2481,10 @@ export const diagnosticApi = {
     grade_level: number;
     invite_code?: string;
     prior_theta?: number;
-  }) =>
+  }, signal?: AbortSignal) =>
     diagServiceApi<{ session_id: string; first_task: DiagTaskOut }>(
       "/diagnostic/sessions", "student",
-      { method: "POST", body: data },
+      { method: "POST", body: data, signal },
     ),
 
   submitAnswer: (

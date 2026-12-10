@@ -410,6 +410,83 @@ test("Ф1: предел проверки 30 с (было 20): запрос, ко
   await page.close();
 });
 
+/** Records every AbortSignal.timeout limit the page asks for (the limits of requests are told apart from the pauses). */
+const recordLimits = (page) => page.evaluate(() => { window.__limits = []; const t = AbortSignal.timeout; AbortSignal.timeout = (ms) => { window.__limits.push(ms); return t(ms); }; });
+const HANG = () => new Promise(() => {});
+/** Wraps an answer function and writes down WHEN (real ms) each request arrived: the time of the page's world is real ms times K - measured between two requests, not around a click. */
+const stamped = (inner) => { const marks = []; return { marks, answer: (r) => { marks.push({ key: `${r.method} ${r.path}`, at: Date.now() }); return inner(r); }, gapsOf: (key) => { const at = marks.filter((m) => m.key === key).map((m) => m.at); return at.slice(1).map((v, i) => (v - at[i]) * K); } }; };
+
+test("Ф1: «Да, это я» — первый confirm не отвечает: через 15 с часов страницы обрыв, сначала просмотр кода (pending), потом ОДИН повтор confirm; дальше «Начать диагностику»", { timeout: 60000 }, async () => {
+  const stamp = stamped(scripted({
+    "GET /auth/diagnostic/C20": [{ json: { ...INVITE, status: "pending" } }],
+    "POST /auth/diagnostic/C20/confirm": [HANG, { json: { status: "confirmed" } }],
+  }));
+  const { page, calls } = await openPage(browser, "diag-page.entry.tsx", stamp.answer, { width: 375, height: 800, initScript: fastInit });
+  await mountDiag("C20")(page);
+  await page.waitForFunction(SHOWN, "Да, это я", WAIT);
+  await recordLimits(page);
+  await page.getByRole("button", { name: /Да, это я/ }).click();
+  await page.waitForFunction(SHOWN, "Начать диагностику", WAIT);
+  const [took] = stamp.gapsOf("POST /auth/diagnostic/C20/confirm");
+  assert.ok(took >= 14_000 && took <= 30_000, `the hung confirm was cut after ${Math.round(took / 1000)} s of the page's clock (15 plus a look at the code)`);
+  const limits = await page.evaluate(() => window.__limits);
+  assert.equal(limits[0], 15000, "the limit of ONE request is 15 s, not the 30 s of the step");
+  assert.equal(count(calls, "POST", "/auth/diagnostic/C20/confirm"), 2, "the hung one and one repeat");
+  assert.equal(count(calls, "GET", "/auth/diagnostic/C20"), 2, "the code was asked BEFORE the repeat (whether the first went through is unknown)");
+  await page.close();
+});
+
+test("Ф1: «Да, это я» — confirm не отвечает никогда: ошибка со словами о связи и свободная кнопка в пределах шага 30 с; запросов не больше 6", { timeout: 60000 }, async () => {
+  const stamp = stamped(scripted({
+    "GET /auth/diagnostic/C21": [{ json: { ...INVITE, status: "pending" } }],
+    "POST /auth/diagnostic/C21/confirm": [HANG],
+  }));
+  const { page, calls } = await openPage(browser, "diag-page.entry.tsx", stamp.answer, { width: 375, height: 800, initScript: fastInit });
+  await mountDiag("C21")(page);
+  await page.waitForFunction(SHOWN, "Да, это я", WAIT);
+  await page.getByRole("button", { name: /Да, это я/ }).click();
+  await page.waitForFunction(SHOWN, "Не удалось подключиться к сервису", WAIT);
+  const first = stamp.marks.find((m) => m.key === "POST /auth/diagnostic/C21/confirm").at;
+  const took = (Date.now() - first) * K;
+  assert.ok(took >= 14_000 && took <= 38_000, `the button was held ${Math.round(took / 1000)} s of the page's clock: not longer than the 30 s of the step (+ slack)`);
+  assert.equal(await page.getByRole("button", { name: /Да, это я/ }).isDisabled(), false, "the button is free");
+  assert.ok(count(calls, "POST", "/auth/diagnostic/C21/confirm") + count(calls, "GET", "/auth/diagnostic/C21") <= 7, "6 of the step + the first look at the code");
+  await page.close();
+});
+
+test("Ф1: createSession не отвечает — через 15 с повтор по правилу «неизвестно, прошло ли»: вопрос на экране; запросов createSession 2", { timeout: 60000 }, async () => {
+  const stamp = stamped(scripted({
+    "GET /auth/diagnostic/C22": [{ json: { ...INVITE, status: "confirmed" } }],
+    "GET /diagnostic/sessions/by-invite": [{ status: 404, json: { detail: { code: "SESSION_NOT_FOUND", message: "Попытка не найдена." } } }],
+    "POST /diagnostic/sessions": [HANG, { json: { session_id: "S22", first_task: TASK("t22", "Вычислите 22+22", 0) } }],
+  }));
+  const { page, calls } = await openPage(browser, "diag-page.entry.tsx", stamp.answer, { width: 375, height: 800, initScript: fastInit });
+  await mountDiag("C22")(page);
+  await page.waitForFunction(SHOWN, "Начать диагностику", WAIT);
+  await recordLimits(page);
+  await page.getByRole("button", { name: /Начать диагностику/ }).click();
+  await page.waitForFunction(SHOWN, "Вычислите 22+22", WAIT);
+  const [took] = stamp.gapsOf("POST /diagnostic/sessions");
+  assert.ok(took >= 14_000 && took <= 30_000, `${Math.round(took / 1000)} s of the page's clock between the two requests`);
+  assert.equal((await page.evaluate(() => window.__limits))[0], 15000);
+  assert.equal(count(calls, "POST", "/diagnostic/sessions"), 2);
+  await page.close();
+});
+
+test("Ф1: resolveSession не отвечает — через 15 с повтор в окне проверки: экран продолжения; запросов шага 2, лимиты 30 с (проверка) и 15 с (запрос)", { timeout: 60000 }, async () => {
+  const { page, calls } = await openPage(browser, "diag-page.entry.tsx", scripted({
+    "GET /auth/diagnostic/C23": [{ json: { ...INVITE, status: "confirmed" } }],
+    "GET /diagnostic/sessions/by-invite": [HANG, { json: RESOLVED }],
+  }), { width: 375, height: 800, initScript: fastInit });
+  await recordLimits(page);
+  await mountDiag("C23")(page);
+  await page.waitForFunction(SHOWN, "Продолжить с вопроса 1", WAIT);
+  assert.equal(count(calls, "GET", "/diagnostic/sessions/by-invite"), 2);
+  const limits = await page.evaluate(() => window.__limits);
+  assert.ok(limits.includes(30000) && limits.includes(15000), `limits asked: ${limits}`);
+  await page.close();
+});
+
 // ──────────────── Ф2: print and preview ────────────────
 
 const DRAFT = { exam_id: "E1", title: "Алгебра 7", status: "print_ready", total_time_minutes: 40, variants_count: 1, tasks_per_variant: 5, settings: {}, delivery_mode: "print", print_package: { version: 1, status: "ready" }, skills_covered: [], created_at: "2026-12-01T00:00:00Z", variants: [] };
@@ -463,6 +540,9 @@ test("Ф2: то же на 1280 — кнопка «Готовится…» (сн�
   const download = page.waitForEvent("download", { timeout: 15000 });
   await page.getByRole("button", { name: /Ключ преподавателя/ }).click();
   await page.waitForFunction(SHOWN, "Готовится…", WAIT);
+  const first = page.getByRole("button", { name: /Скачать бланк PDF/ });
+  assert.equal(await first.isDisabled(), true);
+  assert.equal(await first.evaluate((el) => getComputedStyle(el).boxShadow), "none", "the disabled button of the pair has no shadow: it does not read as pressable");
   await shot(page, "print-preparing-1280");
   release();
   await download;
@@ -570,5 +650,49 @@ test("Ф2: предпросмотр — занято дольше 180 с: окн
   assert.ok(pdfCalls(calls, PREVIEW_PATH) >= 15 && pdfCalls(calls, PREVIEW_PATH) <= 125);
   await page.waitForFunction(SHOWN, "Предпросмотр бланка", WAIT);
   assert.equal(await page.getByRole("button", { name: /Предпросмотр бланка/ }).isDisabled(), false);
+  await page.close();
+});
+
+/** A stale service (down, or nginx in front of it) is not a busy printer: ONE request, the old error within seconds, no 180 s. */
+const downCase = async (name, answer) => {
+  const stamp = stamped(scripted({
+    "GET /exams/E1/draft": [{ json: DRAFT }],
+    [`GET ${PDF_PATH}`]: [answer],
+  }));
+  const { page, calls } = await openPage(browser, "ready1-front.entry.tsx", stamp.answer, { width: 375, height: 800, initScript: fastInit });
+  await page.evaluate(() => window.mountHub("E1"));
+  await page.waitForFunction(SHOWN, "Скачать бланк PDF", WAIT);
+  await page.getByRole("button", { name: /Скачать бланк PDF/ }).click();
+  await page.waitForFunction(SHOWN, "Не удалось сформировать печатный файл", WAIT);
+  const took = Date.now() - stamp.marks.find((m) => m.key === `GET ${PDF_PATH}`).at;
+  assert.ok(took < 2_500, `${name}: the error came ${took} real ms after the request (a wait of the 180 s window would be ~3600)`);
+  await page.waitForTimeout(400);
+  assert.equal(pdfCalls(calls, PDF_PATH), 1, `${name}: one request, no waiting`);
+  assert.equal(await page.getByRole("button", { name: /Скачать бланк PDF/ }).isDisabled(), false, `${name}: the button is free`);
+  await page.close();
+};
+test("Ф2: exam лежит — 502: ошибка за секунды, один запрос", { timeout: 60000 }, () => downCase("502", { status: 502, json: {} }));
+test("Ф2: exam лежит — 504: ошибка за секунды, один запрос", { timeout: 60000 }, () => downCase("504", { status: 504, json: {} }));
+test("Ф2: 503 без Retry-After и без слов сервиса (отвечает nginx): ошибка за секунды, один запрос", { timeout: 60000 }, () => downCase("bare 503", { status: 503, json: {} }));
+test("Ф2: 503 без Retry-After, но со словами сервиса про формирование файлов — это «занято» самого exam: ждёт и получает файл (запросов 3)", { timeout: 60000 }, async () => {
+  const body = { status: 503, json: { detail: SERVER_BUSY } };
+  const { page, calls } = await openPage(browser, "ready1-front.entry.tsx", scripted({
+    "GET /exams/E1/draft": [{ json: DRAFT }],
+    [`GET ${PDF_PATH}`]: [body, body, { json: { pdf: true } }],
+  }), { width: 375, height: 800, initScript: fastInit });
+  await page.evaluate(() => window.mountHub("E1"));
+  await page.waitForFunction(SHOWN, "Скачать бланк PDF", WAIT);
+  const download = page.waitForEvent("download", { timeout: 20000 });
+  await page.getByRole("button", { name: /Скачать бланк PDF/ }).click();
+  await download;
+  assert.equal(pdfCalls(calls, PDF_PATH), 3);
+  await page.close();
+});
+test("Ф2: предпросмотр, exam лежит (502) — ошибка за секунды, один запрос; окно закрыто", { timeout: 60000 }, async () => {
+  const { page, calls } = await openDraft({ [`GET ${PREVIEW_PATH}`]: [{ status: 502, json: {} }] });
+  await page.getByRole("button", { name: /Предпросмотр бланка/ }).click();
+  await page.waitForFunction(() => window.__closed >= 1, null, WAIT);
+  await page.waitForTimeout(400);
+  assert.equal(pdfCalls(calls, PREVIEW_PATH), 1);
   await page.close();
 });

@@ -37,6 +37,7 @@ import {
 } from "@/lib/diagnostic-not-checked";
 import { ApiError, diagnosticApi, diagnosticInviteApi, timeoutSignal, type DiagTaskOut, type DiagAnswerResult } from "@/lib/api";
 import { ENTRY_RETRY, GiveUp, retryWithin } from "@/lib/busy-retry";
+import { withRequestLimit } from "@/lib/entry-request-limit";
 import { INVITE_CANCELLED_CENTER_HINT, INVITE_CANCELLED_MESSAGE, inviteEndsCancelled, isInviteCancelledError } from "@/lib/diagnostic-invite";
 import { useDiagnosticStore, useAuthStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
@@ -131,6 +132,7 @@ export default function DiagnosticPage({ params }: { params: { code: string } })
     // at most ENTRY_RETRY.maxTries requests in all, the checks of the code included
     let requests = 0;
     let lastError: unknown;
+    const deadline = Date.now() + ENTRY_RETRY.windowMs;
     const spend = () => {
       if (requests >= ENTRY_RETRY.maxTries) throw new GiveUp(lastError);
       requests += 1;
@@ -141,17 +143,17 @@ export default function DiagnosticPage({ params }: { params: { code: string } })
           if (attempt > 1) {
             // Whether the first confirm went through is unknown (the answer was lost): ask the code first, never confirm blind.
             spend();
-            const info = await diagnosticInviteApi.getInfo(code);
+            const info = await withRequestLimit((signal) => diagnosticInviteApi.getInfo(code, signal), { deadline });
             if (info.status !== "pending") return info.status as string;
           }
           spend();
-          await diagnosticInviteApi.confirm(code);
+          await withRequestLimit((signal) => diagnosticInviteApi.confirm(code, signal), { deadline });
           return "confirmed";
         } catch (error) {
           if (!(error instanceof GiveUp)) lastError = error;
           throw error;
         }
-      }, epoch);
+      }, epoch, deadline);
       if (epoch !== requestEpochRef.current) return;
       if (outcome === "confirmed") setPhase("welcome");
       // anything else (the attempt is already running, the invite is cancelled): the same way as opening the link again
@@ -197,11 +199,12 @@ export default function DiagnosticPage({ params }: { params: { code: string } })
       }
 
       // a repeat after a lost answer meets «SESSION_ALREADY_STARTED» below and goes on by the invite
-      const response = await entryStep(() => diagnosticApi.createSession({
+      const deadline = Date.now() + ENTRY_RETRY.windowMs;
+      const response = await entryStep(() => withRequestLimit((signal) => diagnosticApi.createSession({
         student_id: studentId,
         grade_level: gradeLevel,
         invite_code: code,
-      }), epoch);
+      }, signal), { deadline }), epoch, deadline);
       if (epoch !== requestEpochRef.current) return;
 
       diagStore.startSession(
@@ -310,7 +313,7 @@ export default function DiagnosticPage({ params }: { params: { code: string } })
         return;
       }
       try {
-        const resolved = await entryStep(() => diagnosticApi.resolveSession(code, limit.signal), epoch, deadline);
+        const resolved = await entryStep(() => withRequestLimit((signal) => diagnosticApi.resolveSession(code, signal), { deadline, outer: limit.signal }), epoch, deadline);
         if (epoch !== requestEpochRef.current) return;
         if (resolved.status === "completed") {
           diagStore.restoreCompleted(resolved.session_id);
