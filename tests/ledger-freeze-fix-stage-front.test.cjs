@@ -533,6 +533,20 @@ const calendarGap = (page) => page.evaluate(() => {
   const c = calendar.getBoundingClientRect();
   return Math.round(Math.min(Math.abs(c.top - field.bottom), Math.abs(field.top - c.bottom)) * 10) / 10;
 });
+/** The window and the calendar at rest: nothing animates and the rectangles of the window, the field and the calendar are the same in two readings 100 ms apart (within 2 s). */
+async function calm(page) {
+  const read = () => page.evaluate(() => JSON.stringify({ running: document.getAnimations().filter((a) => a.playState === "running").length, boxes: ['[role="dialog"]', "#group-price-from", '[data-testid="date-calendar"]'].map((q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect().toJSON() : null; }) }));
+  let last = await read();
+  for (const start = Date.now(); Date.now() - start < 2000;) {
+    await page.waitForTimeout(100);
+    const now = await read();
+    if (now === last && JSON.parse(now).running === 0) return;
+    last = now;
+  }
+  throw new Error(`the window did not come to rest: ${last}`);
+}
+/** The gap field-calendar at rest (the window opens with a scale animation: a measure in the middle of it is wrong). */
+async function settledGap(page) { await calm(page); return calendarGap(page); }
 /** Milliseconds from now until the link of the plate is in the visible part of the window (null after `limit`). */
 const linkInViewWithin = (page, limit) => page.evaluate(async (max) => {
   const t0 = performance.now();
@@ -608,16 +622,18 @@ for (const height of [600, 812]) {
   test(`Э14 п.4 (375 x ${height}): the calendar sits at its field as without the plate (±2 px); after a date is chosen, and after it is closed with no choice, the link is in view within 500 ms`, async () => {
     const run = await openClosedPrice(null, { height, touch: true });
     // the calendar with no plate at all: the gap to the field
+    await calm(run.page);
     await tap(run, CALENDAR_ICON);
     await run.page.waitForSelector('[data-testid="date-calendar"]');
-    const bare = await calendarGap(run.page);
+    const bare = await settledGap(run.page);
     await run.page.keyboard.press("Escape");
     await run.page.waitForSelector('[data-testid="date-calendar"]', { state: "detached" });
     await typeIntoPrice(run);
     await tap(run, CALENDAR_ICON);
     await run.page.waitForSelector('[data-testid="date-calendar"]', { timeout: 1500 });
-    await run.page.waitForTimeout(500);
-    const withPlate = await calendarGap(run.page);
+    await run.page.waitForTimeout(500);       // longer than the pause before the scroll: a wrong scroll would have happened by now
+    const withPlate = await settledGap(run.page);
+    assert.equal((await geometry(run.page)).scrollTop, 0, "the window did not scroll under the open calendar");
     assert.ok(Math.abs(withPlate - bare) <= 2, `the gap field-calendar with the plate ${withPlate} px and without ${bare} px`);
     // a date is chosen: the calendar closes, the plate (asked again for the new date) is in view within 500 ms of the moment both are there
     await tap(run, '[data-testid="date-calendar"] button:not([disabled]):not([aria-label])');
