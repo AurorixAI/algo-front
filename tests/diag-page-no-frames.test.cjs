@@ -20,13 +20,13 @@ test.before(async () => {
 test.after(async () => { await browser.close(); });
 
 // no frame ever comes (framer-motion lives on requestAnimationFrame and on the Web Animations API, both tick by frames: a Web animation
-// of a phone without frames stays on its first keyframe, here it never starts); the 20 s limit of the check becomes 400 ms
+// of a phone without frames stays on its first keyframe, here it never starts); the 30 s limit of the check becomes 400 ms
 const NO_FRAMES = () => {
   window.requestAnimationFrame = () => 0;
   window.cancelAnimationFrame = () => {};
   Element.prototype.animate = () => ({ finished: new Promise(() => {}), ready: new Promise(() => {}), cancel() {}, play() {}, pause() {}, finish() {}, commitStyles() {}, persist() {}, addEventListener() {}, removeEventListener() {}, currentTime: 0, playbackRate: 1, effect: null, timeline: null });
   const timeout = AbortSignal.timeout.bind(AbortSignal);
-  AbortSignal.timeout = (ms) => timeout(ms >= 20000 ? 400 : ms);
+  AbortSignal.timeout = (ms) => timeout(ms >= 30000 ? 400 : ms);
 };
 // polling by a timer: `raf` polling would wait for the frames the test took away
 const WAIT = { timeout: 8000, polling: 50 };

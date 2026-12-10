@@ -212,10 +212,13 @@ test("the student calls are not touched here: the exam page repeats them itself"
   assert.equal(run.calls.length, 1);
 });
 
-test("the print PDF downloads of a teacher are reads too", () => {
+test("the print PDF downloads of a teacher are reads too: asked again on a busy printer, by ONE loop (fetchPrintPdf), not nested in fetchExamStaff", () => {
   const api = read("src/lib/api.ts");
-  assert.match(api, /await fetchExamStaff\(`\$\{EXAM_API_V1\}\$\{path\}`, \{ credentials: "include", cache: "no-store" \}, path\);/);
-  assert.equal((api.match(/await fetchExamStaff\(`\$\{EXAM_API_V1\}\$\{path\}`/g) || []).length, 2);
+  // READY-1 Ф2: the busy printer (503 + Retry-After 5) is waited for up to 180 s by lib/busy-retry.ts; the staff repeats (twice) would multiply the requests
+  assert.match(api, /return await retryWithin\(async \(\) => \{\s*const response = await fetchAuthed\(`\$\{EXAM_API_V1\}\$\{path\}`, \{ credentials: "include", cache: "no-store" \}\);/);
+  assert.match(api, /\}, PRINT_RETRY\);/);
+  assert.equal((api.match(/await fetchPrintPdf\(/g) || []).length, 2, "the download and the preview");
+  assert.equal((api.match(/await fetchExamStaff\(`\$\{EXAM_API_V1\}\$\{path\}`/g) || []).length, 0);
 });
 
 test("the dashboard and the schedule keep the last verified live state on a busy server instead of an error banner", () => {

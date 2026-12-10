@@ -61,9 +61,9 @@ test("the exam page polls the lobby with the backoff (no fixed 2.5 s interval) a
   assert.doesNotMatch(poll, /setInterval/);
   assert.match(poll, /stopped = true;\s*if \(timer\) clearTimeout\(timer\);/);
   // both PDF buttons go through the helper whose rejection becomes a toast with the error's own message
-  assert.match(page, /download\(\)\.catch\(\(err: unknown\) => \{\s*showToast\(err instanceof Error && err\.message \?/);
-  assert.match(page, /runPrintDownload\(\(\) => examsApi\.downloadStudentPrintPdf\(examId, 1\)\)/);
-  assert.match(page, /runPrintDownload\(\(\) => examsApi\.downloadTeacherPrintKey\(examId, 1\)\)/);
+  assert.match(page, /download\(\)\s*\.catch\(\(err: unknown\) => \{\s*showToast\(err instanceof Error && err\.message \?/);
+  assert.match(page, /runPrintDownload\("student", \(\) => examsApi\.downloadStudentPrintPdf\(examId, 1\)\)/);
+  assert.match(page, /runPrintDownload\("teacher-key", \(\) => examsApi\.downloadTeacherPrintKey\(examId, 1\)\)/);
   assert.doesNotMatch(page, /onClick=\{\(\) => examsApi\.download/);
   assert.match(page, /\{toastNode\}/);
 });
