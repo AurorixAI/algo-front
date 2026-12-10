@@ -237,10 +237,21 @@ export default function ExamHubPage() {
   const { showToast, toastNode } = useToast();
 
   // The print PDF buttons fire and forget: a refusal (or a session that could not be renewed) must be seen.
-  const runPrintDownload = (download: () => Promise<void>) => {
-    download().catch((err: unknown) => {
-      showToast(err instanceof Error && err.message ? err.message : "Не удалось скачать файл. Повторите попытку.", "error");
-    });
+  // While a file is prepared (a busy printer is waited for up to 180 s, lib/busy-retry.ts) its button says «Готовится…» and is not pressed again: a second press sends nothing.
+  const [printing, setPrinting] = useState<"student" | "teacher-key" | null>(null);
+  const printingRef = useRef(false);
+  const runPrintDownload = (kind: "student" | "teacher-key", download: () => Promise<void>) => {
+    if (printingRef.current) return;
+    printingRef.current = true;
+    setPrinting(kind);
+    download()
+      .catch((err: unknown) => {
+        showToast(err instanceof Error && err.message ? err.message : "Не удалось скачать файл. Повторите попытку.", "error");
+      })
+      .finally(() => {
+        printingRef.current = false;
+        setPrinting(null);
+      });
   };
 
   // Live Lobby State
@@ -1285,17 +1296,21 @@ export default function ExamHubPage() {
                     <Button
                       variant="primary"
                       icon={<Download className="w-4 h-4" />}
-                      onClick={() => runPrintDownload(() => examsApi.downloadStudentPrintPdf(examId, 1))}
+                      onClick={() => runPrintDownload("student", () => examsApi.downloadStudentPrintPdf(examId, 1))}
+                      loading={printing === "student"}
+                      disabled={printing === "teacher-key"}
                       className="font-bold shadow-sm shadow-primary-500/20"
                     >
-                      Скачать бланк PDF
+                      {printing === "student" ? "Готовится…" : "Скачать бланк PDF"}
                     </Button>
                     <Button
                       variant="secondary"
                       icon={<FileText className="w-4 h-4" />}
-                      onClick={() => runPrintDownload(() => examsApi.downloadTeacherPrintKey(examId, 1))}
+                      onClick={() => runPrintDownload("teacher-key", () => examsApi.downloadTeacherPrintKey(examId, 1))}
+                      loading={printing === "teacher-key"}
+                      disabled={printing === "student"}
                     >
-                      Ключ преподавателя
+                      {printing === "teacher-key" ? "Готовится…" : "Ключ преподавателя"}
                     </Button>
                   </div>
                 ) : hasVoidedPrintPackage ? (

@@ -205,6 +205,8 @@ export default function ExamDraftPage() {
   const [printLayout, setPrintLayout] = useState<PrintExamLayout | null>(null);
   const [printSaveState, setPrintSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [printPreviewing, setPrintPreviewing] = useState<"student" | "teacher-key" | null>(null);
+  // a second press in the same moment sends nothing (the state below changes only after the render)
+  const previewingRef = useRef(false);
   const [printError, setPrintError] = useState<string | null>(null);
   // Serialised layout at the moment of the last successful save (or hydration).
   // The autosave effect compares against it, so merely opening the draft never
@@ -473,7 +475,7 @@ export default function ExamDraftPage() {
   }, [printLayout, examId, isPrintDraft]);
 
   const openPrintPreview = async (kind: "student" | "teacher-key") => {
-    if (!printLayout || printPreviewing) return;
+    if (!printLayout || printPreviewing || previewingRef.current) return;
     // Opening a blank window synchronously keeps a user-initiated preview from
     // being blocked by browsers while the current paper layout is saved.
     const previewWindow = window.open("", "_blank");
@@ -482,6 +484,7 @@ export default function ExamDraftPage() {
       return;
     }
 
+    previewingRef.current = true;
     setPrintPreviewing(kind);
     setPrintError(null);
     try {
@@ -497,6 +500,7 @@ export default function ExamDraftPage() {
       previewWindow.close();
       setPrintError(err.message || "Не удалось сформировать предпросмотр печатного комплекта");
     } finally {
+      previewingRef.current = false;
       setPrintPreviewing(null);
     }
   };
@@ -1209,17 +1213,19 @@ export default function ExamDraftPage() {
                 variant="secondary"
                 onClick={() => void openPrintPreview("teacher-key")}
                 loading={printPreviewing === "teacher-key"}
+                disabled={printPreviewing === "student"}
                 icon={<Eye className="w-4 h-4" />}
               >
-                Ключ преподавателя
+                {printPreviewing === "teacher-key" ? "Готовится…" : "Ключ преподавателя"}
               </Button>
               <Button
                 variant="primary"
                 onClick={() => void openPrintPreview("student")}
                 loading={printPreviewing === "student"}
+                disabled={printPreviewing === "teacher-key"}
                 icon={<Printer className="w-4 h-4" />}
               >
-                Предпросмотр бланка
+                {printPreviewing === "student" ? "Готовится…" : "Предпросмотр бланка"}
               </Button>
             </>
           ) : (

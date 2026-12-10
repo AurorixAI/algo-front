@@ -36,6 +36,7 @@ import {
   type NotCheckedStreak,
 } from "@/lib/diagnostic-not-checked";
 import { ApiError, diagnosticApi, diagnosticInviteApi, timeoutSignal, type DiagTaskOut, type DiagAnswerResult } from "@/lib/api";
+import { ENTRY_RETRY, GiveUp, retryWithin } from "@/lib/busy-retry";
 import { INVITE_CANCELLED_CENTER_HINT, INVITE_CANCELLED_MESSAGE, inviteEndsCancelled, isInviteCancelledError } from "@/lib/diagnostic-invite";
 import { useDiagnosticStore, useAuthStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
@@ -43,8 +44,10 @@ import { MathRenderer } from "@/components/ui/math-renderer";
 import { pickOptionDisplayProjection, pickTaskDisplayProjection } from "@/lib/task-display";
 import { TaskFigureDrawer } from "@/components/tasks/TaskFigureDrawer";
 
-/** How long the first check of the invite may take before the student gets the error screen with «retry». */
-const INVITE_CHECK_LIMIT_MS = 20_000;
+/** How long the first check of the invite may take before the student gets the error screen with «retry» (the repeats of a busy server are inside it). */
+const INVITE_CHECK_LIMIT_MS = 30_000;
+/** What the student reads while the page asks again by itself (a whole class opens the link at once): calm, not an error. */
+const ENTRY_BUSY_MESSAGE = "Много входов одновременно — подождите несколько секунд";
 const INVITE_CHECK_TIMEOUT_MESSAGE = "Не удалось открыть диагностику. Проверьте связь и повторите.";
 
 type Phase = "loading" | "confirm" | "welcome" | "resume" | "testing" | "results" | "error";
@@ -71,6 +74,8 @@ export default function DiagnosticPage({ params }: { params: { code: string } })
   const [inviteInfo, setInviteInfo] = useState<any>(null);
   const [confirmError, setConfirmError] = useState("");
   const [confirmLoading, setConfirmLoading] = useState(false);
+  // The server refused for a busy moment and the page is waiting to ask again (not an error).
+  const [busyWaiting, setBusyWaiting] = useState(false);
   // A consumed or unavailable invite is not recoverable by pressing the
   // generic retry button.  Keeping this separate prevents the UI from
   // offering a second attempt for a one-time diagnostic capability.
@@ -106,14 +111,51 @@ export default function DiagnosticPage({ params }: { params: { code: string } })
   // Confirm — the code itself already uniquely identifies the student
   // (assigned 1:1 at invite creation), so this is just "yes, this is me",
   // not an identity check. No typing required.
+  /** One step of the entry: a busy refusal is asked again inside the one rule of lib/busy-retry.ts, with the calm waiting text. */
+  const entryStep = async <T,>(run: (attempt: number) => Promise<T>, epoch: number, deadline?: number): Promise<T> => {
+    try {
+      return await retryWithin(run, ENTRY_RETRY, {
+        deadline,
+        onWait: () => setBusyWaiting(true),
+        shouldStop: () => epoch !== requestEpochRef.current,
+      });
+    } finally {
+      if (epoch === requestEpochRef.current) setBusyWaiting(false);
+    }
+  };
+
   const handleConfirm = async () => {
     const epoch = requestEpochRef.current;
     setConfirmLoading(true);
     setConfirmError("");
+    // at most ENTRY_RETRY.maxTries requests in all, the checks of the code included
+    let requests = 0;
+    let lastError: unknown;
+    const spend = () => {
+      if (requests >= ENTRY_RETRY.maxTries) throw new GiveUp(lastError);
+      requests += 1;
+    };
     try {
-      await diagnosticInviteApi.confirm(code);
+      const outcome = await entryStep(async (attempt) => {
+        try {
+          if (attempt > 1) {
+            // Whether the first confirm went through is unknown (the answer was lost): ask the code first, never confirm blind.
+            spend();
+            const info = await diagnosticInviteApi.getInfo(code);
+            if (info.status !== "pending") return info.status as string;
+          }
+          spend();
+          await diagnosticInviteApi.confirm(code);
+          return "confirmed";
+        } catch (error) {
+          if (!(error instanceof GiveUp)) lastError = error;
+          throw error;
+        }
+      }, epoch);
       if (epoch !== requestEpochRef.current) return;
-      setPhase("welcome");
+      if (outcome === "confirmed") setPhase("welcome");
+      // anything else (the attempt is already running, the invite is cancelled): the same way as opening the link again
+      else await checkInvite(false);
     } catch (err: any) {
       if (epoch !== requestEpochRef.current) return;
       setConfirmError(err?.message || "Не удалось подтвердить. Попробуйте ещё раз.");
@@ -154,11 +196,12 @@ export default function DiagnosticPage({ params }: { params: { code: string } })
         );
       }
 
-      const response = await diagnosticApi.createSession({
+      // a repeat after a lost answer meets «SESSION_ALREADY_STARTED» below and goes on by the invite
+      const response = await entryStep(() => diagnosticApi.createSession({
         student_id: studentId,
         grade_level: gradeLevel,
         invite_code: code,
-      });
+      }), epoch);
       if (epoch !== requestEpochRef.current) return;
 
       diagStore.startSession(
@@ -253,8 +296,9 @@ export default function DiagnosticPage({ params }: { params: { code: string } })
     let inviteStatus: string | undefined;
     // A request that never answers (a dead socket on a phone) must not keep the spinner for good: one limit for the whole check.
     const limit = timeoutSignal(INVITE_CHECK_LIMIT_MS);
+    const deadline = Date.now() + INVITE_CHECK_LIMIT_MS;
     try {
-      const info = await diagnosticInviteApi.getInfo(code, limit.signal);
+      const info = await entryStep(() => diagnosticInviteApi.getInfo(code, limit.signal), epoch, deadline);
       if (epoch !== requestEpochRef.current) return;
       inviteStatus = info.status;
       setInviteInfo(info);
@@ -266,7 +310,7 @@ export default function DiagnosticPage({ params }: { params: { code: string } })
         return;
       }
       try {
-        const resolved = await diagnosticApi.resolveSession(code, limit.signal);
+        const resolved = await entryStep(() => diagnosticApi.resolveSession(code, limit.signal), epoch, deadline);
         if (epoch !== requestEpochRef.current) return;
         if (resolved.status === "completed") {
           diagStore.restoreCompleted(resolved.session_id);
@@ -388,7 +432,10 @@ export default function DiagnosticPage({ params }: { params: { code: string } })
             key="loading"
             className="animate-fade-in flex-1 flex items-center justify-center min-h-[calc(100vh-80px)] p-4"
           >
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-600" />
+            <div className="flex flex-col items-center gap-4">
+              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-600" />
+              {busyWaiting && <p role="status" data-testid="entry-busy-wait" className="text-sm text-slate-500 text-center max-w-xs">{ENTRY_BUSY_MESSAGE}</p>}
+            </div>
           </div>
         )}
 
@@ -424,6 +471,10 @@ export default function DiagnosticPage({ params }: { params: { code: string } })
                     <AlertCircle className="w-4 h-4 flex-shrink-0" />
                     <span>{confirmError}</span>
                   </div>
+                )}
+
+                {busyWaiting && (
+                  <p role="status" data-testid="entry-busy-wait" className="mb-4 text-center text-sm text-slate-500">{ENTRY_BUSY_MESSAGE}</p>
                 )}
 
                 <Button

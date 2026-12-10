@@ -36,6 +36,7 @@ import { normalizeDecided, type LessonPurposeFields, type MakeupCandidates, type
 import { loginUrlForPage } from "./safe-redirect";
 import type { CancellationKind, StoredCancellationKind, DayOffApplied, DayOffForm, DayOffForDate, DayOffOut, DayOffPlan, DayOffVoided } from "./payf";
 import { STAFF_BUSY_MESSAGE, isStaffWriteBusy, staffBusyDelayMs, staffBusyRepeats } from "./staff-busy";
+import { PRINT_RETRY, retryWithin } from "./busy-retry";
 import type {
   EnrolPriceOverride,
   GroupPriceBrief,
@@ -202,6 +203,8 @@ interface ApiOptions {
   headers?: Record<string, string>;
   /** Cancels the request (a stale preview): the call then rejects with an `AbortError`. */
   signal?: AbortSignal;
+  /** The caller owns the repeats of a busy 503 (lib/busy-retry.ts): api() must not repeat it a second time inside them. */
+  noRepeat?: boolean;
 }
 
 class ApiError extends Error {
@@ -253,11 +256,11 @@ async function apiErrorOf(
   recordClientError(response.status, context.method, context.endpoint);
   // a sentence for people only: the server's Russian text, else the screen's own fallback, else the phrase of the status (lib/error-body.ts)
   const message = errorMessageOf(parsed, context.fallback, response.status, context.fallback !== SERVICE_UNAVAILABLE_MESSAGE);
-  return new ApiError(response.status, message, parsed.code, parsed.action, parsed.detail);
+  return new ApiError(response.status, message, parsed.code, parsed.action, parsed.detail, retryAfterSeconds(response));
 }
 
 async function api<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
-  const { method = "GET", body, noAuth = false, signal } = options;
+  const { method = "GET", body, noAuth = false, signal, noRepeat = false } = options;
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -318,7 +321,7 @@ async function api<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
 
   // AUTH-GATE Р2-19: the server of the cabinet answers 503 + Retry-After at once when it is busy (nothing was done): a READ is asked again by the screen itself, up to twice, after the time the server named;
   // a change is never repeated here - the person reads the server's own sentence and the window stays open with what was typed
-  for (let repeats = 0; response.status === 503 && repeats < AUTH_READ_REPEATS && isReadMethod(method) && retryAfterSeconds(response) !== undefined; repeats += 1) {
+  for (let repeats = 0; response.status === 503 && !noRepeat && repeats < AUTH_READ_REPEATS && isReadMethod(method) && retryAfterSeconds(response) !== undefined; repeats += 1) {
     await staffBusySleep(staffBusyDelayMs(retryAfterSeconds(response)));
     if (signal?.aborted) throw new DOMException("The request was aborted", "AbortError");
     try {
@@ -559,17 +562,41 @@ async function examApi<T>(endpoint: string, audience: ApiAudience, options: ApiO
   return response.json();
 }
 
+/** A refused answer of the print route, kept unread while the wait goes on: its body is read once, after the last try. */
+class PrintRefusal extends Error {
+  constructor(public readonly response: Response, public readonly status: number, public readonly retryAfter?: number) {
+    super("print refused");
+  }
+}
+
+/**
+ * A print PDF of the exam service.  One browser prints one document at a time, so a busy printer answers 503 +
+ * `Retry-After: 5` (the lock wait ran out, nothing was done): the screen waits and asks again by the clock - up to
+ * PRINT_RETRY.windowMs (180 s), the way lib/busy-retry.ts says - and only then shows the server's own sentence.
+ * ONE loop: this does not go through fetchExamStaff, whose own repeats would multiply the requests.
+ */
+async function fetchPrintPdf(path: string, fallback: string): Promise<Response> {
+  try {
+    return await retryWithin(async () => {
+      const response = await fetchAuthed(`${EXAM_API_V1}${path}`, { credentials: "include", cache: "no-store" });
+      if (!response.ok) throw new PrintRefusal(response, response.status, retryAfterSeconds(response));
+      return response;
+    }, PRINT_RETRY);
+  } catch (error) {
+    if (error instanceof PrintRefusal) throw await apiErrorOf(error.response, { method: "GET", endpoint: path, fallback });
+    throw error;
+  }
+}
+
 /** Download an authenticated, staff-only print artifact without exposing it through a public exam URL. */
 async function downloadExamPrintPdf(
   examId: string,
   kind: "student" | "teacher-key",
   variantNumber: number,
 ): Promise<void> {
-  // staff-only: a 401 refreshes the session once and repeats the request (fetchAuthed); a busy 503 is asked again
+  // staff-only: a 401 refreshes the session once and repeats the request (fetchAuthed); a busy printer is waited for (fetchPrintPdf)
   const path = `/exams/${encodePathId(examId)}/print-package/${encodePathId(String(kind))}/${encodePathId(String(variantNumber))}.pdf`;
-  const response = await fetchExamStaff(`${EXAM_API_V1}${path}`, { credentials: "include", cache: "no-store" }, path);
-
-  if (!response.ok) throw await apiErrorOf(response, { method: "GET", endpoint: path, fallback: "Не удалось сформировать печатный файл. Повторите попытку." });
+  const response = await fetchPrintPdf(path, "Не удалось сформировать печатный файл. Повторите попытку.");
 
   saveBlobAs(await response.blob(), `${kind === "teacher-key" ? "algo-key" : "algo-exam"}-${examId}-v${variantNumber}.pdf`);
 }
@@ -584,11 +611,9 @@ async function previewExamPrintPdf(
   kind: "student" | "teacher-key",
   variantNumber: number,
 ): Promise<Blob> {
-  // staff-only: a 401 refreshes the session once and repeats the request (fetchAuthed); a busy 503 is asked again
+  // staff-only: a 401 refreshes the session once and repeats the request (fetchAuthed); a busy printer is waited for (fetchPrintPdf)
   const path = `/exams/${encodePathId(examId)}/print-preview/${encodePathId(String(kind))}/${encodePathId(String(variantNumber))}.pdf`;
-  const response = await fetchExamStaff(`${EXAM_API_V1}${path}`, { credentials: "include", cache: "no-store" }, path);
-
-  if (!response.ok) throw await apiErrorOf(response, { method: "GET", endpoint: path, fallback: "Не удалось сформировать предпросмотр печатного бланка. Повторите попытку." });
+  const response = await fetchPrintPdf(path, "Не удалось сформировать предпросмотр печатного бланка. Повторите попытку.");
 
   return response.blob();
 }
@@ -2368,8 +2393,9 @@ async function uploadImport<T>(endpoint: string, file: File): Promise<T> {
 // ============================================================================
 
 export const diagnosticInviteApi = {
+  // no repeat of its own: the page repeats this step itself, inside one window (lib/busy-retry.ts)
   getInfo: (code: string, signal?: AbortSignal) =>
-    api<any>(`/auth/diagnostic/${encodePathId(code)}`, { noAuth: true, signal }),
+    api<any>(`/auth/diagnostic/${encodePathId(code)}`, { noAuth: true, signal, noRepeat: true }),
   confirm: (code: string) =>
     api<any>(`/auth/diagnostic/${encodePathId(code)}/confirm`, {
       method: "POST",
