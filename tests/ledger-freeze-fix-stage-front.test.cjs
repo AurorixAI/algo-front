@@ -398,7 +398,7 @@ for (const width of [1280, 375]) {
       { ...base, id: "d1", at: "2026-11-22T13:00:00", kind: "debt_confirmed_after_correction", kind_label: "Долг после исправления", text: "Долг 6 000 сум после исправления: пауза 12.11–19.11 снята", line: "пауза 12.11–19.11 снята", debt_before: 0, debt_after: 6000 },
       { ...base, id: "d2", at: "2026-11-22T14:00:00", kind: "debt_confirmed_undone", kind_label: "Долг после исправления снят", text: "Долг 6 000 сум снят: исправление отменено", line: "пауза 12.11–19.11 снята", debt_before: 6000, debt_after: 0 },
       // Э13: a part of the debt was paid first (6 000 → 2 000 paid → 4 000 left); the row of the payment takes 2 000 off the confirmation: «6 000 → 4 000», the column «Сумма» is empty
-      { ...base, id: "d3", at: "2026-11-22T15:00:00", kind: "debt_confirmed_undone", kind_label: "Долг после исправления снят", text: "Долг 2 000 сум снят: оплата внесена, 2 000 сум", line: "оплата внесена, 2 000 сум", debt_before: 6000, debt_after: 4000 },
+      { ...base, id: "d3", at: "2026-11-22T15:00:00", kind: "debt_confirmed_undone", kind_label: "Долг после исправления снят", text: "Долг 2 000 сум снят: оплата внесена, 2 000 сум", line: "оплата внесена", debt_before: 6000, debt_after: 4000 },
       ...page.rows,
     ].sort((x, y) => (x.at < y.at ? 1 : x.at > y.at ? -1 : 0));
     page.total = page.rows.length;
@@ -415,8 +415,10 @@ for (const width of [1280, 375]) {
     assert.match(plain(await part.textContent()), /Долг после исправления снят/);
     assert.equal(await debtOf(part), "6 000 → 4 000 сум", "Э13: a part of the confirmation was taken off - what stood before and what is left");
     assert.equal(plain(await part.locator('[data-testid="decision-amount"]').textContent()).replace(/^Сумма/, ""), "", "Э13: «Сумма» is empty");
-    assert.equal(plain(await part.locator('[data-testid="decision-line"]').textContent()), "оплата внесена, 2 000 сум", "Э13: `line` as it came");
-    await shot(run.page, "E6-debt-undone", width);
+    assert.equal(plain(await part.locator('[data-testid="decision-line"]').textContent()), "оплата внесена", "Э15: `line` as the real server sends it - no sum in the row itself");
+    await shot(run.page, "E6-debt-undone", width);     // the rows as they stand (collapsed); the opening comes next
+    await part.click();      // the sum of the payment is in the opened text (`text` of the server), as it is on the real server
+    assert.match(plain(await run.page.locator('[data-testid="decision-details"] [data-testid="decision-text"]').first().textContent()).replace(/ /g, " "), /оплата внесена, 2 000 сум/, "Э15: the sum of the payment is in the opened text");
     await run.page.close();
   });
 }
@@ -457,8 +459,9 @@ const geometry = (page) => page.evaluate(() => {
   const inside = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return r.top >= box.top - 0.5 && r.bottom <= floor + 0.5; };
   return { scrollTop: Math.round(body.scrollTop), link: inside(document.querySelector('[data-testid="closed-month-open-sheet"]')), field: inside(document.querySelector("#group-price-amount")), plate: Boolean(document.querySelector('[data-testid="closed-month-notice"]')) };
 });
-async function openClosedPrice(answerOf = null) {
-  const run = await openPage(browser, "money-v.entry.tsx", answerOf ?? ((request) => request.method === "PUT" && request.path === "/auth/org/groups/g1/price" && isDry(request) ? closedRefusal() : null), { width: 375, height: 600, today: CLOSED_TODAY });
+async function openClosedPrice(answerOf = null, { height = 600, touch = false } = {}) {
+  const where = touch ? { newPage: (options) => browser.newPage({ ...options, hasTouch: true, isMobile: true }) } : browser;
+  const run = await openPage(where, "money-v.entry.tsx", answerOf ?? ((request) => request.method === "PUT" && request.path === "/auth/org/groups/g1/price" && isDry(request) ? closedRefusal() : null), { width: 375, height, today: CLOSED_TODAY });
   await run.page.evaluate(([n, u, p]) => window.mount(n, u, p), ["groupPrice", OWNER, {}]);
   await run.page.waitForSelector("#group-price-amount");
   return run;
@@ -508,6 +511,140 @@ test("Э12 (375 x 600): the focus is on a button, not in a field, when the plate
   assert.equal(seen.link, true, `(в) the focus is not in a field - the link is in view at once ${JSON.stringify(seen)}`);
   await run.page.close();
 });
+
+// Э14: ONE press on any element of the window works from the first time while the focus is in a text field and the plate is there: the field loses the focus at the mousedown of the press, and a scroll
+// of the window right then (Э12) moved the target from under the finger.  The press is a touch (`touchscreen.tap`) and a mouse press held 120 ms; the plate comes into view after the press, not during it.
+const TOUCH_BOX = async (page, selector) => { const box = await page.locator(selector).first().boundingBox(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; };
+const CALENDAR_ICON = '[role="dialog"] button[aria-label="Открыть календарь"]';
+async function typeIntoPrice(run) {
+  await run.page.fill("#group-price-amount", "800 000");        // the focus stays in the field
+  await run.page.waitForSelector('[data-testid="closed-month-open-sheet"]');
+  await run.page.waitForTimeout(500);
+  const state = await geometry(run.page);
+  assert.equal(state.scrollTop, 0, `the window did not scroll while the person types ${JSON.stringify(state)}`);
+  assert.equal(await run.page.evaluate(() => document.activeElement && document.activeElement.id), "group-price-amount", "the focus is in the price field");
+}
+const tap = async (run, selector) => { const at = await TOUCH_BOX(run.page, selector); await run.page.touchscreen.tap(at.x, at.y); };
+/** The gap between the field «Действует с» and its calendar (the calendar sits below or above the field). */
+const calendarGap = (page) => page.evaluate(() => {
+  const field = document.querySelector("#group-price-from").getBoundingClientRect();
+  const calendar = document.querySelector('[data-testid="date-calendar"]');
+  if (!calendar) return null;
+  const c = calendar.getBoundingClientRect();
+  return Math.round(Math.min(Math.abs(c.top - field.bottom), Math.abs(field.top - c.bottom)) * 10) / 10;
+});
+/** Milliseconds from now until the link of the plate is in the visible part of the window (null after `limit`). */
+const linkInViewWithin = (page, limit) => page.evaluate(async (max) => {
+  const t0 = performance.now();
+  const inView = () => {
+    const link = document.querySelector('[data-testid="closed-month-open-sheet"]');
+    const body = document.querySelector('[role="dialog"] [data-modal-part="body"]');
+    if (!link || !body) return false;
+    const l = link.getBoundingClientRect(); const b = body.getBoundingClientRect();
+    const footer = document.querySelector('[role="dialog"] [data-modal-part="footer"]');
+    const floor = Math.min(b.bottom, footer ? footer.getBoundingClientRect().top : b.bottom);
+    return l.top >= b.top - 0.5 && l.bottom <= floor + 0.5;
+  };
+  while (performance.now() - t0 <= max) { if (inView()) return Math.round(performance.now() - t0); await new Promise((r) => setTimeout(r, 20)); }
+  return null;
+}, limit);
+
+for (const height of [600, 812]) {
+  test(`Э14 п.2 (375 x ${height}): a TOUCH on the calendar icon opens the calendar from the first time - the window did not move under the finger`, async () => {
+    const run = await openClosedPrice(null, { height, touch: true });
+    await typeIntoPrice(run);
+    await tap(run, CALENDAR_ICON);
+    await run.page.waitForSelector('[data-testid="date-calendar"]', { timeout: 1500 });   // ONE touch: the calendar is open
+    await run.page.waitForTimeout(500);
+    const after = await geometry(run.page);
+    assert.equal(after.scrollTop, 0, `п.4: the window does not scroll under the open calendar ${JSON.stringify(after)}`);
+    assert.equal(await run.page.locator('[data-testid="date-calendar"]').count(), 1, "the calendar stays open");
+    await shot(run.page, "E14-picker-one-tap", 375);
+    await run.page.close();
+  });
+
+  test(`Э14 п.2 (375 x ${height}): a MOUSE press held 120 ms on the calendar icon - no scroll between the press and the release, the calendar opens`, async () => {
+    const run = await openClosedPrice(null, { height });
+    await typeIntoPrice(run);
+    const at = await TOUCH_BOX(run.page, CALENDAR_ICON);
+    await run.page.mouse.move(at.x, at.y);
+    await run.page.mouse.down();
+    await run.page.waitForTimeout(120);
+    const held = await run.page.evaluate(() => Math.round(document.querySelector('[role="dialog"] [data-modal-part="body"]').scrollTop));
+    assert.equal(held, 0, "no scroll between the press and the release");
+    await run.page.mouse.up();
+    await run.page.waitForSelector('[data-testid="date-calendar"]', { timeout: 1500 });
+    await run.page.close();
+  });
+
+  test(`Э14 п.2,3 (375 x ${height}): a TOUCH on «Примечание» gives it the focus from the first time; the link of the plate comes into view within 500 ms`, async () => {
+    const run = await openClosedPrice(null, { height, touch: true });
+    await typeIntoPrice(run);
+    await tap(run, "#group-price-note");
+    const within = await linkInViewWithin(run.page, 500);
+    assert.notEqual(within, null, "п.3: the link is in the visible part within 500 ms after the press");
+    assert.equal(await run.page.evaluate(() => document.activeElement && document.activeElement.id), "group-price-note", "the first touch gave the note field the focus");
+    await run.page.close();
+  });
+
+  test(`Э14 п.2 (375 x ${height}): a TOUCH on «Отмена» closes the window from the first time`, async () => {
+    const run = await openClosedPrice(null, { height, touch: true });
+    await typeIntoPrice(run);
+    await tap(run, '[role="dialog"] [data-testid="confirm-cancel"]');
+    await run.page.waitForFunction(() => window.__log.includes("close"), null, { timeout: 1500 });      // ONE touch: the window asked to close (the stand logs it)
+    assert.equal(await run.page.evaluate(() => window.__log.filter((x) => x === "close").length), 1, "closed once");
+    await run.page.close();
+  });
+
+  test(`Э14 п.2 (375 x ${height}): a TOUCH on the cross «Закрыть» closes the window from the first time`, async () => {
+    const run = await openClosedPrice(null, { height, touch: true });
+    await typeIntoPrice(run);
+    await tap(run, '[role="dialog"] button[aria-label="Закрыть"]');
+    await run.page.waitForFunction(() => window.__log.includes("close"), null, { timeout: 1500 });      // ONE touch: the window asked to close (the stand logs it)
+    assert.equal(await run.page.evaluate(() => window.__log.filter((x) => x === "close").length), 1, "closed once");
+    await run.page.close();
+  });
+
+  test(`Э14 п.4 (375 x ${height}): the calendar sits at its field as without the plate (±2 px); after a date is chosen, and after it is closed with no choice, the link is in view within 500 ms`, async () => {
+    const run = await openClosedPrice(null, { height, touch: true });
+    // the calendar with no plate at all: the gap to the field
+    await tap(run, CALENDAR_ICON);
+    await run.page.waitForSelector('[data-testid="date-calendar"]');
+    const bare = await calendarGap(run.page);
+    await run.page.keyboard.press("Escape");
+    await run.page.waitForSelector('[data-testid="date-calendar"]', { state: "detached" });
+    await typeIntoPrice(run);
+    await tap(run, CALENDAR_ICON);
+    await run.page.waitForSelector('[data-testid="date-calendar"]', { timeout: 1500 });
+    await run.page.waitForTimeout(500);
+    const withPlate = await calendarGap(run.page);
+    assert.ok(Math.abs(withPlate - bare) <= 2, `the gap field-calendar with the plate ${withPlate} px and without ${bare} px`);
+    // a date is chosen: the calendar closes, the plate (asked again for the new date) is in view within 500 ms of the moment both are there
+    await tap(run, '[data-testid="date-calendar"] button:not([disabled]):not([aria-label])');
+    await run.page.waitForSelector('[data-testid="date-calendar"]', { state: "detached", timeout: 1500 });
+    await run.page.waitForSelector('[data-testid="closed-month-open-sheet"]');
+    const chosen = await linkInViewWithin(run.page, 500);
+    assert.notEqual(chosen, null, "after a date was chosen the link is in view within 500 ms");
+    await shot(run.page, "E14-after-picker", 375);
+    // the calendar is opened once more and closed with no choice (Escape): the link stays / comes into view within 500 ms
+    await run.page.fill("#group-price-amount", "700 000");
+    await run.page.waitForSelector('[data-testid="closed-month-open-sheet"]');
+    await tap(run, CALENDAR_ICON);
+    await run.page.waitForSelector('[data-testid="date-calendar"]', { timeout: 1500 });
+    await run.page.keyboard.press("Escape");
+    await run.page.waitForSelector('[data-testid="date-calendar"]', { state: "detached" });
+    assert.notEqual(await linkInViewWithin(run.page, 500), null, "after the calendar was closed with no choice the link is in view within 500 ms");
+    await run.page.close();
+  });
+
+  test(`Э14 п.5 (375 x ${height}): leaving the field with Tab - the link of the plate is in view within 500 ms`, async () => {
+    const run = await openClosedPrice(null, { height });
+    await typeIntoPrice(run);
+    await run.page.keyboard.press("Tab");
+    assert.notEqual(await linkInViewWithin(run.page, 500), null, "п.5: within 500 ms after Tab");
+    await run.page.close();
+  });
+}
 
 test("Э1 опись: every window above was measured, and a label that does not fit one line wrapped", () => {
   const wanted = ["цена группы", "индивидуальная цена", "вернуть цену группы", "пауза: закончить", "пауза: снять", "пауза: поставить", "остаток на начало", "отмена оплаты", "справка", "остатки пакетом", "простить сумму", "вернуть аванс", "уход: простить", "отмена выходного"];

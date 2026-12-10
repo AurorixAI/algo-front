@@ -8,6 +8,9 @@ function isTextField(element: HTMLElement): boolean {
   return element instanceof HTMLInputElement && !["checkbox", "radio", "button", "submit", "reset", "file", "range", "color"].includes(element.type);
 }
 
+/** The pause after the end of a press before the window scrolls to the plate (Э14): longer than the gap between the touch and its click, well under the 500 ms of the contract. */
+const SETTLE_MS = 250;
+
 /** The link under the refusal «месяц закрыт»: the sheet of the teacher for that month has «Переоткрыть». */
 export const OPEN_SHEET_LABEL = "Открыть ведомость";
 
@@ -28,10 +31,38 @@ export function ClosedMonthNotice({ message, canReopen, sheetId, className = "" 
     if (!last) return undefined;
     const bringIntoView = () => { if (last.isConnected) last.scrollIntoView({ block: "nearest" }); };
     const focused = document.activeElement;
-    const typing = focused instanceof HTMLElement && isTextField(focused) && Boolean(last.closest('[role="dialog"]')?.contains(focused));
+    const dialog = last.closest('[role="dialog"]');
+    // a field that opens a picker (the date field: aria-haspopup) is not typed in the way a price is: the focus comes back to it after the choice, and the plate must show then
+    const typing = focused instanceof HTMLElement && isTextField(focused) && !focused.hasAttribute("aria-haspopup") && Boolean(dialog?.contains(focused));
     if (!typing) { bringIntoView(); return undefined; }
-    focused.addEventListener("blur", bringIntoView, { once: true });
-    return () => focused.removeEventListener("blur", bringIntoView);
+    // Э14: the field loses the focus at the MOUSEDOWN of a press (a touch: just before the click): a scroll right then moves the target from under the finger and the press is lost.  So after the
+    // blur the window waits until the press is over (the pointer is up and a short pause has passed); a picker opened by that press (aria-expanded) holds the scroll until it is closed.
+    let pressed = false;
+    let left = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const finish = () => {
+      clearTimeout(timer);
+      focused.removeEventListener("blur", onBlur);
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("pointerup", onUp, true);
+      document.removeEventListener("pointercancel", onUp, true);
+      document.removeEventListener("keyup", schedule, true);
+    };
+    const fire = () => {
+      if (pressed || dialog?.querySelector('[aria-expanded="true"]')) return;   // the next end of a press or a key re-arms it
+      finish();
+      bringIntoView();
+    };
+    function schedule() { if (!left) return; clearTimeout(timer); timer = setTimeout(fire, SETTLE_MS); }
+    function onBlur() { left = true; schedule(); }
+    function onDown() { pressed = true; clearTimeout(timer); }
+    function onUp() { pressed = false; schedule(); }
+    focused.addEventListener("blur", onBlur);
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("pointerup", onUp, true);
+    document.addEventListener("pointercancel", onUp, true);
+    document.addEventListener("keyup", schedule, true);
+    return finish;
   }, [text, canReopen, sheetId]);
   return (
     <Notice variant="blocked" role="alert" testId="closed-month-notice" className={className}>
