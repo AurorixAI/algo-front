@@ -503,6 +503,22 @@ test("Ф2: занято дольше 180 с (часы страницы) — пр
   await page.close();
 });
 
+test("Ф2: нет связи (ответа нет совсем) — печать не ждёт 180 с: сразу слова об отсутствии связи, кнопка свободна, второго запроса нет", { timeout: 60000 }, async () => {
+  const { page, calls } = await openPage(browser, "ready1-front.entry.tsx", scripted({
+    "GET /exams/E1/draft": [{ json: DRAFT }],
+    [`GET ${PDF_PATH}`]: [{ json: { pdf: true } }],
+  }), { width: 375, height: 800, initScript: dropFirst(PDF_PATH) });
+  await page.evaluate(() => window.mountHub("E1"));
+  await page.waitForFunction(SHOWN, "Скачать бланк PDF", WAIT);
+  await page.getByRole("button", { name: /Скачать бланк PDF/ }).click();
+  await page.waitForFunction(SHOWN, "Не удалось подключиться к сервису", WAIT);
+  await page.waitForTimeout(300);
+  assert.equal(pdfCalls(calls, PDF_PATH), 0, "the lost request is not asked again behind the person's back");
+  await page.waitForFunction(SHOWN, "Скачать бланк PDF", WAIT);
+  assert.equal(await page.getByRole("button", { name: /Скачать бланк PDF/ }).isDisabled(), false);
+  await page.close();
+});
+
 const openDraft = async (steps, extra = {}) => {
   const opened = await openPage(browser, "ready1-front.entry.tsx", scripted({
     "GET /exams/E1/draft": [{ json: PDRAFT }],

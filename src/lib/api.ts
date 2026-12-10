@@ -36,7 +36,7 @@ import { normalizeDecided, type LessonPurposeFields, type MakeupCandidates, type
 import { loginUrlForPage } from "./safe-redirect";
 import type { CancellationKind, StoredCancellationKind, DayOffApplied, DayOffForm, DayOffForDate, DayOffOut, DayOffPlan, DayOffVoided } from "./payf";
 import { STAFF_BUSY_MESSAGE, isStaffWriteBusy, staffBusyDelayMs, staffBusyRepeats } from "./staff-busy";
-import { PRINT_RETRY, retryWithin } from "./busy-retry";
+import { GiveUp, PRINT_RETRY, retryWithin } from "./busy-retry";
 import type {
   EnrolPriceOverride,
   GroupPriceBrief,
@@ -578,7 +578,8 @@ class PrintRefusal extends Error {
 async function fetchPrintPdf(path: string, fallback: string): Promise<Response> {
   try {
     return await retryWithin(async () => {
-      const response = await fetchAuthed(`${EXAM_API_V1}${path}`, { credentials: "include", cache: "no-store" });
+      // only the printer's own «busy» is waited for: a lost network or a session that could not be renewed ends at once with its own words
+      const response = await fetchAuthed(`${EXAM_API_V1}${path}`, { credentials: "include", cache: "no-store" }).catch((error: unknown) => { throw new GiveUp(error); });
       if (!response.ok) throw new PrintRefusal(response, response.status, retryAfterSeconds(response));
       return response;
     }, PRINT_RETRY);
