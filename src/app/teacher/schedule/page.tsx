@@ -1006,7 +1006,7 @@ export default function TeacherSchedulePage() {
         <DataLoadError
           compact
           title="Не удалось обновить состояние экзаменов"
-          message={`${liveExamError} Показано последнее подтверждённое состояние.`}
+          message="Показано последнее подтверждённое состояние."
           onRetry={() => setLiveExamRefreshNonce((current) => current + 1)}
           isRetrying={isLiveExamRefreshing}
         />
@@ -1104,7 +1104,7 @@ export default function TeacherSchedulePage() {
             <SkeletonBlock className="h-12 w-12 shrink-0" />
             <div className="min-w-0 flex-1 space-y-2">
               <SkeletonLine className="w-1/3" />
-              <p className="text-sm font-semibold leading-5 text-slate-500">Загружаем экзамены…</p>
+              {!liveExamError && <p className="text-sm font-semibold leading-5 text-slate-500">Загружаем экзамены…</p>}
               <SkeletonLine className="w-2/3" />
             </div>
           </div>

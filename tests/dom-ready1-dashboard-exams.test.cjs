@@ -103,6 +103,30 @@ for (const width of [1280, 375]) {
   });
 }
 
+test("ERROR before the first answer, the top card «Ближайшее действие» stays grey bars without the caption (aria-label stays); without error the caption is there", LIMIT, async () => {
+  let fail = true;
+  const { page } = await open(() => (fail ? { status: 500, json: { detail: "boom" } } : { json: [EXAM] }), 1280, EMPTY_DAY);
+  await page.waitForSelector(`text=${BANNER}`);
+  const card = page.locator('[data-testid="live-exam-loading"]');
+  assert.equal(await card.count(), 1, "the card stays a placeholder (grey bars)");
+  assert.equal(await card.getAttribute("aria-label"), "Загружаем экзамены…", "the aria-label stays");
+  assert.ok(!/Загружаем экзамены/.test(plain(await card.textContent())), "no caption under the banner: one message, not two");
+  await page.close();
+});
+
+test("ERROR after the first answer: a fixed sentence, never the text of the server", LIMIT, async () => {
+  let fail = false;
+  const { page } = await open(() => (fail ? { status: 500, json: { detail: "Сервис временно недоступен" } } : { json: [EXAM] }));
+  await page.waitForSelector("text=Итоговая работа по алгебре");
+  fail = true;
+  await tickNow(page); await tickNow(page);
+  await page.waitForSelector("text=Показано последнее подтверждённое состояние");
+  const text = plain(await block(page).textContent());
+  assert.match(text, /Не удалось обновить состояние экзаменов\. Показано последнее подтверждённое состояние\./);
+  assert.ok(!/Сервис временно недоступен|boom|Расписание и посещаемость продолжают/.test(text), text);
+  await page.close();
+});
+
 test("ERROR before the first answer, then the next tick answers: the banner goes, the card comes", LIMIT, async () => {
   let fail = true;
   const { page } = await open(() => (fail ? { status: 500, json: { detail: "boom" } } : { json: [EXAM] }));

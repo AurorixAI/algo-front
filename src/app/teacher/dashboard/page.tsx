@@ -632,7 +632,7 @@ export default function TeacherDashboardPage() {
               <SkeletonBlock className="h-12 w-12 shrink-0" />
               <div className="min-w-0 flex-1 space-y-2">
                 <SkeletonLine className="w-1/3" />
-                <p className="text-sm font-semibold leading-5 text-slate-500">Загружаем экзамены…</p>
+                {!liveExamError && <p className="text-sm font-semibold leading-5 text-slate-500">Загружаем экзамены…</p>}
                 <SkeletonLine className="w-2/3" />
               </div>
             </div>
@@ -734,7 +734,7 @@ export default function TeacherDashboardPage() {
               </div>
             ) : liveExamError ? (
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-900">
-                {liveExamError}
+                Не удалось обновить состояние экзаменов. Показано последнее подтверждённое состояние.
               </div>
             ) : !featuredDashboardExam ? (
               <EmptyState icon={FileCheck2} title="Нет экзаменов, требующих внимания" hint="Новый экзамен можно подготовить в разделе «Экзамены»." className="min-h-[148px] justify-center py-8" />

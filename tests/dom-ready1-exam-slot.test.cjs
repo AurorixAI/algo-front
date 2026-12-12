@@ -90,6 +90,8 @@ test("an ERROR before the first answer: the slot stays «loading» (not «nothin
   assert.equal(await page.locator("text=Сервис временно недоступен").count(), 0, "the text of the server is not shown");
   assert.equal(await page.locator("text=Показано последнее подтверждённое состояние").count(), 0, "before the first answer nothing is «confirmed»");
   assert.equal(await page.locator('[data-testid="live-exam-loading"]').count(), 1, "still «loading», the first answer has not come");
+  assert.equal(await page.locator('[data-testid="live-exam-loading"]').getAttribute("aria-label"), "Загружаем экзамены…", "the aria-label stays");
+  assert.ok(!/Загружаем экзамены/.test(plain(await page.locator('[data-testid="live-exam-loading"]').textContent())), "the grey bars have no caption under the banner: one message, not two");
   assert.equal(await page.locator('[data-testid="schedule-next-step"]').count(), 0);
   fail = false;
   await page.evaluate(() => window.__t.at(-1)());
@@ -111,16 +113,23 @@ for (const width of [1280, 375]) {
   });
 }
 
-test("an ERROR after a verified answer keeps the old words: the last confirmed state is shown (a busy server is quiet once, the banner shows at the repeat)", async () => {
-  let fail = false;
-  const { page } = await open(() => (fail ? { status: 500, json: { detail: "boom" } } : { json: [EXAM] }));
-  await page.waitForSelector('a[href="/teacher/exams/ex1"]');
-  fail = true;
-  const tickNow = () => page.evaluate(() => window.__t.at(-1)());
-  await tickNow();
-  await tickNow();
-  await page.waitForSelector("text=Показано последнее подтверждённое состояние");
-  assert.equal(await page.locator("text=Не удалось загрузить экзамены. Повторяем…").count(), 0);
-  assert.equal(await page.locator('a[href="/teacher/exams/ex1"]').count(), 1, "the confirmed card stays");
-  await page.close();
-});
+for (const width of [1280, 375]) {
+  test(`(${width}) an ERROR after a verified answer keeps the old words: the last confirmed state is shown (a busy server is quiet once, the banner shows at the repeat)`, async () => {
+    let fail = false;
+    const { page } = await open(() => (fail ? { status: 500, json: { detail: "boom" } } : { json: [EXAM] }), width);
+    await page.waitForSelector('a[href="/teacher/exams/ex1"]');
+    fail = true;
+    const tickNow = () => page.evaluate(() => window.__t.at(-1)());
+    await tickNow();
+    await tickNow();
+    await page.waitForSelector("text=Показано последнее подтверждённое состояние");
+    assert.equal(await page.locator("text=Не удалось загрузить экзамены. Повторяем…").count(), 0);
+    const stale = page.getByRole("alert").filter({ hasText: "Не удалось обновить состояние экзаменов" });
+    assert.equal(plain(await stale.locator("p, div").filter({ hasText: /^Показано последнее/ }).first().textContent()), "Показано последнее подтверждённое состояние.");
+    assert.equal(await page.locator("text=boom").count(), 0, "the text of the server is not shown after the first answer");
+    assert.equal(await page.getByRole("button", { name: /повторить/i }).count(), 1, "the retry button stays: the data is there, the person may refresh by hand");
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/stale_schedule_${width}.png` });
+    assert.equal(await page.locator('a[href="/teacher/exams/ex1"]').count(), 1, "the confirmed card stays");
+    await page.close();
+  });
+}
