@@ -223,7 +223,7 @@ test("the print PDF downloads of a teacher are reads too: asked again on a busy 
 
 test("the dashboard and the schedule keep the last verified live state on a busy server instead of an error banner", () => {
   const dashboard = read("src/app/teacher/dashboard/page.tsx");
-  assert.match(dashboard, /const failure = pollFailure\(err, liveExamFailureStreak\.current, liveExamVerified\.current\);\s*liveExamFailureStreak\.current = failure\.streak;\s*if \(failure\.quiet\) return;/);
+  assert.match(dashboard, /const failure = pollFailure\(err, failureStreak, verified\);\s*failureStreak = failure\.streak;\s*if \(failure\.quiet\) return;/);
   const schedule = read("src/app/teacher/schedule/page.tsx");
   assert.match(schedule, /const failure = pollFailure\(error, failureStreak, verified\);\s*failureStreak = failure\.streak;\s*if \(!failure\.quiet \|\| manualRetry\) setLiveExamError\(/);
   // the lobby poll was already quiet and backs off on a 503 (nextLobbyPollDelay), unchanged

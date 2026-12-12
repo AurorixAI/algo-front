@@ -43,8 +43,8 @@ export interface GuardedPollEnv {
 }
 
 export interface GuardedPoll {
-  /** Asks once, unless the previous ask is still going; `replace` (the person's own «retry») abandons the going one instead. Returns true when a request was started. */
-  tick: (options?: { replace?: boolean }) => boolean;
+  /** Asks once, unless the previous ask is still going (it ends at the limit, so a hung ask never blocks for good). Returns true when a request was started. */
+  tick: () => boolean;
   /** After `stop` no answer is delivered and the request in flight is cancelled. */
   stop: () => void;
 }
@@ -69,10 +69,8 @@ export function createGuardedPoll<T>(
   let inFlight: AbortController | null = null;
   let stopped = false;
 
-  const tick = (tickOptions: { replace?: boolean } = {}): boolean => {
-    if (stopped) return false;
-    if (inFlight && !tickOptions.replace) return false;
-    inFlight?.abort();
+  const tick = (): boolean => {
+    if (stopped || inFlight) return false;
     const seq = ++latest;
     const controller = new AbortController();
     inFlight = controller;

@@ -9,6 +9,8 @@ import { useAuthStore } from "@/lib/store";
 import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
 import { examsApi, orgApi, type GroupInfo, type LessonAttendanceStatus, type LiveExamDashboardSummary, type OpenAttendanceAction, type ScheduleOccurrence } from "@/lib/api";
 import { pollFailure } from "@/lib/staff-busy";
+import { browserVisiblePollEnv, createGuardedPoll, startVisiblePolling } from "@/lib/visible-polling";
+import { SkeletonBlock, SkeletonLine } from "@/components/ui/skeleton";
 import { businessDayOfWeek, businessGreeting, businessTimeMinutes, formatBusinessDate, formatBusinessDateLabel, formatIsoDateLabel, formatMinutesUntil } from "@/lib/business-time";
 import { openLessonBadge } from "@/lib/open-lessons";
 import { Users, GraduationCap, Calendar as CalendarIcon, ArrowRight, Plus, Clock, MapPin, Video, X, Play, CheckCircle2, AlertCircle, ClipboardCheck, FileCheck2, Radio, TimerReset } from "lucide-react";
@@ -124,6 +126,8 @@ export default function TeacherDashboardPage() {
   /** O8: «Урок завершён, но проверить экзамены не удалось.» - a notice that outlives the closed lesson panel. */
   const [dashboardNotice, setDashboardNotice] = useState<string | null>(null);
   const [dashboardRefreshNonce, setDashboardRefreshNonce] = useState(0);
+  /** False until the first successful answer: the exam block says «loading», never «no exams» (READY-1 11.2). */
+  const [liveExamsLoaded, setLiveExamsLoaded] = useState(false);
   const [liveExamError, setLiveExamError] = useState<string | null>(null);
   const [isExamQueueOpen, setIsExamQueueOpen] = useState(false);
 
@@ -203,27 +207,6 @@ export default function TeacherDashboardPage() {
     setMounted(true);
   }, []);
 
-  // A busy server (503 after the client's own repeats) is a passing moment: the last verified state stays on screen
-  // without a banner; the banner appears when the failure repeats at the next tick (ROADMAP #95 R3 F2).
-  const liveExamFailureStreak = useRef(0);
-  const liveExamVerified = useRef(false);
-  const refreshLiveExams = useCallback(async () => {
-    try {
-      const summary = await examsApi.getLiveDashboardSummary();
-      setLiveExams(summary);
-      setLiveExamSnapshotAt(Date.now());
-      setLiveExamError(null);
-      liveExamFailureStreak.current = 0;
-      liveExamVerified.current = true;
-    } catch (err) {
-      const failure = pollFailure(err, liveExamFailureStreak.current, liveExamVerified.current);
-      liveExamFailureStreak.current = failure.streak;
-      if (failure.quiet) return;
-      console.error("Failed to load live exam summary:", err);
-      setLiveExamError("Не удалось обновить состояние экзаменов. Расписание и посещаемость продолжают работать.");
-    }
-  }, []);
-
   useEffect(() => {
     const timer = window.setInterval(() => {
       setClockTick((value) => value + 1);
@@ -235,17 +218,36 @@ export default function TeacherDashboardPage() {
 
   // The timer animates locally between refreshes, but the API remains the
   // authority: every 15 seconds it confirms the current state and closes an
-  // expired exam server-side when appropriate.
+  // expired exam server-side when appropriate.  One ask at a time, 10 s at most (then cancelled), a late answer of an older ask
+  // is dropped, only a tab that is looked at asks (READY-1 11.2).  A busy server (503 after the client's own repeats) is a passing
+  // moment: the last verified state stays on screen without a banner; the banner appears when the failure repeats at the next tick
+  // (ROADMAP #95 R3 F2) - before the first answer it always shows (with the skeleton, never «no exams»).
   useEffect(() => {
     if (!user?.id) return;
-    void refreshLiveExams();
-    const refreshTimer = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        void refreshLiveExams();
-      }
-    }, 15_000);
-    return () => window.clearInterval(refreshTimer);
-  }, [refreshLiveExams, user?.id]);
+    let failureStreak = 0;
+    let verified = false;
+    const poll = createGuardedPoll((signal) => examsApi.getLiveDashboardSummary(signal), {
+      onSuccess: (summary) => {
+        failureStreak = 0;
+        verified = true;
+        setLiveExams(summary);
+        setLiveExamSnapshotAt(Date.now());
+        setLiveExamsLoaded(true);
+        setLiveExamError(null);
+      },
+      onError: (err) => {
+        const failure = pollFailure(err, failureStreak, verified);
+        failureStreak = failure.streak;
+        if (failure.quiet) return;
+        console.error("Failed to load live exam summary:", err);
+        setLiveExamError("Не удалось обновить состояние экзаменов. Расписание и посещаемость продолжают работать.");
+      },
+    });
+    const refresh = () => { poll.tick(); };
+    refresh();
+    const stopPolling = startVisiblePolling(refresh, 15_000, browserVisiblePollEnv());
+    return () => { poll.stop(); stopPolling(); };
+  }, [user?.id]);
 
   useEffect(() => {
     if (!liveExams.some((exam) => exam.status === "active")) return;
@@ -605,6 +607,22 @@ export default function TeacherDashboardPage() {
         {/* Left Column (Main content) */}
         <div className="lg:col-span-2 space-y-8">
           {/* One explicit next step prevents the dashboard from becoming a wall of passive figures (rule: `pickNextStep`). */}
+          {nextStep.kind === "closed" && !liveExamsLoaded ? (
+            // No answer about the exams yet: not «nothing to do» (an exam may be running), the card says it is loading.
+            <div
+              role="status"
+              aria-label="Загружаем экзамены…"
+              data-testid="live-exam-loading"
+              className="flex items-start gap-4 rounded-card border border-slate-200 bg-white p-4 text-left shadow-card sm:p-5"
+            >
+              <SkeletonBlock className="h-12 w-12 shrink-0" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <SkeletonLine className="w-1/3" />
+                <p className="text-sm font-semibold leading-5 text-slate-500">Загружаем экзамены…</p>
+                <SkeletonLine className="w-2/3" />
+              </div>
+            </div>
+          ) : (
           <NextActionCard
             step={nextStep}
             hint={actionHint}
@@ -612,6 +630,7 @@ export default function TeacherDashboardPage() {
             onOpenLesson={setActiveLesson}
             onRetry={() => setDashboardRefreshNonce((current) => current + 1)}
           />
+          )}
 
           <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
             <div className="mb-5 flex items-center justify-between gap-4">
@@ -675,7 +694,7 @@ export default function TeacherDashboardPage() {
 
         {/* Right Column (Live Schedule Widget) */}
         <div className="flex flex-col gap-8">
-          <div className="order-2 overflow-hidden rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
+          <div data-testid="dashboard-exams" className="order-2 overflow-hidden rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
                 <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
@@ -689,7 +708,20 @@ export default function TeacherDashboardPage() {
               </Link>
             </div>
 
-            {liveExamError ? (
+            {!liveExamsLoaded ? (
+              <div className="space-y-3">
+                {liveExamError && (
+                  <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-900">
+                    Не удалось загрузить экзамены. Повторяем…
+                  </div>
+                )}
+                <div role="status" aria-label="Загружаем экзамены…" data-testid="dashboard-exams-loading" className="space-y-2 rounded-control border border-slate-100 bg-white p-3">
+                  <SkeletonLine className="w-2/3" />
+                  <p className="text-sm font-semibold leading-5 text-slate-500">Загружаем экзамены…</p>
+                  <SkeletonLine className="w-1/3" />
+                </div>
+              </div>
+            ) : liveExamError ? (
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-900">
                 {liveExamError}
               </div>

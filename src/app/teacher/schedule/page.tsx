@@ -991,8 +991,8 @@ export default function TeacherSchedulePage() {
       {liveExamError && (
         <DataLoadError
           compact
-          title="Не удалось обновить состояние экзаменов"
-          message={`${liveExamError} Показано последнее подтверждённое состояние.`}
+          title={liveExamsLoaded ? "Не удалось обновить состояние экзаменов" : "Не удалось загрузить экзамены. Повторяем…"}
+          message={liveExamsLoaded ? `${liveExamError} Показано последнее подтверждённое состояние.` : liveExamError}
           onRetry={() => setLiveExamRefreshNonce((current) => current + 1)}
           isRetrying={isLiveExamRefreshing}
         />
