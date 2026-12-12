@@ -8,9 +8,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuthStore } from "@/lib/store";
 import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
 import { examsApi, orgApi, type GroupInfo, type LessonAttendanceStatus, type LiveExamDashboardSummary, type OpenAttendanceAction, type ScheduleOccurrence } from "@/lib/api";
-import { pollDenied, pollFailure } from "@/lib/staff-busy";
+import { EXAMS_DENIED_WORD, EXAMS_NOT_LOADED_WORD, pollDenied, pollFailure } from "@/lib/staff-busy";
 import { browserVisiblePollEnv, createGuardedPoll, startVisiblePolling } from "@/lib/visible-polling";
 import { SkeletonBlock, SkeletonLine } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 import { businessDayOfWeek, businessGreeting, businessTimeMinutes, formatBusinessDate, formatBusinessDateLabel, formatIsoDateLabel, formatMinutesUntil } from "@/lib/business-time";
 import { openLessonBadge } from "@/lib/open-lessons";
 import { Users, GraduationCap, Calendar as CalendarIcon, ArrowRight, Plus, Clock, MapPin, Video, X, Play, CheckCircle2, AlertCircle, ClipboardCheck, FileCheck2, Radio, TimerReset } from "lucide-react";
@@ -722,21 +723,14 @@ export default function TeacherDashboardPage() {
             </div>
 
             {!liveExamsLoaded && liveExamsDenied ? (
-              <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-900">
-                {liveExamError}
-              </div>
+              <p role="status" data-testid="dashboard-exams-denied" className="text-sm leading-5 text-slate-500">{EXAMS_DENIED_WORD}</p>
+            ) : !liveExamsLoaded && liveExamError ? (
+              <Notice variant="warning" compact role="alert" testId="dashboard-exams-not-loaded">{EXAMS_NOT_LOADED_WORD}</Notice>
             ) : !liveExamsLoaded ? (
-              <div className="space-y-3">
-                {liveExamError && (
-                  <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-900">
-                    Не удалось загрузить экзамены. Повторяем…
-                  </div>
-                )}
-                <div role="status" aria-label="Загружаем экзамены…" data-testid="dashboard-exams-loading" className="space-y-2 rounded-control border border-slate-100 bg-white p-3">
-                  <SkeletonLine className="w-2/3" />
-                  <p className="text-sm font-semibold leading-5 text-slate-500">Загружаем экзамены…</p>
-                  <SkeletonLine className="w-1/3" />
-                </div>
+              <div role="status" aria-label="Загружаем экзамены…" data-testid="dashboard-exams-loading" className="space-y-2 rounded-control border border-slate-100 bg-white p-3">
+                <SkeletonLine className="w-2/3" />
+                <p className="text-sm font-semibold leading-5 text-slate-500">Загружаем экзамены…</p>
+                <SkeletonLine className="w-1/3" />
               </div>
             ) : liveExamError ? (
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-900">

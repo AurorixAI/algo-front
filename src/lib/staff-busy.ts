@@ -60,6 +60,10 @@ export function staffBusyDelayMs(retryAfter?: number): number {
 /** Polls that fail this many times in a row (each failure already followed its own repeats) tell the teacher. */
 export const POLL_FAILURES_BEFORE_NOTICE = 2;
 
+/** READY-1 R1-B 15: the words of the exam block in its three failed states, ONE place for the home and the schedule (no server text is shown to a person). */
+export const EXAMS_DENIED_WORD = "Нет доступа к экзаменам";
+export const EXAMS_NOT_LOADED_WORD = "Не удалось загрузить экзамены. Повторяем…";
+
 /**
  * READY-1 13.3: a refusal (403) before the first good answer is not «busy, repeating» - the screen shows the server's own sentence and
  * stops asking until the tab is looked at again or the page is reloaded.  After a first good answer the usual rules stay.

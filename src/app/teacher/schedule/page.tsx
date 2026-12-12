@@ -8,8 +8,9 @@ import { TeacherLessonPanelView } from "@/components/teacher/lesson-panel";
 import { motion } from "framer-motion";
 import { useAuthStore } from "@/lib/store";
 import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
-import { pollDenied, pollFailure } from "@/lib/staff-busy";
+import { EXAMS_NOT_LOADED_WORD, pollDenied, pollFailure } from "@/lib/staff-busy";
 import { SkeletonBlock, SkeletonLine } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 import { FloatingPanel } from "@/components/ui/floating-panel";
 import { scheduleDateParam, weekOffsetForDate } from "@/lib/teacher-schedule-link";
 import { attendanceMapsOfToday, groupIdsOfLessons } from "@/lib/schedule-attendance";
@@ -1001,14 +1002,17 @@ export default function TeacherSchedulePage() {
         />
       )}
 
-      {liveExamError && (
+      {liveExamError && liveExamsLoaded && (
         <DataLoadError
           compact
-          title={liveExamsLoaded ? "Не удалось обновить состояние экзаменов" : liveExamsDenied ? "Нет доступа к экзаменам" : "Не удалось загрузить экзамены. Повторяем…"}
-          message={liveExamsLoaded ? `${liveExamError} Показано последнее подтверждённое состояние.` : liveExamError}
+          title="Не удалось обновить состояние экзаменов"
+          message={`${liveExamError} Показано последнее подтверждённое состояние.`}
           onRetry={() => setLiveExamRefreshNonce((current) => current + 1)}
           isRetrying={isLiveExamRefreshing}
         />
+      )}
+      {liveExamError && !liveExamsLoaded && !liveExamsDenied && (
+        <Notice variant="warning" compact role="alert" testId="schedule-exams-not-loaded">{EXAMS_NOT_LOADED_WORD}</Notice>
       )}
 
       {/* KPI Cards */}

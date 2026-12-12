@@ -88,10 +88,14 @@ for (const width of [1280, 375]) {
     await page.close();
   });
 
-  test(`(${width}) ERROR before the first answer: the skeleton stays and the banner says «${BANNER}» (no «последнее подтверждённое»)`, LIMIT, async () => {
-    const { page } = await open(() => ({ status: 500, json: { detail: "boom" } }), width);
+  test(`(${width}) ERROR before the first answer: the banner alone says «${BANNER}» (role alert, yellow, no skeleton under it, no text of the server, no «последнее подтверждённое»)`, LIMIT, async () => {
+    const { page } = await open(() => ({ status: 500, json: { detail: "Сервис временно недоступен" } }), width);
     await page.waitForSelector(`text=${BANNER}`);
-    assert.equal(await page.locator('[data-testid="dashboard-exams-loading"]').count(), 1, "still «loading»: the first answer has not come");
+    assert.equal(await page.locator('[data-testid="dashboard-exams-loading"]').count(), 0, "the banner stands alone, no «Загружаем экзамены…» under it");
+    const banner = page.locator('[data-testid="dashboard-exams-not-loaded"]');
+    assert.equal(await banner.getAttribute("role"), "alert");
+    assert.equal(await banner.getAttribute("data-variant"), "warning");
+    assert.ok(!/Сервис временно недоступен|Загружаем экзамены…|Повторить/.test(plain(await block(page).textContent())));
     const text = plain(await block(page).textContent());
     assert.ok(!/Нет экзаменов, требующих внимания|последнее подтверждённое|Не удалось обновить состояние/.test(text), text);
     await shot(page, "error", width);
@@ -125,7 +129,7 @@ test("OVERLAP: while an ask is going the 15 s tick asks nothing; after the answe
   await page.close();
 });
 
-test("HANG: the ask has a 10 s limit and is cancelled; the hung ask no longer blocks the polling; the skeleton stays, the banner is the neutral one", LIMIT, async () => {
+test("HANG: the ask has a 10 s limit and is cancelled; the hung ask no longer blocks the polling; the banner stands alone", LIMIT, async () => {
   const gate = deferred();
   let n = 0;
   const { page, calls } = await open(async () => { if (++n === 1) await gate.promise; return { json: [EXAM] }; });
@@ -133,7 +137,7 @@ test("HANG: the ask has a 10 s limit and is cancelled; the hung ask no longer bl
   assert.equal(await page.evaluate(() => window.__t.once.length), 1, "the limit of 10 s is set on the ask");
   assert.equal(await limitRunsOut(page), 1);
   await page.waitForSelector(`text=${BANNER}`);
-  assert.equal(await page.locator('[data-testid="dashboard-exams-loading"]').count(), 1);
+  assert.equal(await page.locator('[data-testid="dashboard-exams-loading"]').count(), 0, "the banner stands alone");
   await tickNow(page);
   await until(() => asks(calls) === 2, "the next tick asks again");
   await page.waitForSelector("text=Итоговая работа по алгебре");

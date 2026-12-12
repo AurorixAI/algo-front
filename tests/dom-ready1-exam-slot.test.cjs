@@ -78,18 +78,38 @@ for (const width of [1280, 375]) {
   });
 }
 
-test("an ERROR before the first answer: the skeleton stays (not «nothing is running») and the banner with «retry» shows; the retry then gives the answer", async () => {
+test("an ERROR before the first answer: the slot stays «loading» (not «nothing is running») and ONE yellow one-line banner shows (role alert, no server text, no «Повторить»); the next self-made ask gives the answer", async () => {
   let fail = true;
-  const { page } = await open(() => (fail ? { status: 500, json: { detail: "boom" } } : { json: [EXAM] }));
+  const { page } = await open(() => (fail ? { status: 500, json: { detail: "Сервис временно недоступен" } } : { json: [EXAM] }));
   await page.waitForSelector("text=Не удалось загрузить экзамены. Повторяем…");
+  const banner = page.locator('[data-testid="schedule-exams-not-loaded"]');
+  assert.equal(await banner.getAttribute("role"), "alert");
+  assert.equal(await banner.getAttribute("data-variant"), "warning");
+  assert.equal(await banner.locator("button").count(), 0, "no button inside");
+  assert.equal(await page.getByRole("button", { name: /повтор/i }).count(), 0, "no retry button: the retry goes by itself");
+  assert.equal(await page.locator("text=Сервис временно недоступен").count(), 0, "the text of the server is not shown");
   assert.equal(await page.locator("text=Показано последнее подтверждённое состояние").count(), 0, "before the first answer nothing is «confirmed»");
   assert.equal(await page.locator('[data-testid="live-exam-loading"]').count(), 1, "still «loading», the first answer has not come");
   assert.equal(await page.locator('[data-testid="schedule-next-step"]').count(), 0);
   fail = false;
-  await page.getByRole("button", { name: /повтор/i }).first().click();
+  await page.evaluate(() => window.__t.at(-1)());
   await page.waitForSelector('a[href="/teacher/exams/ex1"]');
+  assert.equal(await page.locator('[data-testid="schedule-exams-not-loaded"]').count(), 0, "a good answer takes the banner away");
   await page.close();
 });
+
+for (const width of [1280, 375]) {
+  test(`(${width}) ERROR before the first answer: the banner is ONE line of text in the warning tone and fits the screen`, async () => {
+    const { page } = await open(() => ({ status: 500, json: { detail: "Сервис временно недоступен" } }), width);
+    const banner = page.locator('[data-testid="schedule-exams-not-loaded"]');
+    await banner.waitFor();
+    assert.equal(plain(await banner.textContent()), "Не удалось загрузить экзамены. Повторяем…");
+    const box = await banner.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width, "inside the screen");
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/error_${width}.png` });
+    await page.close();
+  });
+}
 
 test("an ERROR after a verified answer keeps the old words: the last confirmed state is shown (a busy server is quiet once, the banner shows at the repeat)", async () => {
   let fail = false;
