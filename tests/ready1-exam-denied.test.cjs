@@ -97,6 +97,19 @@ for (const name of Object.keys(SCREENS)) {
     await page.close();
   });
 
+  test(`${name}: after the 403 the tab comes back and the server is busy (not 403): the title «Нет доступа к экзаменам» goes, the busy sentence stays alone`, LIMIT, async () => {
+    let busy = false;
+    const { page } = await open(name, () => (busy ? { status: 500, json: { detail: "Сервер занят, попробуйте позже." } } : denied()));
+    await page.waitForSelector(`text=${SENTENCE}`);
+    await page.waitForSelector("text=Нет доступа к экзаменам");
+    busy = true;
+    await backToTab(page);
+    await page.waitForSelector("text=Повторяем…");        // the usual state of a first load that fails for another reason: the refusal is over
+    assert.equal(await page.locator("text=Нет доступа к экзаменам").count(), 0, "the title of the refusal does not stand over the text of a busy server");
+    assert.equal(await page.locator(`text=${SENTENCE}`).count(), 0);
+    await page.close();
+  });
+
   test(`${name}: a 403 AFTER the first good answer is the old behaviour (the poll goes on, the skeleton does not come back)`, LIMIT, async () => {
     let n = 0;
     const { page, calls } = await open(name, () => (++n === 1 ? { json: [EXAM] } : denied()));
