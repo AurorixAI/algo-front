@@ -5,7 +5,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Fonts: Inter and Noto Serif come from next/font (app/layout.tsx); a CSS @import after the Tailwind layers is ignored by browsers (WB-P5, F-A18). */
+/* Fonts: Inter comes from next/font (app/layout.tsx); a CSS @import after the Tailwind layers is ignored by browsers (WB-P5, F-A18). */
 
 :root {
   --background: var(--color-bg);

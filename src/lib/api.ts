@@ -2718,8 +2718,8 @@ export const examsApi = {
   getAdminView: (examId: string) => examApi<AdminExamView>(`/admin/exams/${encodePathId(examId)}/view`, "staff"),
 
   /** Compact server-authoritative state for Dashboard live exam cards. */
-  getLiveDashboardSummary: () =>
-    examApi<LiveExamDashboardSummary[]>("/exams/live-summary", "staff"),
+  getLiveDashboardSummary: (signal?: AbortSignal) =>
+    examApi<LiveExamDashboardSummary[]>("/exams/live-summary", "staff", { signal }),
 
   /** Revoke an unstarted concrete lesson delivery without mutating task history. */
   cancelDelivery: (examId: string, data: { reason: string }) =>

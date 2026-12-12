@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Serif } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter" });
-const notoSerif = Noto_Serif({ subsets: ["latin", "cyrillic"], variable: "--font-math", style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   title: "ALGO - Диагностическая платформа",
@@ -30,7 +29,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru">
-      <body className={`${inter.variable} ${notoSerif.variable} ${inter.className} antialiased`}>
+      <body className={`${inter.variable} ${inter.className} antialiased`}>
         <Providers>{children}</Providers>
       </body>
     </html>

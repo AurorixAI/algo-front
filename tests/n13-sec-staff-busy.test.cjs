@@ -225,7 +225,7 @@ test("the dashboard and the schedule keep the last verified live state on a busy
   const dashboard = read("src/app/teacher/dashboard/page.tsx");
   assert.match(dashboard, /const failure = pollFailure\(err, liveExamFailureStreak\.current, liveExamVerified\.current\);\s*liveExamFailureStreak\.current = failure\.streak;\s*if \(failure\.quiet\) return;/);
   const schedule = read("src/app/teacher/schedule/page.tsx");
-  assert.match(schedule, /const failure = pollFailure\(error, failureStreak, verified\);\s*failureStreak = failure\.streak;\s*if \(!cancelled && \(!failure\.quiet \|\| isManualRetry\)\) setLiveExamError\(/);
+  assert.match(schedule, /const failure = pollFailure\(error, failureStreak, verified\);\s*failureStreak = failure\.streak;\s*if \(!failure\.quiet \|\| manualRetry\) setLiveExamError\(/);
   // the lobby poll was already quiet and backs off on a 503 (nextLobbyPollDelay), unchanged
   const lobby = read("src/app/teacher/exams/[id]/page.tsx");
   assert.match(lobby, /outcome = isTransientApiError\(err\) \? "transient" : "error";/);

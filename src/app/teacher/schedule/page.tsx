@@ -9,10 +9,11 @@ import { motion } from "framer-motion";
 import { useAuthStore } from "@/lib/store";
 import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
 import { pollFailure } from "@/lib/staff-busy";
+import { SkeletonBlock, SkeletonLine } from "@/components/ui/skeleton";
 import { FloatingPanel } from "@/components/ui/floating-panel";
 import { scheduleDateParam, weekOffsetForDate } from "@/lib/teacher-schedule-link";
 import { attendanceMapsOfToday, groupIdsOfLessons } from "@/lib/schedule-attendance";
-import { browserVisiblePollEnv, startVisiblePolling } from "@/lib/visible-polling";
+import { browserVisiblePollEnv, createGuardedPoll, startVisiblePolling } from "@/lib/visible-polling";
 import { examsApi, orgApi, type OpenAttendanceAction, type GroupInfo, type LessonAttendanceStatus, type LessonEvent, type LiveExamDashboardSummary, type ScheduleOccurrence } from "@/lib/api";
 import { isMovedAway, movedAwayChip, outOfPlan, placeText, timeRange, WEEK_LOADING_WORD, WEEK_NOT_LOADED_WORD, WEEK_NOT_REFRESHED_WORD, WEEK_NUMBER_DASH, weekDataWord, weekPlan, weekPlanDescription } from "@/lib/schedule-plan";
 import { businessDateWithOffset, businessDayOfWeek, businessTimeMinutes, businessWeekdayDate, capitalizeFirst, formatBusinessDate, isoDateDayOfWeek, formatBusinessDateLabel, formatIsoDateLabel, formatMinutesUntil } from "@/lib/business-time";
@@ -189,6 +190,8 @@ export default function TeacherSchedulePage() {
   });
   const { activeLesson, setActiveLesson, consumeEscape, requestClose } = lessonPanel;
   const [liveExams, setLiveExams] = useState<LiveExamDashboardSummary[]>([]);
+  /** False until the first successful answer: the exam slot says «loading», never «nothing is running» (READY-1 3.2). */
+  const [liveExamsLoaded, setLiveExamsLoaded] = useState(false);
   const [liveExamError, setLiveExamError] = useState<string | null>(null);
   const [liveExamRefreshNonce, setLiveExamRefreshNonce] = useState(0);
   const [isLiveExamRefreshing, setIsLiveExamRefreshing] = useState(false);
@@ -206,35 +209,38 @@ export default function TeacherSchedulePage() {
   // source. A prepared lobby is excluded; only an exam already running can
   // replace the neutral "nothing to do" state.
   useEffect(() => {
-    let cancelled = false;
     let failureStreak = 0;
     let verified = false;
-    const refresh = async (isManualRetry = false) => {
-      if (isManualRetry) setIsLiveExamRefreshing(true);
-      try {
-        const items = await examsApi.getLiveDashboardSummary();
+    let manualRetry = liveExamRefreshNonce > 0;
+    // One ask at a time, 10 s at most (then cancelled), a late answer of an older ask is dropped (READY-1 3.2).
+    const poll = createGuardedPoll((signal) => examsApi.getLiveDashboardSummary(signal), {
+      onSuccess: (items) => {
         failureStreak = 0;
         verified = true;
-        if (!cancelled) {
-          setLiveExams(Array.isArray(items) ? items : []);
-          setLiveExamError(null);
-        }
-      } catch (error) {
+        setLiveExams(Array.isArray(items) ? items : []);
+        setLiveExamsLoaded(true);
+        setLiveExamError(null);
+      },
+      onError: (error) => {
         // Keep the last verified exam state visible rather than claiming that
         // no examination is running while the operational API is offline.
         // A busy server (503, after the client's own repeats) is a passing moment: no banner until it repeats at
         // the next tick - except for the teacher's own «retry» press, which always gets the answer.
         const failure = pollFailure(error, failureStreak, verified);
         failureStreak = failure.streak;
-        if (!cancelled && (!failure.quiet || isManualRetry)) setLiveExamError(getDataLoadErrorMessage(error));
-      } finally {
-        if (!cancelled && isManualRetry) setIsLiveExamRefreshing(false);
-      }
-    };
-    void refresh(liveExamRefreshNonce > 0);
+        if (!failure.quiet || manualRetry) setLiveExamError(getDataLoadErrorMessage(error));
+      },
+      onSettled: () => {
+        manualRetry = false;
+        setIsLiveExamRefreshing(false);
+      },
+    });
+    const refresh = () => { poll.tick(); };
+    if (manualRetry) setIsLiveExamRefreshing(true);
+    refresh();
     // Only a tab that is looked at asks (a forgotten background tab asked the heavy live-summary every 15 s); the tab coming back asks at once.
     const stopPolling = startVisiblePolling(() => { void refresh(); }, 15_000, browserVisiblePollEnv());
-    return () => { cancelled = true; stopPolling(); };
+    return () => { poll.stop(); stopPolling(); };
   }, [liveExamRefreshNonce]);
 
   // Add lesson modal
@@ -1070,6 +1076,21 @@ export default function TeacherSchedulePage() {
               {activeExamAction.group_name && <p className="text-xs text-primary-700/80 mt-0.5 truncate">{activeExamAction.group_name} · открыть live-статус</p>}
             </div>
           </Link>
+        ) : nextStep.kind === "closed" && !liveExamsLoaded ? (
+          // No answer about the exams yet: not «nothing to do» (an exam may be running), the slot says it is loading.
+          <div
+            role="status"
+            aria-label="Загружаем экзамены…"
+            data-testid="live-exam-loading"
+            className="flex items-start gap-4 rounded-card border border-slate-200 bg-white p-4 text-left shadow-card sm:p-5"
+          >
+            <SkeletonBlock className="h-12 w-12 shrink-0" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <SkeletonLine className="w-1/3" />
+              <p className="text-sm font-semibold leading-5 text-slate-500">Загружаем экзамены…</p>
+              <SkeletonLine className="w-2/3" />
+            </div>
+          </div>
         ) : (
           <div
             role={nextStep.kind === "action" || nextStep.kind === "upcoming" ? "button" : undefined}

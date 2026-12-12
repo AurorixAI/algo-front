@@ -112,7 +112,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["Inter", "sans-serif"],
-        math: ["'Noto Serif'", "Georgia", "serif"],
+        math: ["Inter", "sans-serif"],
       },
       animation: {
         "slide-up": "slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
