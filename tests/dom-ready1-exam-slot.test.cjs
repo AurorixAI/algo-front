@@ -10,6 +10,12 @@ const ctx = setup(test);
 const DAY = "2026-11-25";
 const world = answer("teacher_dashboard_waiting_cancellation");
 const SHOTS = process.env.R1B_SHOTS || "";
+/** The 15 s tick is kept by the page for the test (nothing waits for the real time). */
+const takeTick = () => {
+  window.__t = [];
+  const setInt = window.setInterval.bind(window);
+  window.setInterval = (fn, ms, ...rest) => { if (ms === 15000) { window.__t.push(fn); return -1; } return setInt(fn, ms, ...rest); };
+};
 const EXAM = { exam_id: "ex1", title: "Итоговая работа по алгебре", status: "active", group_name: "Алгебра 9-А" };
 const LONG = { ...EXAM, title: "Итоговая контрольная работа по алгебре и началам анализа за первое полугодие", group_name: "Алгебра и начала анализа, углублённый курс, 11-Б" };
 
@@ -24,7 +30,7 @@ function server(liveSummary) {
   };
 }
 async function open(liveSummary, width = 1280) {
-  const run = await openPage(ctx.browser, "lesson-tails.entry.tsx", server(liveSummary), { width, height: width === 375 ? 800 : 900, today: DAY });
+  const run = await openPage(ctx.browser, "lesson-tails.entry.tsx", server(liveSummary), { width, height: width === 375 ? 800 : 900, today: DAY, initScript: takeTick });
   await run.page.evaluate(() => window.mount("schedule", { id: "u1", role: "teacher", org_role: "teacher" }));
   await run.page.waitForSelector("text=Посещаемость сегодня");
   return run;
@@ -75,11 +81,26 @@ for (const width of [1280, 375]) {
 test("an ERROR before the first answer: the skeleton stays (not «nothing is running») and the banner with «retry» shows; the retry then gives the answer", async () => {
   let fail = true;
   const { page } = await open(() => (fail ? { status: 500, json: { detail: "boom" } } : { json: [EXAM] }));
-  await page.waitForSelector('text=Показано последнее подтверждённое состояние');
+  await page.waitForSelector("text=Не удалось загрузить экзамены. Повторяем…");
+  assert.equal(await page.locator("text=Показано последнее подтверждённое состояние").count(), 0, "before the first answer nothing is «confirmed»");
   assert.equal(await page.locator('[data-testid="live-exam-loading"]').count(), 1, "still «loading», the first answer has not come");
   assert.equal(await page.locator('[data-testid="schedule-next-step"]').count(), 0);
   fail = false;
   await page.getByRole("button", { name: /повтор/i }).first().click();
   await page.waitForSelector('a[href="/teacher/exams/ex1"]');
+  await page.close();
+});
+
+test("an ERROR after a verified answer keeps the old words: the last confirmed state is shown (a busy server is quiet once, the banner shows at the repeat)", async () => {
+  let fail = false;
+  const { page } = await open(() => (fail ? { status: 500, json: { detail: "boom" } } : { json: [EXAM] }));
+  await page.waitForSelector('a[href="/teacher/exams/ex1"]');
+  fail = true;
+  const tickNow = () => page.evaluate(() => window.__t.at(-1)());
+  await tickNow();
+  await tickNow();
+  await page.waitForSelector("text=Показано последнее подтверждённое состояние");
+  assert.equal(await page.locator("text=Не удалось загрузить экзамены. Повторяем…").count(), 0);
+  assert.equal(await page.locator('a[href="/teacher/exams/ex1"]').count(), 1, "the confirmed card stays");
   await page.close();
 });

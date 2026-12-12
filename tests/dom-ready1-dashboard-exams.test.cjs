@@ -1,0 +1,157 @@
+// READY-1 11.2: the exam block of the teacher's HOME screen (/teacher/dashboard) - the poll of the live summary is the guarded one (one ask at a time, 10 s limit with a cancel, a late answer is dropped),
+// the block has three states (loading / nothing / cards), and the banner before the first answer is «Не удалось загрузить экзамены. Повторяем…».
+// The two timers of the poll (the 15 s tick, the 10 s limit) are taken over by the test: it fires them by hand, nothing waits for the real time (LESSONS 210).
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const { setup } = require("./helpers/money2-w2.cjs");
+const { openPage } = require("./helpers/dom-page.cjs");
+const { layoutProbe } = require("./helpers/layout-probe.cjs");
+const { answer, plain } = require("./helpers/lesson-rules-answers.cjs");
+
+const ctx = setup(test);
+const LIMIT = { timeout: 60_000 };
+const SUMMARY = /\/teacher\/dashboard\/summary$/;
+const SHOTS = process.env.R1B_SHOTS || "";
+const BANNER = "Не удалось загрузить экзамены. Повторяем…";
+const mk = (id, title, group) => ({ exam_id: id, title, status: "active", group_name: group, time_remaining_seconds: 1800, delivery_mode: "online" });
+const EXAM = mk("ex1", "Итоговая работа по алгебре", "Алгебра 9-А");
+const LONG = mk("ex1", "Итоговая контрольная работа по алгебре и началам анализа за первое полугодие", "Алгебра и начала анализа, углублённый курс, 11-Б");
+const summary = answer("teacher_dashboard_waiting_cancellation");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (check, what, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await check()) return; await sleep(50); } assert.fail(`not reached: ${what}`); };
+
+/** The 15 s tick and the 10 s limit are kept by the page for the test. */
+const takeTimers = () => {
+  window.__t = { every: [], once: [] };
+  const setInt = window.setInterval.bind(window);
+  window.setInterval = (fn, ms, ...rest) => { if (ms === 15000) { window.__t.every.push(fn); return -1; } return setInt(fn, ms, ...rest); };
+  const setTime = window.setTimeout.bind(window);
+  const clearTime = window.clearTimeout.bind(window);
+  window.setTimeout = (fn, ms, ...rest) => { if (ms === 10000) { window.__t.once.push(fn); return -window.__t.once.length; } return setTime(fn, ms, ...rest); };
+  window.clearTimeout = (id) => { if (typeof id === "number" && id < 0) { window.__t.once[-id - 1] = null; return; } clearTime(id); };
+};
+const tickNow = (page) => page.evaluate(() => { const f = window.__t.every.at(-1); if (f) f(); return window.__t.every.length; });
+const limitRunsOut = (page) => page.evaluate(() => { const ids = window.__t.once.map((f, i) => (f ? i : -1)).filter((i) => i >= 0); ids.forEach((i) => { const f = window.__t.once[i]; window.__t.once[i] = null; f(); }); return ids.length; });
+
+const server = (liveSummary) => (r) => {
+  if (SUMMARY.test(r.path)) return { json: summary };
+  if (r.path === "/exams/live-summary") return liveSummary(r);
+  return null;
+};
+const asks = (calls) => calls.filter((c) => c.path === "/exams/live-summary").length;
+async function open(liveSummary, width = 1280) {
+  const run = await openPage(ctx.browser, "lesson-tails.entry.tsx", server(liveSummary), { width, height: width === 375 ? 800 : 900, today: summary.businessDate, initScript: takeTimers });
+  await run.page.evaluate(() => window.mount("dashboard"));
+  await run.page.waitForSelector("text=Расписание на сегодня");
+  return run;
+}
+const deferred = () => { let resolve; const promise = new Promise((r) => { resolve = r; }); return { promise, resolve }; };
+const block = (page) => page.locator('[data-testid="dashboard-exams"]');
+async function shot(page, name, width) {
+  if (!SHOTS) return;
+  await block(page).screenshot({ path: `${SHOTS}/dash_${name}_${width}.png` });
+}
+
+for (const width of [1280, 375]) {
+  test(`(${width}) LOADING: before the first answer the block says «Загружаем экзамены…» (a skeleton), not «Нет экзаменов»; the card «Ближайшее действие» does not say «всё закрыто»; then the answer replaces it`, LIMIT, async () => {
+    const gate = deferred();
+    const { page, errors } = await open(async () => { await gate.promise; return { json: [EXAM] }; }, width);
+    await page.waitForSelector('[data-testid="dashboard-exams-loading"]');
+    const text = plain(await block(page).textContent());
+    assert.match(text, /Загружаем экзамены…/);
+    assert.ok(!/Нет экзаменов, требующих внимания/.test(text), "«no exams» is not said while the answer is unknown");
+    assert.ok(await page.locator('[data-testid="dashboard-exams-loading"] .animate-pulse').count() >= 2, "a skeleton of the design system");
+    assert.equal(await page.locator('[data-testid="live-exam-loading"]').count(), 1, "the next-step card is a skeleton too, not «nothing to do»");
+    await shot(page, "loading", width);
+    gate.resolve();
+    await page.waitForSelector("text=Итоговая работа по алгебре");
+    assert.equal(await page.locator('[data-testid="dashboard-exams-loading"]').count(), 0);
+    assert.equal(await page.locator('[data-testid="live-exam-loading"]').count(), 0);
+    assert.deepEqual(errors.filter((t) => !/404|Failed to load resource/.test(t)), []);
+    await page.close();
+  });
+
+  test(`(${width}) EMPTY: an answer without exams gives «Нет экзаменов, требующих внимания»`, LIMIT, async () => {
+    const { page } = await open(() => ({ json: [] }), width);
+    await page.waitForSelector("text=Нет экзаменов, требующих внимания");
+    assert.equal(await page.locator('[data-testid="dashboard-exams-loading"]').count(), 0);
+    await shot(page, "empty", width);
+    await page.close();
+  });
+
+  test(`(${width}) CARDS: a running exam shows its card (long names stay inside the box)`, LIMIT, async () => {
+    const { page } = await open(() => ({ json: [LONG] }), width);
+    await page.waitForSelector("text=Итоговая контрольная работа");
+    assert.equal(await page.locator('[data-testid="dashboard-exams-loading"]').count(), 0);
+    const probe = await page.evaluate(layoutProbe, "body");
+    assert.deepEqual([probe.bad.filter((l) => !/next-action-card|truncate/.test(l)), probe.scroll > 0], [[], false], `nothing leaves its box at ${width}`);
+    await shot(page, "cards", width);
+    await page.close();
+  });
+
+  test(`(${width}) ERROR before the first answer: the skeleton stays and the banner says «${BANNER}» (no «последнее подтверждённое»)`, LIMIT, async () => {
+    const { page } = await open(() => ({ status: 500, json: { detail: "boom" } }), width);
+    await page.waitForSelector(`text=${BANNER}`);
+    assert.equal(await page.locator('[data-testid="dashboard-exams-loading"]').count(), 1, "still «loading»: the first answer has not come");
+    const text = plain(await block(page).textContent());
+    assert.ok(!/Нет экзаменов, требующих внимания|последнее подтверждённое|Не удалось обновить состояние/.test(text), text);
+    await shot(page, "error", width);
+    await page.close();
+  });
+}
+
+test("ERROR before the first answer, then the next tick answers: the banner goes, the card comes", LIMIT, async () => {
+  let fail = true;
+  const { page } = await open(() => (fail ? { status: 500, json: { detail: "boom" } } : { json: [EXAM] }));
+  await page.waitForSelector(`text=${BANNER}`);
+  fail = false;
+  await tickNow(page);
+  await page.waitForSelector("text=Итоговая работа по алгебре");
+  assert.equal(await page.locator(`text=${BANNER}`).count(), 0);
+  await page.close();
+});
+
+test("OVERLAP: while an ask is going the 15 s tick asks nothing; after the answer the next tick asks again", LIMIT, async () => {
+  const gate = deferred();
+  const { page, calls } = await open(async (r) => { if (asks(calls) === 1) await gate.promise; return { json: [EXAM] }; });
+  await until(() => asks(calls) === 1, "the first ask");
+  await tickNow(page); await tickNow(page); await tickNow(page);
+  await sleep(300);
+  assert.equal(asks(calls), 1, "one request in flight, not four");
+  gate.resolve();
+  await page.waitForSelector("text=Итоговая работа по алгебре");
+  await tickNow(page);
+  await until(() => asks(calls) === 2, "the tick after the answer asks again");
+  await page.close();
+});
+
+test("HANG: the ask has a 10 s limit and is cancelled; the hung ask no longer blocks the polling; the skeleton stays, the banner is the neutral one", LIMIT, async () => {
+  const gate = deferred();
+  const { page, calls } = await open(async () => { if (asks(calls) === 1) await gate.promise; return { json: [EXAM] }; });
+  await until(() => asks(calls) === 1, "the first ask");
+  assert.equal(await page.evaluate(() => window.__t.once.length), 1, "the limit of 10 s is set on the ask");
+  assert.equal(await limitRunsOut(page), 1);
+  await page.waitForSelector(`text=${BANNER}`);
+  assert.equal(await page.locator('[data-testid="dashboard-exams-loading"]').count(), 1);
+  await tickNow(page);
+  await until(() => asks(calls) === 2, "the next tick asks again");
+  await page.waitForSelector("text=Итоговая работа по алгебре");
+  gate.resolve();
+  await page.close();
+});
+
+test("STALE: an answer of an ask that has run out of time does not overwrite the newer one", LIMIT, async () => {
+  const gate = deferred();
+  const A = mk("ex1", "Старая работа А", "Группа А");
+  const B = mk("ex2", "Новая работа Б", "Группа Б");
+  const { page, calls } = await open(async () => { if (asks(calls) === 1) { await gate.promise; return { json: [A] }; } return { json: [B] }; });
+  await until(() => asks(calls) === 1, "the first ask");
+  await limitRunsOut(page);
+  await tickNow(page);
+  await page.waitForSelector("text=Новая работа Б");
+  gate.resolve();
+  await sleep(500);
+  assert.equal(await page.locator("text=Старая работа А").count(), 0, "the late old answer is dropped");
+  assert.equal(await page.locator("text=Новая работа Б").count() > 0, true);
+  await page.close();
+});

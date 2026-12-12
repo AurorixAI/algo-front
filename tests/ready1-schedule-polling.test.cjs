@@ -90,36 +90,55 @@ test("a task that ignores the signal is still ended at the limit", LIMIT, async 
   poll.stop();
 });
 
-test("a stale answer never overwrites a newer one (the person's retry replaces the ask that was going)", LIMIT, async () => {
-  const { asks, task } = manualTask();
+/** A task that ignores the signal (a repeat's sleep, a stuck promise): its answer still arrives, late. */
+function stubbornTask() {
+  const asks = [];
+  return { asks, task: () => new Promise((resolve) => { asks.push({ resolve }); }) };
+}
+
+test("a stale answer never overwrites a newer one (ask 1 hangs to the limit, ask 2 answers, then ask 1 answers late)", LIMIT, async () => {
+  const timers = fakeTimers();
+  const { asks, task } = stubbornTask();
   const { log, handlers } = recorder();
-  const poll = polling.createGuardedPoll(task, handlers, { env: fakeTimers().env });
+  const poll = polling.createGuardedPoll(task, handlers, { env: timers.env });
   poll.tick();
-  assert.equal(poll.tick({ replace: true }), true);
+  timers.fire();                    // the limit of ask 1 runs out
+  await tick();
+  assert.equal(poll.tick(), true);
   assert.equal(asks.length, 2);
   asks[1].resolve("NEW");
   await tick();
-  asks[0].resolve("OLD");          // the older ask answers late
+  asks[0].resolve("OLD");           // the older ask answers late
   await tick();
-  assert.deepEqual(log, [["ok", "NEW"]], "only the newest ask is delivered");
+  assert.deepEqual(log, [["err", 504], ["ok", "NEW"]], "only the newest ask is delivered");
   poll.stop();
 });
 
 test("a stale ERROR does not show either; after stop nothing is delivered and the ask is cancelled", LIMIT, async () => {
+  const timers = fakeTimers();
   const { asks, task } = manualTask();
   const { log, handlers } = recorder();
-  const poll = polling.createGuardedPoll(task, handlers, { env: fakeTimers().env });
+  const poll = polling.createGuardedPoll(task, handlers, { env: timers.env });
   poll.tick();
-  poll.tick({ replace: true });
-  asks[1].resolve("NEW");
+  timers.fire();
   await tick();
-  assert.deepEqual(log, [["ok", "NEW"]], "the abandoned first ask ended as an error that nobody shows");
+  assert.deepEqual(log, [["err", 504]]);
   poll.tick();
   poll.stop();
-  assert.equal(asks[2].signal.aborted, true);
+  assert.equal(asks[1].signal.aborted, true);
   await tick();
-  assert.equal(log.length, 1);
+  assert.equal(log.length, 1, "the stopped ask delivers nothing");
   assert.equal(poll.tick(), false);
+});
+
+test("READY-1 11.2: no `replace` option - a tick never abandons the ask that is going", LIMIT, () => {
+  const { asks, task } = manualTask();
+  const poll = polling.createGuardedPoll(task, recorder().handlers, { env: fakeTimers().env });
+  assert.equal(poll.tick(), true);
+  assert.equal(poll.tick({ replace: true }), false);
+  assert.equal(asks.length, 1);
+  poll.stop();
+  assert.ok(!/replace/.test(fs.readFileSync(path.join(__dirname, "../src/lib/visible-polling.ts"), "utf8")), "the unused option is gone from the code");
 });
 
 test("the timeout counts as a busy server for the banner rule: quiet after a verified answer, shown before the first", LIMIT, () => {
