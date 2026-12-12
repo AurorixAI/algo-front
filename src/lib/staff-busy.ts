@@ -61,6 +61,14 @@ export function staffBusyDelayMs(retryAfter?: number): number {
 export const POLL_FAILURES_BEFORE_NOTICE = 2;
 
 /**
+ * READY-1 13.3: a refusal (403) before the first good answer is not «busy, repeating» - the screen shows the server's own sentence and
+ * stops asking until the tab is looked at again or the page is reloaded.  After a first good answer the usual rules stay.
+ */
+export function pollDenied(error: unknown, haveVerifiedState: boolean): boolean {
+  return !haveVerifiedState && typeof error === "object" && error !== null && (error as { status?: unknown }).status === 403;
+}
+
+/**
  * A background poll (dashboard, schedule) failed.  A busy server (503/502/504) is a passing moment: the last verified
  * state stays on screen without an error banner until the failure repeats; any other failure is shown at once.
  * Before the first success there is no verified state to keep (an empty list would read as «nothing is running»):

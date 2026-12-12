@@ -8,7 +8,7 @@ import { TeacherLessonPanelView } from "@/components/teacher/lesson-panel";
 import { motion } from "framer-motion";
 import { useAuthStore } from "@/lib/store";
 import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
-import { pollFailure } from "@/lib/staff-busy";
+import { pollDenied, pollFailure } from "@/lib/staff-busy";
 import { SkeletonBlock, SkeletonLine } from "@/components/ui/skeleton";
 import { FloatingPanel } from "@/components/ui/floating-panel";
 import { scheduleDateParam, weekOffsetForDate } from "@/lib/teacher-schedule-link";
@@ -192,6 +192,7 @@ export default function TeacherSchedulePage() {
   const [liveExams, setLiveExams] = useState<LiveExamDashboardSummary[]>([]);
   /** False until the first successful answer: the exam slot says «loading», never «nothing is running» (READY-1 3.2). */
   const [liveExamsLoaded, setLiveExamsLoaded] = useState(false);
+  const [liveExamsDenied, setLiveExamsDenied] = useState(false);   // 403 before the first good answer (READY-1 13.3)
   const [liveExamError, setLiveExamError] = useState<string | null>(null);
   const [liveExamRefreshNonce, setLiveExamRefreshNonce] = useState(0);
   const [isLiveExamRefreshing, setIsLiveExamRefreshing] = useState(false);
@@ -211,6 +212,7 @@ export default function TeacherSchedulePage() {
   useEffect(() => {
     let failureStreak = 0;
     let verified = false;
+    let denied = false;   // a 403 before the first good answer: no asking until the tab is looked at again (READY-1 13.3)
     let manualRetry = liveExamRefreshNonce > 0;
     // One ask at a time, 10 s at most (then cancelled), a late answer of an older ask is dropped (READY-1 3.2).
     const poll = createGuardedPoll((signal) => examsApi.getLiveDashboardSummary(signal), {
@@ -219,9 +221,16 @@ export default function TeacherSchedulePage() {
         verified = true;
         setLiveExams(Array.isArray(items) ? items : []);
         setLiveExamsLoaded(true);
+        setLiveExamsDenied(false);
         setLiveExamError(null);
       },
       onError: (error) => {
+        if (pollDenied(error, verified)) {
+          denied = true;
+          setLiveExamsDenied(true);
+          setLiveExamError(getDataLoadErrorMessage(error));
+          return;
+        }
         // Keep the last verified exam state visible rather than claiming that
         // no examination is running while the operational API is offline.
         // A busy server (503, after the client's own repeats) is a passing moment: no banner until it repeats at
@@ -235,12 +244,15 @@ export default function TeacherSchedulePage() {
         setIsLiveExamRefreshing(false);
       },
     });
-    const refresh = () => { poll.tick(); };
+    const refresh = () => { if (!denied) poll.tick(); };
+    // The tab coming back lifts the stop (this listener is added before the polling's own, so it runs first).
+    const liftDenial = () => { if (document.visibilityState === "visible") denied = false; };
+    document.addEventListener("visibilitychange", liftDenial);
     if (manualRetry) setIsLiveExamRefreshing(true);
     refresh();
     // Only a tab that is looked at asks (a forgotten background tab asked the heavy live-summary every 15 s); the tab coming back asks at once.
     const stopPolling = startVisiblePolling(() => { void refresh(); }, 15_000, browserVisiblePollEnv());
-    return () => { poll.stop(); stopPolling(); };
+    return () => { poll.stop(); stopPolling(); document.removeEventListener("visibilitychange", liftDenial); };
   }, [liveExamRefreshNonce]);
 
   // Add lesson modal
@@ -991,7 +1003,7 @@ export default function TeacherSchedulePage() {
       {liveExamError && (
         <DataLoadError
           compact
-          title={liveExamsLoaded ? "Не удалось обновить состояние экзаменов" : "Не удалось загрузить экзамены. Повторяем…"}
+          title={liveExamsLoaded ? "Не удалось обновить состояние экзаменов" : liveExamsDenied ? "Нет доступа к экзаменам" : "Не удалось загрузить экзамены. Повторяем…"}
           message={liveExamsLoaded ? `${liveExamError} Показано последнее подтверждённое состояние.` : liveExamError}
           onRetry={() => setLiveExamRefreshNonce((current) => current + 1)}
           isRetrying={isLiveExamRefreshing}
@@ -1076,7 +1088,7 @@ export default function TeacherSchedulePage() {
               {activeExamAction.group_name && <p className="text-xs text-primary-700/80 mt-0.5 truncate">{activeExamAction.group_name} · открыть live-статус</p>}
             </div>
           </Link>
-        ) : nextStep.kind === "closed" && !liveExamsLoaded ? (
+        ) : nextStep.kind === "closed" && !liveExamsLoaded && !liveExamsDenied ? (
           // No answer about the exams yet: not «nothing to do» (an exam may be running), the slot says it is loading.
           <div
             role="status"

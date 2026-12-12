@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuthStore } from "@/lib/store";
 import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
 import { examsApi, orgApi, type GroupInfo, type LessonAttendanceStatus, type LiveExamDashboardSummary, type OpenAttendanceAction, type ScheduleOccurrence } from "@/lib/api";
-import { pollFailure } from "@/lib/staff-busy";
+import { pollDenied, pollFailure } from "@/lib/staff-busy";
 import { browserVisiblePollEnv, createGuardedPoll, startVisiblePolling } from "@/lib/visible-polling";
 import { SkeletonBlock, SkeletonLine } from "@/components/ui/skeleton";
 import { businessDayOfWeek, businessGreeting, businessTimeMinutes, formatBusinessDate, formatBusinessDateLabel, formatIsoDateLabel, formatMinutesUntil } from "@/lib/business-time";
@@ -128,6 +128,7 @@ export default function TeacherDashboardPage() {
   const [dashboardRefreshNonce, setDashboardRefreshNonce] = useState(0);
   /** False until the first successful answer: the exam block says «loading», never «no exams» (READY-1 11.2). */
   const [liveExamsLoaded, setLiveExamsLoaded] = useState(false);
+  const [liveExamsDenied, setLiveExamsDenied] = useState(false);   // 403 before the first good answer (READY-1 13.3)
   const [liveExamError, setLiveExamError] = useState<string | null>(null);
   const [isExamQueueOpen, setIsExamQueueOpen] = useState(false);
 
@@ -226,6 +227,7 @@ export default function TeacherDashboardPage() {
     if (!user?.id) return;
     let failureStreak = 0;
     let verified = false;
+    let denied = false;   // a 403 before the first good answer: no asking until the tab is looked at again (READY-1 13.3)
     const poll = createGuardedPoll((signal) => examsApi.getLiveDashboardSummary(signal), {
       onSuccess: (summary) => {
         failureStreak = 0;
@@ -233,9 +235,16 @@ export default function TeacherDashboardPage() {
         setLiveExams(summary);
         setLiveExamSnapshotAt(Date.now());
         setLiveExamsLoaded(true);
+        setLiveExamsDenied(false);
         setLiveExamError(null);
       },
       onError: (err) => {
+        if (pollDenied(err, verified)) {
+          denied = true;
+          setLiveExamsDenied(true);
+          setLiveExamError(getDataLoadErrorMessage(err));
+          return;
+        }
         const failure = pollFailure(err, failureStreak, verified);
         failureStreak = failure.streak;
         if (failure.quiet) return;
@@ -243,10 +252,13 @@ export default function TeacherDashboardPage() {
         setLiveExamError("Не удалось обновить состояние экзаменов. Расписание и посещаемость продолжают работать.");
       },
     });
-    const refresh = () => { poll.tick(); };
+    const refresh = () => { if (!denied) poll.tick(); };
+    // The tab coming back lifts the stop (this listener is added before the polling's own, so it runs first).
+    const liftDenial = () => { if (document.visibilityState === "visible") denied = false; };
+    document.addEventListener("visibilitychange", liftDenial);
     refresh();
     const stopPolling = startVisiblePolling(refresh, 15_000, browserVisiblePollEnv());
-    return () => { poll.stop(); stopPolling(); };
+    return () => { poll.stop(); stopPolling(); document.removeEventListener("visibilitychange", liftDenial); };
   }, [user?.id]);
 
   useEffect(() => {
@@ -607,7 +619,7 @@ export default function TeacherDashboardPage() {
         {/* Left Column (Main content) */}
         <div className="lg:col-span-2 space-y-8">
           {/* One explicit next step prevents the dashboard from becoming a wall of passive figures (rule: `pickNextStep`). */}
-          {nextStep.kind === "closed" && !liveExamsLoaded ? (
+          {nextStep.kind === "closed" && !liveExamsLoaded && !liveExamsDenied ? (
             // No answer about the exams yet: not «nothing to do» (an exam may be running), the card says it is loading.
             <div
               role="status"
@@ -708,7 +720,11 @@ export default function TeacherDashboardPage() {
               </Link>
             </div>
 
-            {!liveExamsLoaded ? (
+            {!liveExamsLoaded && liveExamsDenied ? (
+              <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-900">
+                {liveExamError}
+              </div>
+            ) : !liveExamsLoaded ? (
               <div className="space-y-3">
                 {liveExamError && (
                   <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-900">
