@@ -245,6 +245,7 @@ export default function TeacherDashboardPage() {
           setLiveExamError(getDataLoadErrorMessage(err));
           return;
         }
+        setLiveExamsDenied(false);   // another answer than the refusal after it (the tab came back): the refusal is over
         const failure = pollFailure(err, failureStreak, verified);
         failureStreak = failure.streak;
         if (failure.quiet) return;

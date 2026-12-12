@@ -231,6 +231,7 @@ export default function TeacherSchedulePage() {
           setLiveExamError(getDataLoadErrorMessage(error));
           return;
         }
+        setLiveExamsDenied(false);   // another answer than the refusal after it (the tab came back): the refusal is over, its title must not stand over this text
         // Keep the last verified exam state visible rather than claiming that
         // no examination is running while the operational API is offline.
         // A busy server (503, after the client's own repeats) is a passing moment: no banner until it repeats at
