@@ -1,6 +1,6 @@
 // READY-1 ALGO-79 step Э (R1C_PAYMENTS_SPEC 10.1-10.6): the NETWORK of the screen «Оплаты» in a real browser (headless Chromium).  What the screen sends is counted by KIND and the number is
-// written in the test: the summary, the list (limit 50) and the one-row reads of the fallback (limit=1), with `fresh=1` after the screen's own write; a busy 503 is asked ONCE more after
-// `Retry-After`, the second refusal is ONE line with «Повторить» and the numbers and rows stay.  The shell (the sidebar) is mounted beside the page - it asks for the summary on entry.
+// written in the test: the summary, the list (limit 50) and the one-row reads of the fallback (limit=1), with `fresh=1` after the screen's own write; a busy 503 is asked THREE times more after
+// `Retry-After` (ALGO-79 12.3), the fourth refusal is ONE line (after the screen's own write: what was done + «Список пока не обновился», the rows muted and their actions off, 12.1-12.2) and the numbers and rows stay.  The shell (the sidebar) is mounted beside the page - it asks for the summary on entry.
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const path = require("node:path");
@@ -28,6 +28,7 @@ const plain = (text) => (text ?? "").replace(/[\s\u00a0\u202f]+/g, " ").trim();
 const until = async (check, what, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { if (check()) return; await new Promise((r) => setTimeout(r, 40)); } assert.fail(`waited for: ${what}`); };
 const settle = (ms = 900) => new Promise((r) => setTimeout(r, ms));
 
+const LONG_NAME_OF_WORLD = "Абдурахмонов-Мухаммедалиев Шахзодбек Нурмухаммадович";
 const PAYER = { ...X.LOLA, membership_id: "m1", student_name: "Тошматов Бобур" };
 const TAB_COUNTS = { debtors: { students: 2, rows: 2 }, to_pay: { students: 3, rows: 3 }, expiring: { students: 1, rows: 1 }, active: { students: 7, rows: 7 }, paused: { students: 0, rows: 0 }, advance: { students: 4, rows: 4 } };
 
@@ -56,9 +57,9 @@ function makeServer(world) {
     if (request.path === "/auth/org/payments/status") {
       const bucket = q.get("bucket");
       const isList = q.get("limit") === "50";
-      if (isList && (world.listRefusals ?? 0) > 0 && (!world.refuseAfterPay || world.paid)) { world.listRefusals -= 1; return { status: 503, headers: { "retry-after": "1" }, json: { detail: "Сервис занят, повторите через несколько секунд", code: "server_busy" } }; }
+      if (isList && (world.listRefusals ?? 0) > 0 && (!world.refuseAfterPay || world.paid) && (!world.refuseBucket || world.refuseBucket === bucket)) { world.listRefusals -= 1; return { status: 503, headers: { "retry-after": "1" }, json: { detail: "Сервис занят, повторите через несколько секунд", code: "server_busy" } }; }
       const page = X.statusPage(request.query);
-      if (bucket === "debtors" && isList) page.items = world.paid ? [X.LOLA] : [PAYER, X.LOLA];
+      if (bucket === "debtors" && isList) page.items = world.paid ? [X.LOLA] : [world.longName ? { ...PAYER, student_name: LONG_NAME_OF_WORLD } : PAYER, X.LOLA];
       const narrowed = q.get("group_id") || q.get("teacher_id");
       if (narrowed && isList) page.tab_counts = world.noTabCounts ? null : TAB_COUNTS;
       if (!narrowed) page.tab_counts = null;
@@ -183,68 +184,104 @@ test("10.3: a payment under a group filter: ONE list (the tab counts inside it) 
   await page.close();
 });
 
-// ── 10.4: a busy server ───────────────────────────────────────────────────────────────────────────────────────────
+// ── 10.4 / 12: a busy server ──────────────────────────────────────────────────────────────────────────────────────
 
-test("10.4: the summary refused once with Retry-After: ONE repeat after the time, the numbers arrive, no line", async () => {
-  const world = { summaryRefusals: 1 };
+test("12.3: the summary refused THREE times with Retry-After: three quiet repeats, the fourth read brings the numbers, no line", async () => {
+  const world = { summaryRefusals: 3 };
   const { page, calls } = await open(world);
   await page.waitForSelector('[data-testid="pay-label"]');
-  await page.waitForSelector('[data-testid="position-debt"]', { timeout: 9000 });
+  await page.waitForSelector('[data-testid="position-debt"]', { timeout: 12000 });
   await settle();
-  assert.equal(count(calls).summary, 2, "the refusal and the ONE repeat (the shell and the page share the request)");
+  assert.equal(count(calls).summary, 4, "the refusal and the THREE repeats (the shell and the page share the request)");
   assert.equal(await page.locator('[data-testid="server-busy"]').count(), 0);
   await page.close();
 });
 
-test("10.4: the summary refused TWICE after a payment: the older numbers and the rows stay, ONE line «Сервер занят…» with «Повторить», no server text; the button asks again and the line goes", async () => {
-  const world = { summaryRefusals: 2, refuseAfterPay: true };
+test("12.1-12.3: the summary refused FOUR times after a payment: the line says what was done, the summary is marked and muted, the rows are alive; «Обновить сводку» asks once and all goes", async () => {
+  const world = { summaryRefusals: 4, refuseAfterPay: true };
   const { page, calls } = await open(world);
   await page.waitForSelector('[data-testid="position-debt"]');
   const debtBefore = plain(await page.locator('[data-testid="position-debt"]').innerText());
   await pay(page);
-  await page.waitForSelector('[data-testid="server-busy"]', { timeout: 9000 });
+  await page.waitForSelector('[data-testid="server-busy"]', { timeout: 12000 });
   await settle(300);
-  assert.equal(count(calls).summary, 1 + 2, "the first read, the refusal, the ONE repeat - nothing more");
-  const line = plain(await page.locator('[data-testid="server-busy"]').innerText());
-  assert.equal(line, "Сервер занят. Повторите через несколько секунд Повторить");
+  assert.equal(count(calls).summary, 1 + 4, "the first read, the refusal, the THREE repeats - nothing more");
+  assert.equal(plain(await page.locator('[data-testid="server-busy"]').innerText()), "Оплата внесена. Сводка пока не обновилась — сервер занят Обновить сводку");
   assert.equal(await page.locator('[data-testid="server-busy"]').count(), 1, "one line");
+  assert.equal(plain(await page.locator('[data-testid="summary-stale"]').innerText()), "Показаны данные до вашего изменения", "the summary carries the mark");
+  assert.equal(await page.locator('[data-testid="list-stale"]').count(), 0, "the list was read: no mark on its rows");
   assert.ok(!/Сервис занят/.test(plain(await page.locator("body").innerText())), "the server's text is not shown");
   assert.equal(plain(await page.locator('[data-testid="position-debt"]').innerText()), debtBefore, "the numbers did not vanish");
-  assert.ok(await page.locator('[data-testid="pay-label"]').count() >= 1, "the rows stayed");
-  await page.getByRole("button", { name: "Повторить" }).click();
-  await page.waitForFunction(() => !document.querySelector('[data-testid="server-busy"]'));
-  assert.equal(count(calls).summary, 4, "«Повторить» asks once");
+  await page.getByRole("button", { name: "Обновить сводку" }).click();
+  await page.waitForFunction(() => !document.querySelector('[data-testid="server-busy"]') && !document.querySelector('[data-testid="summary-stale"]'));
+  assert.equal(count(calls).summary, 6, "«Обновить сводку» asks once");
+  assert.equal(count(calls).fresh >= 3, true, "…and with fresh=1: it is the read after the own write");
   await page.waitForFunction(() => /3 480 000/.test(document.body.innerText.replace(/[\s\u00a0\u202f]+/g, " ")));
   await page.close();
 });
 
-test("10.4: the LIST refused twice after a payment: the rows stay, ONE line, «Повторить» asks the list once and the line goes", async () => {
-  const world = { listRefusals: 2, refuseAfterPay: true };
+test("12.1-12.2: the LIST refused four times after a payment: «Оплата внесена. Список пока не обновился…», the rows muted and their actions DISABLED, «Обновить список» asks once, the state goes", async () => {
+  const world = { listRefusals: 4, refuseAfterPay: true };
   const { page, calls } = await open(world);
   await page.waitForSelector('[data-testid="pay-label"]');
   const rows = await page.locator('[data-testid="pay-label"]').count();
   await pay(page);
-  await page.waitForSelector('[data-testid="server-busy"]', { timeout: 9000 });
+  await page.waitForSelector('[data-testid="server-busy"]', { timeout: 12000 });
   await settle(300);
-  assert.equal(count(calls).list, 1 + 2, "the first read, the refusal, the ONE repeat");
+  assert.equal(count(calls).list, 1 + 4, "the first read, the refusal, the THREE repeats");
+  assert.equal(plain(await page.locator('[data-testid="server-busy"]').innerText()), "Оплата внесена. Список пока не обновился — сервер занят Обновить список");
+  assert.equal(plain(await page.locator('[data-testid="list-stale"]').innerText()), "Показаны данные до вашего изменения");
   assert.equal(await page.locator('[data-testid="pay-label"]').count(), rows, "the rows stayed");
-  await page.getByRole("button", { name: "Повторить" }).click();
-  await page.waitForFunction(() => !document.querySelector('[data-testid="server-busy"]'));
-  assert.equal(count(calls).list, 4);
+  // the actions of the rows are off for real (`disabled`), not only grey
+  const pays = page.getByRole("button", { name: /Внести оплату/ });
+  assert.ok(await pays.count() >= 1);
+  for (let i = 0; i < await pays.count(); i += 1) assert.equal(await pays.nth(i).isDisabled(), true, `«Внести» of row ${i}`);
+  const menus = page.getByRole("button", { name: /^Действия:/ });
+  for (let i = 0; i < await menus.count(); i += 1) assert.equal(await menus.nth(i).isDisabled(), true, `«⋯» of row ${i}`);
+  assert.equal(await page.locator("#payment-amount").count(), 0, "no second window opened");
+  await page.getByRole("button", { name: "Обновить список" }).click();
+  await page.waitForFunction(() => !document.querySelector('[data-testid="server-busy"]') && !document.querySelector('[data-testid="list-stale"]'));
+  assert.equal(count(calls).list, 6, "«Обновить список» asks once");
+  assert.equal(count(calls).fresh >= 3, true, "…with fresh=1");
+  assert.equal(await page.getByRole("button", { name: /Внести оплату/ }).first().isEnabled(), true, "the actions are back");
   await page.close();
 });
 
-test("10.4: the busy state at 1280 and 375: one line over the list, nothing leaves its box", async () => {
+test("12.1: the list refused WITHOUT an own write (the tab «К оплате» on opening): «Не удалось обновить список — сервер занят» · «Обновить список», no «Оплата внесена», nothing marked", async () => {
+  const world = { listRefusals: 4, refuseBucket: "to_pay" };
+  const { page, calls } = await open(world, { search: "bucket=to_pay" });
+  await page.waitForSelector('[data-testid="server-busy"]', { timeout: 12000 });
+  assert.equal(plain(await page.locator('[data-testid="server-busy"]').innerText()), "Не удалось обновить список — сервер занят Обновить список");
+  assert.equal(await page.locator('[data-testid="list-stale"]').count(), 0);
+  assert.equal(count(calls).list, 4, "the refusal and the THREE repeats");
+  await page.getByRole("button", { name: "Обновить список" }).click();
+  await page.waitForFunction(() => !document.querySelector('[data-testid="server-busy"]'));
+  await page.close();
+});
+
+test("12.2: the stale list at 1280 and 375 (usual and long names) and the plain line without an own write at 375: one line, the mark over the rows, nothing leaves its box", async () => {
+  const shot = async (page, name) => { if (process.env.R1C_SHOTS) await page.screenshot({ path: path.join(process.env.R1C_SHOTS, name), fullPage: false }); };
   for (const [width, height] of [[1280, 900], [375, 812]]) {
-    const world = { summaryRefusals: 2, refuseAfterPay: true };
-    const { page } = await open(world, { width, height, name: "payments" });
-    await page.waitForSelector('[data-testid="pay-label"]');
-    await pay(page);
-    await page.waitForSelector('[data-testid="server-busy"]', { timeout: 9000 });
-    const probe = await page.evaluate(layoutProbe, "body");
-    assert.deepEqual(probe.bad, [], `${width}: ${probe.bad.join(" | ")}`);
-    assert.ok(probe.scroll <= 0, `${width}: sideways scroll ${probe.scroll}`);
-    if (process.env.R1C_SHOTS) { await page.screenshot({ path: path.join(process.env.R1C_SHOTS, `payments-busy-${width}.png`), fullPage: false }); }
-    await page.close();
+    for (const long of [false, true]) {
+      const world = { listRefusals: 4, refuseAfterPay: true, longName: long };
+      const { page } = await open(world, { width, height, name: "payments" });
+      await page.waitForSelector('[data-testid="pay-label"]');
+      await pay(page);
+      await page.waitForSelector('[data-testid="server-busy"]', { timeout: 12000 });
+      await page.waitForSelector('[data-testid="list-stale"]');
+      const probe = await page.evaluate(layoutProbe, "body");
+      assert.deepEqual(probe.bad, [], `${width}${long ? " long" : ""}: ${probe.bad.join(" | ")}`);
+      assert.ok(probe.scroll <= 0, `${width}${long ? " long" : ""}: sideways scroll ${probe.scroll}`);
+      await shot(page, `payments-busy-${width}${long ? "-long" : ""}.png`);
+      await page.close();
+    }
   }
+  const world = { listRefusals: 4, refuseBucket: "to_pay" };
+  const { page } = await open(world, { width: 375, height: 812, name: "payments", search: "bucket=to_pay" });
+  await page.waitForSelector('[data-testid="server-busy"]', { timeout: 12000 });
+  const probe = await page.evaluate(layoutProbe, "body");
+  assert.deepEqual(probe.bad, [], probe.bad.join(" | "));
+  assert.ok(probe.scroll <= 0);
+  await shot(page, "payments-busy-noaction-375.png");
+  await page.close();
 });

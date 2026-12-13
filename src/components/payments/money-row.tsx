@@ -15,7 +15,7 @@ import type { ChipTone } from "@/lib/chip-tone";
  * A press on the row opens the statement (the arrow on the right says so, PAY-TAILS Б11.22 п.8); the action does not (`stopPropagation`); the row has no «⋯».  Every word is the server's.
  * The row is ONE link stretched over the card and the button lifted over it, so the keyboard reaches each once and Enter / Space fire the button ONCE.
  */
-export function MoneyRow({ name, statementHref, onOpenStatement, label, tone, sub, group, second, action, testId = "money-row" }: {
+export function MoneyRow({ name, statementHref, onOpenStatement, label, tone, sub, group, second, action, disabled = false, testId = "money-row" }: {
   name: string;
   /** Where the press on the row leads (the statement of the membership). */
   statementHref: string;
@@ -30,6 +30,8 @@ export function MoneyRow({ name, statementHref, onOpenStatement, label, tone, su
   second?: string | null;
   /** The action of the row by its state; null - the statement only. */
   action: { label: string; ariaLabel: string; onClick: () => void; testId?: string } | null;
+  /** ALGO-79 12.2: the list is older than the screen's own write - the action is off (`disabled`, not only a colour). */
+  disabled?: boolean;
   testId?: string;
 }) {
   return (
@@ -56,6 +58,7 @@ export function MoneyRow({ name, statementHref, onOpenStatement, label, tone, su
             variant="secondary"
             size="sm"
             aria-label={action.ariaLabel}
+            disabled={disabled}
             data-testid={action.testId ?? "money-row-action"}
             className="pointer-events-auto relative z-10 shrink-0"
             onClick={(event) => { event.stopPropagation(); action.onClick(); }}

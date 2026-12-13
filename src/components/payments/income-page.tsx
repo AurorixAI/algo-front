@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CalendarRange, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { orgApi } from "@/lib/api";
-import { isServerBusy, readWithOneBusyRepeat } from "@/lib/payments-busy";
+import { isServerBusy, readWithBusyRepeats } from "@/lib/payments-busy";
 import { ServerBusyNotice } from "./server-busy-notice";
 import { formatBusinessDate } from "@/lib/business-time";
 import { saveBlobAs } from "@/lib/download";
@@ -113,7 +113,7 @@ function IncomePageContent({ paymentsHref, studentProfileBasePath }: { paymentsH
     setOverview((state) => ({ ...state, loading: true, error: null }));
     try {
       // a busy 503 is asked once more after the server's time (lib/payments-busy.ts); `api()` does not repeat it a second time inside
-      const data = await readWithOneBusyRepeat(() => orgApi.getIncomeOverview(overviewQuery(period), undefined, true), { shouldStop: () => !overviewRequests.current.isCurrent(token) });
+      const data = await readWithBusyRepeats(() => orgApi.getIncomeOverview(overviewQuery(period), undefined, true), { shouldStop: () => !overviewRequests.current.isCurrent(token) });
       if (!overviewRequests.current.isCurrent(token)) return;
       setOverviewBusy(false);
       setOverview({ data, loading: false, error: null, denied: false });

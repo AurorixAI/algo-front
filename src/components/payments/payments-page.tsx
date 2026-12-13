@@ -44,7 +44,7 @@ import { pricesBaseOf } from "@/lib/group-price";
 import { DEBTORS_GROUP_NOTE, debtorsHref } from "@/lib/payments-income-v2";
 import { groupHref, studentHref } from "@/lib/ia-links";
 import { useMoneyDenied, usePaymentsSummary } from "@/lib/payments-summary";
-import { isServerBusy, readWithOneBusyRepeat } from "@/lib/payments-busy";
+import { DATA_BEFORE_CHANGE_LINE, REFRESH_LIST_LABEL, REFRESH_SUMMARY_LABEL, busyListText, isServerBusy, readWithBusyRepeats } from "@/lib/payments-busy";
 import { ServerBusyNotice } from "./server-busy-notice";
 import { formatBusinessDate } from "@/lib/business-time";
 import { markReceiptNavigation } from "@/lib/receipt-nav";
@@ -242,6 +242,12 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
   /** ALGO-79 10.4: a read of the list was refused twice as «server is busy»: one line with «Повторить»; what is on the screen stays. */
   const [listBusy, setListBusy] = useState(false);
   const summaryBusy = usePaymentsSummary((state) => state.busy);
+  const summaryOwnBusy = usePaymentsSummary((state) => state.busyOwn);
+  /** ALGO-79 12.1: what the screen's OWN last write did («Оплата внесена»): the first sentence of the busy line; a new view of the list forgets it. */
+  const [doneText, setDoneText] = useState<string | null>(null);
+  /** ALGO-79 12.2: the list could not be re-read after the screen's own write: its rows are older than the write - muted, their actions off. */
+  const listStale = listBusy && doneText !== null;
+  const summaryStale = summaryBusy && summaryOwnBusy;
 
   const load = useCallback(async (silent = false, fresh = false) => {
     if (noRight) { setLoading(false); return; }
@@ -250,7 +256,7 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
     setLoadError(null);
     try {
       // `fresh`: the read right after the screen's OWN write (ALGO-79 10.3); a busy 503 is asked once more after the server's time, then the one line (10.4)
-      const data = await readWithOneBusyRepeat(() => orgApi.getPaymentsStatus({
+      const data = await readWithBusyRepeats(() => orgApi.getPaymentsStatus({
         bucket,
         groupId: filter.groupId || undefined,
         teacherId: filter.groupId ? undefined : filter.teacherId || undefined,
@@ -300,7 +306,7 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
     }
   }, [bucket, debouncedSearch, filter.groupId, filter.teacherId, page, age, leftOnly, noRight, narrowed, loadNarrowedCounts]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { setDoneText(null); void load(); }, [load]);
 
   const switchBucket = (next: PaymentBucket) => {
     setPage(0);
@@ -327,7 +333,8 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
   }, [load, refreshSummary]);
 
   /** A change of payments: the visible list and the shared numbers are re-read. */
-  const afterChange = useCallback(() => {
+  const afterChange = useCallback((done: string | null = null) => {
+    setDoneText(done);
     // ALGO-79 10.3: right after the screen's OWN write ONE read of the list (with the tab counts of a filter inside it) and ONE of the summary, both `fresh`
     void load(true, true);
     void refreshSummary(true, { fresh: true });
@@ -336,7 +343,7 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
   const onSaved = (result: PaymentSaveResult) => {
     const note = studentToast(savedPaymentToastDetails(form?.kind ?? "create", result));
     showToast(PAYMENT_SAVED_TEXT[form?.kind ?? "create"], note.tone, note.details);
-    afterChange();
+    afterChange(PAYMENT_SAVED_TEXT[form?.kind ?? "create"]);
   };
 
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -395,7 +402,8 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
           In the title row of «К оплате» the term of the centre: the owner's link to the setting, the administrator's plain text.  There is NO notice above the heading: the same fact is in the card, the tab and the badge of the menu. */}
       {summaryLoaded && (
         <>
-          <div className="pos-row hidden sm:block">
+          {summaryStale && <p className="text-sm text-slate-500" data-testid="summary-stale">{DATA_BEFORE_CHANGE_LINE}</p>}
+          <div className={`pos-row hidden sm:block ${summaryStale ? "opacity-60" : ""}`}>
           <section aria-label="Долг, к оплате и аванс учеников" data-testid="payments-position" className="pos-grid grid gap-3">
             {cards.map((card) => {
               const href = cardHref(card.key);
@@ -416,7 +424,7 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
           </section>
           </div>
           {/* a phone (< 640): ONE compact summary in two lines + the advance as a small third (frame 20); the first screen keeps the tabs and two rows */}
-          <section aria-label="Долг, к оплате и аванс учеников" data-testid="payments-position-compact" className="rounded-2xl border border-slate-200 bg-white px-4 py-1 sm:hidden">
+          <section aria-label="Долг, к оплате и аванс учеников" data-testid="payments-position-compact" className={`rounded-2xl border border-slate-200 bg-white px-4 py-1 sm:hidden ${summaryStale ? "opacity-60" : ""}`}>
             {cards.filter((card) => card.key !== "advance").map((card) => (
               <div key={card.key} className="relative grid min-h-10 grid-cols-[auto_1fr_auto] items-center gap-x-3 border-b border-slate-100 py-1.5 last:border-b-0">
                 {/* the whole row leads to its tab (a stretched link); the term of the centre stands under the label of «К оплате», above the link */}
@@ -514,8 +522,13 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
 
       {/* List */}
       {(listBusy || summaryBusy) && (
-        <ServerBusyNotice onRetry={() => { if (listBusy) void load(items.length > 0); if (summaryBusy) void refreshSummary(true); }} />
+        <ServerBusyNotice
+          text={busyListText(listBusy ? doneText : summaryOwnBusy ? doneText : null, listBusy ? "list" : "summary")}
+          actionLabel={listBusy ? REFRESH_LIST_LABEL : REFRESH_SUMMARY_LABEL}
+          onRetry={() => { const own = doneText !== null; if (listBusy) void load(items.length > 0, own); if (summaryBusy) void refreshSummary(true, own ? { fresh: true } : undefined); }}
+        />
       )}
+      {listStale && <p className="text-sm text-slate-500" data-testid="list-stale">{DATA_BEFORE_CHANGE_LINE}</p>}
       <div id="payments-list" className="!mt-0 h-0 scroll-mt-20" />
       {loading ? (
         <div className="flex flex-col items-center justify-center gap-3 py-16 text-sm text-slate-500">
@@ -534,7 +547,7 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
           ? <EmptyState variant="card" title={ADVANCE_EMPTY.title} hint={ADVANCE_EMPTY.sub} testId="advance-empty" />
           : <p className="py-14 text-center text-sm text-slate-500">{filtered ? "Ничего не найдено" : EMPTY_TEXT[bucket]}</p>
       ) : phone ? (
-        <ul role="list" aria-label="Оплаты учеников" data-testid="payments-phone-list" className="space-y-2">
+        <ul role="list" aria-label="Оплаты учеников" data-testid="payments-phone-list" aria-disabled={listStale || undefined} className={`space-y-2 ${listStale ? "opacity-60" : ""}`}>
           {items.map((row) => {
             const label = payLabel(row, bucket);
             const acts = rowActionsOf(row);
@@ -555,17 +568,19 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
                 group={row.group_name}
                 second={label.second}
                 action={action}
+                disabled={listStale}
               />
             );
           })}
         </ul>
       ) : (
-        <DataTable columns={PAYMENT_COLUMNS} minWidth={760} gap="1.5rem" lowBelow={1100} testId="payments-table">
+        <DataTable columns={PAYMENT_COLUMNS} minWidth={760} gap="1.5rem" lowBelow={1100} testId="payments-table" className={listStale ? "opacity-60" : undefined}>
           {items.map((row) => (
             <PaymentRow
               key={row.membership_id}
               row={row}
               bucket={bucket}
+              locked={listStale}
               paymentsBase={paymentsBase}
               studentProfileBasePath={studentProfileBasePath}
               groupsBasePath={groupsBasePath}
@@ -603,29 +618,29 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
         groupsBasePath={groupsBasePath}
         onClose={() => setForm(null)}
         onSaved={onSaved}
-        onDuplicate={(notice) => { showToast(notice.text, notice.tone); afterChange(); }}
-        onStale={afterChange}
+        onDuplicate={(notice) => { showToast(notice.text, notice.tone); afterChange(notice.text); }}
+        onStale={() => afterChange()}
       />
       <PaymentVoidModal
         payment={voidTarget?.payment ?? null}
         studentName={voidTarget?.studentName}
         onClose={() => setVoidTarget(null)}
-        onVoided={(result) => { const note = studentToast(serverEffectsRows(result)); showToast("Оплата отменена", note.tone, note.details); afterChange(); }}
-        onStale={afterChange}
+        onVoided={(result) => { const note = studentToast(serverEffectsRows(result)); showToast("Оплата отменена", note.tone, note.details); afterChange("Оплата отменена"); }}
+        onStale={() => afterChange()}
       />
       <WriteoffDialog
         row={writeoffRow}
         studentName={writeoffRow?.student_name ?? ""}
         onClose={() => setWriteoffRow(null)}
-        onDone={(result) => { const note = studentToast([`Было не оплачено ${formatMoney(result.unpaid_before)}, стало ${formatMoney(result.unpaid_after)}`]); showToast(writeoffDoneText(result), note.tone, note.details); afterChange(); }}
-        onDuplicate={() => { showToast("Это прощение уже внесено", "success"); afterChange(); }}
+        onDone={(result) => { const note = studentToast([`Было не оплачено ${formatMoney(result.unpaid_before)}, стало ${formatMoney(result.unpaid_after)}`]); showToast(writeoffDoneText(result), note.tone, note.details); afterChange(writeoffDoneText(result)); }}
+        onDuplicate={() => { showToast("Это прощение уже внесено", "success"); afterChange("Это прощение уже внесено"); }}
       />
       <RefundDialog
         row={refundRow}
         studentName={refundRow?.student_name ?? ""}
         onClose={() => setRefundRow(null)}
-        onDone={(result) => { const note = studentToast([`Возвращено ${formatMoney(result.refund.amount)}`]); showToast(refundDoneText(result.refund.receipt_no), note.tone, note.details, { label: "Квитанция", href: refundReceiptHref(paymentsBase, result.refund.id) }); afterChange(); }}
-        onDuplicate={() => { showToast("Этот возврат уже внесён", "success"); afterChange(); }}
+        onDone={(result) => { const note = studentToast([`Возвращено ${formatMoney(result.refund.amount)}`]); showToast(refundDoneText(result.refund.receipt_no), note.tone, note.details, { label: "Квитанция", href: refundReceiptHref(paymentsBase, result.refund.id) }); afterChange(refundDoneText(result.refund.receipt_no)); }}
+        onDuplicate={() => { showToast("Этот возврат уже внесён", "success"); afterChange("Этот возврат уже внесён"); }}
       />
 
       {toastNode}
@@ -634,10 +649,12 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
 }
 
 function PaymentRow({
-  row, bucket, paymentsBase, studentProfileBasePath, groupsBasePath, onPay, onCorrect, onVoid, onWriteoff, onRefund,
+  row, bucket, locked, paymentsBase, studentProfileBasePath, groupsBasePath, onPay, onCorrect, onVoid, onWriteoff, onRefund,
 }: {
   row: MembershipPaymentRow;
   bucket: PaymentBucket;
+  /** ALGO-79 12.2: the list is older than the screen's own write - the actions of the row are off (`disabled`). */
+  locked: boolean;
   /** `/owner/payments` or `/admin/payments`: where the statement of a student lives. */
   paymentsBase: string;
   studentProfileBasePath: string;
@@ -707,8 +724,8 @@ function PaymentRow({
         </div>
       </DataCell>
       <DataCell col="actions">
-        {acts.pay && !payInMenu && <PayButton row={row} onPay={onPay} />}
-        {acts.refund && <Button type="button" onClick={onRefund} variant="secondary" size="sm" className="max-sm:flex-1" data-testid="payment-row-refund">{REFUND_ACTION_LABEL}</Button>}
+        {acts.pay && !payInMenu && <PayButton row={row} onPay={onPay} disabled={locked} />}
+        {acts.refund && <Button type="button" onClick={onRefund} disabled={locked} variant="secondary" size="sm" className="max-sm:flex-1" data-testid="payment-row-refund">{REFUND_ACTION_LABEL}</Button>}
         <Link
           href={statementHref(paymentsBase, row.membership_id)}
           onClick={() => markReceiptNavigation(row.membership_id)}
@@ -719,17 +736,18 @@ function PaymentRow({
         >
           <FileText className="h-4 w-4" aria-hidden="true" />
         </Link>
-        {menu.length > 0 && <RowMenu items={menu} label={`Действия: ${row.student_name}`} triggerClassName={ROW_MENU_TRIGGER} />}
+        {menu.length > 0 && <RowMenu items={menu} busy={locked} label={`Действия: ${row.student_name}`} triggerClassName={ROW_MENU_TRIGGER} />}
       </DataCell>
     </DataRow>
   );
 }
 
-function PayButton({ row, onPay }: { row: MembershipPaymentRow; onPay: () => void }) {
+function PayButton({ row, onPay, disabled }: { row: MembershipPaymentRow; onPay: () => void; disabled: boolean }) {
   return (
     <Button
       type="button"
       onClick={onPay}
+      disabled={disabled}
       variant="secondary" size="sm" className="max-sm:flex-1"
     >
       {PAY_ACTION_LABEL}

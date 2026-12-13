@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { create } from "zustand";
 import { orgApi } from "./api";
-import { isServerBusy, readWithOneBusyRepeat } from "./payments-busy";
+import { isServerBusy, readWithBusyRepeats } from "./payments-busy";
 import { createGuardedPoll } from "./visible-polling";
 import type { PaymentsSummary, PeriodMode } from "./payments";
 import { useAuthStore } from "./store";
@@ -49,6 +49,8 @@ interface PaymentsSummaryState {
   debtAges: DebtAgeBasket[];
   /** ALGO-79 10.4: the last read was refused twice as «server is busy»; what the state holds is the older, kept answer (the screen says one line with «Повторить»). */
   busy: boolean;
+  /** ALGO-79 12.2: …and that read was the one right after the screen's OWN write (`fresh`): the numbers are older than the write, the screen marks them. */
+  busyOwn: boolean;
   /**
    * Re-read the summary; a failure never throws.  Without `force`, a call within a second
    * of the previous one is skipped (mount and route change fire together); pass `force`
@@ -99,6 +101,7 @@ const EMPTY = {
   priceMissing: 0,
   debtAges: [] as DebtAgeBasket[],
   busy: false,
+  busyOwn: false,
 };
 
 let inFlight: Promise<void> | null = null;
@@ -237,12 +240,12 @@ export const usePaymentsSummary = create<PaymentsSummaryState>((set, get) => ({
     lastStartedAt = Date.now();
     const myEpoch = epoch;
     // `fresh`: the read right after the screen's OWN write (the server takes no ready result); a busy 503 is asked once more after the server's time (lib/payments-busy.ts)
-    const request = readWithOneBusyRepeat(() => orgApi.getPaymentsSummary({ fresh: options?.fresh, ownRepeat: true }), { shouldStop: () => myEpoch !== epoch })
+    const request = readWithBusyRepeats(() => orgApi.getPaymentsSummary({ fresh: options?.fresh, ownRepeat: true }), { shouldStop: () => myEpoch !== epoch })
       .then((summary) => {
         if (myEpoch !== epoch) return;
         denied = false;
         deniedWhileProfileTrue = false;
-        set({ ...summaryToState(summary), busy: false });
+        set({ ...summaryToState(summary), busy: false, busyOwn: false });
       })
       .catch((error: unknown) => {
         if (myEpoch !== epoch) return;
@@ -262,7 +265,7 @@ export const usePaymentsSummary = create<PaymentsSummaryState>((set, get) => ({
         }
         // The second «server is busy»: the older numbers stay, the screen says one line (ALGO-79 10.4).
         if (isServerBusy(error)) {
-          set({ busy: true });
+          set({ busy: true, busyOwn: Boolean(options?.fresh) });
           return;
         }
         // Network error / 5xx: keep what is known, so open dialogs and the menu do not vanish.

@@ -1,4 +1,4 @@
-// READY-1 ALGO-79 step Э (R1C_PAYMENTS_SPEC 10.2, 10.4): the small rules of the screen «Оплаты» without a browser - the tab counts that come with the list, the ONE repeat after a busy 503, the
+// READY-1 ALGO-79 step Э (R1C_PAYMENTS_SPEC 10.2, 10.4): the small rules of the screen «Оплаты» without a browser - the tab counts that come with the list, THREE quiet repeats after a busy 503, the
 // summary store (a refusal twice keeps the older numbers; `fresh` reaches the request) and its poll through `createGuardedPoll`.  The network of the whole screen is in dom-r1c-payments-net.test.cjs.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -36,21 +36,35 @@ test("10.4: a busy 503 is ONE kind: 503 with the code or with Retry-After; anoth
   assert.equal(B.busyWaitMs(busy(undefined)), 2000, "two seconds without it");
 });
 
-test("10.4: ONE repeat after the time of the server: success after one refusal = 2 runs and a pause of Retry-After; two refusals = 2 runs and the second error; another error = 1 run", async () => {
+test("12.3: THREE quiet repeats after the time of the server: success after one refusal = 2 runs; three refusals then success = 4 runs and three pauses; four refusals = 4 runs and the last error; another error = 1 run", async () => {
   const pauses = [];
   const sleep = async (ms) => { pauses.push(ms); };
   let runs = 0;
-  assert.equal(await B.readWithOneBusyRepeat(async () => { runs += 1; if (runs === 1) throw busy(3); return "ok"; }, { sleep }), "ok");
+  assert.equal(await B.readWithBusyRepeats(async () => { runs += 1; if (runs === 1) throw busy(3); return "ok"; }, { sleep }), "ok");
   assert.deepEqual([runs, pauses], [2, [3000]]);
   runs = 0; pauses.length = 0;
-  await assert.rejects(B.readWithOneBusyRepeat(async () => { runs += 1; throw busy(2); }, { sleep }), (error) => error.status === 503);
-  assert.deepEqual([runs, pauses], [2, [2000]], "never a third run");
+  assert.equal(await B.readWithBusyRepeats(async () => { runs += 1; if (runs <= 3) throw busy(2); return "ok"; }, { sleep }), "ok");
+  assert.deepEqual([runs, pauses], [4, [2000, 2000, 2000]], "the third repeat still succeeds");
   runs = 0; pauses.length = 0;
-  await assert.rejects(B.readWithOneBusyRepeat(async () => { runs += 1; throw Object.assign(new Error("boom"), { status: 500 }); }, { sleep }));
+  await assert.rejects(B.readWithBusyRepeats(async () => { runs += 1; throw busy(2); }, { sleep }), (error) => error.status === 503);
+  assert.deepEqual([runs, pauses], [4, [2000, 2000, 2000]], "never a fifth run");
+  runs = 0; pauses.length = 0;
+  await assert.rejects(B.readWithBusyRepeats(async () => { runs += 1; throw Object.assign(new Error("boom"), { status: 500 }); }, { sleep }));
   assert.deepEqual([runs, pauses], [1, []]);
   runs = 0;
-  await assert.rejects(B.readWithOneBusyRepeat(async () => { runs += 1; throw busy(1); }, { sleep, shouldStop: () => true }), (error) => error.status === 503);
-  assert.equal(runs, 1, "the screen was left: no second request");
+  await assert.rejects(B.readWithBusyRepeats(async () => { runs += 1; throw busy(1); }, { sleep, shouldStop: () => true }), (error) => error.status === 503);
+  assert.equal(runs, 1, "the screen was left: no next request");
+});
+
+test("12.1: the words of the busy line - after an own write the first sentence is what was done, without one the plain line; the summary has its own noun", () => {
+  assert.equal(B.busyListText("Оплата внесена"), "Оплата внесена. Список пока не обновился — сервер занят");
+  assert.equal(B.busyListText("Оплата исправлена"), "Оплата исправлена. Список пока не обновился — сервер занят");
+  assert.equal(B.busyListText(null), "Не удалось обновить список — сервер занят");
+  assert.equal(B.busyListText("Оплата внесена", "summary"), "Оплата внесена. Сводка пока не обновилась — сервер занят");
+  assert.equal(B.busyListText(undefined, "summary"), "Не удалось обновить сводку — сервер занят");
+  assert.equal(B.REFRESH_LIST_LABEL, "Обновить список");
+  assert.equal(B.DATA_BEFORE_CHANGE_LINE, "Показаны данные до вашего изменения");
+  assert.equal(P.PAYMENT_SAVED_TEXT.create, "Оплата внесена", "the first sentence is the screen's own success text, not a copy");
 });
 
 test("the reads of the screen hand the repeat to the screen (`ownRepeat` -> api() does not repeat) and carry `fresh=1` only when asked", () => {
@@ -60,7 +74,7 @@ test("the reads of the screen hand the repeat to the screen (`ownRepeat` -> api(
   assert.match(api, /noRepeat: q\.ownRepeat/);
   assert.match(api, /getIncomeOverview: \(q: IncomeQuery, signal\?: AbortSignal, ownRepeat = false\)/);
   // the three screens' reads that answer 503 «busy» use the one helper; nothing else repeats them
-  for (const file of ["src/lib/payments-summary.ts", "src/components/payments/payments-page.tsx", "src/components/payments/income-page.tsx"]) assert.match(read(file), /readWithOneBusyRepeat\(/, file);
+  for (const file of ["src/lib/payments-summary.ts", "src/components/payments/payments-page.tsx", "src/components/payments/income-page.tsx"]) assert.match(read(file), /readWithBusyRepeats\(/, file);
 });
 
 test("5.4: the poll of the summary goes through createGuardedPoll (one ask at a time, a limit of its own); the mount of «Оплаты» does not FORCE a second read", () => {
