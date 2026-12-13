@@ -80,8 +80,10 @@ test("13.2 the groups of reasons: by (group, reason), the failures ONE group and
 test("13.6 the texts come from the server: no copy of the server's sentences and no parsing of messages in the front", () => {
   const source = read("src/lib/import-report.ts");
   for (const gone of [/SKIP_REASONS/, /groupFullReason/, /inOtherGroupReason/, /skipReasonText/, /importReportView/, /importDoneText/, /лимит/, /\.exec\(|\.match\(|RegExp/]) assert.doesNotMatch(source, gone, String(gone));
-  assert.equal(R.isInformational({ kind: "info" }), true);
-  assert.equal(R.isInformational({ kind: "refused", code: "ALREADY_IN_GROUP" }), false, "the kind decides, not the code");
+  // the kind decides, not the code: an `info` row is not in the list, a `refused` row of the same code is
+  assert.deepEqual(R.importReasonGroups([{ sheet: "Ученики", row: 2, code: "ALREADY_IN_GROUP", kind: "info", reason: "r", message: "m", student: "У", group: "Г" }]), []);
+  assert.equal(R.importReasonGroups([{ sheet: "Ученики", row: 2, code: "ALREADY_IN_GROUP", kind: "refused", reason: "r", message: "m", student: "У", group: "Г" }]).length, 1);
+  assert.doesNotMatch(source, /isInformational/, "no helper that only the tests call");
   // the types of the contract 12.11
   const types = read("src/lib/ops-b-types.ts");
   for (const field of [/students_total: number/, /students_failed: number/, /kind: ImportSkippedKind/, /reason: string/]) assert.match(types, field, String(field));

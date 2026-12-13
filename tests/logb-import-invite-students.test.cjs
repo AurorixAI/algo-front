@@ -31,34 +31,23 @@ const { renderToStaticMarkup } = require("react-dom/server");
 const { ReviewStep, DoneStep } = require(path.join(root, "src/components/import/import-modal.tsx"));
 const textOf = (html) => html.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
 const refusal = (status, body) => Object.assign(new Error(body.detail.message), { status, code: body.detail.code, detail: body.detail });
-const withLegacyShape = (counts) => ({ teachers_new: 0, teachers_existing: 0, ...counts });
 
 // ── O9: chain 3 ────────────────────────────────────────────────────────────────────────────────
 
-// The fixtures of chain 3 are the contract of step 1; the fields of 12.11 (`kind`, `reason`, `students_total`, `students_failed`) are added here the way the server of step 2 states them.
-const KIND_REASON = {
-  GROUP_FULL: ["refused", (row) => `нет мест (${/лимит\s+\d+,\s*занято\s+\d+/.exec(row.message)[0]})`],
-  IN_OTHER_GROUP: ["refused", () => "ученик уже состоит в группе «9-А»; перевод выполните вручную — при переводе переносятся оплаты"],
-  GROUP_ARCHIVED: ["refused", () => "группа в архиве, верните её из архива или выберите другую"],
-  DUPLICATE_IN_FILE: ["refused", () => "ученик уже указан в строке 3"],
-  ALREADY_IN_GROUP: ["info", () => "ученик уже в этой группе"],
-};
-const withServerFields = (answer) => {
-  const skipped = (answer.skipped ?? []).map((row) => ({ ...row, kind: KIND_REASON[row.code][0], reason: KIND_REASON[row.code][1](row) }));
-  const c = answer.counts;
-  return { ...answer, skipped, counts: { ...withLegacyShape(c), students_total: c.students_enrolled + c.students_unchanged + c.students_skipped, students_failed: 0 } };
-};
+// The samples of chain 3 are the server's (auth-service-rp tests/fixtures/logicb, copied as they are): the screen is checked against its own `kind`, `reason` and counters - nothing is added to them here.
 
 test("[O9.R6] the preview of chain 3: the three counters in one row, the list «Будут пропущены» in the reasons of the server (no table, no sheet column)", () => {
-  const preview = withServerFields(fixture("c3_preview_ok"));
+  const preview = fixture("c3_preview_ok");
   const html = renderToStaticMarkup(React.createElement(ReviewStep, { preview }));
   const text = textOf(html);
-  assert.match(text, /2 Будет добавлено 0 Уже в группах 5 Будет пропущено/);
+  assert.match(text, /2 Будет добавлено 0 Уже в группах 4 Будет пропущено/);
+  assert.match(text, /Ждут вашего решения: 1 ученик/, "students_pending of the server, said under the counters");
   assert.match(text, /Будут пропущены/);
   assert.match(text, /9-А — нет мест \(лимит 3, занято 3\) · 1 ученик/);
   assert.match(text, /6-Д — нет мест \(лимит 2, занято 2\) · 1 ученик/);
-  assert.match(text, /6-Д — ученик уже состоит в группе «9-А»; перевод выполните вручную — при переводе переносятся оплаты · 1 ученик/);
-  assert.match(text, /5-В — группа в архиве, верните её из архива или выберите другую · 1 ученик/);
+  assert.match(text, /5-В — группа в архиве · 1 ученик/);
+  assert.match(text, /6-Д — строка повторяется в файле · 1 ученик/);
+  assert.match(text, /Предупреждения: 1/, "a question still waits: the warnings are one folded line (the notice itself is checked on the answered sample)");
   assert.match(text, /Скачать отчёт/);
   assert.doesNotMatch(text, /Лист Строка Ученик Группа Причина|Пропущено и почему|Ошибок нет|Уже в этой группе/);
   assert.doesNotMatch(html, /<table/);
@@ -70,7 +59,7 @@ test("[O9.R7] the blocking teacher check of chain 3 is shown as ONE red block an
   const issue = preview.issues[0];
   assert.equal(issue.code, "TEACHER_NOT_FOUND");
   assert.equal(issue.message, "Преподаватель nobody@algo.test не найден в центре. Добавьте его через интерфейс.");
-  const html = renderToStaticMarkup(React.createElement(ReviewStep, { preview: withServerFields(preview) }));
+  const html = renderToStaticMarkup(React.createElement(ReviewStep, { preview: preview }));
   const text = textOf(html);
   assert.match(text, /Исправьте файл и загрузите снова Группы, строка 4 · Почта учителя: Преподаватель nobody@algo\.test не найден в центре\. Добавьте его через интерфейс\./);
   assert.match(html, /role="alert"/);
@@ -79,15 +68,15 @@ test("[O9.R7] the blocking teacher check of chain 3 is shown as ONE red block an
 });
 
 test("[O9.R2] the repeat of chain 3: «уже в этой группе» is information (`kind = info`), counted apart; the plate says it in words of the table 13.1", () => {
-  const repeat = withServerFields(fixture("c3_commit_repeat"));
+  const repeat = fixture("c3_commit_repeat");
   assert.equal(repeat.counts.students_total, 7, "7 = 0 + 2 + 5");
-  assert.equal(R.importReasonGroups(repeat.skipped).reduce((n, g) => n + g.rows.length, 0), 5, "the two informational rows are not in the list");
+  assert.equal(R.importReasonGroups(repeat.skipped).reduce((n, g) => n + g.rows.length, 0), 5, "the two informational rows (kind = info) are not in the list");
+  assert.deepEqual(repeat.skipped.filter((row) => row.kind === "info").map((row) => row.code), ["ALREADY_IN_GROUP", "ALREADY_IN_GROUP"]);
   assert.deepEqual(R.importOutcome(R.importOutcomeInput(repeat.counts)), { tone: "warning", title: "Никто не добавлен", sub: "Уже в своих группах: 2 · Не добавлено: 5" });
-  assert.equal(R.isInformational(repeat.skipped.find((row) => row.code === "ALREADY_IN_GROUP")), true);
 });
 
 test("[O9.R3] the done screen: «Добавлено 2 из 7», the created groups, no roll-back; the list «Не добавлены»", () => {
-  const ok = withServerFields(fixture("c3_commit_ok"));
+  const ok = fixture("c3_commit_ok");
   const text = textOf(renderToStaticMarkup(React.createElement(DoneStep, { result: ok })));
   assert.match(text, /Добавлено 2 из 7 не добавлено: 5/);
   assert.match(text, /Созданы группы: «6-Д»/);
@@ -99,6 +88,7 @@ test("[O9.R4] the CSV of the report: BOM, semicolons, quotes escaped, the reason
   const csv = R.importReportCsv(fixture("c3_preview_ok").skipped);
   assert.ok(csv.startsWith("﻿Лист;Строка;Ученик;Группа;Причина\r\n"));
   assert.match(csv, /Ученики;2;Бобоев Али;9-А;В группе «9-А» нет мест: лимит 3, занято 3\r\n/);
+  assert.match(csv, /Ученики;8;Каримова Лола;6-Д;Строка повторяется в файле\r\n/);
   assert.equal(R.importReportCsv([{ sheet: "Ученики", row: 9, code: "X", kind: "refused", reason: "r", message: 'Строка "с кавычкой"; и точка с запятой', student: "А", group: "Б" }]).split("\r\n")[1], 'Ученики;9;А;Б;"Строка ""с кавычкой""; и точка с запятой"');
   assert.equal(R.importReportCsv([]), "﻿Лист;Строка;Ученик;Группа;Причина\r\n");
 });
