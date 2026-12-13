@@ -494,11 +494,13 @@ export function payError(error: unknown, fallback = "Не удалось вып�
 
 /** What a 409 `BALANCE_CHANGED` tells: the sentence of the server («Долг изменился: было …, сейчас …») and the number the window continues with (`field` of the body: debt / refundable / advance). */
 export interface BalanceChange { message: string; fresh: number; }
-export function balanceChangeOf(error: unknown, field: "debt" | "refundable" | "advance"): BalanceChange | null {
+export function balanceChangeOf(error: unknown, field: "debt" | "refundable" | "advance", asSent = false): BalanceChange | null {
   const info = payError(error);
   if (info.kind !== "balance_changed") return null;
   const fresh = info[field];
-  return typeof fresh === "number" ? { message: info.message, fresh } : null;
+  // `asSent` (ALGO-82): the sentence of the server goes to the person AS IT CAME, with its full stop («…нажмите «Внести» ещё раз.»); `payError` cuts the end of a message for the old windows
+  const sent = (error as { detail?: { message?: unknown } } | null)?.detail?.message;
+  return typeof fresh === "number" ? { message: asSent && typeof sent === "string" && sent.trim() ? sent.trim() : info.message, fresh } : null;
 }
 
 /** «Оплата уже отменена · Иванова Д., 05.11 14:20»: the sentence of the server and who cancelled it, for an `ALREADY_VOIDED` (null when it is another failure). */

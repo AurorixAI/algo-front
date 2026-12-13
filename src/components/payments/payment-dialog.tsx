@@ -257,7 +257,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
       else onClose();
     } catch (cause) {
       const failure = payError(cause, "Не удалось сохранить оплату");
-      const changed = kind === "create" ? balanceChangeOf(cause, "debt") : null;
+      const changed = kind === "create" ? balanceChangeOf(cause, "debt", true) : null;
       if (changed) {
         firstSend.current = null;               // the refusal wrote nothing: the memory of the «first send» goes too (LESSONS 260 п.2)
         stale.refused(changed.message);        // the window asks its calculation again (the same key goes on), the sentence of the server stays above, the list behind is read again
