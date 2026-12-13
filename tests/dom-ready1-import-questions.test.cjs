@@ -566,9 +566,9 @@ test("22.3 while the write is on its way the answers cannot change: the options 
   await page.waitForSelector('[data-testid="import-outcome"]');
 });
 
-test("22.2 closing the window with answers asks the common confirmation (`askConfirm`/`ConfirmHost`) - «Остаться» keeps everything, «Закрыть» closes; without answers it closes at once", async () => {
+for (const width of [1280, 375]) test(`(${width}) 22.2 closing the window with answers asks the common confirmation (askConfirm / ConfirmHost) - «Остаться» keeps everything, «Закрыть» closes; without answers it closes at once`, async () => {
   const base = IDENTITY();
-  const { page } = await open(base);
+  const { page } = await open(base, { width });
   // no answer: the cross closes at once
   await page.keyboard.press("Escape");
   assert.equal(await page.evaluate(() => window.__closed === true), true, "no answer, no question");
@@ -582,6 +582,7 @@ test("22.2 closing the window with answers asks the common confirmation (`askCon
     const confirm = page.getByTestId("confirm-message");
     await confirm.waitFor({ timeout: 3000 });
     assert.equal(text(await confirm.innerText()), "Ответы на вопросы не сохранятся");
+    if (how === "escape" && SHOTS) { await page.waitForTimeout(450); await page.screenshot({ path: `${SHOTS}/close-${width}.png` }); }
     assert.ok((await page.locator('[role="dialog"]').allInnerTexts()).some((t) => text(t).includes("Закрыть без записи?")));
     assert.equal(await page.evaluate(() => window.__closed === true), false, "not closed yet");
     await page.getByRole("button", { name: "Остаться" }).click();
