@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import { orgApi } from "./api";
 import type { PaymentPreview, PreviewQuery } from "./payments";
 import { payError } from "./payments-ledger";
@@ -21,9 +21,12 @@ export interface PaymentPreviewState {
   error: string | null;
   /** The failure is a refusal in the server's own words that a repeat cannot change («только владелец»): the window keeps its button off until the date or the amount changes. */
   refused: boolean;
+  /** ALGO-82 15.9: ask the SAME query again at once (the way out of «расчёт не получен»). */
+  retry: () => void;
 }
 
-const IDLE: PaymentPreviewState = { preview: null, previewKey: "", loading: false, error: null, refused: false };
+type PreviewData = Omit<PaymentPreviewState, "retry">;
+const IDLE: PreviewData = { preview: null, previewKey: "", loading: false, error: null, refused: false };
 
 /** Stable text of a query: two requests with the same text ask the same thing. */
 export function previewKey(query: PreviewQuery | null): string {
@@ -101,7 +104,9 @@ export function usePaymentPreview(input: {
 }): PaymentPreviewState {
   const { enabled, membershipId, query, reload = 0 } = input;
   const key = previewKey(query);
-  const [state, setState] = useState<PaymentPreviewState>(IDLE);
+  const [state, setState] = useState<PreviewData>(IDLE);
+  const [again, setAgain] = useState(0);
+  const retry = useCallback(() => { if (input.immediate) input.immediate.current = true; setAgain((count) => count + 1); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const sequence = useRef(createRequestSequence());
   const first = useRef(true);
   const onPreview = useRef(input.onPreview);
@@ -141,7 +146,7 @@ export function usePaymentPreview(input: {
       },
       onFailed: (message, refused) => setState((previous) => ({ ...previous, loading: false, error: message, refused: refused === true })),
     });
-  }, [enabled, membershipId, key, reload]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [enabled, membershipId, key, reload, again]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return state;
+  return { ...state, retry };
 }

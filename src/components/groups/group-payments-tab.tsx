@@ -69,10 +69,10 @@ const MAX_PAGES = 5;
 const EXTRAS_POOL = 4;
 
 /** Every membership of the group the bucket lists, page after page (the group holds at most 200 students: one page in practice). */
-async function fetchAll(bucket: PaymentBucket | "all", groupId: string): Promise<MembershipPaymentRow[]> {
+async function fetchAll(bucket: PaymentBucket | "all", groupId: string, fresh = false): Promise<MembershipPaymentRow[]> {
   const out: MembershipPaymentRow[] = [];
   for (let page = 0; page < MAX_PAGES; page += 1) {
-    const result = await orgApi.getPaymentsStatus({ bucket, groupId, limit: PAGE, offset: page * PAGE });
+    const result = await orgApi.getPaymentsStatus({ bucket, groupId, limit: PAGE, offset: page * PAGE, fresh: fresh || undefined });
     out.push(...result.items);
     if (result.items.length === 0 || out.length >= result.total) break;
   }
@@ -133,13 +133,14 @@ export function GroupPaymentsTab({ groupId, groupName, groupPrice, groupSchedule
   const requests = useRef(createRequestSequence());
   const extrasAsked = useRef<Set<string>>(new Set());
 
-  const load = useCallback(async (silent = false) => {
+  /** `fresh`: the read right after a refusal of the window «сумма изменилась» (ALGO-82 15.11): the server takes no ready result of the list. */
+  const load = useCallback(async (silent = false, fresh = false) => {
     const token = requests.current.next();
     if (!silent) setRows(null);
     setLoadError(null);
     try {
       // PAY-TAILS Б1.2: the closed memberships with ANY settlement (debt, «к оплате», advance), one reading place (`lib/paytails-read.ts`)
-      const [active, settled] = await Promise.all([fetchAll("all", groupId), fetchGroupSettled(groupId)]);
+      const [active, settled] = await Promise.all([fetchAll("all", groupId, fresh), fetchGroupSettled(groupId, fresh)]);
       if (!requests.current.isCurrent(token)) return;
       const activeIds = new Set(active.map((row) => row.membership_id));
       setRows(active);
@@ -367,7 +368,7 @@ export function GroupPaymentsTab({ groupId, groupName, groupPrice, groupSchedule
           onClose={() => setPayOpen(false)}
           onSaved={(result: PaymentSaveResult) => { changed(result.row); const note = studentToast(savedPaymentDetails(result.allocation, result.after_text)); showToast(PAYMENT_SAVED_TEXT.create, note.tone, note.details); }}
           onDuplicate={(notice) => { showToast(notice.text, notice.tone); void load(true); }}
-          onStale={() => { void load(true); void refreshSummary(true, { fresh: true }); }}
+          onStale={() => { void load(true, true); void refreshSummary(true, { fresh: true }); }}
         />
       )}
       {refund.dialog}

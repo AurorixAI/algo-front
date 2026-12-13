@@ -35,6 +35,7 @@ import {
 } from "@/lib/payments-ledger";
 import { ReasonField, reasonFieldError } from "@/components/money/reason-field";
 import { Notice } from "@/components/ui/notice";
+import { Button } from "@/components/ui/button";
 import { StaleNotice } from "@/components/money/stale-notice";
 import { PaymentRepeatedNote } from "./payment-repeated-note";
 import { newIdempotencyKey } from "@/lib/idempotency-key";
@@ -100,6 +101,9 @@ interface PaymentDialogProps {
   onStale?: () => void;
 }
 
+const NO_CALCULATION_TEXT = "Нет расчёта — посчитайте ещё раз";
+const CALCULATING_TEXT = "Считаем…";
+const CALC_RETRY_LABEL = "Посчитать ещё раз";
 const FIELD = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10";
 const LABEL = "mb-1 block text-xs font-semibold text-slate-600";
 
@@ -214,6 +218,8 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
   // ALGO-82: a new payment is sent with the numbers its calculation showed; without it (not yet, an error, «сервер занят») there is nothing to check against - the button is off
   const seen: SeenNumbers | null = kind === "create" && due !== null ? { expected_unpaid: due.unpaid, expected_advance: due.advance } : null;
   const noCalculation = kind === "create" && (seen === null || state.error !== null || (stale.words !== null && state.loading));
+  // 15.9 (LESSONS 260): a button that is off says why in words and the way out is in the block of the calculation («Посчитать ещё раз»)
+  const calculationWhy = state.refused ? state.error : noCalculation ? (state.error !== null && !state.loading ? NO_CALCULATION_TEXT : CALCULATING_TEXT) : null;
   const methods = methodChoices(kind === "replace" && payment ? paymentFormFrom(payment).method : null);
 
   const patch = (next: Partial<PaymentFormValues>) => {
@@ -253,9 +259,11 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
       const failure = payError(cause, "Не удалось сохранить оплату");
       const changed = kind === "create" ? balanceChangeOf(cause, "debt") : null;
       if (changed) {
+        firstSend.current = null;               // the refusal wrote nothing: the memory of the «first send» goes too (LESSONS 260 п.2)
         stale.refused(changed.message);        // the window asks its calculation again (the same key goes on), the sentence of the server stays above, the list behind is read again
         onStale?.();
       } else if (gate.take(cause)) {
+        firstSend.current = null;               // nothing was written under this try (LESSONS 260 п.2)
         // LEDGER-FREEZE Б1: the list of debts changed / was not confirmed: the fresh block stands in the window; the same key goes again (the refused write was rolled back: nothing is remembered under it, LESSONS 85)
       } else if (failure.kind === "duplicate") {
         // The first send did arrive: nothing is entered twice; a CHANGED body is told what was recorded (R3)
@@ -295,7 +303,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
           submitFor="payment-form"
           disabled={blocker !== null || state.refused || noCalculation}
           busy={busy}
-          why={blocker}
+          why={blocker ?? calculationWhy}
           whyId="payment-blocker"
           onCancel={onClose}
         />
@@ -382,7 +390,10 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
             <h3 className="text-xs font-semibold text-slate-600" data-testid="payment-calc-title">{plan?.split?.title ?? EFFECTS_TITLE}</h3>
             <div className="mt-2">
               {state.error ? (
-                <p role="alert" className="text-xs font-medium text-amber-900">{state.error}</p>
+                <div role="alert" className="space-y-1.5">
+                  <p className="text-xs font-medium text-amber-900">{state.error}</p>
+                  {!state.refused && <Button type="button" data-testid="payment-calc-retry" onClick={state.retry} variant="secondary" size="sm">{CALC_RETRY_LABEL}</Button>}
+                </div>
               ) : amountNow === null ? (
                 <p className="text-sm text-slate-600" data-testid="payment-plan-hint">{PLAN_EMPTY_HINT}</p>
               ) : plan ? (

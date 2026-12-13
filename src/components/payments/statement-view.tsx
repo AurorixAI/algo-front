@@ -204,6 +204,11 @@ function StatementViewContent({ paymentsHref }: { paymentsHref: string }) {
     void load(true);
     void refreshSummary(true);
   };
+  /** ALGO-82 15.11: after a refusal of the payment window the shared summary (the banner, the counters) is read with `fresh=1` - the server takes no ready result; the statement itself is always live. */
+  const staleRead = () => {
+    void load(true);
+    void refreshSummary(true, { fresh: true });
+  };
 
   const goBack = () => {
     const inApp = canGoBack({
@@ -404,7 +409,7 @@ function StatementViewContent({ paymentsHref }: { paymentsHref: string }) {
         onClose={() => setCorrect(null)}
         onSaved={(result) => { const note = studentToast(savedPaymentToastDetails("replace", result)); showToast("Оплата исправлена", note.tone, note.details); changed(); void cheques.reload(); }}
         onDuplicate={(notice) => { showToast(notice.text, notice.tone); changed(); }}
-        onStale={() => { changed(); void cheques.reload(); }}
+        onStale={() => { staleRead(); void cheques.reload(); }}
       />
       <PaymentVoidModal
         payment={voidPayment}
@@ -423,7 +428,7 @@ function StatementViewContent({ paymentsHref }: { paymentsHref: string }) {
         onClose={() => setPayOpen(false)}
         onSaved={(result) => { const note = studentToast(savedPaymentDetails(result.allocation, result.after_text)); showToast(PAYMENT_SAVED_TEXT.create, note.tone, note.details); changed(); void cheques.reload(); }}
         onDuplicate={(notice) => { showToast(notice.text, notice.tone); changed(); }}
-        onStale={() => { changed(); void cheques.reload(); }}
+        onStale={() => { staleRead(); void cheques.reload(); }}
       />
       {cheques.dialogs}
       {toastNode}
