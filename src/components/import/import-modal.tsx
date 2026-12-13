@@ -15,7 +15,7 @@ import { Modal } from "@/components/ui/modal";
 import { Notice } from "@/components/ui/notice";
 import { saveBlobAs } from "@/lib/download";
 import {
-  QUESTIONS_PENDING, applyAction, buildDecisions, fileIssues, firstRequired, pruneByOptions, putAnswer, questionsRefusal, requiredRows, undoAction,
+  QUESTIONS_PENDING, applyAction, buildDecisions, fileIssues, leftRows, pruneByOptions, putAnswer, questionsRefusal, staleRows, undoAction,
   type ImportAnswers, type ImportGroup,
 } from "@/lib/import-check";
 import {
@@ -50,6 +50,8 @@ interface ImportModalProps {
 
 type Step = "upload" | "review" | "done";
 
+/** SPEC 39.8: on the button while the write is on its way (a service word of the screen). */
+const WRITING = "Записываем…";
 /** The question before the window closes with answers that are not written (SPEC 22.2): the common confirmation of the product (`askConfirm`, drawn by `ConfirmHost`). */
 const CLOSE_WITH_ANSWERS = { title: "Закрыть без записи?", message: "Ответы на вопросы не сохранятся", confirmLabel: "Закрыть", cancelLabel: "Остаться" };
 export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
@@ -64,18 +66,21 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const [recheck, setRecheck] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
-  // ALGO-80 step 5: the answers of the person by row (the server counts the plan again with them), the rows opened by «Изменить», the rows answered whose count has not come yet
+  // ALGO-80 step 5: the answers of the person by row (the server counts the plan again with them), the rows opened by «Изменить»,
+  // and the answers the shown plan was counted for (SPEC 39.2: a row whose answer is another is «being checked»: no words of the server under it)
   const [answers, setAnswers] = useState<ImportAnswers>({});
   const [editing, setEditing] = useState<ReadonlySet<number>>(new Set());
-  const [dirty, setDirty] = useState<ReadonlySet<number>>(new Set());
+  const [counted, setCounted] = useState<ImportAnswers>({});
+  /** SPEC 39.1: after a refusal of the write the list stays open until the person presses «Подтвердить импорт» again. */
+  const [holdOpen, setHoldOpen] = useState(false);
   /** The last ready action of a group («Для всех N»): ONE line over its rows with «Отменить» until the person answers anything else. */
   const [applied, setApplied] = useState<AppliedAction | null>(null);
   /** The write (or a count) found the data of the centre changed, or an answer unfit: ONE line over the list until the next answer. */
   const [changedLine, setChangedLine] = useState<string | null>(null);
   /** «К следующему»: the row to bring into view (a new object = a new request). */
   const [jump, setJump] = useState<{ row: number } | null>(null);
-  const check = useImportCheck((res) => {
-    const refusal = adopt(res, "preview");
+  const check = useImportCheck((res, snapshot) => {
+    const refusal = adopt(res, "preview", snapshot.answers);
     if (refusal) setChangedLine(refusal.message);
   });
   const closing = useRef(false);
@@ -87,13 +92,14 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       check.stop();
       setStep("upload"); setFile(null); setBusy(false); setError(null);
       setPreview(null); setResult(null); setDragging(false); setRecheck(false);
-      setAnswers({}); setEditing(new Set()); setDirty(new Set()); setApplied(null); setChangedLine(null); setJump(null);
+      setAnswers({}); setEditing(new Set()); setCounted({}); setHoldOpen(false); setApplied(null); setChangedLine(null); setJump(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the window resets when it opens
   }, [open]);
 
   const errorCount = preview ? fileIssues(preview.issues).filter((i) => i.level === "error").length : 0;
-  const unanswered = preview?.ok ? requiredRows(preview.review).length : 0;
+  const stale = staleRows(preview?.review, answers, counted);
+  const unanswered = preview?.ok ? leftRows(preview.review, stale).length : 0;
   const hasAnswers = Object.keys(answers).length > 0;
 
   /** Crosses, the backdrop, Esc and the buttons all come here: answers that are not written are not lost silently (SPEC 22.2). */
@@ -119,7 +125,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   /** Another file is another plan: its answers and the plan of the old file go. */
   const resetAnswers = () => {
     check.stop();
-    setPreview(null); setAnswers({}); setEditing(new Set()); setDirty(new Set()); setApplied(null); setChangedLine(null); setJump(null);
+    setPreview(null); setAnswers({}); setEditing(new Set()); setCounted({}); setHoldOpen(false); setApplied(null); setChangedLine(null); setJump(null);
   };
 
   const pickFile = (f: File | null) => {
@@ -143,9 +149,9 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   /**
    * A new state of the server (a count or a refused write): its list, its groups, the counters and the lists replace the old ones.  A count is taken WHOLE (its warnings too: they depend on the answers); the refusal of a write carries no lists of its own, so the warnings of the plan stand until the count that follows, and the answers whose options are still the same stay.
    */
-  const adopt = (res: ImportPreviewResult | ImportCommitResult, from: "preview" | "commit") => {
+  const adopt = (res: ImportPreviewResult | ImportCommitResult, from: "preview" | "commit", countedFor: ImportAnswers) => {
     const refusal = questionsRefusal(res.issues);
-    setDirty(new Set());
+    setCounted(countedFor);
     if (!refusal) {
       // the answers are the person's: what the server shows as chosen never overwrites them
       setPreview(res as ImportPreviewResult);
@@ -174,7 +180,6 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     const next = putAnswer(answers, row, part);
     setAnswers(next);
     setEditing((e) => { const n = new Set(e); n.delete(row); return n; });
-    setDirty((d) => new Set(d).add(row));
     setApplied(null);
     setChangedLine(null);
     recount(COUNT_DELAY_MS, { answers: next });
@@ -188,7 +193,6 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     const done = applyAction(answers, action);
     setAnswers(done.answers);
     setApplied({ situation: group.key, label: action.label, former: done.former, resultText: action.result_text || undefined });
-    setDirty((d) => new Set([...d, ...Object.keys(action.answers).map(Number)]));
     setChangedLine(null);
     recount(COUNT_DELAY_MS, { answers: done.answers });
   };
@@ -196,13 +200,12 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     if (!applied) return;
     const back = undoAction(answers, applied.former);
     setAnswers(back);
-    setDirty((d) => new Set([...d, ...Object.keys(applied.former).map(Number)]));
     setApplied(null);
     recount(COUNT_DELAY_MS, { answers: back });
   };
   /** «К следующему»: the first row still waiting for an answer comes into view and its first control has the focus. */
-  const goToNext = (review: ImportReviewRow[] | undefined = preview?.review) => {
-    const row = firstRequired(review);
+  const goToNext = (review: ImportReviewRow[] | undefined = preview?.review, rowsChecked: ReadonlySet<number> = stale) => {
+    const row = leftRows(review, rowsChecked)[0];
     if (row) setJump({ row: row.row });
   };
 
@@ -210,12 +213,12 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     if (!file) return;
     check.stop();
     setBusy(true); setError(null);
-    setEditing(new Set()); setDirty(new Set()); setApplied(null); setChangedLine(null);
+    setEditing(new Set()); setApplied(null); setChangedLine(null);
     try {
       // «Назад» → «Далее» with the same file: the answers given go in this first preview (another file has none: `resetAnswers`)
       const again = preview && hasAnswers ? buildDecisions(preview.plan_token, answers) : undefined;
       const pv = await orgApi.importPreview(file, again);
-      adopt(pv, "preview");
+      adopt(pv, "preview", again ? answers : {});
       if (!preview) setPreview(pv);
       setRecheck(false);
       setStep("review");
@@ -229,7 +232,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const runCommit = async () => {
     if (!file || !preview) return;
     check.stop();
-    setBusy(true); setError(null);
+    setBusy(true); setError(null); setHoldOpen(false);
     try {
       const res = await orgApi.importCommit(file, buildDecisions(preview.plan_token, answers));
       if (res.ok) {
@@ -239,12 +242,14 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
         onImported?.();
       } else if (questionsRefusal(res.issues)) {
         // QUESTIONS_PENDING / QUESTIONS_CHANGED / QUESTIONS_INVALID: nothing was written; the person stays here with the list of the server and answers again (the count starts from what the server just said)
-        const refusal = adopt(res, "commit");
+        // SPEC 39.1: the list of the refusal is counted for NO answer of ours: the rows with a kept answer are «being checked» until the count that goes out at once comes; the list stays open until the next press
+        const refusal = adopt(res, "commit", {});
         setChangedLine(refusal ? refusal.message : null);
         setApplied(null);
+        setHoldOpen(true);
         const kept = pruneByOptions(res.review ?? [], answers);
         recount(0, { planToken: res.plan_token, answers: kept });
-        if (refusal?.code === QUESTIONS_PENDING) goToNext(res.review);
+        if (refusal?.code === QUESTIONS_PENDING) goToNext(res.review, staleRows(res.review, kept, {}));
       } else {
         // Data changed between preview and commit — show the fresh issues.
         setResult(res);
@@ -270,8 +275,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       onClose={requestClose}
       busy={busy}
       size="lg"
-      bodyClassName="px-6 py-3 overflow-y-auto overscroll-contain min-h-0"
-      footerClassName="flex flex-col gap-2 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 pt-4"
+      bodyClassName="px-4 py-3 sm:px-6 overflow-y-auto overscroll-contain min-h-0"
+      footerClassName="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6 pt-4"
       footer={
         <>
           <div className="text-xs text-slate-600">
@@ -313,7 +318,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
                   variant="primary" size="md"
                 >
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                  Подтвердить импорт
+                  {busy ? WRITING : "Подтвердить импорт"}
                 </Button>
               </>
             )}
@@ -342,7 +347,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             <ReviewStep
               preview={preview}
               recheck={recheck}
-              ui={{ answers, editing, dirty, applied, jump, counting: check.counting, countError: check.error, changedLine, locked: busy, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry }}
+              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, changedLine, locked: busy, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry }}
             />
           )}
           {step === "done" && result && (
@@ -460,9 +465,9 @@ function Counters({ items }: { items: Array<{ value: number; label: string; test
   return (
     <ul data-testid="import-counters" className={`grid rounded-2xl border border-slate-100 bg-slate-50 text-center ${four ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3 divide-x divide-slate-100"}`}>
       {items.map((item, index) => (
-        <li key={item.label} data-testid={item.testId} className={`px-1 py-3 sm:px-3 ${four ? FOUR_CELL_LOOK[index] : ""}`}>
+        <li key={item.label} data-testid={item.testId} className={`py-3 sm:px-3 ${four ? `px-1 ${FOUR_CELL_LOOK[index]}` : "px-0"}`}>
           <b className="block text-2xl font-bold leading-8 tabular-nums text-slate-900">{item.value}</b>
-          <span className="block text-xs font-medium leading-4 text-slate-600">{item.label}</span>
+          <span className={`block text-xs font-medium leading-4 text-slate-600 ${four ? "" : "max-sm:tracking-tight"}`}>{item.label}</span>
         </li>
       ))}
     </ul>
@@ -514,6 +519,7 @@ export function ReasonList({ title, skipped }: { title: string; skipped: ImportS
 }
 
 const WARNINGS_SHOWN = 5;
+const requiredRowsCount = (review: ImportReviewRow[]): number => review.filter((row) => row.required).length;
 /** The fourth counter while rows wait for an answer: the number is the server's `students_pending` (T1b). */
 const PENDING_COUNTER = "Нужен ответ";
 
@@ -540,7 +546,10 @@ function Warnings({ warnings }: { warnings: ImportPreviewResult["issues"] }) {
 export interface ReviewUi {
   answers: ImportAnswers;
   editing: ReadonlySet<number>;
-  dirty: ReadonlySet<number>;
+  /** SPEC 39.2: the rows whose answer is not the one the shown plan was counted for. */
+  stale: ReadonlySet<number>;
+  /** SPEC 39.1: the list stays open after a refusal of the write. */
+  holdOpen: boolean;
   applied: AppliedAction | null;
   jump: { row: number } | null;
   counting: boolean;
@@ -573,7 +582,9 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
   const openingsIgnored = warnings.some((issue) => issue.code === "OPENINGS_IGNORED");
   const openings = openingsIgnored ? "" : importOpeningsReview(c.openings);
   const review = preview.review ?? [];
-  const waiting = requiredRows(review).length > 0;
+  // SPEC 39.2 / 39.9: ONE number for «Нужен ответ», «Осталось ответить», the write and the fold of the warnings: the rows that wait (the server's `required` of the shown plan without the rows being checked)
+  const left = ui ? leftRows(review, ui.stale).length : requiredRowsCount(review);
+  const waiting = left > 0;
   const warningLines = importWarningLines(warnings).length;
   return (
     <div className="space-y-4">
@@ -582,7 +593,7 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
           { value: c.students_enrolled, label: "Будет добавлено" },
           { value: c.students_unchanged, label: "Уже в группах" },
           { value: c.students_skipped, label: "Будет пропущено" },
-          ...((c.students_pending ?? 0) > 0 ? [{ value: c.students_pending ?? 0, label: PENDING_COUNTER, testId: "import-pending" }] : []),
+          ...(left > 0 ? [{ value: left, label: PENDING_COUNTER, testId: "import-pending" }] : []),
         ]} />
       </div>
       {openings && <p data-testid="import-openings" className="text-xs leading-5 text-slate-600">{openings}</p>}
@@ -600,7 +611,8 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
             situations={preview.situations}
             answers={ui.answers}
             editing={ui.editing}
-            dirty={ui.dirty}
+            stale={ui.stale}
+            holdOpen={ui.holdOpen}
             applied={ui.applied}
             jump={ui.jump}
             onWho={ui.onWho}

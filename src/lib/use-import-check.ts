@@ -18,7 +18,7 @@ export const COUNT_FAILED = "Не удалось пересчитать — ва
 /** The state a count is for: the file, the plan it answers and the answers given. */
 export interface CheckSnapshot { file: File; planToken: string | undefined; answers: ImportAnswers }
 
-export function useImportCheck(onResult: (res: ImportPreviewResult) => void) {
+export function useImportCheck(onResult: (res: ImportPreviewResult, snapshot: CheckSnapshot) => void) {
   const [counting, setCounting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -50,7 +50,7 @@ export function useImportCheck(onResult: (res: ImportPreviewResult) => void) {
       try {
         const res = await orgApi.importPreview(snapshot.file, buildDecisions(snapshot.planToken, snapshot.answers), controller.signal);
         if (mine !== seq.current) return;
-        handler.current(res);
+        handler.current(res, snapshot);
         setCounting(false);
       } catch (e: any) {
         if (mine !== seq.current) return;

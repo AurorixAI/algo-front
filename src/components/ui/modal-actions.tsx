@@ -18,7 +18,7 @@ export function cancelLabelFor(primaryLabel: string): string {
  * `submitFor`: the id of the `<form>` the main button sends (a window with a form); without it the button calls `onPrimary`.
  */
 export function ModalActions({
-  primary, onPrimary, submitFor, tone = "primary", disabled = false, busy = false, why = null, whyId = "confirm-why", onCancel, cancelLabel, cancelDisabled, cancelRef, testId, icon, extra, leading,
+  primary, onPrimary, submitFor, tone = "primary", disabled = false, busy = false, why = null, whyId = "confirm-why", whyStrong = false, onCancel, cancelLabel, cancelDisabled, cancelRef, testId, icon, extra, leading,
 }: {
   /** The main button; `null` - a window with nothing to confirm (a refusal, an information): only the secondary button, «Закрыть». */
   primary: string | null;
@@ -31,6 +31,8 @@ export function ModalActions({
   why?: string | null;
   /** The `id` and `data-testid` of that line (the button points at it with `aria-describedby`). */
   whyId?: string;
+  /** ALGO-82 39.10: the line is of the main secondary level of the text (`slate-700`) - for a reason the person must see (a payment that cannot be sent); the others stay `slate-600`. */
+  whyStrong?: boolean;
   /** Absent: a window with ONE button («Готово» after a result); there is no way out to offer. */
   onCancel?: () => void;
   cancelLabel?: string;
@@ -47,7 +49,7 @@ export function ModalActions({
   const cancelText = cancelLabel ?? (primary === null ? "Закрыть" : cancelLabelFor(primary));
   return (
     <>
-      {disabled && !busy && why && <p id={whyId} data-testid={whyId} className="text-xs text-slate-600 sm:text-right">{why}</p>}
+      {disabled && !busy && why && <p id={whyId} data-testid={whyId} className={`text-xs sm:text-right ${whyStrong ? "text-slate-700" : "text-slate-600"}`}>{why}</p>}
       {extra}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
         {leading && <div className="flex flex-col sm:mr-auto sm:flex-row">{leading}</div>}

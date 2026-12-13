@@ -84,17 +84,35 @@ export function pruneByOptions(review: ImportReviewRow[], answers: ImportAnswers
 export const shownWho = (row: ImportReviewRow, answer: ImportReviewAnswer | undefined): string | null => answer?.who ?? row.chosen;
 export const shownSecond = (row: ImportReviewRow, answer: ImportReviewAnswer | undefined): string | null => answer?.second_group ?? row.second?.chosen ?? null;
 
-/** The rows that still need an answer of their own (the server's `required`). */
-export const requiredRows = (review: ImportReviewRow[] | undefined): ImportReviewRow[] => (review ?? []).filter((row) => row.required);
+/** The same answer (an empty one and none are the same). */
+export const sameAnswer = (a: ImportReviewAnswer | undefined, b: ImportReviewAnswer | undefined): boolean =>
+  (empty(a) && empty(b)) || ((a?.who ?? null) === (b?.who ?? null) && (a?.second_group ?? null) === (b?.second_group ?? null));
 
-/** «К следующему»: the first row of the list still waiting for an answer. */
-export const firstRequired = (review: ImportReviewRow[] | undefined): ImportReviewRow | undefined => (review ?? []).find((row) => row.required);
+/**
+ * SPEC 39.2: the rows whose answer on the screen is NOT the answer the shown plan was counted for (`counted` = the answers the server's last list was counted with).  The words of the server of such a row
+ * (`result`, `second`, `summary`, `note`) are about the OLD answer: they are not shown until the count for the new one comes.
+ */
+export function staleRows(review: ImportReviewRow[] | undefined, answers: ImportAnswers, counted: ImportAnswers): ReadonlySet<number> {
+  const out = new Set<number>();
+  for (const row of review ?? []) if (!sameAnswer(answers[keyOf(row.row)], counted[keyOf(row.row)])) out.add(row.row);
+  return out;
+}
+
+/**
+ * The rows that still need an answer: the server's `required` of the shown plan, without the rows being checked (their answer is given, the server has not counted it yet).
+ * ONE function for «Нужен ответ», «Осталось ответить», the write button, «К следующему» and the fold of the warnings (SPEC 39.2, 39.9).
+ */
+export const leftRows = (review: ImportReviewRow[] | undefined, stale: ReadonlySet<number>): ImportReviewRow[] => (review ?? []).filter((row) => row.required && !stale.has(row.row));
 
 export interface ImportGroup { key: string; title: string; note: string; count: number; actions: ImportSituationAction[]; rows: ImportReviewRow[] }
 
+/** SPEC 39.4: a mass action is a saving only when its ready map covers this many rows and more. */
+export const MASS_MIN_ROWS = 3;
+export const massActions = (actions: ImportSituationAction[]): ImportSituationAction[] => actions.filter((action) => Object.keys(action.answers).length >= MASS_MIN_ROWS);
+
 /** The groups of the list in the order of the server; a row whose situation the server did not name goes to a group of its own title. */
 export function groupRows(review: ImportReviewRow[], situations: ImportSituation[] | undefined): ImportGroup[] {
-  const groups: ImportGroup[] = (situations ?? []).map((one) => ({ key: one.key, title: one.title, note: one.note, count: one.count, actions: one.actions ?? [], rows: [] }));
+  const groups: ImportGroup[] = (situations ?? []).map((one) => ({ key: one.key, title: one.title, note: one.note, count: one.count, actions: massActions(one.actions ?? []), rows: [] }));
   for (const row of review) {
     let group = groups.find((one) => one.key === row.situation);
     if (!group) { group = { key: row.situation, title: row.situation_title, note: "", count: 0, actions: [], rows: [] }; groups.push(group); }

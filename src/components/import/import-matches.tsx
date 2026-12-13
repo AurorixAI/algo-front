@@ -9,7 +9,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { ChevronDown } from "lucide-react";
 import type { ImportReviewRow, ImportSituation, ImportSituationAction } from "@/lib/ops-b-types";
 import {
-  SITUATION_ALREADY_HERE, groupRows, requiredRows, shownSecond, shownWho,
+  SITUATION_ALREADY_HERE, groupRows, leftRows, shownSecond, shownWho,
   type FormerAnswers, type ImportAnswers, type ImportGroup,
 } from "@/lib/import-check";
 import { RadioCard } from "@/components/ui/radio-card";
@@ -29,6 +29,8 @@ export const MATCHES_LEFT = "Осталось ответить";
 export const MATCHES_NEXT = "К следующему";
 export const WARNINGS_FOLDED = "Предупреждения";
 export const COUNT_RETRY = "Повторить";
+/** SPEC 39.2: where the words of the server stood, until the server has counted the answer just given (a service word of the screen, like «Записываем…»). */
+export const ROW_CHECKING = "Проверяем…";
 /** Why «Подтвердить импорт» waits while the server counts the plan for the answers just given. */
 export const COUNTING_REASON = "Проверяем ваши ответы — запись откроется после проверки";
 const FILE_LABEL = "В файле";
@@ -45,7 +47,7 @@ export interface AppliedAction { situation: string; label: string; former: Forme
 const focusables = "input:not([disabled]), button:not([disabled])";
 
 /** One open row with the comparison: «В файле / В центре», the options as rows, the second choice inside, the result of the server under the answer. */
-function CompareCard({ row, answer, onWho, onSecond }: { row: ImportReviewRow; answer: ImportAnswers[string] | undefined; onWho: (key: string) => void; onSecond: (key: string) => void }) {
+function CompareCard({ row, answer, stale, onWho, onSecond }: { row: ImportReviewRow; answer: ImportAnswers[string] | undefined; stale: boolean; onWho: (key: string) => void; onSecond: (key: string) => void }) {
   const ids = useId();
   const who = shownWho(row, answer);
   const second = shownSecond(row, answer);
@@ -61,10 +63,11 @@ function CompareCard({ row, answer, onWho, onSecond }: { row: ImportReviewRow; a
           <div key={index} className="contents">
             <dt className="mt-1.5 text-slate-600 sm:mt-0">{line.label}</dt>
             <dd className="[overflow-wrap:anywhere]">{line.text}</dd>
-            {index === 0 && row.note && <dd data-testid="import-note" className="text-slate-600 [overflow-wrap:anywhere] sm:col-start-2">{row.note}</dd>}
           </div>
         ))}
       </dl>
+      {/* 39.6: the words of the server about the row stand under ALL the lines of the data, a muted line of their own (not a line of the comparison); 39.2: not while the answer is being checked */}
+      {!stale && row.note && <p data-testid="import-note" className="text-pretty text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{row.note}</p>}
       <div role="radiogroup" aria-label={row.question || row.full_name} className="space-y-2">
         {row.options.map((option) => (
           <RadioCard key={option.key} name={`${ids}-who`} value={option.key} checked={who === option.key} onChange={() => onWho(option.key)} hint={option.hint || undefined}>
@@ -72,7 +75,8 @@ function CompareCard({ row, answer, onWho, onSecond }: { row: ImportReviewRow; a
           </RadioCard>
         ))}
       </div>
-      {row.second && (
+      {stale && <p data-testid="import-row-checking" role="status" className="border-t border-primary-100 pt-3 text-xs leading-4 text-slate-600">{ROW_CHECKING}</p>}
+      {!stale && row.second && (
         <div className="space-y-2 border-t border-primary-100 pt-3" data-testid="import-second">
           <p id={`${ids}-s`} className="text-sm font-semibold leading-5 text-slate-900 [overflow-wrap:anywhere]">{row.second.question}</p>
           <div role="radiogroup" aria-labelledby={`${ids}-s`} className="space-y-2">
@@ -84,7 +88,7 @@ function CompareCard({ row, answer, onWho, onSecond }: { row: ImportReviewRow; a
           </div>
         </div>
       )}
-      {row.chosen_by === "answer" && row.result && !row.second && (
+      {!stale && row.chosen_by === "answer" && row.result && !row.second && (
         <p data-testid="import-result" className="text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{row.result}</p>
       )}
     </div>
@@ -95,12 +99,12 @@ function CompareCard({ row, answer, onWho, onSecond }: { row: ImportReviewRow; a
  * A row with the comparison: open until the server says it needs no more answer (`required` false, the answer is the person's), then ONE line with its `summary` and «Изменить» on the same place.
  * A row answered just now stays open until the server has counted (`pending`); when the card folds under the focus, the focus goes to «Изменить».
  */
-function CompareRow({ row, answer, folds, editing, pending, onWho, onSecond, onEdit }: {
+function CompareRow({ row, answer, folds, editing, stale, onWho, onSecond, onEdit }: {
   row: ImportReviewRow;
   answer: ImportAnswers[string] | undefined;
   folds: boolean;
   editing: boolean;
-  pending: boolean;
+  stale: boolean;
   onWho: (key: string) => void;
   onSecond: (key: string) => void;
   onEdit: () => void;
@@ -109,7 +113,7 @@ function CompareRow({ row, answer, folds, editing, pending, onWho, onSecond, onE
   const edit = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLElement>(null);
   const wantsFocus = useRef(false);
-  const folded = folds && !row.required && row.chosen_by === "answer" && Boolean(row.summary) && !editing && !pending;
+  const folded = folds && !row.required && row.chosen_by === "answer" && Boolean(row.summary) && !editing && !stale;
 
   useLayoutEffect(() => {
     if (folded && focusInside.current) { edit.current?.focus(); focusInside.current = false; }
@@ -120,7 +124,7 @@ function CompareRow({ row, answer, folds, editing, pending, onWho, onSecond, onE
     return (
       <div data-testid="import-match-folded" data-row={row.row} className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-1 text-sm leading-5 text-slate-800">
         <span className="min-w-0 [overflow-wrap:anywhere]">{row.summary}</span>
-        <Button ref={edit} type="button" variant="ghost" size="md" className="-mr-2 min-h-11 max-md:min-h-11 shrink-0 text-primary-700" aria-label={`${MATCH_EDIT}: ${row.full_name}, ${ROW_WORD} ${row.row}`} onClick={() => { wantsFocus.current = true; onEdit(); }}>{MATCH_EDIT}</Button>
+        <Button ref={edit} type="button" variant="ghost" size="md" className="-mr-2 min-h-11 max-md:min-h-11 shrink-0 font-medium text-primary-700" aria-label={`${MATCH_EDIT}: ${row.full_name}, ${ROW_WORD} ${row.row}`} onClick={() => { wantsFocus.current = true; onEdit(); }}>{MATCH_EDIT}</Button>
       </div>
     );
   }
@@ -135,23 +139,23 @@ function CompareRow({ row, answer, folds, editing, pending, onWho, onSecond, onE
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) focusInside.current = false; }}
       className="rounded-2xl border border-primary-100 bg-primary-50/60 p-3 sm:p-4"
     >
-      <CompareCard row={row} answer={answer} onWho={onWho} onSecond={onSecond} />
+      <CompareCard row={row} answer={answer} stale={stale} onWho={onWho} onSecond={onSecond} />
     </section>
   );
 }
 
 /** A confirmed person, only the second group is asked: ONE line - the name and «Физика 9 → Английский 9» on the left (they may wrap), the choice of the server's two words on the right as a compact switch; under the name only when the name is long (40 and more) or the server has a note for the row. */
 const LONG_NAME = 40;
-function ShortRow({ row, answer, onSecond }: { row: ImportReviewRow; answer: ImportAnswers[string] | undefined; onSecond: (key: string) => void }) {
+function ShortRow({ row, answer, stale, onSecond }: { row: ImportReviewRow; answer: ImportAnswers[string] | undefined; stale: boolean; onSecond: (key: string) => void }) {
   const second = row.second;
   if (!second) return null;
   const under = row.full_name.length >= LONG_NAME || Boolean(row.note);
   return (
-    <li data-testid="import-short" data-row={row.row} data-required={row.required ? "true" : "false"} className={`flex gap-x-2 gap-y-1.5 px-3 py-1 sm:flex-row sm:items-center sm:justify-between ${under ? "max-sm:flex-col" : "items-center justify-between"}`}>
+    <li data-testid="import-short" data-row={row.row} data-required={row.required ? "true" : "false"} className={`flex gap-x-2 gap-y-1.5 px-3 py-1 max-sm:px-2.5 sm:flex-row sm:items-center sm:justify-between ${under ? "max-sm:flex-col" : "items-center justify-between"}`}>
       <div className="min-w-[5.5rem] flex-1">
         <p className="text-sm font-semibold leading-5 text-slate-900 [overflow-wrap:anywhere]">{row.full_name}</p>
         <p className="text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{row.file_line}</p>
-        {row.note && <p data-testid="import-note" className="text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{row.note}</p>}
+        {stale && row.note ? <p data-testid="import-row-checking" role="status" className="text-xs leading-4 text-slate-600">{ROW_CHECKING}</p> : row.note && <p data-testid="import-note" className="text-pretty text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{row.note}</p>}
       </div>
       <SegmentedControl
         value={shownSecond(row, answer) ?? ""}
@@ -159,7 +163,7 @@ function ShortRow({ row, answer, onSecond }: { row: ImportReviewRow; answer: Imp
         ariaLabel={`${second.question} (${row.full_name})`}
         options={second.options.map((option) => ({ value: option.key, label: option.label }))}
         className={`grid shrink-0 grid-flow-col gap-1 ${under ? "max-sm:auto-cols-fr" : "auto-cols-auto"}`}
-        buttonClassName="min-h-11 px-1.5 text-xs sm:min-h-11 sm:px-3 sm:text-sm"
+        buttonClassName="min-h-11 px-1 text-xs sm:min-h-11 sm:px-3 sm:text-sm [&[aria-checked=false]]:font-normal"
       />
     </li>
   );
@@ -203,7 +207,7 @@ function MoreButton({ n, onClick }: { n: number; onClick: () => void }) {
 interface RowHandlers {
   answers: ImportAnswers;
   editing: ReadonlySet<number>;
-  dirty: ReadonlySet<number>;
+  stale: ReadonlySet<number>;
   onWho: (row: number, key: string) => void;
   onSecond: (row: ImportReviewRow, key: string) => void;
   onEdit: (row: number) => void;
@@ -236,7 +240,7 @@ function GroupBlock({ group, handlers, applied, expanded, onExpand, onAction, on
       {applied && applied.situation === group.key ? (
         <div data-testid="import-applied" role="status" className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 pl-3 pr-1 text-sm leading-5 text-slate-800">
           <span className="min-w-0 [overflow-wrap:anywhere]">{applied.resultText || `${ACTION_DONE}: «${applied.label}»`}</span>
-          <Button type="button" variant="ghost" size="md" className="min-h-11 max-md:min-h-11 shrink-0 px-2.5 text-primary-700" onClick={onUndo}>{MATCH_UNDO}</Button>
+          <Button type="button" variant="ghost" size="md" className="min-h-11 max-md:min-h-11 shrink-0 px-2.5 font-medium text-primary-700" onClick={onUndo}>{MATCH_UNDO}</Button>
         </div>
       ) : group.actions.length > 0 && <GroupActions actions={group.actions} onAction={(action) => onAction(group, action)} />}
       {blocks.map((block, index) => {
@@ -250,7 +254,7 @@ function GroupBlock({ group, handlers, applied, expanded, onExpand, onAction, on
                   answer={handlers.answers[String(row.row)]}
                   folds
                   editing={handlers.editing.has(row.row)}
-                  pending={handlers.dirty.has(row.row)}
+                  stale={handlers.stale.has(row.row)}
                   onWho={(key) => handlers.onWho(row.row, key)}
                   onSecond={(key) => handlers.onSecond(row, key)}
                   onEdit={() => handlers.onEdit(row.row)}
@@ -263,7 +267,7 @@ function GroupBlock({ group, handlers, applied, expanded, onExpand, onAction, on
         return (
           <div key={index} data-testid="import-short-list">
             <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-100">
-              {shown.map((row) => <ShortRow key={row.row} row={row} answer={handlers.answers[String(row.row)]} onSecond={(key) => handlers.onSecond(row, key)} />)}
+              {shown.map((row) => <ShortRow key={row.row} row={row} answer={handlers.answers[String(row.row)]} stale={handlers.stale.has(row.row)} onSecond={(key) => handlers.onSecond(row, key)} />)}
             </ul>
             {!expanded && block.rows.length > SHORT_SHOWN && <MoreButton n={block.rows.length - SHORT_SHOWN} onClick={onExpand} />}
           </div>
@@ -306,7 +310,7 @@ function AlreadyFold({ group, handlers }: { group: ImportGroup; handlers: RowHan
                 answer={handlers.answers[String(row.row)]}
                 folds={false}
                 editing={false}
-                pending={false}
+                stale={handlers.stale.has(row.row)}
                 onWho={(key) => handlers.onWho(row.row, key)}
                 onSecond={(key) => handlers.onSecond(row, key)}
                 onEdit={() => handlers.onEdit(row.row)}
@@ -321,13 +325,15 @@ function AlreadyFold({ group, handlers }: { group: ImportGroup; handlers: RowHan
 }
 
 /** The list «Проверьте совпадения»: the groups of the server in its order; the rows that stand already in their group are one folded line; no rows to check - no title at all. */
-export function MatchesSection({ review, situations, answers, editing, dirty, applied, jump, onWho, onSecond, onEdit, onAction, onUndo }: {
+export function MatchesSection({ review, situations, answers, editing, stale, holdOpen, applied, jump, onWho, onSecond, onEdit, onAction, onUndo }: {
   review: ImportReviewRow[];
   situations: ImportSituation[] | undefined;
   answers: ImportAnswers;
   editing: ReadonlySet<number>;
-  /** The rows answered anew whose count the server has not answered yet: they stay as they are (the `chosen_by` they carry is the old one). */
-  dirty: ReadonlySet<number>;
+  /** The rows whose answer is not the one the shown plan was counted for (SPEC 39.2): no words of the server under them until the count comes. */
+  stale: ReadonlySet<number>;
+  /** SPEC 39.1: after a refusal of the write the list stays OPEN (the person looks at it; pressing «Подтвердить импорт» again is the look) - no «Совпадения проверены» until then. */
+  holdOpen: boolean;
   applied: AppliedAction | null;
   /** «К следующему»: the row to bring into view (a new object = a new request). */
   jump: { row: number } | null;
@@ -345,9 +351,9 @@ export function MatchesSection({ review, situations, answers, editing, dirty, ap
   const folded = groups.find((group) => group.key === SITUATION_ALREADY_HERE);
   const listed = groups.filter((group) => group !== folded);
   const listedRows = listed.reduce((n, group) => n + group.rows.length, 0);
-  const left = requiredRows(review).length;
+  const left = leftRows(review, stale).length;
   const allDone = listedRows > 0 && left === 0;
-  const collapsed = allDone && !reopened && !applied && editing.size === 0 && dirty.size === 0;
+  const collapsed = allDone && !reopened && !applied && editing.size === 0 && stale.size === 0 && !holdOpen;
   const focusInside = useRef(false);
   const checkedEdit = useRef<HTMLButtonElement>(null);
 
@@ -372,7 +378,7 @@ export function MatchesSection({ review, situations, answers, editing, dirty, ap
     el.querySelector<HTMLElement>(focusables)?.focus({ preventScroll: true });
   }, [target]);
 
-  const handlers: RowHandlers = { answers, editing, dirty, onWho, onSecond, onEdit };
+  const handlers: RowHandlers = { answers, editing, stale, onWho, onSecond, onEdit };
   if (groups.length === 0) return null;
   return (
     <section
@@ -386,11 +392,11 @@ export function MatchesSection({ review, situations, answers, editing, dirty, ap
       {listedRows > 0 && (collapsed ? (
         <div data-testid="import-matches-checked" className="flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-3 py-1 text-sm leading-5 text-slate-800">
           <span className="min-w-0">{MATCHES_CHECKED}: {listedRows}</span>
-          <Button ref={checkedEdit} type="button" variant="ghost" size="md" className="-mr-2 min-h-11 max-md:min-h-11 shrink-0 text-primary-700" onClick={() => setReopened(true)}>{MATCH_EDIT}</Button>
+          <Button ref={checkedEdit} type="button" variant="ghost" size="md" className="-mr-2 min-h-11 max-md:min-h-11 shrink-0 font-medium text-primary-700" onClick={() => setReopened(true)}>{MATCH_EDIT}</Button>
         </div>
       ) : (
         <>
-          <h4 id={heading} className="text-sm font-semibold text-slate-600">{MATCHES_TITLE}</h4>
+          <h4 id={heading} className="text-sm font-normal text-slate-600">{MATCHES_TITLE}</h4>
           {listed.map((group) => (
             <GroupBlock
               key={group.key}

@@ -270,8 +270,10 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
         onDuplicate?.(duplicateNotice(firstSend.current, signature, formatMoney, PAYMENT_WORDS));
         onClose();
       } else if (failure.kind === "reason_required") {
+        firstSend.current = null;               // the refusal wrote nothing: the memory of the «first send» goes (LESSONS 260 п.2)
         setReasonServerError(failure.message);
       } else if (failure.kind === "already_voided") {
+        firstSend.current = null;               // nothing was written under this try (LESSONS 260 п.2)
         // somebody cancelled or corrected it first: said with who and when; the page reads its data again
         setVoidedNote(alreadyVoidedText(cause) ?? failure.message);
       } else {
@@ -305,6 +307,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
           busy={busy}
           why={blocker ?? calculationWhy}
           whyId="payment-blocker"
+          whyStrong
           onCancel={onClose}
         />
       )}
