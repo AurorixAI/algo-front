@@ -116,13 +116,23 @@ function align(sample, base) {
   }
   let text = JSON.stringify(sample);
   for (const [from, to] of map) text = text.split(from).join(to);
-  return JSON.parse(text);
+  const aligned = JSON.parse(text);
+  // 51.1: the same plan = the same `row_key` of a row (the samples are generated apart: each has the keys of its own run); a test that needs a CHANGED row says so (`exact`, or sets the key)
+  for (const row of aligned.review ?? []) { const mine = (base.review ?? []).find((r) => r.row === row.row); if (mine?.row_key !== undefined) row.row_key = mine.row_key; }
+  return aligned;
 }
+
+/** A sample the stand gives AS IT IS (no alignment with the base: its ids, its `row_key` and its `plan_token` are the server's of that state - a plan that changed in the centre). */
+const exact = (sample) => Object.assign(clone(sample), { keepAsIs: true });
 
 /** What the server answers to the preview with `decisions`: the sample `after` returns (with the ids of the base), else the base with the answers reflected. */
 const counted = (base, decisions, after) => {
   const got = decisions && after ? after(decisions, base) : null;
-  return got ? align(clone(got), base) : reflect(base, decisions);
+  if (got?.keepAsIs) { const out = clone(got); delete out.keepAsIs; return out; }
+  if (!got) return reflect(base, decisions);
+  const out = align(clone(got), base);
+  out.plan_token = base.plan_token;       // a recount of the same file in the same centre: the same plan
+  return out;
 };
 
 /** `answer(request)` for `openPage`; `commit(decisions, request, state)` answers the write (default: the server writes and says `ok`). */
@@ -296,4 +306,27 @@ function longNames() {
   return out;
 }
 
-module.exports = { WORDS, secondList, PLACEHOLDER_WORDS, uuidOf, wide, load, read, clone, reflect, align, formField, decisionsOf, counted, server, shortList, longNames, NAMES };
+/**
+ * 51.7: a list of `n` rows of comparison (every row is a card): the row of the sample `s2` repeated with its own name, ids and `row_key`; the first `answeredFirst` rows need no answer (the default of the server is chosen),
+ * the others wait.  The server answers the recounts by `reflect` (the sample words for the answer given).
+ */
+function cardsList(n, { answeredFirst = 0 } = {}) {
+  const s2 = load("preview_s2_matches");
+  const tmpl = s2.review.find((row) => row.row === 2);
+  const rows = Array.from({ length: n }, (_, i) => {
+    const row = clone(tmpl);
+    row.row = 2 + i;
+    row.full_name = `${NAMES[i % NAMES.length]} ${i + 1}`;
+    row.options = [{ ...tmpl.options[0], key: `student:${uuidOf(`C${i}`)}` }, tmpl.options[1]];
+    row.row_key = `card-${i}`;
+    if (i < answeredFirst) { row.chosen = row.options[0].key; row.chosen_by = "default"; row.required = false; }
+    return row;
+  });
+  const out = clone(s2);
+  out.review = rows;
+  out.situations = [{ ...clone(s2.situations.find((one) => one.key === "similar")), count: n, actions: [] }];
+  out.counts = { ...out.counts, students_total: n, students_pending: n - answeredFirst, students_existing: n, students_unchanged: 0, students_enrolled: 0, students_new: 0 };
+  return out;
+}
+
+module.exports = { exact, cardsList, WORDS, secondList, PLACEHOLDER_WORDS, uuidOf, wide, load, read, clone, reflect, align, formField, decisionsOf, counted, server, shortList, longNames, NAMES };

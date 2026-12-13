@@ -460,7 +460,7 @@ function changedServer(base, w, changed, then, hold) {
         const d = Q.decisionsOf(request);
         if (!d) return { json: clone(base) };
         if (refused) { await new Promise((resolve) => setTimeout(resolve, hold)); return { json: then() }; }
-        return { json: [w.A, w.B, w.T, w.X, w.Y].every((r) => d.answers?.[String(r.row)]) ? clone(done) : Q.reflect(base, d) };
+        return { json: [w.A, w.B, w.T, w.X, w.Y].every((r) => d.answers?.[String(r.row)]) ? { ...clone(done), plan_token: base.plan_token } : Q.reflect(base, d) };       // a recount of the same plan: the same token (51.1: another token between two answers is a change in the centre)
       }
       return null;
     },
@@ -479,13 +479,15 @@ function refusing(first, refusal, after) {
   };
 }
 
-test("the refusal QUESTIONS_CHANGED with a changed list: the answer whose option is gone and the second answer of a row that has no second step any more are dropped, the others stay", async () => {
+test("the refusal QUESTIONS_CHANGED with a changed list (51.1): the rows whose `row_key` changed - the one whose option is gone and the one whose second step is gone - lose their answers WHOLE, the rows of the same key stay", async () => {
   const base = S2();
   const w = W(base);
   const changed = Q.align(CHANGED(), base);
   const rowB = changed.review.find((r) => r.row === w.B.row);
   const goneKey = w.B.options[1].key;
   rowB.options = rowB.options.filter((o) => o.key !== goneKey);
+  rowB.row_key = "another-classification-of-B";                                         // the server counts the row otherwise now
+  changed.review.find((r) => r.row === w.A.row).row_key = "another-classification-of-A";
   const second = Q.align(S3(), base).review.find((r) => r.row === w.A.row).second;
   // the plan as the server counts it: «Это он» opens the second step of the first row, the rest follows the answers
   const run = refusing(base, changed, (d, b) => {
@@ -505,7 +507,7 @@ test("the refusal QUESTIONS_CHANGED with a changed list: the answer whose option
   await page.waitForSelector('[data-testid="import-changed"]');
   await settle(page);
   const skip = SKIP_SHORT(w);
-  assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.A.row]: { who: w.A.options[0].key, second_group: null }, [w.T.row]: { who: "new", second_group: null }, ...skip }, "the row lost its option and the first row its second step: both parts go");
+  assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.T.row]: { who: "new", second_group: null }, ...skip }, "the two rows the server counts otherwise lose the whole answer; the others stay");
   assert.deepEqual(await page.locator('[data-testid="import-match"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-row")))), [w.A.row, w.B.row, w.T.row], "the list is the server's");
   assert.equal(await COMMIT_BUTTON(page).isDisabled(), true);
 });

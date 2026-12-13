@@ -54,7 +54,7 @@ test("the result after a write the server accepted: the rows are added, unchange
   assert.deepEqual(out(0, 0, 3), { tone: "warning", title: "Никто не добавлен", sub: "Не добавлено: 3" });
   assert.deepEqual(R.importOutcome({ added: 20, unchanged: 4, skipped: 0, failed: 0, openings: 0, total: 24 }), { tone: "success", title: "Готово: добавлено 20", sub: "Уже в своих группах: 4" });
   assert.equal("pending" in R.importOutcomeInput({ students_total: 9, students_enrolled: 2, students_unchanged: 3, students_skipped: 4, students_failed: 1, openings: 7 }), false, "the result has no waiting rows");
-  assert.doesNotMatch(read("src/lib/import-report.ts"), /ждут ответа|pending|importCountsBalance|isInformational/, "the dead branches and helpers are gone");
+  assert.doesNotMatch(read("src/lib/import-report.ts"), /ждут ответа|(?<!students_)pending|importCountsBalance|isInformational/, "the dead branches and helpers are gone (the counter `students_pending` of the server is read by `nothingToWrite`, 51.2)");
 });
 
 // the rows of the plan of the sample «s2» (the ids of the students are the sample's: they are generated apart, none is written here)
@@ -110,15 +110,25 @@ test("the ready actions: the map of the server goes in AS IT IS (nothing is work
   }
 });
 
-test("pruneByOptions: after a refusal with a NEW list the answers whose options are still there stay; `reconcile` is gone - what the server shows as chosen never overwrites an answer of the person", () => {
+test("dropChanged (51.1): an answer stays only while the `row_key` of its row is the one it was given on; a changed row, a row gone from the list and the answer «Новый ученик» of a changed row all go; `reconcile` and `pruneByOptions` are gone - what the server shows as chosen never overwrites an answer of the person", () => {
   assert.equal(C.reconcile, undefined);
-  assert.doesNotMatch(code(read("src/components/import/import-modal.tsx")), /reconcile/);
+  assert.equal(C.pruneByOptions, undefined, "the old rule «keep the answer when its key is among the options» is deleted: «new» is always among them");
+  assert.doesNotMatch(code(read("src/components/import/import-modal.tsx")), /reconcile|pruneByOptions/);
   const changed = v("commit_questions_changed");
-  const c1 = changed.review.find((r) => r.situation === "similar" && r.options.length === 2);
-  const c3 = changed.review.find((r) => r.situation === "similar" && r.options.length === 3);
-  const c4 = changed.review.find((r) => r.view === "short");
-  const pruned = C.pruneByOptions(changed.review, { [c1.row]: { who: c1.options[0].key, second_group: "add:GONE" }, [c3.row]: { who: "student:GONE", second_group: null }, [c4.row]: { who: null, second_group: c4.second.options[0].key }, 98: { who: "new", second_group: null } });
-  assert.deepEqual(pruned, { [c1.row]: { who: c1.options[0].key, second_group: null }, [c4.row]: { who: null, second_group: c4.second.options[0].key } }, "the second answer of a row that has no second step and the unfit ones go");
+  const [r1, r2, r3, r4] = changed.review;
+  const answeredAt = { ...C.rowKeysOf(changed.review), [r2.row]: "the-key-it-was-given-on", [r3.row]: "other" };
+  const answers = {
+    [r1.row]: { who: r1.options[0].key, second_group: null },
+    [r2.row]: { who: "new", second_group: null },
+    [r3.row]: { who: "student:x", second_group: null },
+    [r4.row]: { who: null, second_group: "skip" },
+    98: { who: "new", second_group: null },
+  };
+  const out = C.dropChanged(answers, answeredAt, changed.review);
+  assert.deepEqual(Object.keys(out.answers).map(Number).sort((a, b) => a - b), [r1.row, r4.row].sort((a, b) => a - b), "the unchanged rows stay as they are");
+  assert.deepEqual(out.dropped.map(Number).sort((a, b) => a - b), [r2.row, r3.row, 98].sort((a, b) => a - b), "changed key (the answer «new» too), changed key, row gone from the list");
+  assert.deepEqual(C.dropChanged(answers, {}, changed.review).answers, {}, "no list the answers were given on: nothing is trusted");
+  assert.deepEqual(C.dropChanged({}, answeredAt, changed.review), { answers: {}, dropped: [] });
 });
 
 test("shownWho / shownSecond: the answer just given, else what the server put (its default too)", () => {
