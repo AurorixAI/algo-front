@@ -42,9 +42,9 @@ export function importOutcomeInput(counts: ImportCountsB): ImportOutcomeInput {
   };
 }
 
-/** SPEC 45.2: a repeated look at the file finds nothing to write - no student to add, no new teacher, no new group (the counts are the server's; the window then says «всё уже записано»). */
-export const nothingToWrite = (counts: Pick<ImportCountsB, "students_enrolled" | "teachers_new" | "groups_new">): boolean =>
-  counts.students_enrolled === 0 && (counts.teachers_new ?? 0) === 0 && (counts.groups_new ?? 0) === 0;
+/** SPEC 45.2 / 51.2: a repeated look at the file finds nothing to write - no student to add, no new teacher, no new group, no row that still waits for an answer (the counts are the server's; the window then says «всё уже записано»). */
+export const nothingToWrite = (counts: Pick<ImportCountsB, "students_enrolled" | "teachers_new" | "groups_new"> & { students_pending?: number }): boolean =>
+  counts.students_enrolled === 0 && (counts.teachers_new ?? 0) === 0 && (counts.groups_new ?? 0) === 0 && (counts.students_pending ?? 0) === 0;
 
 /**
  * The state of the result window: the tone, the title and the second line (the table of the spec 13.1; `total = added + unchanged + skipped`).

@@ -233,7 +233,10 @@ export default function ExamHubPage() {
   const [exam, setExam] = useState<ExamDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [notFound, setNotFound] = useState(false);                 // 404: say so once and why; other failures keep their own text
+  const [notFound, setNotFound] = useState(false);
+  /** The server was busy (503): the same failure as in the library offers «Повторить»; 403 / 404 do not (repeating cannot fix them). */
+  const [loadBusy, setLoadBusy] = useState(false);
+  const [retryingLoad, setRetryingLoad] = useState(false);                 // 404: say so once and why; other failures keep their own text
   const { showToast, toastNode } = useToast();
 
   // The print PDF buttons fire and forget: a refusal (or a session that could not be renewed) must be seen.
@@ -317,11 +320,21 @@ export default function ExamHubPage() {
     } catch (err: any) {
       console.error("Failed to load exam:", err);
       setNotFound(err?.status === 404);
+      setLoadBusy(err?.status === 503);
       setError(err.message || "Не удалось загрузить экзамен");
       return null;
     } finally {
       setLoading(false);
     }
+  };
+
+  /** «Повторить» of the block «Не удалось открыть экзамен»: the same load again. */
+  const retryLoad = async () => {
+    setRetryingLoad(true);
+    try {
+      // the block stays while the load is on; it goes only when the exam came
+      if (await fetchExam()) { setError(null); setNotFound(false); setLoadBusy(false); }
+    } finally { setRetryingLoad(false); }
   };
 
   useEffect(() => {
@@ -855,6 +868,11 @@ export default function ExamHubPage() {
           <AlertTriangle className="w-10 h-10 text-amber-500 mx-auto" />
           <h2 className="text-xl font-bold text-slate-900">{notFound || !error ? "Экзамен не найден" : "Не удалось открыть экзамен"}</h2>
           <p className="text-slate-500">{notFound || !error ? "Возможно, его удалили или ссылка устарела." : error}</p>
+          {loadBusy && !notFound && (
+            <Button variant="secondary" onClick={retryLoad} disabled={retryingLoad} icon={<RefreshCw className={`h-4 w-4 ${retryingLoad ? "animate-spin" : ""}`} />}>
+              {retryingLoad ? "Обновляем…" : "Повторить"}
+            </Button>
+          )}
           <Link href={backHref} className="inline-block pt-2">
             <Button variant="secondary" icon={<ArrowLeft className="w-4 h-4" />}>
               {backLabel}

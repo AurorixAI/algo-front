@@ -405,6 +405,8 @@ export interface ImportReviewRow {
   situation_title: string;
   summary: string;
   result: string;
+  /** SPEC 51.1: the fingerprint of the row's classification (the rule, the candidates and their state, the default): another key = the server counts the row otherwise now, an answer given before is not valid. */
+  row_key?: string;
 }
 
 /** The answer of the person to ONE row (`who`: a key of `options`; `second_group`: a key of `second.options`). */

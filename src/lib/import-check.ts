@@ -2,7 +2,7 @@
  * ALGO-80 step 5 (SPEC 30, 33, 34.5, 34.9): the list «Проверьте совпадения» of the import window.  Pure: no React, no network.
  *  - the answers of the person are kept by row (`{who, second_group}`) and sent as the form field `decisions` = `{plan_token, answers}`;
  *  - the server counts the whole plan again with them: the counters, the list, the groups, the words and the ready maps of the actions «Для всех N» come from its answer - nothing is added up here (LESSONS 143, 259);
- *  - what is done here: put an answer (or a ready map of the server) in, give the former answers back («Отменить»), drop an answer the server does not accept.
+ *  - what is done here: put an answer (or a ready map of the server) in, give the former answers back («Отменить»), drop an answer whose row the server counts otherwise now (`row_key`, SPEC 51.1).
  */
 import type { ImportReviewAnswer, ImportReviewRow, ImportSituation, ImportSituationAction } from "./ops-b-types";
 
@@ -69,19 +69,26 @@ export function undoAction(answers: ImportAnswers, former: FormerAnswers): Impor
   return next;
 }
 
-/** After a refusal that brought a NEW list (the data changed, an answer did not fit): the answers of the rows whose options are still the same stay, the others go. */
-export function pruneByOptions(review: ImportReviewRow[], answers: ImportAnswers): ImportAnswers {
-  const next: ImportAnswers = {};
-  for (const row of review) {
-    const mine = answers[keyOf(row.row)];
-    if (!mine) continue;
-    const kept: ImportReviewAnswer = {
-      who: mine.who != null && row.options.some((option) => option.key === mine.who) ? mine.who : null,
-      second_group: mine.second_group != null && (row.second?.options ?? []).some((option) => option.key === mine.second_group) ? mine.second_group : null,
-    };
-    if (!empty(kept)) next[keyOf(row.row)] = kept;
+/** SPEC 51.1: the fingerprint of every row of a list the server counted (`row_key`: the rule, the candidates and their state, the default); a row without one has the empty key. */
+export const rowKeysOf = (review: ImportReviewRow[] | undefined): Record<string, string> => {
+  const keys: Record<string, string> = {};
+  for (const row of review ?? []) keys[keyOf(row.row)] = row.row_key ?? "";
+  return keys;
+};
+
+/**
+ * SPEC 51.1: an answer of the person is an answer to the row AS THE SERVER SHOWED IT.  When the server counts again (a recount, a look at the file after a cut line, a refusal of the write) the answers of the rows whose `row_key`
+ * is not the one they were given at - or that are not in the list any more - are DROPPED: the answer «Новый ученик» is always a valid key, so it would survive a write of a neighbour (or the person's own write whose answer was lost)
+ * and add the same student twice.  `answeredAt` = the keys of the list the answers were given on (the last list the screen took).
+ */
+export function dropChanged(answers: ImportAnswers, answeredAt: Record<string, string>, review: ImportReviewRow[] | undefined): { answers: ImportAnswers; dropped: string[] } {
+  const now = rowKeysOf(review);
+  const kept: ImportAnswers = {};
+  const dropped: string[] = [];
+  for (const [row, answer] of Object.entries(answers)) {
+    if (row in now && row in answeredAt && now[row] === answeredAt[row]) kept[row] = answer; else dropped.push(row);
   }
-  return next;
+  return { answers: kept, dropped };
 }
 
 /** What the row shows as chosen: the answer just given, else what the server put (its answer or its default). */
@@ -120,12 +127,14 @@ const effective = (row: ImportReviewRow, answer: ImportReviewAnswer | undefined)
  * SPEC 41.3: a ready action stands over its group only when it saves presses AND does something: its map covers MASS_MIN_ROWS rows and more, and applying it changes the answer of at least one row
  * (the map is not already contained in the answers on the screen, with the defaults of the server).  One rule for every action - no case by the key of a situation.
  */
-export function massActions(actions: ImportSituationAction[], review: ImportReviewRow[] = [], answers: ImportAnswers = {}): ImportSituationAction[] {
+export function massActions(actions: ImportSituationAction[], review: ImportReviewRow[] | ReadonlyMap<string, ImportReviewRow> = [], answers: ImportAnswers = {}): ImportSituationAction[] {
+  // 51.7: ONE dictionary of the rows by number (a search in the list for every row of every map was O(n^2) on 2000 rows)
+  const byRow = review instanceof Map ? review : new Map((review as ImportReviewRow[]).map((one) => [keyOf(one.row), one] as const));
   return actions.filter((action) => {
     const rows = Object.entries(action.answers);
     if (rows.length < MASS_MIN_ROWS) return false;
     return rows.some(([key, wanted]) => {
-      const row = review.find((one) => keyOf(one.row) === key);
+      const row = byRow.get(key);
       return !row || effective(row, wanted) !== effective(row, answers[key]);
     });
   });
@@ -133,10 +142,12 @@ export function massActions(actions: ImportSituationAction[], review: ImportRevi
 
 /** The groups of the list in the order of the server; a row whose situation the server did not name goes to a group of its own title. */
 export function groupRows(review: ImportReviewRow[], situations: ImportSituation[] | undefined, answers: ImportAnswers = {}): ImportGroup[] {
-  const groups: ImportGroup[] = (situations ?? []).map((one) => ({ key: one.key, title: one.title, note: one.note, count: one.count, actions: massActions(one.actions ?? [], review, answers), rows: [] }));
+  const byRow = new Map(review.map((row) => [keyOf(row.row), row] as const));
+  const groups: ImportGroup[] = (situations ?? []).map((one) => ({ key: one.key, title: one.title, note: one.note, count: one.count, actions: massActions(one.actions ?? [], byRow, answers), rows: [] }));
+  const byKey = new Map(groups.map((group) => [group.key, group] as const));
   for (const row of review) {
-    let group = groups.find((one) => one.key === row.situation);
-    if (!group) { group = { key: row.situation, title: row.situation_title, note: "", count: 0, actions: [], rows: [] }; groups.push(group); }
+    let group = byKey.get(row.situation);
+    if (!group) { group = { key: row.situation, title: row.situation_title, note: "", count: 0, actions: [], rows: [] }; groups.push(group); byKey.set(row.situation, group); }
     group.rows.push(row);
   }
   for (const group of groups) if (group.count === 0) group.count = group.rows.length;

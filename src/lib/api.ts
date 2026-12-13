@@ -2262,7 +2262,7 @@ export const orgApi = {
   },
   /** `decisions`: the answers of the person (the form field `decisions`, JSON: `lib/import-questions.ts`); the server counts the whole plan again with them. `signal` drops a stale request. */
   importPreview: (file: File, decisions?: string, signal?: AbortSignal) => uploadImport<ImportPreviewResult>("/auth/org/import/preview", file, decisions, signal),
-  importCommit: (file: File, decisions?: string) => uploadImport<ImportCommitResult>("/auth/org/import/commit", file, decisions),
+  importCommit: (file: File, decisions?: string) => uploadImport<ImportCommitResult>("/auth/org/import/commit", file, decisions, undefined, IMPORT_COMMIT_LIMIT_MS),
 };
 
 // ── Import types + multipart helper ─────────────────────────────────────────
@@ -2308,6 +2308,8 @@ export interface ImportPreviewResult {
   review?: ImportReviewRow[];
   situations?: ImportSituation[];
   plan_token?: string;
+  /** SPEC 51.2: a write of this centre is on right now (the plan shown may be half of the picture). */
+  import_running?: boolean;
 }
 
 export interface TeacherCredential {
@@ -2404,10 +2406,27 @@ async function deleteAuthed(endpoint: string, fallback: string): Promise<void> {
 /** The sentence for an import the server refused without a text of its own (a 422 «Field required», a gateway page). */
 export const IMPORT_FILE_FALLBACK = "Не удалось обработать файл. Проверьте, что это наш шаблон .xlsx, и загрузите его снова.";
 
-async function uploadImport<T>(endpoint: string, file: File, decisions?: string, signal?: AbortSignal): Promise<T> {
+/**
+ * The write of an import may take long (up to 2000 rows; the proxy waits 120 s for `/auth/org/import/`): the screen waits a little longer (125 s) and then treats the missing answer as a cut line
+ * (status 0: «Связь прервалась. Запись могла пройти — проверяем файл ещё раз»).  Before this the call had no limit of its own (only the proxy's).
+ */
+export const IMPORT_COMMIT_LIMIT_MS = 125_000;
+
+async function uploadImport<T>(endpoint: string, file: File, decisions?: string, signal?: AbortSignal, limitMs?: number): Promise<T> {
   const form = new FormData();
   form.append("file", file);
   if (decisions) form.append("decisions", decisions);
+  // a plain timer (not AbortSignal.timeout) so that the limit follows the clock of the page
+  const controller = limitMs ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), limitMs) : null;
+  try {
+    return await uploadImportBody<T>(endpoint, form, controller?.signal ?? signal);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function uploadImportBody<T>(endpoint: string, form: FormData, signal?: AbortSignal): Promise<T> {
   // No Content-Type header — the browser sets the multipart boundary itself.
   const res = await fetchAuthed(`${AUTH_API_V1}${endpoint}`, {
     method: "POST",

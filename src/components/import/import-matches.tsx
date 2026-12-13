@@ -66,6 +66,8 @@ function GroupName({ name }: { name: string }) {
 /** Short rows shown at once; the rest is behind «Ещё N». */
 const SHORT_SHOWN = 6;
 const FOLD_SHOWN = 3;
+/** 51.7: cards of comparison of a group come in portions of this many (2000 open cards made the window heavy); «Ещё N» opens the next portion. */
+export const CARDS_PORTION = 50;
 
 /** What the person did to a group by a ready action: shown as ONE line over its rows with «Отменить». */
 /** `resultText`: the server's words about what the action did (`result_text`); without them the line says «Применено: «подпись»». */
@@ -247,13 +249,16 @@ interface RowHandlers {
   onEdit: (row: number) => void;
 }
 
-function GroupBlock({ group, handlers, applied, checking, expanded, onExpand, onAction, onUndo }: {
+function GroupBlock({ group, handlers, applied, checking, expanded, onExpand, cardLimit, onMoreCards, onAction, onUndo }: {
   group: ImportGroup;
   checking: boolean;
   handlers: RowHandlers;
   applied: AppliedAction | null;
   expanded: boolean;
   onExpand: () => void;
+  /** How many cards of comparison of the group are drawn (a multiple of CARDS_PORTION). */
+  cardLimit: number;
+  onMoreCards: () => void;
   onAction: (group: ImportGroup, action: ImportSituationAction) => void;
   onUndo: () => void;
 }) {
@@ -265,6 +270,8 @@ function GroupBlock({ group, handlers, applied, checking, expanded, onExpand, on
     const last = blocks[blocks.length - 1];
     if (last && last.short === short) last.rows.push(row); else blocks.push({ short, rows: [row] });
   }
+  let cardsLeft = cardLimit;      // the cards still allowed to be drawn: the blocks of cards of the group share one budget
+  const cardsTotal = group.rows.reduce((n, row) => n + (row.view === "short" ? 0 : 1), 0);
   return (
     <section data-testid="import-group" data-situation={group.key} aria-labelledby={heading} className="space-y-2">
       <div>
@@ -281,9 +288,13 @@ function GroupBlock({ group, handlers, applied, checking, expanded, onExpand, on
       {group.actions.length > 0 && <GroupActions title={group.title} actions={group.actions} checking={checking} onAction={(action) => onAction(group, action)} />}
       {blocks.map((block, index) => {
         if (!block.short) {
+          const drawn = block.rows.slice(0, Math.max(cardsLeft, 0));
+          cardsLeft -= drawn.length;
+          const lastBlock = blocks.slice(index + 1).every((one) => one.short);
+          const rest = cardsTotal - Math.min(cardsTotal, cardLimit);
           return (
             <div key={index} className="space-y-3">
-              {block.rows.map((row) => (
+              {drawn.map((row) => (
                 <CompareRow
                   key={row.row}
                   row={row}
@@ -296,6 +307,7 @@ function GroupBlock({ group, handlers, applied, checking, expanded, onExpand, on
                   onEdit={() => handlers.onEdit(row.row)}
                 />
               ))}
+              {lastBlock && rest > 0 && <MoreButton n={Math.min(CARDS_PORTION, rest)} what={group.title} onClick={onMoreCards} />}
             </div>
           );
         }
@@ -384,6 +396,8 @@ export function MatchesSection({ review, situations, answers, editing, stale, co
   const heading = useId();
   const root = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  /** 51.7: how many cards of each group are drawn (the group key -> a multiple of the portion). */
+  const [cardLimits, setCardLimits] = useState<Readonly<Record<string, number>>>({});
   const [reopened, setReopened] = useState(false);
   const groups = groupRows(review, situations, answers);
   const folded = groups.find((group) => group.key === SITUATION_ALREADY_HERE);
@@ -405,7 +419,13 @@ export function MatchesSection({ review, situations, answers, editing, stale, co
   useEffect(() => {
     if (!jump) return;
     const found = review.find((row) => row.row === jump.row);
-    if (found) setExpanded((now) => (now.has(found.situation) ? now : new Set(now).add(found.situation)));
+    if (found && found.view === "short") setExpanded((now) => (now.has(found.situation) ? now : new Set(now).add(found.situation)));
+    if (found && found.view !== "short") {
+      // 51.7: the portion of cards that holds the row opens (the portions before it too: they are one list)
+      const place = review.filter((row) => row.situation === found.situation && row.view !== "short").findIndex((row) => row.row === found.row);
+      const need = (Math.floor(place / CARDS_PORTION) + 1) * CARDS_PORTION;
+      setCardLimits((now) => ((now[found.situation] ?? CARDS_PORTION) >= need ? now : { ...now, [found.situation]: need }));
+    }
     setTarget(jump.row);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new request only
   }, [jump]);
@@ -446,6 +466,8 @@ export function MatchesSection({ review, situations, answers, editing, stale, co
               checking={counting || stale.size > 0}
               expanded={expanded.has(group.key)}
               onExpand={() => setExpanded((now) => new Set(now).add(group.key))}
+              cardLimit={cardLimits[group.key] ?? CARDS_PORTION}
+              onMoreCards={() => setCardLimits((now) => ({ ...now, [group.key]: (now[group.key] ?? CARDS_PORTION) + CARDS_PORTION }))}
               onAction={onAction}
               onUndo={onUndo}
             />

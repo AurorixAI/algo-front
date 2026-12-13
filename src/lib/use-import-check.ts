@@ -51,7 +51,8 @@ export function useImportCheck(onResult: (res: ImportPreviewResult, snapshot: Ch
         const res = await orgApi.importPreview(snapshot.file, buildDecisions(snapshot.planToken, snapshot.answers), controller.signal);
         if (mine !== seq.current) return;
         handler.current(res, snapshot);
-        setCounting(false);
+        // the handler may have asked for the NEXT count (51.1: an answer was dropped): then `counting` stays on
+        if (mine === seq.current) setCounting(false);
       } catch (e: any) {
         if (mine !== seq.current) return;
         setError(importErrorText(e, COUNT_FAILED));
