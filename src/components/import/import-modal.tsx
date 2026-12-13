@@ -102,6 +102,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   /** «К следующему»: the row to bring into view (a new object = a new request). */
   const [jump, setJump] = useState<{ row: number } | null>(null);
   // SPEC 51.1: the answers as the screen holds them right now, the keys of the rows the answers were given on (the last list taken from the server) and its token
+  const commitLineKind = useRef<CommitLine["kind"] | null>(null);
   const answersNow = useRef<ImportAnswers>({});
   const answeredAt = useRef<Record<string, string>>({});
   const tokenNow = useRef<string | undefined>(undefined);
@@ -111,7 +112,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     else if (taken.changed) setChangedLine((line) => line ?? PLAN_CHANGED);
     if (taken.dropped) recount(0, { planToken: res.plan_token, answers: taken.kept });
     // a write that got no answer: the file looked at again again - when the new count finds nothing left, everything is written
-    else setCommitLine((line) => (line?.kind === "lost-checked" && res.ok && nothingToWrite(res.counts) ? { kind: "lost-done", text: WRITE_LOST_DONE } : line));
+    else if (commitLineKind.current === "lost-checked" && res.ok && nothingToWrite(res.counts)) { setCommitLine({ kind: "lost-done", text: WRITE_LOST_DONE }); setChangedLine(null); }
   });
   const closing = useRef(false);
   // On a phone the step takes the whole screen: a new error is scrolled into view so the footer never hides it (R3 #8)
@@ -129,6 +130,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   }, [open]);
 
   answersNow.current = answers;
+  commitLineKind.current = commitLine?.kind ?? null;
   const errorCount = preview ? fileIssues(preview.issues).filter((i) => i.level === "error").length : 0;
   const stale = staleRows(preview?.review, answers, counted);
   const unanswered = preview?.ok ? leftRows(preview.review, stale).length : 0;
@@ -323,7 +325,12 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
         const again = await runPreview();
         // SPEC 45.2: the second state of the line - the file is looked at again; nothing left to add = everything is written (the counts are the server's)
         // 51.1 / 51.2: «всё уже записано» only when nothing waits for an answer and no answer of ours was dropped (then the count that follows tells)
-        if (again?.ok) setCommitLine(!again.dropped && nothingToWrite(again.counts) ? { kind: "lost-done", text: WRITE_LOST_DONE } : { kind: "lost-checked", text: WRITE_LOST_CHECKED });
+        if (again?.ok) {
+          const done = !again.dropped && nothingToWrite(again.counts);
+          setCommitLine(done ? { kind: "lost-done", text: WRITE_LOST_DONE } : { kind: "lost-checked", text: WRITE_LOST_CHECKED });
+          // everything is written: the centre changed by our own write - no «данные изменились» next to «всё уже записано»
+          if (done) setChangedLine(null);
+        }
         else setCommitLine(null);
         return;
       } else {
