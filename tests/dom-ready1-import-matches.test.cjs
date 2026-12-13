@@ -50,7 +50,7 @@ const settle = (page) => page.waitForSelector(BUSY, { state: "detached", timeout
 const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** The option whose words are exactly `label` (the answer of the person is a click on its row). */
 const pick = (scope, label) => scope.locator("label").filter({ hasText: new RegExp(`^\\s*${esc(label)}\\s*$`) }).first().click();
-const pickShort = (scope, label) => scope.getByRole("radio", { name: label, exact: true }).click();
+const pickShort = (scope, label) => scope.getByRole("radio", { name: new RegExp(`^${esc(label)}( — |$)`) }).click();
 const counters = async (page) => (await page.locator('[data-testid="import-counters"] li').allInnerTexts()).map(text);
 const shot = async (page, name, width) => { assert.doesNotMatch(await body(page), Q.PLACEHOLDER_WORDS, `${name}-${width}: a raw template of the sample on the screen (39.3)`); if (SHOTS) { await page.mouse.move(0, 0); await page.waitForTimeout(450); await dialog(page).screenshot({ path: `${SHOTS}/${name}-${width}.png` }); } };
 const countersOf = (c) => [`${c.students_enrolled} Будет добавлено`, `${c.students_unchanged} Уже в группах`, `${c.students_skipped} Будет пропущено`, ...(c.students_pending > 0 ? [`${c.students_pending} Нужен ответ`] : [])];
@@ -289,9 +289,12 @@ for (const width of [1280, 375]) {
     const base = Q.read("c3_preview_ok");
     const { page } = await open(base, { width });
     assert.equal(await page.locator('[data-testid="import-matches-checked"]').count(), 0, "the row without a choice is not «checked»: the list stays open and says why the row is not added");
-    assert.equal(await page.locator('[data-testid="import-match"]').count(), 1);
+    assert.equal(await page.locator('[data-testid="import-match"]').count(), 0, "48.1: no card of choice while nothing is needed");
     assert.equal(await page.locator('[data-testid="import-group"]').count(), 1);
-    assert.equal(text(await page.locator('[data-testid="import-result"]').innerText()), base.review[0].result, "the words of the server about the outcome stand on the row");
+    const line = page.locator('[data-testid="import-match-folded"]');
+    assert.equal(text(await line.innerText()), `${base.review[0].full_name} · строка ${base.review[0].row} — ${base.review[0].result} Ответить`, "the row is ONE folded line of the server's words with «Ответить»");
+    await line.getByRole("button", { name: "Ответить" }).click();
+    assert.equal(text(await page.locator('[data-testid="import-result"]').innerText()), base.review[0].result, "opened: the words of the server about the outcome stand on the card");
     assert.equal(await page.locator('[data-testid="import-left"]').count(), 0, "no answer is needed");
     assert.equal(await COMMIT_BUTTON(page).isDisabled(), false);
     await measure(page); await shot(page, "one", width);
@@ -375,9 +378,11 @@ for (const width of [1280, 375]) {
     const lesson = base.review.filter((r) => /идёт урок/.test(r.result));
     assert.deepEqual(lesson.map((r) => r.row), [2, 3]);
     for (const row of lesson) {
-      assert.equal(await card(page, row.row).count(), 1, `row ${row.row} stays in the list`);
+      assert.equal(await folded(page, row.row).count(), 1, `row ${row.row} stays in the list as a folded line (48.1)`);
+      assert.ok(text(await folded(page, row.row).innerText()).includes(row.result), "the words of the server");
+      await folded(page, row.row).getByRole("button", { name: /^Ответить/ }).click();
       assert.equal(text(await card(page, row.row).locator('[data-testid="import-result"]').innerText()), row.result, "the words of the server");
-      assert.equal(await card(page, row.row).locator('input[type="radio"]').count(), row.options.length, "asked as usual: the options are there");
+      assert.equal(await card(page, row.row).locator('input[type="radio"]').count(), row.options.length, "«Ответить» opens the card: the options are there");
     }
     assert.equal(await left(page), "Осталось ответить: 1", "rows 2-3 need no answer; row 7 does");
     assert.deepEqual(await counters(page), countersOf(base.counts));
@@ -728,7 +733,7 @@ test("keyboard: Tab goes to the first option, the arrows move AND choose inside 
   await settle(page);
   assert.equal(await card(page, w.A.row).locator('input[type="radio"]:focus-visible').count(), 1, "the focused option is :focus-visible");
   const [add, skip] = w.X.second.options;
-  await shortRow(page, w.X.row).getByRole("radio", { name: add.label, exact: true }).focus();
+  await shortRow(page, w.X.row).getByRole("radio", { name: new RegExp(`^${esc(add.label)} — `) }).focus();
   await page.keyboard.press("ArrowRight");
   await settle(page);
   assert.deepEqual(decisions(previews(calls).at(-1)).answers[String(w.X.row)], { who: null, second_group: skip.key });
@@ -741,7 +746,7 @@ test("«Изменить» opens the answered card on its place with the focus i
   const { page } = await open(base);
   await page.locator('[data-testid="import-matches-checked"]').getByRole("button", { name: "Изменить" }).click();
   const row = base.review.find((r) => r.view === "compare" && r.situation !== FOLD && r.summary && !r.required);
-  const button = page.getByRole("button", { name: `Изменить: ${row.full_name}, строка ${row.row}` });
+  const button = page.getByRole("button", { name: `Изменить — ${row.full_name}, строка ${row.row}` });
   assert.equal(await button.count(), 1);
   await button.click();
   assert.equal(await card(page, row.row).count(), 1, "the card is open on its place");

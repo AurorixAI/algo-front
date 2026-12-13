@@ -99,19 +99,20 @@ for (const width of [1280, 375]) {
     });
   }
 
-  test(`(${width}) 45.2 the file looked at again has nothing to write (the sample s1 of the repeat): «…всё уже записано», the button is off with that reason, «Закрыть» closes the window`, async () => {
+  test(`(${width}) 45.2 the file looked at again has nothing to write (the sample s1 of the repeat): «…всё уже записано», 48.3: «Закрыть» is the main button of the footer (no «Подтвердить импорт», no reason, nothing but the text in the notice) and closes the window`, async () => {
     const again = Q.load("preview_s1_repeat");
     assert.equal(again.counts.students_enrolled, 0, "the sample: nothing to add");
     const { page } = await open(writeThat({ abort: true }, { again }), { width });
     await page.getByRole("button", { name: COMMIT }).click();
     const line = page.locator('[data-testid="import-commit-lost"]');
     await page.waitForFunction((words) => document.querySelector('[data-testid="import-commit-lost"]')?.textContent.includes(words), "всё уже записано");
-    assert.equal(text(await line.innerText()), `${LOST_DONE} Закрыть`);
-    assert.equal(await page.getByRole("button", { name: COMMIT }).isDisabled(), true);
-    assert.equal(text(await page.locator('[data-testid="import-commit-reason"]').innerText()), "Записывать нечего: всё уже записано", "the reason of the lock is on the screen");
+    assert.equal(text(await line.innerText()), LOST_DONE, "the notice is the text only");
+    assert.equal(await line.locator("button").count(), 0);
+    assert.equal(await page.getByRole("button", { name: COMMIT }).count(), 0, "no disabled «Подтвердить импорт»");
+    assert.equal(await page.locator('[data-testid="import-commit-reason"]').count(), 0, "no reason «Записывать нечего…»");
     assert.ok(await inView(line));
     await shot(page, "commit-connection-lost-done", width);
-    await line.getByRole("button", { name: "Закрыть" }).click();
+    await page.getByRole("button", { name: "Закрыть — файл записан", exact: true }).click();
     assert.equal(await page.evaluate(() => window.__closed === true), true, "the window closes at once - what was to be written is written (no question «Закрыть без записи?»)");
     assert.equal(await page.evaluate(() => window.__imported), 1, "the lists of the centre are refreshed");
   });
@@ -123,6 +124,7 @@ for (const width of [1280, 375]) {
     const line = page.locator('[data-testid="import-commit-busy"]');
     await line.waitFor();
     assert.ok(text(await line.innerText()).startsWith(words.message), "the server's words");
+    assert.equal(await line.getAttribute("data-variant"), "info", "48.4: an informing notice, like the cut line (not the yellow warning)");
     assert.ok(await inView(line));
     assert.deepEqual(order(calls), ["preview", "commit"], "nothing is checked by itself while the other write is on");
     assert.equal(await page.getByRole("button", { name: COMMIT }).isDisabled(), true, "46.4: pressing it again would give the same refusal");

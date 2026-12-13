@@ -72,7 +72,7 @@ for (const width of [1280, 375]) {
       assert.equal(await group.locator('[data-testid="import-actions"] button').count(), 2, "«Отменить» brings the action back");
       // any answer of the person by hand: the line goes, the buttons are back
       await group.getByRole("button", { name: addAll.label }).click(); await settle(page);
-      await page.locator('[data-testid="import-short"][data-row="21"]').getByRole("radio", { name: list.before.review[0].second.options[1].label, exact: true }).click(); await settle(page);
+      await page.locator('[data-testid="import-short"][data-row="21"]').getByRole("radio", { name: new RegExp(`^${list.before.review[0].second.options[1].label}( — |$)`) }).click(); await settle(page);
       assert.equal(await applied.count(), 0, "the line goes at the answer of the person");
       // every row is answered now, so the server's list is checked and folded to «Совпадения проверены»; opened with «Изменить» the group shows its buttons again
       await page.locator('[data-testid="import-matches-checked"]').getByRole("button", { name: "Изменить" }).click();

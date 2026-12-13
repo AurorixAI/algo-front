@@ -46,7 +46,7 @@ const shortRow = (page, row) => page.locator(`[data-testid="import-short"][data-
 const settle = (page) => page.waitForSelector(BUSY, { state: "detached", timeout: 8000 });
 const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const pick = (scope, label) => scope.locator("label").filter({ hasText: new RegExp(`^\\s*${esc(label)}\\s*$`) }).first().click();
-const pickShort = (scope, label) => scope.getByRole("radio", { name: label, exact: true }).click();
+const pickShort = (scope, label) => scope.getByRole("radio", { name: new RegExp(`^${label}( — |$)`) }).click();
 const left = async (page) => (await page.locator('[data-testid="import-left"]').count()) ? text(await page.locator('[data-testid="import-left"] span').innerText()) : null;
 const tile = async (page) => (await page.locator('[data-testid="import-pending"]').count()) ? text(await page.locator('[data-testid="import-pending"] b').innerText()) : null;
 const box = (locator) => locator.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }; });
@@ -122,6 +122,7 @@ test("39.3 the stand puts plausible values in the placeholders of the samples: n
   assert.match(one.review[0].similar[0].text, /добавлен \d\d\.\d\d\.\d{4}$/, "a date, as the server writes it");
   assert.match(one.plan_token, /^[0-9a-f]{64}$/);
   const { page } = await open(one);
+  await page.locator('[data-testid="import-match-folded"]').getByRole("button", { name: /^Ответить/ }).click();   // 48.1: the row that needs no answer is folded; its card holds the date
   const t = await body(page);
   assert.doesNotMatch(t, Q.PLACEHOLDER_WORDS);
   assert.match(t, /добавлен \d\d\.\d\d\.\d{4}/);
