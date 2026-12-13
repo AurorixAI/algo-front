@@ -3,7 +3,12 @@
 import { Notice } from "@/components/ui/notice";
 import { STALE_WINDOW_TEXT } from "@/lib/use-transfer-stale";
 
-/** The calm sentence above the numbers of a window of money after a 409 `BALANCE_CHANGED`: the numbers below are the new ones, nothing was written. */
-export function StaleNotice() {
-  return <Notice variant="info" compact testId="balance-stale">{STALE_WINDOW_TEXT}</Notice>;
+/** The calm sentence above the numbers of a window of money after a 409 `BALANCE_CHANGED`: the numbers below are the new ones, nothing was written.  `detail`: the sentence of the server («Сумма изменилась — обновите: было …, сейчас …»), as it came. */
+export function StaleNotice({ detail }: { detail?: string | null }) {
+  return (
+    <Notice variant="info" compact testId="balance-stale">
+      {STALE_WINDOW_TEXT}
+      {detail ? <span className="mt-1 block font-medium" data-testid="balance-stale-detail">{detail}</span> : null}
+    </Notice>
+  );
 }

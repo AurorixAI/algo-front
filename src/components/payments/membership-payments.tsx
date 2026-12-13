@@ -198,6 +198,7 @@ export function MembershipPayments({ row, heading, studentName, periodMode, paym
         onClose={() => setForm(null)}
         onSaved={onSaved}
         onDuplicate={(notice) => { onNotify(notice.text); void refreshSummary(true); }}
+        onStale={() => { void refreshSummary(true, { fresh: true }); }}
       />
     </div>
   );

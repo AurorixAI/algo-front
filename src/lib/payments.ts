@@ -467,6 +467,12 @@ export interface PaymentCreate {
   note?: string;
 }
 
+/** ALGO-82: the pair the window SHOWED (`due.unpaid`, `due.advance` of its calculation): a new payment is checked against it under the lock (409 `BALANCE_CHANGED`).  Only a new payment sends it. */
+export interface SeenNumbers {
+  expected_unpaid: number;
+  expected_advance: number;
+}
+
 /** Where the money of a saved payment went (the answer to a create / replace). */
 export interface AllocationSummary {
   items: Allocation[];

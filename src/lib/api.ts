@@ -52,6 +52,7 @@ import type {
 import type {
   MembershipPaymentRow,
   PaymentCreate,
+  SeenNumbers,
   PaymentFileOut,
   PaymentOut,
   PaymentPreview,
@@ -1967,7 +1968,7 @@ export const orgApi = {
   listMembershipPayments: (membershipId: string, includeVoided = true) =>
     api<PaymentOut[]>(`/auth/org/memberships/${encodePathId(membershipId)}/payments?include_voided=${includeVoided}`),
   /** `Idempotency-Key`: one per opening of the dialog, so a double click or a retry cannot enter the money twice (409 `DUPLICATE_PAYMENT`). */
-  createPayment: (membershipId: string, data: PaymentCreate & { confirmDebts?: ConfirmDebt[] }, idempotencyKey?: string) =>
+  createPayment: (membershipId: string, data: PaymentCreate & Partial<SeenNumbers> & { confirmDebts?: ConfirmDebt[] }, idempotencyKey?: string) =>
     api<PaymentSaveResult>(`/auth/org/memberships/${encodePathId(membershipId)}/payments`, {
       method: "POST", body: data, headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
     }).then(normalizeSaveResult),

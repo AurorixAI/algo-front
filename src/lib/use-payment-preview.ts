@@ -88,16 +88,18 @@ export function startPreviewRun(run: PreviewRun, timeoutMs: number = PREVIEW_TIM
  * Debounced, race-safe «что закроет».  Every change of the query cancels the pending request and drops the answer of
  * the one in flight, so a slow answer for an old amount can never overwrite a newer one.  `onPreview` runs once per
  * accepted answer, with the closure of the latest render.  The first request after `enabled` turns on goes out at once;
- * later ones wait for the debounce, unless `immediate.current` is set (the dialog just wrote the suggested amount).
+ * later ones wait for the debounce, unless `immediate.current` is set (the dialog just wrote the suggested amount).  A change of `reload` asks the same query again at once.
  */
 export function usePaymentPreview(input: {
   enabled: boolean;
   membershipId: string | null;
   query: PreviewQuery | null;
   immediate?: MutableRefObject<boolean>;
+  /** ALGO-82: a number that grows when the same query must be asked AGAIN (the server refused a write because the numbers had changed): the effect runs once more for the same key. */
+  reload?: number;
   onPreview?: (preview: PaymentPreview, key: string) => void;
 }): PaymentPreviewState {
-  const { enabled, membershipId, query } = input;
+  const { enabled, membershipId, query, reload = 0 } = input;
   const key = previewKey(query);
   const [state, setState] = useState<PaymentPreviewState>(IDLE);
   const sequence = useRef(createRequestSequence());
@@ -139,7 +141,7 @@ export function usePaymentPreview(input: {
       },
       onFailed: (message, refused) => setState((previous) => ({ ...previous, loading: false, error: message, refused: refused === true })),
     });
-  }, [enabled, membershipId, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [enabled, membershipId, key, reload]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return state;
 }

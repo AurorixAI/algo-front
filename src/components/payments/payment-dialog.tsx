@@ -16,8 +16,10 @@ import {
   type PaymentPreview,
   type PaymentSaveResult,
   type PaymentWarning,
+  type SeenNumbers,
 } from "@/lib/payments";
 import {
+  balanceChangeOf,
   buildPaymentPayload,
   dueBlock,
   alreadyVoidedText,
@@ -33,6 +35,7 @@ import {
 } from "@/lib/payments-ledger";
 import { ReasonField, reasonFieldError } from "@/components/money/reason-field";
 import { Notice } from "@/components/ui/notice";
+import { StaleNotice } from "@/components/money/stale-notice";
 import { PaymentRepeatedNote } from "./payment-repeated-note";
 import { newIdempotencyKey } from "@/lib/idempotency-key";
 import {
@@ -49,6 +52,7 @@ import {
 } from "@/lib/payment-plan";
 import { isLeftDebtOnly, LEFT_DEBT_ONLY_TEXT, leftCapApplies, leftPaymentProblem } from "@/lib/payments-logica";
 import { previewKey, usePaymentPreview } from "@/lib/use-payment-preview";
+import { useStaleRefresh } from "@/lib/use-stale-refresh";
 import { useReplaceEffects } from "@/lib/use-replace-effects";
 import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
 import { IssuedDebtSection } from "@/components/money/issued-debt-block";
@@ -92,7 +96,7 @@ interface PaymentDialogProps {
   onSaved: (result: PaymentSaveResult) => void;
   /** The server already has this payment (a repeated send): the caller refreshes and tells so. */
   onDuplicate?: (notice: DuplicateNotice) => void;
-  /** Money-1 V: `ALREADY_VOIDED` - somebody cancelled or corrected the payment first; the window said who and when, the caller reads its data again. */
+  /** Money-1 V: `ALREADY_VOIDED` (the window said who and when) and ALGO-82: `BALANCE_CHANGED` (the window asks its calculation again and keeps the sentence of the server) - the caller reads its data again, `fresh`. */
   onStale?: () => void;
 }
 
@@ -136,6 +140,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
   const idempotencyKey = useRef(newIdempotencyKey());
   const firstSend = useRef<FirstSend | null>(null); // what the first send of this opening carried (R3: the KEY never changes, only the text of a 409 does)
   const immediate = useRef(false);
+  const stale = useStaleRefresh(immediate);       // ALGO-82: the refusal «сумма изменилась» of a write
 
   useEffect(() => {
     if (!open || !membership) { setReady(false); return; }
@@ -145,6 +150,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
     setValues(start);
     setCommentOpen(start.note.trim().length > 0);
     amountTouched.current = kind === "replace";
+    stale.reset();
     idempotencyKey.current = newIdempotencyKey(); firstSend.current = null;
     setBusy(false);
     sending.current = false;
@@ -177,8 +183,11 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
     membershipId: membership?.membership_id ?? null,
     query,
     immediate,
+    reload: stale.reload,
     // The amount starts as everything that is due; a field the user has touched is never overwritten.
     onPreview: (answer: PaymentPreview) => {
+      const again = kind === "create" ? stale.answered() : null;      // after a refusal the amount the window put in is replaced by the new one, the amount the person typed stays
+      if (again) { if (again === "replace") { immediate.current = true; setValues((previous) => ({ ...previous, amount: answer.suggested_amount > 0 ? formatMoneyInput(answer.suggested_amount) : "" })); } return; }
       if (amountTouched.current || kind !== "create" || answer.suggested_amount <= 0) return;
       amountTouched.current = true;
       immediate.current = true;
@@ -202,6 +211,9 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
   const calculating = amountNow !== null && !fresh && !state.error;
   const priceNote = due !== null && due.unpaid === 0 && priceMissing(latest) ? PRICE_NOT_SET_TEXT : null;
   const blocker = payBlocker(values, today, leftProblem, kind) ?? replace.why;
+  // ALGO-82: a new payment is sent with the numbers its calculation showed; without it (not yet, an error, «сервер занят») there is nothing to check against - the button is off
+  const seen: SeenNumbers | null = kind === "create" && due !== null ? { expected_unpaid: due.unpaid, expected_advance: due.advance } : null;
+  const noCalculation = kind === "create" && (seen === null || state.error !== null || (stale.words !== null && state.loading));
   const methods = methodChoices(kind === "replace" && payment ? paymentFormFrom(payment).method : null);
 
   const patch = (next: Partial<PaymentFormValues>) => {
@@ -211,16 +223,18 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
   };
   const setAmount = (amount: number) => {
     amountTouched.current = true;
+    stale.person();
     patch({ amount: formatMoneyInput(amount) });
   };
 
   const submit = async () => {
-    if (sending.current || saved || replace.why) return;
+    if (sending.current || saved || replace.why || noCalculation) return;
     const problem = validatePaymentForm(values, today, kind === "replace") ?? leftProblem;
     if (problem) { if (kind === "replace" && reasonFieldError(values.reason, true)) setTouchedReason(true); else setError(problem); return; }
     sending.current = true;
     setBusy(true);
     setError(null);
+    stale.clear();
     let signature = "";
     try {
       const body = buildPaymentPayload(values);
@@ -229,7 +243,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
       rememberFirstSend(firstSend, signature, body.amount);
       const result = kind === "replace" && payment
         ? await orgApi.replacePayment(payment.id, { ...body, reason, ...gate.body }, idempotencyKey.current)
-        : await orgApi.createPayment(membership.membership_id, { ...body, ...gate.body }, idempotencyKey.current);
+        : await orgApi.createPayment(membership.membership_id, { ...body, ...gate.body, ...seen }, idempotencyKey.current);
       const withWords: PaymentSaveResult = { ...result, after_text: fresh?.result?.after_text || null };
       onSaved(withWords);
       const after = warningsAfterSave(result.warnings);
@@ -237,7 +251,11 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
       else onClose();
     } catch (cause) {
       const failure = payError(cause, "Не удалось сохранить оплату");
-      if (gate.take(cause)) {
+      const changed = kind === "create" ? balanceChangeOf(cause, "debt") : null;
+      if (changed) {
+        stale.refused(changed.message);        // the window asks its calculation again (the same key goes on), the sentence of the server stays above, the list behind is read again
+        onStale?.();
+      } else if (gate.take(cause)) {
         // LEDGER-FREEZE Б1: the list of debts changed / was not confirmed: the fresh block stands in the window; the same key goes again (the refused write was rolled back: nothing is remembered under it, LESSONS 85)
       } else if (failure.kind === "duplicate") {
         // The first send did arrive: nothing is entered twice; a CHANGED body is told what was recorded (R3)
@@ -262,6 +280,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
       open={open}
       title={TITLE[kind]}
       description={`${membership.student_name} · ${membership.group_name}`}
+      notice={stale.words !== null && !saved ? <StaleNotice detail={stale.words} /> : undefined}
       onClose={onClose}
       busy={busy}
       size="md"
@@ -274,7 +293,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
         <ConfirmFooter
           primary={gate.label(payButtonLabel(kind, amountNow))}
           submitFor="payment-form"
-          disabled={blocker !== null || state.refused}
+          disabled={blocker !== null || state.refused || noCalculation}
           busy={busy}
           why={blocker}
           whyId="payment-blocker"
@@ -329,7 +348,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
                 id="payment-amount"
                 ref={amountInput}
                 value={values.amount}
-                onChange={(event) => { amountTouched.current = true; patch({ amount: reformatMoneyTyping(event.target.value) }); }}
+                onChange={(event) => { amountTouched.current = true; stale.person(); patch({ amount: reformatMoneyTyping(event.target.value) }); }}
                 inputMode="numeric"
                 autoComplete="off"
                 placeholder="0"

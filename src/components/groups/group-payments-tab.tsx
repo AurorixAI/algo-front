@@ -367,6 +367,7 @@ export function GroupPaymentsTab({ groupId, groupName, groupPrice, groupSchedule
           onClose={() => setPayOpen(false)}
           onSaved={(result: PaymentSaveResult) => { changed(result.row); const note = studentToast(savedPaymentDetails(result.allocation, result.after_text)); showToast(PAYMENT_SAVED_TEXT.create, note.tone, note.details); }}
           onDuplicate={(notice) => { showToast(notice.text, notice.tone); void load(true); }}
+          onStale={() => { void load(true); void refreshSummary(true, { fresh: true }); }}
         />
       )}
       {refund.dialog}
