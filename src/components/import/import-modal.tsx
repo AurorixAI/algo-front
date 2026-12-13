@@ -1,7 +1,7 @@
 "use client";
 
 import { IMPORT_OPENING_COLUMNS_HINT, importOpeningsReview } from "@/lib/payments-logica";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   Upload, Download, FileSpreadsheet, CheckCircle2, AlertTriangle,
   Loader2, Check, ArrowRight, ArrowLeft, X, ChevronDown,
@@ -14,6 +14,14 @@ import { pluralRu } from "@/lib/plural";
 import { Modal } from "@/components/ui/modal";
 import { Notice } from "@/components/ui/notice";
 import { saveBlobAs } from "@/lib/download";
+import {
+  QUESTIONS_CHANGED, buildDecisions, fileIssues, holdsCard, pruneAnswers, pruneOverrides, questionsRefusal, unansweredQuestions,
+  type LocalAnswer, type LocalAnswers, type RowOverrides,
+} from "@/lib/import-questions";
+import {
+  FoldedLine, PresumedFold, QUESTIONS_LEFT, QUESTIONS_NEXT, QuestionsSection, RECALC_FAILED, RECALC_RETRY, WARNINGS_FOLDED,
+} from "@/components/import/import-questions";
+import type { ImportQuestion } from "@/lib/ops-b-types";
 import {
   IMPORT_REPORT_BUTTON,
   IMPORT_REPORT_FILENAME,
@@ -39,6 +47,9 @@ interface ImportModalProps {
 
 type Step = "upload" | "review" | "done";
 
+/** The pause after an answer before the server counts the plan again (a second answer within it restarts the count). */
+export const RECALC_DELAY_MS = 400;
+
 export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const [step, setStep] = useState<Step>("upload");
   const [file, setFile] = useState<File | null>(null);
@@ -51,17 +62,46 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const [recheck, setRecheck] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
+  const reviewRef = useRef<HTMLDivElement>(null);
+  // ALGO-80 step 4: the answers of the person (the server counts the plan again with them), the rows switched to «another student», the cards opened by «Изменить»
+  const [answers, setAnswers] = useState<LocalAnswers>({});
+  const [overrides, setOverrides] = useState<RowOverrides>({});
+  const [editing, setEditing] = useState<ReadonlySet<string>>(new Set());
+  /** The cards answered anew whose count the server has not answered yet: they stay open (the `answered` they carry is the old one). */
+  const [dirty, setDirty] = useState<ReadonlySet<string>>(new Set());
+  const [recalcing, setRecalcing] = useState(false);
+  const [recalcError, setRecalcError] = useState<string | null>(null);
+  /** The write (or a re-count) found the data of the centre changed: ONE line over the questions until the next answer. */
+  const [changedLine, setChangedLine] = useState<string | null>(null);
+  /** The card kept open after its answer (a note under it, the switches, the rows): it folds when the person answers another question or goes on. */
+  const [held, setHeld] = useState<string | null>(null);
+  const live = useRef({ file, preview, answers, overrides });
+  live.current = { file, preview, answers, overrides };
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flight = useRef<AbortController | null>(null);
+  const seq = useRef(0);
+  const stopRecalc = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    flight.current?.abort();
+    flight.current = null;
+    seq.current += 1;
+  }, []);
   // On a phone the step takes the whole screen: a new error is scrolled into view so the footer never hides it (R3 #8)
   useEffect(() => { if (error) errorRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }, [error]);
+  useEffect(() => stopRecalc, [stopRecalc]);
 
   useEffect(() => {
     if (open) {
+      stopRecalc();
       setStep("upload"); setFile(null); setBusy(false); setError(null);
       setPreview(null); setResult(null); setDragging(false); setRecheck(false);
+      setAnswers({}); setOverrides({}); setEditing(new Set()); setDirty(new Set()); setRecalcing(false); setRecalcError(null); setChangedLine(null); setHeld(null);
     }
-  }, [open]);
+  }, [open, stopRecalc]);
 
-  const errorCount = preview ? preview.issues.filter((i) => i.level === "error").length : 0;
+  const errorCount = preview ? fileIssues(preview.issues).filter((i) => i.level === "error").length : 0;
+  const unanswered = preview?.ok ? unansweredQuestions(preview.questions).length : 0;
 
   const handleDownloadTemplate = async () => {
     try {
@@ -88,9 +128,77 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     setError(null);
   };
 
+  /** A new state of the server (a re-count or a refused write): its questions, the rows «counted as the same», the counters and the lists replace the old ones; an answer to a question that is gone is dropped. */
+  const adopt = (res: ImportPreviewResult | ImportCommitResult) => {
+    const refusal = questionsRefusal(res.issues);
+    setDirty(new Set());
+    setAnswers((a) => pruneAnswers(res.questions ?? [], a));
+    setOverrides((o) => pruneOverrides(res.presumed, o));
+    if (!refusal) { setPreview(res as ImportPreviewResult); return refusal; }
+    // the refusal of the questions is not a defect of the file: the warnings stay, the rest is the server's new state
+    setPreview((p) => (p ? {
+      ...p, ok: true, counts: res.counts, skipped: res.skipped ?? p.skipped,
+      questions: res.questions, presumed: res.presumed, presumed_texts: res.presumed_texts, plan_token: res.plan_token,
+    } : p));
+    return refusal;
+  };
+
+  /** After an answer the server counts the plan again (the same file + `decisions`) - after a short pause, the stale request is dropped (an answer given meanwhile starts a new count). */
+  const recalc = (delay: number) => {
+    stopRecalc();
+    const mine = seq.current;
+    setRecalcing(true); setRecalcError(null);
+    timer.current = setTimeout(async () => {
+      const { file: f, preview: p, answers: a, overrides: o } = live.current;
+      if (!f || !p) return;
+      const controller = new AbortController();
+      flight.current = controller;
+      try {
+        const res = await orgApi.importPreview(f, buildDecisions(p.plan_token, p.questions ?? [], a, o), controller.signal);
+        if (mine !== seq.current) return;
+        const refusal = adopt(res);
+        if (refusal?.code === QUESTIONS_CHANGED) setChangedLine(refusal.message);
+        setRecalcing(false);
+      } catch (e: any) {
+        if (mine !== seq.current) return;
+        setRecalcError(importErrorText(e, RECALC_FAILED));
+        setRecalcing(false);
+      }
+    }, delay);
+  };
+
+  const answer = (question: ImportQuestion, next: LocalAnswer) => {
+    setAnswers((a) => ({ ...a, [question.id]: next }));
+    setEditing((e) => { const n = new Set(e); n.delete(question.id); return n; });
+    setDirty((d) => new Set(d).add(question.id));
+    setHeld(holdsCard(question, next) ? question.id : null);
+    setChangedLine(null);
+    recalc(RECALC_DELAY_MS);
+  };
+  const edit = (id: string) => setEditing((e) => new Set(e).add(id));
+  const toggleOverride = (row: number, other: boolean) => {
+    setHeld(null);
+    setOverrides((o) => { const n = { ...o }; if (other) n[row] = "other"; else delete n[row]; return n; });
+    setChangedLine(null);
+    recalc(RECALC_DELAY_MS);
+  };
+  /** «К следующему вопросу»: the first card still waiting for an answer comes into view and its first option has the focus. */
+  const goToNext = () => {
+    setHeld(null);
+    // after the card kept open has folded
+    requestAnimationFrame(() => {
+      const card = reviewRef.current?.querySelector<HTMLElement>('[data-testid="import-question"][data-answered="false"]');
+      if (!card) return;
+      card.scrollIntoView?.({ block: "center", behavior: "smooth" });
+      card.querySelector<HTMLElement>("input, button")?.focus({ preventScroll: true });
+    });
+  };
+
   const runPreview = async () => {
     if (!file) return;
+    stopRecalc();
     setBusy(true); setError(null);
+    setAnswers({}); setOverrides({}); setEditing(new Set()); setDirty(new Set()); setRecalcing(false); setRecalcError(null); setChangedLine(null); setHeld(null);
     try {
       const pv = await orgApi.importPreview(file);
       setPreview(pv);
@@ -104,16 +212,23 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   };
 
   const runCommit = async () => {
-    if (!file) return;
+    if (!file || !preview) return;
     setBusy(true); setError(null);
     try {
-      const res = await orgApi.importCommit(file);
-      setResult(res);
-      if (res.ok) {
+      const res = await orgApi.importCommit(file, buildDecisions(preview.plan_token, preview.questions ?? [], answers, overrides));
+      const pending = (res.counts.students_pending ?? 0) > 0 || (res.questions ?? []).some((q) => !q.answered);
+      if (res.ok && !pending) {
+        setResult(res);
         setStep("done");
         onImported?.();
+      } else if (questionsRefusal(res.issues) || (res.ok && pending)) {
+        // QUESTIONS_PENDING / QUESTIONS_CHANGED: nothing was written; the person stays here with the questions of the server and answers again
+        const refusal = adopt(res);
+        setChangedLine(refusal?.code === QUESTIONS_CHANGED ? refusal.message : null);
+        recalc(0);
       } else {
         // Data changed between preview and commit — show the fresh issues.
+        setResult(res);
         setPreview((p) => (p ? { ...p, ok: false, issues: res.issues, counts: res.counts, skipped: res.skipped ?? p.skipped } : p));
         setRecheck(true);
       }
@@ -144,6 +259,12 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             {step === "review" && preview && errorCount > 0 && (
               <span data-testid="import-error-count">{errorCount} {pluralRu(errorCount, ["ошибка", "ошибки", "ошибок"])}</span>
             )}
+            {step === "review" && unanswered > 0 && (
+              <div data-testid="import-left" className="flex flex-col items-start">
+                <span role="status">{QUESTIONS_LEFT}: {unanswered}</span>
+                <Button type="button" variant="ghost" size="md" className="-ml-3 min-h-11 max-md:min-h-11 text-primary-700" onClick={goToNext}>{QUESTIONS_NEXT}</Button>
+              </div>
+            )}
           </div>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
             {step === "upload" && (
@@ -166,7 +287,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
                 </Button>
                 <Button
                   onClick={runCommit}
-                  disabled={!preview?.ok || busy}
+                  disabled={!preview?.ok || busy || recalcing || recalcError !== null || unanswered > 0}
                   variant="primary" size="md"
                 >
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
@@ -196,7 +317,17 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             />
           )}
           {step === "review" && preview && (
-            <ReviewStep preview={preview} recheck={recheck} />
+            <div
+              ref={reviewRef}
+              // a click anywhere outside the card kept open lets it fold (after the click, never under the press: a card that folds at the press moves the next one away)
+              onClick={(event) => { if (held && !(event.target as Element).closest?.(`[data-question-id="${held}"]`)) setHeld(null); }}
+            >
+              <ReviewStep
+                preview={preview}
+                recheck={recheck}
+                ui={{ answers, editing: new Set([...editing, ...dirty]), held, overrides, recalcing, recalcError, changedLine, onAnswer: answer, onEdit: edit, onToggleOverride: toggleOverride, onRetry: () => recalc(0) }}
+              />
+            </div>
           )}
           {step === "done" && result && (
             <DoneStep result={result} />
@@ -382,10 +513,26 @@ function Warnings({ warnings }: { warnings: ImportPreviewResult["issues"] }) {
   );
 }
 
-export function ReviewStep({ preview, recheck = false }: { preview: ImportPreviewResult; recheck?: boolean }) {
+/** What the step «Проверка» needs besides the answer of the server: the answers given and the handlers (absent: no questions are drawn). */
+export interface ReviewUi {
+  answers: LocalAnswers;
+  editing: ReadonlySet<string>;
+  held: string | null;
+  overrides: RowOverrides;
+  recalcing: boolean;
+  recalcError: string | null;
+  changedLine: string | null;
+  onAnswer: (question: ImportQuestion, next: LocalAnswer) => void;
+  onEdit: (id: string) => void;
+  onToggleOverride: (row: number, other: boolean) => void;
+  onRetry: () => void;
+}
+
+export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPreviewResult; recheck?: boolean; ui?: ReviewUi }) {
   const c: ImportCounts = preview.counts;
-  const errors = preview.issues.filter((i) => i.level === "error");
-  const warnings = preview.issues.filter((i) => i.level === "warning");
+  const issues = fileIssues(preview.issues);
+  const errors = issues.filter((i) => i.level === "error");
+  const warnings = issues.filter((i) => i.level === "warning");
   if (!preview.ok) {
     return (
       <Notice variant="error" testId="import-errors" title={recheck ? "Файл не прошёл повторную проверку — исправьте его и загрузите снова" : "Исправьте файл и загрузите снова"}>
@@ -397,15 +544,34 @@ export function ReviewStep({ preview, recheck = false }: { preview: ImportPrevie
   }
   const openingsIgnored = warnings.some((issue) => issue.code === "OPENINGS_IGNORED");
   const openings = openingsIgnored ? "" : importOpeningsReview(c.openings);
+  const questions = preview.questions ?? [];
+  const waiting = unansweredQuestions(questions).length > 0;
+  const warningLines = importWarningLines(warnings).length;
   return (
     <div className="space-y-4">
-      <Counters items={[
-        { value: c.students_enrolled, label: "Будет добавлено" },
-        { value: c.students_unchanged, label: "Уже в группах" },
-        { value: c.students_skipped, label: "Будет пропущено" },
-      ]} />
+      <div aria-busy={ui?.recalcing || undefined} className={ui?.recalcing ? "opacity-70 transition-opacity" : "transition-opacity"}>
+        <Counters items={[
+          { value: c.students_enrolled, label: "Будет добавлено" },
+          { value: c.students_unchanged, label: "Уже в группах" },
+          { value: c.students_skipped, label: "Будет пропущено" },
+        ]} />
+      </div>
       {openings && <p data-testid="import-openings" className="text-xs leading-5 text-slate-600">{openings}</p>}
-      <Warnings warnings={warnings} />
+      {ui?.recalcError && (
+        <Notice variant="error" compact testId="import-recalc-error" action={<Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" onClick={ui.onRetry}>{RECALC_RETRY}</Button>}>
+          {RECALC_FAILED}
+        </Notice>
+      )}
+      {ui?.changedLine && <Notice variant="info" compact testId="import-changed">{ui.changedLine}</Notice>}
+      {ui && (
+        <QuestionsSection questions={questions} answers={ui.answers} editing={ui.editing} held={ui.held} onAnswer={ui.onAnswer} onEdit={ui.onEdit} />
+      )}
+      {ui && (preview.presumed?.length ?? 0) > 0 && preview.presumed_texts && (
+        <PresumedFold presumed={preview.presumed ?? []} texts={preview.presumed_texts} overrides={ui.overrides} onToggle={ui.onToggleOverride} />
+      )}
+      {waiting && warningLines > 0
+        ? <FoldedLine label={`${WARNINGS_FOLDED}: ${warningLines}`} testId="import-warnings-folded"><Warnings warnings={warnings} /></FoldedLine>
+        : <Warnings warnings={warnings} />}
       <ReasonList title="Будут пропущены" skipped={preview.skipped} />
     </div>
   );

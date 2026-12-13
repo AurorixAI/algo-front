@@ -22,6 +22,8 @@ export interface ImportOutcomeInput {
   total: number;
   /** Students whose row carried an opening balance. */
   openings: number;
+  /** Rows that wait for a required answer: `total = added + unchanged + skipped + pending`.  On the step «Готово» it is 0 (the server does not write with an unanswered question). */
+  pending?: number;
 }
 
 export type ImportOutcomeTone = "success" | "warning" | "neutral";
@@ -44,23 +46,33 @@ export function importOutcomeInput(counts: ImportCountsB): ImportOutcomeInput {
     failed: counts.students_failed,
     total: counts.students_total,
     openings: counts.openings ?? 0,
+    pending: counts.students_pending ?? 0,
   };
 }
 
-/** The state of the result window: the tone, the title and the second line (the table of the spec 13.1; `total = added + unchanged + skipped`). */
-export function importOutcome({ added, unchanged, skipped, failed, total, openings }: ImportOutcomeInput): ImportOutcome {
+/** `total = added + unchanged + skipped + pending` (SPEC 20.2): does the counters of the server add up. */
+export function importCountsBalance({ added, unchanged, skipped, total, pending = 0 }: ImportOutcomeInput): boolean {
+  return total === added + unchanged + skipped + pending;
+}
+
+/**
+ * The state of the result window: the tone, the title and the second line (the table of the spec 13.1; `total = added + unchanged + skipped + pending`).
+ * `pending` is 0 on the result (the server writes nothing while a question is unanswered); a row that still waits is not «added» and is said so in the second line, never counted as done.
+ */
+export function importOutcome({ added, unchanged, skipped, failed, total, openings, pending = 0 }: ImportOutcomeInput): ImportOutcome {
   const already = unchanged > 0 ? `Уже в своих группах: ${unchanged}` : "";
   const notAdded = `не добавлено: ${skipped}${failed > 0 ? `, из них ${failed} — из-за сбоя` : ""}`;
-  if (added > 0 && skipped === 0) {
-    const opened = openings > 0 ? `Остатки на начало внесены: ${openings} ${pluralRu(openings, STUDENTS)}` : "";
+  const waiting = pending > 0 ? `ждут ответа: ${pending}` : "";
+  if (added > 0 && skipped === 0 && pending === 0) {
+    const opened = openings > 0 ? `Оплата или долг из файла внесены: ${openings} ${pluralRu(openings, STUDENTS)}` : "";
     return { tone: "success", title: `Готово: добавлено ${added}`, sub: [already, opened].filter(Boolean).join(" · ") };
   }
   if (added > 0) {
-    return { tone: "warning", title: `Добавлено ${added} из ${total}`, sub: [already, notAdded].filter(Boolean).join(" · ") };
+    return { tone: "warning", title: `Добавлено ${added} из ${total}`, sub: [already, skipped > 0 ? notAdded : "", waiting].filter(Boolean).join(" · ") };
   }
-  if (skipped > 0) {
-    const head = `Не добавлено: ${skipped}${failed > 0 ? `, из них ${failed} — из-за сбоя` : ""}`;
-    return { tone: "warning", title: "Никто не добавлен", sub: [already, head].filter(Boolean).join(" · ") };
+  if (skipped > 0 || pending > 0) {
+    const head = skipped > 0 ? `Не добавлено: ${skipped}${failed > 0 ? `, из них ${failed} — из-за сбоя` : ""}` : "";
+    return { tone: "warning", title: "Никто не добавлен", sub: [already, head, waiting].filter(Boolean).join(" · ") };
   }
   const everyone = unchanged === 1 ? "Ученик уже в своей группе" : `Все ${unchanged} ${pluralRu(unchanged, STUDENTS)} уже в своих группах`;
   return { tone: "neutral", title: "Новых записей нет", sub: unchanged > 0 ? everyone : "" };

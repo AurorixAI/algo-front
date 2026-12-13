@@ -1104,10 +1104,10 @@ export const CANCELLED_LESSON_TEXT = "Отменённый центром уро
 
 // ── Import: the opening balances of the template (columns F-H of the sheet «Ученики») ──────────
 
-export const IMPORT_OPENING_COLUMNS_HINT = "На вкладке «Ученики» — необязательные колонки «Оплачено до (дата)», «Долг, сум», «Долг на дату»: остаток на начало учёта.";
+export const IMPORT_OPENING_COLUMNS_HINT = "На вкладке «Ученики» — необязательные колонки «Оплачено до (дата)», «Долг, сум», «Долг на дату»: оплата и долг на начало учёта.";
 
-/** «Остатки на начало: 12 учеников» in the review; "" when the file has none. */
+/** «С оплатой или долгом из файла: 12 учеников» in the review (the word «остаток» is not in the texts of the import window); "" when the file has none. */
 export function importOpeningsReview(count: number | null | undefined): string {
   const n = Math.floor(Number(count) || 0);
-  return n > 0 ? `Остатки на начало: ${n} ${pluralRu(n, "ученик", "ученика", "учеников")}` : "";
+  return n > 0 ? `С оплатой или долгом из файла: ${n} ${pluralRu(n, "ученик", "ученика", "учеников")}` : "";
 }

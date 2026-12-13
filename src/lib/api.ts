@@ -2262,8 +2262,9 @@ export const orgApi = {
     if (!res.ok) throw await apiErrorOf(res, { method: "GET", endpoint: "/auth/org/import/template", fallback: "Не удалось скачать шаблон" });
     return res.blob();
   },
-  importPreview: (file: File) => uploadImport<ImportPreviewResult>("/auth/org/import/preview", file),
-  importCommit: (file: File) => uploadImport<ImportCommitResult>("/auth/org/import/commit", file),
+  /** `decisions`: the answers of the person (the form field `decisions`, JSON: `lib/import-questions.ts`); the server counts the whole plan again with them. `signal` drops a stale request. */
+  importPreview: (file: File, decisions?: string, signal?: AbortSignal) => uploadImport<ImportPreviewResult>("/auth/org/import/preview", file, decisions, signal),
+  importCommit: (file: File, decisions?: string) => uploadImport<ImportCommitResult>("/auth/org/import/commit", file, decisions),
 };
 
 // ── Import types + multipart helper ─────────────────────────────────────────
@@ -2292,6 +2293,8 @@ export interface ImportCounts {
   students_unchanged: ImportCountsB["students_unchanged"];
   students_skipped: ImportCountsB["students_skipped"];
   students_failed: ImportCountsB["students_failed"];
+  /** ALGO-80 step 4: rows that wait for a required answer; `total = enrolled + unchanged + skipped + pending`. */
+  students_pending?: ImportCountsB["students_pending"];
 }
 
 export interface ImportPreviewResult {
@@ -2405,15 +2408,17 @@ async function deleteAuthed(endpoint: string, fallback: string): Promise<void> {
 /** The sentence for an import the server refused without a text of its own (a 422 «Field required», a gateway page). */
 export const IMPORT_FILE_FALLBACK = "Не удалось обработать файл. Проверьте, что это наш шаблон .xlsx, и загрузите его снова.";
 
-async function uploadImport<T>(endpoint: string, file: File): Promise<T> {
+async function uploadImport<T>(endpoint: string, file: File, decisions?: string, signal?: AbortSignal): Promise<T> {
   const form = new FormData();
   form.append("file", file);
+  if (decisions) form.append("decisions", decisions);
   // No Content-Type header — the browser sets the multipart boundary itself.
   const res = await fetchAuthed(`${AUTH_API_V1}${endpoint}`, {
     method: "POST",
     credentials: "include",
     cache: "no-store",
     body: form,
+    signal,
   });
   if (!res.ok) throw await apiErrorOf(res, { method: "POST", endpoint, fallback: IMPORT_FILE_FALLBACK });
   const text = await res.text();
