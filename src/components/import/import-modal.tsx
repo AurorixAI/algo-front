@@ -54,6 +54,8 @@ type Step = "upload" | "review" | "done";
 
 /** SPEC 39.8: on the button while the write is on its way (a service word of the screen). */
 const WRITING = "Записываем…";
+/** SPEC 47.1: on the same button while the file is looked at again after a cut line (nothing is being written then). */
+const CHECKING = "Проверяем…";
 /** SPEC 44.2: words of the screen's own frame for a write without an answer (the 409 uses the server's words when it has them). */
 export const WRITE_LOST = "Связь прервалась. Запись могла пройти — проверяем файл ещё раз";
 export const WRITE_BUSY = "Запись ещё идёт. Подождите и проверьте файл ещё раз";
@@ -62,9 +64,8 @@ export const WRITE_RECHECK = "Проверить";
 export const WRITE_LOST_CHECKED = "Связь прервалась во время записи. Файл проверен заново — ниже то, что ещё не записано.";
 export const WRITE_LOST_DONE = "Связь прервалась во время записи. Файл проверен заново — всё уже записано.";
 export const WRITE_CLOSE = "Закрыть";
-/** Why «Подтвердить импорт» waits: after a 409 until the file is looked at again (SPEC 46.4); when everything is written already (SPEC 45.2). */
+/** Why «Подтвердить импорт» waits: after a 409 until the file is looked at again (SPEC 46.4).  When everything is written already (48.3) there is no such button: the footer's main button is «Закрыть». */
 export const COMMIT_WAITS_RECHECK = "Сначала проверьте файл ещё раз — нажмите «Проверить»";
-export const COMMIT_NOTHING_LEFT = "Записывать нечего: всё уже записано";
 /** The notice over the list about the write that got no clear answer (SPEC 45.2, 46.4): the same place as «данные изменились». */
 export type CommitLine = { kind: "lost" | "lost-checked" | "lost-done" | "busy"; text: string };
 /** The question before the window closes with answers that are not written (SPEC 22.2): the common confirmation of the product (`askConfirm`, drawn by `ConfirmHost`). */
@@ -73,6 +74,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const [step, setStep] = useState<Step>("upload");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  /** The write itself is on its way (not the look at the file): the words on the main button. */
+  const [writing, setWriting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<ImportPreviewResult | null>(null);
   const [result, setResult] = useState<ImportCommitResult | null>(null);
@@ -119,7 +122,9 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const unanswered = preview?.ok ? leftRows(preview.review, stale).length : 0;
   const hasAnswers = Object.keys(answers).length > 0;
   /** Why «Подтвердить импорт» waits besides the answers: after a 409 until the file is looked at again (46.4); the file looked at again has nothing left to write (45.2). */
-  const commitReason = commitLine?.kind === "busy" ? COMMIT_WAITS_RECHECK : commitLine?.kind === "lost-done" ? COMMIT_NOTHING_LEFT : null;
+  const commitReason = commitLine?.kind === "busy" ? COMMIT_WAITS_RECHECK : null;
+  /** 48.3: the file looked at again has nothing left to write - the way out is «Закрыть», there is nothing to confirm. */
+  const allWritten = commitLine?.kind === "lost-done";
 
   /** Crosses, the backdrop, Esc and the buttons all come here: answers that are not written are not lost silently (SPEC 22.2). */
   const requestClose = async () => {
@@ -253,7 +258,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const runCommit = async () => {
     if (!file || !preview) return;
     check.stop();
-    setBusy(true); setError(null); setHoldOpen(false); setCommitLine(null);
+    setBusy(true); setWriting(true); setError(null); setHoldOpen(false); setCommitLine(null);
     try {
       const res = await orgApi.importCommit(file, buildDecisions(preview.plan_token, answers));
       if (res.ok) {
@@ -285,6 +290,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       } else if (typeof status === "number" && (status === 0 || status === 408 || status >= 500)) {
         // SPEC 44.2: no answer to the write (a cut line, a time-out, a 5xx): it may have gone through - the file is looked at again at once (it shows «уже в группе» for what was written)
         setCommitLine({ kind: "lost", text: WRITE_LOST });
+        setWriting(false);
         setBusy(false);
         const again = await runPreview();
         // SPEC 45.2: the second state of the line - the file is looked at again; nothing left to add = everything is written (the counts are the server's)
@@ -295,6 +301,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
         setError(importErrorText(e, "Ошибка импорта"));
       }
     } finally {
+      setWriting(false);
       setBusy(false);
     }
   };
@@ -351,14 +358,19 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
                 <Button onClick={() => { check.stop(); setStep("upload"); setError(null); }} disabled={busy} variant="ghost" size="md">
                   <ArrowLeft className="w-4 h-4" /> Назад
                 </Button>
-                <Button
-                  onClick={runCommit}
-                  disabled={!preview?.ok || busy || check.counting || check.error !== null || unanswered > 0 || commitReason !== null}
-                  variant="primary" size="md"
-                >
-                  {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                  {busy ? WRITING : "Подтвердить импорт"}
-                </Button>
+                {allWritten ? (
+                  <Button onClick={() => { onImported?.(); onClose(); }} variant="primary" size="md" aria-label={`${WRITE_CLOSE} — файл записан`}>{WRITE_CLOSE}</Button>
+                ) : (
+                  <Button
+                    onClick={runCommit}
+                    disabled={!preview?.ok || busy || check.counting || check.error !== null || unanswered > 0 || commitReason !== null}
+                    variant="primary" size="md"
+                  >
+                    {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                    {/* 47.1: the write is «Записываем…», the second look at the file after a cut line is «Проверяем…» */}
+                    {busy ? (writing ? WRITING : CHECKING) : "Подтвердить импорт"}
+                  </Button>
+                )}
               </>
             )}
             {step === "done" && (
@@ -386,7 +398,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             <ReviewStep
               preview={preview}
               recheck={recheck}
-              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, changedLine, locked: busy, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry, commitLine, onRecheck: () => { setCommitLine(null); void runPreview(); }, onCloseWritten: () => { onImported?.(); onClose(); } }}
+              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, changedLine, locked: busy, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry, commitLine, onRecheck: () => { setCommitLine(null); void runPreview(); } }}
             />
           )}
           {step === "done" && result && (
@@ -597,7 +609,6 @@ export interface ReviewUi {
   /** SPEC 45.2 / 46.4: the write that got no clear answer; its notice stands over the list, where «данные изменились» stands. */
   commitLine?: CommitLine | null;
   onRecheck?: () => void;
-  onCloseWritten?: () => void;
   /** The write is on its way: the answers cannot change any more (an answer given after the press would stay unaccounted). */
   locked: boolean;
   onWho: (row: number, key: string) => void;
@@ -647,15 +658,11 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
       )}
       {ui?.commitLine && (
         <Notice
-          variant={ui.commitLine.kind === "busy" ? "warning" : "info"}
+          variant="info"
           compact
           testId={ui.commitLine.kind === "busy" ? "import-commit-busy" : "import-commit-lost"}
           role="status"
-          action={
-            ui.commitLine.kind === "busy" ? <Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" disabled={ui.locked} onClick={ui.onRecheck}>{WRITE_RECHECK}</Button>
-              : ui.commitLine.kind === "lost-done" ? <Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" onClick={ui.onCloseWritten}>{WRITE_CLOSE}</Button>
-              : undefined
-          }
+          action={ui.commitLine.kind === "busy" ? <Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" disabled={ui.locked} onClick={ui.onRecheck}>{WRITE_RECHECK}</Button> : undefined}
         >
           {ui.commitLine.text}
         </Notice>

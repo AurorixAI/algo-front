@@ -57,6 +57,8 @@ export interface SegmentedOption<V extends string = string> {
   disabled?: boolean;
   /** A native tooltip. */
   title?: string;
+  /** The accessible name of the button when the visible words repeat in the list («Добавить» in every row): it begins with the visible words, then what tells the row. */
+  ariaLabel?: string;
 }
 
 export interface SegmentedControlProps<V extends string = string> {
@@ -118,6 +120,7 @@ export function SegmentedControl<V extends string = string>({
             aria-checked={checked}
             disabled={isOff[index]}
             title={option.title}
+            aria-label={option.ariaLabel}
             tabIndex={index === tabStop ? 0 : -1}
             onClick={() => { if (!checked) onChange(option.value); }}
             onKeyDown={(event) => onKeyDown(event, index)}

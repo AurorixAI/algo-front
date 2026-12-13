@@ -20,6 +20,8 @@ import { Input } from "@/components/ui/input";
 /** The words of the screen's own frame (everything else is the server's). */
 export const MATCHES_TITLE = "Проверьте совпадения";
 export const MATCH_EDIT = "Изменить";
+/** 48.1: the action of a folded row that waits for no answer (the server does not need one): it opens the card of the choice. */
+export const MATCH_ANSWER = "Ответить";
 export const MATCH_MORE = "Ещё";
 export const MATCH_SEARCH = "Найти по имени";
 export const MATCH_UNDO = "Отменить";
@@ -37,6 +39,29 @@ export const BULK_COUNTING_REASON = "Проверяем ваши ответы…
 export const COUNTING_REASON = "Проверяем ваши ответы — запись откроется после проверки";
 const FILE_LABEL = "В файле";
 const ROW_WORD = "строка";
+/** 48.7: the name of a repeated button for a screen reader: the visible words, then what tells it from the others (the visible words stay as they are). */
+export const nameOf = (visible: string, what: string): string => `${visible} — ${what}`;
+const NBSP = "\u00a0";
+/** 48.11 on the screen's own words: «строка 5» does not break between the word and the number. */
+const rowWords = (row: number): string => `${ROW_WORD}${NBSP}${row}`;
+
+/**
+ * 48.8: the name of a group in the words the screen builds («строка 5 · 7-Б»): a short word with a hyphen («7-Б») does not break at the hyphen; the rest of the name wraps as usual (a long name must not leave the window).
+ * The group's own words from the server (titles, notes) are not touched here.
+ */
+function GroupName({ name }: { name: string }) {
+  const words = name.split(" ");
+  return (
+    <>
+      {words.map((word, index) => (
+        <span key={index}>
+          {index > 0 && " "}
+          {word.includes("-") && word.length <= 10 ? <span className="whitespace-nowrap">{word}</span> : word}
+        </span>
+      ))}
+    </>
+  );
+}
 
 /** Short rows shown at once; the rest is behind «Ещё N». */
 const SHORT_SHOWN = 6;
@@ -58,7 +83,7 @@ function CompareCard({ row, answer, stale, onWho, onSecond }: { row: ImportRevie
     <div className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <h5 id={`${ids}-t`} className="min-w-0 text-sm font-semibold leading-5 text-slate-900 [overflow-wrap:anywhere]">{row.full_name}</h5>
-        <span className="min-w-0 text-xs text-slate-600 [overflow-wrap:anywhere]">{ROW_WORD} {row.row} · {row.group}</span>
+        <span className="min-w-0 text-xs text-slate-600 [overflow-wrap:anywhere]">{rowWords(row.row)} · <GroupName name={row.group} /></span>
       </div>
       <dl className="grid grid-cols-1 gap-x-4 gap-y-0.5 text-xs leading-4 text-slate-700 sm:grid-cols-[auto_minmax(0,1fr)]">
         {lines.map((line, index) => (
@@ -70,7 +95,7 @@ function CompareCard({ row, answer, stale, onWho, onSecond }: { row: ImportRevie
       </dl>
       {/* 39.6: the words of the server about the row stand under ALL the lines of the data, a muted line of their own (not a line of the comparison); 39.2: not while the answer is being checked */}
       {!stale && row.note && <p data-testid="import-note" className="text-pretty text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{row.note}</p>}
-      <div role="radiogroup" aria-label={row.question || row.full_name} className="space-y-2">
+      <div role="radiogroup" aria-label={row.question ? nameOf(row.question, `${row.full_name}, ${rowWords(row.row)}`) : `${row.full_name}, ${rowWords(row.row)}`} className="space-y-2">
         {row.options.map((option) => (
           <RadioCard key={option.key} name={`${ids}-who`} value={option.key} checked={who === option.key} onChange={() => onWho(option.key)} hint={option.hint || undefined}>
             {option.label}
@@ -100,7 +125,9 @@ function CompareCard({ row, answer, stale, onWho, onSecond }: { row: ImportRevie
 
 /**
  * A row with the comparison: open until the server says it needs no more answer (`required` false, the answer is the person's), then ONE line with its `summary` and «Изменить» on the same place.
- * A row answered just now stays open until the server has counted (`pending`); when the card folds under the focus, the focus goes to «Изменить».
+ * 48.1: a row the server does not need an answer to and has no choice for (`required` false, `chosen` null: its group is at a lesson or has no seats) is folded too: the `summary` of the server (until it sends one: «<имя> · строка N — <result>»,
+ * the server's words glued) and «Ответить», which opens the card.  The row is never dropped: a row of another group may refer to it (`Тот же, что строка N`) - then the server makes it `required` and it opens by itself.
+ * A row answered just now stays open until the server has counted (`pending`); when the card folds under the focus, the focus goes to the button of the line.
  */
 function CompareRow({ row, answer, folds, editing, stale, onWho, onSecond, onEdit }: {
   row: ImportReviewRow;
@@ -116,7 +143,11 @@ function CompareRow({ row, answer, folds, editing, stale, onWho, onSecond, onEdi
   const edit = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLElement>(null);
   const wantsFocus = useRef(false);
-  const folded = folds && !row.required && row.chosen_by === "answer" && Boolean(row.summary) && !editing && !stale;
+  const answered = row.chosen_by === "answer" && Boolean(row.summary);
+  const unasked = !row.required && row.chosen == null;
+  const folded = folds && !row.required && (answered || unasked) && !editing && !stale;
+  const line = row.summary || `${row.full_name} · ${rowWords(row.row)} — ${row.result}`;
+  const action = unasked ? MATCH_ANSWER : MATCH_EDIT;
 
   useLayoutEffect(() => {
     if (folded && focusInside.current) { edit.current?.focus(); focusInside.current = false; }
@@ -125,9 +156,9 @@ function CompareRow({ row, answer, folds, editing, stale, onWho, onSecond, onEdi
 
   if (folded) {
     return (
-      <div data-testid="import-match-folded" data-row={row.row} className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-1 text-sm leading-5 text-slate-800">
-        <span className="min-w-0 [overflow-wrap:anywhere]">{row.summary}</span>
-        <Button ref={edit} type="button" variant="ghost" size="md" className="-mr-2 min-h-11 max-md:min-h-11 shrink-0 font-medium text-primary-700" aria-label={`${MATCH_EDIT}: ${row.full_name}, ${ROW_WORD} ${row.row}`} onClick={() => { wantsFocus.current = true; onEdit(); }}>{MATCH_EDIT}</Button>
+      <div data-testid="import-match-folded" data-row={row.row} data-unasked={unasked ? "true" : undefined} className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-1 text-sm leading-5 text-slate-800">
+        <span className="min-w-0 text-pretty [overflow-wrap:anywhere]">{line}</span>
+        <Button ref={edit} type="button" variant="ghost" size="md" className="-mr-2 min-h-11 max-md:min-h-11 shrink-0 font-medium text-primary-700" aria-label={nameOf(action, `${row.full_name}, ${rowWords(row.row)}`)} onClick={() => { wantsFocus.current = true; onEdit(); }}>{action}</Button>
       </div>
     );
   }
@@ -164,7 +195,7 @@ function ShortRow({ row, answer, stale, onSecond }: { row: ImportReviewRow; answ
         value={shownSecond(row, answer) ?? ""}
         onChange={onSecond}
         ariaLabel={`${second.question} (${row.full_name})`}
-        options={second.options.map((option) => ({ value: option.key, label: option.label }))}
+        options={second.options.map((option) => ({ value: option.key, label: option.label, ariaLabel: nameOf(option.label, row.full_name) }))}
         className={`grid shrink-0 grid-flow-col gap-1 ${under ? "max-sm:auto-cols-fr" : "auto-cols-auto"}`}
         buttonClassName="min-h-11 px-1 text-xs sm:min-h-11 sm:px-3 sm:text-sm [&[aria-checked=false]]:font-normal"
       />
@@ -177,7 +208,7 @@ function ShortRow({ row, answer, stale, onSecond }: { row: ImportReviewRow; answ
  * From `sm` the captions are one column and the buttons the next (they start on one edge); on a phone the caption is over its buttons.  A button is as wide as its words (no word of it breaks from `sm`, a lone button is not stretched);
  * a row wraps only on a phone.
  */
-function GroupActions({ actions, onAction, checking }: { actions: ImportSituationAction[]; onAction: (action: ImportSituationAction) => void; checking: boolean }) {
+function GroupActions({ title, actions, onAction, checking }: { title: string; actions: ImportSituationAction[]; onAction: (action: ImportSituationAction) => void; checking: boolean }) {
   const rows: Array<{ caption: string; actions: ImportSituationAction[] }> = [];
   for (const action of actions) {
     const row = rows.find((one) => one.caption === action.scope_text);
@@ -192,7 +223,7 @@ function GroupActions({ actions, onAction, checking }: { actions: ImportSituatio
             <p className="min-w-0 text-xs leading-4 text-slate-600 [overflow-wrap:anywhere] max-sm:-mb-1">{row.caption}</p>
             <div className="flex min-w-0 flex-wrap gap-2 sm:flex-nowrap">
               {row.actions.map((action) => (
-                <Button key={action.label} type="button" variant="secondary" size="md" disabled={checking} className="min-h-11 max-md:min-h-11 max-w-full text-center max-sm:whitespace-normal sm:whitespace-nowrap" onClick={() => onAction(action)}>{action.label}</Button>
+                <Button key={action.label} type="button" variant="secondary" size="md" disabled={checking} aria-label={nameOf(action.label, title)} className="min-h-11 max-md:min-h-11 max-w-full text-center max-sm:whitespace-normal sm:whitespace-nowrap" onClick={() => onAction(action)}>{action.label}</Button>
               ))}
             </div>
           </div>
@@ -204,8 +235,8 @@ function GroupActions({ actions, onAction, checking }: { actions: ImportSituatio
 }
 
 /** «Ещё N»: the rest of a long list in the flow. */
-function MoreButton({ n, onClick }: { n: number; onClick: () => void }) {
-  return <Button type="button" variant="secondary" size="md" className="mt-2 min-h-11 max-md:min-h-11" aria-expanded={false} data-testid="import-more" onClick={onClick}>{MATCH_MORE} {n}</Button>;
+function MoreButton({ n, what, onClick }: { n: number; what: string; onClick: () => void }) {
+  return <Button type="button" variant="secondary" size="md" className="mt-2 min-h-11 max-md:min-h-11" aria-label={nameOf(`${MATCH_MORE} ${n}`, what)} aria-expanded={false} data-testid="import-more" onClick={onClick}>{MATCH_MORE} {n}</Button>;
 }
 
 interface RowHandlers {
@@ -244,11 +275,11 @@ function GroupBlock({ group, handlers, applied, checking, expanded, onExpand, on
       {/* 41.3 (replaces 37.1): the line of the LAST applied action (the server's words, «Отменить») stands NEXT TO the actions that are still of use, not instead of them */}
       {applied && applied.situation === group.key && (
         <div data-testid="import-applied" role="status" className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 pl-3 pr-1 text-sm leading-5 text-slate-800">
-          <span className="min-w-0 [overflow-wrap:anywhere]">{applied.resultText || `${ACTION_DONE}: «${applied.label}»`}</span>
-          <Button type="button" variant="ghost" size="md" className="min-h-11 max-md:min-h-11 shrink-0 px-2.5 font-medium text-primary-700" onClick={onUndo}>{MATCH_UNDO}</Button>
+          <span className="min-w-0 py-2 text-pretty [overflow-wrap:anywhere]">{applied.resultText || `${ACTION_DONE}: «${applied.label}»`}</span>
+          <Button type="button" variant="ghost" size="md" className="min-h-11 max-md:min-h-11 shrink-0 px-2.5 font-medium text-primary-700" aria-label={nameOf(MATCH_UNDO, applied.resultText || applied.label)} onClick={onUndo}>{MATCH_UNDO}</Button>
         </div>
       )}
-      {group.actions.length > 0 && <GroupActions actions={group.actions} checking={checking} onAction={(action) => onAction(group, action)} />}
+      {group.actions.length > 0 && <GroupActions title={group.title} actions={group.actions} checking={checking} onAction={(action) => onAction(group, action)} />}
       {blocks.map((block, index) => {
         if (!block.short) {
           return (
@@ -275,7 +306,7 @@ function GroupBlock({ group, handlers, applied, checking, expanded, onExpand, on
             <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-100">
               {shown.map((row) => <ShortRow key={row.row} row={row} answer={handlers.answers[String(row.row)]} stale={handlers.stale.has(row.row)} onSecond={(key) => handlers.onSecond(row, key)} />)}
             </ul>
-            {!expanded && block.rows.length > SHORT_SHOWN && <MoreButton n={block.rows.length - SHORT_SHOWN} onClick={onExpand} />}
+            {!expanded && block.rows.length > SHORT_SHOWN && <MoreButton n={block.rows.length - SHORT_SHOWN} what={group.title} onClick={onExpand} />}
           </div>
         );
       })}
@@ -323,7 +354,7 @@ function AlreadyFold({ group, handlers }: { group: ImportGroup; handlers: RowHan
               />
             ))}
           </div>
-          {!all && found.length > FOLD_SHOWN && <MoreButton n={found.length - FOLD_SHOWN} onClick={() => setAll(true)} />}
+          {!all && found.length > FOLD_SHOWN && <MoreButton n={found.length - FOLD_SHOWN} what={group.title} onClick={() => setAll(true)} />}
         </div>
       )}
     </div>
