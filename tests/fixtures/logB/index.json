@@ -26,6 +26,8 @@
   "c3q_preview_dependent_pair_removed.json": "ImportPreviewResponseB",
   "c3q_preview_file_pair.json": "ImportPreviewResponseB",
   "c3q_preview_file_triple.json": "ImportPreviewResponseB",
+  "c3q_preview_file_triple_anchor.json": "ImportPreviewResponseB",
+  "c3q_preview_file_triple_anchor_answered.json": "ImportPreviewResponseB",
   "c3q_preview_file_triple_answered.json": "ImportPreviewResponseB",
   "c3q_preview_identity.json": "ImportPreviewResponseB",
   "c3q_preview_identity_answered.json": "ImportPreviewResponseB",

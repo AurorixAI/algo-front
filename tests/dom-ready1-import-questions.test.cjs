@@ -30,6 +30,22 @@ async function open(base, { width = 1280, height = 0, answer, commit, after } = 
 }
 const cards = (page) => page.locator('[data-testid="import-question"]');
 const folded = (page) => page.locator('[data-testid="import-question-folded"]');
+/** ALGO-80 Б1: «Ждут решения» is a counter of the row (the number over, the caption under, the number of the server); four equal columns at 1280, a 2x2 grid at 375; the grey line under the counters is gone. */
+async function assertPendingCounter(page, pending, width) {
+  const cell = page.locator('[data-testid="import-counters"] li[data-testid="import-pending"]');
+  assert.equal(text(await cell.innerText()), `${pending} Ждут решения`);
+  assert.equal(await page.locator('p[data-testid="import-pending"]').count(), 0, "no separate grey line under the counters");
+  assert.equal(await page.locator('[data-testid="import-counters"] li').count(), 4);
+  assert.equal(text(await cell.locator("b").innerText()), String(pending), "the number on top");
+  assert.equal(text(await cell.locator("span").innerText()), "Ждут решения", "the caption under");
+  const boxes = await page.locator('[data-testid="import-counters"] li').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width) }; }));
+  assert.ok(Math.max(...boxes.map((b) => b.w)) - Math.min(...boxes.map((b) => b.w)) <= 1, `equal columns ${JSON.stringify(boxes)}`);
+  if (width >= 640) assert.equal(new Set(boxes.map((b) => b.y)).size, 1, `one row of four ${JSON.stringify(boxes)}`);
+  else {
+    assert.equal(new Set(boxes.map((b) => b.y)).size, 2, `a 2x2 grid ${JSON.stringify(boxes)}`);
+    assert.deepEqual([boxes[0].y === boxes[1].y, boxes[2].y === boxes[3].y, boxes[0].x === boxes[2].x, boxes[1].x === boxes[3].x], [true, true, true, true]);
+  }
+}
 const counters = async (page) => (await page.locator('[data-testid="import-counters"] li').allInnerTexts()).map(text);
 /** Waits until the screen has its server's answer to the last answer (the count is no longer busy). */
 async function settle(page) { await page.waitForSelector(NEXT, { state: "detached", timeout: 8000 }); }
@@ -93,12 +109,14 @@ const PRESUMED_SIX = () => {
   return base;
 };
 const lines = (compare) => compare.map((line) => `${line.label} ${line.text}`).join(" ");
-const countersOf = (counts) => [`${counts.students_enrolled} Будет добавлено`, `${counts.students_unchanged} Уже в группах`, `${counts.students_skipped} Будет пропущено`];
-const students = (n) => (n % 10 === 1 && n % 100 !== 11 ? "ученик" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "ученика" : "учеников");
-const pendingLine = (n) => `Ждут вашего решения: ${n} ${students(n)}`;
+// T1b (ALGO-80 Б1): the FOURTH counter «Ждут решения» (the server's `students_pending`) stands in the same row while rows wait for an answer; none at 0
+const countersOf = (counts) => [`${counts.students_enrolled} Будет добавлено`, `${counts.students_unchanged} Уже в группах`, `${counts.students_skipped} Будет пропущено`, ...(counts.students_pending > 0 ? [`${counts.students_pending} Ждут решения`] : [])];
 const issuesOf = (sample) => sample.issues.filter((issue) => issue.level === "warning").map((issue) => issue.message);
 const answeredAll = (d, base) => base.questions.every((q) => d.answers?.[q.id]);
-const pendingRefusal = (sample) => ({ ...sample, issues: [{ ...sample.issues[0], code: "QUESTIONS_PENDING", message: "Ответьте на все вопросы по файлу — ничего не записано" }] });
+// ASSEMBLED, NOT A SAMPLE OF THE SERVER (ALGO-80 Б3): the server has NO real sample of a refused write with `QUESTIONS_PENDING` - its `c3q_commit_questions_pending.json` is, by its content, the refusal
+// `QUESTIONS_CHANGED` of a write with no `plan_token` (the text «Сначала проверьте файл ещё раз: …», tests/test_import_samples_pg.py::test_s1_identity).  The body here is the schema of the refusal
+// (`ImportCommitResponseB`: the questions, the counts, one issue) with the server's own code and text of PENDING (`QUESTION_ISSUE_TEXT`, import_ops.py) - the shape of that sample, the issue of the schema.
+const pendingRefusal = (sample) => ({ ...sample, issues: [{ sheet: "-", row: 0, level: "error", field: null, code: "QUESTIONS_PENDING", message: "Ответьте на все вопросы по файлу — ничего не записано" }] });
 /** More cards of the kind of the server's own: the unanswered `identity` cards of a sample, copied with ids of their own (the layout of eight questions; the texts are the server's). */
 function manyQuestions(n) {
   const base = IBULK_BY_ONE();
@@ -109,7 +127,7 @@ function manyQuestions(n) {
 }
 
 for (const width of [1280, 375]) {
-  test(`(${width}) t1b: a card before the answer - the comparison, the question, the options as rows, no second step; the footer says what is left; the counters are the server's, «Ждут вашего решения» stands under them; «Подтвердить импорт» is off`, async () => {
+  test(`(${width}) t1b: a card before the answer - the comparison, the question, the options as rows, no second step; the footer says what is left; the counters are the server's, «Ждут решения» is the FOURTH of them; «Подтвердить импорт» is off`, async () => {
     const base = IDENTITY();
     const { page, errors } = await open(base, { width });
     assert.equal(text(await page.locator('[data-testid="import-questions"] h4').innerText()), "Нужно ваше решение · 2 вопроса");
@@ -124,7 +142,7 @@ for (const width of [1280, 375]) {
     assert.equal(text(await page.locator('[data-testid="import-left"]').innerText()), "Осталось ответить: 2 К следующему вопросу");
     assert.equal(await page.getByRole("button", { name: "Подтвердить импорт" }).isDisabled(), true);
     assert.deepEqual(await counters(page), countersOf(base.counts));
-    assert.equal(text(await page.locator('[data-testid="import-pending"]').innerText()), pendingLine(base.counts.students_pending), "22.6: the rows that wait for an answer, under the counters");
+    await assertPendingCounter(page, base.counts.students_pending, width);
     assert.equal(base.counts.students_pending, 2);
     await measure(page, width); await shot(page, "t1b", width);
     assert.deepEqual(errors, []);
@@ -252,6 +270,35 @@ for (const width of [1280, 375]) {
     assert.deepEqual(Object.values(decisions(previews(calls).at(-1)).answers), [{ partition: [[2], [3, 4]] }]);
   });
 
+  test(`(${width}) t5c: one name in three rows AND a student of the centre in the file (the samples ..._triple_anchor and ..._anchor_answered of the server): the server counts ONE question left (the match of the row 4 is already answered by the anchor), «Ждут решения» is ITS number (2), not the number of cards; the answer of the pair completes the file`, async () => {
+    const base = Q.load("preview_file_triple_anchor");
+    const done = Q.load("preview_file_triple_anchor_answered");
+    const { page, calls, errors } = await open(base, { width, after: (d) => (JSON.stringify(Object.values(d.answers)[0]?.partition) === "[[2],[3,4]]" ? done : null) });
+    const [pair, bulk] = base.questions;
+    assert.deepEqual([pair.kind, pair.answered, bulk.kind, bulk.answered], ["file_pair", false, "identity_bulk", true]);
+    assert.equal(text(await page.locator('[data-testid="import-questions"] h4').innerText()), "Нужно ваше решение · 2 вопроса", "the heading counts the cards");
+    assert.equal(text(await page.locator('[data-testid="import-left"]').innerText()), "Осталось ответить: 1 К следующему вопросу", "the footer counts what is left");
+    assert.equal(text(await cards(page).first().locator("h5").innerText()), pair.title);
+    assert.deepEqual(await counters(page), countersOf(base.counts));
+    await assertPendingCounter(page, base.counts.students_pending, width);
+    assert.deepEqual([base.counts.students_pending, base.counts.students_unchanged], [2, 1], "the server's numbers: two wait, one is already in his group");
+    assert.equal(await page.getByRole("button", { name: "Подтвердить импорт" }).isDisabled(), true);
+    // the answer of the pair: the row 2 is another student, the rows 3 and 4 are one
+    const pairCard = page.locator(`[data-question-id="${pair.id}"]`);
+    await pick(pairCard.locator('[role="radiogroup"]').nth(0), "Другой ученик");
+    await pick(pairCard.locator('[role="radiogroup"]').nth(1), "Тот же, что в строке 3");
+    await settle(page);
+    const sent = decisions(previews(calls).at(-1)).answers;
+    assert.deepEqual(Object.values(sent).map((a) => a.partition), [[[2], [3, 4]]], "the partition of the pair; the anchor needs no answer of the person");
+    assert.deepEqual(await counters(page), countersOf(done.counts), "the counters are the answer of the server, not a sum");
+    assert.equal(done.counts.students_pending, 0);
+    assert.equal(await page.locator('[data-testid="import-counters"] li[data-testid="import-pending"]').count(), 0, "nothing waits any more: three counters");
+    assert.equal(await page.getByRole("button", { name: "Подтвердить импорт" }).isEnabled(), true);
+    assert.deepEqual((await page.locator('[data-testid="import-warnings"] li').allInnerTexts()).map(text), issuesOf(done));
+    await measure(page, width); await shot(page, "t5c", width);
+    assert.deepEqual(errors, []);
+  });
+
   test(`(${width}) t6: a bulk question - one block for all: the options of the server, «Выбрать по одному» is a choice among them; the switches are off the screen`, async () => {
     const base = BULK();
     const { page, errors } = await open(base, { width });
@@ -261,7 +308,7 @@ for (const width of [1280, 375]) {
     assert.deepEqual((await card.locator("label").allInnerTexts()).map(text), q.options.map((o) => text(`${o.label} ${o.hint}`)));
     assert.equal(await card.locator('[role="switch"]').count(), 0, "the switches are off the screen until «Выбрать по одному»");
     assert.deepEqual(await counters(page), countersOf(base.counts));
-    assert.equal(text(await page.locator('[data-testid="import-pending"]').innerText()), pendingLine(base.counts.students_pending));
+    await assertPendingCounter(page, base.counts.students_pending, width);
     await measure(page, width); await shot(page, "t6", width);
     assert.deepEqual(errors, []);
   });
@@ -479,7 +526,26 @@ test("22.4 a re-count is taken WHOLE: when it carries QUESTIONS_CHANGED too, its
   assert.equal(await page.locator('[data-testid="import-changed"]').count(), 1, "one line");
 });
 
-test("QUESTIONS_PENDING of the write: the person stays on «Проверка», the server's words in ONE line, the questions of the answer stand, nothing is written", async () => {
+test("the sample «commit_questions_pending» AS THE SERVER GAVE IT (a write with no token: code QUESTIONS_CHANGED, «Сначала проверьте файл ещё раз: ответы на вопросы не получены»): the person stays on «Проверка», the server's words in ONE line, nothing is written", async () => {
+  const base = IDENTITY();
+  const refused = Q.load("commit_questions_pending");
+  assert.equal(refused.issues[0].code, "QUESTIONS_CHANGED", "the sample is not made a PENDING here");
+  assert.equal(refused.issues[0].message, "Сначала проверьте файл ещё раз: ответы на вопросы не получены");
+  const { page, calls } = await open(base, { commit: () => ({ json: refused }) });
+  await answerBoth(page);
+  await page.getByRole("button", { name: "Подтвердить импорт" }).click();
+  await page.waitForSelector('[data-testid="import-changed"]');
+  await settle(page);
+  assert.equal(calls.filter(isCommit).length, 1);
+  assert.equal(await page.locator('[data-testid="import-outcome"]').count(), 0, "not the step «Готово»");
+  assert.equal(await page.locator('[data-testid="import-errors"]').count(), 0, "not a defect of the file");
+  assert.equal(text(await page.locator('[data-testid="import-changed"]').innerText()), refused.issues[0].message, "the text of the server, as it is");
+  assert.equal(await page.locator('[data-testid="import-changed"]').count(), 1);
+  assert.match(await body(page), /Проверьте данные перед записью/);
+  assert.equal(await page.locator('[data-testid="import-questions"]').count(), 1);
+});
+
+test("QUESTIONS_PENDING of the write (the body is ASSEMBLED from the schema and the server's text - see pendingRefusal): the person stays on «Проверка», the server's words in ONE line, the questions of the answer stand, nothing is written", async () => {
   const base = IDENTITY();
   const pending = pendingRefusal(Q.load("commit_questions_pending"));
   const { page, calls } = await open(base, { commit: () => ({ json: pending }) });

@@ -1,6 +1,6 @@
 // READY-1 ALGO-80 (SPEC 25): the page «Новый ученик» in a real DOM - the REAL page.  The page has NO check of «is there such a student already» (that is only in the import of Excel): it asks the
 // server nothing about matches, shows no line about them, and the button of the creation is on as soon as the form is filled.  What stays: the failed link of the diagnostic after the student was
-// created says so and «Повторить» repeats ONLY the link (the student is not created twice).
+// created says so, right ABOVE the main button, and the main button («Создать ссылку ещё раз») repeats ONLY the link (the student is not created twice); the fields are closed (ALGO-80 Б2).
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { setup } = require("./helpers/money2-w2.cjs");
@@ -26,6 +26,26 @@ async function open({ link, width = 1280 } = {}) {
 const created = (calls) => calls.filter((c) => c.path === "/auth/org/students" && c.method === "POST");
 const links = (calls) => calls.filter((c) => c.path === "/auth/org/diagnostics" && c.method === "POST");
 const button = (page) => page.getByRole("button", { name: "Создать и получить ссылку" });
+const again = (page) => page.getByRole("button", { name: "Создать ссылку ещё раз" });
+/** After the failed link: the line stands directly above the main button (nothing between them, a small gap), both in the view, and no «Повторить» is left at the top. */
+async function assertLineAboveMainButton(page) {
+  const facts = await page.evaluate(() => {
+    const notice = document.querySelector('[data-testid="student-link-failed"]');
+    const main = [...document.querySelectorAll("#root button")].find((b) => /Создать ссылку ещё раз/.test(b.textContent));
+    const n = notice.getBoundingClientRect(); const m = main.getBoundingClientRect();
+    return { next: notice.nextElementSibling === main, gap: Math.round(m.top - n.bottom), noticeButtons: notice.querySelectorAll("button").length, repeats: [...document.querySelectorAll("#root button")].filter((b) => /^Повторить$/.test(b.textContent.trim())).length, below: n.bottom <= m.top };
+  });
+  assert.deepEqual({ next: facts.next, below: facts.below, noticeButtons: facts.noticeButtons, repeats: facts.repeats }, { next: true, below: true, noticeButtons: 0, repeats: 0 }, JSON.stringify(facts));
+  assert.ok(facts.gap >= 0 && facts.gap <= 24, `a small gap between the line and the button: ${facts.gap}`);
+}
+/** The student exists: every field of the form is closed. */
+async function assertFieldsClosed(page) {
+  assert.equal(await page.getByLabel("Имя и фамилия").isDisabled(), true);
+  assert.equal(await page.getByLabel("Телефон ученика").isDisabled(), true);
+  assert.equal(await page.getByRole("combobox", { name: /Класс обучения/ }).isDisabled(), true);
+  assert.equal(await page.locator('input[name="level"]').evaluateAll((els) => els.every((e) => e.disabled)), true, "the level radios");
+  assert.equal(await page.locator("#admin-student-kommentariy").isDisabled(), true);
+}
 async function fill(page) {
   await page.getByLabel("Телефон ученика").fill(PHONE);
   await page.getByRole("combobox", { name: /Класс обучения/ }).click();
@@ -43,7 +63,7 @@ async function measure(page) {
       const r = el.getBoundingClientRect();
       if (r.width > 0 && (r.right > window.innerWidth + 1 || r.left < -1)) out.push(`outside ${el.tagName}`);
     });
-    document.querySelectorAll('[data-testid="student-link-failed"] button').forEach((el) => { if (el.getBoundingClientRect().height < 43.5) out.push("target «Повторить»"); });
+    document.querySelectorAll("#root button").forEach((el) => { if (/Создать ссылку ещё раз|Создать и получить ссылку/.test(el.textContent) && el.getBoundingClientRect().height < 43.5) out.push("target of the main button"); });
     if (document.documentElement.scrollWidth > window.innerWidth) out.push("page scrolls sideways");
     return out.slice(0, 8);
   });
@@ -69,19 +89,23 @@ for (const width of [1280, 375]) {
     assert.deepEqual(errors, []);
   });
 
-  test(`(${width}) n3: the student is created, the link is not - ONE line «Ученик создан, но ссылку … не удалось» with «Повторить»; the retry makes ONLY the link, the student is not created twice`, async () => {
+  test(`(${width}) n3: the student is created, the link is not - the line «Ученик создан, но ссылку … не удалось» stands directly ABOVE the main button, the button says «Создать ссылку ещё раз» and makes ONLY the link, the fields are closed, no «Повторить» at the top`, async () => {
     let fails = 1;
     const { page, calls, errors } = await open({ width, link: () => (fails-- > 0 ? { status: 503, json: { detail: { code: "UNAVAILABLE", message: "Сервис недоступен" } } } : { json: { code: "ABC123", expires_at: null } }) });
     await fill(page);
     await button(page).click();
     const notice = page.locator('[data-testid="student-link-failed"]');
     await notice.waitFor();
-    assert.equal(text(await notice.innerText()), `${FAILED} Повторить`);
+    assert.equal(text(await notice.innerText()), FAILED);
     assert.doesNotMatch(text(await page.locator("#root").innerText()), /Ошибка при создании ученика/, "not the lie «the student was not created»");
-    assert.equal(await page.getByRole("button", { name: "Создать и получить ссылку" }).isDisabled(), true, "a second creation is not offered");
+    assert.equal(await button(page).count(), 0, "the first caption of the main button is gone");
+    assert.equal(await again(page).isEnabled(), true, "the main button is on: it makes the link");
+    await assertLineAboveMainButton(page);
+    await assertFieldsClosed(page);
     assert.equal(created(calls).length, 1);
+    assert.equal(await notice.isVisible() && await again(page).isVisible(), true, "the line and the button are in view right after the press, without scrolling");
     await measure(page); await shot(page, "n3", width);
-    await notice.getByRole("button", { name: "Повторить" }).click();
+    await again(page).click();
     await page.getByText("Диагностика готова!").waitFor();
     assert.equal(created(calls).length, 1, "the student was created ONCE");
     assert.equal(links(calls).length, 2, "the link was tried twice");
@@ -90,15 +114,17 @@ for (const width of [1280, 375]) {
   });
 }
 
-test("a second failure of the link keeps the same line, still without a second student; «Добавить ещё» after success starts a clean form", async () => {
+test("a second failure of the link keeps the same line and the same button, the fields stay closed, still without a second student; «Добавить ещё» after success starts a clean form", async () => {
   const { page, calls } = await open({ link: () => ({ status: 503, json: { detail: { code: "UNAVAILABLE", message: "Сервис недоступен" } } }) });
   await fill(page);
   await button(page).click();
   const notice = page.locator('[data-testid="student-link-failed"]');
   await notice.waitFor();
-  await notice.getByRole("button", { name: "Повторить" }).click();
+  await again(page).click();
   await page.waitForTimeout(500);
   assert.equal(await notice.count(), 1);
+  assert.equal(await again(page).isEnabled(), true, "the same main button after the second failure");
+  await assertFieldsClosed(page);
   assert.equal(created(calls).length, 1);
   assert.equal(links(calls).length, 2);
 });

@@ -442,12 +442,17 @@ function UploadStep({ file, dragging, setDragging, inputRef, pickFile, clearFile
 }
 
 // ── Step 2: review ──────────────────────────────────────────────────────────
-/** Three counters in one row: the number over, the caption under (equal columns; on a phone a caption may take two lines). */
-function Counters({ items }: { items: Array<{ value: number; label: string }> }) {
+/**
+ * Three counters in one row (the fourth, «Ждут решения», only while rows wait for an answer): the number over, the caption under (equal columns; on a phone a caption may take two lines).
+ * Four counters: four equal columns from `sm`, a 2x2 grid on a phone - the dividers are drawn per cell so that no line hangs at the start of the second row.
+ */
+const FOUR_CELL_LOOK = ["", "border-l border-slate-100", "border-t border-slate-100 sm:border-l sm:border-t-0", "border-l border-t border-slate-100 sm:border-t-0"];
+function Counters({ items }: { items: Array<{ value: number; label: string; testId?: string }> }) {
+  const four = items.length === 4;
   return (
-    <ul data-testid="import-counters" className="grid grid-cols-3 divide-x divide-slate-100 rounded-2xl border border-slate-100 bg-slate-50 text-center">
-      {items.map((item) => (
-        <li key={item.label} className="px-1 py-3 sm:px-3">
+    <ul data-testid="import-counters" className={`grid rounded-2xl border border-slate-100 bg-slate-50 text-center ${four ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3 divide-x divide-slate-100"}`}>
+      {items.map((item, index) => (
+        <li key={item.label} data-testid={item.testId} className={`px-1 py-3 sm:px-3 ${four ? FOUR_CELL_LOOK[index] : ""}`}>
           <b className="block text-2xl font-bold leading-8 tabular-nums text-slate-900">{item.value}</b>
           <span className="block text-xs font-medium leading-4 text-slate-600">{item.label}</span>
         </li>
@@ -501,8 +506,8 @@ export function ReasonList({ title, skipped }: { title: string; skipped: ImportS
 }
 
 const WARNINGS_SHOWN = 5;
-/** The frame line under the counters while rows wait for an answer: the number is the server's `students_pending`. */
-const PENDING_LINE = "Ждут вашего решения";
+/** The fourth counter while rows wait for an answer: the number is the server's `students_pending` (T1b). */
+const PENDING_COUNTER = "Ждут решения";
 
 /** The warnings of the server in ONE yellow notice: the texts as the server wrote them; the same text of several rows is one line («… · строки 3, 4, 5»); «Строка n:» only before a text of ONE row; row 0 = the group or the file. */
 function Warnings({ warnings }: { warnings: ImportPreviewResult["issues"] }) {
@@ -566,11 +571,9 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
           { value: c.students_enrolled, label: "Будет добавлено" },
           { value: c.students_unchanged, label: "Уже в группах" },
           { value: c.students_skipped, label: "Будет пропущено" },
+          ...((c.students_pending ?? 0) > 0 ? [{ value: c.students_pending ?? 0, label: PENDING_COUNTER, testId: "import-pending" }] : []),
         ]} />
       </div>
-      {(c.students_pending ?? 0) > 0 && (
-        <p data-testid="import-pending" className="text-xs leading-5 text-slate-600">{PENDING_LINE}: {c.students_pending} {pluralRu(c.students_pending ?? 0, ["ученик", "ученика", "учеников"])}</p>
-      )}
       {openings && <p data-testid="import-openings" className="text-xs leading-5 text-slate-600">{openings}</p>}
       {ui?.recalcError && (
         <Notice variant="error" compact testId="import-recalc-error" action={<Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" onClick={ui.onRetry}>{RECALC_RETRY}</Button>}>

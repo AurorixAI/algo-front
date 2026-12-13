@@ -36,12 +36,13 @@ const refusal = (status, body) => Object.assign(new Error(body.detail.message), 
 
 // The samples of chain 3 are the server's (auth-service-rp tests/fixtures/logicb, copied as they are): the screen is checked against its own `kind`, `reason` and counters - nothing is added to them here.
 
-test("[O9.R6] the preview of chain 3: the three counters in one row, the list «Будут пропущены» in the reasons of the server (no table, no sheet column)", () => {
+test("[O9.R6] the preview of chain 3: the counters in one row (the fourth is «Ждут решения»), the list «Будут пропущены» in the reasons of the server (no table, no sheet column)", () => {
   const preview = fixture("c3_preview_ok");
   const html = renderToStaticMarkup(React.createElement(ReviewStep, { preview }));
   const text = textOf(html);
   assert.match(text, /2 Будет добавлено 0 Уже в группах 4 Будет пропущено/);
-  assert.match(text, /Ждут вашего решения: 1 ученик/, "students_pending of the server, said under the counters");
+  assert.match(text, /4 Будет пропущено 1 Ждут решения/, "students_pending of the server is the FOURTH counter of the row (ALGO-80 Б1)");
+  assert.doesNotMatch(text, /Ждут вашего решения/, "no grey line under the counters");
   assert.match(text, /Будут пропущены/);
   assert.match(text, /9-А — нет мест \(лимит 3, занято 3\) · 1 ученик/);
   assert.match(text, /6-Д — нет мест \(лимит 2, занято 2\) · 1 ученик/);

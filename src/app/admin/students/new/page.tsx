@@ -31,7 +31,8 @@ type Step = 1 | 2;
 
 /** The student is created but the link of the diagnostic is not: said as it is, with the one action that repeats ONLY the link (the student is not created twice). */
 const LINK_FAILED_TEXT = "Ученик создан, но ссылку на диагностику создать не удалось";
-const LINK_RETRY_TEXT = "Повторить";
+/** The main button of that state: it creates ONLY the link; the fields above it are closed (the student exists). */
+const LINK_RETRY_TEXT = "Создать ссылку ещё раз";
 
 export default function NewStudentPage() {
   const { showToast, toastNode } = useToast();
@@ -74,6 +75,8 @@ export default function NewStudentPage() {
     : "";
 
   const nameOk = splitFullName(formData.name) !== null;
+  /** The student is created and the link is not (on this step that is the only way to hold his id): the fields are closed, the message and the main button are at the bottom, where the person presses. */
+  const linkFailed = createdStudentId !== null;
 
   const handleCopy = () => {
     void copyText(diagnosticLink).then((ok) => {
@@ -173,16 +176,7 @@ export default function NewStudentPage() {
                   <p className="text-sm text-slate-500">Заполните данные для регистрации</p>
                 </div>
 
-                {createdStudentId && apiError ? (
-                  <Notice
-                    variant="warning"
-                    testId="student-link-failed"
-                    className="mb-5"
-                    action={<Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" loading={isSubmitting} onClick={handleCreateStudent}>{LINK_RETRY_TEXT}</Button>}
-                  >
-                    {LINK_FAILED_TEXT}
-                  </Notice>
-                ) : apiError && (
+                {!linkFailed && apiError && (
                   <div className="flex items-center gap-2 p-3 mb-5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
                     <AlertCircle className="w-4 h-4 flex-shrink-0" />
                     <span>{apiError}</span>
@@ -195,6 +189,7 @@ export default function NewStudentPage() {
                     placeholder="Алия Каримова"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    disabled={linkFailed}
                     onBlur={() => setNameTouched(true)}
                     error={nameTouched && formData.name.trim() && !nameOk ? FULL_NAME_NEEDS_TWO_WORDS : undefined}
                   />
@@ -205,6 +200,7 @@ export default function NewStudentPage() {
                     required
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: formatUzPhone(e.target.value) })}
+                    disabled={linkFailed}
                   />
 
                   <Select
@@ -213,6 +209,7 @@ export default function NewStudentPage() {
                     options={grades}
                     value={formData.grade}
                     onChange={(e) => setFormData({ ...formData, grade: e.target.value })}
+                    disabled={linkFailed}
                   />
 
                   <div>
@@ -227,6 +224,7 @@ export default function NewStudentPage() {
                           value={level.value}
                           checked={formData.expectedLevel === level.value}
                           onChange={(e) => setFormData({ ...formData, expectedLevel: e.target.value })}
+                          disabled={linkFailed}
                         >
                           {level.label}
                         </RadioCard>
@@ -243,9 +241,12 @@ export default function NewStudentPage() {
                       placeholder="Хочет подготовиться к олимпиаде..."
                       value={formData.comment}
                       onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-white/80 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all resize-none h-24"
+                      disabled={linkFailed}
+                      className="w-full px-4 py-2.5 rounded-xl bg-white/80 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 disabled:opacity-60 transition-all resize-none h-24"
                     />
                   </div>
+
+                  {linkFailed && <Notice variant="warning" testId="student-link-failed">{LINK_FAILED_TEXT}</Notice>}
 
                   <Button
                     onClick={handleCreateStudent}
@@ -253,9 +254,9 @@ export default function NewStudentPage() {
                     size="lg"
                     loading={isSubmitting}
                     icon={isSubmitting ? undefined : <ArrowRight className="w-4 h-4" />}
-                    disabled={!nameOk || !formData.grade || !isValidUzPhone(formData.phone) || isSubmitting || createdStudentId !== null}
+                    disabled={!nameOk || !formData.grade || !isValidUzPhone(formData.phone) || isSubmitting}
                   >
-                    {isSubmitting ? "Создание..." : "Создать и получить ссылку"}
+                    {isSubmitting ? "Создание..." : linkFailed ? LINK_RETRY_TEXT : "Создать и получить ссылку"}
                   </Button>
                 </div>
               </GlassCard>
