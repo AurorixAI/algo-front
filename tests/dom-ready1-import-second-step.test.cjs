@@ -63,7 +63,13 @@ for (const width of [1280, 375]) {
     const applied = page.locator('[data-testid="import-applied"]');
     assert.equal(text(await applied.innerText()), `${same.result_text} Отменить`, "the words of the server, «Отменить» to the right");
     assert.deepEqual(await buttons(page), [fresh.label, ...second.map((a) => a.label)], "«Это они» is in the answers - hidden; «Новые ученики» changes them - shown; both of the second step are there");
-    assert.deepEqual(await captions(page), [fresh.scope_text, second[0].scope_text, second[1].scope_text], "a caption over each button, the words of the server");
+    assert.deepEqual(await captions(page), [fresh.scope_text, second[0].scope_text], "45.1: one caption per scope - the two buttons of the second step stand under ONE caption in one row");
+    const lines = group(page).locator('[data-testid="import-actions-row"]');
+    assert.equal(await lines.count(), 2);
+    assert.equal(await lines.nth(0).locator("button").count(), 1);
+    assert.equal(await lines.nth(1).locator("button").count(), 2);
+    const [one, two] = [await box(lines.nth(1).locator("button").nth(0)), await box(lines.nth(1).locator("button").nth(1))];
+    if (width === 1280) assert.ok(Math.abs(one.y - two.y) <= 1 && one.h <= 50 && two.h <= 50, "46.3: the two buttons in one row, no word breaks");
     assert.equal(second[0].scope_text, `Для ${N} с ответом «Это он»:`);
     const [line, acts] = [await box(applied), await box(group(page).locator('[data-testid="import-actions"]'))];
     assert.ok(acts.y >= line.b - 1, "the actions stand under the line of the result, not instead of it");

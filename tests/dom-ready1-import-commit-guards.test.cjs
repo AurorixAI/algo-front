@@ -58,38 +58,65 @@ for (const width of [1280, 375]) {
 }
 
 const base = () => Q.load("preview_s5_answered");
-/** The write answers `first`, the next preview is the sample again (the file as the server sees it after the write). */
-function writeThat(first) {
+const LOST_CHECKED = "Связь прервалась во время записи. Файл проверен заново — ниже то, что ещё не записано.";
+const LOST_DONE = "Связь прервалась во время записи. Файл проверен заново — всё уже записано.";
+/** The write answers `first`; the next previews are the sample `again` (the file as the server sees it after the write), the SECOND one waits for `gate()` when given. */
+function writeThat(first, { again = base(), gate = null } = {}) {
   const server = Q.server(base());
-  return (request) => (request.path === "/auth/org/import/commit" ? first : server(request));
+  const repeat = Q.server(again);
+  let previews = 0;
+  return async (request) => {
+    if (request.path === "/auth/org/import/commit") return first;
+    if (request.path === "/auth/org/import/preview") { previews += 1; if (previews >= 2) { if (gate) await gate(); return repeat(request); } }
+    return server(request);
+  };
 }
 const order = (calls) => calls.filter((c) => /import\/(commit|preview)$/.test(c.path)).map((c) => c.path.split("/").pop());
+const box = (locator) => locator.evaluate((el) => { const r = el.getBoundingClientRect(); return { y: r.top, b: r.bottom }; });
 
 for (const width of [1280, 375]) {
-  test(`(${width}) 44.2 no answer to the write (a cut line): «Связь прервалась…» and the file is checked again at once`, async () => {
-    const { page, calls } = await open(writeThat({ abort: true }), { width });
+  for (const [what, first] of [["no answer to the write (a cut line)", { abort: true }], ["a 5xx to the write", { status: 502, json: { detail: { message: "Bad gateway" } } }]]) {
+    test(`(${width}) 44.2 / 45.2 ${what}: «Связь прервалась…» over the list while the file is checked again, then «…ниже то, что ещё не записано»; no red «Ошибка импорта»`, async () => {
+      let release; const held = new Promise((resolve) => { release = resolve; });
+      const { page, calls } = await open(writeThat(first, { gate: () => held }), { width });
+      await page.getByRole("button", { name: COMMIT }).click();
+      const line = page.locator('[data-testid="import-commit-lost"]');
+      await line.waitFor();
+      assert.equal(text(await line.innerText()), WRITE_LOST, "state 1: the check is on");
+      assert.ok(await inView(line), "the line is in the window without scrolling");
+      const top = await box(line);
+      assert.ok(top.y >= (await box(page.locator('[data-testid="import-counters"]'))).b - 1, "the line stands right under the counters ...");
+      assert.ok(top.b <= (await box(page.locator('[data-testid="import-matches"]'))).y + 1, "... over the list (where «данные изменились» stands), not under the warnings");
+      if (what.startsWith("no answer")) await shot(page, "commit-connection-lost-checking", width);
+      release();
+      await page.waitForFunction((words) => document.querySelector('[data-testid="import-commit-lost"]')?.textContent.trim() === words, LOST_CHECKED);
+      assert.deepEqual(order(calls), ["preview", "commit", "preview"], "the preview of the same file follows the write at once");
+      assert.equal(await page.locator('[role="alert"]').count(), 0);
+      assert.equal(await page.locator('[data-testid="import-counters"]').count(), 1, "the checked list is on the screen");
+      assert.ok(await inView(page.locator('[data-testid="import-commit-lost"]')));
+      assert.equal(await page.getByRole("button", { name: COMMIT }).isDisabled(), false, "something is left to write: the button works");
+      if (what.startsWith("no answer")) await shot(page, "commit-connection-lost-checked", width);
+    });
+  }
+
+  test(`(${width}) 45.2 the file looked at again has nothing to write (the sample s1 of the repeat): «…всё уже записано», the button is off with that reason, «Закрыть» closes the window`, async () => {
+    const again = Q.load("preview_s1_repeat");
+    assert.equal(again.counts.students_enrolled, 0, "the sample: nothing to add");
+    const { page } = await open(writeThat({ abort: true }, { again }), { width });
     await page.getByRole("button", { name: COMMIT }).click();
     const line = page.locator('[data-testid="import-commit-lost"]');
-    await line.waitFor();
-    assert.equal(text(await line.innerText()), WRITE_LOST);
-    assert.ok(await inView(line), "the line is in the window without scrolling");
-    assert.deepEqual(order(calls), ["preview", "commit", "preview"], "the preview of the same file follows the write at once");
-    assert.equal(await page.locator('[role="alert"]').filter({ hasText: "Ошибка импорта" }).count(), 0);
-    assert.equal(await page.locator('[data-testid="import-counters"]').count(), 1, "the checked list is on the screen");
-    await shot(page, "commit-connection-lost", width);
+    await page.waitForFunction((words) => document.querySelector('[data-testid="import-commit-lost"]')?.textContent.includes(words), "всё уже записано");
+    assert.equal(text(await line.innerText()), `${LOST_DONE} Закрыть`);
+    assert.equal(await page.getByRole("button", { name: COMMIT }).isDisabled(), true);
+    assert.equal(text(await page.locator('[data-testid="import-commit-reason"]').innerText()), "Записывать нечего: всё уже записано", "the reason of the lock is on the screen");
+    assert.ok(await inView(line));
+    await shot(page, "commit-connection-lost-done", width);
+    await line.getByRole("button", { name: "Закрыть" }).click();
+    assert.equal(await page.evaluate(() => window.__closed === true), true, "the window closes at once - what was to be written is written (no question «Закрыть без записи?»)");
+    assert.equal(await page.evaluate(() => window.__imported), 1, "the lists of the centre are refreshed");
   });
 
-  test(`(${width}) 44.2 a 5xx to the write: the same words, the same recheck`, async () => {
-    const { page, calls } = await open(writeThat({ status: 502, json: { detail: { message: "Bad gateway" } } }), { width });
-    await page.getByRole("button", { name: COMMIT }).click();
-    const line = page.locator('[data-testid="import-commit-lost"]');
-    await line.waitFor();
-    assert.equal(text(await line.innerText()), WRITE_LOST);
-    assert.deepEqual(order(calls), ["preview", "commit", "preview"]);
-    assert.equal(await page.locator('[role="alert"]').count(), 0, "no red «Ошибка импорта» / server words of a 502");
-  });
-
-  test(`(${width}) 44.2 409 «import in progress»: the server's words as they are and «Проверить», which looks at the file again`, async () => {
+  test(`(${width}) 44.2 / 46.4 409 «import in progress»: the server's words over the list with «Проверить»; «Подтвердить импорт» is off with the reason until the file is checked again`, async () => {
     const words = Q.read("x_import_in_progress").body.detail;
     const { page, calls } = await open(writeThat({ status: 409, json: { detail: words } }), { width });
     await page.getByRole("button", { name: COMMIT }).click();
@@ -98,9 +125,13 @@ for (const width of [1280, 375]) {
     assert.ok(text(await line.innerText()).startsWith(words.message), "the server's words");
     assert.ok(await inView(line));
     assert.deepEqual(order(calls), ["preview", "commit"], "nothing is checked by itself while the other write is on");
+    assert.equal(await page.getByRole("button", { name: COMMIT }).isDisabled(), true, "46.4: pressing it again would give the same refusal");
+    assert.equal(text(await page.locator('[data-testid="import-commit-reason"]').innerText()), "Сначала проверьте файл ещё раз — нажмите «Проверить»");
     await shot(page, "commit-in-progress", width);
     await line.getByRole("button", { name: "Проверить" }).click();
     await page.waitForFunction(() => !document.querySelector('[data-testid="import-commit-busy"]'));
     assert.deepEqual(order(calls), ["preview", "commit", "preview"]);
+    assert.equal(await page.locator('[data-testid="import-commit-reason"]').count(), 0);
+    assert.equal(await page.getByRole("button", { name: COMMIT }).isDisabled(), false, "after «Проверить» the write is possible again");
   });
 }

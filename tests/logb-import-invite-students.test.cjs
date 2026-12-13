@@ -40,15 +40,16 @@ test("[O9.R6] the preview of chain 3: the counters in one row (the fourth is «�
   const preview = fixture("c3_preview_ok");
   const html = renderToStaticMarkup(React.createElement(ReviewStep, { preview }));
   const text = textOf(html);
-  assert.match(text, /2 Будет добавлено 0 Уже в группах 4 Будет пропущено/);
-  assert.match(text, /4 Будет пропущено 1 Нужен ответ/, "students_pending of the server is the FOURTH counter of the row (ALGO-80 Б1)");
+  assert.match(text, /2 Будет добавлено 0 Уже в группах 5 Будет пропущено/, "the sample of the server 75f2a1f: the row 6 of the full group stays in the plan, skipped with the reason (SPEC 43.1)");
+  assert.doesNotMatch(text, /Нужен ответ/, "students_pending = 0: no fourth counter");
   assert.doesNotMatch(text, /Ждут вашего решения/, "no grey line under the counters");
   assert.match(text, /Будут пропущены/);
   assert.match(text, /9-А — нет мест \(лимит 3, занято 3\) · 1 ученик/);
-  assert.match(text, /6-Д — нет мест \(лимит 2, занято 2\) · 1 ученик/);
+  assert.match(text, /6-Д — нет мест \(лимит 2, занято 2\) · 2 ученика/);
   assert.match(text, /5-В — группа в архиве · 1 ученик/);
   assert.match(text, /6-Д — строка повторяется в файле · 1 ученик/);
-  assert.match(text, /Предупреждения: 1/, "a question still waits: the warnings are one folded line (the notice itself is checked on the answered sample)");
+  assert.match(text, /Группа «6-Д» создаётся без цены и расписания/, "no question waits: the warning stands open (a folded line only while rows wait for an answer - checked on the s2 sample)");
+  assert.doesNotMatch(text, /Предупреждения: 1/);
   assert.match(text, /Скачать отчёт/);
   assert.doesNotMatch(text, /Лист Строка Ученик Группа Причина|Пропущено и почему|Ошибок нет|Уже в этой группе/);
   assert.doesNotMatch(html, /<table/);
@@ -73,13 +74,13 @@ test("[O9.R2] the repeat of chain 3: «уже в этой группе» is info
   assert.equal(repeat.counts.students_total, 7, "7 = 0 + 2 + 5");
   assert.equal(R.importReasonGroups(repeat.skipped).reduce((n, g) => n + g.rows.length, 0), 5, "the two informational rows (kind = info) are not in the list");
   assert.deepEqual(repeat.skipped.filter((row) => row.kind === "info").map((row) => row.code), ["ALREADY_IN_GROUP", "ALREADY_IN_GROUP"]);
-  assert.deepEqual(R.importOutcome(R.importOutcomeInput(repeat.counts)), { tone: "warning", title: "Никто не добавлен", sub: "Уже в своих группах: 2 · Не добавлено: 5" });
+  assert.deepEqual(R.importOutcome(R.importOutcomeInput(repeat.counts)), { tone: "warning", title: "Никто не добавлен", sub: "Уже в своих группах: 2 · не добавлено: 5" });
 });
 
 test("[O9.R3] the done screen: «Добавлено 2 из 7», the created groups, no roll-back; the list «Не добавлены»", () => {
   const ok = fixture("c3_commit_ok");
   const text = textOf(renderToStaticMarkup(React.createElement(DoneStep, { result: ok })));
-  assert.match(text, /Добавлено 2 из 7 не добавлено: 5/);
+  assert.match(text, /Добавлено 2 из 7 Не добавлено: 5/);
   assert.match(text, /Созданы группы: «6-Д»/);
   assert.match(text, /Отката импорта нет/);
   assert.match(text, /Не добавлены/);

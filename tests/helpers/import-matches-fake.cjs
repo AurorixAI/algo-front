@@ -63,13 +63,42 @@ function reflect(base, decisions) {
     row.required = !(row.chosen && (!row.second || row.second.chosen));
   }
   if (out.counts && decisions?.answers) {
-    // the counters follow the answers the way the server's do: a second group «Добавить» is one more to add, «Не добавлять» one more skipped (the rest is the base's)
-    const shorts = (out.review ?? []).filter((row) => row.view === "short" && row.second?.chosen);
-    out.counts.students_pending = (out.review ?? []).filter((row) => row.required).length;
-    out.counts.students_enrolled = base.counts.students_enrolled + shorts.filter((row) => row.second.chosen !== "skip").length;
-    out.counts.students_skipped = base.counts.students_skipped + shorts.filter((row) => row.second.chosen === "skip").length;
+    out.counts = { ...out.counts, ...secondCounts(out.review, base.counts) };
+    withSecondStep(out);
   }
   return out;
+}
+
+/**
+ * 46.2: the counters follow the answers the way the server's do (samples s2 -> s4 -> s5: a second group «Добавить» is one more to add, «Не добавлять» one more skipped; the counter «Нужен ответ» is the rows that wait).
+ * `base` = the counters of the plan with no answer of the person.
+ */
+function secondCounts(review, base) {
+  const rows = (review ?? []).filter((row) => row.second?.chosen);
+  return {
+    students_pending: (review ?? []).filter((row) => row.required).length,
+    students_enrolled: base.students_enrolled + rows.filter((row) => row.second.chosen !== "skip").length,
+    students_skipped: base.students_skipped + rows.filter((row) => row.second.chosen === "skip").length,
+  };
+}
+
+/**
+ * 41.2 / 46.1: the actions of the second step of the server (`import_review_view.py` `situations()`): over the rows with the answer «Это он» that wait for the second answer the situation carries
+ * «Добавить всех k» and «Не добавлять никого» under «Для k с ответом «Это он»:»; none such rows - none of them.  The first-step actions stay as the base has them.
+ */
+function withSecondStep(out) {
+  for (const sit of out.situations ?? []) {
+    if (sit.key !== "similar" && sit.key !== "similar_row") continue;
+    sit.actions = (sit.actions ?? []).filter((a) => !/с ответом «Это он»/.test(a.scope_text));
+    const asked = (out.review ?? []).filter((row) => row.situation === sit.key && row.chosen && row.chosen.startsWith("student:") && row.second && row.second.chosen == null);
+    if (!asked.length) continue;
+    const k = asked.length;
+    const map = (pick) => Object.fromEntries(asked.map((row) => [String(row.row), { who: row.chosen, second_group: pick(row) }]));
+    sit.actions.push(
+      { label: `Добавить всех ${k}`, scope_text: `Для ${k} с ответом «Это он»:`, result_text: WORDS.addAll(k), answers: map((row) => row.second.options[0].key) },
+      { label: "Не добавлять никого", scope_text: `Для ${k} с ответом «Это он»:`, result_text: WORDS.addNone(k), answers: map(() => "skip") },
+    );
+  }
 }
 
 /**
@@ -189,7 +218,7 @@ function wide() {
   const sim = group("similar");
   sim.count = similar.length;
   sim.actions = [
-    { label: sim.actions[0].label, scope_text: `Для ${one.length} из ${similar.length} (у одного несколько вариантов):`, result_text: WORDS.same(one.length), answers: map(one, (row) => ({ who: row.options[0].key, second_group: null })) },
+    { label: sim.actions[0].label, scope_text: `Для ${one.length} из ${similar.length}:`, result_text: WORDS.same(one.length), answers: map(one, (row) => ({ who: row.options[0].key, second_group: null })) },
     { label: sim.actions[1].label, scope_text: `Для всех ${similar.length}:`, result_text: WORDS.fresh(similar.length), answers: map(similar, () => ({ who: "new", second_group: null })) },
   ];
   const sec = group("second_group");
@@ -247,7 +276,7 @@ function secondList(n) {
       );
     }
     out.situations = [{ ...clone(s2.situations.find((one) => one.key === "similar")), count: n, actions }];
-    out.counts = { ...out.counts, students_total: n, students_pending: out.review.filter((row) => row.required).length };
+    out.counts = { ...out.counts, students_total: n, ...secondCounts(out.review, s2.counts) };
     return out;
   };
   return { rows, before: state({}), after: (decisions) => state(decisions.answers), state };

@@ -81,15 +81,17 @@ for (const width of [1280, 375]) {
     });
   }
 
-  test(`(${width}) 37.2 ONE caption and the buttons in ONE row of equal width when \`scope_text\` is the same; a caption over each button when it differs; a long caption wraps, the row stays whole`, async () => {
+  test(`(${width}) 37.2 / 45.1 / 46.3 the actions with the SAME \`scope_text\` stand under ONE caption in ONE row, a different caption is a row of its own; a button is as wide as its words, no word of it breaks on 1280, a lone button is not stretched; a row wraps on a phone only`, async () => {
     const list = list18(false);
     const { page } = await open(list.before, { width, after: list.after });
+    const rows = page.locator('[data-testid="import-actions"] [data-testid="import-actions-row"]');
+    assert.equal(await rows.count(), 1, "the same caption: one row");
     const same = page.locator('[data-testid="import-actions"]');
     assert.equal(await same.locator("p").count(), 1, "one caption");
     const [a, b] = [await box(same.locator("button").nth(0)), await box(same.locator("button").nth(1))];
-    assert.ok(Math.abs(a.y - b.y) <= 1, `one row ${a.y} / ${b.y}`);
-    assert.ok(Math.abs(a.w - b.w) <= 1, `equal width ${a.w} / ${b.w}`);
-    if (width === 375) assert.ok(a.w >= 140, "no button is squeezed");
+    if (width === 1280) assert.ok(Math.abs(a.y - b.y) <= 1, `one row ${a.y} / ${b.y}`);
+    for (const one of [a, b]) assert.ok(one.h <= 50, `no word of a button breaks: ${one.h} px`);
+    assert.ok(a.w <= 240 && b.w <= 240, `a button is as wide as its words, not a half of the window (${a.w} / ${b.w})`);
     await whole(page);
     await page.close();
 
@@ -101,17 +103,24 @@ for (const width of [1280, 375]) {
       const actions = sample.situations.find((one) => one.key === "similar").actions;
       if (long) actions[0].scope_text = "Для одной из трёх строк — только у тех, у кого есть один подходящий вариант в центре (у остальных несколько):";
       const run = await open(sample, { width });
-      const columns = run.page.locator('[data-situation="similar"] [data-testid="import-actions"] > div');
-      assert.equal(await columns.count(), actions.length, "a column of its own for each button");
+      const lines = run.page.locator('[data-situation="similar"] [data-testid="import-actions-row"]');
+      assert.equal(await lines.count(), actions.length, "a row of its own for each caption");
       const boxes = [];
       for (let i = 0; i < actions.length; i += 1) {
-        const caption = await box(columns.nth(i).locator("p")); const button = await box(columns.nth(i).locator("button"));
-        assert.equal(text(await columns.nth(i).locator("p").innerText()), actions[i].scope_text);
-        assert.ok(caption.b <= button.y + 1, "the caption is over its button");
-        assert.ok(Math.abs(caption.x - button.x) <= 2, "the caption stands over its button");
+        const caption = await box(lines.nth(i).locator("p")); const button = await box(lines.nth(i).locator("button"));
+        assert.equal(text(await lines.nth(i).locator("p").innerText()), actions[i].scope_text);
+        if (width === 1280) {
+          assert.ok(button.x >= caption.x + Math.min(caption.w, 40), "the caption is left of its button");
+          assert.ok(Math.abs((button.y + button.h / 2) - (caption.y + caption.h / 2)) <= caption.h, "the caption and the button stand on one line");
+          assert.ok(button.h <= 50, `no word of the button breaks (${button.h} px)`);
+        } else {
+          assert.ok(caption.b <= button.y + 1, "the caption is over its button");
+          assert.ok(Math.abs(caption.x - button.x) <= 2, "the caption stands over its button");
+        }
+        assert.ok(button.w <= 240, `a lone button is not stretched (${button.w} px)`);
         boxes.push(button);
       }
-      assert.ok(Math.abs(boxes[0].y - boxes[1].y) <= 1, `the buttons stand in one row ${boxes[0].y} / ${boxes[1].y}`);
+      if (width === 1280) assert.ok(Math.abs(boxes[0].x - boxes[1].x) <= 1, `the buttons start on one edge ${boxes[0].x} / ${boxes[1].x}`);
       await whole(run.page); await shot(run.page, long ? "r2-captions-long" : "r2-captions", width);
       await run.page.close();
     }

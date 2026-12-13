@@ -1,0 +1,107 @@
+// READY-1 ALGO-80 46.2 (LESSONS 262 п.3): the STAND of the import screen speaks only with the words and numbers of the server.  Every caption, label and result text of every list the stand makes
+// (the lists of the samples, `wide`, `shortList`, `secondList` before and after answers, `reflect` of an answer) must be one of the forms of the server's `src/auth/import_review_texts.py` (head 75f2a1f, the functions
+// named below) with the right plural form; the counters of a state follow the answers (the samples s2 -> s4 -> s5: a consent is one more «Будет добавлено»).  No browser: the stand is read as data.
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const Q = require("./helpers/import-matches-fake.cjs");
+
+// the accusative after a number, `_acc` of the server: 1 ученика / 2 учеников, 21 ученика, 11 учеников
+const acc = (n, one, many) => (n % 10 === 1 && n % 100 !== 11 ? one : many);
+/** The forms of the server (`import_review_texts.py`): the function that builds each one is named; a form is a function of the text that gives the number it carries or null. */
+const SCOPE = [
+  [/^Для всех (\d+):$/, "scope_all"],
+  [/^Для (\d+) из (\d+):$/, "scope_some"],
+  [/^Для (\d+) с ответом «Это он»:$/, "scope_chosen"],
+];
+const RESULT = [
+  ["result_same_students", /^Считаем этого ученика учеником центра$/, null],
+  ["result_same_students", /^Считаем этих (\d+) учениками центра$/, () => true],
+  ["result_same_rows", /^Считаем эту строку повтором строки выше$/, null],
+  ["result_same_rows", /^Считаем эти (\d+) (строка|строки|строк) повторами строк выше$/, () => true],
+  ["result_new_students", /^Добавим (\d+) (нового ученика|новых учеников)$/, (n, w) => w === acc(n, "нового ученика", "новых учеников")],
+  ["result_add_all", /^Добавим (\d+) (ученика|учеников) и в группы из файла\. Платить будут за каждую группу$/, (n, w) => w === acc(n, "ученика", "учеников")],
+  ["result_add_none", /^Никого из (\d+) не добавляем в группы из файла$/, () => true],
+];
+const LABEL = [/^Это они$/, /^Это одни и те же$/, /^Новые ученики$/, /^Добавить всех (\d+)$/, /^Не добавлять никого$/];
+
+/** The words of every action of a state; a text that is not a form of the server is reported with the state's name. */
+function misfits(name, state) {
+  const bad = [];
+  for (const sit of state.situations ?? []) {
+    for (const a of sit.actions ?? []) {
+      const scope = SCOPE.map(([re]) => re.exec(a.scope_text)).find(Boolean);
+      if (!scope) bad.push(`${name}: scope «${a.scope_text}»`);
+      else if (/из/.test(a.scope_text) && Number(scope[1]) >= Number(scope[2])) bad.push(`${name}: «${a.scope_text}» - the server says «Для всех N:» when k = n (scope_some)`);
+      const found = RESULT.find(([, re, ok]) => { const m = re.exec(a.result_text); return m && (!ok || ok(Number(m[1]), m[2])); });
+      if (!found) bad.push(`${name}: result «${a.result_text}»`);
+      if (!LABEL.some((re) => re.test(a.label))) bad.push(`${name}: label «${a.label}»`);
+      const k = /^Добавить всех (\d+)$/.exec(a.label);
+      if (k) assert.equal(Number(k[1]), Object.keys(a.answers).length, `${name}: «${a.label}» covers as many rows as it says`);
+      // the number of the caption is the number of the rows the map covers
+      const first = /^Для (?:всех )?(\d+)/.exec(a.scope_text);
+      assert.equal(Number(first[1]), Object.keys(a.answers).length, `${name}: «${a.scope_text}» covers as many rows as it says`);
+    }
+  }
+  return bad;
+}
+
+test("46.2 every caption, label and result of the stand's lists is a form of the server's words (with the plural form of its `_acc`)", () => {
+  const second = Q.secondList(4);
+  const same = second.state({}).situations[0].actions[0];
+  const addAll = second.state(same.answers).situations[0].actions[2];
+  const wide = Q.wide();
+  const some = wide.situations.find((one) => one.key === "similar").actions.find((a) => a.label === "Это они");
+  const states = {
+    "s1": Q.load("preview_s1_repeat"), "s2": Q.load("preview_s2_matches"), "s3": Q.load("preview_s3_group_a"), "s4": Q.load("preview_s4_second_all"), "s5": Q.load("preview_s5_answered"),
+    "s6": Q.load("preview_s6_default_changed"), "s7": Q.load("preview_s7_second_pending"), "s9": Q.load("preview_s9_lesson"),
+    "wide": wide, "wide after «Это они»": Q.reflect(wide, { answers: some.answers }),
+    "short 18": Q.shortList(18).before, "short 18 answered": Q.shortList(18).after({ answers: { 21: { who: null, second_group: "skip" } } }),
+    "second 4": second.before, "second 4 after «Это они»": second.state(same.answers), "second 4 after «Добавить всех»": second.state(addAll.answers),
+    "second 21": Q.secondList(21).before, "second 11": Q.secondList(11).before,
+  };
+  const bad = Object.entries(states).flatMap(([name, state]) => misfits(name, state));
+  assert.deepEqual(bad, [], "the stand says what the server does not");
+});
+
+test("46.2 the old long caption «(у одного несколько вариантов)» is gone from the stand (the server says «Для 3 из 4:»)", () => {
+  const wide = Q.wide();
+  assert.deepEqual(wide.situations.find((one) => one.key === "similar").actions.map((a) => a.scope_text), ["Для 3 из 4:", "Для всех 4:"]);
+  assert.doesNotMatch(JSON.stringify(wide), /у одного несколько вариантов/);
+});
+
+test("46.1 / 46.2 the stand gives the second step after «Это они» on the mixed list (3 rows of comparison): «Добавить всех 3» and «Не добавлять никого» under «Для 3 с ответом «Это он»:», each map keeps the `who` of its row", () => {
+  const wide = Q.wide();
+  const some = wide.situations.find((one) => one.key === "similar").actions.find((a) => a.label === "Это они");
+  assert.equal(Object.keys(some.answers).length, 3);
+  const after = Q.reflect(wide, { answers: some.answers });
+  const actions = after.situations.find((one) => one.key === "similar").actions;
+  const [all, none] = actions.slice(-2);
+  assert.deepEqual([all.label, none.label, all.scope_text, none.scope_text], ["Добавить всех 3", "Не добавлять никого", "Для 3 с ответом «Это он»:", "Для 3 с ответом «Это он»:"]);
+  assert.deepEqual(Object.keys(all.answers).sort(), Object.keys(some.answers).sort());
+  for (const [row, answer] of Object.entries(all.answers)) {
+    assert.equal(answer.who, some.answers[row].who, `row ${row}: the consent is tied to the student of the row`);
+    assert.match(answer.second_group, /^add:/);
+    assert.equal(none.answers[row].second_group, "skip");
+  }
+  // before the answer the stand offers none of them (nobody has said «Это он»)
+  assert.equal(wide.situations.find((one) => one.key === "similar").actions.some((a) => /с ответом/.test(a.scope_text)), false);
+});
+
+test("46.2 the counters follow the consents: «Будет добавлено» grows by the number of consents, «Будет пропущено» by the refusals, «Нужен ответ» falls to the rows that wait", () => {
+  const list = Q.secondList(4);
+  const base = list.state({}).counts;
+  const same = list.state({}).situations[0].actions[0];
+  const afterSame = list.state(same.answers).counts;
+  assert.equal(afterSame.students_enrolled, base.students_enrolled, "«Это они» alone adds nobody: the second question waits");
+  const addAll = list.state(same.answers).situations[0].actions[2];
+  const added = list.state(addAll.answers).counts;
+  assert.equal(added.students_enrolled, base.students_enrolled + 4, "four consents - four more to add");
+  assert.equal(added.students_pending, 0);
+  const none = list.state(same.answers).situations[0].actions[3];
+  const skipped = list.state(none.answers).counts;
+  assert.equal(skipped.students_skipped, base.students_skipped + 4);
+  assert.equal(skipped.students_enrolled, base.students_enrolled);
+  // the pair of REAL samples: s2 -> s5 (three consents: rows 2, 4, 5 add) moves the tile the same way
+  const [s2, s5] = [Q.load("preview_s2_matches"), Q.load("preview_s5_answered")];
+  assert.equal(s5.counts.students_enrolled - s2.counts.students_enrolled, s5.review.filter((r) => r.second?.chosen && r.second.chosen !== "skip").length, "the sample itself: one more to add per consent");
+});

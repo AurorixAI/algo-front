@@ -285,12 +285,15 @@ for (const width of [1280, 375]) {
     await measure(page); await shot(page, "n1", width);
   });
 
-  test(`(${width}) one row with a comparison (the sample of chain 3): the title, ONE card, the footer «Осталось ответить: 1»`, async () => {
+  test(`(${width}) one row with a comparison (the sample of chain 3, server 75f2a1f: the group has no seats): the row keeps its place and the words of the server «Не добавляем — нет мест…»; nothing waits for an answer (43.1)`, async () => {
     const base = Q.read("c3_preview_ok");
     const { page } = await open(base, { width });
+    assert.equal(await page.locator('[data-testid="import-matches-checked"]').count(), 0, "the row without a choice is not «checked»: the list stays open and says why the row is not added");
     assert.equal(await page.locator('[data-testid="import-match"]').count(), 1);
     assert.equal(await page.locator('[data-testid="import-group"]').count(), 1);
-    assert.equal(await left(page), "Осталось ответить: 1");
+    assert.equal(text(await page.locator('[data-testid="import-result"]').innerText()), base.review[0].result, "the words of the server about the outcome stand on the row");
+    assert.equal(await page.locator('[data-testid="import-left"]').count(), 0, "no answer is needed");
+    assert.equal(await COMMIT_BUTTON(page).isDisabled(), false);
     await measure(page); await shot(page, "one", width);
   });
 
@@ -305,7 +308,7 @@ for (const width of [1280, 375]) {
     assert.equal(text(await group.locator('[data-testid="import-actions"] p').innerText()), skipAll.scope_text);
     assert.deepEqual((await group.locator('[data-testid="import-actions"] button').evaluateAll((els) => els.map((e) => e.getAttribute("data-variant")))), ["secondary", "secondary"], "neither is the main one");
     const boxes = await group.locator('[data-testid="import-actions"] button').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width) }; }));
-    if (width === 375) assert.ok(Math.abs(boxes[0].w - boxes[1].w) <= 1, `equal widths ${JSON.stringify(boxes)}`);
+    if (width === 1280) assert.ok(Math.abs(boxes[0].y - boxes[1].y) <= 1, `one row ${JSON.stringify(boxes)}`);
     await measure(page); await shot(page, "s2-18", width);
     await group.getByRole("button", { name: addAll.label }).click();
     await settle(page);
@@ -334,6 +337,7 @@ for (const width of [1280, 375]) {
     const { page, calls } = await open(base, { width });
     const similar = page.locator('[data-testid="import-group"][data-situation="similar"]');
     const some = base.situations.find((x) => x.key === "similar").actions.find((a) => a.label === "Это они");
+    await shot(page, "mixed-before", width);
     assert.deepEqual((await similar.locator('[data-testid="import-actions"] p').allInnerTexts()).map(text), base.situations.find((x) => x.key === "similar").actions.map((a) => a.scope_text));
     await similar.getByRole("button", { name: "Это они" }).click();
     await settle(page);
@@ -346,7 +350,39 @@ for (const width of [1280, 375]) {
       assert.equal(await card(page, Number(n)).locator("[data-testid='import-second']").count(), 1, `${n}: the second step of the recount is there`);
       assert.equal(text(await card(page, Number(n)).locator("[data-testid='import-second'] p").innerText()), row.second.question);
     }
+    // 46.1: on THIS list (3 rows of comparison with «Это он» and the second question waiting, short rows, a row of the file) the second step is offered: «Добавить всех 3» / «Не добавлять никого» under ONE caption
+    const asked = Object.keys(some.answers);
+    assert.equal(asked.length, 3);
+    const lines = similar.locator('[data-testid="import-actions-row"]');
+    assert.equal(await lines.count(), 2, "«Для всех 4:» and «Для 3 с ответом «Это он»:» - two captions, two rows");
+    assert.deepEqual((await lines.nth(1).locator("button").allInnerTexts()).map(text), ["Добавить всех 3", "Не добавлять никого"]);
+    assert.equal(text(await lines.nth(1).locator("p").innerText()), "Для 3 с ответом «Это он»:");
+    assert.equal(await page.locator('[data-testid="import-short"]').count(), 4, "the short rows are on the list too");
     await measure(page); await shot(page, "mixed", width);
+    // «Добавить всех 3»: each row keeps its «Это он» and gets the consent; the tile «Будет добавлено» grows by 3
+    const before = await counters(page);
+    await similar.getByRole("button", { name: "Добавить всех 3" }).click(); await settle(page);
+    const sent = decisions(previews(calls).at(-1)).answers;
+    for (const n of asked) { assert.equal(sent[n].who, some.answers[n].who); assert.match(sent[n].second_group, /^add:/); }
+    const after = await counters(page);
+    assert.equal(Number(after[0].split(" ")[0]), Number(before[0].split(" ")[0]) + 3, `«Будет добавлено» ${before[0]} -> ${after[0]}`);
+    await shot(page, "mixed-all-added", width);
+  });
+
+  test(`(${width}) 43.1 s9-lesson: the group of rows 2-3 is at a lesson - the rows STAY in the list, are asked as usual, and say the server's words «Не добавляем — идёт урок…»; only the row that truly waits is counted`, async () => {
+    const base = Q.load("preview_s9_lesson");
+    const { page } = await open(base, { width });
+    const lesson = base.review.filter((r) => /идёт урок/.test(r.result));
+    assert.deepEqual(lesson.map((r) => r.row), [2, 3]);
+    for (const row of lesson) {
+      assert.equal(await card(page, row.row).count(), 1, `row ${row.row} stays in the list`);
+      assert.equal(text(await card(page, row.row).locator('[data-testid="import-result"]').innerText()), row.result, "the words of the server");
+      assert.equal(await card(page, row.row).locator('input[type="radio"]').count(), row.options.length, "asked as usual: the options are there");
+    }
+    assert.equal(await left(page), "Осталось ответить: 1", "rows 2-3 need no answer; row 7 does");
+    assert.deepEqual(await counters(page), countersOf(base.counts));
+    assert.equal(await COMMIT_BUTTON(page).isDisabled(), true);
+    await measure(page); await shot(page, "s9-lesson", width);
   });
 
   test(`(${width}) 39.1 QUESTIONS_CHANGED, nothing waits after the count: the list is OPEN (no «Совпадения проверены»), the saved answers are on it, the count goes at once and the button waits for it; pressed again - the write with the NEW plan_token`, async () => {
