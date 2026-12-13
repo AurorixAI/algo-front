@@ -168,6 +168,36 @@ test("39.4: a ready action stands only over a map of 3 rows and more (the sample
   assert.equal(C.groupRows(s2.review, s2.situations).every((g) => g.actions.length === 0), true);
 });
 
+test("41.3: a ready action also needs to CHANGE an answer: a map already in the answers (the defaults of the server count) is not shown; one rule, no key of a situation in the code", () => {
+  const s2 = v("preview_s2_matches");
+  const rows = [2, 3, 4].map((n) => ({ ...s2.review.find((r) => r.row === 2), row: n, chosen: null, second: null }));
+  const map = (who) => Object.fromEntries(rows.map((r) => [String(r.row), { who, second_group: null }]));
+  const actions = [{ label: "new", scope_text: "", answers: map("new") }, { label: "same", scope_text: "", answers: map(rows[0].options[0].key) }];
+  const names = (answers, review = rows) => C.massActions(actions, review, answers).map((a) => a.label);
+  assert.deepEqual(names({}), ["new", "same"], "nothing answered: both change something");
+  assert.deepEqual(names(map("new")), ["same"], "the map «new» is in the answers: gone");
+  assert.deepEqual(names({ ...map("new"), "3": { who: rows[1].options[0].key, second_group: null } }), ["new", "same"], "one row answered otherwise: the map changes it again");
+  // the default of the server counts as the current answer: rows that already stand on «same» by default need no button for «same»
+  const byDefault = rows.map((r) => ({ ...r, chosen: rows[0].options[0].key, chosen_by: "default" }));
+  assert.deepEqual(names({}, byDefault.map((r, i) => ({ ...r, options: [{ ...r.options[0], key: rows[0].options[0].key }, ...r.options.slice(1)], row: rows[i].row }))), ["new"]);
+  // the second answer of the map counts the same way: the server's chosen second group is the current one
+  const second = rows.map((r) => ({ ...r, chosen: "student:x", second: { question: "q", options: [], chosen: "add:x" } }));
+  const sec = [{ label: "add", scope_text: "", answers: Object.fromEntries(rows.map((r) => [String(r.row), { who: "student:x", second_group: "add:x" }])) }];
+  assert.deepEqual(C.massActions(sec, second, {}).map((a) => a.label), [], "the rows already say «add»");
+  assert.deepEqual(C.massActions(sec, second, { "2": { who: "student:x", second_group: "skip" } }).map((a) => a.label), ["add"], "one row says «skip»");
+  assert.deepEqual(C.groupRows(second, [{ key: "similar", title: "t", note: "", count: 3, actions: sec }], {}).map((g) => g.actions.length), [0]);
+});
+
+test("44.1: applyAction leaves a row whose answer is not counted yet (stale) as it is: no «Это он», no consent over the person's «Новый»", () => {
+  const action = { label: "Добавить всех 3", scope_text: "", answers: Object.fromEntries([5, 6, 7].map((n) => [String(n), { who: `student:${n}`, second_group: `add:${n}` }])) };
+  const answers = { "7": { who: "new", second_group: null } };
+  const done = C.applyAction(answers, action, new Set([7]));
+  assert.deepEqual(done.answers["7"], { who: "new", second_group: null }, "row 7 stays «Новый»");
+  assert.deepEqual(done.answers["5"], { who: "student:5", second_group: "add:5" });
+  assert.deepEqual(Object.keys(done.former).sort(), ["5", "6"], "«Отменить» gives back only what the action touched");
+  assert.deepEqual(C.applyAction(answers, action).answers["7"], { who: "student:7", second_group: "add:7" }, "without the set the map goes in as it was");
+});
+
 test("the refusals of the write: QUESTIONS_PENDING / QUESTIONS_CHANGED / QUESTIONS_INVALID with the server's words; they are not a defect of the file", () => {
   for (const [name, code] of [["commit_questions_pending", "QUESTIONS_PENDING"], ["commit_questions_changed", "QUESTIONS_CHANGED"], ["commit_questions_invalid", "QUESTIONS_INVALID"]]) {
     const issue = v(name).issues.find((x) => x.code === code);

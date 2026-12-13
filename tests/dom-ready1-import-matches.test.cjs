@@ -108,7 +108,7 @@ async function measure(page) {
 const FRAME_WORDS = ["Проверьте совпадения", "Изменить", "Ещё", "Найти по имени", "Отменить", "Совпадения проверены", "Применено", "Осталось ответить", "К следующему", "Предупреждения", "Повторить", "В файле", "строка", "Нужен ответ", "Будет добавлено", "Уже в группах", "Будет пропущено", "Будут пропущены", "Скачать отчёт"];
 const wordsOf = (...samples) => {
   const out = [];
-  const take = (value) => { if (typeof value === "string") out.push(value); else if (Array.isArray(value)) value.forEach(take); else if (value && typeof value === "object") Object.values(value).forEach(take); };
+  const take = (value) => { if (typeof value === "string") { if (text(value)) out.push(value); /* an empty `note` / `hint` of the server is no word: it would split the text into letters */ } else if (Array.isArray(value)) value.forEach(take); else if (value && typeof value === "object") Object.values(value).forEach(take); };
   samples.forEach((sample) => { take(sample.review); take(sample.situations); take(sample.issues); take(sample.skipped); });
   return out;
 };
@@ -164,7 +164,7 @@ for (const width of [1280, 375]) {
       assert.ok(t.includes(row.full_name) && t.includes(`строка ${row.row} · ${row.group}`), `${row.row}: header`);
       assert.ok(t.includes(text(`В файле ${row.file_line}`)), `${row.row}: file line`);
       for (const similar of row.similar) assert.ok(t.includes(text(`${similar.label} ${similar.text}`)), `${row.row}: ${similar.label}`);
-      assert.deepEqual((await c.locator("label").allInnerTexts()).map(text), row.options.map((o) => o.label));
+      assert.deepEqual((await c.locator("label").allInnerTexts()).map(text), row.options.map((o) => (o.hint ? `${o.label} ${o.hint}` : o.label)), "the options of the server, with the `hint` of an option under its label");
       assert.equal(await c.locator('input[type="radio"]:checked').count(), 0, "nothing is chosen");
       assert.equal(await c.locator("[data-testid='import-result']").count(), 0, "no result line before an answer");
     }
@@ -200,7 +200,7 @@ for (const width of [1280, 375]) {
     await measure(page); await shot(page, "s3", width);
   });
 
-  test(`(${width}) s4: the group «Уже ходят в другие группы»: the map of the server goes in as it is; ONE line «Применено: …» with «Отменить»; the choice of the rows shows; «Отменить» gives the former answers back`, async () => {
+  test(`(${width}) s4: the group «Уже ходят в другие группы»: the map of the server goes in as it is; ONE line with the server's result_text and «Отменить»; the choice of the rows shows; «Отменить» gives the former answers back`, async () => {
     const base = Q.wide();
     const w = W(base);
     const action = base.situations.find((x) => x.key === "second_group").actions.find((a) => a.label.startsWith("Добавить всех"));
@@ -209,7 +209,7 @@ for (const width of [1280, 375]) {
     await page.locator('[data-testid="import-group"][data-situation="second_group"]').getByRole("button", { name: action.label }).click();
     await settle(page);
     assert.deepEqual(decisions(previews(calls).at(-1)).answers, action.answers, "the answers of the request are the map of the server, nothing else");
-    assert.equal(text(await page.locator('[data-testid="import-applied"]').innerText()), `Применено: «${action.label}» Отменить`);
+    assert.equal(text(await page.locator('[data-testid="import-applied"]').innerText()), `${action.result_text} Отменить`);
     for (const row of base.review.filter((r) => r.view === "short")) assert.equal(await shortRow(page, row.row).locator('[role="radio"][aria-checked="true"]').innerText(), row.second.options[0].label);
     assert.deepEqual(await counters(page), countersOf(Q.reflect(base, { answers: action.answers }).counts), "the counters are the recounted plan's");
     await measure(page); await shot(page, "s4", width);
@@ -259,7 +259,15 @@ for (const width of [1280, 375]) {
     await pick(card(page, second.row), NEW);
     await settle(page);
     assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [second.row]: { who: "new", second_group: null } });
-    assert.equal(text(await card(page, second.row).locator("[data-testid='import-result']").innerText()), s6.review.find((r) => r.row === second.row).result);
+    // the server counted the answer «Новый ученик»: the row leaves the fold (the group is «Уже в этой группе: 1») and stands in its own group as one line of the server's words; «Изменить» opens its card with the server's result
+    const answered = s6.review.find((r) => r.row === second.row);
+    assert.equal(await fold.locator('[data-testid="import-match"]').count(), 0, "the row left the fold");
+    assert.equal(text(await page.locator('[data-testid="import-matches-checked"]').innerText()), "Совпадения проверены: 1 Изменить", "the only row of the group is answered: the list folds");
+    await page.locator('[data-testid="import-matches-checked"]').getByRole("button", { name: "Изменить" }).click();
+    const line = page.locator(`[data-testid="import-match-folded"][data-row="${second.row}"]`);
+    assert.equal(text(await line.innerText()), `${answered.summary} Изменить`);
+    await line.getByRole("button", { name: "Изменить" }).click();
+    assert.equal(text(await card(page, second.row).locator("[data-testid='import-result']").innerText()), answered.result);
     assert.equal(first.row !== second.row, true);
     await fold.getByPlaceholder("Найти по имени").fill("");
     await measure(page); await shot(page, "s6", width);
@@ -286,7 +294,7 @@ for (const width of [1280, 375]) {
     await measure(page); await shot(page, "one", width);
   });
 
-  test(`(${width}) 18 short rows: «Для всех 18:» + two buttons of one rank, six rows and «Ещё 12»; «Добавить всех 18» fills every row, the line «Применено» keeps «Отменить», the write opens`, async () => {
+  test(`(${width}) 18 short rows: «Для всех 18:» + two buttons of one rank, six rows and «Ещё 12»; «Добавить всех 18» fills every row, the line of the server's words keeps «Отменить», the write opens`, async () => {
     const list = Q.shortList(18);
     const { page, calls } = await open(list.before, { width, after: list.after });
     const group = page.locator('[data-testid="import-group"]');
@@ -302,7 +310,7 @@ for (const width of [1280, 375]) {
     await group.getByRole("button", { name: addAll.label }).click();
     await settle(page);
     assert.deepEqual(decisions(previews(calls).at(-1)).answers, addAll.answers);
-    assert.equal(text(await page.locator('[data-testid="import-applied"]').innerText()), `Применено: «${addAll.label}» Отменить`);
+    assert.equal(text(await page.locator('[data-testid="import-applied"]').innerText()), `${addAll.result_text} Отменить`);
     // 37.4: the long group of short rows stays folded AFTER the mass answer too: six rows and «Ещё 12» (the screen was 2600 px high with all 18)
     assert.equal(await group.locator('[data-testid="import-short"]').count(), 6);
     assert.equal(text(await group.locator('[data-testid="import-more"]').innerText()), "Ещё 12");
@@ -552,7 +560,7 @@ test("«Отменить» gives back the FORMER answers of the rows of the acti
   assert.equal(await shortRow(page, w.Y.row).locator('[role="radio"][aria-checked="true"]').count(), 0);
 });
 
-test("the line «Применено» goes away at the next answer of the person (the action is no longer the last thing done)", async () => {
+test("the line of the applied action goes away at the next answer of the person (the action is no longer the last thing done)", async () => {
   const w = W(Q.wide());
   const { page } = await open(w.sample);
   await page.getByRole("button", { name: "Не добавлять никого" }).click(); await settle(page);

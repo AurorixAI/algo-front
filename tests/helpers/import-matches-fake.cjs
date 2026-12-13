@@ -110,6 +110,14 @@ function server(base, { after, commit } = {}) {
   };
 }
 
+/** The words of the server for a count (`import_review_texts.py` of the server, the `result_text` of its actions): the samples show them for 1-2 rows, the stand needs them for N. */
+const accusative = (n, one, many) => (n % 10 === 1 && n % 100 !== 11 ? one : many);
+const WORDS = {
+  same: (n) => (n === 1 ? "Считаем этого ученика учеником центра" : `Считаем этих ${n} учениками центра`),
+  fresh: (n) => `Добавим ${n} ${accusative(n, "нового ученика", "новых учеников")}`,
+  addAll: (n) => `Добавим ${n} ${accusative(n, "ученика", "учеников")} и в группы из файла. Платить будут за каждую группу`,
+  addNone: (n) => `Никого из ${n} не добавляем в группы из файла`,
+};
 const NAMES = ["Анвар Каримов", "Лола Юсупова", "Тимур Рашидов", "Саид Назаров", "Дильноза Ахмедова", "Жасур Тургунов", "Мадина Хасанова", "Бекзод Алиев", "Зарина Мирзаева", "Рустам Исмаилов", "Нигора Сатторова", "Улугбек Холматов", "Малика Эргашева", "Сардор Бобоев", "Феруза Камилова", "Азиз Норматов", "Шахноза Расулова", "Отабек Садиков"];
 
 /**
@@ -132,8 +140,8 @@ function shortList(n) {
   const before = clone(s2);
   before.review = rows;
   before.situations = [{ ...clone(second), count: n, actions: [
-    { label: second.actions[0].label, scope_text: relabel(second.actions[0].scope_text), answers: map(() => "skip") },
-    { label: relabel(second.actions[1].label), scope_text: relabel(second.actions[1].scope_text), answers: map((row) => row.second.options[0].key) },
+    { label: second.actions[0].label, scope_text: relabel(second.actions[0].scope_text), result_text: WORDS.addNone(n), answers: map(() => "skip") },
+    { label: relabel(second.actions[1].label), scope_text: relabel(second.actions[1].scope_text), result_text: WORDS.addAll(n), answers: map((row) => row.second.options[0].key) },
   ] }];
   before.counts = { ...before.counts, students_total: n, students_pending: n, students_existing: n, students_unchanged: 0, students_enrolled: 0 };
   const after = (decisions) => {
@@ -181,17 +189,68 @@ function wide() {
   const sim = group("similar");
   sim.count = similar.length;
   sim.actions = [
-    { label: sim.actions[0].label, scope_text: `Для ${one.length} из ${similar.length} (у одного несколько вариантов):`, answers: map(one, (row) => ({ who: row.options[0].key, second_group: null })) },
-    { label: sim.actions[1].label, scope_text: `Для всех ${similar.length}:`, answers: map(similar, () => ({ who: "new", second_group: null })) },
+    { label: sim.actions[0].label, scope_text: `Для ${one.length} из ${similar.length} (у одного несколько вариантов):`, result_text: WORDS.same(one.length), answers: map(one, (row) => ({ who: row.options[0].key, second_group: null })) },
+    { label: sim.actions[1].label, scope_text: `Для всех ${similar.length}:`, result_text: WORDS.fresh(similar.length), answers: map(similar, () => ({ who: "new", second_group: null })) },
   ];
   const sec = group("second_group");
   sec.count = seconds.length;
   sec.actions = [
-    { label: sec.actions[0].label, scope_text: `Для всех ${seconds.length}:`, answers: map(seconds, () => ({ who: null, second_group: "skip" })) },
-    { label: sec.actions[1].label.replace(/\d+/, String(seconds.length)), scope_text: `Для всех ${seconds.length}:`, answers: map(seconds, (row) => ({ who: null, second_group: row.second.options[0].key })) },
+    { label: sec.actions[0].label, scope_text: `Для всех ${seconds.length}:`, result_text: WORDS.addNone(seconds.length), answers: map(seconds, () => ({ who: null, second_group: "skip" })) },
+    { label: sec.actions[1].label.replace(/\d+/, String(seconds.length)), scope_text: `Для всех ${seconds.length}:`, result_text: WORDS.addAll(seconds.length), answers: map(seconds, (row) => ({ who: null, second_group: row.second.options[0].key })) },
   ];
   out.counts = { ...out.counts, students_pending: out.review.filter((row) => row.required).length, students_total: out.counts.students_total + extra.length };
   return out;
+}
+
+/**
+ * 41.2-41.3: `n` rows of the kind «Это он или новый ученик?» (the first card of the sample `s2`) and the server that counts them the way the samples `s2` -> `s7_second_pending` -> `s5_answered` show: «Это он» opens the second question
+ * («Он уже ходит в … Добавить и в …?»), its answer closes the row; the situation `similar` carries «Это они» / «Новые ученики» (for all) and, while some rows with «Это он» wait for the second answer, the two actions of the second step
+ * (`Для N с ответом «Это он»:`, the map keeps the `who` of each row and puts its `second_group`).  The words are the samples' (the row's `result` / `summary` / `second`), the numbers and the plural forms follow the server's `import_review_texts.py`.
+ */
+function secondList(n) {
+  const s2 = load("preview_s2_matches"), s7 = load("preview_s7_second_pending"), s5 = load("preview_s5_answered"), s6 = load("preview_s6_default_changed");
+  const tmpl = s2.review.find((row) => row.situation === "similar" && row.options.length === 2);
+  const pending = s7.review.find((row) => row.row === 2), answered = s5.review.find((row) => row.row === 2), fresh = s6.review.find((row) => row.row === 3);
+  const words = Object.fromEntries(s7.situations.find((one) => one.key === "similar").actions.map((a) => [a.label.replace(/\d+/, "N"), a]));
+  const rows = Array.from({ length: n }, (_, i) => {
+    const row = clone(tmpl);
+    row.row = 2 + i; row.full_name = NAMES[i % NAMES.length]; row.file_line = `+998 90 ${100 + i} 45 67 · 7 класс`;
+    row.options[0].key = `student:${uuidOf(`W${i}`)}`;
+    return row;
+  });
+  const own = (text, row, from) => text.split(`${from.full_name} · строка ${from.row}`).join(`${row.full_name} · строка ${row.row}`);
+  const state = (answers) => {
+    const out = clone(s2);
+    out.review = rows.map((base) => {
+      const row = clone(base), mine = answers?.[String(row.row)];
+      if (!mine?.who) return row;
+      row.chosen = mine.who; row.chosen_by = "answer";
+      if (mine.who === "new") { row.required = false; row.result = fresh.result; row.summary = own(fresh.summary, row, fresh); return row; }
+      const id = row.options[0].key.replace("student:", "");
+      row.second = { ...clone(pending.second), chosen: mine.second_group ?? null, options: [{ ...pending.second.options[0], key: `add:${id}` }, pending.second.options[1]] };
+      row.required = !row.second.chosen;
+      const from = row.second.chosen ? answered : pending;
+      row.result = from.result; row.summary = own(from.summary, row, from);
+      return row;
+    });
+    const waiting = out.review.filter((row) => row.second && !row.second.chosen);
+    const map = (list, pick) => Object.fromEntries(list.map((row) => [String(row.row), pick(row)]));
+    const actions = [
+      { label: words["Это они"].label, scope_text: `Для всех ${n}:`, result_text: WORDS.same(n), answers: map(rows, (row) => ({ who: row.options[0].key, second_group: null })) },
+      { label: words["Новые ученики"].label, scope_text: `Для всех ${n}:`, result_text: WORDS.fresh(n), answers: map(rows, () => ({ who: "new", second_group: null })) },
+    ];
+    if (waiting.length) {
+      const k = waiting.length;
+      actions.push(
+        { label: words["Добавить всех N"].label.replace(/\d+/, String(k)), scope_text: `Для ${k} с ответом «Это он»:`, result_text: WORDS.addAll(k), answers: map(waiting, (row) => ({ who: row.chosen, second_group: row.second.options[0].key })) },
+        { label: words["Не добавлять никого"].label, scope_text: `Для ${k} с ответом «Это он»:`, result_text: WORDS.addNone(k), answers: map(waiting, (row) => ({ who: row.chosen, second_group: "skip" })) },
+      );
+    }
+    out.situations = [{ ...clone(s2.situations.find((one) => one.key === "similar")), count: n, actions }];
+    out.counts = { ...out.counts, students_total: n, students_pending: out.review.filter((row) => row.required).length };
+    return out;
+  };
+  return { rows, before: state({}), after: (decisions) => state(decisions.answers), state };
 }
 
 /** The sample `s2` with the long names of the real life (a student of 40+ signs, a group of 40+, a phone in the line of the file). */
@@ -208,4 +267,4 @@ function longNames() {
   return out;
 }
 
-module.exports = { PLACEHOLDER_WORDS, uuidOf, wide, load, read, clone, reflect, align, formField, decisionsOf, counted, server, shortList, longNames, NAMES };
+module.exports = { WORDS, secondList, PLACEHOLDER_WORDS, uuidOf, wide, load, read, clone, reflect, align, formField, decisionsOf, counted, server, shortList, longNames, NAMES };

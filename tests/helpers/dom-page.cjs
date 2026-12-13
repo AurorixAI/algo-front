@@ -51,6 +51,7 @@ async function openPage(browser, entry, answer = () => null, { width = 1280, hei
     const result = (await answer(record)) || { status: 404, json: { detail: { code: "NOT_FOUND", message: "no answer in the test" } } };
     // DOM_ANSWER_DELAY_MS=400: every answer of the stand comes late, to show that a test waits for the consequence of the answer; 0 (off) by default
     if (Number(process.env.DOM_ANSWER_DELAY_MS) > 0) await new Promise((resolve) => setTimeout(resolve, Number(process.env.DOM_ANSWER_DELAY_MS)));
+    if (result.abort) return route.abort("connectionreset");   // no answer at all: the line was cut
     return route.fulfill({ status: result.status ?? 200, contentType: "application/json", headers: { "access-control-allow-origin": ORIGIN, "access-control-allow-credentials": "true", "access-control-expose-headers": "Retry-After", ...(result.headers ?? {}) }, body: JSON.stringify(result.json ?? {}) });
   });
   await page.goto(`${ORIGIN}/__dom`);

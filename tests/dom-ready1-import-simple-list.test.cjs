@@ -1,5 +1,5 @@
 // READY-1 ALGO-80 37.1-37.5 + 38.7: the simple list of the import window after the lead's acceptance - in a real DOM (the REAL ImportModal, the server played by the test from the samples of the server).
-//  37.1 after a mass answer the buttons give place to ONE line «что сделано (слова сервера `result_text`) · Отменить»; back with «Отменить» or with any answer of the person; no `result_text` (an older sample) - «Применено: «подпись»»
+//  37.1 (41.3: the line stands NEXT TO the actions that still change something) after a mass answer ONE line «что сделано (слова сервера `result_text`) · Отменить»; back with «Отменить» or with any answer of the person; no `result_text` (an older sample) - «Применено: «подпись»»
 //  37.2 the mass buttons in ONE row (one caption when `scope_text` is the same, a caption over each button when it differs; a long caption wraps without breaking the row)
 //  37.3 a short row on a phone is ONE line (name and «группа → группа» left, the switch right), the switch goes under only for a long name (40+) or a note; 37.4 the long group stays folded after the answer
 //  38.7 the optional `note` of a row under `file_line`, in both views (there is / there is none).  The samples of the server are NOT changed: `result_text`, `note` and the short `scope_text` are put into copies here.
@@ -13,7 +13,7 @@ const ctx = setup(test);
 const SHOTS = process.env.R1_IMPORT_SHOTS || "";
 const text = (s) => String(s ?? "").replace(/[\s ]+/g, " ").trim();
 const BUSY = '[aria-busy="true"]';
-const RESULT = "Добавим 18 учеников и в группы из файла. Платить будут за каждую группу";
+const RESULT = Q.WORDS.addAll(18);   // the server's `result_text` of «Добавить всех 18» (the plural forms of import_review_texts.py)
 const NOTE = "Это Иванов Иван — по строке 5 (уже в «Физике»). Если другой — измените строку 5";
 const LONG_NAME = "Абдурахмонов-Мухаммедалиев Шахзодбек Нурмухаммадович";
 
@@ -40,13 +40,14 @@ async function whole(page) {
 }
 const list18 = (withResult) => {
   const list = Q.shortList(18);
-  if (withResult) list.before.situations[0].actions[1].result_text = RESULT;
+  if (!withResult) for (const action of list.before.situations[0].actions) delete action.result_text;   // an older answer of the server: no `result_text`
   return list;
 };
 
 for (const width of [1280, 375]) {
   for (const withResult of [true, false]) {
-    test(`(${width}) 37.1 «Добавить всех 18»: the buttons give place to ONE line ${withResult ? "with the words of the server (`result_text`)" : "«Применено: «подпись»» (no `result_text` in an older sample)"} and «Отменить»; they come back with «Отменить» and with any answer of the person`, async () => {
+    if (!withResult && width === 375) continue;   // the spare words are checked once
+    test(`(${width}) 41.3 «Добавить всех 18»: ONE line ${withResult ? "with the words of the server (`result_text`)" : "«Применено: «подпись»» (no `result_text` in an older sample)"} and «Отменить» stands NEXT TO the action that still changes something; «Добавить всех 18» (already in the answers) is gone and comes back with «Отменить»`, async () => {
       const list = list18(withResult);
       const addAll = list.before.situations[0].actions[1];
       const { page } = await open(list.before, { width, after: list.after });
@@ -54,18 +55,21 @@ for (const width of [1280, 375]) {
       const applied = page.locator('[data-testid="import-applied"]');
       assert.equal(await applied.count(), 0);
       await group.getByRole("button", { name: addAll.label }).click(); await settle(page);
-      assert.equal(await group.locator('[data-testid="import-actions"]').count(), 0, "the buttons are hidden");
-      assert.equal(await group.locator('[data-testid="import-actions"] button').count(), 0);
+      // 41.3: the line stands next to the actions, not instead of them: «Не добавлять никого» still changes the answers (18 x «Добавить» -> «Не добавлять»), «Добавить всех 18» is already what the rows say
+      assert.deepEqual((await group.locator('[data-testid="import-actions"] button').allInnerTexts()).map(text), [list.before.situations[0].actions[0].label]);
+      assert.equal(await group.getByRole("button", { name: addAll.label }).count(), 0, "the action already in the answers is not shown");
       assert.equal(text(await applied.innerText()), `${withResult ? RESULT : `Применено: «${addAll.label}»`} Отменить`);
       // ONE line: the words on the left, «Отменить» on the right and in the middle of the line, no empty room under or over
       const [line, words, undo] = [await box(applied), await box(applied.locator("span")), await box(applied.getByRole("button", { name: "Отменить" }))];
       assert.ok(undo.x >= words.r - 1, "«Отменить» is to the right of the words, not under them");
       assert.ok(Math.abs((undo.y + undo.h / 2) - (line.y + line.h / 2)) <= 2, "«Отменить» is in the middle of the line");
       assert.ok(line.h <= (width === 375 ? 100 : 50), `the line is ${line.h} px`);
+      const actionsBox = await box(group.locator('[data-testid="import-actions"]'));
+      assert.ok(actionsBox.y >= line.b - 1, "the actions stand under the line of the result");
       await whole(page); await shot(page, withResult ? "r1-applied" : "r1-applied-old", width);
       await applied.getByRole("button", { name: "Отменить" }).click(); await settle(page);
       assert.equal(await applied.count(), 0);
-      assert.equal(await group.locator('[data-testid="import-actions"] button').count(), 2, "«Отменить» brings the buttons back");
+      assert.equal(await group.locator('[data-testid="import-actions"] button').count(), 2, "«Отменить» brings the action back");
       // any answer of the person by hand: the line goes, the buttons are back
       await group.getByRole("button", { name: addAll.label }).click(); await settle(page);
       await page.locator('[data-testid="import-short"][data-row="21"]').getByRole("radio", { name: list.before.review[0].second.options[1].label, exact: true }).click(); await settle(page);
