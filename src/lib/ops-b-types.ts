@@ -359,7 +359,7 @@ export interface ImportCountsB {
   groups_new?: number;
   /** LOGIC-A: students whose row carried an opening balance (columns G-I); 0 without the columns. */
   openings?: number;
-  /** Rows with data in the sheet of the students: `enrolled + unchanged + skipped`. */
+  /** Rows with data in the sheet of the students: `enrolled + unchanged + skipped + pending`. */
   students_total: number;
   students_enrolled: number;
   students_existing?: number;
@@ -425,37 +425,6 @@ export interface ImportQuestion {
 /** A row «counted as the same student» without a question (the student is already in the group of the row; a phone is missing on a side). */
 export interface ImportPresumed { row: number; full_name: string; group: string; student_id: string; state_text?: string }
 export interface ImportPresumedTexts { title: string; caption: string; note: string }
-
-/** ALGO-80 step 4: a student of the centre with the name typed on «Новый ученик» (`GET /org/students/matches`, the 409 `STUDENT_NAME_MATCH`). Every text part comes from the server. */
-export interface StudentMatchCandidate {
-  student_id: string;
-  full_name: string;
-  /** The live groups, by the alphabet. */
-  groups: string[];
-  /** The last group of a student without a live one. */
-  archived_group?: string | null;
-  /** As the server holds it («+998 90 123 45 67»); null: no phone. */
-  phone?: string | null;
-  class_level?: number | null;
-  /** YYYY-MM-DD. */
-  created_on: string;
-  archived?: boolean;
-  /** The key of the phone equals the key of the typed one. */
-  phone_match?: boolean;
-}
-
-/** A student with ANOTHER name and the same phone (a brother, a parent). */
-export interface PhoneSharedStudent { full_name: string; groups: string[] }
-
-export interface StudentMatches {
-  candidates: StudentMatchCandidate[];
-  /** A candidate whose name AND phone match. */
-  exact: boolean;
-  phone_shared: PhoneSharedStudent[];
-}
-
-/** `detail` of the 409 `STUDENT_NAME_MATCH` of `POST /org/students` without `confirm_other`. */
-export interface StudentNameMatchDetail { code: "STUDENT_NAME_MATCH"; message: string; candidates: StudentMatchCandidate[]; exact: boolean }
 
 /** W1 F3 (S5): the answer of «Вернуть урок». */
 export interface RestoreLessonResult {

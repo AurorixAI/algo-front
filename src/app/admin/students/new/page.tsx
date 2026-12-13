@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
@@ -26,23 +25,23 @@ import { copyText } from "@/lib/use-copy";
 import { COPY_FAILED_TEXT } from "@/lib/exam-link";
 import { formatUzPhone, isValidUzPhone } from "@/lib/phone";
 import { RadioCard } from "@/components/ui/radio-card";
-import { StudentMatchBlock, type MatchChoice } from "@/components/students/student-match-block";
-import { matchBlockReason, matchesOfRefusal, studentMatchView } from "@/lib/student-match";
-import type { StudentMatches } from "@/lib/ops-b-types";
+import { Notice } from "@/components/ui/notice";
 
 type Step = 1 | 2;
 
-/** The pause after the last typed letter before the centre is asked who already carries the name (one request per change of the pair, not per letter). */
-const MATCH_DELAY_MS = 600;
+/** The student is created but the link of the diagnostic is not: said as it is, with the one action that repeats ONLY the link (the student is not created twice). */
+const LINK_FAILED_TEXT = "Ученик создан, но ссылку на диагностику создать не удалось";
+const LINK_RETRY_TEXT = "Повторить";
 
 export default function NewStudentPage() {
   const { showToast, toastNode } = useToast();
-  const router = useRouter();
   const [step, setStep] = useState<Step>(1);
   const [copied, setCopied] = useState(false);
   const [nameTouched, setNameTouched] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  /** The id of the student this page already created: the retry of a failed link creates the link only. */
+  const [createdStudentId, setCreatedStudentId] = useState<string | null>(null);
   const [diagnosticCode, setDiagnosticCode] = useState<string>("");
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [formData, setFormData] = useState({
@@ -76,28 +75,6 @@ export default function NewStudentPage() {
 
   const nameOk = splitFullName(formData.name) !== null;
 
-  // who of the centre carries this name (and phone): asked once the pair is complete and stays still; the answer belongs to the pair it was asked for
-  const matchKey = nameOk && isValidUzPhone(formData.phone) ? `${formData.name.trim()}|${formData.phone.trim()}` : "";
-  const [match, setMatch] = useState<{ key: string; data: StudentMatches; choice: MatchChoice; sameId?: string } | null>(null);
-  const matchZone = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!matchKey) return;
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      orgApi.getStudentMatches(formData.name.trim(), formData.phone.trim(), controller.signal)
-        .then((data) => { if (!controller.signal.aborted) setMatch({ key: matchKey, data, choice: "none" }); })
-        .catch(() => { /* no answer: the creation asks the same question itself (409) */ });
-    }, MATCH_DELAY_MS);
-    return () => { clearTimeout(timer); controller.abort(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the pair is the key
-  }, [matchKey]);
-  const currentMatch = match && match.key === matchKey ? match : null;
-  const matchView = currentMatch ? studentMatchView(currentMatch.data) : null;
-  const matchChoice: MatchChoice = currentMatch?.choice ?? "none";
-  const matchReason = matchBlockReason(matchView, matchChoice);
-  // «Да, это он» is a choice: the main button then opens the card of that student (nothing is created)
-  const openSameId = matchView?.kind === "name" && matchChoice === "same" ? currentMatch?.sameId ?? null : null;
-
   const handleCopy = () => {
     void copyText(diagnosticLink).then((ok) => {
       if (!ok) { showToast(COPY_FAILED_TEXT, "error"); return; }
@@ -126,20 +103,23 @@ export default function NewStudentPage() {
       if (formData.comment.trim()) commentParts.push(formData.comment.trim());
       const comment = commentParts.join(". ") || undefined;
 
-      // 1. Create student
-      // «another student» is the person's answer to the block; without it the server refuses a name that matches (409) and the block comes back
-      const student = await orgApi.createStudent({
-        first_name: name.first_name,
-        last_name: name.last_name,
-        class_level: parseInt(formData.grade),
-        student_phone: formData.phone.trim(),
-        comment,
-        ...(matchView && matchView.kind !== "none" && matchChoice !== "none" ? { confirm_other: true } : {}),
-      });
+      // 1. Create student (once: after a failed link the retry skips this step)
+      let studentId: string = createdStudentId ?? "";
+      if (!createdStudentId) {
+        const student = await orgApi.createStudent({
+          first_name: name.first_name,
+          last_name: name.last_name,
+          class_level: parseInt(formData.grade),
+          student_phone: formData.phone.trim(),
+          comment,
+        });
+        studentId = student.id;
+        setCreatedStudentId(studentId);
+      }
 
       // 2. Create diagnostic invite
       const diagnostic = await orgApi.createDiagnostic({
-        student_id: student.id,
+        student_id: studentId,
         class_level: parseInt(formData.grade),
         diagnostic_type: "initial",
       });
@@ -148,13 +128,6 @@ export default function NewStudentPage() {
       setExpiresAt(diagnostic.expires_at ?? null);
       setStep(2);
     } catch (err: any) {
-      const refused = matchesOfRefusal(err, currentMatch?.data.phone_shared ?? []);
-      if (refused) {
-        // the server knows a student with this name that the check did not show (or it came later): the same block, the candidates of the answer
-        setMatch({ key: matchKey, data: refused, choice: "none" });
-        setTimeout(() => matchZone.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }), 0);
-        return;
-      }
       setApiError(err.message || "Ошибка при создании ученика");
     } finally {
       setIsSubmitting(false);
@@ -166,7 +139,7 @@ export default function NewStudentPage() {
     setDiagnosticCode("");
     setExpiresAt(null);
     setApiError(null);
-    setMatch(null);
+    setCreatedStudentId(null);
     setFormData({ name: "", phone: "+998 ", grade: "", expectedLevel: "", comment: "" });
   };
 
@@ -200,7 +173,16 @@ export default function NewStudentPage() {
                   <p className="text-sm text-slate-500">Заполните данные для регистрации</p>
                 </div>
 
-                {apiError && (
+                {createdStudentId && apiError ? (
+                  <Notice
+                    variant="warning"
+                    testId="student-link-failed"
+                    className="mb-5"
+                    action={<Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" loading={isSubmitting} onClick={handleCreateStudent}>{LINK_RETRY_TEXT}</Button>}
+                  >
+                    {LINK_FAILED_TEXT}
+                  </Notice>
+                ) : apiError && (
                   <div className="flex items-center gap-2 p-3 mb-5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
                     <AlertCircle className="w-4 h-4 flex-shrink-0" />
                     <span>{apiError}</span>
@@ -265,33 +247,16 @@ export default function NewStudentPage() {
                     />
                   </div>
 
-                  {/* the block over the button: the fields above do not move when it appears */}
-                  <div ref={matchZone} className="empty:hidden">
-                    {matchView && (
-                      <StudentMatchBlock
-                        view={matchView}
-                        choice={matchChoice}
-                        sameId={currentMatch?.sameId ?? null}
-                        onChoice={(choice, studentId) => setMatch((m) => (m ? { ...m, choice, sameId: choice === "same" ? studentId : undefined } : m))}
-                        onOpen={(id) => router.push(`/admin/students/${id}`)}
-                      />
-                    )}
-                  </div>
-
-                  <div>
-                    <Button
-                      onClick={openSameId ? () => router.push(`/admin/students/${openSameId}`) : handleCreateStudent}
-                      className="w-full"
-                      size="lg"
-                      loading={isSubmitting}
-                      icon={isSubmitting ? undefined : <ArrowRight className="w-4 h-4" />}
-                      disabled={!nameOk || !formData.grade || !isValidUzPhone(formData.phone) || isSubmitting || matchReason !== ""}
-                      aria-describedby={matchReason ? "student-create-why" : undefined}
-                    >
-                      {openSameId ? "Открыть карточку ученика" : isSubmitting ? "Создание..." : "Создать и получить ссылку"}
-                    </Button>
-                    {matchReason && <p id="student-create-why" data-testid="student-create-why" className="mt-2 text-center text-xs leading-4 text-slate-600">{matchReason}</p>}
-                  </div>
+                  <Button
+                    onClick={handleCreateStudent}
+                    className="w-full"
+                    size="lg"
+                    loading={isSubmitting}
+                    icon={isSubmitting ? undefined : <ArrowRight className="w-4 h-4" />}
+                    disabled={!nameOk || !formData.grade || !isValidUzPhone(formData.phone) || isSubmitting || createdStudentId !== null}
+                  >
+                    {isSubmitting ? "Создание..." : "Создать и получить ссылку"}
+                  </Button>
                 </div>
               </GlassCard>
             </motion.div>

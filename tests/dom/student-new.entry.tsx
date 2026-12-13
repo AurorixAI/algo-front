@@ -1,4 +1,4 @@
-// «Новый ученик» (ALGO-80 step 4, frames r1a, r1b, r1b2, r1c): the REAL page in a real DOM - the server is answered by the test through `route`.
+// «Новый ученик» (ALGO-80: the failed link of the diagnostic, frame n3): the REAL page in a real DOM - the server is answered by the test through `route`.
 import React from "react";
 import { createRoot } from "react-dom/client";
 import NewStudentPage from "@/app/admin/students/new/page";
