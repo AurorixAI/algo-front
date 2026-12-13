@@ -304,17 +304,24 @@ function StudentProfileViewContent({ studentId: propStudentId, backHref }: Stude
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.student.id, editRequested, activeTab]);
 
-  const onMoneyRows = useCallback((rows: MembershipPaymentRow[]) => setMoneyChip(studentMoneyChip(rows)), []);
+  // ALGO-79 5.4: the rows of the chip are the rows of the «Оплаты» tab - ONE read, not two.  On the tab the block reads them and feeds the chip (`onRowsChange`); elsewhere the header reads them
+  // once per student and set of groups (the profile object changes when the exams arrive - that is not a reason to ask the money again).
+  const profileId = profile?.student.id;
+  const moneyKey = `${studentId}|${profile ? profileMemberships(profile).map((item) => item.membership_id || item.group_id).join(",") : ""}`;
+  const chipKey = useRef<string | null>(null);
+  const onPaymentsTab = activeTab === "payments";
+  const onMoneyRows = useCallback((rows: MembershipPaymentRow[]) => { chipKey.current = moneyKey; setMoneyChip(studentMoneyChip(rows)); }, [moneyKey]);
 
   // The money chip of the header: the same rows the «Оплаты» tab shows (only a role that sees money; nothing is requested otherwise)
   useEffect(() => {
-    if (!paymentsVisible || !profile) { setMoneyChip(null); return undefined; }
+    if (!paymentsVisible || !profileId) { setMoneyChip(null); chipKey.current = null; return undefined; }
+    if (onPaymentsTab || chipKey.current === moneyKey) return undefined;
     let cancelled = false;
     orgApi.getStudentMemberships(studentId)
-      .then((rows: MembershipPaymentRow[]) => { if (!cancelled) setMoneyChip(studentMoneyChip(Array.isArray(rows) ? rows : [])); })
+      .then((rows: MembershipPaymentRow[]) => { if (!cancelled) { chipKey.current = moneyKey; setMoneyChip(studentMoneyChip(Array.isArray(rows) ? rows : [])); } })
       .catch(() => { if (!cancelled) setMoneyChip(null); });
     return () => { cancelled = true; };
-  }, [paymentsVisible, studentId, profile]);
+  }, [paymentsVisible, studentId, profileId, moneyKey, onPaymentsTab]);
 
   if (loading) {
     return (

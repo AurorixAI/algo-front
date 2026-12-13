@@ -160,8 +160,11 @@ test("tab counts under a group / teacher filter: each tab asks /payments/status 
   assert.match(page, /limit: 1, offset: 0/);
   assert.match(page, /typeof pages\[index\]\?\.students === "number"/);
   assert.doesNotMatch(page, /new Set\(/, "no student is counted on the screen");
-  assert.match(page, /const scope = \{ groupId: filter\.groupId \|\| undefined, teacherId: filter\.groupId \? undefined : filter\.teacherId \|\| undefined, limit: 1, offset: 0 \}/); // the same filter as the list
-  assert.match(page, /void loadNarrowedCounts\(\);\s*void refreshSummary\(true\)/); // refreshed after a payment
+  assert.match(page, /const scope = \{ groupId: filter\.groupId \|\| undefined, teacherId: filter\.groupId \? undefined : filter\.teacherId \|\| undefined, limit: 1, offset: 0, fresh: fresh \|\| undefined \}/); // the same filter as the list
+  // ALGO-79 10.2-10.3: the six reads are the FALLBACK of a list without `tab_counts`; the counts of the filter come with the list, and after a payment ONE fresh list and ONE fresh summary are read
+  assert.match(page, /tabCountsFromList\(data\.tab_counts\)/);
+  assert.match(page, /void load\(true, true\);\s*void refreshSummary\(true, \{ fresh: true \}\)/);
+  assert.doesNotMatch(page, /afterChange = useCallback\(\(\) => \{[^}]*loadNarrowedCounts/, "no separate reads of the counts after a payment");
   // the tab bar reads the narrowed numbers: «Должники 2 / Без долга 7»; none while they are on their way
   const counts = { debtors: 2, to_pay: 1, expiring: 1, active: 7, advance: 3, paused: 0 };
   assert.deepEqual(P.visibleBuckets({ students_paused: counts.paused }, "debtors").map((tab) => P.bucketTabLabel(tab.label, P.bucketCount(counts, tab.key))), ["Должники 2", "К оплате 1", "Заканчивается оплата 1", "Без долга 7", "Аванс 3"]);

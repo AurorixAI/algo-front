@@ -502,6 +502,8 @@ export interface PaymentsStatusList {
   left_students?: number;
   /** PAY-TAILS Б1.2 (`bucket=left_open` of a group): how many closed memberships of the group still have a settlement - the number of the band «Ушли из группы». */
   left_count?: number;
+  /** ALGO-79: `{tab: {students, rows}}` of the six tabs for the group / teacher filter of the request, from the same calculation; `null` without such a filter or while the server's flag is off (then the screen asks each tab itself). */
+  tab_counts?: Record<string, { students?: number; rows?: number }> | null;
 }
 
 // ── Preview «что закроет» (GET …/payments/preview) ─────────────────────────
@@ -1024,6 +1026,17 @@ export interface TabCounts { debtors: number | null; to_pay: number | null; expi
 export function bucketCount(counts: Partial<TabCounts> | null | undefined, key: PaymentBucket): number | null {
   const value = counts?.[key];
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : null;
+}
+
+/**
+ * ALGO-79 10.2: the numbers of the six tabs for a group / teacher filter, as the server sends them WITH the list (`tab_counts: {tab: {students, rows}}`; the screen shows `students`).
+ * `null` when the server sent none (no filter, or its flag is off): then the screen asks each tab itself.
+ */
+export function tabCountsFromList(tabCounts: PaymentsStatusList["tab_counts"] | undefined): TabCounts | null {
+  if (!tabCounts || typeof tabCounts !== "object") return null;
+  const read = (key: PaymentBucket) => bucketCount({ [key]: tabCounts[key]?.students }, key);
+  const counts: TabCounts = { debtors: read("debtors"), to_pay: read("to_pay"), expiring: read("expiring"), active: read("active"), advance: read("advance"), paused: read("paused") };
+  return Object.values(counts).some((value) => value !== null) ? counts : null;
 }
 
 /** «У 3 учеников не задана цена» above the list (the card links to «Цены групп»). */

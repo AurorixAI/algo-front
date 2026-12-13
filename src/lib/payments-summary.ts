@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { create } from "zustand";
 import { orgApi } from "./api";
+import { isServerBusy, readWithOneBusyRepeat } from "./payments-busy";
+import { createGuardedPoll } from "./visible-polling";
 import type { PaymentsSummary, PeriodMode } from "./payments";
 import { useAuthStore } from "./store";
 
@@ -45,6 +47,8 @@ interface PaymentsSummaryState {
   priceMissing: number;
   /** Money-2 Т18: the debtors by the age of the debt (four baskets; empty from an older server). */
   debtAges: DebtAgeBasket[];
+  /** ALGO-79 10.4: the last read was refused twice as «server is busy»; what the state holds is the older, kept answer (the screen says one line with «Повторить»). */
+  busy: boolean;
   /**
    * Re-read the summary; a failure never throws.  Without `force`, a call within a second
    * of the previous one is skipped (mount and route change fire together); pass `force`
@@ -54,7 +58,7 @@ interface PaymentsSummaryState {
    * When the profile already says `payments_access: false` nothing is requested at all (no probe that
    * ends in a 403); a `recheck` then re-reads the profile first, so a right the owner has just given shows up.
    */
-  refresh: (force?: boolean, options?: { recheck?: boolean }) => Promise<void>;
+  refresh: (force?: boolean, options?: { recheck?: boolean; fresh?: boolean }) => Promise<void>;
   /** Forget everything (logout / another account). */
   reset: () => void;
 }
@@ -94,6 +98,7 @@ const EMPTY = {
   studentsWithAdvance: null as number | null,
   priceMissing: 0,
   debtAges: [] as DebtAgeBasket[],
+  busy: false,
 };
 
 let inFlight: Promise<void> | null = null;
@@ -105,6 +110,8 @@ let denied = false;
 let deniedWhileProfileTrue = false;
 /** A forced refresh asked for while one was in flight. */
 let queued = false;
+/** …and the one that was asked for was a read right after the screen's own write (`fresh`). */
+let queuedFresh = false;
 /** Bumped by `reset` so an answer that arrives after logout is dropped. */
 let epoch = 0;
 const MIN_GAP_MS = 1000;
@@ -183,6 +190,7 @@ export const usePaymentsSummary = create<PaymentsSummaryState>((set, get) => ({
     denied = false;
     deniedWhileProfileTrue = false;
     queued = false;
+    queuedFresh = false;
     lastStartedAt = 0;
     set({ ...EMPTY });
   },
@@ -219,18 +227,22 @@ export const usePaymentsSummary = create<PaymentsSummaryState>((set, get) => ({
     if (access === true && !deniedWhileProfileTrue) denied = false;
     if (denied && !options?.recheck) return Promise.resolve();
     if (inFlight) {
-      if (force) queued = true;
+      if (force) {
+        queued = true;
+        if (options?.fresh) queuedFresh = true;
+      }
       return inFlight;
     }
     if (!force && Date.now() - lastStartedAt < MIN_GAP_MS) return Promise.resolve();
     lastStartedAt = Date.now();
     const myEpoch = epoch;
-    const request = orgApi.getPaymentsSummary()
+    // `fresh`: the read right after the screen's OWN write (the server takes no ready result); a busy 503 is asked once more after the server's time (lib/payments-busy.ts)
+    const request = readWithOneBusyRepeat(() => orgApi.getPaymentsSummary({ fresh: options?.fresh, ownRepeat: true }), { shouldStop: () => myEpoch !== epoch })
       .then((summary) => {
         if (myEpoch !== epoch) return;
         denied = false;
         deniedWhileProfileTrue = false;
-        set(summaryToState(summary));
+        set({ ...summaryToState(summary), busy: false });
       })
       .catch((error: unknown) => {
         if (myEpoch !== epoch) return;
@@ -248,6 +260,11 @@ export const usePaymentsSummary = create<PaymentsSummaryState>((set, get) => ({
           }
           return;
         }
+        // The second «server is busy»: the older numbers stay, the screen says one line (ALGO-79 10.4).
+        if (isServerBusy(error)) {
+          set({ busy: true });
+          return;
+        }
         // Network error / 5xx: keep what is known, so open dialogs and the menu do not vanish.
         if (!warned) {
           warned = true;
@@ -259,7 +276,9 @@ export const usePaymentsSummary = create<PaymentsSummaryState>((set, get) => ({
         inFlight = null;
         if (!queued) return undefined;
         queued = false;
-        return get().refresh(true, options);
+        const fresh = Boolean(options?.fresh) || queuedFresh;
+        queuedFresh = false;
+        return get().refresh(true, { ...options, fresh });
       });
     inFlight = request;
     return request;
@@ -283,12 +302,15 @@ export function usePaymentsSummarySync(enabled: boolean, pathname: string | null
     };
     document.addEventListener("visibilitychange", refreshIfVisible);
     // The timer is the only periodic way back after a refusal (the owner may have enabled the right).
+    // ALGO-79 5.4: one ask at a time with a limit of its own (a hung ask never blocks the next), the same guard as the other polls of the product
+    const poll = createGuardedPoll<void>(() => refresh(false, { recheck: true }), { onSuccess: () => undefined, onError: () => undefined }, { timeoutMs: 30_000 });
     const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void refresh(false, { recheck: true });
+      if (document.visibilityState === "visible") poll.tick();
     }, 5 * 60 * 1000);
     return () => {
       document.removeEventListener("visibilitychange", refreshIfVisible);
       window.clearInterval(timer);
+      poll.stop();
     };
   }, [enabled, refresh]);
 }

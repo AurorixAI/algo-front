@@ -5,6 +5,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CalendarRange, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { orgApi } from "@/lib/api";
+import { isServerBusy, readWithOneBusyRepeat } from "@/lib/payments-busy";
+import { ServerBusyNotice } from "./server-busy-notice";
 import { formatBusinessDate } from "@/lib/business-time";
 import { saveBlobAs } from "@/lib/download";
 import {
@@ -102,16 +104,26 @@ function IncomePageContent({ paymentsHref, studentProfileBasePath }: { paymentsH
   // ── the overview ──
   const [overview, setOverview] = useState<Loaded<IncomeOverview>>(idle);
   const overviewRequests = useRef(createRequestSequence());
+  /** ALGO-79 10.4: the overview was refused twice as «server is busy»: one line with «Повторить»; the numbers already on the screen stay. */
+  const [overviewBusy, setOverviewBusy] = useState(false);
   // The overview never takes the method: the donut always shows every method, the method (a click on it) narrows only the journal.
   const loadOverview = useCallback(async () => {
     const token = overviewRequests.current.next();
+    setOverviewBusy(false);
     setOverview((state) => ({ ...state, loading: true, error: null }));
     try {
-      const data = await orgApi.getIncomeOverview(overviewQuery(period));
+      // a busy 503 is asked once more after the server's time (lib/payments-busy.ts); `api()` does not repeat it a second time inside
+      const data = await readWithOneBusyRepeat(() => orgApi.getIncomeOverview(overviewQuery(period), undefined, true), { shouldStop: () => !overviewRequests.current.isCurrent(token) });
       if (!overviewRequests.current.isCurrent(token)) return;
+      setOverviewBusy(false);
       setOverview({ data, loading: false, error: null, denied: false });
     } catch (cause) {
       if (!overviewRequests.current.isCurrent(token)) return;
+      if (isServerBusy(cause)) {
+        setOverviewBusy(true);
+        setOverview((state) => ({ ...state, loading: false, error: null }));
+        return;
+      }
       const failure = incomeErrorText(cause);
       setOverview({ data: null, loading: false, error: failure.text, denied: failure.denied });
     }
@@ -287,6 +299,7 @@ function IncomePageContent({ paymentsHref, studentProfileBasePath }: { paymentsH
         <IncomeError message={message ?? overview.error ?? journal.error ?? ""} denied />
       ) : periodProblem ? null : (
         <>
+          {overviewBusy && <ServerBusyNotice onRetry={() => { setOverviewBusy(false); void loadOverview(); }} />}
           <div className={`transition-opacity ${overview.loading && overview.data ? "opacity-60" : ""}`} aria-busy={overview.loading}>
             {showFirstLoad ? (
               <IncomeSkeleton />

@@ -55,6 +55,12 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
       w.__search = props.search ?? "";
       page(<PaymentsPage studentProfileBasePath="/owner/students" groupsBasePath="/owner/groups" />);
       break;
+    case "paymentsShell":
+      // ALGO-79: the shell (the sidebar asks for the summary on entry) and the page side by side, as in the product
+      w.__search = props.search ?? "";
+      w.__pathname = "/owner/payments";
+      root.render(<div className="min-h-screen bg-background"><Sidebar /><div className="p-4 md:p-8" style={{ paddingLeft: 280 }}><div className="mx-auto max-w-[1400px]"><PaymentsPage studentProfileBasePath="/owner/students" groupsBasePath="/owner/groups" /></div></div></div>);
+      break;
     case "paymentsAdmin":
       w.__search = props.search ?? "";
       page(<PaymentsPage studentProfileBasePath="/admin/students" groupsBasePath="/admin/groups" />);

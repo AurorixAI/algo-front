@@ -30,6 +30,7 @@ import {
   refundDoneText,
   writeoffDoneText,
   refundReceiptHref,
+  tabCountsFromList,
 } from "@/lib/payments";
 import { payLabel } from "@/lib/pay-state";
 import { ADVANCE_EMPTY, advanceLeftOf, isClosedRow, rowActionsOf } from "@/lib/paytails";
@@ -43,6 +44,8 @@ import { pricesBaseOf } from "@/lib/group-price";
 import { DEBTORS_GROUP_NOTE, debtorsHref } from "@/lib/payments-income-v2";
 import { groupHref, studentHref } from "@/lib/ia-links";
 import { useMoneyDenied, usePaymentsSummary } from "@/lib/payments-summary";
+import { isServerBusy, readWithOneBusyRepeat } from "@/lib/payments-busy";
+import { ServerBusyNotice } from "./server-busy-notice";
 import { formatBusinessDate } from "@/lib/business-time";
 import { markReceiptNavigation } from "@/lib/receipt-nav";
 import { PackageProgress } from "./package-progress";
@@ -167,8 +170,8 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
     // the counters widen the labels once the summary has arrived
   }, [bucket, summaryLoaded, summaryTabs]);
 
-  // The summary is also read by the layout; this keeps the page's own numbers fresh on entry.
-  useEffect(() => { void refreshSummary(true); }, [refreshSummary]);
+  // The summary is read by the layout on entry (the menu badge); the page asks WITHOUT force: a read of the layout in flight (or one a moment ago) is the page's too - one request on opening «Оплаты» (ALGO-79 10.1)
+  useEffect(() => { void refreshSummary(); }, [refreshSummary]);
 
   // IA audit F34: the tab, the filter, the search and the page are written to the address (the tab itself comes from it)
   const currentQuery = searchParams?.toString() ?? "";
@@ -209,51 +212,17 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
     return () => { cancelled = true; };
   }, []);
 
-  const load = useCallback(async (silent = false) => {
-    if (noRight) { setLoading(false); return; }
-    const token = requests.current.next();
-    if (!silent) setLoading(true);
-    setLoadError(null);
-    try {
-      const data = await orgApi.getPaymentsStatus({
-        bucket,
-        groupId: filter.groupId || undefined,
-        teacherId: filter.groupId ? undefined : filter.teacherId || undefined,
-        search: debouncedSearch || undefined,
-        age: age || undefined,
-        leftOnly: bucket === "advance" && leftOnly ? true : undefined,
-        limit: PAGE_SIZE,
-        offset: page * PAGE_SIZE,
-      });
-      if (!requests.current.isCurrent(token)) return;
-      // The last row of a later page was handled: step back instead of showing an empty page.
-      if ((data.items || []).length === 0 && page > 0) {
-        setPage(Math.min(page - 1, Math.max(0, Math.ceil((data.total ?? 0) / PAGE_SIZE) - 1)));
-        return;
-      }
-      setItems(data.items || []);
-      setTotal(data.total ?? 0);
-      setLeftStudentsPage(bucket === "advance" ? advanceLeftOf(data) : null);
-    } catch (error) {
-      if (!requests.current.isCurrent(token)) return;
-      const status = (error as { status?: number } | null)?.status;
-      if (status === 403 || status === 404) setDenied(true);
-      else setLoadError(error instanceof Error ? error.message : "Не удалось загрузить список");
-    } finally {
-      if (requests.current.isCurrent(token)) setLoading(false);
-    }
-  }, [bucket, debouncedSearch, filter.groupId, filter.teacherId, page, age, leftOnly, noRight]);
-
-  useEffect(() => { void load(); }, [load]);
-
-  // The tab counts follow the group / teacher the list is narrowed to (the centre's summary has no filter): each tab asks the server for ONE row and reads its `students` - the screen counts nothing itself.
+  // The tab counts follow the group / teacher the list is narrowed to (the centre's summary has no filter).  ALGO-79 10.2: the server sends them WITH the list (`tab_counts`: `students` of each tab) -
+  // no request of their own.  A list without them (the server's flag is off) is the fallback: each tab asks the server for ONE row and reads its `students`; the screen counts nothing.
   const narrowed = Boolean(filter.groupId || filter.teacherId);
   const [narrowedCounts, setNarrowedCounts] = useState<TabCounts | null>(null);
   const countsRequests = useRef(createRequestSequence());
-  const loadNarrowedCounts = useCallback(async () => {
+  /** The filter the fallback counts were asked for: a change of the page or the search does not ask them again. */
+  const countsAskedFor = useRef<string | null>(null);
+  const loadNarrowedCounts = useCallback(async (fresh = false) => {
     if (!narrowed || noRight) { countsRequests.current.next(); setNarrowedCounts(null); return; }
     const token = countsRequests.current.next();
-    const scope = { groupId: filter.groupId || undefined, teacherId: filter.groupId ? undefined : filter.teacherId || undefined, limit: 1, offset: 0 };
+    const scope = { groupId: filter.groupId || undefined, teacherId: filter.groupId ? undefined : filter.teacherId || undefined, limit: 1, offset: 0, fresh: fresh || undefined };
     try {
       const keys: PaymentBucket[] = ["debtors", "to_pay", "expiring", "active", "advance", "paused"];
       const pages = await Promise.all(keys.map((key) => orgApi.getPaymentsStatus({ bucket: key, ...scope })));
@@ -266,9 +235,72 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
   }, [narrowed, noRight, filter.groupId, filter.teacherId]);
   useEffect(() => {
     setNarrowedCounts(null);
-    void loadNarrowedCounts();
+    countsAskedFor.current = null;
     return () => { countsRequests.current.next(); };
-  }, [loadNarrowedCounts]);
+  }, [narrowed, noRight, filter.groupId, filter.teacherId]);
+
+  /** ALGO-79 10.4: a read of the list was refused twice as «server is busy»: one line with «Повторить»; what is on the screen stays. */
+  const [listBusy, setListBusy] = useState(false);
+  const summaryBusy = usePaymentsSummary((state) => state.busy);
+
+  const load = useCallback(async (silent = false, fresh = false) => {
+    if (noRight) { setLoading(false); return; }
+    const token = requests.current.next();
+    if (!silent) { setLoading(true); setListBusy(false); }
+    setLoadError(null);
+    try {
+      // `fresh`: the read right after the screen's OWN write (ALGO-79 10.3); a busy 503 is asked once more after the server's time, then the one line (10.4)
+      const data = await readWithOneBusyRepeat(() => orgApi.getPaymentsStatus({
+        bucket,
+        groupId: filter.groupId || undefined,
+        teacherId: filter.groupId ? undefined : filter.teacherId || undefined,
+        search: debouncedSearch || undefined,
+        age: age || undefined,
+        leftOnly: bucket === "advance" && leftOnly ? true : undefined,
+        limit: PAGE_SIZE,
+        offset: page * PAGE_SIZE,
+        fresh: fresh || undefined,
+        ownRepeat: true,
+      }), { shouldStop: () => !requests.current.isCurrent(token) });
+      if (!requests.current.isCurrent(token)) return;
+      setListBusy(false);
+      // The last row of a later page was handled: step back instead of showing an empty page.
+      if ((data.items || []).length === 0 && page > 0) {
+        setPage(Math.min(page - 1, Math.max(0, Math.ceil((data.total ?? 0) / PAGE_SIZE) - 1)));
+        return;
+      }
+      setItems(data.items || []);
+      setTotal(data.total ?? 0);
+      setLeftStudentsPage(bucket === "advance" ? advanceLeftOf(data) : null);
+      if (narrowed) {
+        const fromList = tabCountsFromList(data.tab_counts);
+        if (fromList) {
+          countsRequests.current.next();
+          countsAskedFor.current = null;
+          setNarrowedCounts(fromList);
+        } else if (silent || countsAskedFor.current !== `${filter.groupId}|${filter.teacherId}`) {
+          // `tab_counts: null` for a group / teacher filter: the six one-row reads (fallback)
+          countsAskedFor.current = `${filter.groupId}|${filter.teacherId}`;
+          void loadNarrowedCounts(fresh);
+        }
+      }
+    } catch (error) {
+      if (!requests.current.isCurrent(token)) return;
+      if (isServerBusy(error)) {
+        setListBusy(true);
+        // a reload of the same view keeps its rows; a NEW view (tab, page, filter) has none of its own yet: only the line
+        if (!silent) { setItems([]); setTotal(0); }
+        return;
+      }
+      const status = (error as { status?: number } | null)?.status;
+      if (status === 403 || status === 404) setDenied(true);
+      else setLoadError(error instanceof Error ? error.message : "Не удалось загрузить список");
+    } finally {
+      if (requests.current.isCurrent(token)) setLoading(false);
+    }
+  }, [bucket, debouncedSearch, filter.groupId, filter.teacherId, page, age, leftOnly, noRight, narrowed, loadNarrowedCounts]);
+
+  useEffect(() => { void load(); }, [load]);
 
   const switchBucket = (next: PaymentBucket) => {
     setPage(0);
@@ -288,19 +320,18 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
       if (today === readDay.current) return;
       readDay.current = today;
       void load(true);
-      void loadNarrowedCounts();
       void refreshSummary(true);
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [load, loadNarrowedCounts, refreshSummary]);
+  }, [load, refreshSummary]);
 
   /** A change of payments: the visible list and the shared numbers are re-read. */
   const afterChange = useCallback(() => {
-    void load(true);
-    void loadNarrowedCounts();
-    void refreshSummary(true);
-  }, [load, loadNarrowedCounts, refreshSummary]);
+    // ALGO-79 10.3: right after the screen's OWN write ONE read of the list (with the tab counts of a filter inside it) and ONE of the summary, both `fresh`
+    void load(true, true);
+    void refreshSummary(true, { fresh: true });
+  }, [load, refreshSummary]);
 
   const onSaved = (result: PaymentSaveResult) => {
     const note = studentToast(savedPaymentToastDetails(form?.kind ?? "create", result));
@@ -482,6 +513,9 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
       )}
 
       {/* List */}
+      {(listBusy || summaryBusy) && (
+        <ServerBusyNotice onRetry={() => { if (listBusy) void load(items.length > 0); if (summaryBusy) void refreshSummary(true); }} />
+      )}
       <div id="payments-list" className="!mt-0 h-0 scroll-mt-20" />
       {loading ? (
         <div className="flex flex-col items-center justify-center gap-3 py-16 text-sm text-slate-500">
@@ -495,6 +529,7 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
           <Button type="button" onClick={() => void load()} variant="secondary" size="md">Повторить</Button>
         </div>
       ) : items.length === 0 ? (
+        listBusy ? null :
         bucket === "advance" && !filtered && !leftOnly
           ? <EmptyState variant="card" title={ADVANCE_EMPTY.title} hint={ADVANCE_EMPTY.sub} testId="advance-empty" />
           : <p className="py-14 text-center text-sm text-slate-500">{filtered ? "Ничего не найдено" : EMPTY_TEXT[bucket]}</p>

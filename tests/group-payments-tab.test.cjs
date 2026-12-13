@@ -312,7 +312,9 @@ test("the tab renders the line of the group and a loader first (no table before 
 
 test("e2e finding: the debt chip of the group header is read again after the price is set or a student leaves", () => {
   const view = read("src/components/groups/group-detail-view.tsx");
-  assert.match(view, /\[debtEnabled, groupId, tab, debtTick\]/);
+  // ALGO-79 5.4: a switch of the tab moves no money - the chips are NOT read again on it (two requests per switch were duplicates); only a change bumps `debtTick`
+  assert.match(view, /\[debtEnabled, groupId, debtTick\]/);
+  assert.doesNotMatch(view, /\[debtEnabled, groupId, tab/);
   assert.ok((view.match(/setDebtTick\(\(n\) => n \+ 1\)/g) ?? []).length >= 2);
 });
 

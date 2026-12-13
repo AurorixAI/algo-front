@@ -249,7 +249,7 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
     else showToast("Тип занятий изменён");
   };
 
-  // IA audit F30 / PAY-DUE 9.10: «Долг N» and «К оплате N» of the header - one row asked for each, the numbers are the server's (read again when the tab changes)
+  // IA audit F30 / PAY-DUE 9.10: «Долг N» and «К оплате N» of the header - one row asked for each, the numbers are the server's (read again after a change that moves them - `debtTick`; a switch of the tab moves nothing: ALGO-79 5.4)
   const debtEnabled = paymentsAccess === "show" && Boolean(group);
   useEffect(() => {
     if (!debtEnabled) { setDebt(null); setDue(null); setPayFailed({ debt: false, due: false }); return undefined; }
@@ -263,7 +263,7 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
       .then((result) => { if (!cancelled) setDue(groupDebtSummary(result)); })
       .catch(() => { if (!cancelled) { setDue(null); setPayFailed((failed) => ({ ...failed, due: true })); } });
     return () => { cancelled = true; };
-  }, [debtEnabled, groupId, tab, debtTick]);
+  }, [debtEnabled, groupId, debtTick]);
 
   if (loading) {
     return (

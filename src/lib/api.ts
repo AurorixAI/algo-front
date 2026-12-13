@@ -1918,8 +1918,10 @@ export const orgApi = {
     fetchBinary(`/auth/org/attendance/excuses/files/${encodePathId(fileId)}`, "Не удалось открыть файл"),
 
   // ── Payments (owner; admin only when the owner enabled it) ─────────────
-  getPaymentsSummary: () => api<PaymentsSummary>("/auth/org/payments/summary"),
-  getPaymentsStatus: (q: { bucket: PaymentBucket | "all" | "left_open"; groupId?: string; teacherId?: string; search?: string; age?: string; leftOnly?: boolean; limit?: number; offset?: number }) => {
+  /** `fresh`: a read right after the screen's OWN write (the server does not take a ready result); `ownRepeat`: the caller repeats a busy 503 itself (lib/payments-busy.ts), api() does not. */
+  getPaymentsSummary: (options: { fresh?: boolean; ownRepeat?: boolean } = {}) =>
+    api<PaymentsSummary>(`/auth/org/payments/summary${options.fresh ? "?fresh=1" : ""}`, { noRepeat: options.ownRepeat }),
+  getPaymentsStatus: (q: { bucket: PaymentBucket | "all" | "left_open"; groupId?: string; teacherId?: string; search?: string; age?: string; leftOnly?: boolean; limit?: number; offset?: number; fresh?: boolean; ownRepeat?: boolean }) => {
     // PAY-DUE 10.2: the keys of the tabs are the server's (`debtors` / `to_pay` / `expiring` / `active` / `paused`, plus `all`)
     const params = new URLSearchParams({ bucket: q.bucket });
     if (q.groupId) params.set("group_id", q.groupId);
@@ -1931,7 +1933,8 @@ export const orgApi = {
     if (q.leftOnly && q.bucket === "advance") params.set("left_only", "true");
     params.set("limit", String(q.limit ?? 50));
     params.set("offset", String(q.offset ?? 0));
-    return api<PaymentsStatusList>(`/auth/org/payments/status?${params.toString()}`)
+    if (q.fresh) params.set("fresh", "1");
+    return api<PaymentsStatusList>(`/auth/org/payments/status?${params.toString()}`, { noRepeat: q.ownRepeat })
       .then((page) => ({ ...page, items: (page?.items ?? []).map(normalizeRow) }));
   },
   getStudentMemberships: (studentId: string) =>
@@ -2031,10 +2034,10 @@ export const orgApi = {
     return fetchFile(`/auth/org/memberships/${encodePathId(membershipId)}/statement/export?${params.toString()}`, fallbackName, "Не удалось скачать Excel");
   },
   /** «Поступления» v2: everything above the journal in one answer (the cards, the sentence, the chart, the till, the groups of the month). */
-  getIncomeOverview: (q: IncomeQuery, signal?: AbortSignal) => {
+  getIncomeOverview: (q: IncomeQuery, signal?: AbortSignal, ownRepeat = false) => {
     const params = new URLSearchParams({ from: q.from, to: q.to, period: q.period });
     if (q.method) params.set("method", q.method);
-    return api<IncomeOverview>(`/auth/org/payments/income?${params.toString()}`, { signal }).then(normalizeOverview);
+    return api<IncomeOverview>(`/auth/org/payments/income?${params.toString()}`, { signal, noRepeat: ownRepeat }).then(normalizeOverview);
   },
   /** The journal of payments of a period: newest first, paged by the server; live payments (`status=active`) unless the screen asks for `status=all` (cancelled and corrected ones too); `kind` narrows to a part of «Куда ушли деньги». */
   getPaymentsJournal: (q: JournalQuery, signal?: AbortSignal) =>
