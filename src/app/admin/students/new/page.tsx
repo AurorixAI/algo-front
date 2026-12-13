@@ -78,7 +78,7 @@ export default function NewStudentPage() {
 
   // who of the centre carries this name (and phone): asked once the pair is complete and stays still; the answer belongs to the pair it was asked for
   const matchKey = nameOk && isValidUzPhone(formData.phone) ? `${formData.name.trim()}|${formData.phone.trim()}` : "";
-  const [match, setMatch] = useState<{ key: string; data: StudentMatches; choice: MatchChoice } | null>(null);
+  const [match, setMatch] = useState<{ key: string; data: StudentMatches; choice: MatchChoice; sameId?: string } | null>(null);
   const matchZone = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!matchKey) return;
@@ -95,6 +95,8 @@ export default function NewStudentPage() {
   const matchView = currentMatch ? studentMatchView(currentMatch.data) : null;
   const matchChoice: MatchChoice = currentMatch?.choice ?? "none";
   const matchReason = matchBlockReason(matchView, matchChoice);
+  // «Да, это он» is a choice: the main button then opens the card of that student (nothing is created)
+  const openSameId = matchView?.kind === "name" && matchChoice === "same" ? currentMatch?.sameId ?? null : null;
 
   const handleCopy = () => {
     void copyText(diagnosticLink).then((ok) => {
@@ -269,7 +271,8 @@ export default function NewStudentPage() {
                       <StudentMatchBlock
                         view={matchView}
                         choice={matchChoice}
-                        onChoice={(choice) => setMatch((m) => (m ? { ...m, choice } : m))}
+                        sameId={currentMatch?.sameId ?? null}
+                        onChoice={(choice, studentId) => setMatch((m) => (m ? { ...m, choice, sameId: choice === "same" ? studentId : undefined } : m))}
                         onOpen={(id) => router.push(`/admin/students/${id}`)}
                       />
                     )}
@@ -277,7 +280,7 @@ export default function NewStudentPage() {
 
                   <div>
                     <Button
-                      onClick={handleCreateStudent}
+                      onClick={openSameId ? () => router.push(`/admin/students/${openSameId}`) : handleCreateStudent}
                       className="w-full"
                       size="lg"
                       loading={isSubmitting}
@@ -285,7 +288,7 @@ export default function NewStudentPage() {
                       disabled={!nameOk || !formData.grade || !isValidUzPhone(formData.phone) || isSubmitting || matchReason !== ""}
                       aria-describedby={matchReason ? "student-create-why" : undefined}
                     >
-                      {isSubmitting ? "Создание..." : "Создать и получить ссылку"}
+                      {openSameId ? "Открыть карточку ученика" : isSubmitting ? "Создание..." : "Создать и получить ссылку"}
                     </Button>
                     {matchReason && <p id="student-create-why" data-testid="student-create-why" className="mt-2 text-center text-xs leading-4 text-slate-600">{matchReason}</p>}
                   </div>

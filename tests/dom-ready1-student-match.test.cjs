@@ -39,6 +39,7 @@ async function open({ matches, create = { json: { id: "s-new", full_name: NAME }
 }
 const matchCalls = (calls) => calls.filter((c) => c.path === "/auth/org/students/matches");
 const createCalls = (calls) => calls.filter((c) => c.path === "/auth/org/students" && c.method === "POST");
+const openCard = (page) => page.getByRole("button", { name: "Открыть карточку ученика" });
 const create = (page) => page.getByRole("button", { name: "Создать и получить ссылку" });
 async function fillClass(page) {
   await page.getByRole("combobox", { name: /Класс обучения/ }).click();
@@ -165,9 +166,31 @@ for (const width of [1280, 375]) {
     const { page, calls } = await open({ matches: NAME_ONLY, width });
     await fillForm(page);
     await block(page).waitFor();
+    // the radio is a CHOICE, not an action: nothing leaves the page, the main button turns into «Открыть карточку ученика»
     await page.getByTestId("student-match-same").click();
+    assert.equal(await page.getByRole("radio", { checked: true }).count(), 1);
+    assert.deepEqual(await page.evaluate(() => window.__push ?? []), []);
+    assert.equal(await openCard(page).isEnabled(), true);
+    assert.equal(await create(page).count(), 0, "one main button: it is «Открыть карточку ученика» now");
+    assert.equal(await page.locator('[data-testid="student-create-why"]').count(), 0);
+    await measure(page);
+    await shot(page, "r1a-same", width);
+    await openCard(page).click();
     await page.waitForFunction(() => (window.__push ?? []).length > 0);
     assert.deepEqual(await page.evaluate(() => window.__push), [`/admin/students/${STUDENT_ID}`]);
+    assert.equal(createCalls(calls).length, 0);
+  });
+
+  test(`(${width}) r1a: «Да» then «Нет, это другой» - the button is «Создать и получить ссылку» again (the last choice counts)`, async () => {
+    const { page, calls } = await open({ matches: NAME_ONLY, width });
+    await fillForm(page);
+    await block(page).waitFor();
+    await page.getByTestId("student-match-same").click();
+    assert.equal(await openCard(page).count(), 1);
+    await page.getByTestId("student-match-other").click();
+    assert.equal(await openCard(page).count(), 0);
+    assert.equal(await create(page).isEnabled(), true);
+    assert.deepEqual(await page.evaluate(() => window.__push ?? []), []);
     assert.equal(createCalls(calls).length, 0);
   });
 
@@ -186,6 +209,9 @@ for (const width of [1280, 375]) {
     await measure(page);
     await shot(page, "r1a-many", width);
     await page.getByTestId("student-match-same").nth(1).click();
+    assert.deepEqual(await page.evaluate(() => window.__push ?? []), [], "the radio only chooses");
+    assert.equal(await openCard(page).isEnabled(), true);
+    await openCard(page).click();
     await page.waitForFunction(() => (window.__push ?? []).length > 0);
     assert.deepEqual(await page.evaluate(() => window.__push), ["/admin/students/s-2"]);
     assert.equal(createCalls(calls).length, 0);

@@ -65,8 +65,8 @@ export function phoneSharedLine(shared: PhoneSharedStudent[]): string {
 }
 
 /** Why the creation is off while a choice is needed (under the button); "" when it is free. */
-export function matchBlockReason(view: StudentMatchView | null, choice: "none" | "other" | "forced"): string {
+export function matchBlockReason(view: StudentMatchView | null, choice: "none" | "same" | "other" | "forced"): string {
   if (!view || view.kind === "none") return "";
-  if (view.kind === "name") return choice === "other" ? "" : "Выберите, это тот же ученик или другой";
+  if (view.kind === "name") return choice === "other" || choice === "same" ? "" : "Выберите, это тот же ученик или другой";
   return choice === "forced" ? "" : "Выберите действие выше";
 }

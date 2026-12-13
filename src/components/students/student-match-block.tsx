@@ -5,20 +5,23 @@ import { Button } from "@/components/ui/button";
 import { RadioCard } from "@/components/ui/radio-card";
 import { candidateExactLine, candidateMeta, phoneSharedLine, type StudentMatchView } from "@/lib/student-match";
 
-export type MatchChoice = "none" | "other" | "forced";
+/** `same`: «Да, это он» is chosen (a choice, not an action: the main button of the page turns into «Открыть карточку ученика»). */
+export type MatchChoice = "none" | "same" | "other" | "forced";
 
 export const MATCH_CARD_NOTE = "Введённые данные не сохранятся";
 
 /**
  * «Новый ученик»: the block over the button «Создать и получить ссылку» (mock r1a, r1b, r1b2, r1c).  It only shows the answer of the server and takes the choice of the person:
- *  - name matches, the phone does not confirm: «Это один и тот же ученик?» (yes: the card opens; no: a new student);
+ *  - name matches, the phone does not confirm: «Это один и тот же ученик?» (a radio is a choice: «да» turns the main button of the page into «Открыть карточку ученика», «нет» into «Создать и получить ссылку»);
  *  - name and phone match: «Такой ученик уже есть» with «Открыть карточку»; «Всё равно создать нового» folds the block to one line;
  *  - the phone of another student: a calm line, nothing is blocked.
  */
-export function StudentMatchBlock({ view, choice, onChoice, onOpen }: {
+export function StudentMatchBlock({ view, choice, sameId = null, onChoice, onOpen }: {
   view: StudentMatchView;
   choice: MatchChoice;
-  onChoice: (choice: MatchChoice) => void;
+  /** The candidate of «Да, это он» (several candidates: the one chosen). */
+  sameId?: string | null;
+  onChoice: (choice: MatchChoice, studentId?: string) => void;
   onOpen: (studentId: string) => void;
 }) {
   const calm = phoneSharedLine(view.phoneShared);
@@ -72,9 +75,9 @@ export function StudentMatchBlock({ view, choice, onChoice, onOpen }: {
               key={candidate.student_id}
               name="student-match"
               value={candidate.student_id}
-              checked={false}
+              checked={choice === "same" && sameId === candidate.student_id}
               testId="student-match-same"
-              onChange={() => onOpen(candidate.student_id)}
+              onChange={() => onChoice("same", candidate.student_id)}
               hint={many ? `${candidateMeta(candidate)}. ${MATCH_CARD_NOTE}` : MATCH_CARD_NOTE}
             >
               {many ? `Да, это ${candidate.full_name} — откроем его карточку` : "Да, это он — откроем его карточку"}
