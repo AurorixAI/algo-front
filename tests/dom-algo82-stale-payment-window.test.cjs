@@ -27,11 +27,21 @@ const OWNER = { role: "owner", org_role: "owner" };
 const plain = (text) => (text ?? "").replace(/[\s  ]+/g, " ").trim();
 const LONG_NAME = "Абдурахмонов-Мухаммедалиев Шахзодбек Нурмухаммадович";
 const PAYER = { ...X.LOLA, membership_id: "m1", student_name: "Тошматов Бобур" };
-const WORDS = "Сумма изменилась — обновите: было 1 200 000 сум, сейчас 900 000 сум";
+// the words of the server (`payments_texts.stale_text`, kind `pay_unpaid`, ready1-pay c1f1f24), as they come
+const WORDS = "Пока окно было открыто, сумма к оплате изменилась: было 1\u00a0200\u00a0000\u00a0сум, сейчас 900\u00a0000\u00a0сум. Проверьте и нажмите «Внести» ещё раз.";
+const NB = "\u00a0";
+const money = (n) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB)}${NB}сум`;
+/** The stand-in of the recalculation: once `world.changed` the debt, the sum to pay and «Что изменится» are other words (the screen takes them as they are). */
+function changedPreview(base) {
+  const debt = 600000, toPay = 300000;
+  const out = { ...base, due: { ...base.due, unpaid: 900000, debt_amount: debt, due_amount: toPay, debt_text: `Долг ${money(debt)}`, due_text: `К оплате ${money(toPay)}` }, suggested_amount: 900000 };
+  if (base.result) out.result = { ...base.result, summary_text: `Погасит долг ${money(Math.min(base.amount, debt))}${base.amount > debt ? ` · к оплате ${money(Math.min(base.amount - debt, toPay))}` : ""}` };
+  return out;
+}
 
 /** The server: the calculation of the window (1 200 000, and 900 000 once `world.changed`), the write (refused once with `BALANCE_CHANGED` when `world.refuse`). */
 function makeServer(world) {
-  return (request) => {
+  return async (request) => {
     const q = new URLSearchParams(request.query);
     if (request.path === "/auth/org/payments/summary") return { json: X.SUMMARY };
     if (request.path === "/auth/org/payments/status") {
@@ -44,12 +54,17 @@ function makeServer(world) {
     if (request.path === "/auth/org/members") return { json: [{ user_id: "t1", org_role: "teacher", first_name: "Карим", last_name: "Каримов" }] };
     if (request.method === "GET" && request.path === "/auth/org/memberships/m1/payments/preview") {
       world.previews = (world.previews ?? 0) + 1;
+      if (world.hold) await world.hold;
       if (world.noCalculation) return { status: 503, headers: { "retry-after": "1" }, json: { detail: "Сервис занят, повторите через секунду" } };
+      if (world.failCalculation) return { status: 500, json: { detail: { code: "SERVER_ERROR", message: "Не удалось посчитать" } } };
       const base = toshmatovPreview(Number(/amount=(\d+)/.exec(request.query)?.[1]) || null);
-      return { json: world.changed ? { ...base, due: { ...base.due, unpaid: 900000, debt_amount: 500000 }, suggested_amount: 900000 } : base };
+      return { json: world.changed ? changedPreview(base) : base };
     }
     if (request.method === "POST" && request.path === "/auth/org/memberships/m1/payments") {
-      if (world.refuse) {
+      const step = world.script?.shift();                // 15.8: a scripted run of answers: «refuse» / «lost» (the answer did not come) / «dup» (the server has the first one)
+      if (step === "lost") return { status: 500, json: { detail: { code: "SERVER_ERROR", message: "Сервер не ответил" } } };
+      if (step === "dup") return { status: 409, json: { detail: { code: "DUPLICATE_PAYMENT", message: "Эта оплата уже внесена" } } };
+      if (world.refuse || step === "refuse") {
         world.refuse = false;
         world.changed = true;
         return { status: 409, json: { detail: { code: "BALANCE_CHANGED", message: WORDS, debt: 900000, advance: 0 } } };
@@ -75,6 +90,12 @@ async function openDialog(page, typed = null) {
   else await page.fill("#payment-amount", typed);
   await page.click('[data-testid="payment-methods"] >> text=Наличные');
 }
+/** The three plates: «Долг», «К оплате» (the chips over the amount) and the sentence of «Что изменится». */
+const plates = async (page) => [
+  plain(await page.locator('[data-testid="payment-due-debt"]').innerText()),
+  plain(await page.locator('[data-testid="payment-due-due"]').innerText()),
+  plain(await page.locator('[data-testid="payment-plan-sentence"]').innerText()),
+];
 const enabled = (page) => page.waitForFunction(() => { const b = document.querySelector('button[form="payment-form"]'); return b && !b.disabled; });
 
 test("14.5: «Внести» sends the pair of the calculation the window showed (`due.unpaid`, `due.advance`), with the key of the opening", async () => {
@@ -98,10 +119,14 @@ test("14.5: «сумма изменилась» - the window STAYS, the calm sen
   await enabled(page);
   const listsBefore = lists(calls).length;
   const previewsBefore = world.previews;
+  const platesBefore = await plates(page);
+  assert.match(platesBefore[0], /^Долг 800 000 сум/);
+  assert.match(platesBefore[1], /^К оплате 400 000 сум/);
   await page.click('button[form="payment-form"]');
   await page.waitForSelector('[data-testid="balance-stale"]');
   // the sentence and the words of the server are visible at once, in the window, above the amount
-  assert.match(plain(await page.locator('[data-testid="balance-stale"]').innerText()), /Счёт изменился, пока окно было открыто\./);
+  // 15.10: ONE remark - the words of the server only, no general sentence «Счёт изменился…» over them
+  assert.equal(plain(await page.locator('[data-testid="balance-stale"]').innerText()), plain(WORDS));
   assert.equal(plain(await page.locator('[data-testid="balance-stale-detail"]').innerText()), plain(WORDS));
   const [noteBox, amountBox] = await Promise.all([page.locator('[data-testid="balance-stale"]').boundingBox(), page.locator("#payment-amount").boundingBox()]);
   assert.ok(noteBox.y < amountBox.y, "the sentence is above the amount");
@@ -109,8 +134,15 @@ test("14.5: «сумма изменилась» - the window STAYS, the calm sen
   await page.waitForFunction(() => /^900\s?000$/.test(document.querySelector("#payment-amount")?.value.replace(/ /g, " ") ?? ""));
   assert.ok(world.previews > previewsBefore, "the calculation was asked again");
   assert.equal(writes(calls).length, 1);
-  await page.waitForFunction((n) => true, listsBefore);
+  const endList = Date.now() + 8000;
+  while (!(lists(calls).length > listsBefore) && Date.now() < endList) await new Promise((r) => setTimeout(r, 40));
   assert.ok(lists(calls).length > listsBefore && /(^|&)fresh=1(&|$)/.test(lists(calls).at(-1).query), "the list behind is read again with fresh=1");
+  // 15.12: the plates changed with the numbers (the stand-in recalculation changes the words of «Долг», «К оплате» and «Что изменится»)
+  const platesAfter = await plates(page);
+  assert.match(platesAfter[0], /^Долг 600 000 сум/);
+  assert.match(platesAfter[1], /^К оплате 300 000 сум/);
+  assert.notEqual(platesAfter[2], platesBefore[2], "«Что изменится» is the new sentence");
+  assert.match(platesAfter[2], /Погасит долг 600 000 сум · к оплате 300 000 сум/);
   await enabled(page);
   await page.click('button[form="payment-form"]');
   await page.waitForFunction(() => !document.querySelector("#payment-amount"));
@@ -167,13 +199,95 @@ test("14.5: the window with the sentence «сумма изменилась» at 
       await page.click('button[form="payment-form"]');
       await page.waitForSelector('[data-testid="balance-stale-detail"]');
       await page.waitForFunction(() => /^900\s?000$/.test(document.querySelector("#payment-amount")?.value.replace(/ /g, " ") ?? ""));
+      await page.waitForFunction(() => /Погасит долг 600\s000\sсум · к оплате 300\s000\sсум/.test(document.querySelector('[data-testid="payment-plan-sentence"]')?.textContent ?? ""));   // the answer for the new amount is in
+      await enabled(page);                       // the picture is taken when the button is already on (15.12), not while the calculation is on its way
       const box = await page.locator('[data-testid="balance-stale"]').boundingBox();
       assert.ok(box && box.y >= 0 && box.y + box.height <= height, `${width}: the sentence is on the screen without scrolling`);
       const probe = await page.evaluate(layoutProbe, "body");
       assert.deepEqual(probe.bad, [], `${width}${long ? " long" : ""}: ${probe.bad.join(" | ")}`);
       assert.ok(probe.scroll <= 0, `${width}${long ? " long" : ""}: sideways scroll ${probe.scroll}`);
+      await page.waitForTimeout(400);                // the fill of the button takes 150 ms to turn blue
+      assert.equal(await page.locator('button[form="payment-form"]').isDisabled(), false, "the button is on when the picture is taken");
       await shot(page, `payment-stale-${width}${long ? "-long" : ""}.png`);
       await page.close();
     }
   }
+});
+
+test("15.8: the refusal «сумма изменилась» wrote nothing - the memory of the «first send» is reset: a lost answer after the 900 000 send is told with 900 000, not with 1 200 000", async () => {
+  const world = { script: ["refuse", "lost", "dup"] };
+  const { page, calls } = await open(world);
+  await openDialog(page);
+  await enabled(page);
+  await page.click('button[form="payment-form"]');                       // 1 200 000 -> refused, nothing written
+  await page.waitForSelector('[data-testid="balance-stale"]');
+  await page.waitForFunction(() => /^900\s?000$/.test(document.querySelector("#payment-amount")?.value.replace(/\s/g, " ") ?? ""));
+  await enabled(page);
+  await page.click('button[form="payment-form"]');                       // 900 000 -> «written», the answer is lost
+  await page.waitForSelector('[role="alert"]:has-text("Сервер не ответил")');
+  await page.fill("#payment-amount", "800000");                          // the person corrects the sum and presses again: the same key
+  await enabled(page);
+  await page.click('button[form="payment-form"]');                       // the server has the first send: «already entered»
+  await page.waitForFunction(() => /Первая отправка уже записана/.test(document.body.innerText));
+  const text = plain(await page.evaluate(() => document.body.innerText));
+  assert.match(text, /Первая отправка уже записана \(900 000 сум\)/, "the first send that WAS written carried 900 000");
+  assert.doesNotMatch(text, /Первая отправка уже записана \(1 200 000/);
+  assert.equal(new Set(writes(calls).map((c) => c.headers["idempotency-key"])).size, 1, "one key for the whole opening");
+  await page.close();
+});
+
+test("15.9: no calculation → the button is off WITH the reason at it and the way out «Посчитать ещё раз» in the block; «Считаем…» while it is on its way; then the button is on and the payment goes with the pair", async () => {
+  let release;
+  const world = { failCalculation: true };
+  const { page, calls } = await open(world);
+  await page.getByRole("button", { name: /Внести оплату/ }).first().click();
+  await page.waitForSelector("#payment-amount");
+  await page.fill("#payment-amount", "300000");
+  await page.click('[data-testid="payment-methods"] >> text=Наличные');
+  await page.waitForSelector('[data-testid="payment-calc"] [role="alert"]');
+  assert.equal(plain(await page.locator('[data-testid="payment-calc"] [role="alert"] p').innerText()), "Не удалось посчитать");
+  assert.equal(await page.locator('button[form="payment-form"]').isDisabled(), true);
+  assert.equal(plain(await page.locator('[data-testid="payment-blocker"]').innerText()), "Нет расчёта — посчитайте ещё раз");
+  if (process.env.R1C_SHOTS) await page.screenshot({ path: path.join(process.env.R1C_SHOTS, "payment-no-calculation-1280.png") });
+  world.failCalculation = false;
+  world.hold = new Promise((resolve) => { release = resolve; });          // the retry is held, so «Считаем…» can be seen
+  await page.getByRole("button", { name: "Посчитать ещё раз" }).click();
+  await page.waitForFunction(() => /Считаем…/.test(document.querySelector('[data-testid="payment-blocker"]')?.textContent ?? ""));
+  assert.equal(await page.locator('button[form="payment-form"]').isDisabled(), true);
+  release();
+  await enabled(page);
+  await page.click('button[form="payment-form"]');
+  await page.waitForFunction(() => !document.querySelector("#payment-amount"));
+  assert.equal(writes(calls).length, 1);
+  assert.equal(writes(calls)[0].body.expected_unpaid, 1200000);
+  assert.equal(writes(calls)[0].body.expected_advance, 0);
+  await page.close();
+});
+
+test("15.9 at 375 (usual and long name): the block with the error, the way out and the reason at the button - nothing leaves its box", async () => {
+  for (const long of [false, true]) {
+    const world = { failCalculation: true, long };
+    const { page } = await open(world, { width: 375, height: 812 });
+    await page.getByRole("button", { name: /Внести оплату/ }).first().click();
+    await page.waitForSelector("#payment-amount");
+    await page.fill("#payment-amount", "300000");
+    await page.click('[data-testid="payment-methods"] >> text=Наличные');
+    await page.waitForSelector('[data-testid="payment-calc-retry"]');
+    await page.waitForSelector('[data-testid="payment-blocker"]');
+    const probe = await page.evaluate(layoutProbe, "body");
+    assert.deepEqual(probe.bad, [], probe.bad.join(" | "));
+    assert.ok(probe.scroll <= 0, `sideways scroll ${probe.scroll}`);
+    if (process.env.R1C_SHOTS) await page.screenshot({ path: path.join(process.env.R1C_SHOTS, `payment-no-calculation-375${long ? "-long" : ""}.png`) });
+    await page.close();
+  }
+});
+
+test("15.10: the other three windows keep the general sentence (they pass no `detail`); the payment window passes the server's words and the notice then shows only them", () => {
+  const read = (file) => fs.readFileSync(path.join(root, "src", file), "utf8");
+  for (const file of ["components/groups/assign-group-modal.tsx", "components/groups/leave-student-dialog.tsx", "components/students/student-archive-modal.tsx"]) {
+    assert.match(read(file), /<StaleNotice \/>/, `${file}: no detail, the sentence as before`);
+    assert.doesNotMatch(read(file), /<StaleNotice detail=/, `${file}: does not pass the words`);
+  }
+  assert.match(read("components/payments/payment-dialog.tsx"), /<StaleNotice detail=\{stale\.words\} \/>/);
+  assert.match(read("components/money/stale-notice.tsx"), /detail \? <span[^>]*data-testid="balance-stale-detail">\{detail\}<\/span> : STALE_WINDOW_TEXT/);
 });
