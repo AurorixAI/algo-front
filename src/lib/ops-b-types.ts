@@ -391,6 +391,8 @@ export interface ImportReviewRow {
   full_name: string;
   group: string;
   file_line: string;
+  /** ALGO-80 38.7: the words of the server under `file_line` («Это Иванов Иван — по строке 5 …»); older samples have none. */
+  note?: string;
   view: "compare" | "short";
   similar: ImportReviewSimilar[];
   question: string;
@@ -408,7 +410,8 @@ export interface ImportReviewRow {
 /** The answer of the person to ONE row (`who`: a key of `options`; `second_group`: a key of `second.options`). */
 export interface ImportReviewAnswer { who: string | null; second_group: string | null }
 /** A ready action of a group of rows («Для всех N»): the answers by row; the screen only puts them in. */
-export interface ImportSituationAction { label: string; scope_text: string; answers: Record<string, ImportReviewAnswer> }
+/** `result_text`: the server's one line about what the action did («Добавим 18 учеников …»); older samples have none (the screen then says «Применено: «подпись»»). */
+export interface ImportSituationAction { label: string; scope_text: string; answers: Record<string, ImportReviewAnswer>; result_text?: string }
 export interface ImportSituation { key: string; title: string; note: string; count: number; actions: ImportSituationAction[] }
 
 /** W1 F3 (S5): the answer of «Вернуть урок». */

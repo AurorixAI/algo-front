@@ -14,7 +14,6 @@ import {
 } from "@/lib/import-check";
 import { RadioCard } from "@/components/ui/radio-card";
 import { SegmentedControl } from "@/components/ui/radio";
-import { Notice } from "@/components/ui/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -40,7 +39,8 @@ const SHORT_SHOWN = 6;
 const FOLD_SHOWN = 3;
 
 /** What the person did to a group by a ready action: shown as ONE line over its rows with «Отменить». */
-export interface AppliedAction { situation: string; label: string; former: FormerAnswers }
+/** `resultText`: the server's words about what the action did (`result_text`); without them the line says «Применено: «подпись»». */
+export interface AppliedAction { situation: string; label: string; former: FormerAnswers; resultText?: string }
 
 const focusables = "input:not([disabled]), button:not([disabled])";
 
@@ -61,6 +61,7 @@ function CompareCard({ row, answer, onWho, onSecond }: { row: ImportReviewRow; a
           <div key={index} className="contents">
             <dt className="mt-1.5 text-slate-600 sm:mt-0">{line.label}</dt>
             <dd className="[overflow-wrap:anywhere]">{line.text}</dd>
+            {index === 0 && row.note && <dd data-testid="import-note" className="text-slate-600 [overflow-wrap:anywhere] sm:col-start-2">{row.note}</dd>}
           </div>
         ))}
       </dl>
@@ -139,45 +140,55 @@ function CompareRow({ row, answer, folds, editing, pending, onWho, onSecond, onE
   );
 }
 
-/** A confirmed person, only the second group is asked: the name, «Физика 9 → Английский 9», the choice of the server's two words. */
+/** A confirmed person, only the second group is asked: ONE line - the name and «Физика 9 → Английский 9» on the left (they may wrap), the choice of the server's two words on the right as a compact switch; under the name only when the name is long (40 and more) or the server has a note for the row. */
+const LONG_NAME = 40;
 function ShortRow({ row, answer, onSecond }: { row: ImportReviewRow; answer: ImportAnswers[string] | undefined; onSecond: (key: string) => void }) {
   const second = row.second;
   if (!second) return null;
+  const under = row.full_name.length >= LONG_NAME || Boolean(row.note);
   return (
-    <li data-testid="import-short" data-row={row.row} data-required={row.required ? "true" : "false"} className="flex flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-      <div className="min-w-0">
+    <li data-testid="import-short" data-row={row.row} data-required={row.required ? "true" : "false"} className={`flex gap-x-2 gap-y-1.5 px-3 py-1 sm:flex-row sm:items-center sm:justify-between ${under ? "max-sm:flex-col" : "items-center justify-between"}`}>
+      <div className="min-w-[5.5rem] flex-1">
         <p className="text-sm font-semibold leading-5 text-slate-900 [overflow-wrap:anywhere]">{row.full_name}</p>
         <p className="text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{row.file_line}</p>
+        {row.note && <p data-testid="import-note" className="text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{row.note}</p>}
       </div>
       <SegmentedControl
         value={shownSecond(row, answer) ?? ""}
         onChange={onSecond}
         ariaLabel={`${second.question} (${row.full_name})`}
         options={second.options.map((option) => ({ value: option.key, label: option.label }))}
-        className="grid shrink-0 grid-cols-2 gap-1.5 sm:w-72"
-        buttonClassName="min-h-11 text-sm sm:min-h-11"
+        className={`grid shrink-0 grid-flow-col gap-1 ${under ? "max-sm:auto-cols-fr" : "auto-cols-auto"}`}
+        buttonClassName="min-h-11 px-1.5 text-xs sm:min-h-11 sm:px-3 sm:text-sm"
       />
     </li>
   );
 }
 
-/** The ready actions of a group: the words of the server («Для всех 18:» / «Для 2 из 3 (…):») over buttons that are all of one rank; equal widths, in one row when the words fit, else in a column. */
+/**
+ * The ready actions of a group: the words of the server over buttons that are all of one rank.  The same `scope_text` on all of them - ONE caption and the buttons in ONE row of equal width; different - every button in its own column
+ * with its own caption over it.  A column of its own only when the words of a button do not fit half of the width (the grid falls to one column by itself).
+ */
 function GroupActions({ actions, onAction }: { actions: ImportSituationAction[]; onAction: (action: ImportSituationAction) => void }) {
-  const scopes: Array<{ text: string; items: ImportSituationAction[] }> = [];
-  for (const action of actions) {
-    const last = scopes[scopes.length - 1];
-    if (last && last.text === action.scope_text) last.items.push(action); else scopes.push({ text: action.scope_text, items: [action] });
+  const same = actions.every((action) => action.scope_text === actions[0].scope_text);
+  const button = (action: ImportSituationAction) => (
+    <Button key={action.label} type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11 w-full whitespace-normal text-center" onClick={() => onAction(action)}>{action.label}</Button>
+  );
+  const row = "grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2";
+  if (same) {
+    return (
+      <div data-testid="import-actions" className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+        <p className="min-w-0 text-xs leading-4 text-slate-600 [overflow-wrap:anywhere] sm:flex-1">{actions[0].scope_text}</p>
+        <div className={`${row} sm:w-80 sm:shrink-0`}>{actions.map(button)}</div>
+      </div>
+    );
   }
   return (
-    <div data-testid="import-actions" className="space-y-2">
-      {scopes.map((scope, index) => (
-        <div key={index} className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-          <p className="text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{scope.text}</p>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-2 sm:flex sm:flex-wrap">
-            {scope.items.map((action) => (
-              <Button key={action.label} type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11 whitespace-normal text-center" onClick={() => onAction(action)}>{action.label}</Button>
-            ))}
-          </div>
+    <div data-testid="import-actions" className={row}>
+      {actions.map((action) => (
+        <div key={action.label} className="flex min-w-0 flex-col gap-1.5">
+          <p className="text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{action.scope_text}</p>
+          <div className="mt-auto">{button(action)}</div>
         </div>
       ))}
     </div>
@@ -221,12 +232,13 @@ function GroupBlock({ group, handlers, applied, expanded, onExpand, onAction, on
         <h5 id={heading} className="text-sm font-semibold leading-5 text-slate-700 [overflow-wrap:anywhere]">{group.title} · {group.count}</h5>
         {group.note && <p className="text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{group.note}</p>}
       </div>
-      {group.actions.length > 0 && <GroupActions actions={group.actions} onAction={(action) => onAction(group, action)} />}
-      {applied && applied.situation === group.key && (
-        <Notice variant="neutral" compact testId="import-applied" action={<Button type="button" variant="ghost" size="md" className="min-h-11 max-md:min-h-11 text-primary-700" onClick={onUndo}>{MATCH_UNDO}</Button>}>
-          {ACTION_DONE}: «{applied.label}»
-        </Notice>
-      )}
+      {/* 37.1: after a mass answer the buttons give place to ONE line - what was done (the server's words) on the left, «Отменить» on the right; they come back with «Отменить» or with any answer of the person */}
+      {applied && applied.situation === group.key ? (
+        <div data-testid="import-applied" role="status" className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 pl-3 pr-1 text-sm leading-5 text-slate-800">
+          <span className="min-w-0 [overflow-wrap:anywhere]">{applied.resultText || `${ACTION_DONE}: «${applied.label}»`}</span>
+          <Button type="button" variant="ghost" size="md" className="min-h-11 max-md:min-h-11 shrink-0 px-2.5 text-primary-700" onClick={onUndo}>{MATCH_UNDO}</Button>
+        </div>
+      ) : group.actions.length > 0 && <GroupActions actions={group.actions} onAction={(action) => onAction(group, action)} />}
       {blocks.map((block, index) => {
         if (!block.short) {
           return (

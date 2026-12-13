@@ -187,7 +187,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const applyGroupAction = (group: ImportGroup, action: ImportSituationAction) => {
     const done = applyAction(answers, action);
     setAnswers(done.answers);
-    setApplied({ situation: group.key, label: action.label, former: done.former });
+    setApplied({ situation: group.key, label: action.label, former: done.former, resultText: action.result_text || undefined });
     setDirty((d) => new Set([...d, ...Object.keys(action.answers).map(Number)]));
     setChangedLine(null);
     recount(COUNT_DELAY_MS, { answers: done.answers });
