@@ -36,12 +36,15 @@ test("one table of tones: every screen table reads it (no palette of its own); n
   assert.equal(tones.toneClass("warn"), tones.CHIP_TONE_CLASS.warn);
 });
 
-test("Notice: four variants with one look each; error is an alert, the rest a status; the action sits in its own slot", () => {
-  for (const [variant, role, cls] of [["info", "status", "info-50"], ["warning", "status", "warning-50"], ["blocked", "status", "warning-50"], ["error", "alert", "danger-50"]]) {
+test("Notice: six variants with one look each; error is an alert, the rest a status; the action sits in its own slot; `prominent` is the outcome of a window", () => {
+  for (const [variant, role, cls] of [["info", "status", "info-50"], ["warning", "status", "warning-50"], ["blocked", "status", "warning-50"], ["error", "alert", "danger-50"], ["success", "status", "success-50"], ["neutral", "status", "slate-50"]]) {
     const out = html(React.createElement(Notice, { variant, title: "Т", action: React.createElement("button", null, "Сделать") }, "Текст"));
     assert.match(out, new RegExp(`role="${role}"`)); assert.match(out, new RegExp(`data-variant="${variant}"`)); assert.match(out, new RegExp(cls)); assert.match(out, /Сделать/);
   }
   assert.match(html(React.createElement(Notice, { variant: "blocked", role: "note" }, "x")), /role="note"/);
+  const big = html(React.createElement(Notice, { variant: "success", prominent: true, title: "Готово" }, "Вторая строка"));
+  assert.match(big, /rounded-2xl p-4/); assert.match(big, /h-8 w-8/); assert.match(big, /font-bold/); assert.match(big, /text-success-700/);
+  assert.doesNotMatch(html(React.createElement(Notice, { variant: "success", title: "Т" }, "x")), /h-8 w-8|rounded-2xl/);
 });
 
 test("EmptyState: a phrase, a hint and one action; three variants; Skeleton is a status with a label", () => {
