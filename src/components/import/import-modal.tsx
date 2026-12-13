@@ -37,6 +37,7 @@ import {
   importWarningLines,
   importWarningText,
   issueText,
+  nothingToWrite,
   type ImportReasonGroup,
 } from "@/lib/import-report";
 import { opsErrorCode } from "@/lib/ops-errors";
@@ -57,6 +58,15 @@ const WRITING = "Записываем…";
 export const WRITE_LOST = "Связь прервалась. Запись могла пройти — проверяем файл ещё раз";
 export const WRITE_BUSY = "Запись ещё идёт. Подождите и проверьте файл ещё раз";
 export const WRITE_RECHECK = "Проверить";
+/** SPEC 45.2: after the file is looked at again - what is left to write; and nothing is: the way out is «Закрыть». */
+export const WRITE_LOST_CHECKED = "Связь прервалась во время записи. Файл проверен заново — ниже то, что ещё не записано.";
+export const WRITE_LOST_DONE = "Связь прервалась во время записи. Файл проверен заново — всё уже записано.";
+export const WRITE_CLOSE = "Закрыть";
+/** Why «Подтвердить импорт» waits: after a 409 until the file is looked at again (SPEC 46.4); when everything is written already (SPEC 45.2). */
+export const COMMIT_WAITS_RECHECK = "Сначала проверьте файл ещё раз — нажмите «Проверить»";
+export const COMMIT_NOTHING_LEFT = "Записывать нечего: всё уже записано";
+/** The notice over the list about the write that got no clear answer (SPEC 45.2, 46.4): the same place as «данные изменились». */
+export type CommitLine = { kind: "lost" | "lost-checked" | "lost-done" | "busy"; text: string };
 /** The question before the window closes with answers that are not written (SPEC 22.2): the common confirmation of the product (`askConfirm`, drawn by `ConfirmHost`). */
 const CLOSE_WITH_ANSWERS = { title: "Закрыть без записи?", message: "Ответы на вопросы не сохранятся", confirmLabel: "Закрыть", cancelLabel: "Остаться" };
 export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
@@ -71,7 +81,6 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const [recheck, setRecheck] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
-  const commitLineRef = useRef<HTMLDivElement>(null);
   // ALGO-80 step 5: the answers of the person by row (the server counts the plan again with them), the rows opened by «Изменить»,
   // and the answers the shown plan was counted for (SPEC 39.2: a row whose answer is another is «being checked»: no words of the server under it)
   const [answers, setAnswers] = useState<ImportAnswers>({});
@@ -84,7 +93,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   /** The write (or a count) found the data of the centre changed, or an answer unfit: ONE line over the list until the next answer. */
   const [changedLine, setChangedLine] = useState<string | null>(null);
   /** SPEC 44.2: what the person is told when the write got no answer («lost») or another write of the centre is still on («busy»). */
-  const [commitLine, setCommitLine] = useState<{ kind: "lost" | "busy"; text: string } | null>(null);
+  const [commitLine, setCommitLine] = useState<CommitLine | null>(null);
   /** «К следующему»: the row to bring into view (a new object = a new request). */
   const [jump, setJump] = useState<{ row: number } | null>(null);
   const check = useImportCheck((res, snapshot) => {
@@ -93,7 +102,6 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   });
   const closing = useRef(false);
   // On a phone the step takes the whole screen: a new error is scrolled into view so the footer never hides it (R3 #8)
-  useEffect(() => { if (commitLine) commitLineRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }, [commitLine]);
   useEffect(() => { if (error) errorRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }, [error]);
 
   useEffect(() => {
@@ -110,6 +118,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const stale = staleRows(preview?.review, answers, counted);
   const unanswered = preview?.ok ? leftRows(preview.review, stale).length : 0;
   const hasAnswers = Object.keys(answers).length > 0;
+  /** Why «Подтвердить импорт» waits besides the answers: after a 409 until the file is looked at again (46.4); the file looked at again has nothing left to write (45.2). */
+  const commitReason = commitLine?.kind === "busy" ? COMMIT_WAITS_RECHECK : commitLine?.kind === "lost-done" ? COMMIT_NOTHING_LEFT : null;
 
   /** Crosses, the backdrop, Esc and the buttons all come here: answers that are not written are not lost silently (SPEC 22.2). */
   const requestClose = async () => {
@@ -218,8 +228,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     if (row) setJump({ row: row.row });
   };
 
-  const runPreview = async () => {
-    if (!file) return;
+  const runPreview = async (): Promise<ImportPreviewResult | null> => {
+    if (!file) return null;
     check.stop();
     setBusy(true); setError(null);
     setEditing(new Set()); setApplied(null); setChangedLine(null);
@@ -231,8 +241,10 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       if (!preview) setPreview(pv);
       setRecheck(false);
       setStep("review");
+      return pv;
     } catch (e: any) {
       setError(importErrorText(e, "Ошибка проверки файла"));
+      return null;
     } finally {
       setBusy(false);
     }
@@ -274,7 +286,10 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
         // SPEC 44.2: no answer to the write (a cut line, a time-out, a 5xx): it may have gone through - the file is looked at again at once (it shows «уже в группе» for what was written)
         setCommitLine({ kind: "lost", text: WRITE_LOST });
         setBusy(false);
-        await runPreview();
+        const again = await runPreview();
+        // SPEC 45.2: the second state of the line - the file is looked at again; nothing left to add = everything is written (the counts are the server's)
+        if (again?.ok) setCommitLine(nothingToWrite(again.counts) ? { kind: "lost-done", text: WRITE_LOST_DONE } : { kind: "lost-checked", text: WRITE_LOST_CHECKED });
+        else setCommitLine(null);
         return;
       } else {
         setError(importErrorText(e, "Ошибка импорта"));
@@ -307,6 +322,9 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             {step === "review" && check.counting && (
               <span data-testid="import-counting" role="status" className="block">{COUNTING_REASON}</span>
             )}
+            {step === "review" && commitReason && (
+              <span data-testid="import-commit-reason" role="status" className="block">{commitReason}</span>
+            )}
             {step === "review" && unanswered > 0 && (
               <div data-testid="import-left" className="flex flex-wrap items-center gap-x-1">
                 <span role="status">{MATCHES_LEFT}: {unanswered}</span>
@@ -335,7 +353,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
                 </Button>
                 <Button
                   onClick={runCommit}
-                  disabled={!preview?.ok || busy || check.counting || check.error !== null || unanswered > 0}
+                  disabled={!preview?.ok || busy || check.counting || check.error !== null || unanswered > 0 || commitReason !== null}
                   variant="primary" size="md"
                 >
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
@@ -368,24 +386,13 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             <ReviewStep
               preview={preview}
               recheck={recheck}
-              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, changedLine, locked: busy, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry }}
+              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, changedLine, locked: busy, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry, commitLine, onRecheck: () => { setCommitLine(null); void runPreview(); }, onCloseWritten: () => { onImported?.(); onClose(); } }}
             />
           )}
           {step === "done" && result && (
             <DoneStep result={result} />
           )}
 
-          {commitLine && step === "review" && (
-            <div ref={commitLineRef}><Notice
-              variant={commitLine.kind === "busy" ? "warning" : "info"}
-              compact
-              testId={commitLine.kind === "busy" ? "import-commit-busy" : "import-commit-lost"}
-              className="mt-4"
-              action={commitLine.kind === "busy" ? <Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" disabled={busy} onClick={() => { setCommitLine(null); void runPreview(); }}>{WRITE_RECHECK}</Button> : undefined}
-            >
-              {commitLine.text}
-            </Notice></div>
-          )}
           {error && (
             <div ref={errorRef} role="alert" className="mt-4 p-3 bg-red-50/80 border border-red-200 rounded-xl text-sm text-red-600 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" /> <span>{error}</span>
@@ -587,6 +594,10 @@ export interface ReviewUi {
   counting: boolean;
   countError: string | null;
   changedLine: string | null;
+  /** SPEC 45.2 / 46.4: the write that got no clear answer; its notice stands over the list, where «данные изменились» stands. */
+  commitLine?: CommitLine | null;
+  onRecheck?: () => void;
+  onCloseWritten?: () => void;
   /** The write is on its way: the answers cannot change any more (an answer given after the press would stay unaccounted). */
   locked: boolean;
   onWho: (row: number, key: string) => void;
@@ -632,6 +643,21 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
       {ui?.countError && (
         <Notice variant="error" compact testId="import-recalc-error" action={<Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" onClick={ui.onRetry}>{COUNT_RETRY}</Button>}>
           {COUNT_FAILED}
+        </Notice>
+      )}
+      {ui?.commitLine && (
+        <Notice
+          variant={ui.commitLine.kind === "busy" ? "warning" : "info"}
+          compact
+          testId={ui.commitLine.kind === "busy" ? "import-commit-busy" : "import-commit-lost"}
+          role="status"
+          action={
+            ui.commitLine.kind === "busy" ? <Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" disabled={ui.locked} onClick={ui.onRecheck}>{WRITE_RECHECK}</Button>
+              : ui.commitLine.kind === "lost-done" ? <Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" onClick={ui.onCloseWritten}>{WRITE_CLOSE}</Button>
+              : undefined
+          }
+        >
+          {ui.commitLine.text}
         </Notice>
       )}
       {ui?.changedLine && <Notice variant="info" compact testId="import-changed">{ui.changedLine}</Notice>}

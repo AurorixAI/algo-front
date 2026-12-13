@@ -42,23 +42,28 @@ export function importOutcomeInput(counts: ImportCountsB): ImportOutcomeInput {
   };
 }
 
+/** SPEC 45.2: a repeated look at the file finds nothing to write - no student to add, no new teacher, no new group (the counts are the server's; the window then says «всё уже записано»). */
+export const nothingToWrite = (counts: Pick<ImportCountsB, "students_enrolled" | "teachers_new" | "groups_new">): boolean =>
+  counts.students_enrolled === 0 && (counts.teachers_new ?? 0) === 0 && (counts.groups_new ?? 0) === 0;
+
 /**
  * The state of the result window: the tone, the title and the second line (the table of the spec 13.1; `total = added + unchanged + skipped`).
  * The window shows it only after a write the server accepted (`ok = true`): nothing waits for an answer then.
  */
 export function importOutcome({ added, unchanged, skipped, failed, total, openings }: ImportOutcomeInput): ImportOutcome {
+  // SPEC 46.5: the first words of a line start with a capital, what follows «·» with a small letter
+  const line = (...parts: string[]) => parts.filter(Boolean).map((part, i) => (i === 0 ? part.charAt(0).toUpperCase() : part.charAt(0).toLowerCase()) + part.slice(1)).join(" · ");
   const already = unchanged > 0 ? `Уже в своих группах: ${unchanged}` : "";
-  const notAdded = `не добавлено: ${skipped}${failed > 0 ? `, из них ${failed} — из-за сбоя` : ""}`;
+  const notAdded = `Не добавлено: ${skipped}${failed > 0 ? `, из них ${failed} — из-за сбоя` : ""}`;
   if (added > 0 && skipped === 0) {
     const opened = openings > 0 ? `Оплата или долг из файла внесены: ${openings} ${pluralRu(openings, STUDENTS)}` : "";
-    return { tone: "success", title: `Готово: добавлено ${added}`, sub: [already, opened].filter(Boolean).join(" · ") };
+    return { tone: "success", title: `Готово: добавлено ${added}`, sub: line(already, opened) };
   }
   if (added > 0) {
-    return { tone: "warning", title: `Добавлено ${added} из ${total}`, sub: [already, skipped > 0 ? notAdded : ""].filter(Boolean).join(" · ") };
+    return { tone: "warning", title: `Добавлено ${added} из ${total}`, sub: line(already, notAdded) };
   }
   if (skipped > 0) {
-    const head = `Не добавлено: ${skipped}${failed > 0 ? `, из них ${failed} — из-за сбоя` : ""}`;
-    return { tone: "warning", title: "Никто не добавлен", sub: [already, head].filter(Boolean).join(" · ") };
+    return { tone: "warning", title: "Никто не добавлен", sub: line(already, notAdded) };
   }
   const everyone = unchanged === 1 ? "Ученик уже в своей группе" : `Все ${unchanged} ${pluralRu(unchanged, STUDENTS)} уже в своих группах`;
   return { tone: "neutral", title: "Новых записей нет", sub: unchanged > 0 ? everyone : "" };

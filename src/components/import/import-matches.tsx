@@ -90,7 +90,8 @@ function CompareCard({ row, answer, stale, onWho, onSecond }: { row: ImportRevie
           </div>
         </div>
       )}
-      {!stale && row.chosen_by === "answer" && row.result && !row.second && (
+      {/* SPEC 43.1: a row the server does not need an answer to and has no choice for (a group at a lesson or without seats) keeps its place and says the server's words about the outcome */}
+      {!stale && row.result && !row.second && (row.chosen_by === "answer" || (!row.required && row.chosen == null)) && (
         <p data-testid="import-result" className="text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{row.result}</p>
       )}
     </div>
@@ -172,34 +173,31 @@ function ShortRow({ row, answer, stale, onSecond }: { row: ImportReviewRow; answ
 }
 
 /**
- * The ready actions of a group: the words of the server over buttons that are all of one rank.  The same `scope_text` on all of them - ONE caption and the buttons in ONE row of equal width; different - every button in its own column
- * with its own caption over it.  A column of its own only when the words of a button do not fit half of the width (the grid falls to one column by itself).
+ * The ready actions of a group (SPEC 37.2, 45.1, 46.3): the words of the server over buttons that are all of one rank.  Actions with the SAME `scope_text` stand under ONE caption in ONE row; a different caption is a row of its own.
+ * From `sm` the captions are one column and the buttons the next (they start on one edge); on a phone the caption is over its buttons.  A button is as wide as its words (no word of it breaks from `sm`, a lone button is not stretched);
+ * a row wraps only on a phone.
  */
 function GroupActions({ actions, onAction, checking }: { actions: ImportSituationAction[]; onAction: (action: ImportSituationAction) => void; checking: boolean }) {
-  const same = actions.every((action) => action.scope_text === actions[0].scope_text);
-  const button = (action: ImportSituationAction) => (
-    <Button key={action.label} type="button" variant="secondary" size="md" disabled={checking} className="min-h-11 max-md:min-h-11 w-full whitespace-normal text-center" onClick={() => onAction(action)}>{action.label}</Button>
-  );
-  const row = "grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2";
-  const buttons = same ? (
-    <div data-testid="import-actions" className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-      <p className="min-w-0 text-xs leading-4 text-slate-600 [overflow-wrap:anywhere] sm:flex-1">{actions[0].scope_text}</p>
-      <div className={`${row} sm:w-80 sm:shrink-0`}>{actions.map(button)}</div>
-    </div>
-  ) : (
-    <div data-testid="import-actions" className={row}>
-      {actions.map((action) => (
-        <div key={action.label} className="flex min-w-0 flex-col gap-1.5">
-          <p className="text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{action.scope_text}</p>
-          <div className="mt-auto">{button(action)}</div>
-        </div>
-      ))}
-    </div>
-  );
+  const rows: Array<{ caption: string; actions: ImportSituationAction[] }> = [];
+  for (const action of actions) {
+    const row = rows.find((one) => one.caption === action.scope_text);
+    if (row) row.actions.push(action); else rows.push({ caption: action.scope_text, actions: [action] });
+  }
   // 44.1: the buttons are made for the answers of the plan SHOWN; while the server counts the new ones they wait, and the screen says why
   return (
     <>
-      {buttons}
+      <div data-testid="import-actions" className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-[fit-content(16rem)_minmax(0,1fr)] sm:items-center">
+        {rows.map((row) => (
+          <div key={row.caption} data-testid="import-actions-row" className="contents">
+            <p className="min-w-0 text-xs leading-4 text-slate-600 [overflow-wrap:anywhere] max-sm:-mb-1">{row.caption}</p>
+            <div className="flex min-w-0 flex-wrap gap-2 sm:flex-nowrap">
+              {row.actions.map((action) => (
+                <Button key={action.label} type="button" variant="secondary" size="md" disabled={checking} className="min-h-11 max-md:min-h-11 max-w-full text-center max-sm:whitespace-normal sm:whitespace-nowrap" onClick={() => onAction(action)}>{action.label}</Button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
       {checking && <p data-testid="import-actions-reason" role="status" className="text-xs leading-4 text-slate-600">{BULK_COUNTING_REASON}</p>}
     </>
   );
@@ -363,7 +361,9 @@ export function MatchesSection({ review, situations, answers, editing, stale, co
   const listedRows = listed.reduce((n, group) => n + group.rows.length, 0);
   const left = leftRows(review, stale).length;
   const allDone = listedRows > 0 && left === 0;
-  const collapsed = allDone && !reopened && !applied && editing.size === 0 && stale.size === 0 && !holdOpen;
+  // SPEC 43.1: a row with no choice that needs no answer (its group is at a lesson or has no seats) is not «checked» - the list stays open and says the server's words about it
+  const unsettled = listed.some((group) => group.rows.some((row) => row.view === "compare" && !row.required && row.chosen == null));
+  const collapsed = allDone && !unsettled && !reopened && !applied && editing.size === 0 && stale.size === 0 && !holdOpen;
   const focusInside = useRef(false);
   const checkedEdit = useRef<HTMLButtonElement>(null);
 
