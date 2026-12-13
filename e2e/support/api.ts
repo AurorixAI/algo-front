@@ -248,8 +248,6 @@ export class Org {
       last_name: lastName,
       class_level: classLevel,
       student_phone: `+99890${String(Math.floor(1_000_000 + Math.random() * 8_999_999))}`,
-      // these scenarios do not test the question about a name that matches (ALGO-80): a namesake of an earlier run is another student
-      confirm_other: true,
     });
     return { id: s.id, firstName, lastName, fullName: s.full_name, displayId: s.display_id ?? null };
   }
