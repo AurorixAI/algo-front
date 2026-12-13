@@ -11,7 +11,7 @@ const { openPage } = require("./helpers/dom-page.cjs");
 const Q = require("./helpers/import-matches-fake.cjs");
 
 const ctx = setup(test);
-const text = (s) => String(s ?? "").replace(/[\s ]+/g, " ").trim();
+const { plain: text } = require("./helpers/server-words.cjs");
 const dialog = (page) => page.locator('[role="dialog"]');
 const body = async (page) => text(await dialog(page).innerText());
 const clone = Q.clone;
@@ -74,7 +74,7 @@ for (const width of [1280, 375]) {
     await settle(page);
     const row = s3.review.find((r) => r.row === w.A.row);
     assert.equal(await card(page, w.A.row).locator('[data-testid="import-row-checking"]').count(), 0);
-    assert.equal(text(await card(page, w.A.row).locator('[data-testid="import-second"] p').innerText()), row.second.question, "the count brought the second step");
+    assert.equal(text(await card(page, w.A.row).locator('[data-testid="import-second"] p').innerText()), text(row.second.question), "the count brought the second step");
     assert.equal(await left(page), `Осталось ответить: ${s3.counts.students_pending}`);
     assert.equal(await tile(page), String(s3.counts.students_pending));
   });

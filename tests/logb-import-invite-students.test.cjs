@@ -29,7 +29,8 @@ const St = require(path.join(root, "src/lib/student-status.ts"));
 const React = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
 const { ReviewStep, DoneStep } = require(path.join(root, "src/components/import/import-modal.tsx"));
-const textOf = (html) => html.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
+const { plain, norm } = require("./helpers/server-words.cjs");
+const textOf = (html) => plain(html.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'"));
 const refusal = (status, body) => Object.assign(new Error(body.detail.message), { status, code: body.detail.code, detail: body.detail });
 
 // ── O9: chain 3 ────────────────────────────────────────────────────────────────────────────────
@@ -87,7 +88,7 @@ test("[O9.R3] the done screen: «Добавлено 2 из 7», the created grou
 });
 
 test("[O9.R4] the CSV of the report: BOM, semicolons, quotes escaped, the reason is the whole sentence of the server (`message`)", () => {
-  const csv = R.importReportCsv(fixture("c3_preview_ok").skipped);
+  const csv = norm(R.importReportCsv(fixture("c3_preview_ok").skipped));
   assert.ok(csv.startsWith("﻿Лист;Строка;Ученик;Группа;Причина\r\n"));
   assert.match(csv, /Ученики;2;Бобоев Али;9-А;В группе «9-А» нет мест: лимит 3, занято 3\r\n/);
   assert.match(csv, /Ученики;8;Каримова Лола;6-Д;Строка повторяется в файле\r\n/);

@@ -8,7 +8,7 @@ const Q = require("./helpers/import-matches-fake.cjs");
 
 const ctx = setup(test);
 const SHOTS = process.env.R1_IMPORT_SHOTS || "";
-const text = (s) => String(s ?? "").replace(/[\s ]+/g, " ").trim();
+const { plain: text } = require("./helpers/server-words.cjs");
 const BUSY = '[aria-busy="true"]';
 const COMMIT = "Подтвердить импорт";
 const WRITE_LOST = "Связь прервалась. Запись могла пройти — проверяем файл ещё раз";

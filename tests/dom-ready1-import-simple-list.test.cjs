@@ -11,7 +11,7 @@ const Q = require("./helpers/import-matches-fake.cjs");
 
 const ctx = setup(test);
 const SHOTS = process.env.R1_IMPORT_SHOTS || "";
-const text = (s) => String(s ?? "").replace(/[\s ]+/g, " ").trim();
+const { plain: text } = require("./helpers/server-words.cjs");
 const BUSY = '[aria-busy="true"]';
 const RESULT = Q.WORDS.addAll(18);   // the server's `result_text` of «Добавить всех 18» (the plural forms of import_review_texts.py)
 const NOTE = "Это Иванов Иван — по строке 5 (уже в «Физике»). Если другой — измените строку 5";

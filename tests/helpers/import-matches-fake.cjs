@@ -41,7 +41,7 @@ function reflect(base, decisions) {
   const s5 = load("preview_s5_answered").review;
   const s6 = load("preview_s6_default_changed").review.find((r) => r.row === 3);
   const speak = (row, from) => {
-    const own = (text) => text.split(`${from.full_name} · строка ${from.row}`).join(`${row.full_name} · строка ${row.row}`);
+    const own = (text) => text.split(`${from.full_name} · строка\u00a0${from.row}`).join(`${row.full_name} · строка\u00a0${row.row}`);
     row.summary = own(from.summary);
     row.result = from.result;
   };
@@ -84,19 +84,19 @@ function secondCounts(review, base) {
 
 /**
  * 41.2 / 46.1: the actions of the second step of the server (`import_review_view.py` `situations()`): over the rows with the answer «Это он» that wait for the second answer the situation carries
- * «Добавить всех k» and «Не добавлять никого» under «Для k с ответом «Это он»:»; none such rows - none of them.  The first-step actions stay as the base has them.
+ * «Добавить всех k» and «Не добавлять никого» under «Для k, у кого выбрано «Это он»:»; none such rows - none of them.  The first-step actions stay as the base has them.
  */
 function withSecondStep(out) {
   for (const sit of out.situations ?? []) {
     if (sit.key !== "similar" && sit.key !== "similar_row") continue;
-    sit.actions = (sit.actions ?? []).filter((a) => !/с ответом «Это он»/.test(a.scope_text));
+    sit.actions = (sit.actions ?? []).filter((a) => !/у кого выбрано «Это он»/.test(a.scope_text));
     const asked = (out.review ?? []).filter((row) => row.situation === sit.key && row.chosen && row.chosen.startsWith("student:") && row.second && row.second.chosen == null);
     if (!asked.length) continue;
     const k = asked.length;
     const map = (pick) => Object.fromEntries(asked.map((row) => [String(row.row), { who: row.chosen, second_group: pick(row) }]));
     sit.actions.push(
-      { label: `Добавить всех ${k}`, scope_text: `Для ${k} с ответом «Это он»:`, result_text: WORDS.addAll(k), answers: map((row) => row.second.options[0].key) },
-      { label: "Не добавлять никого", scope_text: `Для ${k} с ответом «Это он»:`, result_text: WORDS.addNone(k), answers: map(() => "skip") },
+      { label: `Добавить всех ${k}`, scope_text: `Для ${k}, у кого выбрано «Это он»:`, result_text: WORDS.addAll(k), answers: map((row) => row.second.options[0].key) },
+      { label: "Не добавлять никого", scope_text: `Для ${k}, у кого выбрано «Это он»:`, result_text: WORDS.addNone(k), answers: map(() => "skip") },
     );
   }
 }
@@ -142,9 +142,9 @@ function server(base, { after, commit } = {}) {
 /** The words of the server for a count (`import_review_texts.py` of the server, the `result_text` of its actions): the samples show them for 1-2 rows, the stand needs them for N. */
 const accusative = (n, one, many) => (n % 10 === 1 && n % 100 !== 11 ? one : many);
 const WORDS = {
-  same: (n) => (n === 1 ? "Считаем этого ученика учеником центра" : `Считаем этих ${n} учениками центра`),
+  same: (n) => (n === 1 ? "Это ученик центра — новую карточку не создаём" : `Это ученики центра (${n}) — новые карточки не создаём`),
   fresh: (n) => `Добавим ${n} ${accusative(n, "нового ученика", "новых учеников")}`,
-  addAll: (n) => `Добавим ${n} ${accusative(n, "ученика", "учеников")} и в группы из файла. Платить будут за каждую группу`,
+  addAll: (n) => `Добавим ${n} ${accusative(n, "ученика", "учеников")} и в группы из файла. Оплата — за каждую группу отдельно`,
   addNone: (n) => `Никого из ${n} не добавляем в группы из файла`,
 };
 const NAMES = ["Анвар Каримов", "Лола Юсупова", "Тимур Рашидов", "Саид Назаров", "Дильноза Ахмедова", "Жасур Тургунов", "Мадина Хасанова", "Бекзод Алиев", "Зарина Мирзаева", "Рустам Исмаилов", "Нигора Сатторова", "Улугбек Холматов", "Малика Эргашева", "Сардор Бобоев", "Феруза Камилова", "Азиз Норматов", "Шахноза Расулова", "Отабек Садиков"];
@@ -234,7 +234,7 @@ function wide() {
 /**
  * 41.2-41.3: `n` rows of the kind «Это он или новый ученик?» (the first card of the sample `s2`) and the server that counts them the way the samples `s2` -> `s7_second_pending` -> `s5_answered` show: «Это он» opens the second question
  * («Он уже ходит в … Добавить и в …?»), its answer closes the row; the situation `similar` carries «Это они» / «Новые ученики» (for all) and, while some rows with «Это он» wait for the second answer, the two actions of the second step
- * (`Для N с ответом «Это он»:`, the map keeps the `who` of each row and puts its `second_group`).  The words are the samples' (the row's `result` / `summary` / `second`), the numbers and the plural forms follow the server's `import_review_texts.py`.
+ * (`Для N, у кого выбрано «Это он»:`, the map keeps the `who` of each row and puts its `second_group`).  The words are the samples' (the row's `result` / `summary` / `second`), the numbers and the plural forms follow the server's `import_review_texts.py`.
  */
 function secondList(n) {
   const s2 = load("preview_s2_matches"), s7 = load("preview_s7_second_pending"), s5 = load("preview_s5_answered"), s6 = load("preview_s6_default_changed");
@@ -247,7 +247,7 @@ function secondList(n) {
     row.options[0].key = `student:${uuidOf(`W${i}`)}`;
     return row;
   });
-  const own = (text, row, from) => text.split(`${from.full_name} · строка ${from.row}`).join(`${row.full_name} · строка ${row.row}`);
+  const own = (text, row, from) => text.split(`${from.full_name} · строка\u00a0${from.row}`).join(`${row.full_name} · строка\u00a0${row.row}`);
   const state = (answers) => {
     const out = clone(s2);
     out.review = rows.map((base) => {
@@ -271,8 +271,8 @@ function secondList(n) {
     if (waiting.length) {
       const k = waiting.length;
       actions.push(
-        { label: words["Добавить всех N"].label.replace(/\d+/, String(k)), scope_text: `Для ${k} с ответом «Это он»:`, result_text: WORDS.addAll(k), answers: map(waiting, (row) => ({ who: row.chosen, second_group: row.second.options[0].key })) },
-        { label: words["Не добавлять никого"].label, scope_text: `Для ${k} с ответом «Это он»:`, result_text: WORDS.addNone(k), answers: map(waiting, (row) => ({ who: row.chosen, second_group: "skip" })) },
+        { label: words["Добавить всех N"].label.replace(/\d+/, String(k)), scope_text: `Для ${k}, у кого выбрано «Это он»:`, result_text: WORDS.addAll(k), answers: map(waiting, (row) => ({ who: row.chosen, second_group: row.second.options[0].key })) },
+        { label: words["Не добавлять никого"].label, scope_text: `Для ${k}, у кого выбрано «Это он»:`, result_text: WORDS.addNone(k), answers: map(waiting, (row) => ({ who: row.chosen, second_group: "skip" })) },
       );
     }
     out.situations = [{ ...clone(s2.situations.find((one) => one.key === "similar")), count: n, actions }];

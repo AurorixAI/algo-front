@@ -12,7 +12,7 @@ const Fr = require("./helpers/import-frames.cjs");
 
 const ctx = setup(test);
 const SHOTS = process.env.R1_IMPORT_SHOTS || "";
-const text = (s) => String(s ?? "").replace(/[\s ]+/g, " ").trim();
+const { plain: text } = require("./helpers/server-words.cjs");
 const dialog = (page) => page.locator('[role="dialog"]');
 const body = async (page) => text(await dialog(page).innerText());
 const clone = Q.clone;
@@ -164,7 +164,7 @@ for (const width of [1280, 375]) {
       assert.ok(t.includes(row.full_name) && t.includes(`строка ${row.row} · ${row.group}`), `${row.row}: header`);
       assert.ok(t.includes(text(`В файле ${row.file_line}`)), `${row.row}: file line`);
       for (const similar of row.similar) assert.ok(t.includes(text(`${similar.label} ${similar.text}`)), `${row.row}: ${similar.label}`);
-      assert.deepEqual((await c.locator("label").allInnerTexts()).map(text), row.options.map((o) => (o.hint ? `${o.label} ${o.hint}` : o.label)), "the options of the server, with the `hint` of an option under its label");
+      assert.deepEqual((await c.locator("label").allInnerTexts()).map(text), row.options.map((o) => text(o.hint ? `${o.label} ${o.hint}` : o.label)), "the options of the server, with the `hint` of an option under its label");
       assert.equal(await c.locator('input[type="radio"]:checked').count(), 0, "nothing is chosen");
       assert.equal(await c.locator("[data-testid='import-result']").count(), 0, "no result line before an answer");
     }
@@ -192,7 +192,7 @@ for (const width of [1280, 375]) {
     assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.A.row]: { who: w.A.options[0].key, second_group: null } });
     const row = s3.review.find((r) => r.row === w.A.row);
     const second = card(page, w.A.row).locator('[data-testid="import-second"]');
-    assert.equal(text(await second.locator("p").innerText()), row.second.question);
+    assert.equal(text(await second.locator("p").innerText()), text(row.second.question));
     assert.deepEqual((await second.locator("label").allInnerTexts()).map(text), row.second.options.map((o) => o.label));
     assert.equal(await card(page, w.A.row).locator('input[type="radio"]:checked').count(), 1, "the first choice stays, the second waits");
     assert.equal(await left(page), `Осталось ответить: ${s3.counts.students_pending}`);
@@ -234,7 +234,7 @@ for (const width of [1280, 375]) {
     await line.getByRole("button", { name: "Изменить" }).click();
     assert.equal(await page.locator('[data-testid="import-group"]').count(), base.situations.filter((x) => x.key !== FOLD).length);
     const lines = base.review.filter((r) => r.view === "compare" && r.situation !== FOLD && !r.required && r.chosen_by === "answer" && r.summary);
-    assert.deepEqual((await folded(page).locator("span").allInnerTexts()).map(text), lines.map((r) => r.summary), "the answered cards are lines with the server's summaries");
+    assert.deepEqual((await folded(page).locator("span").allInnerTexts()).map(text), lines.map((r) => text(r.summary)), "the answered cards are lines with the server's summaries");
     assert.equal(await folded(page).getByRole("button", { name: /Изменить/ }).count(), lines.length);
     await measure(page);
   });
@@ -265,7 +265,7 @@ for (const width of [1280, 375]) {
     assert.equal(text(await page.locator('[data-testid="import-matches-checked"]').innerText()), "Совпадения проверены: 1 Изменить", "the only row of the group is answered: the list folds");
     await page.locator('[data-testid="import-matches-checked"]').getByRole("button", { name: "Изменить" }).click();
     const line = page.locator(`[data-testid="import-match-folded"][data-row="${second.row}"]`);
-    assert.equal(text(await line.innerText()), `${answered.summary} Изменить`);
+    assert.equal(text(await line.innerText()), text(`${answered.summary} Изменить`));
     await line.getByRole("button", { name: "Изменить" }).click();
     assert.equal(text(await card(page, second.row).locator("[data-testid='import-result']").innerText()), answered.result);
     assert.equal(first.row !== second.row, true);
@@ -292,7 +292,7 @@ for (const width of [1280, 375]) {
     assert.equal(await page.locator('[data-testid="import-match"]').count(), 0, "48.1: no card of choice while nothing is needed");
     assert.equal(await page.locator('[data-testid="import-group"]').count(), 1);
     const line = page.locator('[data-testid="import-match-folded"]');
-    assert.equal(text(await line.innerText()), `${base.review[0].full_name} · строка ${base.review[0].row} — ${base.review[0].result} Ответить`, "the row is ONE folded line of the server's words with «Ответить»");
+    assert.equal(text(await line.innerText()), text(`${base.review[0].summary} Ответить`), "the row is ONE folded line of the server's words with «Ответить»");
     await line.getByRole("button", { name: "Ответить" }).click();
     assert.equal(text(await page.locator('[data-testid="import-result"]').innerText()), base.review[0].result, "opened: the words of the server about the outcome stand on the card");
     assert.equal(await page.locator('[data-testid="import-left"]').count(), 0, "no answer is needed");
@@ -351,15 +351,15 @@ for (const width of [1280, 375]) {
     for (const n of Object.keys(some.answers)) {
       const row = recounted.review.find((r) => r.row === Number(n));
       assert.equal(await card(page, Number(n)).locator("[data-testid='import-second']").count(), 1, `${n}: the second step of the recount is there`);
-      assert.equal(text(await card(page, Number(n)).locator("[data-testid='import-second'] p").innerText()), row.second.question);
+      assert.equal(text(await card(page, Number(n)).locator("[data-testid='import-second'] p").innerText()), text(row.second.question));
     }
     // 46.1: on THIS list (3 rows of comparison with «Это он» and the second question waiting, short rows, a row of the file) the second step is offered: «Добавить всех 3» / «Не добавлять никого» under ONE caption
     const asked = Object.keys(some.answers);
     assert.equal(asked.length, 3);
     const lines = similar.locator('[data-testid="import-actions-row"]');
-    assert.equal(await lines.count(), 2, "«Для всех 4:» and «Для 3 с ответом «Это он»:» - two captions, two rows");
+    assert.equal(await lines.count(), 2, "«Для всех 4:» and «Для 3, у кого выбрано «Это он»:» - two captions, two rows");
     assert.deepEqual((await lines.nth(1).locator("button").allInnerTexts()).map(text), ["Добавить всех 3", "Не добавлять никого"]);
-    assert.equal(text(await lines.nth(1).locator("p").innerText()), "Для 3 с ответом «Это он»:");
+    assert.equal(text(await lines.nth(1).locator("p").innerText()), "Для 3, у кого выбрано «Это он»:");
     assert.equal(await page.locator('[data-testid="import-short"]').count(), 4, "the short rows are on the list too");
     await measure(page); await shot(page, "mixed", width);
     // «Добавить всех 3»: each row keeps its «Это он» and gets the consent; the tile «Будет добавлено» grows by 3
@@ -379,9 +379,9 @@ for (const width of [1280, 375]) {
     assert.deepEqual(lesson.map((r) => r.row), [2, 3]);
     for (const row of lesson) {
       assert.equal(await folded(page, row.row).count(), 1, `row ${row.row} stays in the list as a folded line (48.1)`);
-      assert.ok(text(await folded(page, row.row).innerText()).includes(row.result), "the words of the server");
+      assert.ok(text(await folded(page, row.row).innerText()).includes(text(row.summary)), "the summary of the server (48.10)");
       await folded(page, row.row).getByRole("button", { name: /^Ответить/ }).click();
-      assert.equal(text(await card(page, row.row).locator('[data-testid="import-result"]').innerText()), row.result, "the words of the server");
+      assert.equal(text(await card(page, row.row).locator('[data-testid="import-result"]').innerText()), text(row.result), "the words of the server");
       assert.equal(await card(page, row.row).locator('input[type="radio"]').count(), row.options.length, "«Ответить» opens the card: the options are there");
     }
     assert.equal(await left(page), "Осталось ответить: 1", "rows 2-3 need no answer; row 7 does");
@@ -516,7 +516,7 @@ test("QUESTIONS_INVALID: the server's line, its list, nothing written; the answe
   const { page, calls } = await open(S5(), { answer: run.answer });
   await COMMIT_BUTTON(page).click();
   await page.waitForSelector('[data-testid="import-changed"]');
-  assert.equal(text(await page.locator('[data-testid="import-changed"]').innerText()), invalid.issues.find((i) => i.code === "QUESTIONS_INVALID").message);
+  assert.equal(text(await page.locator('[data-testid="import-changed"]').innerText()), text(invalid.issues.find((i) => i.code === "QUESTIONS_INVALID").message));
   assert.equal(await page.locator('[data-testid="import-outcome"]').count(), 0);
   const w = W(invalid);
   assert.equal(await page.locator('[data-testid="import-match"]').count(), 3, "the list of the server: the cards that need an answer");

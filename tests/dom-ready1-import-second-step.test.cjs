@@ -10,7 +10,7 @@ const Q = require("./helpers/import-matches-fake.cjs");
 
 const ctx = setup(test);
 const SHOTS = process.env.R1_IMPORT_SHOTS || "";
-const text = (s) => String(s ?? "").replace(/[\s ]+/g, " ").trim();
+const { plain: text } = require("./helpers/server-words.cjs");
 const BUSY = '[aria-busy="true"]';
 const COMMIT = "Подтвердить импорт";
 const dialog = (page) => page.locator('[role="dialog"]');
@@ -70,7 +70,7 @@ for (const width of [1280, 375]) {
     assert.equal(await lines.nth(1).locator("button").count(), 2);
     const [one, two] = [await box(lines.nth(1).locator("button").nth(0)), await box(lines.nth(1).locator("button").nth(1))];
     if (width === 1280) assert.ok(Math.abs(one.y - two.y) <= 1 && one.h <= 50 && two.h <= 50, "46.3: the two buttons in one row, no word breaks");
-    assert.equal(second[0].scope_text, `Для ${N} с ответом «Это он»:`);
+    assert.equal(second[0].scope_text, `Для ${N}, у кого выбрано «Это он»:`);
     const [line, acts] = [await box(applied), await box(group(page).locator('[data-testid="import-actions"]'))];
     assert.ok(acts.y >= line.b - 1, "the actions stand under the line of the result, not instead of it");
     assert.equal(await page.locator('[data-testid="import-second"]').count(), N, "every row asks its second question");
@@ -135,13 +135,13 @@ test("41.3 an action whose map is already in the answers is not shown (a stand t
 
 test("41.3 the threshold: the real sample s7 (the second step for ONE row) has no button; the card asks the question itself", async () => {
   const s7 = Q.load("preview_s7_second_pending");
-  const second = s7.situations.find((one) => one.key === "similar").actions.filter((a) => a.scope_text.includes("с ответом «Это он»"));
+  const second = s7.situations.find((one) => one.key === "similar").actions.filter((a) => text(a.scope_text).includes("у кого выбрано «Это он»"));
   assert.equal(second.length, 2, "the server offers the second step at N = 1");
   assert.ok(second.every((a) => Object.keys(a.answers).length === 1));
   const { page } = await open(s7);
   assert.equal(await group(page).locator('[data-testid="import-actions"]').count(), 0, "N = 1: no button of the second step (and the maps of 1-2 rows of the first step are not shown either)");
   assert.equal(await page.getByRole("button", { name: /Добавить всех/ }).count(), 0);
-  assert.equal(text(await page.locator('[data-testid="import-match"][data-row="2"] [data-testid="import-second"] p').innerText()), s7.review[0].second.question);
+  assert.equal(text(await page.locator('[data-testid="import-match"][data-row="2"] [data-testid="import-second"] p').innerText()), text(s7.review[0].second.question));
 });
 
 test("41.3 the pair of REAL samples s2 -> s7 -> s5: «Это он» opens the second question with the words of s7, the answer to it closes the list with the words of s5", async () => {
@@ -151,7 +151,7 @@ test("41.3 the pair of REAL samples s2 -> s7 -> s5: «Это он» opens the se
   const { page } = await open(s2, { after });
   const card = page.locator('[data-testid="import-match"][data-row="2"]');
   await card.getByRole("radio", { name: new RegExp("^Это он") }).click(); await settle(page);
-  assert.equal(text(await card.locator('[data-testid="import-second"] p').innerText()), row.second.question);
+  assert.equal(text(await card.locator('[data-testid="import-second"] p').innerText()), text(row.second.question));
   assert.equal(await left(page), `Осталось ответить: ${s7.counts.students_pending}`);
   await card.getByRole("radio", { name: /^Добавить/ }).click(); await settle(page);
   assert.equal(await left(page), "", "the words of s5: nothing is left");

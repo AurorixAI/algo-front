@@ -12,7 +12,7 @@ const SHOTS = process.env.R1_IMPORT_SHOTS || "";
 const FRAMES = Fr.frames();
 const LONG = Fr.longFrames();
 const SAMPLE = (name) => JSON.parse(fs.readFileSync(require("node:path").join(__dirname, "fixtures", "logB", `${name}.json`), "utf8"));
-const text = (s) => String(s ?? "").replace(/[\s ]+/g, " ").trim();
+const { plain: text, norm } = require("./helpers/server-words.cjs");
 
 /** The human's path: open the window, choose the file, «Далее» (the preview), and for a done frame «Подтвердить импорт». */
 async function run(frame, { to, width = 1280, previewOf = null }) {
@@ -253,7 +253,7 @@ test("the CSV of the report is made from the server's whole sentence and carries
   const { page } = await run(SAMPLE("c3_commit_repeat"), { to: "done", width: 1280 });
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Скачать отчёт" }).click()]);
   const file = await download.path();
-  const csv = fs.readFileSync(file, "utf8");
+  const csv = norm(fs.readFileSync(file, "utf8"));
   assert.equal(csv.split("\r\n").length, 1 + 7 + 1, "head + 5 refused + 2 informational + the closing line");
   assert.match(csv, /В группе «9-А» нет мест: лимит 3, занято 3/);
   assert.match(csv, /Ученики;3;Каримова Лола;6-Д;Уже в этой группе/);

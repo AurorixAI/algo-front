@@ -9,7 +9,7 @@ const Q = require("./helpers/import-matches-fake.cjs");
 
 const ctx = setup(test);
 const SHOTS = process.env.R1_IMPORT_SHOTS || "";
-const text = (s) => String(s ?? "").replace(/[\s ]+/g, " ").trim();
+const { plain: text } = require("./helpers/server-words.cjs");
 const dialog = (page) => page.locator('[role="dialog"]');
 const BUSY = '[aria-busy="true"]';
 const COMMIT = "Подтвердить импорт";
@@ -57,7 +57,7 @@ for (const width of [1280, 375]) {
       const row = base.review.find((r) => r.row === n);
       assert.equal(await card(page, n).count(), 0, `row ${n}: no card of three choices while nothing is needed`);
       const line = folded(page, n);
-      assert.equal(text(await line.innerText()), `${row.full_name} · строка ${n} — ${row.result} Ответить`, "the words of the server glued (no summary yet)");
+      assert.equal(text(await line.innerText()), text(`${row.summary} Ответить`), "48.10: the server's own `summary` of the optional row (not glued by the screen)");
       await line.getByRole("button", { name: `Ответить — ${row.full_name}, строка ${n}`, exact: true }).waitFor();
     }
     assert.equal(text(await page.locator('[data-testid="import-left"] span').innerText()), "Осталось ответить: 1", "the folded rows are not asked");

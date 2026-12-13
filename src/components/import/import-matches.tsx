@@ -125,8 +125,7 @@ function CompareCard({ row, answer, stale, onWho, onSecond }: { row: ImportRevie
 
 /**
  * A row with the comparison: open until the server says it needs no more answer (`required` false, the answer is the person's), then ONE line with its `summary` and «Изменить» on the same place.
- * 48.1: a row the server does not need an answer to and has no choice for (`required` false, `chosen` null: its group is at a lesson or has no seats) is folded too: the `summary` of the server (until it sends one: «<имя> · строка N — <result>»,
- * the server's words glued) and «Ответить», which opens the card.  The row is never dropped: a row of another group may refer to it (`Тот же, что строка N`) - then the server makes it `required` and it opens by itself.
+ * 48.1: a row the server does not need an answer to and has no choice for (`required` false, `chosen` null: its group is at a lesson or has no seats) is folded too: the `summary` of the server (48.10; the `result` when it has none) and «Ответить», which opens the card.  The row is never dropped: a row of another group may refer to it (`Тот же, что строка N`) - then the server makes it `required` and it opens by itself.
  * A row answered just now stays open until the server has counted (`pending`); when the card folds under the focus, the focus goes to the button of the line.
  */
 function CompareRow({ row, answer, folds, editing, stale, onWho, onSecond, onEdit }: {
@@ -146,7 +145,7 @@ function CompareRow({ row, answer, folds, editing, stale, onWho, onSecond, onEdi
   const answered = row.chosen_by === "answer" && Boolean(row.summary);
   const unasked = !row.required && row.chosen == null;
   const folded = folds && !row.required && (answered || unasked) && !editing && !stale;
-  const line = row.summary || `${row.full_name} · ${rowWords(row.row)} — ${row.result}`;
+  const line = row.summary || row.result;
   const action = unasked ? MATCH_ANSWER : MATCH_EDIT;
 
   useLayoutEffect(() => {
