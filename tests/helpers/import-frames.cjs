@@ -54,7 +54,7 @@ function longFrames() {
   const p2 = preview(counts(15, 4, 5), rows(LONG_GROUP, "LESSON_RUNNING", "refused", LESSON, 5, LONG_STUDENT), [
     warn(`${LONG_GROUP}: у группы нет цены — оплата не считается, пока цена не задана`, "GROUP_NO_PRICE"),
     warn(`${LONG_GROUP}: в группе мест без предела, в файле 20 — действует без предела`, "GROUP_SEATS_DIFFER"),
-    ...[3, 4, 5, 6, 7, 8].map((n) => warn(`Телефон не распознан — введите его текстом, например +998901234567`, "PHONE_UNREADABLE", n)),
+    ...[3, 4, 5, 6, 7, 8].map((n) => warn(`Телефон «90${n}» не распознан — введите его текстом, например +998901234567`, "PHONE_UNREADABLE", n)),
   ]);
   return { ld3: d3, ld5: d5, lp2: p2 };
 }

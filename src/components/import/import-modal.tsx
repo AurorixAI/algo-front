@@ -23,6 +23,8 @@ import {
   importReasonCount,
   importReasonGroups,
   importReportCsv,
+  importWarningLines,
+  importWarningText,
   issueText,
   type ImportReasonGroup,
 } from "@/lib/import-report";
@@ -45,6 +47,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const [preview, setPreview] = useState<ImportPreviewResult | null>(null);
   const [result, setResult] = useState<ImportCommitResult | null>(null);
   const [dragging, setDragging] = useState(false);
+  /** The commit refused the file the preview let through: the red block of the file errors says so (ONE block, no second red line under it). */
+  const [recheck, setRecheck] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   // On a phone the step takes the whole screen: a new error is scrolled into view so the footer never hides it (R3 #8)
@@ -53,7 +57,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   useEffect(() => {
     if (open) {
       setStep("upload"); setFile(null); setBusy(false); setError(null);
-      setPreview(null); setResult(null); setDragging(false);
+      setPreview(null); setResult(null); setDragging(false); setRecheck(false);
     }
   }, [open]);
 
@@ -90,6 +94,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     try {
       const pv = await orgApi.importPreview(file);
       setPreview(pv);
+      setRecheck(false);
       setStep("review");
     } catch (e: any) {
       setError(importErrorText(e, "Ошибка проверки файла"));
@@ -110,7 +115,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       } else {
         // Data changed between preview and commit — show the fresh issues.
         setPreview((p) => (p ? { ...p, ok: false, issues: res.issues, counts: res.counts, skipped: res.skipped ?? p.skipped } : p));
-        setError("Файл не прошёл повторную проверку — см. ошибки ниже.");
+        setRecheck(true);
       }
     } catch (e: any) {
       setError(importErrorText(e, "Ошибка импорта"));
@@ -191,7 +196,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             />
           )}
           {step === "review" && preview && (
-            <ReviewStep preview={preview} />
+            <ReviewStep preview={preview} recheck={recheck} />
           )}
           {step === "done" && result && (
             <DoneStep result={result} />
@@ -358,16 +363,17 @@ export function ReasonList({ title, skipped }: { title: string; skipped: ImportS
 
 const WARNINGS_SHOWN = 5;
 
-/** The warnings of the server in ONE yellow notice: the texts as the server wrote them («Строка n:» only before a text of a row; row 0 = the group or the file). */
+/** The warnings of the server in ONE yellow notice: the texts as the server wrote them; the same text of several rows is one line («… · строки 3, 4, 5»); «Строка n:» only before a text of ONE row; row 0 = the group or the file. */
 function Warnings({ warnings }: { warnings: ImportPreviewResult["issues"] }) {
   const [all, setAll] = useState(false);
-  if (warnings.length === 0) return null;
-  const shown = all ? warnings : warnings.slice(0, WARNINGS_SHOWN);
-  const rest = warnings.length - shown.length;
+  const lines = importWarningLines(warnings);
+  if (lines.length === 0) return null;
+  const shown = all ? lines : lines.slice(0, WARNINGS_SHOWN);
+  const rest = lines.length - shown.length;
   return (
     <Notice variant="warning" testId="import-warnings" role="status">
       <ul className="space-y-1.5">
-        {shown.map((issue, index) => <li key={index}>{issue.row > 0 ? `Строка ${issue.row}: ${issue.message}` : issue.message}</li>)}
+        {shown.map((line, index) => <li key={index} className="[overflow-wrap:anywhere]">{importWarningText(line)}</li>)}
       </ul>
       {rest > 0 && (
         <Button type="button" variant="ghost" size="sm" className="-ml-3 mt-1" aria-expanded={false} onClick={() => setAll(true)}>ещё {rest}</Button>
@@ -376,22 +382,20 @@ function Warnings({ warnings }: { warnings: ImportPreviewResult["issues"] }) {
   );
 }
 
-export function ReviewStep({ preview }: { preview: ImportPreviewResult }) {
+export function ReviewStep({ preview, recheck = false }: { preview: ImportPreviewResult; recheck?: boolean }) {
   const c: ImportCounts = preview.counts;
   const errors = preview.issues.filter((i) => i.level === "error");
   const warnings = preview.issues.filter((i) => i.level === "warning");
   if (!preview.ok) {
     return (
-      <Notice variant="error" testId="import-errors" title="Исправьте файл и загрузите снова">
+      <Notice variant="error" testId="import-errors" title={recheck ? "Файл не прошёл повторную проверку — исправьте его и загрузите снова" : "Исправьте файл и загрузите снова"}>
         <ul className="space-y-1">
           {errors.map((issue, index) => <li key={index}>{issueText(issue)}</li>)}
         </ul>
       </Notice>
     );
   }
-  const created = (preview.groups_preview ?? []).filter((group) => group.action === "create").map((group) => `«${group.name}»`);
   const openingsIgnored = warnings.some((issue) => issue.code === "OPENINGS_IGNORED");
-  const groupsBare = warnings.some((issue) => issue.code === "GROUPS_CREATED_BARE");
   const openings = openingsIgnored ? "" : importOpeningsReview(c.openings);
   return (
     <div className="space-y-4">
@@ -400,12 +404,7 @@ export function ReviewStep({ preview }: { preview: ImportPreviewResult }) {
         { value: c.students_unchanged, label: "Уже в группах" },
         { value: c.students_skipped, label: "Будет пропущено" },
       ]} />
-      {(created.length > 0 && !groupsBare) || openings ? (
-        <div className="space-y-1 text-xs leading-5 text-slate-600">
-          {created.length > 0 && !groupsBare && <p data-testid="import-groups-new">Будут созданы группы: {created.join(", ")}</p>}
-          {openings && <p data-testid="import-openings">{openings}</p>}
-        </div>
-      ) : null}
+      {openings && <p data-testid="import-openings" className="text-xs leading-5 text-slate-600">{openings}</p>}
       <Warnings warnings={warnings} />
       <ReasonList title="Будут пропущены" skipped={preview.skipped} />
     </div>

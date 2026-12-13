@@ -371,7 +371,91 @@ export interface ImportCountsB {
   students_unchanged: number;
   teachers_existing?: number;
   teachers_new?: number;
+  /** ALGO-80 step 4: rows that wait for a required answer; `total = enrolled + unchanged + skipped + pending`. The window with the questions reads it (the next step). */
+  students_pending?: number;
 }
+
+/** One line of the comparison of a question: «В файле» / «В центре» + the sentence of the server. */
+export interface ImportQuestionCompareLine { label: string; text: string }
+
+export interface ImportQuestionOption {
+  key: string;
+  label: string;
+  hint?: string;
+  /** `file_pair`: how the rows fall into students when this option is chosen. */
+  partition?: number[][] | null;
+}
+
+/** The step after the first answer (the student is in other groups: add him to this one too?). */
+export interface ImportQuestionSecondStep { after: string[]; question: string; options: ImportQuestionOption[] }
+
+/** `file_pair` of three rows or more: the first row is student 1, every next row says «the same as the row N» or «another student». */
+export interface ImportQuestionRowChoice {
+  row: number;
+  label: string;
+  options: Array<ImportQuestionOption & { joins_row?: number | null }>;
+}
+
+/** A row of a bulk question (`second_group_bulk`, `identity_bulk`). */
+export interface ImportQuestionItem { row: number; full_name: string; from_groups: string[]; to_group: string }
+
+/**
+ * ALGO-80 step 4 (the frozen contract, `ImportPreviewResponseB.questions`): a question the person must answer before the commit.
+ * The keys of `result_lines` / `note_lines` / `summary` are the ANSWER: the key of the option, and `{option}:{second step}` after a second step.
+ */
+export interface ImportQuestion {
+  id: string;
+  kind: "identity" | "identity_bulk" | "second_group_bulk" | "file_pair" | string;
+  rows: number[];
+  title: string;
+  subtitle?: string;
+  question: string;
+  compare?: ImportQuestionCompareLine[];
+  options: ImportQuestionOption[];
+  second_steps?: ImportQuestionSecondStep[];
+  row_choices?: ImportQuestionRowChoice[];
+  items?: ImportQuestionItem[];
+  result_lines?: Record<string, string>;
+  note_lines?: Record<string, string>;
+  summary?: Record<string, string>;
+  state_text?: string;
+  answered?: boolean;
+}
+
+/** A row «counted as the same student» without a question (the student is already in the group of the row; a phone is missing on a side). */
+export interface ImportPresumed { row: number; full_name: string; group: string; student_id: string; state_text?: string }
+export interface ImportPresumedTexts { title: string; caption: string; note: string }
+
+/** ALGO-80 step 4: a student of the centre with the name typed on «Новый ученик» (`GET /org/students/matches`, the 409 `STUDENT_NAME_MATCH`). Every text part comes from the server. */
+export interface StudentMatchCandidate {
+  student_id: string;
+  full_name: string;
+  /** The live groups, by the alphabet. */
+  groups: string[];
+  /** The last group of a student without a live one. */
+  archived_group?: string | null;
+  /** As the server holds it («+998 90 123 45 67»); null: no phone. */
+  phone?: string | null;
+  class_level?: number | null;
+  /** YYYY-MM-DD. */
+  created_on: string;
+  archived?: boolean;
+  /** The key of the phone equals the key of the typed one. */
+  phone_match?: boolean;
+}
+
+/** A student with ANOTHER name and the same phone (a brother, a parent). */
+export interface PhoneSharedStudent { full_name: string; groups: string[] }
+
+export interface StudentMatches {
+  candidates: StudentMatchCandidate[];
+  /** A candidate whose name AND phone match. */
+  exact: boolean;
+  phone_shared: PhoneSharedStudent[];
+}
+
+/** `detail` of the 409 `STUDENT_NAME_MATCH` of `POST /org/students` without `confirm_other`. */
+export interface StudentNameMatchDetail { code: "STUDENT_NAME_MATCH"; message: string; candidates: StudentMatchCandidate[]; exact: boolean }
 
 /** W1 F3 (S5): the answer of «Вернуть урок». */
 export interface RestoreLessonResult {

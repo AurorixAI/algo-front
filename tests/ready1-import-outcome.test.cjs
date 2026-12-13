@@ -86,3 +86,35 @@ test("13.6 the texts come from the server: no copy of the server's sentences and
   const types = read("src/lib/ops-b-types.ts");
   for (const field of [/students_total: number/, /students_failed: number/, /kind: ImportSkippedKind/, /reason: string/]) assert.match(types, field, String(field));
 });
+
+test("19.2 the same warning of several rows is one line; row 0 stays alone; the order is the order of the first appearance; the rows are not repeated", () => {
+  const w = (message, row) => ({ sheet: "Ученики", row, level: "warning", message });
+  const lines = R.importWarningLines([w("A", 0), w("B", 3), w("C", 4), w("B", 5), w("B", 5), w("A", 0), w("B", 9)]);
+  assert.deepEqual(lines, [{ text: "A", rows: [] }, { text: "B", rows: [3, 5, 9] }, { text: "C", rows: [4] }, { text: "A", rows: [] }]);
+  assert.deepEqual(lines.map(R.importWarningText), ["A", "B · строки 3, 5, 9", "Строка 4: C", "A"]);
+  assert.equal(R.importWarningText({ text: "T", rows: [7] }), "Строка 7: T");
+  assert.deepEqual(R.importWarningLines([]), []);
+});
+
+test("19.2 a warning of 300 rows is one short line: ten rows and «и ещё N»", () => {
+  const rows = Array.from({ length: 300 }, (_, i) => i + 2);
+  assert.equal(R.importWarningText({ text: "T", rows }), "T · строки 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 и ещё 290");
+  assert.equal(R.importWarningText({ text: "T", rows: rows.slice(0, 10) }), "T · строки 2, 3, 4, 5, 6, 7, 8, 9, 10, 11");
+});
+
+test("19.2 the kind `refused` (ROW_REFUSED, SECOND_GROUP_DECLINED) is a reason in the list, never the «сбой» group; `info` is not in the list", () => {
+  const row = (code, kind, reason, n) => ({ sheet: "Ученики", row: n, code, kind, reason, message: reason, student: `У${n}`, group: "Г" });
+  const groups = R.importReasonGroups([row("ROW_REFUSED", "refused", "отказ", 2), row("SECOND_GROUP_DECLINED", "refused", "вы решили не добавлять", 3), row("ALREADY_IN_GROUP", "info", "уже", 4), row("ROW_ERROR", "failed", "сбой", 5)]);
+  assert.deepEqual(groups.map((g) => [g.failed, g.text, g.rows.length]), [[true, "Сбой при обработке", 1], [false, "Г — отказ", 1], [false, "Г — вы решили не добавлять", 1]]);
+});
+
+test("ALGO-80 step 4: the front's types know the fields of the frozen contract (questions, presumed, presumed_texts, plan_token, students_pending) as optional, nothing draws them yet", () => {
+  const types = read("src/lib/ops-b-types.ts");
+  const api = read("src/lib/api.ts");
+  for (const field of ["students_pending?: number", "interface ImportQuestion ", "interface ImportPresumed ", "interface ImportPresumedTexts"]) assert.ok(types.includes(field), field);
+  assert.equal((api.match(/questions\?: ImportQuestion\[\]/g) || []).length, 2, "preview and commit");
+  assert.equal((api.match(/plan_token\?: string/g) || []).length, 2);
+  assert.equal((api.match(/presumed_texts\?: ImportPresumedTexts \| null/g) || []).length, 2);
+  const modal = read("src/components/import/import-modal.tsx");
+  for (const name of ["questions", "presumed", "plan_token", "students_pending"]) assert.ok(!modal.includes(name), `the window of the import does not draw ${name} yet (the next step)`);
+});

@@ -155,6 +155,9 @@ import type {
   HandoverResult,
   ImportCountsB,
   ImportIssueB,
+  ImportPresumed,
+  ImportPresumedTexts,
+  ImportQuestion,
   ImportSkipped,
   InvitationRow,
   InvitationSent,
@@ -163,6 +166,7 @@ import type {
   LessonTeacherInfo,
   LessonTeacherPut,
   LessonTeacherResult,
+  StudentMatches,
   MemberListStatus,
   OpsWarning,
   RemoveMemberResult,
@@ -1536,8 +1540,12 @@ export const orgApi = {
     api<RemoveMemberResult>(`/auth/org/members/${encodePathId(memberId)}`, { method: "DELETE" }),
 
   // Students
-  createStudent: (data: { first_name: string; last_name: string; class_level: number; student_phone: string; comment?: string }) =>
+  /** `confirm_other`: «I know the centre has a student with this name — create another one» (without it a name that matches answers 409 `STUDENT_NAME_MATCH`). */
+  createStudent: (data: { first_name: string; last_name: string; class_level: number; student_phone: string; comment?: string; confirm_other?: boolean }) =>
     api<any>("/auth/org/students", { method: "POST", body: data }),
+  /** The students of the centre with the typed name (and the phone): «Новый ученик» asks it before creating; `signal` cancels a stale request. */
+  getStudentMatches: (fullName: string, phone: string, signal?: AbortSignal) =>
+    api<StudentMatches>(`/auth/org/students/matches?full_name=${encodeURIComponent(fullName)}&phone=${encodeURIComponent(phone)}`, { signal }),
   /** One server-side page of students plus the exact total of the filtered set. */
   listStudentsPage: async (params: {
     class_level?: number; group_id?: string; teacher_id?: string; has_group?: boolean; has_primary_group?: boolean;
@@ -2295,6 +2303,11 @@ export interface ImportPreviewResult {
   teachers_preview: Array<{ name: string; email: string; role: string; action: string }>;
   groups_preview: Array<{ name: string; class_level: number | null; teacher_email: string; action: string }>;
   students_preview: Array<{ name: string; class_level: number; phone: string | null; group: string; action: string }>;
+  /** ALGO-80 step 4 (the frozen contract): the questions and the rows «counted as the same»; the window with the questions draws them (not yet). */
+  questions?: ImportQuestion[];
+  presumed?: ImportPresumed[];
+  presumed_texts?: ImportPresumedTexts | null;
+  plan_token?: string;
 }
 
 export interface TeacherCredential {
@@ -2312,6 +2325,10 @@ export interface ImportCommitResult {
   skipped?: ImportSkipped[];
   /** LOGIC-B (O9): the groups this import created (there is no roll-back: the list is the way back). */
   created_groups?: Array<{ id: string; name: string }>;
+  questions?: ImportQuestion[];
+  presumed?: ImportPresumed[];
+  presumed_texts?: ImportPresumedTexts | null;
+  plan_token?: string;
 }
 
 /**

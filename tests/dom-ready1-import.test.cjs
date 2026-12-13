@@ -126,7 +126,9 @@ for (const width of [1280, 375]) {
     const cells = await page.locator('[data-testid="import-counters"] li').allInnerTexts();
     assert.deepEqual(cells.map(text), ["24 Будет добавлено", "0 Уже в группах", "0 Будет пропущено"]);
     const b = await body(page);
-    assert.match(b, /Будут созданы группы: «Химия 8», «Химия 9»/);
+    // the dead calm line is gone: the preview does not list the groups it will create by itself (the server says it in a warning, see below)
+    assert.doesNotMatch(b, /Будут созданы группы/);
+    assert.equal(await page.locator('[data-testid="import-groups-new"]').count(), 0);
     assert.match(b, /Остатки на начало: 5 учеников/);
     assert.doesNotMatch(b, /Ошибок нет|предупрежден|Пропущено и почему|Лист/);
     assert.equal(await page.locator('[data-testid="import-error-count"]').count(), 0);
@@ -180,7 +182,7 @@ for (const width of [1280, 375]) {
         await fits(page); await shot(page, "lp2", width);
         await page.getByRole("button", { name: "ещё 3" }).click();
         assert.equal(await page.locator('[data-testid="import-warnings"] li').count(), 8);
-        assert.match(text(await page.locator('[data-testid="import-warnings"] li').nth(7).innerText()), /^Строка 8: Телефон не распознан/);
+        assert.match(text(await page.locator('[data-testid="import-warnings"] li').nth(7).innerText()), /^Строка 8: Телефон «908» не распознан/);
         assert.match(text(await page.locator('[data-testid="import-warnings"] li').first().innerText()), /^Подготовка к международным.*нет цены/, "a group-level warning has no «Строка»");
       } else {
         await reasons(page).first().click();
@@ -190,11 +192,48 @@ for (const width of [1280, 375]) {
   });
 }
 
-test("the retry after a refused commit: the fresh issues replace the screen; the CSV button gives the file with ALL rows, the informational too", async () => {
+test("the retry after a refused commit: ONE red block (the file errors with the title «не прошёл повторную проверку»), no second red line; the commit is off", async () => {
   const refused = { ok: false, counts: FRAMES.p4.counts, issues: FRAMES.p4.issues, credentials: [], skipped: [] };
   const { page } = await run(refused, { to: "refused", width: 1280, previewOf: FRAMES.p1 });
-  assert.match(await body(page), /Файл не прошёл повторную проверку/);
+  const block = page.locator('[data-testid="import-errors"]');
+  assert.match(text(await block.innerText()), /^Файл не прошёл повторную проверку — исправьте его и загрузите снова Ученики, строка 5 · Группа: В центре несколько активных групп/);
+  assert.equal(await page.locator('[role="alert"]').count(), 1, "one red block, not two");
+  assert.equal(await page.locator('[data-variant="error"]').count(), 1);
   assert.equal(await page.getByRole("button", { name: "Подтвердить импорт" }).isDisabled(), true);
+  assert.equal(await page.locator('[data-testid="import-error-count"]').count(), 1);
+});
+
+test("the same warning of several rows is ONE line «{текст} · строки 3, 4, 5»; one row keeps «Строка n:»; a warning of a group stays as it is; the line is not lost on 375", async () => {
+  const same = "Телефон не распознан — введите его текстом, например +998901234567";
+  const frame = Fr.preview(Fr.counts(15, 0, 0), [], [
+    Fr.warn("Математика 7: у группы нет цены — оплата не считается, пока цена не задана", "GROUP_NO_PRICE"),
+    ...[3, 4, 5].map((n) => Fr.warn(same, "PHONE_UNREADABLE", n)),
+    Fr.warn("Класс не указан — взят класс группы", "CLASS_FROM_GROUP", 6),
+    Fr.warn(same, "PHONE_UNREADABLE", 9),
+  ]);
+  for (const width of [1280, 375]) {
+    const { page } = await run(frame, { to: "review", width });
+    assert.deepEqual((await page.locator('[data-testid="import-warnings"] li').allInnerTexts()).map(text), [
+      "Математика 7: у группы нет цены — оплата не считается, пока цена не задана",
+      `${same} · строки 3, 4, 5, 9`,
+      "Строка 6: Класс не указан — взят класс группы",
+    ]);
+    await fits(page); await shot(page, "p2-folded", width);
+    await page.close();
+  }
+});
+
+test("refused rows (ROW_REFUSED, SECOND_GROUP_DECLINED of the frozen contract) are reasons in the list, not a «Сбой при обработке»; the counts of the server stand", async () => {
+  const fixture = JSON.parse(fs.readFileSync(require("node:path").join(__dirname, "fixtures", "logB", "c3q_commit_refused.json"), "utf8"));
+  assert.deepEqual(fixture.skipped.map((row) => [row.code, row.kind]), [["SECOND_GROUP_DECLINED", "refused"], ["ROW_REFUSED", "refused"]]);
+  const { page } = await run(fixture, { to: "done", width: 1280 });
+  assert.deepEqual((await reasons(page).allInnerTexts()).map(text), [
+    "Английский 9 — вы решили не добавлять: уже ходит в «Физика 9» · 1 ученик",
+    "Математика 7 — Долг на начало: укажите и сумму, и дату долга · 1 ученик",
+  ]);
+  assert.doesNotMatch(await body(page), /Сбой при обработке/);
+  assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 19 из 24 Уже в своих группах: 3 · не добавлено: 2");
+  assert.equal(await toneOf(page), "warning");
 });
 
 test("the CSV of the report is made from the server's whole sentence and carries the informational rows", async () => {

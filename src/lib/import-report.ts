@@ -102,6 +102,39 @@ export function importReasonGroups(skipped: ImportSkipped[] | undefined): Import
   return [...head, ...groups.values()];
 }
 
+/** One line of the notice of warnings: the text and the rows of the file it is about (empty for a warning of a group or of the file: row 0). */
+export interface ImportWarningLine { text: string; rows: number[] }
+
+/** How many rows a folded line names before «и ещё N» (a file of 300 rows with the same warning is one short line, not a wall). */
+export const IMPORT_WARNING_ROWS_SHOWN = 10;
+
+/**
+ * The warnings in the words of the server, the SAME text of several rows in ONE line («{текст} · строки 3, 4, 5»; one row: «Строка 3: {текст}»).
+ * A warning of a group or of the file (row 0) stands as it is; the order is the order of the first appearance.
+ */
+export function importWarningLines(issues: ImportIssueB[]): ImportWarningLine[] {
+  const lines: ImportWarningLine[] = [];
+  const byText = new Map<string, ImportWarningLine>();
+  for (const issue of issues) {
+    if (issue.row <= 0) { lines.push({ text: issue.message, rows: [] }); continue; }
+    const found = byText.get(issue.message);
+    if (found) { if (!found.rows.includes(issue.row)) found.rows.push(issue.row); continue; }
+    const line = { text: issue.message, rows: [issue.row] };
+    byText.set(issue.message, line);
+    lines.push(line);
+  }
+  return lines;
+}
+
+/** The words of one line of warnings. */
+export function importWarningText(line: ImportWarningLine): string {
+  if (line.rows.length === 0) return line.text;
+  if (line.rows.length === 1) return `Строка ${line.rows[0]}: ${line.text}`;
+  const shown = line.rows.slice(0, IMPORT_WARNING_ROWS_SHOWN).join(", ");
+  const rest = line.rows.length - IMPORT_WARNING_ROWS_SHOWN;
+  return `${line.text} · строки ${shown}${rest > 0 ? ` и ещё ${rest}` : ""}`;
+}
+
 export const IMPORT_BUSY_TEXT = "Импорт уже выполняется. Подождите минуту";
 
 export function importErrorText(error: unknown, fallback: string): string {
