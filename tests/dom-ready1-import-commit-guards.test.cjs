@@ -108,6 +108,7 @@ for (const width of [1280, 375]) {
     await page.waitForFunction((words) => document.querySelector('[data-testid="import-commit-lost"]')?.textContent.includes(words), "всё уже записано");
     assert.equal(text(await line.innerText()), LOST_DONE, "the notice is the text only");
     assert.equal(await line.locator("button").count(), 0);
+    assert.equal(await page.locator('[data-testid="import-changed"]').count(), 0, "everything is written: no «Данные в центре изменились» next to it (the centre changed by our own write)");
     assert.equal(await page.getByRole("button", { name: COMMIT }).count(), 0, "no disabled «Подтвердить импорт»");
     assert.equal(await page.locator('[data-testid="import-commit-reason"]').count(), 0, "no reason «Записывать нечего…»");
     assert.ok(await inView(line));

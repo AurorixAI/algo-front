@@ -18,8 +18,8 @@ const settle = (page) => page.waitForSelector(BUSY, { state: "detached", timeout
 const cardOf = (page, n) => page.locator(`[data-testid="import-match"][data-row="${n}"]`);
 const commitButton = (page) => page.getByRole("button", { name: COMMIT });
 const shot = async (page, name, width) => { if (SHOTS) { await page.mouse.move(0, 0); await page.waitForTimeout(450); await dialog(page).screenshot({ path: `${SHOTS}/${name}-${width}.png` }); } };
-async function open(answer, { width = 1280, today = null } = {}) {
-  const run = await openPage(ctx.browser, "import.entry.tsx", answer, { width, height: width === 375 ? 5200 : 3600, today });
+async function open(answer, { width = 1280, today = null, height = null } = {}) {
+  const run = await openPage(ctx.browser, "import.entry.tsx", answer, { width, height: height ?? (width === 375 ? 5200 : 3600), today });
   await run.page.evaluate(() => window.mount());
   await run.page.setInputFiles('input[type="file"]', { name: "import.xlsx", mimeType: "application/octet-stream", buffer: Buffer.from("x") });
   await run.page.getByRole("button", { name: "Далее" }).click();
@@ -85,6 +85,7 @@ for (const width of [1280, 375]) {
     await cardOf(page, 3).getByRole("radio", { name: /^Это он — из группы «7/ }).click(); await settle(page);
     await page.waitForFunction(() => /всё уже записано/.test(document.querySelector('[data-testid="import-commit-lost"]')?.textContent ?? ""));
     assert.equal(await commitButton(page).count(), 0, "nothing to write: the main button is «Закрыть»");
+    assert.equal(await page.locator('[data-testid="import-changed"]').count(), 0, "everything is written: the notice of the change goes");
     assert.equal(commits(calls).length, 1, "no second write: no duplicate");
     const lastTwo = previews(calls).slice(-2).map((c) => Q.decisionsOf(c).answers);
     assert.ok(lastTwo.every((answers) => Object.values(answers).every((a) => a.who !== "new")), `no «new» in the counts after the drop: ${JSON.stringify(lastTwo)}`);
@@ -134,17 +135,17 @@ for (const width of [1280, 375]) {
   });
 }
 
-test("51.2 «import_running»: the preview that says a write of the centre is on - «Запись ещё идёт…» with «Проверить», the write is closed with the reason; «Проверить» looks again", async () => {
+for (const width of [1280, 375]) test(`(${width}) 51.2 «import_running»: the preview that says a write of the centre is on - «Запись ещё идёт…» with «Проверить», the write is closed with the reason; «Проверить» looks again`, async () => {
   const done = Q.load("preview_s5_answered");
   const running = { ...Q.clone(done), import_running: true };
   let again = false;
-  const { page, calls } = await open((request) => (request.path === "/auth/org/import/preview" ? { json: again ? done : running } : null));
+  const { page, calls } = await open((request) => (request.path === "/auth/org/import/preview" ? { json: again ? done : running } : null), { width });
   const line = page.locator('[data-testid="import-commit-busy"]');
   await line.waitFor();
   assert.ok(text(await line.innerText()).startsWith("Запись ещё идёт. Подождите и проверьте файл ещё раз"));
   assert.equal(await commitButton(page).isDisabled(), true);
   assert.equal(text(await page.locator('[data-testid="import-commit-reason"]').innerText()), "Сначала проверьте файл ещё раз — нажмите «Проверить»");
-  await shot(page, "import-running", 1280);
+  await shot(page, "import-running", width);
   again = true;
   await line.getByRole("button", { name: "Проверить" }).click();
   await page.waitForFunction(() => !document.querySelector('[data-testid="import-commit-busy"]'));
@@ -171,12 +172,11 @@ test("51.2 (г) nothing to add but rows still wait («students_pending»): after
 for (const width of [1280, 375]) {
   test(`(${width}) 51.7 the cards of comparison come in portions of 50 with «Ещё N»; «К следующему» opens the portion that holds the next row; the DOM stays small`, async () => {
     const list = Q.cardsList(120, { answeredFirst: 70 });
-    const { page } = await open(Q.server(list));
+    const { page } = await open(Q.server(list), { width });
     const cards = () => page.locator('[data-testid="import-match"]');
     assert.equal(await cards().count(), 50, "50 cards at once");
     const more = page.locator('[data-testid="import-more"]');
     assert.equal(text(await more.innerText()), "Ещё 50");
-    await shot(page, "cards-paged", width);
     // the first waiting row is the 71st: it is behind the second portion
     await page.getByRole("button", { name: "К следующему" }).click();
     await page.waitForFunction(() => document.querySelectorAll('[data-testid="import-match"]').length === 100);
@@ -242,3 +242,13 @@ test("the write of an import with no answer for 125 s: the limit of the screen e
   assert.equal(previews(calls).length, 2, "the file was checked again");
   let_go();
 });
+
+for (const width of [1280, 375]) {
+  test(`(${width}) 51.7 frame: 60 cards - the first 50 and «Ещё 10» under them (a window of the screen's height, the list scrolled to the button)`, async () => {
+    const { page } = await open(Q.server(Q.cardsList(60)), { width, height: 900 });
+    const more = page.locator('[data-testid="import-more"]');
+    assert.equal(text(await more.innerText()), "Ещё 10");
+    await more.scrollIntoViewIfNeeded();
+    await shot(page, "cards-paged", width);
+  });
+}
