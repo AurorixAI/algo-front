@@ -69,10 +69,10 @@ test("[O9.R7] the blocking teacher check of chain 3 is shown as ONE red block an
   assert.equal(preview.ok, false);
   const issue = preview.issues[0];
   assert.equal(issue.code, "TEACHER_NOT_FOUND");
-  assert.equal(issue.message, "Преподаватель nobody@algo.test не найден в системе. Добавьте его через интерфейс.");
+  assert.equal(issue.message, "Преподаватель nobody@algo.test не найден в центре. Добавьте его через интерфейс.");
   const html = renderToStaticMarkup(React.createElement(ReviewStep, { preview: withServerFields(preview) }));
   const text = textOf(html);
-  assert.match(text, /Исправьте файл и загрузите снова Группы, строка 4 · Почта учителя: Преподаватель nobody@algo\.test не найден в системе\. Добавьте его через интерфейс\./);
+  assert.match(text, /Исправьте файл и загрузите снова Группы, строка 4 · Почта учителя: Преподаватель nobody@algo\.test не найден в центре\. Добавьте его через интерфейс\./);
   assert.match(html, /role="alert"/);
   assert.doesNotMatch(text, /Будут пропущены|Будет добавлено|Есть ошибки/, "no skipped rows, no counters on a blocked file");
   assert.match(R.issueText(issue), /^Группы, строка 4 · Почта учителя: /);

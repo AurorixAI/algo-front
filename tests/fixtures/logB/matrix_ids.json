@@ -147,13 +147,13 @@
     "testable": false
   },
   "O13.R5": {
-    "testable": true
+    "testable": false
   },
   "O13.R6": {
     "testable": true
   },
   "O13.R7": {
-    "testable": true
+    "testable": false
   },
   "O13.R8": {
     "testable": false

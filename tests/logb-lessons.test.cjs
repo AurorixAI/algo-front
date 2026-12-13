@@ -340,7 +340,7 @@ test("[R7.R1] the refusal LESSON_TOO_OLD is shown in the words of the spec", () 
   const failure = Ops.lessonFailure(refusal(body.status, body.body), "save", "x");
   assert.equal(failure.kind, "too_old");
   assert.equal(failure.text, body.body.detail.message, "the sentence of the server is shown as it is (it carries the number of the window of the centre)");
-  assert.equal(failure.text, "Урок старше 7 дней — его закрывает администратор или владелец");
+  assert.equal(failure.text, "Урок старше 7 дн. — его закрывает администратор или владелец.", "the catalogue text of the server since LESSON-RULES (the same sentence the journal and the panel say)");
   assert.equal(Err.LESSON_TOO_OLD_HINT, "Обратитесь к администратору");
 });
 

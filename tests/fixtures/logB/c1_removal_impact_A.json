@@ -1,4 +1,5 @@
 {
+  "canChangeRole": false,
   "canRemove": false,
   "futureSubstitutions": {
     "count": 0
@@ -11,6 +12,7 @@
         "date": "2026-10-27",
         "startTime": "10:00"
       },
+      "status": "active",
       "studentCount": 2
     },
     {
@@ -20,6 +22,7 @@
         "date": "2026-10-21",
         "startTime": "16:00"
       },
+      "status": "active",
       "studentCount": 3
     }
   ],
@@ -30,6 +33,13 @@
   },
   "name": "Иванов И.",
   "orgRole": "teacher",
+  "payroll": {
+    "text": "Зарплата за октябрь 2026 не сохранена",
+    "unpaid_months": [],
+    "unsaved_months": [
+      "2026-10"
+    ]
+  },
   "pendingSubstitutionRequests": {
     "count": 0
   },

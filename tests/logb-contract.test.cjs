@@ -14,9 +14,9 @@ const index = json("index");
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(path.join(d, entry.name)) : [path.join(d, entry.name)]));
 const sources = walk(path.join(root, "src")).filter((file) => /\.(ts|tsx)$/.test(file)).map((file) => fs.readFileSync(file, "utf8")).join("\n");
 
-test("the contract has 34 operations and every fixture of the index is there and names a schema of the contract", () => {
+test("the contract has 35 operations and every fixture of the index is there and names a schema of the contract", () => {
   const operations = Object.entries(contract.paths).flatMap(([route, methods]) => Object.keys(methods).map((method) => `${method.toUpperCase()} ${route}`));
-  assert.equal(operations.length, 34);
+  assert.equal(operations.length, 35);
   for (const [file, model] of Object.entries(index)) {
     assert.ok(fs.existsSync(path.join(dir, file)), file);
     if (model !== "-") assert.ok(contract.components.schemas[model], `${file}: ${model}`);
@@ -48,6 +48,8 @@ test("every route of the pack that the front calls is in the contract and in api
     "POST /org/schedule/lessons": /\/auth\/org\/schedule\/lessons`, \{ method: "POST"/,
     "POST /org/import/preview": /\/auth\/org\/import\/preview/,
     "POST /org/import/commit": /\/auth\/org\/import\/commit/,
+    "GET /org/students/matches": /\/auth\/org\/students\/matches\?/,
+    "POST /org/students": /"\/auth\/org\/students", \{ method: "POST"/,
   };
   for (const [operation, pattern] of Object.entries(calls)) {
     const [method, route] = operation.split(" ");
@@ -108,12 +110,17 @@ test("the fields the screens read are in the schemas they read", () => {
     RemovalImpactOut: ["canRemove", "groups", "inProgressLessons", "futureSubstitutions", "missedLessons"],
     HandoverRequest: ["assignments", "confirmUnassigned"],
     InvitationOut: ["email", "expires_at", "status", "is_returning"],
-    InviteInfoOut: ["email", "is_returning", "org_name"],
+    InviteInfoOut: ["email_masked", "is_returning", "org_name"],
     MemberOut: ["is_active", "removed_at", "member_id"],
-    ImportPreviewResponseB: ["skipped", "counts"],
+    ImportPreviewResponseB: ["skipped", "counts", "questions", "presumed", "plan_token"],
     ImportCommitResponseB: ["skipped", "created_groups"],
-    ImportCountsB: ["students_enrolled", "students_unchanged", "students_skipped"],
+    ImportCountsB: ["students_enrolled", "students_unchanged", "students_skipped", "students_pending"],
     StudentResponseB: ["status_view", "has_group"],
+    StudentCreateRequestB: ["confirm_other"],
+    StudentMatchesOut: ["candidates", "exact", "phone_shared"],
+    StudentMatchCandidate: ["student_id", "full_name", "groups", "archived_group", "phone", "class_level", "created_on", "archived", "phone_match"],
+    PhoneSharedStudent: ["full_name", "groups"],
+    StudentNameMatchDetail: ["candidates", "exact"],
     LessonTeacherPut: ["lessonDate", "lessonId", "teacherId", "reason", "expectedTeacherId"],
     LessonTeacherCandidatesOut: ["candidates", "currentTeacherId", "defaultTeacherId"],
   };

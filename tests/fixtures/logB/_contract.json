@@ -48,7 +48,6 @@
           },
           "password": {
             "maxLength": 128,
-            "minLength": 6,
             "title": "Password",
             "type": "string"
           }
@@ -84,12 +83,39 @@
       },
       "ArchiveBlocker": {
         "properties": {
+          "balances": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balances"
+          },
+          "cancelConsequence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelconsequence"
+          },
           "code": {
             "enum": [
               "ACTIVE_STUDENTS",
               "OPEN_LESSON",
               "MISSED_LESSONS",
-              "LIVE_EXAMS"
+              "LIVE_EXAMS",
+              "OPEN_BALANCES"
             ],
             "title": "Code",
             "type": "string"
@@ -142,6 +168,20 @@
               }
             ],
             "title": "Students"
+          },
+          "texts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texts"
           }
         },
         "required": [
@@ -513,40 +553,19 @@
         "title": "AttendanceUpdatedBy",
         "type": "object"
       },
-      "AuthResponse": {
-        "properties": {
-          "org": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/OrgResponse"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "tokens": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/TokenPair"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "user": {
-            "$ref": "#/components/schemas/UserResponse"
-          }
-        },
-        "required": [
-          "user"
-        ],
-        "title": "AuthResponse",
-        "type": "object"
-      },
       "Body_import_commit_api_v1_auth_org_import_commit_post": {
         "properties": {
+          "decisions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decisions"
+          },
           "file": {
             "contentMediaType": "application/octet-stream",
             "title": "File",
@@ -561,6 +580,17 @@
       },
       "Body_import_preview_api_v1_auth_org_import_preview_post": {
         "properties": {
+          "decisions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decisions"
+          },
           "file": {
             "contentMediaType": "application/octet-stream",
             "title": "File",
@@ -594,6 +624,25 @@
           "endTime"
         ],
         "title": "BusyWith",
+        "type": "object"
+      },
+      "CancelWarning": {
+        "description": "W1 S2: what the cancellation did besides cancelling - ``CANCELLED_AS_HOLIDAY`` (the date is under a day off of the centre: no deduction), ``SUBSTITUTE_RELEASED``.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "CancelWarning",
         "type": "object"
       },
       "CompletedOut": {
@@ -671,6 +720,11 @@
             "title": "Dayofweek",
             "type": "integer"
           },
+          "dryRun": {
+            "default": false,
+            "title": "Dryrun",
+            "type": "boolean"
+          },
           "endTime": {
             "title": "Endtime",
             "type": "string"
@@ -691,6 +745,17 @@
             "title": "Groupid",
             "type": "string"
           },
+          "payrollDecision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payrolldecision"
+          },
           "room": {
             "anyOf": [
               {
@@ -705,6 +770,17 @@
           "startTime": {
             "title": "Starttime",
             "type": "string"
+          },
+          "studentsDecision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Studentsdecision"
           },
           "subject": {
             "anyOf": [
@@ -789,6 +865,51 @@
             "format": "date",
             "title": "Lessondate",
             "type": "string"
+          },
+          "madeUpDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Madeupdate"
+          },
+          "madeUpLessonId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Madeuplessonid"
+          },
+          "money": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Money"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
           },
           "room": {
             "anyOf": [
@@ -1055,6 +1176,28 @@
       },
       "GroupAttendanceResponseB": {
         "properties": {
+          "backdated": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Backdated",
+            "type": "object"
+          },
+          "cancellationDayOffs": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Cancellationdayoffs",
+            "type": "object"
+          },
+          "cancellationKinds": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Cancellationkinds",
+            "type": "object"
+          },
           "cancellationReasons": {
             "additionalProperties": {
               "type": "string"
@@ -1292,6 +1435,19 @@
             "title": "Name",
             "type": "string"
           },
+          "price": {
+            "anyOf": [
+              {
+                "maximum": 10000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
           "teacher_id": {
             "anyOf": [
               {
@@ -1448,6 +1604,154 @@
           "name"
         ],
         "title": "GroupResponseB",
+        "type": "object"
+      },
+      "GroupRestoredB": {
+        "description": "The answer of «Вернуть из архива»: the group + what its return met (W1 R3 11): ``DAY_OFF_NOT_APPLIED`` - a live day off of the centre could not be applied to its lessons (the day off is\nmarked ``incomplete``: «Продолжить» finishes it); ``DAY_OFF_NOT_CANCELLED`` - a lesson that stays (started, exam).",
+        "properties": {
+          "archiveReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archivereason"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archivedat"
+          },
+          "class_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Level"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lesson_type": {
+            "default": "group",
+            "title": "Lesson Type",
+            "type": "string"
+          },
+          "max_students": {
+            "default": 30,
+            "title": "Max Students",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "org_id": {
+            "title": "Org Id",
+            "type": "string"
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule"
+          },
+          "status": {
+            "default": "active",
+            "title": "Status",
+            "type": "string"
+          },
+          "student_count": {
+            "default": 0,
+            "title": "Student Count",
+            "type": "integer"
+          },
+          "substitution": {
+            "default": false,
+            "title": "Substitution",
+            "type": "boolean"
+          },
+          "teacher_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teacher Id"
+          },
+          "teacher_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teacher Name"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/OpsWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "org_id",
+          "name"
+        ],
+        "title": "GroupRestoredB",
         "type": "object"
       },
       "GroupUpdateRequest": {
@@ -1701,6 +2005,35 @@
             "title": "Ok",
             "type": "boolean"
           },
+          "plan_token": {
+            "default": "",
+            "title": "Plan Token",
+            "type": "string"
+          },
+          "presumed": {
+            "items": {
+              "$ref": "#/components/schemas/Presumed"
+            },
+            "title": "Presumed",
+            "type": "array"
+          },
+          "presumed_texts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PresumedTexts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
           "skipped": {
             "items": {
               "$ref": "#/components/schemas/ImportSkipped"
@@ -1718,6 +2051,7 @@
         "type": "object"
       },
       "ImportCountsB": {
+        "description": "``students_existing`` of the answer of the WRITE is a copy of the plan's (the students of the centre the file named), not a count of what was written.",
         "properties": {
           "groups_existing": {
             "default": 0,
@@ -1744,14 +2078,29 @@
             "title": "Students Existing",
             "type": "integer"
           },
+          "students_failed": {
+            "default": 0,
+            "title": "Students Failed",
+            "type": "integer"
+          },
           "students_new": {
             "default": 0,
             "title": "Students New",
             "type": "integer"
           },
+          "students_pending": {
+            "default": 0,
+            "title": "Students Pending",
+            "type": "integer"
+          },
           "students_skipped": {
             "default": 0,
             "title": "Students Skipped",
+            "type": "integer"
+          },
+          "students_total": {
+            "default": 0,
+            "title": "Students Total",
             "type": "integer"
           },
           "students_unchanged": {
@@ -1848,6 +2197,35 @@
             "title": "Ok",
             "type": "boolean"
           },
+          "plan_token": {
+            "default": "",
+            "title": "Plan Token",
+            "type": "string"
+          },
+          "presumed": {
+            "items": {
+              "$ref": "#/components/schemas/Presumed"
+            },
+            "title": "Presumed",
+            "type": "array"
+          },
+          "presumed_texts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PresumedTexts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
           "skipped": {
             "items": {
               "$ref": "#/components/schemas/ImportSkipped"
@@ -1899,8 +2277,23 @@
             ],
             "title": "Group"
           },
+          "kind": {
+            "default": "refused",
+            "enum": [
+              "info",
+              "failed",
+              "refused"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "message": {
             "title": "Message",
+            "type": "string"
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason",
             "type": "string"
           },
           "row": {
@@ -1933,11 +2326,8 @@
         "type": "object"
       },
       "InvitationOut": {
+        "description": "A row of the list of invitations. K2-1 (A1): NO code and no link - the invitation reaches the person by letter only.",
         "properties": {
-          "code": {
-            "title": "Code",
-            "type": "string"
-          },
           "created_at": {
             "anyOf": [
               {
@@ -1973,6 +2363,16 @@
             "title": "Is Returning",
             "type": "boolean"
           },
+          "mail_status": {
+            "default": "sent",
+            "enum": [
+              "pending",
+              "sent",
+              "failed"
+            ],
+            "title": "Mail Status",
+            "type": "string"
+          },
           "org_role": {
             "title": "Org Role",
             "type": "string"
@@ -1990,7 +2390,6 @@
         },
         "required": [
           "id",
-          "code",
           "org_role",
           "expires_at",
           "status"
@@ -1998,18 +2397,47 @@
         "title": "InvitationOut",
         "type": "object"
       },
-      "InviteInfoOut": {
+      "InvitationSentOut": {
+        "description": "The answer to «Пригласить» and «Отправить ещё раз» (K2-1, A1): no code, no link; the whole address (the centre typed it). K2-2 (G2): the letter goes in the\nbackground, the answer does not wait for it: ``mail_status`` is ``pending`` (the list shows the outcome: ``sent`` / ``failed``).",
         "properties": {
           "email": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "title": "Email",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mail_status": {
+            "default": "pending",
+            "enum": [
+              "pending",
+              "sent",
+              "failed"
             ],
-            "title": "Email"
+            "title": "Mail Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "expires_at"
+        ],
+        "title": "InvitationSentOut",
+        "type": "object"
+      },
+      "InviteInfoOut": {
+        "description": "What the page of an invitation may show to anybody holding the link: the centre, the role and a MASKED address (``a***@x.uz``).",
+        "properties": {
+          "email_masked": {
+            "default": "",
+            "title": "Email Masked",
+            "type": "string"
           },
           "is_returning": {
             "default": false,
@@ -2127,6 +2555,44 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "orgRole": {
+            "default": "teacher",
+            "title": "Orgrole",
+            "type": "string"
+          },
+          "rateMissing": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratemissing"
+          },
+          "substitutePayEstimate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Substitutepayestimate"
+          },
+          "substitutePayEstimateReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Substitutepayestimatereason"
           },
           "teacherId": {
             "title": "Teacherid",
@@ -2403,6 +2869,7 @@
         "type": "object"
       },
       "LessonTeacherPayrollSheet": {
+        "description": "LESSONS 45: the owner gets ``sheet_id`` / ``teacher_id`` / ``status`` (the payout state); the administrator only ``month`` - the fields he does not get are absent, not null.",
         "properties": {
           "month": {
             "title": "Month",
@@ -2431,12 +2898,18 @@
             "title": "Status"
           },
           "teacher_id": {
-            "title": "Teacher Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teacher Id"
           }
         },
         "required": [
-          "teacher_id",
           "month"
         ],
         "title": "LessonTeacherPayrollSheet",
@@ -2731,6 +3204,112 @@
         "title": "MemberOut",
         "type": "object"
       },
+      "NewLessonsBlock": {
+        "description": "LEDGER-FREEZE В4: the block «новые уроки» of the probe and of the answer of a new weekly lesson: the lessons of the series that fall into the running periods of the students it touches (no block = nobody is touched).",
+        "properties": {
+          "calcText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calctext"
+          },
+          "calcTextDay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calctextday"
+          },
+          "canDecide": {
+            "title": "Candecide",
+            "type": "boolean"
+          },
+          "dates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dates",
+            "type": "array"
+          },
+          "datesText": {
+            "title": "Datestext",
+            "type": "string"
+          },
+          "dayLine": {
+            "default": "",
+            "title": "Dayline",
+            "type": "string"
+          },
+          "headline": {
+            "default": "",
+            "title": "Headline",
+            "type": "string"
+          },
+          "paidLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paidlabel"
+          },
+          "payrollDefault": {
+            "default": "none",
+            "title": "Payrolldefault",
+            "type": "string"
+          },
+          "pricePerStudent": {
+            "default": false,
+            "title": "Priceperstudent",
+            "type": "boolean"
+          },
+          "sameDates": {
+            "default": true,
+            "title": "Samedates",
+            "type": "boolean"
+          },
+          "students": {
+            "title": "Students",
+            "type": "integer"
+          },
+          "studentsDefault": {
+            "default": "free",
+            "title": "Studentsdefault",
+            "type": "string"
+          },
+          "unitPrice": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unitprice"
+          }
+        },
+        "required": [
+          "dates",
+          "datesText",
+          "students",
+          "canDecide"
+        ],
+        "title": "NewLessonsBlock",
+        "type": "object"
+      },
       "OpenAttendanceActionResponseB": {
         "properties": {
           "actionType": {
@@ -2785,6 +3364,11 @@
             "default": 0,
             "title": "Markedcount",
             "type": "integer"
+          },
+          "periodClosed": {
+            "default": false,
+            "title": "Periodclosed",
+            "type": "boolean"
           },
           "remainingCount": {
             "default": 0,
@@ -2863,6 +3447,11 @@
               }
             ],
             "title": "Version"
+          },
+          "windowDays": {
+            "default": 7,
+            "title": "Windowdays",
+            "type": "integer"
           }
         },
         "required": [
@@ -3042,12 +3631,446 @@
         "title": "OrgStatsOut",
         "type": "object"
       },
+      "PhoneSharedStudent": {
+        "properties": {
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "full_name",
+          "groups"
+        ],
+        "title": "PhoneSharedStudent",
+        "type": "object"
+      },
+      "Presumed": {
+        "description": "A row «counted as the same student» without a question: the student is already in the group of the row and a phone is missing on a side.",
+        "properties": {
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "state_text": {
+            "default": "",
+            "title": "State Text",
+            "type": "string"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "full_name",
+          "group",
+          "student_id"
+        ],
+        "title": "Presumed",
+        "type": "object"
+      },
+      "PresumedTexts": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "caption",
+          "note"
+        ],
+        "title": "PresumedTexts",
+        "type": "object"
+      },
+      "Question": {
+        "description": "One question of the plan.  The keys of ``result_lines`` / ``note_lines`` / ``summary`` are the ANSWER: the key of the option, and ``{option}:{second step}`` (``same:add``) after a second step.\n``id`` = a hash of the file, the rows, the key of the name, the candidates (with the archive flag and the sorted live groups), the group of the row, «the leave of today would be undone» and the working day (SPEC 16.8 / 20.4).",
+        "properties": {
+          "answered": {
+            "default": false,
+            "title": "Answered",
+            "type": "boolean"
+          },
+          "compare": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionCompareLine"
+            },
+            "title": "Compare",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "identity",
+              "identity_bulk",
+              "second_group_bulk",
+              "file_pair"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note_lines": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Note Lines",
+            "type": "object"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "result_lines": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Result Lines",
+            "type": "object"
+          },
+          "row_choices": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionRowChoice"
+            },
+            "title": "Row Choices",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "second_steps": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionSecondStep"
+            },
+            "title": "Second Steps",
+            "type": "array"
+          },
+          "state_text": {
+            "default": "",
+            "title": "State Text",
+            "type": "string"
+          },
+          "subtitle": {
+            "default": "",
+            "title": "Subtitle",
+            "type": "string"
+          },
+          "summary": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Summary",
+            "type": "object"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "rows",
+          "title",
+          "question",
+          "options"
+        ],
+        "title": "Question",
+        "type": "object"
+      },
+      "QuestionCompareLine": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "text"
+        ],
+        "title": "QuestionCompareLine",
+        "type": "object"
+      },
+      "QuestionItem": {
+        "description": "One row of a bulk question (``second_group_bulk`` / ``identity_bulk``).",
+        "properties": {
+          "from_groups": {
+            "items": {
+              "type": "string"
+            },
+            "title": "From Groups",
+            "type": "array"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "to_group": {
+            "title": "To Group",
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "full_name",
+          "from_groups",
+          "to_group"
+        ],
+        "title": "QuestionItem",
+        "type": "object"
+      },
+      "QuestionOption": {
+        "properties": {
+          "hint": {
+            "default": "",
+            "title": "Hint",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "partition": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partition"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "QuestionOption",
+        "type": "object"
+      },
+      "QuestionRowChoice": {
+        "description": "``file_pair`` of THREE rows or more (SPEC 20.5 г): the first row is student 1; every next row says «the same as the row N» (one option per student already defined) or «another student».\nThe screen turns the choices into ``partition`` (rows that join each other = one student; the order of the students is the order of their first rows).",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionRowOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "label",
+          "options"
+        ],
+        "title": "QuestionRowChoice",
+        "type": "object"
+      },
+      "QuestionRowOption": {
+        "properties": {
+          "hint": {
+            "default": "",
+            "title": "Hint",
+            "type": "string"
+          },
+          "joins_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joins Row"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "partition": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partition"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "QuestionRowOption",
+        "type": "object"
+      },
+      "QuestionSecondStep": {
+        "description": "The step after the first answer (the student is in other groups: add him to this one too?).  A list in ``Question.second_steps``: one step per candidate, each names its own groups.",
+        "properties": {
+          "after": {
+            "items": {
+              "type": "string"
+            },
+            "title": "After",
+            "type": "array"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "after",
+          "question",
+          "options"
+        ],
+        "title": "QuestionSecondStep",
+        "type": "object"
+      },
       "ReconcileCancelOut": {
         "properties": {
           "cancelled": {
             "default": true,
             "title": "Cancelled",
             "type": "boolean"
+          },
+          "consequence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consequence"
+          },
+          "deductions": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deductions"
+          },
+          "dryRun": {
+            "default": false,
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "moneyEffects": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moneyeffects"
           },
           "ok": {
             "default": true,
@@ -3057,6 +4080,24 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "waiting": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/CancelWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
           }
         },
         "required": [
@@ -3068,6 +4109,21 @@
       "ReconcileMissedLessonRequest": {
         "description": "Explicit teacher decision for a past lesson that was never started.",
         "properties": {
+          "cancellationKind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "centre",
+                  "holiday"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancellationkind"
+          },
           "cancellationReason": {
             "maxLength": 500,
             "minLength": 3,
@@ -3117,6 +4173,52 @@
         "title": "ReconcileOut",
         "type": "object"
       },
+      "ReconcileRequestB": {
+        "description": "Money-1 A6: «Оформить проведённый урок» may name who actually taught it (default: the planned teacher); the money right only.",
+        "properties": {
+          "lessonDate": {
+            "format": "date",
+            "title": "Lessondate",
+            "type": "string"
+          },
+          "lessonId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Lessonid",
+            "type": "string"
+          },
+          "taughtBy": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taughtby"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          }
+        },
+        "required": [
+          "lessonDate",
+          "lessonId"
+        ],
+        "title": "ReconcileRequestB",
+        "type": "object"
+      },
       "RemovalGroup": {
         "properties": {
           "id": {
@@ -3141,6 +4243,11 @@
             ],
             "title": "Nextlesson"
           },
+          "status": {
+            "default": "active",
+            "title": "Status",
+            "type": "string"
+          },
           "studentCount": {
             "default": 0,
             "title": "Studentcount",
@@ -3156,6 +4263,11 @@
       },
       "RemovalImpactOut": {
         "properties": {
+          "canChangeRole": {
+            "default": true,
+            "title": "Canchangerole",
+            "type": "boolean"
+          },
           "canRemove": {
             "title": "Canremove",
             "type": "boolean"
@@ -3198,6 +4310,9 @@
           "orgRole": {
             "title": "Orgrole",
             "type": "string"
+          },
+          "payroll": {
+            "$ref": "#/components/schemas/RemovalPayroll"
           },
           "pendingSubstitutionRequests": {
             "$ref": "#/components/schemas/CountOut"
@@ -3242,6 +4357,32 @@
           "lessonId"
         ],
         "title": "RemovalLesson",
+        "type": "object"
+      },
+      "RemovalPayroll": {
+        "description": "Money-1 V7 (ЗП-11): the months (of the last 12) in which the teacher taught and his salary is not saved / not paid in full - months and words only, never a sum (an administrator reads this too).",
+        "properties": {
+          "text": {
+            "default": "",
+            "title": "Text",
+            "type": "string"
+          },
+          "unpaid_months": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unpaid Months",
+            "type": "array"
+          },
+          "unsaved_months": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unsaved Months",
+            "type": "array"
+          }
+        },
+        "title": "RemovalPayroll",
         "type": "object"
       },
       "RemoveMemberOut": {
@@ -3304,6 +4445,17 @@
       },
       "SaveAttendanceOut": {
         "properties": {
+          "consequence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consequence"
+          },
           "examSync": {
             "anyOf": [
               {
@@ -3313,6 +4465,18 @@
                 "type": "null"
               }
             ]
+          },
+          "moneyEffects": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moneyeffects"
           },
           "ok": {
             "default": true,
@@ -3327,6 +4491,24 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "waiting": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/CancelWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
           }
         },
         "required": [
@@ -3342,6 +4524,21 @@
             "title": "Acknowledgeliveexam",
             "type": "boolean"
           },
+          "cancellationKind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "centre",
+                  "holiday"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancellationkind"
+          },
           "cancellationReason": {
             "anyOf": [
               {
@@ -3354,6 +4551,17 @@
               }
             ],
             "title": "Cancellationreason"
+          },
+          "confirmNobodyCame": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmnobodycame"
           },
           "correctionReason": {
             "anyOf": [
@@ -3458,6 +4666,11 @@
             "title": "Dayofweek",
             "type": "integer"
           },
+          "dryRun": {
+            "default": false,
+            "title": "Dryrun",
+            "type": "boolean"
+          },
           "endTime": {
             "title": "Endtime",
             "type": "string"
@@ -3478,6 +4691,16 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "newLessons": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NewLessonsBlock"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "room": {
             "anyOf": [
@@ -3542,6 +4765,28 @@
       },
       "ScheduleOccurrenceResponseB": {
         "properties": {
+          "canActSelf": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canactself"
+          },
+          "canWithdraw": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canwithdraw"
+          },
           "classLevel": {
             "default": 5,
             "title": "Classlevel",
@@ -3551,6 +4796,18 @@
             "default": "blue",
             "title": "Color",
             "type": "string"
+          },
+          "createdBy": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdby"
           },
           "dayOfWeek": {
             "title": "Dayofweek",
@@ -3614,6 +4871,75 @@
             "title": "Issubstitution",
             "type": "boolean"
           },
+          "madeUpBy": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Madeupby"
+          },
+          "madeUpFor": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Madeupfor"
+          },
+          "money": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Money"
+          },
+          "moneyLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moneylabel"
+          },
+          "monthClosed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthclosed"
+          },
+          "movedFrom": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Movedfrom"
+          },
           "occurrenceDate": {
             "title": "Occurrencedate",
             "type": "string"
@@ -3650,6 +4976,62 @@
               }
             ],
             "title": "Originalstarttime"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
+          },
+          "purposeLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purposelabel"
+          },
+          "replacedBy": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replacedby"
+          },
+          "reportedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportedby"
+          },
+          "reportedByRole": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportedbyrole"
           },
           "rescheduleReason": {
             "anyOf": [
@@ -3750,12 +5132,34 @@
             ],
             "title": "Validfrom"
           },
+          "waiting": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting"
+          },
           "warnings": {
             "items": {
               "$ref": "#/components/schemas/OpsWarning"
             },
             "title": "Warnings",
             "type": "array"
+          },
+          "windowDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Windowdays"
           }
         },
         "required": [
@@ -3768,6 +5172,29 @@
           "occurrenceDate"
         ],
         "title": "ScheduleOccurrenceResponseB",
+        "type": "object"
+      },
+      "SessionResponse": {
+        "description": "The body of every sign-in / refresh answer: who signed in. No token of any kind (K2-1, A2).",
+        "properties": {
+          "org": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrgResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserResponse"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "title": "SessionResponse",
         "type": "object"
       },
       "StartAttendanceOut": {
@@ -3838,8 +5265,8 @@
         "title": "StudentAttendanceStatus",
         "type": "string"
       },
-      "StudentCreateRequest": {
-        "description": "Добавить ученика",
+      "StudentCreateRequestB": {
+        "description": "``confirm_other``: «I know the centre has a student with this name - create another one» (17.2); without it a name that matches answers 409 ``STUDENT_NAME_MATCH``.",
         "properties": {
           "class_level": {
             "maximum": 11.0,
@@ -3857,6 +5284,11 @@
               }
             ],
             "title": "Comment"
+          },
+          "confirm_other": {
+            "default": false,
+            "title": "Confirm Other",
+            "type": "boolean"
           },
           "first_name": {
             "maxLength": 100,
@@ -3882,7 +5314,139 @@
           "class_level",
           "student_phone"
         ],
-        "title": "StudentCreateRequest",
+        "title": "StudentCreateRequestB",
+        "type": "object"
+      },
+      "StudentMatchCandidate": {
+        "properties": {
+          "archived": {
+            "default": false,
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "archived_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived Group"
+          },
+          "class_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Level"
+          },
+          "created_on": {
+            "title": "Created On",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "phone_match": {
+            "default": false,
+            "title": "Phone Match",
+            "type": "boolean"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "student_id",
+          "full_name",
+          "groups",
+          "created_on"
+        ],
+        "title": "StudentMatchCandidate",
+        "type": "object"
+      },
+      "StudentMatchesOut": {
+        "description": "``GET /org/students/matches?full_name=&phone=`` (17.1): the candidates by the key of the name; ``exact`` = a candidate whose name AND phone match; ``phone_shared`` = students with ANOTHER name and the same phone.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/StudentMatchCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "exact": {
+            "default": false,
+            "title": "Exact",
+            "type": "boolean"
+          },
+          "phone_shared": {
+            "items": {
+              "$ref": "#/components/schemas/PhoneSharedStudent"
+            },
+            "title": "Phone Shared",
+            "type": "array"
+          }
+        },
+        "title": "StudentMatchesOut",
+        "type": "object"
+      },
+      "StudentNameMatchDetail": {
+        "additionalProperties": true,
+        "description": "409 ``STUDENT_NAME_MATCH`` of ``POST /org/students`` without ``confirm_other``.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/StudentMatchCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "exact": {
+            "default": false,
+            "title": "Exact",
+            "type": "boolean"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "StudentNameMatchDetail",
         "type": "object"
       },
       "StudentResponseB": {
@@ -4282,6 +5846,17 @@
       "TeacherDashboardLessonAttendanceStateResponse": {
         "description": "Attendance state for one concrete lesson in the teacher dashboard.\n\n``status`` is intentionally nullable: a planned lesson has no attendance\nrow yet.  This lets the client distinguish it from an unavailable request\ninstead of guessing that the lesson was never started.",
         "properties": {
+          "cancellationKind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancellationkind"
+          },
           "groupId": {
             "title": "Groupid",
             "type": "string"
@@ -4294,6 +5869,17 @@
           "lessonId": {
             "title": "Lessonid",
             "type": "string"
+          },
+          "stateLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statelabel"
           },
           "status": {
             "anyOf": [
@@ -4398,34 +5984,6 @@
         "title": "TeacherInactiveDetail",
         "type": "object"
       },
-      "TokenPair": {
-        "properties": {
-          "access_token": {
-            "title": "Access Token",
-            "type": "string"
-          },
-          "expires_in": {
-            "default": 3600,
-            "title": "Expires In",
-            "type": "integer"
-          },
-          "refresh_token": {
-            "title": "Refresh Token",
-            "type": "string"
-          },
-          "token_type": {
-            "default": "bearer",
-            "title": "Token Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "access_token",
-          "refresh_token"
-        ],
-        "title": "TokenPair",
-        "type": "object"
-      },
       "UserResponse": {
         "properties": {
           "created_at": {
@@ -4518,6 +6076,17 @@
               }
             ],
             "title": "Org Role"
+          },
+          "payments_access": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payments Access"
           },
           "role": {
             "title": "Role",
@@ -4630,7 +6199,7 @@
   "paths": {
     "/invite/accept": {
       "post": {
-        "description": "Принять приглашение в организацию — создаёт аккаунт",
+        "description": "Принять приглашение в организацию — создаёт аккаунт; ссылка пришла письмом, поэтому почта считается подтверждённой. Вход — без «Запомнить меня».",
         "requestBody": {
           "content": {
             "application/json": {
@@ -4646,7 +6215,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuthResponse"
+                  "$ref": "#/components/schemas/SessionResponse"
                 }
               }
             },
@@ -4671,7 +6240,7 @@
     },
     "/invite/{code}": {
       "get": {
-        "description": "Публичная информация о приглашении (орг + роль) — для экрана принятия.",
+        "description": "Публичная информация о приглашении (центр + роль + МАСКА почты ``a***@x.uz``) — для экрана принятия. Заменённое/отозванное — 410 ``link_revoked``.",
         "parameters": [
           {
             "in": "path",
@@ -4815,7 +6384,7 @@
         ]
       },
       "post": {
-        "description": "Создать группу в рамках полномочий текущего сотрудника.",
+        "description": "Создать группу в рамках полномочий текущего сотрудника.\n\nMoney-1 B2: ``price`` — цена группы «с самого начала» (первая цена); только владелец / администратор с доступом к деньгам, иначе 403 ``MONEY_RIGHT_REQUIRED`` и ничего не записано\n(LESSONS 99: поле, которое задаёт начисление, — деньги).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -4861,7 +6430,7 @@
     },
     "/org/groups/{group_id}": {
       "put": {
-        "description": "Обновить группу",
+        "description": "Обновить группу.  Тип занятий (``lesson_type``) задаёт ставку преподавателя — его меняет только владелец или администратор с правом на деньги (иначе 403 ``MONEY_RIGHT_REQUIRED``, ничего не записано).",
         "parameters": [
           {
             "in": "path",
@@ -5196,7 +6765,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StartAttendanceRequest"
+                "$ref": "#/components/schemas/ReconcileRequestB"
               }
             }
           },
@@ -5237,7 +6806,7 @@
     },
     "/org/groups/{group_id}/attendance/reconcile/cancel": {
       "post": {
-        "description": "Cancel a missed occurrence with a mandatory reason and audit trail.",
+        "description": "Cancel a missed occurrence with a mandatory reason and audit trail.  ``?dry_run=true``: the same road with the same refusals (the closed month included), rolled back - the answer says what the\ncancellation does to money (``money_effects.run_with_effects``, like every action that moves it).",
         "parameters": [
           {
             "in": "path",
@@ -5246,6 +6815,18 @@
             "schema": {
               "title": "Group Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "только последствия для денег («Урока не было»: перерасчёт ученикам, зарплата преподавателя); ничего не записывается и не отправляется",
+            "in": "query",
+            "name": "dry_run",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "только последствия для денег («Урока не было»: перерасчёт ученикам, зарплата преподавателя); ничего не записывается и не отправляется",
+              "title": "Dry Run",
+              "type": "boolean"
             }
           }
         ],
@@ -5351,7 +6932,7 @@
     },
     "/org/groups/{group_id}/lesson-teacher": {
       "put": {
-        "description": "Назначить или снять замену преподавателя на один урок (owner/admin).",
+        "description": "Назначить или снять замену преподавателя на один урок (owner/admin); для проведённого урока — только с правом оплат.",
         "parameters": [
           {
             "in": "path",
@@ -5511,7 +7092,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GroupResponseB"
+                  "$ref": "#/components/schemas/GroupRestoredB"
                 }
               }
             },
@@ -5662,7 +7243,7 @@
         ]
       },
       "post": {
-        "description": "Создать приглашение (owner/admin → admin/teacher)",
+        "description": "Создать приглашение (owner/admin → admin/teacher): ссылка уходит ПИСЬМОМ на почту приглашённого, в фоне (ответ не ждёт SMTP). Ответ — без кода и без ссылки:\n``{id, email, expires_at, mail_status}`` (the whole address: the centre typed it and must see a typo); исход письма — ``mail_status`` в списке приглашений.\nThe limits of letters live in ``Invites._throttle``.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -5678,7 +7259,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvitationOut"
+                  "$ref": "#/components/schemas/InvitationSentOut"
                 }
               }
             },
@@ -5870,7 +7451,7 @@
     },
     "/org/members/{member_id}/removal-impact": {
       "get": {
-        "description": "Что мешает удалить сотрудника: группы, начатые уроки, замены, пропущенные уроки.",
+        "description": "Что мешает удалить сотрудника (или сменить ему роль с преподавателя): группы, начатые уроки, замены, пропущенные уроки.",
         "parameters": [
           {
             "in": "path",
@@ -5878,6 +7459,22 @@
             "required": true,
             "schema": {
               "title": "Member Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "remove | role_change (a teacher becomes an administrator: the archived groups count too)",
+            "in": "query",
+            "name": "intent",
+            "required": false,
+            "schema": {
+              "default": "remove",
+              "description": "remove | role_change (a teacher becomes an administrator: the archived groups count too)",
+              "enum": [
+                "remove",
+                "role_change"
+              ],
+              "title": "Intent",
               "type": "string"
             }
           }
@@ -6024,7 +7621,7 @@
     },
     "/org/schedule/lessons": {
       "post": {
-        "description": "Создать/добавить урок в расписание",
+        "description": "Создать/добавить урок в расписание.  ``dryRun`` — проба: всё выполняется до последней строки и откатывается, ответ несёт блок ``newLessons`` (LEDGER-FREEZE В4).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6225,7 +7822,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StudentCreateRequest"
+                "$ref": "#/components/schemas/StudentCreateRequestB"
               }
             }
           },
@@ -6259,6 +7856,66 @@
           }
         ],
         "summary": "Create Student",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/org/students/matches": {
+      "get": {
+        "description": "The students of the centre that carry the typed name (and the phone): the page «Новый ученик» asks it before creating (SPEC 17.1).",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "full_name",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 210,
+              "title": "Full Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "phone",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 30,
+              "title": "Phone",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentMatchesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Student Matches",
         "tags": [
           "Authentication"
         ]
@@ -6525,7 +8182,7 @@
       "status": 404
     },
     "LESSON_OUTSIDE_WINDOW": {
-      "message": "Урок вне окна незакрытых уроков",
+      "message": "Урок вне окна уроков без отметки",
       "model": "OpsErrorResponse",
       "status": 422
     },
@@ -6535,7 +8192,7 @@
       "status": 409
     },
     "LESSON_TOO_OLD": {
-      "message": "Урок старше 7 дней — его закрывает администратор или владелец",
+      "message": "Урок старше 7 дн. — его закрывает администратор или владелец.",
       "model": "OpsErrorResponse",
       "status": 403
     },
@@ -6550,7 +8207,7 @@
       "status": 404
     },
     "MONEY_RIGHT_REQUIRED": {
-      "message": "Это действие меняет деньги: его выполняет владелец или администратор, которому владелец разрешил оплаты",
+      "message": "Это действие меняет деньги: его выполняет владелец или администратор с доступом к деньгам",
       "model": "OpsErrorResponse",
       "status": 403
     },
@@ -6560,7 +8217,7 @@
       "status": 422
     },
     "NOBODY_CAME": {
-      "message": "Никто не пришёл. Если завершить, урок будет считаться проведённым и оплачен преподавателю",
+      "message": "Никто не пришёл. Если завершить, урок будет считаться проведённым: он засчитывается ученикам (у учеников с пакетом из пакета спишется 1 урок) и войдёт в зарплату преподавателя",
       "model": "OpsErrorResponse",
       "status": 409
     },
@@ -6595,7 +8252,7 @@
       "status": 403
     },
     "PERIOD_CLOSED": {
-      "message": "Месяц преподавателя закрыт: ведомость сохранена после его конца. Владелец или администратор с правом оплат сначала переоткрывает месяц",
+      "message": "Месяц закрыт (зарплата сохранена). Чтобы изменить урок, переоткройте месяц (это делает владелец или администратор с доступом к деньгам)",
       "model": "OpsErrorResponse",
       "status": 409
     },
@@ -6605,22 +8262,22 @@
       "status": 422
     },
     "RESTORE_BEFORE_START": {
-      "message": "Этот урок был раньше начала учёта центра: вернуть его на разбор нельзя",
+      "message": "Этот урок был раньше начала учёта центра: вернуть его на отметку нельзя",
       "model": "OpsErrorResponse",
       "status": 409
     },
     "REVISION_REQUIRED": {
-      "message": "Обновите страницу и повторите: нужна текущая версия ведомости",
+      "message": "Обновите страницу и повторите: данные месяца устарели",
       "model": "OpsErrorResponse",
       "status": 422
     },
     "SHEET_CHANGED": {
-      "message": "Ведомость уже изменили. Обновите страницу и проверьте, нужно ли переоткрывать месяц",
+      "message": "Зарплату за месяц уже изменили. Обновите страницу и проверьте, нужно ли переоткрывать месяц",
       "model": "OpsErrorResponse",
       "status": 409
     },
     "SHEET_NOT_FOUND": {
-      "message": "Ведомости за этот месяц нет: переоткрывать нечего",
+      "message": "Зарплата за этот месяц не сохранена: переоткрывать нечего",
       "model": "OpsErrorResponse",
       "status": 404
     },
@@ -6633,6 +8290,11 @@
       "message": "Используйте «В архив» / «Вернуть из архива» у группы",
       "model": "OpsErrorResponse",
       "status": 422
+    },
+    "STUDENT_NAME_MATCH": {
+      "message": "В центре уже есть ученик с таким именем. Откройте его карточку или подтвердите, что это другой ученик",
+      "model": "StudentNameMatchDetail",
+      "status": 409
     },
     "TARGET_NOT_TEACHER": {
       "message": "Выберите преподавателя центра",
