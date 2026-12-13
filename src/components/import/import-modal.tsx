@@ -15,15 +15,16 @@ import { Modal } from "@/components/ui/modal";
 import { Notice } from "@/components/ui/notice";
 import { saveBlobAs } from "@/lib/download";
 import {
-  QUESTIONS_CHANGED, buildDecisions, fileIssues, holdsCard, pruneAnswers, pruneOverrides, questionsRefusal, unansweredQuestions,
-  type LocalAnswer, type LocalAnswers, type RowOverrides,
-} from "@/lib/import-questions";
+  QUESTIONS_PENDING, applyAction, buildDecisions, fileIssues, firstRequired, pruneByOptions, putAnswer, questionsRefusal, requiredRows, undoAction,
+  type ImportAnswers, type ImportGroup,
+} from "@/lib/import-check";
 import {
-  FoldedLine, PresumedFold, QUESTIONS_LEFT, QUESTIONS_NEXT, QuestionsSection, RECALC_RETRY, WARNINGS_FOLDED,
-} from "@/components/import/import-questions";
-import { RECALC_FAILED, RECALC_DELAY_MS, useImportRecount } from "@/lib/use-import-recount";
+  COUNTING_REASON, COUNT_RETRY, FoldedLine, MATCHES_LEFT, MATCHES_NEXT, MatchesSection, WARNINGS_FOLDED,
+  type AppliedAction,
+} from "@/components/import/import-matches";
+import { COUNT_DELAY_MS, COUNT_FAILED, useImportCheck } from "@/lib/use-import-check";
 import { askConfirm } from "@/lib/confirm-dialog";
-import type { ImportQuestion } from "@/lib/ops-b-types";
+import type { ImportReviewRow, ImportSituationAction } from "@/lib/ops-b-types";
 import {
   IMPORT_REPORT_BUTTON,
   IMPORT_REPORT_FILENAME,
@@ -63,18 +64,17 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const [recheck, setRecheck] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
-  const reviewRef = useRef<HTMLDivElement>(null);
-  // ALGO-80 step 4: the answers of the person (the server counts the plan again with them), the rows switched to «another student», the cards opened by «Изменить»
-  const [answers, setAnswers] = useState<LocalAnswers>({});
-  const [overrides, setOverrides] = useState<RowOverrides>({});
-  const [editing, setEditing] = useState<ReadonlySet<string>>(new Set());
-  /** The cards answered anew whose count the server has not answered yet: they stay open (the `answered` they carry is the old one). */
-  const [dirty, setDirty] = useState<ReadonlySet<string>>(new Set());
-  /** The write (or a re-count) found the data of the centre changed: ONE line over the questions until the next answer. */
+  // ALGO-80 step 5: the answers of the person by row (the server counts the plan again with them), the rows opened by «Изменить», the rows answered whose count has not come yet
+  const [answers, setAnswers] = useState<ImportAnswers>({});
+  const [editing, setEditing] = useState<ReadonlySet<number>>(new Set());
+  const [dirty, setDirty] = useState<ReadonlySet<number>>(new Set());
+  /** The last ready action of a group («Для всех N»): ONE line over its rows with «Отменить» until the person answers anything else. */
+  const [applied, setApplied] = useState<AppliedAction | null>(null);
+  /** The write (or a count) found the data of the centre changed, or an answer unfit: ONE line over the list until the next answer. */
   const [changedLine, setChangedLine] = useState<string | null>(null);
-  /** The card kept open after its answer (a note under it, the switches, the rows): it folds when the person answers another question or goes on. */
-  const [held, setHeld] = useState<string | null>(null);
-  const recount = useImportRecount((res) => {
+  /** «К следующему»: the row to bring into view (a new object = a new request). */
+  const [jump, setJump] = useState<{ row: number } | null>(null);
+  const check = useImportCheck((res) => {
     const refusal = adopt(res, "preview");
     if (refusal) setChangedLine(refusal.message);
   });
@@ -84,17 +84,17 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
 
   useEffect(() => {
     if (open) {
-      recount.stop();
+      check.stop();
       setStep("upload"); setFile(null); setBusy(false); setError(null);
       setPreview(null); setResult(null); setDragging(false); setRecheck(false);
-      setAnswers({}); setOverrides({}); setEditing(new Set()); setDirty(new Set()); setChangedLine(null); setHeld(null);
+      setAnswers({}); setEditing(new Set()); setDirty(new Set()); setApplied(null); setChangedLine(null); setJump(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the window resets when it opens
   }, [open]);
 
   const errorCount = preview ? fileIssues(preview.issues).filter((i) => i.level === "error").length : 0;
-  const unanswered = preview?.ok ? unansweredQuestions(preview.questions).length : 0;
-  const hasAnswers = Object.keys(answers).length > 0 || Object.keys(overrides).length > 0;
+  const unanswered = preview?.ok ? requiredRows(preview.review).length : 0;
+  const hasAnswers = Object.keys(answers).length > 0;
 
   /** Crosses, the backdrop, Esc and the buttons all come here: answers that are not written are not lost silently (SPEC 22.2). */
   const requestClose = async () => {
@@ -116,10 +116,10 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     }
   };
 
-  /** Another file is another plan: its answers, the rows switched to «another student» and the plan of the old file go. */
+  /** Another file is another plan: its answers and the plan of the old file go. */
   const resetAnswers = () => {
-    recount.stop();
-    setPreview(null); setAnswers({}); setOverrides({}); setEditing(new Set()); setDirty(new Set()); setChangedLine(null); setHeld(null);
+    check.stop();
+    setPreview(null); setAnswers({}); setEditing(new Set()); setDirty(new Set()); setApplied(null); setChangedLine(null); setJump(null);
   };
 
   const pickFile = (f: File | null) => {
@@ -141,71 +141,79 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   };
 
   /**
-   * A new state of the server (a re-count or a refused write): its questions, the rows «counted as the same», the counters and the lists replace the old ones; an answer to a question that is
-   * gone is dropped.  A re-count is taken WHOLE (its warnings too: they depend on the answers); the refusal of a write carries no lists of its own, so the warnings of the plan stand until the count that follows.
+   * A new state of the server (a count or a refused write): its list, its groups, the counters and the lists replace the old ones.  A count is taken WHOLE (its warnings too: they depend on the answers); the refusal of a write carries no lists of its own, so the warnings of the plan stand until the count that follows, and the answers whose options are still the same stay.
    */
   const adopt = (res: ImportPreviewResult | ImportCommitResult, from: "preview" | "commit") => {
     const refusal = questionsRefusal(res.issues);
     setDirty(new Set());
-    setAnswers((a) => pruneAnswers(res.questions ?? [], a));
-    setOverrides((o) => pruneOverrides(res.presumed, o));
-    if (!refusal) { setPreview(res as ImportPreviewResult); return refusal; }
-    // the refusal of the questions is not a defect of the file
+    if (!refusal) {
+      // the answers are the person's: what the server shows as chosen never overwrites them
+      setPreview(res as ImportPreviewResult);
+      return refusal;
+    }
+    setAnswers((a) => pruneByOptions(res.review ?? [], a));
+    // the refusal of the answers is not a defect of the file
     setPreview((p) => (p ? {
       ...p, ...(from === "preview" ? (res as ImportPreviewResult) : {}),
       ok: !fileIssues(res.issues).some((issue) => issue.level === "error"),
       counts: res.counts, skipped: res.skipped ?? p.skipped,
-      questions: res.questions, presumed: res.presumed, presumed_texts: res.presumed_texts, plan_token: res.plan_token,
+      review: res.review, situations: res.situations, plan_token: res.plan_token,
       issues: from === "preview" ? res.issues : p.issues,
     } : p));
     return refusal;
   };
 
   /** The count for the state that the person has just made (passed in: a redraw has not happened yet). */
-  const recalc = (delay: number, next: { preview?: ImportPreviewResult; answers?: LocalAnswers; overrides?: RowOverrides } = {}) => {
-    const p = next.preview ?? preview;
-    if (!file || !p) return;
-    recount.start({ file, planToken: p.plan_token, questions: p.questions ?? [], answers: next.answers ?? answers, overrides: next.overrides ?? overrides }, delay);
+  const recount = (delay: number, next: { planToken?: string; answers?: ImportAnswers } = {}) => {
+    if (!file || !preview) return;
+    check.start({ file, planToken: next.planToken ?? preview.plan_token, answers: next.answers ?? answers }, delay);
   };
 
-  const answer = (question: ImportQuestion, next: LocalAnswer) => {
-    const nextAnswers = { ...answers, [question.id]: next };
-    setAnswers(nextAnswers);
-    setEditing((e) => { const n = new Set(e); n.delete(question.id); return n; });
-    setDirty((d) => new Set(d).add(question.id));
-    setHeld(holdsCard(question, next) ? question.id : null);
+  /** An answer of the person to a row: it replaces the old one, the rest of the list waits for the count of the server. */
+  const answerRow = (row: number, part: { who?: string | null; second_group?: string | null }) => {
+    const next = putAnswer(answers, row, part);
+    setAnswers(next);
+    setEditing((e) => { const n = new Set(e); n.delete(row); return n; });
+    setDirty((d) => new Set(d).add(row));
+    setApplied(null);
     setChangedLine(null);
-    recalc(RECALC_DELAY_MS, { answers: nextAnswers });
+    recount(COUNT_DELAY_MS, { answers: next });
   };
-  const edit = (id: string) => setEditing((e) => new Set(e).add(id));
-  const toggleOverride = (row: number, other: boolean) => {
-    setHeld(null);
-    const nextOverrides = { ...overrides };
-    if (other) nextOverrides[row] = "other"; else delete nextOverrides[row];
-    setOverrides(nextOverrides);
+  const answerWho = (row: number, key: string) => answerRow(row, { who: key, second_group: null });
+  const answerSecond = (row: ImportReviewRow, key: string) => answerRow(row.row, { second_group: key });
+  const edit = (row: number) => setEditing((e) => new Set(e).add(row));
+
+  /** «Для всех N»: the ready map of the server goes in as it is; the former answers of those rows wait behind «Отменить». */
+  const applyGroupAction = (group: ImportGroup, action: ImportSituationAction) => {
+    const done = applyAction(answers, action);
+    setAnswers(done.answers);
+    setApplied({ situation: group.key, label: action.label, former: done.former });
+    setDirty((d) => new Set([...d, ...Object.keys(action.answers).map(Number)]));
     setChangedLine(null);
-    recalc(RECALC_DELAY_MS, { overrides: nextOverrides });
+    recount(COUNT_DELAY_MS, { answers: done.answers });
   };
-  /** «К следующему вопросу»: the first card still waiting for an answer comes into view and its first option has the focus. */
-  const goToNext = () => {
-    setHeld(null);
-    // after the card kept open has folded
-    requestAnimationFrame(() => {
-      const card = reviewRef.current?.querySelector<HTMLElement>('[data-testid="import-question"][data-answered="false"]');
-      if (!card) return;
-      card.scrollIntoView?.({ block: "center", behavior: "smooth" });
-      card.querySelector<HTMLElement>("input, button")?.focus({ preventScroll: true });
-    });
+  const undoGroupAction = () => {
+    if (!applied) return;
+    const back = undoAction(answers, applied.former);
+    setAnswers(back);
+    setDirty((d) => new Set([...d, ...Object.keys(applied.former).map(Number)]));
+    setApplied(null);
+    recount(COUNT_DELAY_MS, { answers: back });
+  };
+  /** «К следующему»: the first row still waiting for an answer comes into view and its first control has the focus. */
+  const goToNext = (review: ImportReviewRow[] | undefined = preview?.review) => {
+    const row = firstRequired(review);
+    if (row) setJump({ row: row.row });
   };
 
   const runPreview = async () => {
     if (!file) return;
-    recount.stop();
+    check.stop();
     setBusy(true); setError(null);
-    setEditing(new Set()); setDirty(new Set()); setChangedLine(null); setHeld(null);
+    setEditing(new Set()); setDirty(new Set()); setApplied(null); setChangedLine(null);
     try {
       // «Назад» → «Далее» with the same file: the answers given go in this first preview (another file has none: `resetAnswers`)
-      const again = preview && hasAnswers ? buildDecisions(preview.plan_token, preview.questions ?? [], answers, overrides) : undefined;
+      const again = preview && hasAnswers ? buildDecisions(preview.plan_token, answers) : undefined;
       const pv = await orgApi.importPreview(file, again);
       adopt(pv, "preview");
       if (!preview) setPreview(pv);
@@ -220,20 +228,23 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
 
   const runCommit = async () => {
     if (!file || !preview) return;
-    recount.stop();
+    check.stop();
     setBusy(true); setError(null);
     try {
-      const res = await orgApi.importCommit(file, buildDecisions(preview.plan_token, preview.questions ?? [], answers, overrides));
+      const res = await orgApi.importCommit(file, buildDecisions(preview.plan_token, answers));
       if (res.ok) {
         // the server has written: always «Готово» (SPEC 22.1)
         setResult(res);
         setStep("done");
         onImported?.();
       } else if (questionsRefusal(res.issues)) {
-        // QUESTIONS_PENDING / QUESTIONS_CHANGED: nothing was written; the person stays here with the questions of the server and answers again (the count starts from what the server just said)
+        // QUESTIONS_PENDING / QUESTIONS_CHANGED / QUESTIONS_INVALID: nothing was written; the person stays here with the list of the server and answers again (the count starts from what the server just said)
         const refusal = adopt(res, "commit");
         setChangedLine(refusal ? refusal.message : null);
-        recalc(0, { preview: { ...preview, plan_token: res.plan_token, questions: res.questions }, answers: pruneAnswers(res.questions ?? [], answers), overrides: pruneOverrides(res.presumed, overrides) });
+        setApplied(null);
+        const kept = pruneByOptions(res.review ?? [], answers);
+        recount(0, { planToken: res.plan_token, answers: kept });
+        if (refusal?.code === QUESTIONS_PENDING) goToNext(res.review);
       } else {
         // Data changed between preview and commit — show the fresh issues.
         setResult(res);
@@ -267,10 +278,13 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             {step === "review" && preview && errorCount > 0 && (
               <span data-testid="import-error-count">{errorCount} {pluralRu(errorCount, ["ошибка", "ошибки", "ошибок"])}</span>
             )}
+            {step === "review" && check.counting && (
+              <span data-testid="import-counting" role="status" className="block">{COUNTING_REASON}</span>
+            )}
             {step === "review" && unanswered > 0 && (
-              <div data-testid="import-left" className="flex flex-col items-start">
-                <span role="status">{QUESTIONS_LEFT}: {unanswered}</span>
-                <Button type="button" variant="ghost" size="md" className="-ml-3 min-h-11 max-md:min-h-11 text-primary-700" onClick={goToNext}>{QUESTIONS_NEXT}</Button>
+              <div data-testid="import-left" className="flex flex-wrap items-center gap-x-1">
+                <span role="status">{MATCHES_LEFT}: {unanswered}</span>
+                <Button type="button" variant="ghost" size="md" className="-ml-3 min-h-11 max-md:min-h-11 text-primary-700" onClick={() => goToNext()}>{MATCHES_NEXT}</Button>
               </div>
             )}
           </div>
@@ -290,12 +304,12 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             )}
             {step === "review" && (
               <>
-                <Button onClick={() => { recount.stop(); setStep("upload"); setError(null); }} disabled={busy} variant="ghost" size="md">
+                <Button onClick={() => { check.stop(); setStep("upload"); setError(null); }} disabled={busy} variant="ghost" size="md">
                   <ArrowLeft className="w-4 h-4" /> Назад
                 </Button>
                 <Button
                   onClick={runCommit}
-                  disabled={!preview?.ok || busy || recount.recalcing || recount.error !== null || unanswered > 0}
+                  disabled={!preview?.ok || busy || check.counting || check.error !== null || unanswered > 0}
                   variant="primary" size="md"
                 >
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
@@ -325,17 +339,11 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             />
           )}
           {step === "review" && preview && (
-            <div
-              ref={reviewRef}
-              // a click anywhere outside the card kept open lets it fold (after the click, never under the press: a card that folds at the press moves the next one away)
-              onClick={(event) => { if (held && !(event.target as Element).closest?.(`[data-question-id="${held}"]`)) setHeld(null); }}
-            >
-              <ReviewStep
-                preview={preview}
-                recheck={recheck}
-                ui={{ answers, editing: new Set([...editing, ...dirty]), held, overrides, recalcing: recount.recalcing, recalcError: recount.error, changedLine, locked: busy, onAnswer: answer, onEdit: edit, onToggleOverride: toggleOverride, onRetry: recount.retry }}
-              />
-            </div>
+            <ReviewStep
+              preview={preview}
+              recheck={recheck}
+              ui={{ answers, editing, dirty, applied, jump, counting: check.counting, countError: check.error, changedLine, locked: busy, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry }}
+            />
           )}
           {step === "done" && result && (
             <DoneStep result={result} />
@@ -507,7 +515,7 @@ export function ReasonList({ title, skipped }: { title: string; skipped: ImportS
 
 const WARNINGS_SHOWN = 5;
 /** The fourth counter while rows wait for an answer: the number is the server's `students_pending` (T1b). */
-const PENDING_COUNTER = "Ждут решения";
+const PENDING_COUNTER = "Нужен ответ";
 
 /** The warnings of the server in ONE yellow notice: the texts as the server wrote them; the same text of several rows is one line («… · строки 3, 4, 5»); «Строка n:» only before a text of ONE row; row 0 = the group or the file. */
 function Warnings({ warnings }: { warnings: ImportPreviewResult["issues"] }) {
@@ -528,20 +536,23 @@ function Warnings({ warnings }: { warnings: ImportPreviewResult["issues"] }) {
   );
 }
 
-/** What the step «Проверка» needs besides the answer of the server: the answers given and the handlers (absent: no questions are drawn). */
+/** What the step «Проверка» needs besides the answer of the server: the answers given and the handlers (absent: no list is drawn). */
 export interface ReviewUi {
-  answers: LocalAnswers;
-  editing: ReadonlySet<string>;
-  held: string | null;
-  overrides: RowOverrides;
-  recalcing: boolean;
-  recalcError: string | null;
+  answers: ImportAnswers;
+  editing: ReadonlySet<number>;
+  dirty: ReadonlySet<number>;
+  applied: AppliedAction | null;
+  jump: { row: number } | null;
+  counting: boolean;
+  countError: string | null;
   changedLine: string | null;
   /** The write is on its way: the answers cannot change any more (an answer given after the press would stay unaccounted). */
   locked: boolean;
-  onAnswer: (question: ImportQuestion, next: LocalAnswer) => void;
-  onEdit: (id: string) => void;
-  onToggleOverride: (row: number, other: boolean) => void;
+  onWho: (row: number, key: string) => void;
+  onSecond: (row: ImportReviewRow, key: string) => void;
+  onEdit: (row: number) => void;
+  onAction: (group: ImportGroup, action: ImportSituationAction) => void;
+  onUndo: () => void;
   onRetry: () => void;
 }
 
@@ -561,12 +572,12 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
   }
   const openingsIgnored = warnings.some((issue) => issue.code === "OPENINGS_IGNORED");
   const openings = openingsIgnored ? "" : importOpeningsReview(c.openings);
-  const questions = preview.questions ?? [];
-  const waiting = unansweredQuestions(questions).length > 0;
+  const review = preview.review ?? [];
+  const waiting = requiredRows(review).length > 0;
   const warningLines = importWarningLines(warnings).length;
   return (
     <div className="space-y-4">
-      <div aria-busy={ui?.recalcing || undefined} className={ui?.recalcing ? "opacity-70 transition-opacity" : "transition-opacity"}>
+      <div aria-busy={ui?.counting || undefined} className={ui?.counting ? "opacity-70 transition-opacity" : "transition-opacity"}>
         <Counters items={[
           { value: c.students_enrolled, label: "Будет добавлено" },
           { value: c.students_unchanged, label: "Уже в группах" },
@@ -575,19 +586,29 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
         ]} />
       </div>
       {openings && <p data-testid="import-openings" className="text-xs leading-5 text-slate-600">{openings}</p>}
-      {ui?.recalcError && (
-        <Notice variant="error" compact testId="import-recalc-error" action={<Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" onClick={ui.onRetry}>{RECALC_RETRY}</Button>}>
-          {RECALC_FAILED}
+      {ui?.countError && (
+        <Notice variant="error" compact testId="import-recalc-error" action={<Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" onClick={ui.onRetry}>{COUNT_RETRY}</Button>}>
+          {COUNT_FAILED}
         </Notice>
       )}
       {ui?.changedLine && <Notice variant="info" compact testId="import-changed">{ui.changedLine}</Notice>}
       {ui && (
         // while the write is on its way nothing of the answers can change (SPEC 22.3)
         <fieldset disabled={ui.locked} className="m-0 min-w-0 space-y-4 border-0 p-0">
-          <QuestionsSection questions={questions} answers={ui.answers} editing={ui.editing} held={ui.held} onAnswer={ui.onAnswer} onEdit={ui.onEdit} />
-          {(preview.presumed?.length ?? 0) > 0 && preview.presumed_texts && (
-            <PresumedFold presumed={preview.presumed ?? []} texts={preview.presumed_texts} overrides={ui.overrides} onToggle={ui.onToggleOverride} />
-          )}
+          <MatchesSection
+            review={review}
+            situations={preview.situations}
+            answers={ui.answers}
+            editing={ui.editing}
+            dirty={ui.dirty}
+            applied={ui.applied}
+            jump={ui.jump}
+            onWho={ui.onWho}
+            onSecond={ui.onSecond}
+            onEdit={ui.onEdit}
+            onAction={ui.onAction}
+            onUndo={ui.onUndo}
+          />
         </fieldset>
       )}
       {waiting && warningLines > 0

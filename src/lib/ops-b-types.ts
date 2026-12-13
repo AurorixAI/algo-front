@@ -375,56 +375,41 @@ export interface ImportCountsB {
   students_pending?: number;
 }
 
-/** One line of the comparison of a question: «В файле» / «В центре» + the sentence of the server. */
-export interface ImportQuestionCompareLine { label: string; text: string }
-
-export interface ImportQuestionOption {
-  key: string;
-  label: string;
-  hint?: string;
-  /** `file_pair`: how the rows fall into students when this option is chosen. */
-  partition?: number[][] | null;
-}
-
-/** The step after the first answer (the student is in other groups: add him to this one too?). */
-export interface ImportQuestionSecondStep { after: string[]; question: string; options: ImportQuestionOption[] }
-
-/** `file_pair` of three rows or more: the first row is student 1, every next row says «the same as the row N» or «another student». */
-export interface ImportQuestionRowChoice {
-  row: number;
-  label: string;
-  options: Array<ImportQuestionOption & { joins_row?: number | null }>;
-}
-
-/** A row of a bulk question (`second_group_bulk`, `identity_bulk`). */
-export interface ImportQuestionItem { row: number; full_name: string; from_groups: string[]; to_group: string }
+/** One line of the comparison of a row: «В файле» / «В центре» + the sentence of the server (`similar[]` of `ImportReviewRow`). */
+export interface ImportReviewSimilar { label: string; text: string }
+export interface ImportReviewOption { key: string; label: string; hint?: string }
+/** The second choice of the SAME row (the student already goes to other groups: add him to the group of the row too). */
+export interface ImportReviewSecond { question: string; options: Array<{ key: string; label: string }>; chosen: string | null }
 
 /**
- * ALGO-80 step 4 (the frozen contract, `ImportPreviewResponseB.questions`): a question the person must answer before the commit.
- * The keys of `result_lines` / `note_lines` / `summary` are the ANSWER: the key of the option, and `{option}:{second step}` after a second step.
+ * ALGO-80 step 5 (SPEC 30, 34.9; the frozen contract `ReviewRow`): one row of the list «Проверьте совпадения».  Every text is the server's.
+ * `view`: `compare` (who he is is not confirmed: the comparison, the options, the second choice inside) or `short` (the person is confirmed, only the second group is asked).
+ * `required`: the row still needs an answer; `chosen_by`: `default` (put by the server), `answer` (the person) or null; `summary`: the folded line of an answered row; `result`: what happens to the row now.
  */
-export interface ImportQuestion {
-  id: string;
-  kind: "identity" | "identity_bulk" | "second_group_bulk" | "file_pair" | string;
-  rows: number[];
-  title: string;
-  subtitle?: string;
+export interface ImportReviewRow {
+  row: number;
+  full_name: string;
+  group: string;
+  file_line: string;
+  view: "compare" | "short";
+  similar: ImportReviewSimilar[];
   question: string;
-  compare?: ImportQuestionCompareLine[];
-  options: ImportQuestionOption[];
-  second_steps?: ImportQuestionSecondStep[];
-  row_choices?: ImportQuestionRowChoice[];
-  items?: ImportQuestionItem[];
-  result_lines?: Record<string, string>;
-  note_lines?: Record<string, string>;
-  summary?: Record<string, string>;
-  state_text?: string;
-  answered?: boolean;
+  options: ImportReviewOption[];
+  chosen: string | null;
+  chosen_by: "default" | "answer" | null;
+  second: ImportReviewSecond | null;
+  required: boolean;
+  situation: string;
+  situation_title: string;
+  summary: string;
+  result: string;
 }
 
-/** A row «counted as the same student» without a question (the student is already in the group of the row; a phone is missing on a side). */
-export interface ImportPresumed { row: number; full_name: string; group: string; student_id: string; state_text?: string }
-export interface ImportPresumedTexts { title: string; caption: string; note: string }
+/** The answer of the person to ONE row (`who`: a key of `options`; `second_group`: a key of `second.options`). */
+export interface ImportReviewAnswer { who: string | null; second_group: string | null }
+/** A ready action of a group of rows («Для всех N»): the answers by row; the screen only puts them in. */
+export interface ImportSituationAction { label: string; scope_text: string; answers: Record<string, ImportReviewAnswer> }
+export interface ImportSituation { key: string; title: string; note: string; count: number; actions: ImportSituationAction[] }
 
 /** W1 F3 (S5): the answer of «Вернуть урок». */
 export interface RestoreLessonResult {

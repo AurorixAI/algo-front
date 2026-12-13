@@ -156,9 +156,8 @@ import type {
   HandoverResult,
   ImportCountsB,
   ImportIssueB,
-  ImportPresumed,
-  ImportPresumedTexts,
-  ImportQuestion,
+  ImportReviewRow,
+  ImportSituation,
   ImportSkipped,
   InvitationRow,
   InvitationSent,
@@ -2305,10 +2304,9 @@ export interface ImportPreviewResult {
   teachers_preview: Array<{ name: string; email: string; role: string; action: string }>;
   groups_preview: Array<{ name: string; class_level: number | null; teacher_email: string; action: string }>;
   students_preview: Array<{ name: string; class_level: number; phone: string | null; group: string; action: string }>;
-  /** ALGO-80 step 4 (the frozen contract): the questions of the plan, the rows «counted as the same» and the token of the plan the answers belong to. */
-  questions?: ImportQuestion[];
-  presumed?: ImportPresumed[];
-  presumed_texts?: ImportPresumedTexts | null;
+  /** ALGO-80 step 5 (the frozen contract): the list «Проверьте совпадения», its groups and the token of the plan the answers belong to. */
+  review?: ImportReviewRow[];
+  situations?: ImportSituation[];
   plan_token?: string;
 }
 
@@ -2327,9 +2325,8 @@ export interface ImportCommitResult {
   skipped?: ImportSkipped[];
   /** LOGIC-B (O9): the groups this import created (there is no roll-back: the list is the way back). */
   created_groups?: Array<{ id: string; name: string }>;
-  questions?: ImportQuestion[];
-  presumed?: ImportPresumed[];
-  presumed_texts?: ImportPresumedTexts | null;
+  review?: ImportReviewRow[];
+  situations?: ImportSituation[];
   plan_token?: string;
 }
 
