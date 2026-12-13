@@ -87,7 +87,7 @@ export async function seedPhoneDemo(base, log = console.log) {
 
   const phone = () => `+99890${String(Math.floor(1_000_000 + Math.random() * 8_999_999))}`;
   const student = async (last, first) => {
-    const s = await owner.post("/auth/org/students", { first_name: first, last_name: last, class_level: 7, student_phone: phone() });
+    const s = await owner.post("/auth/org/students", { first_name: first, last_name: last, class_level: 7, student_phone: phone(), confirm_other: true });   // not a test of the question about a name that matches (ALGO-80)
     return s;
   };
   const enrol = async (g, s, payFrom, mode) => owner.post(`/auth/org/groups/${g.id}/students/${s.id}`, payFrom ? { pay_from: payFrom } : {}, mode ? { mode } : undefined);
