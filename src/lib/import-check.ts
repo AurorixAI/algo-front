@@ -108,11 +108,28 @@ export interface ImportGroup { key: string; title: string; note: string; count: 
 
 /** SPEC 39.4: a mass action is a saving only when its ready map covers this many rows and more. */
 export const MASS_MIN_ROWS = 3;
-export const massActions = (actions: ImportSituationAction[]): ImportSituationAction[] => actions.filter((action) => Object.keys(action.answers).length >= MASS_MIN_ROWS);
+
+/** What a row would show with this answer of the map: the part the map names, the rest is what the server put (its default or its answer). */
+const effective = (row: ImportReviewRow, answer: ImportReviewAnswer | undefined): string => `${answer?.who ?? row.chosen ?? ""}|${answer?.second_group ?? row.second?.chosen ?? ""}`;
+
+/**
+ * SPEC 41.3: a ready action stands over its group only when it saves presses AND does something: its map covers MASS_MIN_ROWS rows and more, and applying it changes the answer of at least one row
+ * (the map is not already contained in the answers on the screen, with the defaults of the server).  One rule for every action - no case by the key of a situation.
+ */
+export function massActions(actions: ImportSituationAction[], review: ImportReviewRow[] = [], answers: ImportAnswers = {}): ImportSituationAction[] {
+  return actions.filter((action) => {
+    const rows = Object.entries(action.answers);
+    if (rows.length < MASS_MIN_ROWS) return false;
+    return rows.some(([key, wanted]) => {
+      const row = review.find((one) => keyOf(one.row) === key);
+      return !row || effective(row, wanted) !== effective(row, answers[key]);
+    });
+  });
+}
 
 /** The groups of the list in the order of the server; a row whose situation the server did not name goes to a group of its own title. */
-export function groupRows(review: ImportReviewRow[], situations: ImportSituation[] | undefined): ImportGroup[] {
-  const groups: ImportGroup[] = (situations ?? []).map((one) => ({ key: one.key, title: one.title, note: one.note, count: one.count, actions: massActions(one.actions ?? []), rows: [] }));
+export function groupRows(review: ImportReviewRow[], situations: ImportSituation[] | undefined, answers: ImportAnswers = {}): ImportGroup[] {
+  const groups: ImportGroup[] = (situations ?? []).map((one) => ({ key: one.key, title: one.title, note: one.note, count: one.count, actions: massActions(one.actions ?? [], review, answers), rows: [] }));
   for (const row of review) {
     let group = groups.find((one) => one.key === row.situation);
     if (!group) { group = { key: row.situation, title: row.situation_title, note: "", count: 0, actions: [], rows: [] }; groups.push(group); }

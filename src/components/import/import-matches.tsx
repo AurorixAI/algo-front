@@ -236,13 +236,14 @@ function GroupBlock({ group, handlers, applied, expanded, onExpand, onAction, on
         <h5 id={heading} className="text-sm font-semibold leading-5 text-slate-700 [overflow-wrap:anywhere]">{group.title} · {group.count}</h5>
         {group.note && <p className="text-xs leading-4 text-slate-600 [overflow-wrap:anywhere]">{group.note}</p>}
       </div>
-      {/* 37.1: after a mass answer the buttons give place to ONE line - what was done (the server's words) on the left, «Отменить» on the right; they come back with «Отменить» or with any answer of the person */}
-      {applied && applied.situation === group.key ? (
+      {/* 41.3 (replaces 37.1): the line of the LAST applied action (the server's words, «Отменить») stands NEXT TO the actions that are still of use, not instead of them */}
+      {applied && applied.situation === group.key && (
         <div data-testid="import-applied" role="status" className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 pl-3 pr-1 text-sm leading-5 text-slate-800">
           <span className="min-w-0 [overflow-wrap:anywhere]">{applied.resultText || `${ACTION_DONE}: «${applied.label}»`}</span>
           <Button type="button" variant="ghost" size="md" className="min-h-11 max-md:min-h-11 shrink-0 px-2.5 font-medium text-primary-700" onClick={onUndo}>{MATCH_UNDO}</Button>
         </div>
-      ) : group.actions.length > 0 && <GroupActions actions={group.actions} onAction={(action) => onAction(group, action)} />}
+      )}
+      {group.actions.length > 0 && <GroupActions actions={group.actions} onAction={(action) => onAction(group, action)} />}
       {blocks.map((block, index) => {
         if (!block.short) {
           return (
@@ -347,7 +348,7 @@ export function MatchesSection({ review, situations, answers, editing, stale, ho
   const root = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const [reopened, setReopened] = useState(false);
-  const groups = groupRows(review, situations);
+  const groups = groupRows(review, situations, answers);
   const folded = groups.find((group) => group.key === SITUATION_ALREADY_HERE);
   const listed = groups.filter((group) => group !== folded);
   const listedRows = listed.reduce((n, group) => n + group.rows.length, 0);
