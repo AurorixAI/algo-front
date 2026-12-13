@@ -47,11 +47,15 @@ export function putAnswer(answers: ImportAnswers, row: number, part: Partial<Imp
   return next;
 }
 
-/** «Для всех N»: the ready map of the server goes in as it is; what stood in those rows is kept for «Отменить». */
-export function applyAction(answers: ImportAnswers, action: ImportSituationAction): { answers: ImportAnswers; former: FormerAnswers } {
+/**
+ * «Для всех N»: the ready map of the server goes in as it is; what stood in those rows is kept for «Отменить».
+ * SPEC 44.1: a row whose answer on the screen is not the one the shown plan was counted for (`stale`) is NOT touched: the map was made for the old answers and would put «Это он» and the consent over the person's new answer.
+ */
+export function applyAction(answers: ImportAnswers, action: ImportSituationAction, stale: ReadonlySet<number> = new Set()): { answers: ImportAnswers; former: FormerAnswers } {
   const next = { ...answers };
   const former: FormerAnswers = {};
   for (const [row, answer] of Object.entries(action.answers)) {
+    if (stale.has(Number(row))) continue;
     former[row] = answers[row];
     if (empty(answer)) delete next[row]; else next[row] = { who: answer.who ?? null, second_group: answer.second_group ?? null };
   }

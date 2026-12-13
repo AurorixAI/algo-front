@@ -32,6 +32,8 @@ export const COUNT_RETRY = "Повторить";
 /** SPEC 39.2: where the words of the server stood, until the server has counted the answer just given (a service word of the screen, like «Записываем…»). */
 export const ROW_CHECKING = "Проверяем…";
 /** Why «Подтвердить импорт» waits while the server counts the plan for the answers just given. */
+/** SPEC 44.1: why the mass buttons wait while the server counts the answers just given (or a row says «Проверяем…»). */
+export const BULK_COUNTING_REASON = "Проверяем ваши ответы…";
 export const COUNTING_REASON = "Проверяем ваши ответы — запись откроется после проверки";
 const FILE_LABEL = "В файле";
 const ROW_WORD = "строка";
@@ -173,21 +175,18 @@ function ShortRow({ row, answer, stale, onSecond }: { row: ImportReviewRow; answ
  * The ready actions of a group: the words of the server over buttons that are all of one rank.  The same `scope_text` on all of them - ONE caption and the buttons in ONE row of equal width; different - every button in its own column
  * with its own caption over it.  A column of its own only when the words of a button do not fit half of the width (the grid falls to one column by itself).
  */
-function GroupActions({ actions, onAction }: { actions: ImportSituationAction[]; onAction: (action: ImportSituationAction) => void }) {
+function GroupActions({ actions, onAction, checking }: { actions: ImportSituationAction[]; onAction: (action: ImportSituationAction) => void; checking: boolean }) {
   const same = actions.every((action) => action.scope_text === actions[0].scope_text);
   const button = (action: ImportSituationAction) => (
-    <Button key={action.label} type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11 w-full whitespace-normal text-center" onClick={() => onAction(action)}>{action.label}</Button>
+    <Button key={action.label} type="button" variant="secondary" size="md" disabled={checking} className="min-h-11 max-md:min-h-11 w-full whitespace-normal text-center" onClick={() => onAction(action)}>{action.label}</Button>
   );
   const row = "grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2";
-  if (same) {
-    return (
-      <div data-testid="import-actions" className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-        <p className="min-w-0 text-xs leading-4 text-slate-600 [overflow-wrap:anywhere] sm:flex-1">{actions[0].scope_text}</p>
-        <div className={`${row} sm:w-80 sm:shrink-0`}>{actions.map(button)}</div>
-      </div>
-    );
-  }
-  return (
+  const buttons = same ? (
+    <div data-testid="import-actions" className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+      <p className="min-w-0 text-xs leading-4 text-slate-600 [overflow-wrap:anywhere] sm:flex-1">{actions[0].scope_text}</p>
+      <div className={`${row} sm:w-80 sm:shrink-0`}>{actions.map(button)}</div>
+    </div>
+  ) : (
     <div data-testid="import-actions" className={row}>
       {actions.map((action) => (
         <div key={action.label} className="flex min-w-0 flex-col gap-1.5">
@@ -196,6 +195,13 @@ function GroupActions({ actions, onAction }: { actions: ImportSituationAction[];
         </div>
       ))}
     </div>
+  );
+  // 44.1: the buttons are made for the answers of the plan SHOWN; while the server counts the new ones they wait, and the screen says why
+  return (
+    <>
+      {buttons}
+      {checking && <p data-testid="import-actions-reason" role="status" className="text-xs leading-4 text-slate-600">{BULK_COUNTING_REASON}</p>}
+    </>
   );
 }
 
@@ -213,8 +219,9 @@ interface RowHandlers {
   onEdit: (row: number) => void;
 }
 
-function GroupBlock({ group, handlers, applied, expanded, onExpand, onAction, onUndo }: {
+function GroupBlock({ group, handlers, applied, checking, expanded, onExpand, onAction, onUndo }: {
   group: ImportGroup;
+  checking: boolean;
   handlers: RowHandlers;
   applied: AppliedAction | null;
   expanded: boolean;
@@ -243,7 +250,7 @@ function GroupBlock({ group, handlers, applied, expanded, onExpand, onAction, on
           <Button type="button" variant="ghost" size="md" className="min-h-11 max-md:min-h-11 shrink-0 px-2.5 font-medium text-primary-700" onClick={onUndo}>{MATCH_UNDO}</Button>
         </div>
       )}
-      {group.actions.length > 0 && <GroupActions actions={group.actions} onAction={(action) => onAction(group, action)} />}
+      {group.actions.length > 0 && <GroupActions actions={group.actions} checking={checking} onAction={(action) => onAction(group, action)} />}
       {blocks.map((block, index) => {
         if (!block.short) {
           return (
@@ -326,13 +333,15 @@ function AlreadyFold({ group, handlers }: { group: ImportGroup; handlers: RowHan
 }
 
 /** The list «Проверьте совпадения»: the groups of the server in its order; the rows that stand already in their group are one folded line; no rows to check - no title at all. */
-export function MatchesSection({ review, situations, answers, editing, stale, holdOpen, applied, jump, onWho, onSecond, onEdit, onAction, onUndo }: {
+export function MatchesSection({ review, situations, answers, editing, stale, counting, holdOpen, applied, jump, onWho, onSecond, onEdit, onAction, onUndo }: {
   review: ImportReviewRow[];
   situations: ImportSituation[] | undefined;
   answers: ImportAnswers;
   editing: ReadonlySet<number>;
   /** The rows whose answer is not the one the shown plan was counted for (SPEC 39.2): no words of the server under them until the count comes. */
   stale: ReadonlySet<number>;
+  /** The server is counting the answers just given (SPEC 44.1: the mass buttons wait for it, like the rows that say «Проверяем…»). */
+  counting: boolean;
   /** SPEC 39.1: after a refusal of the write the list stays OPEN (the person looks at it; pressing «Подтвердить импорт» again is the look) - no «Совпадения проверены» until then. */
   holdOpen: boolean;
   applied: AppliedAction | null;
@@ -404,6 +413,7 @@ export function MatchesSection({ review, situations, answers, editing, stale, ho
               group={group}
               handlers={handlers}
               applied={applied}
+              checking={counting || stale.size > 0}
               expanded={expanded.has(group.key)}
               onExpand={() => setExpanded((now) => new Set(now).add(group.key))}
               onAction={onAction}

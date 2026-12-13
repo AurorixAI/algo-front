@@ -39,6 +39,7 @@ import {
   issueText,
   type ImportReasonGroup,
 } from "@/lib/import-report";
+import { opsErrorCode } from "@/lib/ops-errors";
 import { FileInput } from "@/components/ui/file-input";
 import { Button } from "@/components/ui/button";
 
@@ -52,6 +53,10 @@ type Step = "upload" | "review" | "done";
 
 /** SPEC 39.8: on the button while the write is on its way (a service word of the screen). */
 const WRITING = "Записываем…";
+/** SPEC 44.2: words of the screen's own frame for a write without an answer (the 409 uses the server's words when it has them). */
+export const WRITE_LOST = "Связь прервалась. Запись могла пройти — проверяем файл ещё раз";
+export const WRITE_BUSY = "Запись ещё идёт. Подождите и проверьте файл ещё раз";
+export const WRITE_RECHECK = "Проверить";
 /** The question before the window closes with answers that are not written (SPEC 22.2): the common confirmation of the product (`askConfirm`, drawn by `ConfirmHost`). */
 const CLOSE_WITH_ANSWERS = { title: "Закрыть без записи?", message: "Ответы на вопросы не сохранятся", confirmLabel: "Закрыть", cancelLabel: "Остаться" };
 export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
@@ -66,6 +71,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const [recheck, setRecheck] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
+  const commitLineRef = useRef<HTMLDivElement>(null);
   // ALGO-80 step 5: the answers of the person by row (the server counts the plan again with them), the rows opened by «Изменить»,
   // and the answers the shown plan was counted for (SPEC 39.2: a row whose answer is another is «being checked»: no words of the server under it)
   const [answers, setAnswers] = useState<ImportAnswers>({});
@@ -77,6 +83,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const [applied, setApplied] = useState<AppliedAction | null>(null);
   /** The write (or a count) found the data of the centre changed, or an answer unfit: ONE line over the list until the next answer. */
   const [changedLine, setChangedLine] = useState<string | null>(null);
+  /** SPEC 44.2: what the person is told when the write got no answer («lost») or another write of the centre is still on («busy»). */
+  const [commitLine, setCommitLine] = useState<{ kind: "lost" | "busy"; text: string } | null>(null);
   /** «К следующему»: the row to bring into view (a new object = a new request). */
   const [jump, setJump] = useState<{ row: number } | null>(null);
   const check = useImportCheck((res, snapshot) => {
@@ -85,6 +93,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   });
   const closing = useRef(false);
   // On a phone the step takes the whole screen: a new error is scrolled into view so the footer never hides it (R3 #8)
+  useEffect(() => { if (commitLine) commitLineRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }, [commitLine]);
   useEffect(() => { if (error) errorRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }, [error]);
 
   useEffect(() => {
@@ -92,7 +101,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       check.stop();
       setStep("upload"); setFile(null); setBusy(false); setError(null);
       setPreview(null); setResult(null); setDragging(false); setRecheck(false);
-      setAnswers({}); setEditing(new Set()); setCounted({}); setHoldOpen(false); setApplied(null); setChangedLine(null); setJump(null);
+      setAnswers({}); setEditing(new Set()); setCounted({}); setHoldOpen(false); setApplied(null); setChangedLine(null); setCommitLine(null); setJump(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the window resets when it opens
   }, [open]);
@@ -125,7 +134,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   /** Another file is another plan: its answers and the plan of the old file go. */
   const resetAnswers = () => {
     check.stop();
-    setPreview(null); setAnswers({}); setEditing(new Set()); setCounted({}); setHoldOpen(false); setApplied(null); setChangedLine(null); setJump(null);
+    setPreview(null); setAnswers({}); setEditing(new Set()); setCounted({}); setHoldOpen(false); setApplied(null); setChangedLine(null); setCommitLine(null); setJump(null);
   };
 
   const pickFile = (f: File | null) => {
@@ -190,7 +199,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
 
   /** «Для всех N»: the ready map of the server goes in as it is; the former answers of those rows wait behind «Отменить». */
   const applyGroupAction = (group: ImportGroup, action: ImportSituationAction) => {
-    const done = applyAction(answers, action);
+    const done = applyAction(answers, action, stale);
     setAnswers(done.answers);
     setApplied({ situation: group.key, label: action.label, former: done.former, resultText: action.result_text || undefined });
     setChangedLine(null);
@@ -232,7 +241,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const runCommit = async () => {
     if (!file || !preview) return;
     check.stop();
-    setBusy(true); setError(null); setHoldOpen(false);
+    setBusy(true); setError(null); setHoldOpen(false); setCommitLine(null);
     try {
       const res = await orgApi.importCommit(file, buildDecisions(preview.plan_token, answers));
       if (res.ok) {
@@ -257,7 +266,19 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
         setRecheck(true);
       }
     } catch (e: any) {
-      setError(importErrorText(e, "Ошибка импорта"));
+      const status = (e as { status?: unknown })?.status;
+      if (opsErrorCode(e) === "IMPORT_IN_PROGRESS" || status === 409) {
+        // SPEC 44.2: another write of the centre is on its way: the server's words as they are, and the way on - to look at the file again
+        setCommitLine({ kind: "busy", text: (e instanceof Error && e.message.trim()) || WRITE_BUSY });
+      } else if (typeof status === "number" && (status === 0 || status === 408 || status >= 500)) {
+        // SPEC 44.2: no answer to the write (a cut line, a time-out, a 5xx): it may have gone through - the file is looked at again at once (it shows «уже в группе» for what was written)
+        setCommitLine({ kind: "lost", text: WRITE_LOST });
+        setBusy(false);
+        await runPreview();
+        return;
+      } else {
+        setError(importErrorText(e, "Ошибка импорта"));
+      }
     } finally {
       setBusy(false);
     }
@@ -354,6 +375,17 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             <DoneStep result={result} />
           )}
 
+          {commitLine && step === "review" && (
+            <div ref={commitLineRef}><Notice
+              variant={commitLine.kind === "busy" ? "warning" : "info"}
+              compact
+              testId={commitLine.kind === "busy" ? "import-commit-busy" : "import-commit-lost"}
+              className="mt-4"
+              action={commitLine.kind === "busy" ? <Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" disabled={busy} onClick={() => { setCommitLine(null); void runPreview(); }}>{WRITE_RECHECK}</Button> : undefined}
+            >
+              {commitLine.text}
+            </Notice></div>
+          )}
           {error && (
             <div ref={errorRef} role="alert" className="mt-4 p-3 bg-red-50/80 border border-red-200 rounded-xl text-sm text-red-600 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" /> <span>{error}</span>
@@ -519,8 +551,8 @@ export function ReasonList({ title, skipped }: { title: string; skipped: ImportS
 }
 
 const WARNINGS_SHOWN = 5;
-const requiredRowsCount = (review: ImportReviewRow[]): number => review.filter((row) => row.required).length;
-/** The fourth counter while rows wait for an answer: the number is the server's `students_pending` (T1b). */
+const NO_ROWS: ReadonlySet<number> = new Set();
+/** The fourth counter while rows wait for an answer: its number is `leftRows` (the rows of the shown plan that need an answer, without the rows being checked). */
 const PENDING_COUNTER = "Нужен ответ";
 
 /** The warnings of the server in ONE yellow notice: the texts as the server wrote them; the same text of several rows is one line («… · строки 3, 4, 5»); «Строка n:» only before a text of ONE row; row 0 = the group or the file. */
@@ -583,7 +615,7 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
   const openings = openingsIgnored ? "" : importOpeningsReview(c.openings);
   const review = preview.review ?? [];
   // SPEC 39.2 / 39.9: ONE number for «Нужен ответ», «Осталось ответить», the write and the fold of the warnings: the rows that wait (the server's `required` of the shown plan without the rows being checked)
-  const left = ui ? leftRows(review, ui.stale).length : requiredRowsCount(review);
+  const left = leftRows(review, ui?.stale ?? NO_ROWS).length;
   const waiting = left > 0;
   const warningLines = importWarningLines(warnings).length;
   return (
@@ -612,6 +644,7 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
             answers={ui.answers}
             editing={ui.editing}
             stale={ui.stale}
+            counting={ui.counting}
             holdOpen={ui.holdOpen}
             applied={ui.applied}
             jump={ui.jump}
