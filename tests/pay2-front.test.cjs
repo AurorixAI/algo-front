@@ -250,7 +250,8 @@ test("the preview hook: the first ask is immediate, later ones wait 250 ms, the 
   const source = read("src/lib/use-payment-preview.ts");
   assert.equal(hook.PREVIEW_DEBOUNCE_MS, 250);
   assert.match(source, /first\.current \|\| immediate \? 0 : PREVIEW_DEBOUNCE_MS/);
-  assert.match(source, /\}, \[enabled, membershipId, key, reload\]\);/);      // ALGO-82: + the number that asks the same query again after a refusal
+  assert.match(source, /\}, \[enabled, membershipId, key, reload, again\]\);/);      // ALGO-82: + the numbers that ask the same query again (after a refusal, and «Посчитать ещё раз» = `retry`)
+  assert.match(source, /return \{ \.\.\.state, retry \};/);
   assert.match(source, /return startPreviewRun\(/);
   assert.equal(hook.previewKey({ amount: 300000, paid_on: "2026-10-21" }), "300000|2026-10-21|");
   assert.equal(hook.previewKey(null), "");

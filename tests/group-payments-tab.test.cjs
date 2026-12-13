@@ -210,7 +210,9 @@ test("invariant: the count of the filter «Индивидуальная цена
 test("a student in two groups: the tab asks for this group only (group_id) and rows are by membership", () => {
   const src = read("src/components/groups/group-payments-tab.tsx");
   assert.match(src, /getPaymentsStatus\(\{ bucket, groupId, limit: PAGE/);
-  assert.match(src, /fetchAll\("all", groupId\)/);
+  assert.match(src, /fetchAll\("all", groupId, fresh\)/);      // ALGO-82 15.11: the read after a refusal of the payment window carries `fresh` (the same two reads)
+  assert.match(src, /fetchGroupSettled\(groupId, fresh\)/);
+  assert.match(src, /onStale=\{\(\) => \{ void load\(true, true\);/);
   const two = G.paymentRowViews([row(1, "Алиев"), { ...row(1, "Алиев"), membership_id: "m-other", group_id: "g2" }], { periodMode: "calendar", today: TODAY });
   assert.equal(new Set(two.map((v) => v.key)).size, 2);
   assert.equal(two[0].studentId, two[1].studentId);
