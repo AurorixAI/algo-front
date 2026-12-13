@@ -28,7 +28,6 @@ export const PRESUMED_CANCEL = "Отменить";
 export const QUESTIONS_LEFT = "Осталось ответить";
 export const QUESTIONS_NEXT = "К следующему вопросу";
 export const WARNINGS_FOLDED = "Предупреждения";
-export const RECALC_FAILED = "Не удалось пересчитать — ваши ответы сохранены";
 export const RECALC_RETRY = "Повторить";
 
 const QUESTION_FORMS: [string, string, string] = ["вопрос", "вопроса", "вопросов"];
@@ -233,9 +232,28 @@ export function QuestionsSection({ questions, answers, editing, held, onAnswer, 
   onEdit: (id: string) => void;
 }) {
   const heading = useId();
+  const section = useRef<HTMLElement>(null);
+  const knownIds = useRef<Set<string> | null>(null);
+  const hadFocus = useRef(false);
+  // A question that gave its place to others («Решить по одному»: one block became the cards of its students): the person who was working in the section goes on in the first card that appeared (SPEC 22.8).
+  useLayoutEffect(() => {
+    const known = knownIds.current;
+    knownIds.current = new Set(questions.map((question) => question.id));
+    if (!known || !hadFocus.current) return;
+    const appeared = questions.find((question) => !known.has(question.id) && !question.answered);
+    if (!appeared) return;
+    section.current?.querySelector<HTMLElement>(`[data-testid="import-question"][data-question-id="${appeared.id}"] input, [data-testid="import-question"][data-question-id="${appeared.id}"] button`)?.focus({ preventScroll: false });
+  }, [questions]);
   if (questions.length === 0) return null;
   return (
-    <section data-testid="import-questions" aria-labelledby={heading} className="space-y-2">
+    <section
+      ref={section}
+      data-testid="import-questions"
+      aria-labelledby={heading}
+      className="space-y-2"
+      onFocus={() => { hadFocus.current = true; }}
+      onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) hadFocus.current = false; }}
+    >
       <h4 id={heading} className="text-sm font-semibold text-slate-600">{questionsHeading(questions.length)}</h4>
       <div className="space-y-3">
         {questions.map((question) => (
@@ -273,7 +291,7 @@ export function PresumedFold({ presumed, texts, overrides, onToggle }: {
       <button
         type="button"
         aria-expanded={open}
-        aria-controls={panel}
+        aria-controls={open ? panel : undefined}
         onClick={() => setOpen((value) => !value)}
         className="flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl px-3 py-2 text-left text-sm font-medium text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40"
       >
@@ -293,7 +311,7 @@ export function PresumedFold({ presumed, texts, overrides, onToggle }: {
                   <span className="min-w-0 text-sm leading-5 text-slate-800 [overflow-wrap:anywhere]">
                     <b className="font-semibold text-slate-900">{one.full_name}</b> · строка {one.row} · {one.group}{one.state_text ? ` ${one.state_text}` : ""}
                   </span>
-                  <Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11 shrink-0" aria-label={`${other ? PRESUMED_CANCEL : PRESUMED_OTHER}: ${one.full_name}, строка ${one.row}`} onClick={() => onToggle(one.row, !other)}>
+                  <Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11 shrink-0" aria-label={`${PRESUMED_OTHER}: ${one.full_name}, строка ${one.row}`} aria-pressed={other} onClick={() => onToggle(one.row, !other)}>
                     {other ? PRESUMED_CANCEL : PRESUMED_OTHER}
                   </Button>
                 </li>
@@ -318,7 +336,7 @@ export function FoldedLine({ label, testId, children }: { label: string; testId:
       <button
         type="button"
         aria-expanded={open}
-        aria-controls={panel}
+        aria-controls={open ? panel : undefined}
         onClick={() => setOpen((value) => !value)}
         className="flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-3 py-2 text-left text-sm font-medium text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40"
       >

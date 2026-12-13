@@ -1,7 +1,7 @@
 "use client";
 
 import { IMPORT_OPENING_COLUMNS_HINT, importOpeningsReview } from "@/lib/payments-logica";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Upload, Download, FileSpreadsheet, CheckCircle2, AlertTriangle,
   Loader2, Check, ArrowRight, ArrowLeft, X, ChevronDown,
@@ -19,8 +19,10 @@ import {
   type LocalAnswer, type LocalAnswers, type RowOverrides,
 } from "@/lib/import-questions";
 import {
-  FoldedLine, PresumedFold, QUESTIONS_LEFT, QUESTIONS_NEXT, QuestionsSection, RECALC_FAILED, RECALC_RETRY, WARNINGS_FOLDED,
+  FoldedLine, PresumedFold, QUESTIONS_LEFT, QUESTIONS_NEXT, QuestionsSection, RECALC_RETRY, WARNINGS_FOLDED,
 } from "@/components/import/import-questions";
+import { RECALC_FAILED, RECALC_DELAY_MS, useImportRecount } from "@/lib/use-import-recount";
+import { askConfirm } from "@/lib/confirm-dialog";
 import type { ImportQuestion } from "@/lib/ops-b-types";
 import {
   IMPORT_REPORT_BUTTON,
@@ -47,9 +49,8 @@ interface ImportModalProps {
 
 type Step = "upload" | "review" | "done";
 
-/** The pause after an answer before the server counts the plan again (a second answer within it restarts the count). */
-export const RECALC_DELAY_MS = 400;
-
+/** The question before the window closes with answers that are not written (SPEC 22.2): the common confirmation of the product (`askConfirm`, drawn by `ConfirmHost`). */
+const CLOSE_WITH_ANSWERS = { title: "Закрыть без записи?", message: "Ответы на вопросы не сохранятся", confirmLabel: "Закрыть", cancelLabel: "Остаться" };
 export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const [step, setStep] = useState<Step>("upload");
   const [file, setFile] = useState<File | null>(null);
@@ -69,39 +70,42 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const [editing, setEditing] = useState<ReadonlySet<string>>(new Set());
   /** The cards answered anew whose count the server has not answered yet: they stay open (the `answered` they carry is the old one). */
   const [dirty, setDirty] = useState<ReadonlySet<string>>(new Set());
-  const [recalcing, setRecalcing] = useState(false);
-  const [recalcError, setRecalcError] = useState<string | null>(null);
   /** The write (or a re-count) found the data of the centre changed: ONE line over the questions until the next answer. */
   const [changedLine, setChangedLine] = useState<string | null>(null);
   /** The card kept open after its answer (a note under it, the switches, the rows): it folds when the person answers another question or goes on. */
   const [held, setHeld] = useState<string | null>(null);
-  const live = useRef({ file, preview, answers, overrides });
-  live.current = { file, preview, answers, overrides };
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const flight = useRef<AbortController | null>(null);
-  const seq = useRef(0);
-  const stopRecalc = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    flight.current?.abort();
-    flight.current = null;
-    seq.current += 1;
-  }, []);
+  const recount = useImportRecount((res) => {
+    const refusal = adopt(res, "preview");
+    if (refusal) setChangedLine(refusal.message);
+  });
+  const closing = useRef(false);
   // On a phone the step takes the whole screen: a new error is scrolled into view so the footer never hides it (R3 #8)
   useEffect(() => { if (error) errorRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }, [error]);
-  useEffect(() => stopRecalc, [stopRecalc]);
 
   useEffect(() => {
     if (open) {
-      stopRecalc();
+      recount.stop();
       setStep("upload"); setFile(null); setBusy(false); setError(null);
       setPreview(null); setResult(null); setDragging(false); setRecheck(false);
-      setAnswers({}); setOverrides({}); setEditing(new Set()); setDirty(new Set()); setRecalcing(false); setRecalcError(null); setChangedLine(null); setHeld(null);
+      setAnswers({}); setOverrides({}); setEditing(new Set()); setDirty(new Set()); setChangedLine(null); setHeld(null);
     }
-  }, [open, stopRecalc]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the window resets when it opens
+  }, [open]);
 
   const errorCount = preview ? fileIssues(preview.issues).filter((i) => i.level === "error").length : 0;
   const unanswered = preview?.ok ? unansweredQuestions(preview.questions).length : 0;
+  const hasAnswers = Object.keys(answers).length > 0 || Object.keys(overrides).length > 0;
+
+  /** Crosses, the backdrop, Esc and the buttons all come here: answers that are not written are not lost silently (SPEC 22.2). */
+  const requestClose = async () => {
+    if (closing.current) return;
+    if (step !== "done" && hasAnswers) {
+      closing.current = true;
+      const leave = await askConfirm(CLOSE_WITH_ANSWERS).finally(() => { closing.current = false; });
+      if (!leave) return;
+    }
+    onClose();
+  };
 
   const handleDownloadTemplate = async () => {
     try {
@@ -112,6 +116,12 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     }
   };
 
+  /** Another file is another plan: its answers, the rows switched to «another student» and the plan of the old file go. */
+  const resetAnswers = () => {
+    recount.stop();
+    setPreview(null); setAnswers({}); setOverrides({}); setEditing(new Set()); setDirty(new Set()); setChangedLine(null); setHeld(null);
+  };
+
   const pickFile = (f: File | null) => {
     if (!f) return;
     if (!f.name.toLowerCase().endsWith(".xlsx")) {
@@ -119,68 +129,62 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       return;
     }
     setError(null);
+    if (f !== file) resetAnswers();
     setFile(f);
   };
 
   const clearFile = () => {
     if (inputRef.current) inputRef.current.value = "";
+    resetAnswers();
     setFile(null);
     setError(null);
   };
 
-  /** A new state of the server (a re-count or a refused write): its questions, the rows «counted as the same», the counters and the lists replace the old ones; an answer to a question that is gone is dropped. */
-  const adopt = (res: ImportPreviewResult | ImportCommitResult) => {
+  /**
+   * A new state of the server (a re-count or a refused write): its questions, the rows «counted as the same», the counters and the lists replace the old ones; an answer to a question that is
+   * gone is dropped.  A re-count is taken WHOLE (its warnings too: they depend on the answers); the refusal of a write carries no lists of its own, so the warnings of the plan stand until the count that follows.
+   */
+  const adopt = (res: ImportPreviewResult | ImportCommitResult, from: "preview" | "commit") => {
     const refusal = questionsRefusal(res.issues);
     setDirty(new Set());
     setAnswers((a) => pruneAnswers(res.questions ?? [], a));
     setOverrides((o) => pruneOverrides(res.presumed, o));
     if (!refusal) { setPreview(res as ImportPreviewResult); return refusal; }
-    // the refusal of the questions is not a defect of the file: the warnings stay, the rest is the server's new state
+    // the refusal of the questions is not a defect of the file
     setPreview((p) => (p ? {
-      ...p, ok: true, counts: res.counts, skipped: res.skipped ?? p.skipped,
+      ...p, ...(from === "preview" ? (res as ImportPreviewResult) : {}),
+      ok: !fileIssues(res.issues).some((issue) => issue.level === "error"),
+      counts: res.counts, skipped: res.skipped ?? p.skipped,
       questions: res.questions, presumed: res.presumed, presumed_texts: res.presumed_texts, plan_token: res.plan_token,
+      issues: from === "preview" ? res.issues : p.issues,
     } : p));
     return refusal;
   };
 
-  /** After an answer the server counts the plan again (the same file + `decisions`) - after a short pause, the stale request is dropped (an answer given meanwhile starts a new count). */
-  const recalc = (delay: number) => {
-    stopRecalc();
-    const mine = seq.current;
-    setRecalcing(true); setRecalcError(null);
-    timer.current = setTimeout(async () => {
-      const { file: f, preview: p, answers: a, overrides: o } = live.current;
-      if (!f || !p) return;
-      const controller = new AbortController();
-      flight.current = controller;
-      try {
-        const res = await orgApi.importPreview(f, buildDecisions(p.plan_token, p.questions ?? [], a, o), controller.signal);
-        if (mine !== seq.current) return;
-        const refusal = adopt(res);
-        if (refusal?.code === QUESTIONS_CHANGED) setChangedLine(refusal.message);
-        setRecalcing(false);
-      } catch (e: any) {
-        if (mine !== seq.current) return;
-        setRecalcError(importErrorText(e, RECALC_FAILED));
-        setRecalcing(false);
-      }
-    }, delay);
+  /** The count for the state that the person has just made (passed in: a redraw has not happened yet). */
+  const recalc = (delay: number, next: { preview?: ImportPreviewResult; answers?: LocalAnswers; overrides?: RowOverrides } = {}) => {
+    const p = next.preview ?? preview;
+    if (!file || !p) return;
+    recount.start({ file, planToken: p.plan_token, questions: p.questions ?? [], answers: next.answers ?? answers, overrides: next.overrides ?? overrides }, delay);
   };
 
   const answer = (question: ImportQuestion, next: LocalAnswer) => {
-    setAnswers((a) => ({ ...a, [question.id]: next }));
+    const nextAnswers = { ...answers, [question.id]: next };
+    setAnswers(nextAnswers);
     setEditing((e) => { const n = new Set(e); n.delete(question.id); return n; });
     setDirty((d) => new Set(d).add(question.id));
     setHeld(holdsCard(question, next) ? question.id : null);
     setChangedLine(null);
-    recalc(RECALC_DELAY_MS);
+    recalc(RECALC_DELAY_MS, { answers: nextAnswers });
   };
   const edit = (id: string) => setEditing((e) => new Set(e).add(id));
   const toggleOverride = (row: number, other: boolean) => {
     setHeld(null);
-    setOverrides((o) => { const n = { ...o }; if (other) n[row] = "other"; else delete n[row]; return n; });
+    const nextOverrides = { ...overrides };
+    if (other) nextOverrides[row] = "other"; else delete nextOverrides[row];
+    setOverrides(nextOverrides);
     setChangedLine(null);
-    recalc(RECALC_DELAY_MS);
+    recalc(RECALC_DELAY_MS, { overrides: nextOverrides });
   };
   /** «К следующему вопросу»: the first card still waiting for an answer comes into view and its first option has the focus. */
   const goToNext = () => {
@@ -196,12 +200,15 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
 
   const runPreview = async () => {
     if (!file) return;
-    stopRecalc();
+    recount.stop();
     setBusy(true); setError(null);
-    setAnswers({}); setOverrides({}); setEditing(new Set()); setDirty(new Set()); setRecalcing(false); setRecalcError(null); setChangedLine(null); setHeld(null);
+    setEditing(new Set()); setDirty(new Set()); setChangedLine(null); setHeld(null);
     try {
-      const pv = await orgApi.importPreview(file);
-      setPreview(pv);
+      // «Назад» → «Далее» with the same file: the answers given go in this first preview (another file has none: `resetAnswers`)
+      const again = preview && hasAnswers ? buildDecisions(preview.plan_token, preview.questions ?? [], answers, overrides) : undefined;
+      const pv = await orgApi.importPreview(file, again);
+      adopt(pv, "preview");
+      if (!preview) setPreview(pv);
       setRecheck(false);
       setStep("review");
     } catch (e: any) {
@@ -213,19 +220,20 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
 
   const runCommit = async () => {
     if (!file || !preview) return;
+    recount.stop();
     setBusy(true); setError(null);
     try {
       const res = await orgApi.importCommit(file, buildDecisions(preview.plan_token, preview.questions ?? [], answers, overrides));
-      const pending = (res.counts.students_pending ?? 0) > 0 || (res.questions ?? []).some((q) => !q.answered);
-      if (res.ok && !pending) {
+      if (res.ok) {
+        // the server has written: always «Готово» (SPEC 22.1)
         setResult(res);
         setStep("done");
         onImported?.();
-      } else if (questionsRefusal(res.issues) || (res.ok && pending)) {
-        // QUESTIONS_PENDING / QUESTIONS_CHANGED: nothing was written; the person stays here with the questions of the server and answers again
-        const refusal = adopt(res);
-        setChangedLine(refusal?.code === QUESTIONS_CHANGED ? refusal.message : null);
-        recalc(0);
+      } else if (questionsRefusal(res.issues)) {
+        // QUESTIONS_PENDING / QUESTIONS_CHANGED: nothing was written; the person stays here with the questions of the server and answers again (the count starts from what the server just said)
+        const refusal = adopt(res, "commit");
+        setChangedLine(refusal ? refusal.message : null);
+        recalc(0, { preview: { ...preview, plan_token: res.plan_token, questions: res.questions }, answers: pruneAnswers(res.questions ?? [], answers), overrides: pruneOverrides(res.presumed, overrides) });
       } else {
         // Data changed between preview and commit — show the fresh issues.
         setResult(res);
@@ -248,7 +256,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
           : step === "review" ? "Проверьте данные перед записью"
           : "Импорт завершён"
       }
-      onClose={onClose}
+      onClose={requestClose}
       busy={busy}
       size="lg"
       bodyClassName="px-6 py-3 overflow-y-auto overscroll-contain min-h-0"
@@ -269,7 +277,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
             {step === "upload" && (
               <>
-                <Button onClick={onClose} variant="ghost" size="md">Отмена</Button>
+                <Button onClick={requestClose} variant="ghost" size="md">Отмена</Button>
                 <Button
                   onClick={runPreview}
                   disabled={!file || busy}
@@ -282,12 +290,12 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             )}
             {step === "review" && (
               <>
-                <Button onClick={() => { setStep("upload"); setError(null); }} disabled={busy} variant="ghost" size="md">
+                <Button onClick={() => { recount.stop(); setStep("upload"); setError(null); }} disabled={busy} variant="ghost" size="md">
                   <ArrowLeft className="w-4 h-4" /> Назад
                 </Button>
                 <Button
                   onClick={runCommit}
-                  disabled={!preview?.ok || busy || recalcing || recalcError !== null || unanswered > 0}
+                  disabled={!preview?.ok || busy || recount.recalcing || recount.error !== null || unanswered > 0}
                   variant="primary" size="md"
                 >
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
@@ -296,7 +304,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
               </>
             )}
             {step === "done" && (
-              <Button onClick={onClose} variant="primary" size="md">Готово</Button>
+              <Button onClick={requestClose} variant="primary" size="md">Готово</Button>
             )}
           </div>
         </>
@@ -325,7 +333,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
               <ReviewStep
                 preview={preview}
                 recheck={recheck}
-                ui={{ answers, editing: new Set([...editing, ...dirty]), held, overrides, recalcing, recalcError, changedLine, onAnswer: answer, onEdit: edit, onToggleOverride: toggleOverride, onRetry: () => recalc(0) }}
+                ui={{ answers, editing: new Set([...editing, ...dirty]), held, overrides, recalcing: recount.recalcing, recalcError: recount.error, changedLine, locked: busy, onAnswer: answer, onEdit: edit, onToggleOverride: toggleOverride, onRetry: recount.retry }}
               />
             </div>
           )}
@@ -493,6 +501,8 @@ export function ReasonList({ title, skipped }: { title: string; skipped: ImportS
 }
 
 const WARNINGS_SHOWN = 5;
+/** The frame line under the counters while rows wait for an answer: the number is the server's `students_pending`. */
+const PENDING_LINE = "Ждут вашего решения";
 
 /** The warnings of the server in ONE yellow notice: the texts as the server wrote them; the same text of several rows is one line («… · строки 3, 4, 5»); «Строка n:» only before a text of ONE row; row 0 = the group or the file. */
 function Warnings({ warnings }: { warnings: ImportPreviewResult["issues"] }) {
@@ -522,6 +532,8 @@ export interface ReviewUi {
   recalcing: boolean;
   recalcError: string | null;
   changedLine: string | null;
+  /** The write is on its way: the answers cannot change any more (an answer given after the press would stay unaccounted). */
+  locked: boolean;
   onAnswer: (question: ImportQuestion, next: LocalAnswer) => void;
   onEdit: (id: string) => void;
   onToggleOverride: (row: number, other: boolean) => void;
@@ -556,6 +568,9 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
           { value: c.students_skipped, label: "Будет пропущено" },
         ]} />
       </div>
+      {(c.students_pending ?? 0) > 0 && (
+        <p data-testid="import-pending" className="text-xs leading-5 text-slate-600">{PENDING_LINE}: {c.students_pending} {pluralRu(c.students_pending ?? 0, ["ученик", "ученика", "учеников"])}</p>
+      )}
       {openings && <p data-testid="import-openings" className="text-xs leading-5 text-slate-600">{openings}</p>}
       {ui?.recalcError && (
         <Notice variant="error" compact testId="import-recalc-error" action={<Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" onClick={ui.onRetry}>{RECALC_RETRY}</Button>}>
@@ -564,10 +579,13 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
       )}
       {ui?.changedLine && <Notice variant="info" compact testId="import-changed">{ui.changedLine}</Notice>}
       {ui && (
-        <QuestionsSection questions={questions} answers={ui.answers} editing={ui.editing} held={ui.held} onAnswer={ui.onAnswer} onEdit={ui.onEdit} />
-      )}
-      {ui && (preview.presumed?.length ?? 0) > 0 && preview.presumed_texts && (
-        <PresumedFold presumed={preview.presumed ?? []} texts={preview.presumed_texts} overrides={ui.overrides} onToggle={ui.onToggleOverride} />
+        // while the write is on its way nothing of the answers can change (SPEC 22.3)
+        <fieldset disabled={ui.locked} className="m-0 min-w-0 space-y-4 border-0 p-0">
+          <QuestionsSection questions={questions} answers={ui.answers} editing={ui.editing} held={ui.held} onAnswer={ui.onAnswer} onEdit={ui.onEdit} />
+          {(preview.presumed?.length ?? 0) > 0 && preview.presumed_texts && (
+            <PresumedFold presumed={preview.presumed ?? []} texts={preview.presumed_texts} overrides={ui.overrides} onToggle={ui.onToggleOverride} />
+          )}
+        </fieldset>
       )}
       {waiting && warningLines > 0
         ? <FoldedLine label={`${WARNINGS_FOLDED}: ${warningLines}`} testId="import-warnings-folded"><Warnings warnings={warnings} /></FoldedLine>

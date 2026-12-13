@@ -11,6 +11,7 @@ const ctx = setup(test);
 const SHOTS = process.env.R1_IMPORT_SHOTS || "";
 const FRAMES = Fr.frames();
 const LONG = Fr.longFrames();
+const SAMPLE = (name) => JSON.parse(fs.readFileSync(require("node:path").join(__dirname, "fixtures", "logB", `${name}.json`), "utf8"));
 const text = (s) => String(s ?? "").replace(/[\s ]+/g, " ").trim();
 
 /** The human's path: open the window, choose the file, «Далее» (the preview), and for a done frame «Подтвердить импорт». */
@@ -68,33 +69,42 @@ for (const width of [1280, 375]) {
     await fits(page); await shot(page, "d1b", width);
   });
 
-  test(`(${width}) Д2: not all added - a yellow plate, the list «Не добавлены» is folded, the «already in» rows are not in it; opening a line shows the rows`, async () => {
-    const { page } = await run(FRAMES.d2, { to: "done", width });
+  test(`(${width}) Д2: not all added (the server's write with refusals) - a yellow plate, the list «Не добавлены» is folded, the created group is named; opening a line shows the rows`, async () => {
+    const { page } = await run(SAMPLE("c3_commit_ok"), { to: "done", width });
     assert.equal(await toneOf(page), "warning");
-    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 18 из 24 Уже в своих группах: 4 · не добавлено: 2");
+    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 2 из 7 не добавлено: 5");
     const lines = await reasons(page).allInnerTexts();
-    assert.deepEqual(lines.map(text), ["Математика 7 — нет мест (лимит 20, занято 20) · 1 ученик", "Физика 9 — идёт урок, загрузите файл после урока · 1 ученик"]);
+    assert.deepEqual(lines.map(text), [
+      "9-А — нет мест (лимит 3, занято 3) · 1 ученик",
+      "6-Д — нет мест (лимит 2, занято 2) · 1 ученик",
+      "6-Д — вы решили не добавлять: уже ходит в «9-А» · 1 ученик",
+      "5-В — группа в архиве · 1 ученик",
+      "6-Д — строка повторяется в файле · 1 ученик",
+    ]);
     assert.ok((await body(page)).includes("Не добавлены"));
-    assert.deepEqual(await reasons(page).evaluateAll((els) => els.map((e) => e.getAttribute("aria-expanded"))), ["false", "false"]);
+    assert.match(await body(page), /Созданы группы: «6-Д»/);
+    assert.deepEqual(await reasons(page).evaluateAll((els) => els.map((e) => e.getAttribute("aria-expanded"))), ["false", "false", "false", "false", "false"]);
     assert.equal(await page.locator('[data-testid="import-reason"]:nth-child(1)').evaluate((e) => e.open), false);
     await fits(page); await shot(page, "d2", width);
     // the keyboard opens a line: aria-expanded follows; inside - «строка {n} — {ученик}»
     await reasons(page).first().focus();
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.querySelector('[data-testid="import-reason"] summary').getAttribute("aria-expanded") === "true");
-    assert.match(text(await page.locator('[data-testid="import-reason"]').first().innerText()), /строка 2 — Анвар Каримов/);
+    assert.match(text(await page.locator('[data-testid="import-reason"]').first().innerText()), /строка 2 — Бобоев Али/);
     await fits(page); await shot(page, "d2-open", width);
   });
 
-  test(`(${width}) Д3: nobody added - «Никто не добавлен», «Не добавлено: 24», the three reasons with the counts 14 / 6 / 4`, async () => {
-    const { page } = await run(FRAMES.d3, { to: "done", width });
+  test(`(${width}) Д3: nobody added (the server's repeat of the file) - «Никто не добавлен», «Уже в своих группах: 2 · Не добавлено: 5», the reasons grouped by (group, reason), the «already in» rows are not in the list`, async () => {
+    const { page } = await run(SAMPLE("c3_commit_repeat"), { to: "done", width });
     assert.equal(await toneOf(page), "warning");
-    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Никто не добавлен Не добавлено: 24");
+    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Никто не добавлен Уже в своих группах: 2 · Не добавлено: 5");
     assert.deepEqual((await reasons(page).allInnerTexts()).map(text), [
-      "Математика 7 — нет мест (лимит 20, занято 20) · 14 учеников",
-      "Алгебра 8 — ученик уже состоит в группе «Математика 8»; перевод выполните вручную — при переводе переносятся оплаты · 6 учеников",
-      "Физика 9 — идёт урок, загрузите файл после урока · 4 ученика",
+      "9-А — нет мест (лимит 3, занято 3) · 1 ученик",
+      "6-Д — нет мест (лимит 2, занято 2) · 2 ученика",
+      "5-В — группа в архиве · 1 ученик",
+      "6-Д — строка повторяется в файле · 1 ученик",
     ]);
+    assert.doesNotMatch(await body(page), /уже в этой группе/, "the informational rows make no line");
     await fits(page); await shot(page, "d3", width);
   });
 
@@ -140,15 +150,16 @@ for (const width of [1280, 375]) {
     await fits(page); await shot(page, "p1", width);
   });
 
-  test(`(${width}) П2: ONE yellow notice with the warnings in the words of the server, the rows to skip in the list «Будут пропущены»`, async () => {
-    const { page } = await run(FRAMES.p2, { to: "review", width });
-    assert.deepEqual((await page.locator('[data-testid="import-counters"] li').allInnerTexts()).map(text), ["15 Будет добавлено", "4 Уже в группах", "5 Будет пропущено"]);
+  test(`(${width}) П2: ONE yellow notice with the warning in the words of the server, the rows to skip in the list «Будут пропущены» (the server's preview after the answers)`, async () => {
+    const sample = SAMPLE("c3q_preview_second_group_bulk_by_one");
+    const { page } = await run(sample, { to: "review", width });
+    assert.deepEqual((await page.locator('[data-testid="import-counters"] li').allInnerTexts()).map(text), ["2 Будет добавлено", "0 Уже в группах", "3 Будет пропущено"]);
     assert.equal(await page.locator('[data-testid="import-warnings"]').count(), 1);
-    assert.deepEqual((await page.locator('[data-testid="import-warnings"] li').allInnerTexts()).map(text), [
-      "Математика 7: у группы нет цены — оплата не считается, пока цена не задана",
-      "Математика 8: в группе мест без предела, в файле 20 — действует без предела",
+    assert.deepEqual((await page.locator('[data-testid="import-warnings"] li').allInnerTexts()).map(text), ["7-Б: у группы нет цены — оплата не считается, пока цена не задана"]);
+    assert.deepEqual((await reasons(page).allInnerTexts()).map(text), [
+      "7-Б — вы решили не добавлять: уже ходит в «9-А» · 2 ученика",
+      "7-Б — вы решили не добавлять: уже ходит в «8-В» · 1 ученик",
     ]);
-    assert.deepEqual((await reasons(page).allInnerTexts()).map(text), ["Физика 9 — идёт урок, загрузите файл после урока · 5 учеников"]);
     assert.ok((await body(page)).includes("Будут пропущены"));
     assert.equal(await page.getByRole("button", { name: "Скачать отчёт" }).count(), 1);
     await fits(page); await shot(page, "p2", width);
@@ -156,7 +167,7 @@ for (const width of [1280, 375]) {
 
   test(`(${width}) П3: no right to money, openings in the file - the server's warning in the notice, the calm line of the openings is NOT shown, the button is active`, async () => {
     const { page } = await run(FRAMES.p3, { to: "review", width });
-    assert.match(text(await page.locator('[data-testid="import-warnings"]').innerText()), /^Остатки из файла не будут внесены: у вас нет права на деньги\./);
+    assert.match(text(await page.locator('[data-testid="import-warnings"]').innerText()), /^Оплата и долг из файла не будут записаны: у вас нет права на деньги\./);
     assert.equal(await page.locator('[data-testid="import-openings"]').count(), 0);
     assert.equal(await page.getByRole("button", { name: "Подтвердить импорт" }).isEnabled(), true);
     await fits(page); await shot(page, "p3", width);
@@ -228,20 +239,20 @@ test("refused rows (ROW_REFUSED, SECOND_GROUP_DECLINED of the frozen contract) a
   assert.deepEqual(fixture.skipped.map((row) => [row.code, row.kind]), [["SECOND_GROUP_DECLINED", "refused"], ["ROW_REFUSED", "refused"]]);
   const { page } = await run(fixture, { to: "done", width: 1280 });
   assert.deepEqual((await reasons(page).allInnerTexts()).map(text), [
-    "Английский 9 — вы решили не добавлять: уже ходит в «Физика 9» · 1 ученик",
-    "Математика 7 — Долг на начало: укажите и сумму, и дату долга · 1 ученик",
+    "7-Б — вы решили не добавлять: уже ходит в «8-В» · 1 ученик",
+    "7-Б — Долг на начало: укажите и сумму, и дату долга · 1 ученик",
   ]);
   assert.doesNotMatch(await body(page), /Сбой при обработке/);
-  assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 19 из 24 Уже в своих группах: 3 · не добавлено: 2");
+  assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 1 из 3 не добавлено: 2");
   assert.equal(await toneOf(page), "warning");
 });
 
 test("the CSV of the report is made from the server's whole sentence and carries the informational rows", async () => {
-  const { page } = await run(FRAMES.d2, { to: "done", width: 1280 });
+  const { page } = await run(SAMPLE("c3_commit_repeat"), { to: "done", width: 1280 });
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Скачать отчёт" }).click()]);
   const file = await download.path();
   const csv = fs.readFileSync(file, "utf8");
-  assert.equal(csv.split("\r\n").length, 1 + 6 + 1, "head + 2 refused + 4 informational + the closing line");
-  assert.match(csv, /Математика 7: нет мест \(лимит 20, занято 20\)/);
-  assert.match(csv, /ученик уже в этой группе/);
+  assert.equal(csv.split("\r\n").length, 1 + 7 + 1, "head + 5 refused + 2 informational + the closing line");
+  assert.match(csv, /В группе «9-А» нет мест: лимит 3, занято 3/);
+  assert.match(csv, /Ученики;3;Каримова Лола;6-Д;Уже в этой группе/);
 });

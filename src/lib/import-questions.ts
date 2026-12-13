@@ -26,8 +26,6 @@ export const QUESTIONS_CHANGED = "QUESTIONS_CHANGED";
 
 /** A question that is a choice of rows of a file (`file_pair` of three rows or more). */
 export const hasRowChoices = (question: ImportQuestion): boolean => (question.row_choices?.length ?? 0) > 0;
-/** `second_group_bulk` with «Выбрать по одному»: the rows are switched on one by one. */
-export const isBulk = (question: ImportQuestion): boolean => question.kind === "second_group_bulk" || question.kind === "identity_bulk";
 export const BY_ONE = "by_one";
 
 /** The second step the first answer leads to (the student is in other groups), or null. */

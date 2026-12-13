@@ -2,9 +2,10 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { ImportModal } from "@/components/import/import-modal";
+import { ConfirmHost } from "@/components/ui/confirm-host";
 
 const w = window as any;
 w.mount = () => {
   const root = createRoot(document.getElementById("root")!);
-  root.render(<ImportModal open onClose={() => { w.__closed = true; }} onImported={() => { w.__imported = (w.__imported ?? 0) + 1; }} />);
+  root.render(<><ImportModal open onClose={() => { w.__closed = true; }} onImported={() => { w.__imported = (w.__imported ?? 0) + 1; }} /><ConfirmHost /></>);
 };
