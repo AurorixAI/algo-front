@@ -57,13 +57,13 @@ for (const width of [1280, 375]) {
       await group.getByRole("button", { name: addAll.label }).click(); await settle(page);
       // 41.3: the line stands next to the actions, not instead of them: «Не добавлять никого» still changes the answers (18 x «Добавить» -> «Не добавлять»), «Добавить всех 18» is already what the rows say
       assert.deepEqual((await group.locator('[data-testid="import-actions"] button').allInnerTexts()).map(text), [list.before.situations[0].actions[0].label]);
-      assert.equal(await group.getByRole("button", { name: addAll.label }).count(), 0, "the action already in the answers is not shown");
+      assert.equal(await group.getByRole("button", { name: new RegExp(`^${addAll.label}( — |$)`) }).count(), 0, "the action already in the answers is not shown");   // (the name of «Отменить — Применено: «…»» holds the label too)
       assert.equal(text(await applied.innerText()), `${withResult ? RESULT : `Применено: «${addAll.label}»`} Отменить`);
       // ONE line: the words on the left, «Отменить» on the right and in the middle of the line, no empty room under or over
       const [line, words, undo] = [await box(applied), await box(applied.locator("span")), await box(applied.getByRole("button", { name: "Отменить" }))];
       assert.ok(undo.x >= words.r - 1, "«Отменить» is to the right of the words, not under them");
       assert.ok(Math.abs((undo.y + undo.h / 2) - (line.y + line.h / 2)) <= 2, "«Отменить» is in the middle of the line");
-      assert.ok(line.h <= (width === 375 ? 100 : 50), `the line is ${line.h} px`);
+      assert.ok(line.h <= (width === 375 ? 100 : 60), `the line is ${line.h} px`);   // 48.2: two lines of words and 8 px over and under them
       const actionsBox = await box(group.locator('[data-testid="import-actions"]'));
       assert.ok(actionsBox.y >= line.b - 1, "the actions stand under the line of the result");
       await whole(page); await shot(page, withResult ? "r1-applied" : "r1-applied-old", width);
