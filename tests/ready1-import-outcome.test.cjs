@@ -109,16 +109,3 @@ test("19.2 the kind `refused` (ROW_REFUSED, SECOND_GROUP_DECLINED) is a reason i
   const groups = R.importReasonGroups([row("ROW_REFUSED", "refused", "отказ", 2), row("SECOND_GROUP_DECLINED", "refused", "вы решили не добавлять", 3), row("ALREADY_IN_GROUP", "info", "уже", 4), row("ROW_ERROR", "failed", "сбой", 5)]);
   assert.deepEqual(groups.map((g) => [g.failed, g.text, g.rows.length]), [[true, "Сбой при обработке", 1], [false, "Г — отказ", 1], [false, "Г — вы решили не добавлять", 1]]);
 });
-
-test("ALGO-80 step 4: the front's types know the fields of the frozen contract (questions, presumed, presumed_texts, plan_token, students_pending) as optional; the window of the import draws them through the section of the questions and sends the answers as `decisions` (Э-Б)", () => {
-  const types = read("src/lib/ops-b-types.ts");
-  const api = read("src/lib/api.ts");
-  for (const field of ["students_pending?: number", "interface ImportQuestion ", "interface ImportPresumed ", "interface ImportPresumedTexts"]) assert.ok(types.includes(field), field);
-  assert.equal((api.match(/questions\?: ImportQuestion\[\]/g) || []).length, 2, "preview and commit");
-  assert.equal((api.match(/plan_token\?: string/g) || []).length, 2);
-  assert.equal((api.match(/presumed_texts\?: ImportPresumedTexts \| null/g) || []).length, 2);
-  const modal = read("src/components/import/import-modal.tsx");
-  for (const name of ["QuestionsSection", "PresumedFold", "buildDecisions", "questionsRefusal"]) assert.ok(modal.includes(name), `the window of the import uses ${name}`);
-  assert.match(api, /importPreview: \(file: File, decisions\?: string, signal\?: AbortSignal\)/);
-  assert.match(api, /form\.append\("decisions", decisions\)/);
-});

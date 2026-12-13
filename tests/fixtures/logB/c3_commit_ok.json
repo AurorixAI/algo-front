@@ -33,67 +33,70 @@
   ],
   "ok": true,
   "plan_token": "PLAN_TOKEN",
-  "presumed": [],
-  "presumed_texts": null,
-  "questions": [
+  "review": [
     {
-      "answered": true,
-      "compare": [],
-      "id": "QUESTION_ID",
-      "items": [
-        {
-          "from_groups": [
-            "9-А"
-          ],
-          "full_name": "Иванов Иван",
-          "row": 6,
-          "to_group": "6-Д"
-        }
-      ],
-      "kind": "identity_bulk",
-      "note_lines": {},
+      "chosen": "student:STUDENT_ID",
+      "chosen_by": "answer",
+      "file_line": "телефон не указан · 9 класс",
+      "full_name": "Иванов Иван",
+      "group": "6-Д",
       "options": [
         {
           "hint": "",
-          "key": "add",
-          "label": "Да, это они — будут ходить и в группы из файла; платить будут за каждую группу",
-          "partition": null
+          "key": "student:STUDENT_ID",
+          "label": "Это он"
         },
         {
           "hint": "",
-          "key": "skip",
-          "label": "Да, это они — в группы из файла не добавлять",
-          "partition": null
-        },
-        {
-          "hint": "",
-          "key": "other",
-          "label": "Нет, это другие ученики — создадим новые карточки",
-          "partition": null
-        },
-        {
-          "hint": "",
-          "key": "by_one",
-          "label": "Решить по одному",
-          "partition": null
+          "key": "new",
+          "label": "Новый ученик"
         }
       ],
-      "question": "Это один и тот же ученик?",
-      "result_lines": {},
-      "row_choices": [],
-      "rows": [
-        6
+      "question": "Это он или новый ученик?",
+      "required": false,
+      "result": "Не добавляем — нет мест (лимит 2, занято 2)",
+      "row": 6,
+      "second": null,
+      "similar": [
+        {
+          "label": "В центре",
+          "text": "9-А · телефон не указан · 9 класс · добавлен ADDED_ON"
+        }
       ],
-      "second_steps": [],
-      "state_text": "",
-      "subtitle": "",
-      "summary": {
-        "add": "Это они — добавим 1 ученика и в группы из файла",
-        "by_one": "Решим по одному",
-        "other": "Другие ученики — создадим 1 новую карточку",
-        "skip": "Это они — в группы из файла не добавляем"
-      },
-      "title": "1 ученик из файла совпал по имени с учеником центра из другой группы"
+      "situation": "similar",
+      "situation_title": "Похожий ученик уже есть в центре",
+      "summary": "Иванов Иван · строка 6 — это он",
+      "view": "compare"
+    }
+  ],
+  "situations": [
+    {
+      "actions": [
+        {
+          "answers": {
+            "6": {
+              "second_group": null,
+              "who": "student:STUDENT_ID"
+            }
+          },
+          "label": "Это они",
+          "scope_text": "Для всех 1:"
+        },
+        {
+          "answers": {
+            "6": {
+              "second_group": null,
+              "who": "new"
+            }
+          },
+          "label": "Новые ученики",
+          "scope_text": "Для всех 1:"
+        }
+      ],
+      "count": 1,
+      "key": "similar",
+      "note": "",
+      "title": "Похожий ученик уже есть в центре"
     }
   ],
   "skipped": [
@@ -118,11 +121,11 @@
       "student": "Султанова Нодира"
     },
     {
-      "code": "SECOND_GROUP_DECLINED",
+      "code": "GROUP_FULL",
       "group": "6-Д",
       "kind": "refused",
-      "message": "Ученик уже ходит в «9-А» — вы решили не добавлять его в «6-Д»",
-      "reason": "вы решили не добавлять: уже ходит в «9-А»",
+      "message": "В группе «6-Д» нет мест: лимит 2, занято 2",
+      "reason": "нет мест (лимит 2, занято 2)",
       "row": 6,
       "sheet": "Ученики",
       "student": "Иванов Иван"

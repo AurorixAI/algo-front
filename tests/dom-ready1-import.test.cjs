@@ -76,14 +76,13 @@ for (const width of [1280, 375]) {
     const lines = await reasons(page).allInnerTexts();
     assert.deepEqual(lines.map(text), [
       "9-А — нет мест (лимит 3, занято 3) · 1 ученик",
-      "6-Д — нет мест (лимит 2, занято 2) · 1 ученик",
-      "6-Д — вы решили не добавлять: уже ходит в «9-А» · 1 ученик",
+      "6-Д — нет мест (лимит 2, занято 2) · 2 ученика",
       "5-В — группа в архиве · 1 ученик",
       "6-Д — строка повторяется в файле · 1 ученик",
     ]);
     assert.ok((await body(page)).includes("Не добавлены"));
     assert.match(await body(page), /Созданы группы: «6-Д»/);
-    assert.deepEqual(await reasons(page).evaluateAll((els) => els.map((e) => e.getAttribute("aria-expanded"))), ["false", "false", "false", "false", "false"]);
+    assert.deepEqual(await reasons(page).evaluateAll((els) => els.map((e) => e.getAttribute("aria-expanded"))), ["false", "false", "false", "false"]);
     assert.equal(await page.locator('[data-testid="import-reason"]:nth-child(1)').evaluate((e) => e.open), false);
     await fits(page); await shot(page, "d2", width);
     // the keyboard opens a line: aria-expanded follows; inside - «строка {n} — {ученик}»
@@ -151,7 +150,9 @@ for (const width of [1280, 375]) {
   });
 
   test(`(${width}) П2: ONE yellow notice with the warning in the words of the server, the rows to skip in the list «Будут пропущены» (the server's preview after the answers)`, async () => {
-    const sample = SAMPLE("c3q_preview_second_group_bulk_by_one");
+    // the server's own words of the tables (REASON_TEXT, the warning of a group); the server has no ready sample of this preview after its change of the answers (SPEC 35), so it is made like the other frames of the mock
+    Fr.reset();
+    const sample = Fr.preview(Fr.counts(2, 0, 3), [...Fr.rows("7-Б", "SECOND_GROUP_DECLINED", "refused", "вы решили не добавлять: уже ходит в «9-А»", 2), ...Fr.rows("7-Б", "SECOND_GROUP_DECLINED", "refused", "вы решили не добавлять: уже ходит в «8-В»", 1)], [Fr.warn("7-Б: у группы нет цены — оплата не считается, пока цена не задана", "GROUP_NO_PRICE")]);
     const { page } = await run(sample, { to: "review", width });
     assert.deepEqual((await page.locator('[data-testid="import-counters"] li').allInnerTexts()).map(text), ["2 Будет добавлено", "0 Уже в группах", "3 Будет пропущено"]);
     assert.equal(await page.locator('[data-testid="import-warnings"]').count(), 1);
@@ -235,7 +236,8 @@ test("the same warning of several rows is ONE line «{текст} · строк�
 });
 
 test("refused rows (ROW_REFUSED, SECOND_GROUP_DECLINED of the frozen contract) are reasons in the list, not a «Сбой при обработке»; the counts of the server stand", async () => {
-  const fixture = JSON.parse(fs.readFileSync(require("node:path").join(__dirname, "fixtures", "logB", "c3q_commit_refused.json"), "utf8"));
+  Fr.reset();
+  const fixture = Fr.commit(Fr.counts(1, 0, 2), [...Fr.rows("7-Б", "SECOND_GROUP_DECLINED", "refused", "вы решили не добавлять: уже ходит в «8-В»", 1), ...Fr.rows("7-Б", "ROW_REFUSED", "refused", "Долг на начало: укажите и сумму, и дату долга", 1)]);
   assert.deepEqual(fixture.skipped.map((row) => [row.code, row.kind]), [["SECOND_GROUP_DECLINED", "refused"], ["ROW_REFUSED", "refused"]]);
   const { page } = await run(fixture, { to: "done", width: 1280 });
   assert.deepEqual((await reasons(page).allInnerTexts()).map(text), [

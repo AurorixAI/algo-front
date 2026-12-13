@@ -113,7 +113,7 @@ test("the fields the screens read are in the schemas they read", () => {
     InvitationOut: ["email", "expires_at", "status", "is_returning"],
     InviteInfoOut: ["email_masked", "is_returning", "org_name"],
     MemberOut: ["is_active", "removed_at", "member_id"],
-    ImportPreviewResponseB: ["skipped", "counts", "questions", "presumed", "plan_token"],
+    ImportPreviewResponseB: ["skipped", "counts", "review", "situations", "plan_token"],
     ImportCommitResponseB: ["skipped", "created_groups"],
     ImportCountsB: ["students_enrolled", "students_unchanged", "students_skipped", "students_pending"],
     StudentResponseB: ["status_view", "has_group"],
