@@ -16,9 +16,9 @@ const out = (added, unchanged, skipped, failed = 0, openings = 0) => R.importOut
 test("13.1 the table of the states: tone, title, second line - every row", () => {
   // added > 0, nothing skipped: green; the second line = the non-empty parts
   assert.deepEqual(out(24, 0, 0), { tone: "success", title: "Готово: добавлено 24", sub: "" });
-  assert.deepEqual(out(24, 0, 0, 0, 5), { tone: "success", title: "Готово: добавлено 24", sub: "Остатки на начало внесены: 5 учеников" });
+  assert.deepEqual(out(24, 0, 0, 0, 5), { tone: "success", title: "Готово: добавлено 24", sub: "Оплата или долг из файла внесены: 5 учеников" });
   assert.deepEqual(out(20, 4, 0), { tone: "success", title: "Готово: добавлено 20", sub: "Уже в своих группах: 4" });
-  assert.deepEqual(out(20, 4, 0, 0, 1), { tone: "success", title: "Готово: добавлено 20", sub: "Уже в своих группах: 4 · Остатки на начало внесены: 1 ученик" });
+  assert.deepEqual(out(20, 4, 0, 0, 1), { tone: "success", title: "Готово: добавлено 20", sub: "Уже в своих группах: 4 · Оплата или долг из файла внесены: 1 ученик" });
   // added > 0, skipped > 0: yellow
   assert.deepEqual(out(18, 4, 2), { tone: "warning", title: "Добавлено 18 из 24", sub: "Уже в своих группах: 4 · не добавлено: 2" });
   assert.deepEqual(out(18, 0, 6), { tone: "warning", title: "Добавлено 18 из 24", sub: "не добавлено: 6" });
@@ -34,7 +34,7 @@ test("13.1 the table of the states: tone, title, second line - every row", () =>
 
 test("13.1 the declension of the openings and of «все N учеников» (1, 2, 5, 21)", () => {
   for (const [n, word] of [[1, "ученик"], [2, "ученика"], [5, "учеников"], [11, "учеников"], [21, "ученик"], [22, "ученика"]]) {
-    assert.equal(out(3, 0, 0, 0, n).sub, `Остатки на начало внесены: ${n} ${word}`);
+    assert.equal(out(3, 0, 0, 0, n).sub, `Оплата или долг из файла внесены: ${n} ${word}`);
   }
   assert.equal(out(0, 1, 0).sub, "Ученик уже в своей группе");
   assert.equal(out(0, 2, 0).sub, "Все 2 ученика уже в своих группах");
@@ -108,7 +108,7 @@ test("19.2 the kind `refused` (ROW_REFUSED, SECOND_GROUP_DECLINED) is a reason i
   assert.deepEqual(groups.map((g) => [g.failed, g.text, g.rows.length]), [[true, "Сбой при обработке", 1], [false, "Г — отказ", 1], [false, "Г — вы решили не добавлять", 1]]);
 });
 
-test("ALGO-80 step 4: the front's types know the fields of the frozen contract (questions, presumed, presumed_texts, plan_token, students_pending) as optional, nothing draws them yet", () => {
+test("ALGO-80 step 4: the front's types know the fields of the frozen contract (questions, presumed, presumed_texts, plan_token, students_pending) as optional; the window of the import draws them through the section of the questions and sends the answers as `decisions` (Э-Б)", () => {
   const types = read("src/lib/ops-b-types.ts");
   const api = read("src/lib/api.ts");
   for (const field of ["students_pending?: number", "interface ImportQuestion ", "interface ImportPresumed ", "interface ImportPresumedTexts"]) assert.ok(types.includes(field), field);
@@ -116,5 +116,7 @@ test("ALGO-80 step 4: the front's types know the fields of the frozen contract (
   assert.equal((api.match(/plan_token\?: string/g) || []).length, 2);
   assert.equal((api.match(/presumed_texts\?: ImportPresumedTexts \| null/g) || []).length, 2);
   const modal = read("src/components/import/import-modal.tsx");
-  for (const name of ["questions", "presumed", "plan_token", "students_pending"]) assert.ok(!modal.includes(name), `the window of the import does not draw ${name} yet (the next step)`);
+  for (const name of ["QuestionsSection", "PresumedFold", "buildDecisions", "questionsRefusal"]) assert.ok(modal.includes(name), `the window of the import uses ${name}`);
+  assert.match(api, /importPreview: \(file: File, decisions\?: string, signal\?: AbortSignal\)/);
+  assert.match(api, /form\.append\("decisions", decisions\)/);
 });

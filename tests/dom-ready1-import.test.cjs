@@ -53,7 +53,7 @@ for (const width of [1280, 375]) {
   test(`(${width}) Д1: all added - a green plate, the second line is the openings, no list, no table`, async () => {
     const { page, errors } = await run(FRAMES.d1, { to: "done", width });
     assert.equal(await toneOf(page), "success");
-    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Готово: добавлено 24 Остатки на начало внесены: 5 учеников");
+    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Готово: добавлено 24 Оплата или долг из файла внесены: 5 учеников");
     assert.equal(await page.locator('[data-testid="import-reasons"]').count(), 0);
     assert.equal(await page.locator("table").count(), 0);
     await fits(page); await shot(page, "d1", width);
@@ -129,7 +129,7 @@ for (const width of [1280, 375]) {
     // the dead calm line is gone: the preview does not list the groups it will create by itself (the server says it in a warning, see below)
     assert.doesNotMatch(b, /Будут созданы группы/);
     assert.equal(await page.locator('[data-testid="import-groups-new"]').count(), 0);
-    assert.match(b, /Остатки на начало: 5 учеников/);
+    assert.match(b, /С оплатой или долгом из файла: 5 учеников/);
     assert.doesNotMatch(b, /Ошибок нет|предупрежден|Пропущено и почему|Лист/);
     assert.equal(await page.locator('[data-testid="import-error-count"]').count(), 0);
     assert.equal(await page.getByRole("button", { name: "Подтвердить импорт" }).isEnabled(), true);
