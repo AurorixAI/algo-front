@@ -302,13 +302,17 @@ for (const width of [1280, 375]) {
     await settle(page);
     assert.deepEqual(decisions(previews(calls).at(-1)).answers, addAll.answers);
     assert.equal(text(await page.locator('[data-testid="import-applied"]').innerText()), `Применено: «${addAll.label}» Отменить`);
-    await group.locator('[data-testid="import-more"]').click();
-    assert.equal(await group.locator('[data-testid="import-short"]').count(), 18);
-    assert.equal(await group.locator('[role="radio"][aria-checked="true"]').count(), 18);
+    // 37.4: the long group of short rows stays folded AFTER the mass answer too: six rows and «Ещё 12» (the screen was 2600 px high with all 18)
+    assert.equal(await group.locator('[data-testid="import-short"]').count(), 6);
+    assert.equal(text(await group.locator('[data-testid="import-more"]').innerText()), "Ещё 12");
+    assert.equal(await group.locator('[role="radio"][aria-checked="true"]').count(), 6, "the six shown carry the choice");
     assert.equal(await page.locator('[data-testid="import-left"]').count(), 0, "nothing is left to answer");
     assert.equal(await COMMIT_BUTTON(page).isDisabled(), false);
     assert.deepEqual(await counters(page), countersOf(list.after({ answers: addAll.answers }).counts));
     await measure(page); await shot(page, "s4-18", width);
+    await group.locator('[data-testid="import-more"]').click();
+    assert.equal(await group.locator('[data-testid="import-short"]').count(), 18);
+    assert.equal(await group.locator('[role="radio"][aria-checked="true"]').count(), 18);
     await page.evaluate(() => window.scrollTo(0, 0));
     await COMMIT_BUTTON(page).click();
     await page.waitForSelector('[data-testid="import-outcome"]');
