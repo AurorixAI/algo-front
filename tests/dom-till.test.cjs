@@ -40,7 +40,7 @@ test("«Внести» is held back by nothing but the form: no dry run is asked
   assert.equal(pays.length, 1, "ONE request: no dry run of the pay of the teachers");
   assert.ok(!/dry_run/.test(pays[0].query));
   assert.ok(pays[0].headers["idempotency-key"], "the real request has the key of the window");
-  assert.deepEqual(pays[0].body, { amount: 300000, paid_on: pays[0].body.paid_on, method: "cash" });
+  assert.deepEqual(pays[0].body, { amount: 300000, paid_on: pays[0].body.paid_on, method: "cash", expected_unpaid: 769000, expected_advance: 0 });      // ALGO-82: the pair of the calculation the window showed
   assert.deepEqual(errors.filter((text) => !/404|Failed to load resource/.test(text)), []);
   await page.close();
 });

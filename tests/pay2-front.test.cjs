@@ -250,7 +250,7 @@ test("the preview hook: the first ask is immediate, later ones wait 250 ms, the 
   const source = read("src/lib/use-payment-preview.ts");
   assert.equal(hook.PREVIEW_DEBOUNCE_MS, 250);
   assert.match(source, /first\.current \|\| immediate \? 0 : PREVIEW_DEBOUNCE_MS/);
-  assert.match(source, /\}, \[enabled, membershipId, key\]\);/);
+  assert.match(source, /\}, \[enabled, membershipId, key, reload\]\);/);      // ALGO-82: + the number that asks the same query again after a refusal
   assert.match(source, /return startPreviewRun\(/);
   assert.equal(hook.previewKey({ amount: 300000, paid_on: "2026-10-21" }), "300000|2026-10-21|");
   assert.equal(hook.previewKey(null), "");
@@ -620,7 +620,7 @@ test("the dialog: amount first, due block, live calculation from the server, an 
   const dialog = read("src/components/payments/payment-dialog.tsx");
   assert.match(dialog, /create: "Внести оплату",/); // 15Б.2: the title is the word of the button
   assert.match(dialog, /usePaymentPreview\(\{/);
-  assert.match(dialog, /orgApi\.createPayment\(membership\.membership_id, \{ \.\.\.body, \.\.\.gate\.body \}, idempotencyKey\.current\)/);          // + the list of debts the person saw (LEDGER-FREEZE Б1)
+  assert.match(dialog, /orgApi\.createPayment\(membership\.membership_id, \{ \.\.\.body, \.\.\.gate\.body, \.\.\.seen \}, idempotencyKey\.current\)/);          // + the list of debts the person saw (LEDGER-FREEZE Б1)
   assert.match(dialog, /orgApi\.replacePayment\(payment\.id, \{ \.\.\.body, reason, \.\.\.gate\.body \}, idempotencyKey\.current\)/);
   assert.match(dialog, /replace_payment_id: payment\.id/);
   assert.match(dialog, /failure\.kind === "duplicate"/); // a repeated send is not an error: the payment is there

@@ -149,7 +149,7 @@ test("the method is required: Save is off with a hint until one is chosen", () =
   assert.equal(X.payBlocker({ ...form, method: "click" }, "2026-10-22", null), null);
   const dialog = read("src/components/payments/payment-dialog.tsx");
   // rule 3 of the UX pack: ONE footer for every window - the main button is off while the method (or the amount) is missing, and ALWAYS says why (`why`) over the buttons
-  assert.match(dialog, /disabled=\{blocker !== null( \|\| state\.refused)?\}/);
+  assert.match(dialog, /disabled=\{blocker !== null( \|\| state\.refused)?( \|\| noCalculation)?\}/);
   assert.match(dialog, /why=\{blocker\}/);
   assert.match(dialog, /whyId="payment-blocker"/);
 });
@@ -220,7 +220,7 @@ test("the dialog layout: both sums on top, the amount, the server's sentence, th
   assert.match(read("src/components/ui/modal-actions.tsx"), /flex flex-col-reverse gap-2 sm:flex-row/);   // the footer of every window of money (ConfirmFooter)
   // the pay2 rules stay: server calculation, idempotency key, duplicate, correction
   assert.match(dialog, /usePaymentPreview\(\{/);
-  assert.match(dialog, /orgApi\.createPayment\(membership\.membership_id, \{ \.\.\.body, \.\.\.gate\.body \}, idempotencyKey\.current\)/);          // + the list of debts the person saw (LEDGER-FREEZE Б1)
+  assert.match(dialog, /orgApi\.createPayment\(membership\.membership_id, \{ \.\.\.body, \.\.\.gate\.body, \.\.\.seen \}, idempotencyKey\.current\)/);          // + the list of debts the person saw (LEDGER-FREEZE Б1)
   assert.match(dialog, /replace_payment_id: payment\.id/);
 });
 
