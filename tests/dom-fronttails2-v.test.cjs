@@ -24,8 +24,8 @@ const GROUP = { id: "g1", name: "Математика 7", status: "active", clas
 const groupsServer = (state) => (r) => {
   if (r.path === "/auth/org/groups") return state.groups === "down" ? DOWN : { json: state.groups };
   if (r.path === "/auth/org/members") return state.members === "down" ? DOWN : { json: state.members ?? [] };
-  if (r.path === "/auth/org/import/preview") return { json: { ok: true, counts: {}, issues: [], skipped: [], teachers_preview: [], groups_preview: [], students_preview: [] } };
-  if (r.path === "/auth/org/import/commit") return { json: { ok: true, counts: {}, issues: [], skipped: [] } };
+  if (r.path === "/auth/org/import/preview") return { json: { ok: true, counts: { teachers_new: 0, teachers_existing: 0, groups_new: 0, groups_existing: 1, students_new: 1, students_existing: 0, students_total: 1, students_enrolled: 1, students_unchanged: 0, students_skipped: 0, students_failed: 0 }, issues: [], skipped: [], teachers_preview: [], groups_preview: [], students_preview: [] } };
+  if (r.path === "/auth/org/import/commit") return { json: { ok: true, counts: { teachers_new: 0, teachers_existing: 0, groups_new: 0, groups_existing: 1, students_new: 1, students_existing: 0, students_total: 1, students_enrolled: 1, students_unchanged: 0, students_skipped: 0, students_failed: 0 }, issues: [], skipped: [] } };
   return null;
 };
 async function openGroups(state, { width = 1280, today = "2026-11-26" } = {}) {

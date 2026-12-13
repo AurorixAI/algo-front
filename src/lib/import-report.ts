@@ -4,70 +4,102 @@
  */
 import { neutralizeFormula } from "./csv";
 import { opsErrorCode } from "./ops-errors";
+import { pluralRu, type PluralForms } from "./plural";
 import type { ImportCountsB, ImportIssueB, ImportSkipped } from "./ops-b-types";
 
-/** The reasons of a skipped row in the words of the spec; `{m}` places come from the server text («лимит 3, занято 3»). */
-export const SKIP_REASONS: Record<string, string> = {
-  GROUP_ARCHIVED: "Группа в архиве. Верните её из архива или выберите другую",
-  STUDENT_ARCHIVED: "Ученик в архиве. Верните его из архива в карточке",
-  HOMONYM_NO_PHONE: "В системе уже есть ученик с таким ФИО без телефона. Если это тёзка, добавьте вручную",
-  DUPLICATE_IN_FILE: "Строка повторяется в файле",
-  ALREADY_IN_GROUP: "Уже в этой группе",
-};
-
-/** «В группе нет мест: лимит 3, занято 3» from the server's «В группе «9-А» нет мест: лимит 3, занято 3». */
-export function groupFullReason(message: string): string {
-  const tail = /лимит\s+\d+,\s*занято\s+\d+/i.exec(message ?? "");
-  return tail ? `В группе нет мест: ${tail[0]}` : "В группе нет мест";
-}
-
-/** «Ученик уже есть в системе и состоит в группе «X». Перевод выполните вручную — при переводе переносятся оплаты» */
-export function inOtherGroupReason(skipped: Pick<ImportSkipped, "message">): string {
-  const named = /группе\s+(«[^»]+»)/.exec(skipped.message ?? "");
-  const where = named ? ` в группе ${named[1]}` : "";
-  return `Ученик уже есть в системе и состоит${where || " в другой группе"}. Перевод выполните вручную — при переводе переносятся оплаты`;
-}
-
-/** The reason to show for a skipped row; the server's own text for a code this front does not know. */
-export function skipReasonText(skipped: ImportSkipped): string {
-  switch (skipped.code) {
-    case "GROUP_FULL": return groupFullReason(skipped.message);
-    case "IN_OTHER_GROUP": return inOtherGroupReason(skipped);
-    default: return SKIP_REASONS[skipped.code] ?? skipped.message;
-  }
-}
-
-/** «Уже в этой группе» is information, not a loss: such rows are counted apart from the real skips. */
+/** «Уже в этой группе» is information, not a loss: the server marks such rows `kind = "info"`; the list of reasons does not carry them. */
 export function isInformational(skipped: ImportSkipped): boolean {
-  return skipped.code === "ALREADY_IN_GROUP";
+  return skipped.kind === "info";
 }
 
-export interface ImportReportView {
-  /** «Будет добавлено: n» */
-  willAdd: number;
-  /** «Уже в группах: n» */
-  alreadyIn: number;
-  /** «Пропущено: n» - real skips, without the informational rows */
-  skippedCount: number;
-  skipped: ImportSkipped[];
-  info: ImportSkipped[];
+/** The counters of the file that the screen reads (all of them come from the server: `students_*` of `counts`). */
+export interface ImportOutcomeInput {
+  added: number;
+  unchanged: number;
+  skipped: number;
+  /** Of `skipped`: lost to a failure. */
+  failed: number;
+  total: number;
+  /** Students whose row carried an opening balance. */
+  openings: number;
 }
 
-export function importReportView(counts: ImportCountsB | undefined, skipped: ImportSkipped[] | undefined): ImportReportView {
-  const rows = skipped ?? [];
-  const info = rows.filter(isInformational);
-  const real = rows.filter((row) => !isInformational(row));
+export type ImportOutcomeTone = "success" | "warning" | "neutral";
+
+export interface ImportOutcome {
+  tone: ImportOutcomeTone;
+  title: string;
+  /** The second line; empty when there is nothing to say. */
+  sub: string;
+}
+
+const STUDENTS: PluralForms = ["ученик", "ученика", "учеников"];
+const ROWS: PluralForms = ["строка", "строки", "строк"];
+
+export function importOutcomeInput(counts: ImportCountsB): ImportOutcomeInput {
   return {
-    willAdd: counts?.students_enrolled ?? 0,
-    alreadyIn: counts?.students_unchanged ?? info.length,
-    skippedCount: counts?.students_skipped ?? real.length,
-    skipped: real,
-    info,
+    added: counts.students_enrolled,
+    unchanged: counts.students_unchanged,
+    skipped: counts.students_skipped,
+    failed: counts.students_failed,
+    total: counts.students_total,
+    openings: counts.openings ?? 0,
   };
 }
 
-export function importDoneText(added: number, skipped: number): string {
-  return `Готово: добавлено ${added}, пропущено ${skipped}`;
+/** The state of the result window: the tone, the title and the second line (the table of the spec 13.1; `total = added + unchanged + skipped`). */
+export function importOutcome({ added, unchanged, skipped, failed, total, openings }: ImportOutcomeInput): ImportOutcome {
+  const already = unchanged > 0 ? `Уже в своих группах: ${unchanged}` : "";
+  const notAdded = `не добавлено: ${skipped}${failed > 0 ? `, из них ${failed} — из-за сбоя` : ""}`;
+  if (added > 0 && skipped === 0) {
+    const opened = openings > 0 ? `Остатки на начало внесены: ${openings} ${pluralRu(openings, STUDENTS)}` : "";
+    return { tone: "success", title: `Готово: добавлено ${added}`, sub: [already, opened].filter(Boolean).join(" · ") };
+  }
+  if (added > 0) {
+    return { tone: "warning", title: `Добавлено ${added} из ${total}`, sub: [already, notAdded].filter(Boolean).join(" · ") };
+  }
+  if (skipped > 0) {
+    const head = `Не добавлено: ${skipped}${failed > 0 ? `, из них ${failed} — из-за сбоя` : ""}`;
+    return { tone: "warning", title: "Никто не добавлен", sub: [already, head].filter(Boolean).join(" · ") };
+  }
+  const everyone = unchanged === 1 ? "Ученик уже в своей группе" : `Все ${unchanged} ${pluralRu(unchanged, STUDENTS)} уже в своих группах`;
+  return { tone: "neutral", title: "Новых записей нет", sub: unchanged > 0 ? everyone : "" };
+}
+
+/** One line of the list of reasons: «{группа} — {reason}» with the rows of the file under it. */
+export interface ImportReasonGroup {
+  key: string;
+  /** The words of the line without the count: «Математика 7 — {reason}». */
+  text: string;
+  /** What follows the count of the line («. Загрузите файл ещё раз — …»); empty for a reason. */
+  tail: string;
+  rows: ImportSkipped[];
+  failed: boolean;
+}
+
+export const IMPORT_FAILED_TEXT = "Сбой при обработке";
+export const IMPORT_FAILED_TAIL = ". Загрузите файл ещё раз — уже добавленные ученики пропустятся";
+
+/** «2 ученика» / «1 строка»: the count of a line of the list. */
+export function importReasonCount(group: ImportReasonGroup): string {
+  const n = group.rows.length;
+  return `${n} ${pluralRu(n, group.failed ? ROWS : STUDENTS)}`;
+}
+
+/** The refused rows grouped by (group, reason) in the order of the file; the failed rows - ONE group, first; the informational rows are not here. */
+export function importReasonGroups(skipped: ImportSkipped[] | undefined): ImportReasonGroup[] {
+  const groups = new Map<string, ImportReasonGroup>();
+  const failed: ImportSkipped[] = [];
+  for (const row of skipped ?? []) {
+    if (row.kind === "info") continue;
+    if (row.kind === "failed") { failed.push(row); continue; }
+    const key = `${row.group ?? ""}\u0000${row.reason}`;
+    const found = groups.get(key);
+    if (found) found.rows.push(row);
+    else groups.set(key, { key, text: row.group ? `${row.group} — ${row.reason}` : row.reason, tail: "", rows: [row], failed: false });
+  }
+  const head: ImportReasonGroup[] = failed.length > 0 ? [{ key: "failed", text: IMPORT_FAILED_TEXT, tail: IMPORT_FAILED_TAIL, rows: failed, failed: true }] : [];
+  return [...head, ...groups.values()];
 }
 
 export const IMPORT_BUSY_TEXT = "Импорт уже выполняется. Подождите минуту";
@@ -91,13 +123,13 @@ function csvCell(value: unknown): string {
 
 /**
  * The report as CSV (semicolon-separated, with a BOM: Excel opens it in the right encoding).
- * Columns: лист, строка, ученик, группа, причина.  The informational rows are included with their text.
+ * Columns: лист, строка, ученик, группа, причина.  The informational rows are included; the reason is the server's `message` (the whole sentence).
  */
 export function importReportCsv(skipped: ImportSkipped[] | undefined): string {
   const head = ["Лист", "Строка", "Ученик", "Группа", "Причина"];
-  const lines = [head, ...(skipped ?? []).map((row) => [row.sheet, row.row, row.student ?? "", row.group ?? "", skipReasonText(row)])];
+  const lines = [head, ...(skipped ?? []).map((row) => [row.sheet, row.row, row.student ?? "", row.group ?? "", row.message])];
   return `﻿${lines.map((line) => line.map(csvCell).join(";")).join("\r\n")}\r\n`;
 }
 
 export const IMPORT_REPORT_FILENAME = "import-report.csv";
-export const IMPORT_REPORT_BUTTON = "Скачать отчёт (CSV)";
+export const IMPORT_REPORT_BUTTON = "Скачать отчёт";

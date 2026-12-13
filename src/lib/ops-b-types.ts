@@ -329,11 +329,18 @@ export interface InviteInfo {
 
 // ── import (O9) ─────────────────────────────────────────────────────────────────────────────────
 
+/** `info`: not a loss (the student is already in the group of the row); `refused`: the rules of the centre did not allow it; `failed`: a failure while the row was processed (load the file again). */
+export type ImportSkippedKind = "info" | "refused" | "failed";
+
 export interface ImportSkipped {
   sheet: string;
   row: number;
   code: string;
+  /** The whole sentence (names included): the CSV of the report. */
   message: string;
+  kind: ImportSkippedKind;
+  /** A short cause WITHOUT the group and the student, ready for «{группа} — {reason} · N»: «нет мест (лимит 20, занято 20)». */
+  reason: string;
   student?: string | null;
   group?: string | null;
 }
@@ -352,11 +359,16 @@ export interface ImportCountsB {
   groups_new?: number;
   /** LOGIC-A: students whose row carried an opening balance (columns G-I); 0 without the columns. */
   openings?: number;
-  students_enrolled?: number;
+  /** Rows with data in the sheet of the students: `enrolled + unchanged + skipped`. */
+  students_total: number;
+  students_enrolled: number;
   students_existing?: number;
   students_new?: number;
-  students_skipped?: number;
-  students_unchanged?: number;
+  /** Rows not added (the failures included). */
+  students_skipped: number;
+  /** Of `students_skipped`: rows lost to a failure (`ROW_ERROR`, `ROW_LOCKED`). */
+  students_failed: number;
+  students_unchanged: number;
   teachers_existing?: number;
   teachers_new?: number;
 }

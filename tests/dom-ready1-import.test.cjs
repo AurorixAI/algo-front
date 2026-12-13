@@ -1,0 +1,208 @@
+// READY-1 ALGO-80 step 3: the window of the import in a real DOM - the REAL ImportModal, the server answered by the test (the contract of 12.11).
+// Every frame of the approved mock (artifacts/design-import): d1, d1b, d2, d2-open, d3, d4, d5, p1-p4 at 1280 and 375; the long names; nothing leaves the window.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const test = require("node:test");
+const { setup } = require("./helpers/money2-w2.cjs");
+const { openPage } = require("./helpers/dom-page.cjs");
+const Fr = require("./helpers/import-frames.cjs");
+
+const ctx = setup(test);
+const SHOTS = process.env.R1_IMPORT_SHOTS || "";
+const FRAMES = Fr.frames();
+const LONG = Fr.longFrames();
+const text = (s) => String(s ?? "").replace(/[\s ]+/g, " ").trim();
+
+/** The human's path: open the window, choose the file, «Далее» (the preview), and for a done frame «Подтвердить импорт». */
+async function run(frame, { to, width = 1280, previewOf = null }) {
+  const previewAnswer = previewOf ?? (to === "done" ? FRAMES.p1 : frame);
+  const { page, calls, errors } = await openPage(ctx.browser, "import.entry.tsx", (r) => {
+    if (r.path === "/auth/org/import/preview") return { json: previewAnswer };
+    if (r.path === "/auth/org/import/commit") return { json: frame };
+    return null;
+  }, { width, height: width === 375 ? 2000 : 1500 });
+  await page.evaluate(() => window.mount());
+  await page.setInputFiles('input[type="file"]', { name: "import.xlsx", mimeType: "application/octet-stream", buffer: Buffer.from("x") });
+  await page.getByRole("button", { name: "Далее" }).click();
+  await page.waitForSelector('[data-testid="import-counters"], [data-testid="import-errors"]');
+  if (to === "done" || to === "refused") {
+    await page.getByRole("button", { name: "Подтвердить импорт" }).click();
+    await page.waitForSelector(to === "done" ? '[data-testid="import-outcome"]' : '[data-testid="import-errors"]');
+  }
+  return { page, calls, errors };
+}
+const dialog = (page) => page.locator('[role="dialog"]');
+const body = async (page) => text(await dialog(page).innerText());
+const reasons = (page) => page.locator('[data-testid="import-reason"] summary');
+async function shot(page, name, width) { if (SHOTS) await dialog(page).screenshot({ path: `${SHOTS}/${name}-${width}.png` }); }
+/** Nothing leaves the window sideways; the list of reasons has no scroll of its own. */
+async function fits(page) {
+  const bad = await page.evaluate(() => {
+    const box = document.querySelector('[role="dialog"]').getBoundingClientRect();
+    const out = [];
+    document.querySelectorAll('[role="dialog"] *').forEach((el) => { const r = el.getBoundingClientRect(); if (r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1)) out.push(`${el.tagName}.${String(el.className).slice(0, 40)}`); });
+    document.querySelectorAll('[data-testid="import-reasons"] *').forEach((el) => { const o = getComputedStyle(el); if (/(auto|scroll)/.test(o.overflowX + o.overflowY)) out.push(`scroll:${el.tagName}`); });
+    if (document.documentElement.scrollWidth > window.innerWidth) out.push("page scrolls sideways");
+    return out.slice(0, 5);
+  });
+  assert.deepEqual(bad, []);
+}
+const toneOf = (page) => page.locator('[data-testid="import-outcome"]').getAttribute("data-variant");
+
+for (const width of [1280, 375]) {
+  test(`(${width}) Д1: all added - a green plate, the second line is the openings, no list, no table`, async () => {
+    const { page, errors } = await run(FRAMES.d1, { to: "done", width });
+    assert.equal(await toneOf(page), "success");
+    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Готово: добавлено 24 Остатки на начало внесены: 5 учеников");
+    assert.equal(await page.locator('[data-testid="import-reasons"]').count(), 0);
+    assert.equal(await page.locator("table").count(), 0);
+    await fits(page); await shot(page, "d1", width);
+    assert.deepEqual(errors, []);
+  });
+
+  test(`(${width}) Д1б: new ones added, some were already in - still green, «Уже в своих группах: 4»; the informational rows make no list`, async () => {
+    const { page } = await run(FRAMES.d1b, { to: "done", width });
+    assert.equal(await toneOf(page), "success");
+    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Готово: добавлено 20 Уже в своих группах: 4");
+    assert.equal(await page.locator('[data-testid="import-reasons"]').count(), 0);
+    await fits(page); await shot(page, "d1b", width);
+  });
+
+  test(`(${width}) Д2: not all added - a yellow plate, the list «Не добавлены» is folded, the «already in» rows are not in it; opening a line shows the rows`, async () => {
+    const { page } = await run(FRAMES.d2, { to: "done", width });
+    assert.equal(await toneOf(page), "warning");
+    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 18 из 24 Уже в своих группах: 4 · не добавлено: 2");
+    const lines = await reasons(page).allInnerTexts();
+    assert.deepEqual(lines.map(text), ["Математика 7 — нет мест (лимит 20, занято 20) · 1 ученик", "Физика 9 — идёт урок, загрузите файл после урока · 1 ученик"]);
+    assert.ok((await body(page)).includes("Не добавлены"));
+    assert.deepEqual(await reasons(page).evaluateAll((els) => els.map((e) => e.getAttribute("aria-expanded"))), ["false", "false"]);
+    assert.equal(await page.locator('[data-testid="import-reason"]:nth-child(1)').evaluate((e) => e.open), false);
+    await fits(page); await shot(page, "d2", width);
+    // the keyboard opens a line: aria-expanded follows; inside - «строка {n} — {ученик}»
+    await reasons(page).first().focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector('[data-testid="import-reason"] summary').getAttribute("aria-expanded") === "true");
+    assert.match(text(await page.locator('[data-testid="import-reason"]').first().innerText()), /строка 2 — Анвар Каримов/);
+    await fits(page); await shot(page, "d2-open", width);
+  });
+
+  test(`(${width}) Д3: nobody added - «Никто не добавлен», «Не добавлено: 24», the three reasons with the counts 14 / 6 / 4`, async () => {
+    const { page } = await run(FRAMES.d3, { to: "done", width });
+    assert.equal(await toneOf(page), "warning");
+    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Никто не добавлен Не добавлено: 24");
+    assert.deepEqual((await reasons(page).allInnerTexts()).map(text), [
+      "Математика 7 — нет мест (лимит 20, занято 20) · 14 учеников",
+      "Алгебра 8 — ученик уже состоит в группе «Математика 8»; перевод выполните вручную — при переводе переносятся оплаты · 6 учеников",
+      "Физика 9 — идёт урок, загрузите файл после урока · 4 ученика",
+    ]);
+    await fits(page); await shot(page, "d3", width);
+  });
+
+  test(`(${width}) Д4: all already in - a GREY plate with «i», not green, not yellow, no list`, async () => {
+    const { page } = await run(FRAMES.d4, { to: "done", width });
+    assert.equal(await toneOf(page), "neutral");
+    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Новых записей нет Все 24 ученика уже в своих группах");
+    assert.equal(await page.locator('[data-testid="import-reasons"]').count(), 0);
+    assert.equal(await page.locator('[data-testid="import-outcome"] svg').count(), 1);
+    await fits(page); await shot(page, "d4", width);
+  });
+
+  test(`(${width}) Д5: a failure - ONE yellow plate «из них 2 — из-за сбоя», the failure is the FIRST line of the list and counts rows`, async () => {
+    const { page } = await run(FRAMES.d5, { to: "done", width });
+    assert.equal(await toneOf(page), "warning");
+    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 18 из 24 Уже в своих группах: 2 · не добавлено: 4, из них 2 — из-за сбоя");
+    assert.deepEqual((await reasons(page).allInnerTexts()).map(text), [
+      "Сбой при обработке · 2 строки. Загрузите файл ещё раз — уже добавленные ученики пропустятся",
+      "Математика 7 — нет мест (лимит 20, занято 20) · 1 ученик",
+      "Физика 9 — идёт урок, загрузите файл после урока · 1 ученик",
+    ]);
+    assert.equal(await page.locator('[data-testid="import-outcome"]').count(), 1, "one plate, no second red block");
+    assert.equal(await page.locator('[role="alert"]').count(), 0);
+    await fits(page); await shot(page, "d5", width);
+  });
+
+  test(`(${width}) П1: a clean file - ONE row of three counters, the calm lines, no green «Ошибок нет», no count of warnings in the footer, the button is active`, async () => {
+    const { page } = await run(FRAMES.p1, { to: "review", width });
+    const cells = await page.locator('[data-testid="import-counters"] li').allInnerTexts();
+    assert.deepEqual(cells.map(text), ["24 Будет добавлено", "0 Уже в группах", "0 Будет пропущено"]);
+    const b = await body(page);
+    assert.match(b, /Будут созданы группы: «Химия 8», «Химия 9»/);
+    assert.match(b, /Остатки на начало: 5 учеников/);
+    assert.doesNotMatch(b, /Ошибок нет|предупрежден|Пропущено и почему|Лист/);
+    assert.equal(await page.locator('[data-testid="import-error-count"]').count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Подтвердить импорт" }).isEnabled(), true);
+    assert.equal(await page.locator('[data-testid="import-warnings"]').count(), 0);
+    // three equal columns
+    const widths = await page.locator('[data-testid="import-counters"] li').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+    assert.ok(Math.max(...widths) - Math.min(...widths) <= 1, `equal columns ${widths}`);
+    await fits(page); await shot(page, "p1", width);
+  });
+
+  test(`(${width}) П2: ONE yellow notice with the warnings in the words of the server, the rows to skip in the list «Будут пропущены»`, async () => {
+    const { page } = await run(FRAMES.p2, { to: "review", width });
+    assert.deepEqual((await page.locator('[data-testid="import-counters"] li').allInnerTexts()).map(text), ["15 Будет добавлено", "4 Уже в группах", "5 Будет пропущено"]);
+    assert.equal(await page.locator('[data-testid="import-warnings"]').count(), 1);
+    assert.deepEqual((await page.locator('[data-testid="import-warnings"] li').allInnerTexts()).map(text), [
+      "Математика 7: у группы нет цены — оплата не считается, пока цена не задана",
+      "Математика 8: в группе мест без предела, в файле 20 — действует без предела",
+    ]);
+    assert.deepEqual((await reasons(page).allInnerTexts()).map(text), ["Физика 9 — идёт урок, загрузите файл после урока · 5 учеников"]);
+    assert.ok((await body(page)).includes("Будут пропущены"));
+    assert.equal(await page.getByRole("button", { name: "Скачать отчёт" }).count(), 1);
+    await fits(page); await shot(page, "p2", width);
+  });
+
+  test(`(${width}) П3: no right to money, openings in the file - the server's warning in the notice, the calm line of the openings is NOT shown, the button is active`, async () => {
+    const { page } = await run(FRAMES.p3, { to: "review", width });
+    assert.match(text(await page.locator('[data-testid="import-warnings"]').innerText()), /^Остатки из файла не будут внесены: у вас нет права на деньги\./);
+    assert.equal(await page.locator('[data-testid="import-openings"]').count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Подтвердить импорт" }).isEnabled(), true);
+    await fits(page); await shot(page, "p3", width);
+  });
+
+  test(`(${width}) П4: a file error - ONE red block with the title and the line «лист, строка · поле: текст»; counters and lists are hidden; the commit is off; «1 ошибка» on the left`, async () => {
+    const { page } = await run(FRAMES.p4, { to: "review", width });
+    const block = page.locator('[data-testid="import-errors"]');
+    assert.equal(await block.getAttribute("role"), "alert");
+    assert.equal(text(await block.innerText()), "Исправьте файл и загрузите снова Ученики, строка 5 · Группа: В центре несколько активных групп с названием «Математика 7». Переименуйте одну из них или отправьте лишнюю в архив.");
+    assert.equal(await page.locator('[data-testid="import-counters"]').count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Подтвердить импорт" }).isDisabled(), true);
+    assert.equal(text(await page.locator('[data-testid="import-error-count"]').innerText()), "1 ошибка");
+    await fits(page); await shot(page, "p4", width);
+  });
+
+  test(`(${width}) long names: the plate, the lines of the list, the warnings (more than five: the first five and «ещё 3») stay inside the window`, async () => {
+    for (const [name, frame, to] of [["ld3", LONG.ld3, "done"], ["ld5", LONG.ld5, "done"], ["lp2", LONG.lp2, "review"]]) {
+      const { page } = await run(frame, { to, width });
+      if (name === "lp2") {
+        assert.equal(await page.locator('[data-testid="import-warnings"] li').count(), 5);
+        assert.equal(text(await page.getByRole("button", { name: "ещё 3" }).innerText()), "ещё 3");
+        await fits(page); await shot(page, "lp2", width);
+        await page.getByRole("button", { name: "ещё 3" }).click();
+        assert.equal(await page.locator('[data-testid="import-warnings"] li').count(), 8);
+        assert.match(text(await page.locator('[data-testid="import-warnings"] li').nth(7).innerText()), /^Строка 8: Телефон не распознан/);
+        assert.match(text(await page.locator('[data-testid="import-warnings"] li').first().innerText()), /^Подготовка к международным.*нет цены/, "a group-level warning has no «Строка»");
+      } else {
+        await reasons(page).first().click();
+        await fits(page); await shot(page, name, width);
+      }
+    }
+  });
+}
+
+test("the retry after a refused commit: the fresh issues replace the screen; the CSV button gives the file with ALL rows, the informational too", async () => {
+  const refused = { ok: false, counts: FRAMES.p4.counts, issues: FRAMES.p4.issues, credentials: [], skipped: [] };
+  const { page } = await run(refused, { to: "refused", width: 1280, previewOf: FRAMES.p1 });
+  assert.match(await body(page), /Файл не прошёл повторную проверку/);
+  assert.equal(await page.getByRole("button", { name: "Подтвердить импорт" }).isDisabled(), true);
+});
+
+test("the CSV of the report is made from the server's whole sentence and carries the informational rows", async () => {
+  const { page } = await run(FRAMES.d2, { to: "done", width: 1280 });
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Скачать отчёт" }).click()]);
+  const file = await download.path();
+  const csv = fs.readFileSync(file, "utf8");
+  assert.equal(csv.split("\r\n").length, 1 + 6 + 1, "head + 2 refused + 4 informational + the closing line");
+  assert.match(csv, /Математика 7: нет мест \(лимит 20, занято 20\)/);
+  assert.match(csv, /ученик уже в этой группе/);
+});

@@ -2279,9 +2279,11 @@ export interface ImportCounts {
   /** LOGIC-A decision 1: students whose row carries an opening balance («оплачено до» / «долг на дату»). */
   openings?: number;
   /** LOGIC-B (O9): what the import did with the students of the file. */
-  students_enrolled?: ImportCountsB["students_enrolled"];
-  students_unchanged?: ImportCountsB["students_unchanged"];
-  students_skipped?: ImportCountsB["students_skipped"];
+  students_total: ImportCountsB["students_total"];
+  students_enrolled: ImportCountsB["students_enrolled"];
+  students_unchanged: ImportCountsB["students_unchanged"];
+  students_skipped: ImportCountsB["students_skipped"];
+  students_failed: ImportCountsB["students_failed"];
 }
 
 export interface ImportPreviewResult {

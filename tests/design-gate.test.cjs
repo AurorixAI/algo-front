@@ -159,7 +159,7 @@ test("gate: every <form> is noValidate (the browser's own English hints are neve
 // Design system wave 3: every list of rows is a DataTable (ui/data-table.tsx).  A hand-made `<table>` or a hand-made header of a grid (`<TableHeader>`) outside it can only go DOWN.
 // The two MATRICES stay real tables (they are not lists: sticky columns, a column per lesson date, a print layout): the payroll sheet and the attendance journal of a group.
 const MATRIX_TABLES = new Set(["components/payroll/sheet-table.tsx", "components/groups/group-attendance-journal.tsx"]);
-test("gate: tables outside DataTable only go down (a <table> or a <TableHeader> that is not a matrix) - ceiling 8", () => {
+test("gate: tables outside DataTable only go down (a <table> or a <TableHeader> that is not a matrix) - ceiling 7", () => {
   const found = [];
   for (const { file, text } of sources) {
     if (MATRIX_TABLES.has(file) || file === "components/ui/data-table.tsx" || file === "components/attendance/table-chrome.tsx") continue;
@@ -167,8 +167,8 @@ test("gate: tables outside DataTable only go down (a <table> or a <TableHeader> 
     if (n) found.push(`${file}: ${n}`);
   }
   const total = found.reduce((sum, line) => sum + Number(line.split(": ")[1]), 0);
-  assert.ok(total <= 8, `${total} tables outside DataTable (ceiling 8): ${found.join(", ")}`);
-  if (total < 8) assert.fail(`${total} found, below the ceiling 8 - lower the ceiling in tests/design-gate.test.cjs to ${total}`);
+  assert.ok(total <= 7, `${total} tables outside DataTable (ceiling 7): ${found.join(", ")}`);
+  if (total < 7) assert.fail(`${total} found, below the ceiling 7 - lower the ceiling in tests/design-gate.test.cjs to ${total}`);
 });
 
 test("the screens of wave 3 are DataTables: Оплаты, Зарплата (list of the month), Состав группы, Пропуски, Поступления (Оплаты, Решения, Группы), выписка", () => {

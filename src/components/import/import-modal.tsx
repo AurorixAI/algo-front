@@ -1,27 +1,30 @@
 "use client";
 
-import { IMPORT_OPENING_COLUMNS_HINT, importOpeningsDone, importOpeningsReview } from "@/lib/payments-logica";
+import { IMPORT_OPENING_COLUMNS_HINT, importOpeningsReview } from "@/lib/payments-logica";
 import { useState, useEffect, useRef } from "react";
 import {
   Upload, Download, FileSpreadsheet, CheckCircle2, AlertTriangle,
-  Loader2, GraduationCap, UserSquare2, Check, ArrowRight, ArrowLeft, X,
+  Loader2, Check, ArrowRight, ArrowLeft, X, ChevronDown,
 } from "lucide-react";
 import {
   orgApi, ImportPreviewResult, ImportCommitResult, ImportCounts,
 } from "@/lib/api";
 import type { ImportSkipped } from "@/lib/ops-b-types";
-import { pluralRu } from "@/lib/payments";
+import { pluralRu } from "@/lib/plural";
 import { Modal } from "@/components/ui/modal";
+import { Notice } from "@/components/ui/notice";
 import { saveBlobAs } from "@/lib/download";
 import {
   IMPORT_REPORT_BUTTON,
   IMPORT_REPORT_FILENAME,
-  importDoneText,
   importErrorText,
+  importOutcome,
+  importOutcomeInput,
+  importReasonCount,
+  importReasonGroups,
   importReportCsv,
-  importReportView,
-  isInformational,
-  skipReasonText,
+  issueText,
+  type ImportReasonGroup,
 } from "@/lib/import-report";
 import { FileInput } from "@/components/ui/file-input";
 import { Button } from "@/components/ui/button";
@@ -53,6 +56,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       setPreview(null); setResult(null); setDragging(false);
     }
   }, [open]);
+
+  const errorCount = preview ? preview.issues.filter((i) => i.level === "error").length : 0;
 
   const handleDownloadTemplate = async () => {
     try {
@@ -131,8 +136,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       footer={
         <>
           <div className="text-xs text-slate-600">
-            {step === "review" && preview && (
-              <span>{preview.issues.filter(i => i.level === "error").length} ошибок · {preview.issues.filter(i => i.level === "warning").length} предупреждений</span>
+            {step === "review" && preview && errorCount > 0 && (
+              <span data-testid="import-error-count">{errorCount} {pluralRu(errorCount, ["ошибка", "ошибки", "ошибок"])}</span>
             )}
           </div>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
@@ -293,139 +298,133 @@ function UploadStep({ file, dragging, setDragging, inputRef, pickFile, clearFile
 }
 
 // ── Step 2: review ──────────────────────────────────────────────────────────
-function CountPill({ icon, label, created, existing }: { icon: React.ReactNode; label: string; created: number; existing: number }) {
+/** Three counters in one row: the number over, the caption under (equal columns; on a phone a caption may take two lines). */
+function Counters({ items }: { items: Array<{ value: number; label: string }> }) {
   return (
-    <div className="flex-1 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-      <div className="flex items-center gap-2 text-slate-500 text-xs font-medium mb-1">{icon}{label}</div>
-      <div className="flex items-baseline gap-2">
-        <span className="text-2xl font-bold text-emerald-600">+{created}</span>
-        {existing > 0 && <span className="text-xs text-slate-500">{existing} уже есть</span>}
-      </div>
-    </div>
+    <ul data-testid="import-counters" className="grid grid-cols-3 divide-x divide-slate-100 rounded-2xl border border-slate-100 bg-slate-50 text-center">
+      {items.map((item) => (
+        <li key={item.label} className="px-1 py-3 sm:px-3">
+          <b className="block text-2xl font-bold leading-8 tabular-nums text-slate-900">{item.value}</b>
+          <span className="block text-xs font-medium leading-4 text-slate-600">{item.label}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-/** The report of what is not imported and why (LOGIC-B O9): a row per skipped line of the file, with the reason in the words of the spec. */
-export function SkippedTable({ rows }: { rows: ImportSkipped[] }) {
-  if (rows.length === 0) return null;
+/** One line of the list of reasons: the words and the count, the rows of the file open under it (a native `<details>`: the keyboard works, `aria-expanded` follows). */
+function ReasonRow({ group }: { group: ImportReasonGroup }) {
+  const [open, setOpen] = useState(false);
   return (
-    <div>
-      <div className="mb-1.5 flex items-center justify-between gap-3">
-        <h4 className="text-[13px] font-semibold text-slate-600">Пропущено и почему</h4>
+    <details className="group/reason" data-testid="import-reason" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary
+        aria-expanded={open}
+        className="flex cursor-pointer list-none items-start justify-between gap-3 px-3 py-2.5 text-[13px] font-medium leading-5 text-slate-800 marker:hidden group-open/reason:bg-slate-50 max-sm:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/40 [&::-webkit-details-marker]:hidden"
+      >
+        <span className="min-w-0 [overflow-wrap:anywhere]">{group.text} · {importReasonCount(group)}{group.tail}</span>
+        <ChevronDown aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 group-open/reason:rotate-180" />
+      </summary>
+      <ul className="space-y-1 px-3 pb-2.5 pt-1.5 text-xs leading-4 text-slate-600">
+        {group.rows.map((row, index) => (
+          <li key={`${row.row}-${index}`} className="[overflow-wrap:anywhere]"><span className="tabular-nums text-slate-600">строка {row.row}</span> — {row.student || "—"}</li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** The rows the import does not add and why (LOGIC-B O9): one line per (group, reason) with the rows under it; the informational rows are not here; the CSV has them all. */
+export function ReasonList({ title, skipped }: { title: string; skipped: ImportSkipped[] | undefined }) {
+  const groups = importReasonGroups(skipped);
+  if (groups.length === 0) return null;
+  return (
+    <div data-testid="import-reasons">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <h4 className="text-[13px] font-semibold text-slate-600">{title}</h4>
         <Button
           type="button"
-          onClick={() => saveBlobAs(new Blob([importReportCsv(rows)], { type: "text/csv;charset=utf-8" }), IMPORT_REPORT_FILENAME)}
+          onClick={() => saveBlobAs(new Blob([importReportCsv(skipped)], { type: "text/csv;charset=utf-8" }), IMPORT_REPORT_FILENAME)}
           variant="secondary" size="sm"
         >
           <Download className="h-3.5 w-3.5" /> {IMPORT_REPORT_BUTTON}
         </Button>
       </div>
-      <div className="max-h-56 overflow-auto rounded-2xl border border-slate-100">
-        <table className="w-full min-w-[520px] text-left text-xs">
-          <thead>
-            <tr className="border-b border-slate-100 bg-slate-50 text-[13px] font-semibold text-slate-500">
-              <th scope="col" className="px-3 py-2">Лист</th>
-              <th scope="col" className="px-3 py-2 text-center">Строка</th>
-              <th scope="col" className="px-3 py-2">Ученик</th>
-              <th scope="col" className="px-3 py-2">Группа</th>
-              <th scope="col" className="px-3 py-2">Причина</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-50">
-            {rows.map((row, index) => (
-              <tr key={`${row.sheet}-${row.row}-${index}`} className={isInformational(row) ? "text-slate-500" : undefined}>
-                <td className="px-3 py-2 align-top text-slate-600">{row.sheet}</td>
-                <td className="px-3 py-2 text-center align-top tabular-nums text-slate-600">{row.row}</td>
-                <td className="px-3 py-2 align-top font-medium text-slate-800">{row.student || "—"}</td>
-                <td className="px-3 py-2 align-top text-slate-600">{row.group || "—"}</td>
-                <td className="px-3 py-2 align-top text-slate-700">{skipReasonText(row)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-100">
+        {groups.map((group) => <ReasonRow key={group.key} group={group} />)}
       </div>
     </div>
   );
 }
 
+const WARNINGS_SHOWN = 5;
+
+/** The warnings of the server in ONE yellow notice: the texts as the server wrote them («Строка n:» only before a text of a row; row 0 = the group or the file). */
+function Warnings({ warnings }: { warnings: ImportPreviewResult["issues"] }) {
+  const [all, setAll] = useState(false);
+  if (warnings.length === 0) return null;
+  const shown = all ? warnings : warnings.slice(0, WARNINGS_SHOWN);
+  const rest = warnings.length - shown.length;
+  return (
+    <Notice variant="warning" testId="import-warnings" role="status">
+      <ul className="space-y-1.5">
+        {shown.map((issue, index) => <li key={index}>{issue.row > 0 ? `Строка ${issue.row}: ${issue.message}` : issue.message}</li>)}
+      </ul>
+      {rest > 0 && (
+        <Button type="button" variant="ghost" size="sm" className="-ml-3 mt-1" aria-expanded={false} onClick={() => setAll(true)}>ещё {rest}</Button>
+      )}
+    </Notice>
+  );
+}
+
 export function ReviewStep({ preview }: { preview: ImportPreviewResult }) {
   const c: ImportCounts = preview.counts;
-  const report = importReportView(c, preview.skipped);
-  const errors = preview.issues.filter(i => i.level === "error");
-  const warnings = preview.issues.filter(i => i.level === "warning");
+  const errors = preview.issues.filter((i) => i.level === "error");
+  const warnings = preview.issues.filter((i) => i.level === "warning");
+  if (!preview.ok) {
+    return (
+      <Notice variant="error" testId="import-errors" title="Исправьте файл и загрузите снова">
+        <ul className="space-y-1">
+          {errors.map((issue, index) => <li key={index}>{issueText(issue)}</li>)}
+        </ul>
+      </Notice>
+    );
+  }
+  const created = (preview.groups_preview ?? []).filter((group) => group.action === "create").map((group) => `«${group.name}»`);
+  const openingsIgnored = warnings.some((issue) => issue.code === "OPENINGS_IGNORED");
+  const groupsBare = warnings.some((issue) => issue.code === "GROUPS_CREATED_BARE");
+  const openings = openingsIgnored ? "" : importOpeningsReview(c.openings);
   return (
     <div className="space-y-4">
-      <div className="flex gap-3">
-        <CountPill icon={<UserSquare2 className="w-3.5 h-3.5" />} label="Ученики" created={c.students_new} existing={c.students_existing} />
-        <CountPill icon={<GraduationCap className="w-3.5 h-3.5" />} label="Группы" created={c.groups_new} existing={c.groups_existing} />
-      </div>
-
-      <ul className="grid grid-cols-3 gap-2 text-center text-xs">
-        <li className="rounded-xl bg-emerald-50 px-2 py-2 font-semibold text-emerald-800">Будет добавлено: {report.willAdd}</li>
-        <li className="rounded-xl bg-slate-50 px-2 py-2 font-semibold text-slate-700">Уже в группах: {report.alreadyIn}</li>
-        <li className={`rounded-xl px-2 py-2 font-semibold ${report.skippedCount > 0 ? "bg-amber-50 text-amber-800" : "bg-slate-50 text-slate-700"}`}>Пропущено: {report.skippedCount}</li>
-      </ul>
-      {importOpeningsReview(c.openings) && (
-        <p className="text-sm text-slate-700" data-testid="import-openings">{importOpeningsReview(c.openings)}</p>
-      )}
-
-      {preview.ok ? (
-        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4" /> Ошибок нет — можно импортировать.
+      <Counters items={[
+        { value: c.students_enrolled, label: "Будет добавлено" },
+        { value: c.students_unchanged, label: "Уже в группах" },
+        { value: c.students_skipped, label: "Будет пропущено" },
+      ]} />
+      {(created.length > 0 && !groupsBare) || openings ? (
+        <div className="space-y-1 text-xs leading-5 text-slate-600">
+          {created.length > 0 && !groupsBare && <p data-testid="import-groups-new">Будут созданы группы: {created.join(", ")}</p>}
+          {openings && <p data-testid="import-openings">{openings}</p>}
         </div>
-      ) : (
-        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4" /> Есть ошибки — исправьте файл и загрузите снова.
-        </div>
-      )}
-
-      {(errors.length > 0 || warnings.length > 0) && (
-        <div className="max-h-52 overflow-y-auto rounded-2xl border border-slate-100 divide-y divide-slate-50">
-          {errors.map((iss, i) => (
-            <div key={`e${i}`} className="flex items-start gap-2 p-2.5 text-xs bg-red-50/40">
-              <span className="shrink-0 mt-0.5 w-1.5 h-1.5 rounded-full bg-red-500" />
-              <span className="text-slate-600"><b className="text-slate-800">{iss.sheet}</b> строка {iss.row}{iss.field ? ` · ${iss.field}` : ""}: {iss.message}</span>
-            </div>
-          ))}
-          {warnings.map((iss, i) => (
-            <div key={`w${i}`} className="flex items-start gap-2 p-2.5 text-xs bg-amber-50/40">
-              <span className="shrink-0 mt-0.5 w-1.5 h-1.5 rounded-full bg-amber-400" />
-              <span className="text-slate-600"><b className="text-slate-800">{iss.sheet}</b> строка {iss.row}{iss.field ? ` · ${iss.field}` : ""}: {iss.message}</span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <SkippedTable rows={[...report.skipped, ...report.info]} />
+      ) : null}
+      <Warnings warnings={warnings} />
+      <ReasonList title="Будут пропущены" skipped={preview.skipped} />
     </div>
   );
 }
 
 // ── Step 3: done ──────────────────────────────────────────────────────────────
 export function DoneStep({ result }: { result: ImportCommitResult }) {
-  const c = result.counts;
-  const report = importReportView(c, result.skipped);
-  const added = c.students_enrolled ?? c.students_new;
+  const outcome = importOutcome(importOutcomeInput(result.counts));
   const created = result.created_groups ?? [];
-
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-        <CheckCircle2 className="w-8 h-8 text-emerald-600 shrink-0" />
-        <div>
-          <p className="text-sm font-bold text-emerald-800">{importDoneText(added, report.skippedCount)}</p>
-          <p className="text-xs text-emerald-700 mt-0.5">
-            Новых учеников: {c.students_new} {pluralRu(c.students_new, ["ученик", "ученика", "учеников"])}, групп: {c.groups_new} {pluralRu(c.groups_new, ["группа", "группы", "групп"])}.
-            {importOpeningsDone(c.openings) && <> {importOpeningsDone(c.openings)}.</>}
-          </p>
-        </div>
-      </div>
+      <Notice variant={outcome.tone} prominent testId="import-outcome" title={outcome.title}>{outcome.sub}</Notice>
+      <ReasonList title="Не добавлены" skipped={result.skipped} />
       {created.length > 0 && (
         <p className="text-xs leading-5 text-slate-600">
           Созданы группы: {created.map((group) => `«${group.name}»`).join(", ")}. Отката импорта нет: ошибочно добавленных учеников архивируйте вручную.
         </p>
       )}
-      <SkippedTable rows={[...report.skipped, ...report.info]} />
     </div>
   );
 }

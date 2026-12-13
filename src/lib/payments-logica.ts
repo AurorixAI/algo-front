@@ -1111,9 +1111,3 @@ export function importOpeningsReview(count: number | null | undefined): string {
   const n = Math.floor(Number(count) || 0);
   return n > 0 ? `Остатки на начало: ${n} ${pluralRu(n, "ученик", "ученика", "учеников")}` : "";
 }
-
-/** «Остатки применены: 12» after the import. */
-export function importOpeningsDone(count: number | null | undefined): string {
-  const n = Math.floor(Number(count) || 0);
-  return n > 0 ? `Остатки применены: ${n}` : "";
-}
