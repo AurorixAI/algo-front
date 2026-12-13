@@ -63,6 +63,7 @@ function makeServer(world) {
     if (request.method === "POST" && request.path === "/auth/org/memberships/m1/payments") {
       const step = world.script?.shift();                // 15.8: a scripted run of answers: «refuse» / «lost» (the answer did not come) / «dup» (the server has the first one)
       if (step === "lost") return { status: 500, json: { detail: { code: "SERVER_ERROR", message: "Сервер не ответил" } } };
+      if (step === "reason") return { status: 422, json: { detail: { code: "REASON_REQUIRED", message: "Причина: от 3 до 500 символов" } } };
       if (step === "dup") return { status: 409, json: { detail: { code: "DUPLICATE_PAYMENT", message: "Эта оплата уже внесена" } } };
       if (world.refuse || step === "refuse") {
         world.refuse = false;
@@ -236,6 +237,54 @@ test("15.8: the refusal «сумма изменилась» wrote nothing - the 
   await page.close();
 });
 
+/**
+ * 39.10: the reason over the button that is off is of the main secondary level of the text (`text-slate-700`), not the palest one; the method «Наличные» the test chose IS chosen when the picture is taken (the first pictures were taken
+ * while the 150 ms fill of the chosen half was still white: the STAND, not the behaviour - the window keeps the method; `stale` shows it chosen the same way).
+ */
+async function seenReasonAndMethod(page) {
+  await page.waitForTimeout(400);
+  assert.equal(plain(await page.locator('[data-testid="payment-methods"] [role="radio"][aria-checked="true"]').innerText()), "Наличные", "the method chosen is still chosen after the failed calculation");
+  const colours = await page.evaluate(() => {
+    const probe = document.createElement("span"); probe.className = "text-slate-700"; document.body.appendChild(probe);
+    const out = { reason: getComputedStyle(document.querySelector('[data-testid="payment-blocker"]')).color, secondary: getComputedStyle(probe).color };
+    probe.remove(); return out;
+  });
+  assert.equal(colours.reason, colours.secondary, "the reason is of the main secondary level of the text");
+}
+
+test("39.10 (LESSONS 260 п.2): the refusal «REASON_REQUIRED» wrote nothing - the memory of the «first send» is reset: a lost answer after the 800 000 send is told with 800 000, not with 1 200 000", async () => {
+  const world = { script: ["reason", "lost", "dup"] };
+  const { page, calls } = await open(world);
+  await openDialog(page);
+  await enabled(page);
+  await page.click('button[form="payment-form"]');                       // 1 200 000 -> «REASON_REQUIRED», nothing written
+  for (let i = 0; i < 100 && writes(calls).length < 1; i += 1) await page.waitForTimeout(50);   // the refusal is in (a new payment has no field of the reason to show it under)
+  assert.equal(writes(calls).length, 1);
+  assert.ok(await page.locator("#payment-amount").count(), "the window stays");
+  await page.fill("#payment-amount", "800000");
+  await enabled(page);
+  await page.click('button[form="payment-form"]');                       // 800 000 -> «written», the answer is lost
+  await page.waitForSelector('[role="alert"]:has-text("Сервер не ответил")');
+  await page.fill("#payment-amount", "700000");
+  await enabled(page);
+  await page.click('button[form="payment-form"]');                       // the server has the first send that WAS written: «already entered»
+  await page.waitForFunction(() => /Первая отправка уже записана/.test(document.body.innerText));
+  const text = plain(await page.evaluate(() => document.body.innerText));
+  assert.match(text, /Первая отправка уже записана \(800 000 сум\)/, "the first send that may have been written carried 800 000");
+  assert.doesNotMatch(text, /Первая отправка уже записана \(1 200 000/);
+  assert.equal(writes(calls).length, 3);
+  await page.close();
+});
+
+test("39.10 (LESSONS 260 п.2): the branches «reason_required» and «already_voided» of the window reset the memory of the first send (the voided window has only «Понятно», so the reset is read from the code)", () => {
+  const code = fs.readFileSync(path.join(root, "src", "components", "payments", "payment-dialog.tsx"), "utf8");
+  for (const kind of ["reason_required", "already_voided"]) {
+    const branch = new RegExp(`failure\\.kind === "${kind}"\\) \\{([\\s\\S]*?)\\n      \\} else`).exec(code);
+    assert.ok(branch, `${kind}: the branch is there`);
+    assert.match(branch[1], /firstSend\.current = null/, `${kind}: the refusal wrote nothing - the memory of the first send goes`);
+  }
+});
+
 test("15.9: no calculation → the button is off WITH the reason at it and the way out «Посчитать ещё раз» in the block; «Считаем…» while it is on its way; then the button is on and the payment goes with the pair", async () => {
   let release;
   const world = { failCalculation: true };
@@ -248,6 +297,7 @@ test("15.9: no calculation → the button is off WITH the reason at it and the w
   assert.equal(plain(await page.locator('[data-testid="payment-calc"] [role="alert"] p').innerText()), "Не удалось посчитать");
   assert.equal(await page.locator('button[form="payment-form"]').isDisabled(), true);
   assert.equal(plain(await page.locator('[data-testid="payment-blocker"]').innerText()), "Нет расчёта — посчитайте ещё раз");
+  await seenReasonAndMethod(page);
   if (process.env.R1C_SHOTS) await page.screenshot({ path: path.join(process.env.R1C_SHOTS, "payment-no-calculation-1280.png") });
   world.failCalculation = false;
   world.hold = new Promise((resolve) => { release = resolve; });          // the retry is held, so «Считаем…» can be seen
@@ -277,6 +327,7 @@ test("15.9 at 375 (usual and long name): the block with the error, the way out a
     const probe = await page.evaluate(layoutProbe, "body");
     assert.deepEqual(probe.bad, [], probe.bad.join(" | "));
     assert.ok(probe.scroll <= 0, `sideways scroll ${probe.scroll}`);
+    await seenReasonAndMethod(page);
     if (process.env.R1C_SHOTS) await page.screenshot({ path: path.join(process.env.R1C_SHOTS, `payment-no-calculation-375${long ? "-long" : ""}.png`) });
     await page.close();
   }

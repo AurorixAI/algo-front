@@ -27,7 +27,7 @@ async function open(base, { width = 1280, after } = {}) {
 }
 const settle = (page) => page.waitForSelector(BUSY, { state: "detached", timeout: 8000 });
 const box = (locator) => locator.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }; });
-const shot = async (page, name, width) => { if (SHOTS) { await page.waitForTimeout(450); await page.locator('[role="dialog"]').screenshot({ path: `${SHOTS}/${name}-${width}.png` }); } };
+const shot = async (page, name, width) => { assert.doesNotMatch(text(await page.locator('[role="dialog"]').innerText()), Q.PLACEHOLDER_WORDS, `${name}-${width}: a raw template of the sample on the screen (39.3)`); if (SHOTS) { await page.mouse.move(0, 0); await page.waitForTimeout(450); await page.locator('[role="dialog"]').screenshot({ path: `${SHOTS}/${name}-${width}.png` }); } };
 async function whole(page) {
   const bad = await page.evaluate(() => {
     const scope = document.querySelector('[role="dialog"]').getBoundingClientRect();
@@ -89,9 +89,9 @@ for (const width of [1280, 375]) {
     await whole(page);
     await page.close();
 
-    const base = Q.load("preview_s2_matches");
+    const base = Q.wide();   // 39.4: the buttons stand only over a map of 3 rows and more
     const group = base.situations.find((one) => one.key === "similar");
-    assert.notEqual(group.actions[0].scope_text, group.actions[1].scope_text, "the sample's captions differ");
+    assert.notEqual(group.actions[0].scope_text, group.actions[1].scope_text, "the captions differ");
     for (const long of [false, true]) {
       const sample = Q.clone(base);
       const actions = sample.situations.find((one) => one.key === "similar").actions;
@@ -163,9 +163,11 @@ for (const width of [1280, 375]) {
     const card = (r) => page.locator(`[data-testid="import-match"][data-row="${r.row}"]`);
     assert.equal(text(await card(w).locator('[data-testid="import-note"]').innerText()), NOTE);
     assert.equal(await card(other).locator('[data-testid="import-note"]').count(), 0, "a card without a note has none");
-    const file = await box(card(w).locator("dd").first()); const nb = await box(card(w).locator('[data-testid="import-note"]'));
-    assert.ok(nb.y >= file.b - 1, "the note is under the line of the file");
-    if (width === 1280) assert.ok(Math.abs(nb.x - file.x) <= 1, "and on the same left edge");
+    // 39.6: the note is a muted line of its own under ALL the lines of the data (not a continuation of «В файле» in the middle of «В файле» and «В центре»), on the left edge of the card's text
+    assert.equal(await card(w).locator('dl [data-testid="import-note"]').count(), 0, "the note is not a line of the comparison list");
+    const [data, nb, name] = [await box(card(w).locator("dl")), await box(card(w).locator('[data-testid="import-note"]')), await box(card(w).locator("h5"))];
+    assert.ok(nb.y >= data.b - 1, "the note is under every line of the data");
+    assert.ok(Math.abs(nb.x - name.x) <= 1, "and on the left edge of the card's text");
     assert.equal(await card(w).locator('[data-testid="import-note"]').evaluate((el) => getComputedStyle(el).fontSize), "12px");
     const label = card(twin).locator("label").filter({ hasText: "Тот же, что строка 5" }).first();
     const [cardBox, labelBox] = [await box(card(twin)), await box(label)];

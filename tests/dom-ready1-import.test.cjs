@@ -35,7 +35,7 @@ async function run(frame, { to, width = 1280, previewOf = null }) {
 const dialog = (page) => page.locator('[role="dialog"]');
 const body = async (page) => text(await dialog(page).innerText());
 const reasons = (page) => page.locator('[data-testid="import-reason"] summary');
-async function shot(page, name, width) { if (SHOTS) await dialog(page).screenshot({ path: `${SHOTS}/${name}-${width}.png` }); }
+async function shot(page, name, width) { if (SHOTS) await page.mouse.move(0, 0); if (SHOTS) await dialog(page).screenshot({ path: `${SHOTS}/${name}-${width}.png` }); }
 /** Nothing leaves the window sideways; the list of reasons has no scroll of its own. */
 async function fits(page) {
   const bad = await page.evaluate(() => {

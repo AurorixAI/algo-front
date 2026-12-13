@@ -52,7 +52,7 @@ const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const pick = (scope, label) => scope.locator("label").filter({ hasText: new RegExp(`^\\s*${esc(label)}\\s*$`) }).first().click();
 const pickShort = (scope, label) => scope.getByRole("radio", { name: label, exact: true }).click();
 const counters = async (page) => (await page.locator('[data-testid="import-counters"] li').allInnerTexts()).map(text);
-const shot = async (page, name, width) => { if (SHOTS) { await page.waitForTimeout(450); await dialog(page).screenshot({ path: `${SHOTS}/${name}-${width}.png` }); } };
+const shot = async (page, name, width) => { assert.doesNotMatch(await body(page), Q.PLACEHOLDER_WORDS, `${name}-${width}: a raw template of the sample on the screen (39.3)`); if (SHOTS) { await page.mouse.move(0, 0); await page.waitForTimeout(450); await dialog(page).screenshot({ path: `${SHOTS}/${name}-${width}.png` }); } };
 const countersOf = (c) => [`${c.students_enrolled} Будет добавлено`, `${c.students_unchanged} Уже в группах`, `${c.students_skipped} Будет пропущено`, ...(c.students_pending > 0 ? [`${c.students_pending} Нужен ответ`] : [])];
 const left = async (page) => text(await page.locator('[data-testid="import-left"] span').innerText());
 const COMMIT_BUTTON = (page) => page.getByRole("button", { name: COMMIT });
@@ -65,11 +65,12 @@ const W = (sample = Q.load("preview_s2_matches")) => {
   return { sample, A: r((x) => x.situation === "similar" && x.options.length === 2), B: r((x) => x.situation === "similar" && x.options.length === 3), T: r((x) => x.situation === "similar_row"), X: shorts[0], Y: shorts[1], fold: sample.review.filter((x) => x.situation === FOLD) };
 };
 const labelOf = (row, key) => row.options.find((o) => o.key === key).label;
-/** The person answers every row that waits: «Новый ученик» to the cards, «Не добавлять никого» to the second group. */
+/** The person answers every row that waits: «Новый ученик» to the cards, «Не добавлять» to the two short rows. */
 async function answerAll(page, w) {
   for (const row of [w.A, w.B, w.T]) { await pick(card(page, row.row), NEW); await settle(page); }
-  await page.getByRole("button", { name: "Не добавлять никого" }).click(); await settle(page);
+  for (const row of [w.X, w.Y]) { await pickShort(shortRow(page, row.row), "Не добавлять"); await settle(page); }
 }
+const SKIP_SHORT = (w) => ({ [w.X.row]: { who: null, second_group: "skip" }, [w.Y.row]: { who: null, second_group: "skip" } });
 
 /** Nothing leaves the window sideways, nothing of the list scrolls by itself, the words are 12 px and more, a control is 44 px and more. */
 async function measure(page) {
@@ -152,8 +153,8 @@ for (const width of [1280, 375]) {
       const group = groups.nth(i);
       assert.equal(text(await group.locator("h5").first().innerText()), `${one.title} · ${one.count}`);
       if (one.note) assert.ok((await group.innerText()).includes(one.note));
-      assert.deepEqual((await group.locator('[data-testid="import-actions"] p').allInnerTexts()).map(text), [...new Set(one.actions.map((a) => a.scope_text))].map(text));
-      assert.deepEqual((await group.locator('[data-testid="import-actions"] button').allInnerTexts()).map(text), one.actions.map((a) => a.label));
+      assert.ok(one.actions.every((a) => Object.keys(a.answers).length <= 2), "the sample's maps cover 1-2 rows");
+      assert.equal(await group.locator('[data-testid="import-actions"]').count(), 0, `${one.key}: no mass buttons over a map of 1-2 rows (39.4)`);
     }
     assert.equal(text(await page.locator('[data-testid="import-already"]').innerText()), base.situations.find((x) => x.key === FOLD).title);
     // the card of a row: the name, «строка N · группа», «В файле» and every «В центре …» line, the options of the server
@@ -200,17 +201,17 @@ for (const width of [1280, 375]) {
   });
 
   test(`(${width}) s4: the group «Уже ходят в другие группы»: the map of the server goes in as it is; ONE line «Применено: …» with «Отменить»; the choice of the rows shows; «Отменить» gives the former answers back`, async () => {
-    const base = S2();
+    const base = Q.wide();
     const w = W(base);
-    const s4 = S4();
     const action = base.situations.find((x) => x.key === "second_group").actions.find((a) => a.label.startsWith("Добавить всех"));
-    const { page, calls } = await open(base, { width, after: (d) => (d.answers?.[String(w.X.row)]?.second_group?.startsWith("add") ? s4 : null) });
+    assert.ok(Object.keys(action.answers).length >= 3, "the map covers 3 rows and more: the buttons are there (39.4)");
+    const { page, calls } = await open(base, { width });
     await page.locator('[data-testid="import-group"][data-situation="second_group"]').getByRole("button", { name: action.label }).click();
     await settle(page);
     assert.deepEqual(decisions(previews(calls).at(-1)).answers, action.answers, "the answers of the request are the map of the server, nothing else");
     assert.equal(text(await page.locator('[data-testid="import-applied"]').innerText()), `Применено: «${action.label}» Отменить`);
-    for (const row of [w.X, w.Y]) assert.equal(await shortRow(page, row.row).locator('[role="radio"][aria-checked="true"]').innerText(), row.second.options[0].label);
-    assert.deepEqual(await counters(page), countersOf(s4.counts));
+    for (const row of base.review.filter((r) => r.view === "short")) assert.equal(await shortRow(page, row.row).locator('[role="radio"][aria-checked="true"]').innerText(), row.second.options[0].label);
+    assert.deepEqual(await counters(page), countersOf(Q.reflect(base, { answers: action.answers }).counts), "the counters are the recounted plan's");
     await measure(page); await shot(page, "s4", width);
     await page.getByRole("button", { name: "Отменить" }).click();
     await settle(page);
@@ -266,7 +267,7 @@ for (const width of [1280, 375]) {
 
   test(`(${width}) nothing to check: no title, no «Нужен ответ», no list; only the counters and the reasons`, async () => {
     const clean = Fr.frames().p1;
-    const base = { ...clone(clean), review: [], situations: [], plan_token: "PLAN_TOKEN" };
+    const base = { ...clone(clean), review: [], situations: [], plan_token: "d".repeat(64) };
     const { page } = await open(base, { width });
     assert.equal(await page.locator('[data-testid="import-matches"]').count(), 0);
     const t = await body(page);
@@ -319,8 +320,8 @@ for (const width of [1280, 375]) {
     assert.equal(await page.evaluate(() => window.__imported), 1);
   });
 
-  test(`(${width}) the mixed list: «Для 1 из 2 (у одного несколько вариантов):» over «Это они» and «Для всех 2:» over «Новые ученики»; the row with several options is left to the person`, async () => {
-    const base = S2();
+  test(`(${width}) the mixed list: «Для 3 из 4 (у одного несколько вариантов):» over «Это они» and «Для всех 4:» over «Новые ученики»; the row with several options is left to the person; the rows answered speak with the recounted words`, async () => {
+    const base = Q.wide();
     const w = W(base);
     const { page, calls } = await open(base, { width });
     const similar = page.locator('[data-testid="import-group"][data-situation="similar"]');
@@ -331,14 +332,23 @@ for (const width of [1280, 375]) {
     assert.deepEqual(decisions(previews(calls).at(-1)).answers, some.answers, "only the row that has this option");
     assert.equal(await card(page, w.A.row).locator('input[type="radio"]:checked').evaluate((el) => el.closest("label").innerText.trim()), labelOf(w.A, w.A.options[0].key));
     assert.equal(await card(page, w.B.row).locator('input[type="radio"]:checked').count(), 0, "the row with several options is untouched");
+    const recounted = Q.reflect(base, { answers: some.answers });
+    for (const n of Object.keys(some.answers)) {
+      const row = recounted.review.find((r) => r.row === Number(n));
+      assert.equal(await card(page, Number(n)).locator("[data-testid='import-second']").count(), 1, `${n}: the second step of the recount is there`);
+      assert.equal(text(await card(page, Number(n)).locator("[data-testid='import-second'] p").innerText()), row.second.question);
+    }
     await measure(page); await shot(page, "mixed", width);
   });
 
-  test(`(${width}) the refusal QUESTIONS_CHANGED: the server's line, the NEW list, the answers whose options did not change stay (and go in the next count), nothing is written`, async () => {
+  test(`(${width}) 39.1 QUESTIONS_CHANGED, nothing waits after the count: the list is OPEN (no «Совпадения проверены»), the saved answers are on it, the count goes at once and the button waits for it; pressed again - the write with the NEW plan_token`, async () => {
     const base = S2();
     const w = W(base);
     const changed = Q.align(CHANGED(), base);
-    const { page, calls } = await open(base, { width, commit: () => ({ json: changed }) });
+    const done = Q.align(S5(), base);
+    const next = { ...clone(done), plan_token: "c".repeat(64) };
+    const run = changedServer(base, w, changed, () => clone(next), 700);
+    const { page, calls } = await open(base, { width, answer: run.answer });
     await answerAll(page, w);
     assert.equal(await COMMIT_BUTTON(page).isDisabled(), false);
     await COMMIT_BUTTON(page).click();
@@ -346,13 +356,66 @@ for (const width of [1280, 375]) {
     assert.equal(text(await page.locator('[data-testid="import-changed"]').innerText()), changed.issues.find((i) => i.code === "QUESTIONS_CHANGED").message);
     assert.equal(await page.locator('[data-testid="import-outcome"]').count(), 0, "nothing was written: the person stays on the list");
     assert.equal(await page.locator('[data-testid="import-errors"]').count(), 0, "the refusal of the answers is not a defect of the file");
+    // the count of the saved answers is on its way (held 700 ms): the list is open, the answers are on it, the button waits
+    assert.equal(await page.locator('[data-testid="import-counting"]').count(), 1, "the count is on its way at once");
+    assert.equal(await page.locator('[data-testid="import-matches-checked"]').count(), 0, "no «Совпадения проверены» after a refusal");
+    assert.ok((await page.locator('[data-testid="import-group"]').count()) >= 3, "the list is open");
+    for (const row of [w.A, w.B, w.T]) assert.equal(await card(page, row.row).locator('input[type="radio"]:checked').evaluate((el) => el.closest("label").innerText.trim()), NEW, `${row.row}: the saved answer is on the card`);
+    for (const row of [w.X, w.Y]) assert.equal(await shortRow(page, row.row).locator('[role="radio"][aria-checked="true"]').innerText(), "Не добавлять", `${row.row}: the saved answer is on the row`);
+    assert.equal(await COMMIT_BUTTON(page).isDisabled(), true, "the write waits for the count");
+    await measure(page); await shot(page, "changed", width);
     await settle(page);
     const again = decisions(previews(calls).at(-1));
-    assert.equal(again.plan_token, changed.plan_token, "the next count is for the plan the server just named");
-    const skip = base.situations.find((x) => x.key === "second_group").actions[0].answers;
-    assert.deepEqual(again.answers, { [w.A.row]: { who: "new", second_group: null }, [w.B.row]: { who: "new", second_group: null }, [w.T.row]: { who: "new", second_group: null }, ...skip }, "every option is still there: every answer stays");
-    await measure(page); await shot(page, "changed", width);
+    assert.equal(again.plan_token, changed.plan_token, "the count is for the plan the server just named");
+    assert.deepEqual(again.answers, { [w.A.row]: { who: "new", second_group: null }, [w.B.row]: { who: "new", second_group: null }, [w.T.row]: { who: "new", second_group: null }, ...SKIP_SHORT(w) }, "every option is still there: every answer stays");
+    assert.equal(await page.locator('[data-testid="import-matches-checked"]').count(), 0, "after the count too: the open list is the look at the list");
+    assert.ok((await page.locator('[data-testid="import-group"]').count()) >= 3);
+    assert.equal(await page.locator('[data-testid="import-left"]').count(), 0, "nothing waits");
+    assert.equal(await COMMIT_BUTTON(page).isDisabled(), false, "the count came, nothing waits: the button is on");
+    await COMMIT_BUTTON(page).click();
+    await page.waitForSelector('[data-testid="import-outcome"]');
+    assert.equal(commits(calls).length, 2);
+    assert.equal(decisions(commits(calls).at(-1)).plan_token, next.plan_token, "the write goes with the plan_token of the new count");
   });
+
+  test(`(${width}) 39.1 QUESTIONS_CHANGED, rows wait after the count: the list is open, «Осталось ответить: N» is the recount's, the button is off`, async () => {
+    const base = S2();
+    const w = W(base);
+    const changed = Q.align(CHANGED(), base);
+    const waiting = Q.align(S4(), base);
+    const run = changedServer(base, w, changed, () => clone(waiting), 300);
+    const { page, calls } = await open(base, { width, answer: run.answer });
+    await answerAll(page, w);
+    await COMMIT_BUTTON(page).click();
+    await page.waitForSelector('[data-testid="import-changed"]');
+    await settle(page);
+    assert.equal(await page.locator('[data-testid="import-matches-checked"]').count(), 0);
+    assert.equal(await COMMIT_BUTTON(page).isDisabled(), true);
+    assert.equal(await left(page), `Осталось ответить: ${waiting.counts.students_pending}`);
+    assert.deepEqual(await counters(page), countersOf(waiting.counts));
+    assert.equal(commits(calls).length, 1, "nothing more was written");
+  });
+}
+
+/** The server of the refusal: answers everything while the person answers (all five rows answered = the sample `s5`), refuses the first write with `changed`, then counts the plan as `then()` after `hold` ms. */
+function changedServer(base, w, changed, then, hold) {
+  let refused = false;
+  const done = Q.align(S5(), base);
+  return {
+    answer: async (request) => {
+      if (request.path === "/auth/org/import/commit") {
+        if (!refused) { refused = true; return { json: clone(changed) }; }
+        return { json: { ...then(), ok: true, credentials: [], created_groups: [], issues: [] } };
+      }
+      if (request.path === "/auth/org/import/preview") {
+        const d = Q.decisionsOf(request);
+        if (!d) return { json: clone(base) };
+        if (refused) { await new Promise((resolve) => setTimeout(resolve, hold)); return { json: then() }; }
+        return { json: [w.A, w.B, w.T, w.X, w.Y].every((r) => d.answers?.[String(r.row)]) ? clone(done) : Q.reflect(base, d) };
+      }
+      return null;
+    },
+  };
 }
 
 /** A server that, after it refused the write with `refusal`, counts the plan as the refusal's list says (the data changed / the answers did not fit): the preview answers `first` before the write and `refusal` after it. */
@@ -387,12 +450,12 @@ test("the refusal QUESTIONS_CHANGED with a changed list: the answer whose option
   await pick(card(page, w.A.row).locator('[data-testid="import-second"]'), "Не добавлять"); await settle(page);
   await pick(card(page, w.B.row), labelOf(w.B, goneKey)); await settle(page);
   await pick(card(page, w.T.row), NEW); await settle(page);
-  await page.getByRole("button", { name: "Не добавлять никого" }).click(); await settle(page);
+  for (const row of [w.X, w.Y]) { await pickShort(shortRow(page, row.row), "Не добавлять"); await settle(page); }
   assert.equal(await COMMIT_BUTTON(page).isDisabled(), false);
   await COMMIT_BUTTON(page).click();
   await page.waitForSelector('[data-testid="import-changed"]');
   await settle(page);
-  const skip = base.situations.find((x) => x.key === "second_group").actions[0].answers;
+  const skip = SKIP_SHORT(w);
   assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.A.row]: { who: w.A.options[0].key, second_group: null }, [w.T.row]: { who: "new", second_group: null }, ...skip }, "the row lost its option and the first row its second step: both parts go");
   assert.deepEqual(await page.locator('[data-testid="import-match"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-row")))), [w.A.row, w.B.row, w.T.row], "the list is the server's");
   assert.equal(await COMMIT_BUTTON(page).isDisabled(), true);
@@ -449,6 +512,9 @@ test("a twin row of the file: «Тот же, что строка N» and «Но�
   await pick(card(page, w.T.row), labelOf(w.T, key));
   await settle(page);
   assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.T.row]: { who: key, second_group: null } });
+  // the server counted the answer: the row is answered and folds to its line with the server's words; «Изменить» opens the card with the answer chosen
+  assert.ok(text(await folded(page, w.T.row).innerText()).includes("тот же, что строка 6"), "the folded line carries the server's words");
+  await folded(page, w.T.row).getByRole("button", { name: /Изменить/ }).click();
   assert.equal(await card(page, w.T.row).locator('input[type="radio"]:checked').evaluate((el) => el.closest("label").innerText.trim()), labelOf(w.T, key));
 });
 
@@ -474,7 +540,7 @@ test("a short row: the two words of the server go as `second_group` with `who` n
 });
 
 test("«Отменить» gives back the FORMER answers of the rows of the action, not an empty list: an answer given before stays", async () => {
-  const w = W();
+  const w = W(Q.wide());
   const { page, calls } = await open(w.sample);
   const skip = w.X.second.options[1];
   await pickShort(shortRow(page, w.X.row), skip.label); await settle(page);
@@ -487,7 +553,7 @@ test("«Отменить» gives back the FORMER answers of the rows of the acti
 });
 
 test("the line «Применено» goes away at the next answer of the person (the action is no longer the last thing done)", async () => {
-  const w = W();
+  const w = W(Q.wide());
   const { page } = await open(w.sample);
   await page.getByRole("button", { name: "Не добавлять никого" }).click(); await settle(page);
   assert.equal(await page.locator('[data-testid="import-applied"]').count(), 1);
@@ -503,7 +569,8 @@ test("the write is off while a row waits for an answer or the server is counting
   await pick(card(page, w.B.row), NEW); await settle(page);
   await pick(card(page, w.T.row), NEW); await settle(page);
   assert.equal(await COMMIT_BUTTON(page).isDisabled(), true, "two short rows still wait");
-  await page.getByRole("button", { name: "Не добавлять никого" }).click();
+  await pickShort(shortRow(page, w.X.row), "Не добавлять"); await settle(page);
+  await pickShort(shortRow(page, w.Y.row), "Не добавлять");
   assert.equal(await COMMIT_BUTTON(page).isDisabled(), true, "the server is counting");
   await settle(page);
   assert.equal(await COMMIT_BUTTON(page).isDisabled(), false);
@@ -543,7 +610,6 @@ test("the writing frame at 375: the list is locked and the screen is still whole
   const w = W();
   const { page } = await open(w.sample, { width: 375, commit: slowWrite });
   await answerAll(page, w);
-  await page.getByRole("button", { name: "Отменить" }).waitFor();
   await COMMIT_BUTTON(page).click();
   await page.waitForTimeout(200);
   assert.equal(await page.locator("fieldset[disabled]").count(), 1);
@@ -553,7 +619,7 @@ test("the writing frame at 375: the list is locked and the screen is still whole
 
 for (const width of [1280, 375]) test(`(${width}) closing the window with answers asks the common confirmation - «Остаться» keeps everything, «Закрыть» closes; without answers it closes at once`, async () => {
   const w = W();
-  const { page } = await open(w.sample, { width });
+  const { page } = await open(w.sample, { width, after: () => w.sample });   // the server leaves the rows as they are: the answered card stays a card (a counted one folds to its line - the other tests)
   await page.keyboard.press("Escape");
   assert.equal(await page.evaluate(() => window.__closed === true), true, "no answer, no question");
   await page.evaluate(() => { window.__closed = false; });
@@ -608,7 +674,7 @@ test("«К следующему»: the first row still waiting comes into view a
 
 test("keyboard: Tab goes to the first option, the arrows move AND choose inside a group of options and inside a short row; the focus is visible", async () => {
   const w = W();
-  const { page, calls } = await open(w.sample);
+  const { page, calls } = await open(w.sample, { after: () => w.sample });   // the rows stay cards: the keyboard is the subject, not the fold of a counted row
   await card(page, w.A.row).locator('input[type="radio"]').first().focus();
   await page.keyboard.press("ArrowDown");
   await settle(page);
@@ -712,7 +778,10 @@ test("the numbers and lists of the screen are the server's: the counters, the re
   const { page } = await open(base, { after: afterFirst(w, S3()) });
   const before = await counters(page);
   await pick(card(page, w.A.row), labelOf(w.A, w.A.options[0].key));
-  assert.deepEqual(await counters(page), before, "nothing moves before the server's answer");
+  // 39.2: the three counters of the plan wait for the server; «Нужен ответ» and «Осталось ответить» are ONE number (the rows that wait, the row just answered is being checked)
+  assert.deepEqual((await counters(page)).slice(0, 3), before.slice(0, 3), "the counters of the plan do not move before the server's answer");
+  assert.equal(await left(page), `Осталось ответить: ${S2().counts.students_pending - 1}`);
+  assert.equal((await counters(page))[3], `${S2().counts.students_pending - 1} Нужен ответ`, "the tile and the footer are one number");
   await settle(page);
   assert.deepEqual(await counters(page), countersOf(S3().counts));
 });

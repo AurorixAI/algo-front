@@ -5,7 +5,18 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const FIX = path.join(__dirname, "..", "fixtures", "logB");
-const read = (file) => JSON.parse(fs.readFileSync(path.join(FIX, `${file}.json`), "utf8"));
+/**
+ * 39.3: some samples of the server carry placeholders for what the generator of the sample does not know (`ADDED_ON`, `PLAN_TOKEN`, `STUDENT_ID`, `TEACHER_EMAIL`); the stand puts plausible values in them (the same placeholder = the same value,
+ * so a key stays a key), so that no snapshot and no DOM shows a raw template.  `PLACEHOLDER_WORDS` is the list a test looks for.
+ */
+const PLACEHOLDER_RE = /ADDED_ON|PLAN_TOKEN|STUDENT_[A-Z0-9]+|TEACHER_EMAIL/g;
+const PLACEHOLDER_WORDS = new RegExp(PLACEHOLDER_RE.source);
+const HEX = "0123456789abcdef";
+const hexOf = (seed, n) => { let x = 0; for (const c of seed) x = (x * 131 + c.charCodeAt(0)) >>> 0; let out = ""; for (let i = 0; i < n; i += 1) { x = (x * 1103515245 + 12345) >>> 0; out += HEX[(x >>> 16) & 15]; } return out; };
+const uuidOf = (seed) => { const h = hexOf(seed, 32); return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`; };
+const plausible = (word) => (word === "ADDED_ON" ? "01.09.2026" : word === "PLAN_TOKEN" ? hexOf(word, 64) : word === "TEACHER_EMAIL" ? "teacher@example.uz" : uuidOf(word));
+const filled = (text) => text.replace(PLACEHOLDER_RE, plausible);
+const read = (file) => JSON.parse(filled(fs.readFileSync(path.join(FIX, `${file}.json`), "utf8")));
 /** A preview / commit sample of the contract: `load("preview_s2_matches")` = c3v_preview_s2_matches.json. */
 const load = (name) => read(`c3v_${name}`);
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -21,17 +32,42 @@ function formField(record, name) {
 const decisionsOf = (record) => { const text = formField(record, "decisions"); return text ? JSON.parse(text) : null; };
 
 /**
- * The base as a server that took the answers gives it back: the rows answered show their choice (`chosen`, `chosen_by`, `second.chosen`); a short row with its choice, and a row with a choice and no second step,
- * need no more answer.  The words, the options and the counters are the base's: a test that needs the next state of the plan (a second step opens, the groups change) names the sample in `after`.
+ * The base as a server that took the answers gives it back.  A row with an answer of the person speaks with the REAL words of the samples of the server for that kind of answer (`s3` «Это он» opens the second step, `s5` the answered rows,
+ * `s6` «Новый ученик»): never the words of the state BEFORE the answer (39.2: a static reply to a count is forbidden).  The ids of the options of a row stay the base's; the counter «Нужен ответ» is the number of the rows that wait.
  */
 function reflect(base, decisions) {
   const out = clone(base);
+  const s3 = load("preview_s3_group_a").review.find((r) => r.row === 2);
+  const s5 = load("preview_s5_answered").review;
+  const s6 = load("preview_s6_default_changed").review.find((r) => r.row === 3);
+  const speak = (row, from) => {
+    const own = (text) => text.split(`${from.full_name} · строка ${from.row}`).join(`${row.full_name} · строка ${row.row}`);
+    row.summary = own(from.summary);
+    row.result = from.result;
+  };
   for (const row of out.review ?? []) {
     const mine = decisions?.answers?.[String(row.row)];
     if (!mine) continue;
-    if (mine.who) { row.chosen = mine.who; row.chosen_by = "answer"; }
-    if (mine.second_group && row.second) row.second.chosen = mine.second_group;
-    row.required = row.view === "short" ? !row.second?.chosen : !(row.chosen && (!row.second || row.second.chosen));
+    if (row.view === "short") {
+      if (mine.second_group && row.second) { row.second.chosen = mine.second_group; row.required = false; row.result = load("preview_s4_second_all").review.find((r) => r.row === 4).result; }
+      continue;
+    }
+    if (!mine.who) continue;
+    row.chosen = mine.who; row.chosen_by = "answer";
+    if (mine.who === "new") speak(row, s6);
+    else if (mine.who.startsWith("row:")) speak(row, s5.find((r) => r.row === 7));
+    else if (row.options.length === 2 && !row.second) { speak(row, s3); row.second = { ...clone(s3.second), chosen: null }; }
+    else if (row.second) speak(row, s3);
+    else speak(row, s5.find((r) => r.row === 3));
+    if (mine.second_group && row.second) { row.second.chosen = mine.second_group; speak(row, s5.find((r) => r.row === 2)); row.result = s5.find((r) => r.row === 2).result; }
+    row.required = !(row.chosen && (!row.second || row.second.chosen));
+  }
+  if (out.counts && decisions?.answers) {
+    // the counters follow the answers the way the server's do: a second group «Добавить» is one more to add, «Не добавлять» one more skipped (the rest is the base's)
+    const shorts = (out.review ?? []).filter((row) => row.view === "short" && row.second?.chosen);
+    out.counts.students_pending = (out.review ?? []).filter((row) => row.required).length;
+    out.counts.students_enrolled = base.counts.students_enrolled + shorts.filter((row) => row.second.chosen !== "skip").length;
+    out.counts.students_skipped = base.counts.students_skipped + shorts.filter((row) => row.second.chosen === "skip").length;
   }
   return out;
 }
@@ -88,7 +124,7 @@ function shortList(n) {
     const row = clone(tmpl);
     row.row = 21 + i;
     row.full_name = NAMES[i % NAMES.length];
-    row.second.options = [{ key: `add:STUDENT_S${i}`, label: tmpl.second.options[0].label }, tmpl.second.options[1]];
+    row.second.options = [{ key: `add:${uuidOf(`S${i}`)}`, label: tmpl.second.options[0].label }, tmpl.second.options[1]];
     return row;
   });
   const map = (pick) => Object.fromEntries(rows.map((row) => [String(row.row), { who: null, second_group: pick(row) }]));
@@ -114,6 +150,50 @@ function shortList(n) {
   return { before, after, map };
 }
 
+
+/**
+ * 39.4: the buttons «Для всех N» stand only over groups where the ready map of an action covers 3 rows and more; the samples of the server cover 1-2, so the lists that need buttons are made of the sample `s2` with more rows:
+ * two more cards of the first kind (one similar student: «Это они» covers 3 of 4) and two more short rows (the second group: 4).  The maps and the captions follow the server's shape (a row -> `{who, second_group}`, «Для 3 из 4 (у одного несколько вариантов):»).
+ */
+function wide() {
+  const out = load("preview_s2_matches");
+  const first = out.review.find((row) => row.situation === "similar" && row.options.length === 2);
+  const short = out.review.find((row) => row.view === "short");
+  const extra = [];
+  [["Тимур Азимов", 10], ["Дильшод Хамидов", 11]].forEach(([name, n]) => {
+    const row = clone(first);
+    row.row = n; row.full_name = name; row.file_line = `+998 9${n} 222 33 44 · 7 класс`;
+    row.options[0].key = `student:${uuidOf(`A${n}`)}`;
+    extra.push(row);
+  });
+  [["Севара Жураева", 12], ["Хуршид Олимов", 13]].forEach(([name, n]) => {
+    const row = clone(short);
+    row.row = n; row.full_name = name;
+    row.second.options[0].key = `add:${uuidOf(`X${n}`)}`;
+    extra.push(row);
+  });
+  out.review = [...out.review, ...extra].sort((a, b) => a.row - b.row);
+  const similar = out.review.filter((row) => row.situation === "similar");
+  const seconds = out.review.filter((row) => row.situation === "second_group");
+  const one = similar.filter((row) => row.options.length === 2);
+  const group = (key) => out.situations.find((x) => x.key === key);
+  const map = (rows, pick) => Object.fromEntries(rows.map((row) => [String(row.row), pick(row)]));
+  const sim = group("similar");
+  sim.count = similar.length;
+  sim.actions = [
+    { label: sim.actions[0].label, scope_text: `Для ${one.length} из ${similar.length} (у одного несколько вариантов):`, answers: map(one, (row) => ({ who: row.options[0].key, second_group: null })) },
+    { label: sim.actions[1].label, scope_text: `Для всех ${similar.length}:`, answers: map(similar, () => ({ who: "new", second_group: null })) },
+  ];
+  const sec = group("second_group");
+  sec.count = seconds.length;
+  sec.actions = [
+    { label: sec.actions[0].label, scope_text: `Для всех ${seconds.length}:`, answers: map(seconds, () => ({ who: null, second_group: "skip" })) },
+    { label: sec.actions[1].label.replace(/\d+/, String(seconds.length)), scope_text: `Для всех ${seconds.length}:`, answers: map(seconds, (row) => ({ who: null, second_group: row.second.options[0].key })) },
+  ];
+  out.counts = { ...out.counts, students_pending: out.review.filter((row) => row.required).length, students_total: out.counts.students_total + extra.length };
+  return out;
+}
+
 /** The sample `s2` with the long names of the real life (a student of 40+ signs, a group of 40+, a phone in the line of the file). */
 function longNames() {
   const out = load("preview_s2_matches");
@@ -128,4 +208,4 @@ function longNames() {
   return out;
 }
 
-module.exports = { load, read, clone, reflect, align, formField, decisionsOf, counted, server, shortList, longNames, NAMES };
+module.exports = { PLACEHOLDER_WORDS, uuidOf, wide, load, read, clone, reflect, align, formField, decisionsOf, counted, server, shortList, longNames, NAMES };

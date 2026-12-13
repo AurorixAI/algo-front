@@ -42,7 +42,7 @@ test("the samples of the server are of ONE shape: every row has the fields of th
       assert.ok(["compare", "short"].includes(row.view), `${file}: ${row.view}`);
       assert.ok([null, "default", "answer"].includes(row.chosen_by), `${file}: ${row.chosen_by}`);
     }
-    assert.equal(C.requiredRows(one.review).length, one.counts.students_pending, `${file}: the rows that need an answer = students_pending`);
+    assert.equal(C.leftRows(one.review, new Set()).length, one.counts.students_pending, `${file}: the rows that need an answer = students_pending`);
     for (const situation of one.situations) for (const key of ["key", "title", "note", "count", "actions"]) assert.ok(key in situation, `${file}: situation ${key}`);
   }
 });
@@ -143,12 +143,29 @@ test("the groups: the situations of the server in its order, the rows of each in
 
 test("the next row: the first row of the list that still needs an answer (the server's `required`)", () => {
   const s2 = v("preview_s2_matches");
-  assert.equal(C.firstRequired(s2.review).row, s2.review.find((r) => r.required).row);
+  assert.equal(C.leftRows(s2.review, new Set())[0].row, s2.review.find((r) => r.required).row);
   const s4 = v("preview_s4_second_all");
-  assert.equal(C.firstRequired(s4.review).row, s4.review.find((r) => r.required).row);
-  assert.equal(C.firstRequired(v("preview_s5_answered").review), undefined);
-  assert.equal(C.firstRequired(undefined), undefined);
-  assert.equal(C.requiredRows(v("preview_s3_group_a").review).length, v("preview_s3_group_a").counts.students_pending);
+  assert.equal(C.leftRows(s4.review, new Set())[0].row, s4.review.find((r) => r.required).row);
+  assert.equal(C.leftRows(v("preview_s5_answered").review, new Set())[0], undefined);
+  assert.equal(C.leftRows(undefined, new Set())[0], undefined);
+  assert.equal(C.leftRows(v("preview_s3_group_a").review, new Set()).length, v("preview_s3_group_a").counts.students_pending);
+});
+
+test("39.2: a row whose answer differs from the answer the plan was counted for is stale and is not among the rows that wait; the same answer (an empty one and none too) is not stale", () => {
+  const s2 = v("preview_s2_matches");
+  const a = s2.review.find((r) => r.required);
+  const answers = { [a.row]: { who: "new", second_group: null } };
+  assert.deepEqual([...C.staleRows(s2.review, answers, {})], [a.row]);
+  assert.deepEqual([...C.staleRows(s2.review, answers, answers)], []);
+  assert.deepEqual([...C.staleRows(s2.review, { [a.row]: { who: null, second_group: null } }, {})], [], "an empty answer is no answer");
+  assert.equal(C.leftRows(s2.review, C.staleRows(s2.review, answers, {})).length, s2.counts.students_pending - 1);
+});
+
+test("39.4: a ready action stands only over a map of 3 rows and more (the samples cover 1-2: no button)", () => {
+  const s2 = v("preview_s2_matches");
+  const row = (n) => ({ [n]: { who: "new", second_group: null } });
+  assert.deepEqual(C.massActions([{ label: "x", scope_text: "", answers: { ...row(1), ...row(2) } }, { label: "y", scope_text: "", answers: { ...row(1), ...row(2), ...row(3) } }]).map((x) => x.label), ["y"]);
+  assert.equal(C.groupRows(s2.review, s2.situations).every((g) => g.actions.length === 0), true);
 });
 
 test("the refusals of the write: QUESTIONS_PENDING / QUESTIONS_CHANGED / QUESTIONS_INVALID with the server's words; they are not a defect of the file", () => {
