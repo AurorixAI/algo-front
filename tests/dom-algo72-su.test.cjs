@@ -29,7 +29,7 @@ const WORDS_PART = "Вернуть можно только часть аванс
 async function openRefund(server, row, width = 1280) {
   const run = await openPage(ctx.browser, "money2.entry.tsx", server, size(width));
   await run.page.evaluate(([u, p]) => window.mount("refund", u, p), [OWNER, { row }]);
-  await run.page.waitForSelector("#refund-amount");
+  await run.page.waitForSelector('[data-testid="refund-refundable"]');
   return run;
 }
 const refundPosts = (run) => run.calls.filter((c) => c.method === "POST" && /\/refunds$/.test(c.path));
@@ -41,6 +41,7 @@ for (const width of WIDTHS) {
     const { page } = run;
     assert.equal(plain(await page.textContent('[data-testid="refund-refundable"]')), "0 сум");
     assert.equal(plain(await page.textContent('[data-testid="refund-words"]')), WORDS_ZERO);
+    assert.equal(await page.locator("#refund-amount, #refund-reason").count(), 0, "nothing to ask: no sum, no reason");
     assert.equal(await page.locator('[data-testid="refund-submit"]').isDisabled(), true);
     assert.ok(plain(await page.textContent('[data-testid="refund-why"]')).length > 3, "the off button says why");
     assert.ok(await page.getByRole("button", { name: /Отмена|Закрыть/ }).count() > 0, "the way out stays");

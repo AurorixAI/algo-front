@@ -68,6 +68,8 @@ export function RefundDialog({
   // Money-2 T8: the server said there is nothing to give back from this stay (the advance went to another group; its sentence names the group): the same press cannot succeed, the sentence stays alone
   const nothingHere = failure.kind === "refund_exceeds" && failure.refundable === 0;
   const words = fresh === null && !change ? (row?.refundable_text?.trim() || null) : null;
+  // nothing can go back (the window was opened on `refundable` 0): there is no sum, method or reason to ask - the words of the server and the way out («Отмена») are the whole window
+  const nothingToAsk = refundable <= 0 && !change && failure.kind !== "refund_exceeds";
   const blocker = problem ?? (change || nothingHere ? "" : null);
 
   const continueWith = (next: number, advance: number | null) => {
@@ -122,42 +124,44 @@ export function RefundDialog({
         {/* the words of the server about the part that cannot go back (refundable < advance): as they came, once; not over a number the 409 has already replaced */}
         {words && <p data-testid="refund-words" className="text-xs text-slate-600">{words}</p>}
 
-        <div>
-          <label htmlFor="refund-amount" className={LABEL}>Сумма возврата</label>
-          <div className="relative">
-            <input
-              id="refund-amount"
-              value={values.amount}
-              onChange={(event) => patch({ amount: reformatMoneyTyping(event.target.value) })}
-              inputMode="numeric"
-              autoComplete="off"
-              autoFocus
-              disabled={busy}
-              className={`${FIELD} pr-12`}
-            />
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">сум</span>
+        {!nothingToAsk && <>
+          <div>
+            <label htmlFor="refund-amount" className={LABEL}>Сумма возврата</label>
+            <div className="relative">
+              <input
+                id="refund-amount"
+                value={values.amount}
+                onChange={(event) => patch({ amount: reformatMoneyTyping(event.target.value) })}
+                inputMode="numeric"
+                autoComplete="off"
+                autoFocus
+                disabled={busy}
+                className={`${FIELD} pr-12`}
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">сум</span>
+            </div>
+            <p aria-live="polite" className="mt-1 min-h-[1rem] text-xs text-slate-500">{lowered ?? refundPreviewText(values, shown, change ? failure.advance ?? advanceNow : advanceNow)}</p>
           </div>
-          <p aria-live="polite" className="mt-1 min-h-[1rem] text-xs text-slate-500">{lowered ?? refundPreviewText(values, shown, change ? failure.advance ?? advanceNow : advanceNow)}</p>
-        </div>
 
-        <div>
-          <span id="refund-method-label" className={LABEL}>Способ возврата</span>
-          {/* re-audit С7: the same control as the payment and the payout; nothing is chosen for the person */}
-          <SegmentedControl ariaLabelledBy="refund-method-label" testId="refund-methods" value={values.method} onChange={(next) => patch({ method: next })} options={METHODS.map((method) => ({ value: method.key, label: method.label }))} className={METHODS.length === 6 ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-4"} buttonClassName="max-sm:min-h-11" />
-        </div>
+          <div>
+            <span id="refund-method-label" className={LABEL}>Способ возврата</span>
+            {/* re-audit С7: the same control as the payment and the payout; nothing is chosen for the person */}
+            <SegmentedControl ariaLabelledBy="refund-method-label" testId="refund-methods" value={values.method} onChange={(next) => patch({ method: next })} options={METHODS.map((method) => ({ value: method.key, label: method.label }))} className={METHODS.length === 6 ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-4"} buttonClassName="max-sm:min-h-11" />
+          </div>
 
-        <ReasonField
-          id="refund-reason"
-          value={values.reason}
-          onChange={(next) => patch({ reason: next })}
-          required
-          error={failure.kind === "reason_required" ? failure.message : reasonFieldError(values.reason, touched)}
-          onBlur={() => setTouched(values.reason.length > 0)}
-          maxLength={REASON_MAX}
-          rows={2}
-          placeholder="Например: ученик ушёл"
-          hint="Оплаты остаются в истории, в выписке появится запись о возврате. Возврат можно отменить."
-        />
+          <ReasonField
+            id="refund-reason"
+            value={values.reason}
+            onChange={(next) => patch({ reason: next })}
+            required
+            error={failure.kind === "reason_required" ? failure.message : reasonFieldError(values.reason, touched)}
+            onBlur={() => setTouched(values.reason.length > 0)}
+            maxLength={REASON_MAX}
+            rows={2}
+            placeholder="Например: ученик ушёл"
+            hint="Оплаты остаются в истории, в выписке появится запись о возврате. Возврат можно отменить."
+          />
+        </>}
 
         {change
           ? <BalanceChangedNotice message={change.message} fresh={change.fresh} emptyText="Возвращать нечего" onContinue={() => continueWith(change.fresh, failure.advance)} onClose={onClose} />
