@@ -6,6 +6,7 @@
  *  - the server counts the whole plan again with them: the counters, the list, the groups, the words and the ready maps of the actions «Для всех N» come from its answer - nothing is added up here (LESSONS 143, 259);
  *  - what is done here: put an answer (or a ready map of the server) in, give the former answers back («Отменить»), take off the answers of the rows the server names.
  */
+import { NBSP, groupDigits } from "./money-format";
 import type { ImportReviewAnswer, ImportReviewRow, ImportSituation, ImportSituationAction } from "./ops-b-types";
 
 /** The answers of the person by row (the key is the number of the row as text, as in the form field). */
@@ -155,8 +156,8 @@ export function groupRows(review: ImportReviewRow[], situations: ImportSituation
   return groups.filter((group) => group.rows.length > 0);
 }
 
-/** SPEC 62.6: «до 1 000 строк на лист» - the number is the server's (`max_rows`), grouped by thousands with a non-breaking space; the words never break apart (a phone does not leave «лист» alone on a line). */
-export const rowsLimitWords = (maxRows: number): string => `до\u00a0${String(maxRows).replace(/\B(?=(\d{3})+$)/g, "\u00a0")}\u00a0строк\u00a0на\u00a0лист`;
+/** SPEC 62.6: «до 1 000 строк на лист» - the number is the server's (`max_rows`), grouped by thousands by the common `groupDigits`; the words never break apart (a phone does not leave «лист» alone on a line). */
+export const rowsLimitWords = (maxRows: number): string => `до${NBSP}${groupDigits(String(maxRows))}${NBSP}строк${NBSP}на${NBSP}лист`;
 
 /**
  * 55.8 (S-W 61 №11: lives with the rules of the window, not in the module of the CSV report): the refusal of the write that says «nothing was written».  The server's fuse of overload (`src/core/overload.py`, `ConcurrencyFuse._refuse`) answers 503 `{"detail": BUSY_TEXT, "code": "server_busy"}` BEFORE the route runs.

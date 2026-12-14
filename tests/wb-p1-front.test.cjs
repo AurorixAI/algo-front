@@ -100,7 +100,8 @@ test("the library asks for pages, offers «Показать ещё» and does no
   assert.match(library, /Показано \{exams\.length\} из \{totalExams\}/);
   assert.match(library, /searchQuery\.trim\(\) && hasMore/);      // a search fetches the rest
   assert.match(library, /kpiValue\(counts\.active\)/);
-  assert.match(library, /const kpiValue = \(count: number\) => \(loadError && exams\.length === 0 \? "—" : tabCountLabel\(count, hasMore\)\)/);
+  // S-W №15: a dash while nothing is known (the first load is on) as well as when it failed - the same words, one more condition
+  assert.match(library, /const kpiValue = \(count: number\) => \(\(loading \|\| loadError\) && exams\.length === 0 \? "—" : tabCountLabel\(count, hasMore\)\)/);
   assert.match(library, /Порог: \{examPassThreshold\(exam\)\}%/);
 });
 
