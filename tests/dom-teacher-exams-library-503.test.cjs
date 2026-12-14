@@ -31,11 +31,44 @@ for (const width of [1280, 375]) {
     assert.equal(await block.getByRole("button", { name: "Повторить" }).count(), 1, "«Повторить» is there");
     const body = await page.locator("body").innerText();
     assert.doesNotMatch(body, /В этом разделе нет экзаменов|Ничего не найдено|нет экзаменов/, "a failed read is not «пусто»");
+    // S-R 56.3: nothing was loaded - the five tiles of the summary say «—», not «0»
+    const tiles = await page.locator("p.text-xl.font-bold").allInnerTexts();
+    assert.deepEqual(tiles, ["—", "—", "—", "—", "—"], "a failed load has no numbers");
     assert.ok(calls.filter((c) => c.path === "/exams").length >= 3, "the page asked again by itself (first try + two repeats) before it said so");
     await shot(page, "exams-library-503", width);
     broken = false;
     await block.getByRole("button", { name: "Повторить" }).click();
     await page.getByText("Итоговая работа по алгебре").first().waitFor({ timeout: 30000 }).catch(async (e) => { console.log("BODY", (await page.locator("body").innerText()).slice(0, 600), JSON.stringify(calls.map((c) => c.path))); throw e; });
     assert.equal(await page.getByRole("alert").count(), 0, "the failure goes when the library came");
+    assert.deepEqual(await page.locator("p.text-xl.font-bold").allInnerTexts(), ["0", "0", "0", "2", "0"], "the library came: the real numbers (two drafts)");
   });
 }
+
+// S-R: «Повторить» only where a repeat can help - 503 (above) and a cut line (status 0); a refusal 403 is told in the server's words with NO button (as the page of an exam)
+const DENIED = "Нет доступа к библиотеке экзаменов.";
+for (const width of [1280, 375]) {
+  test(`(${width}) S-R GET /exams answers 403 «Нет доступа…»: the server's words, NO «Повторить», tiles «—», no «нет экзаменов»`, async () => {
+    const { page, calls } = await open(() => ({ status: 403, json: { detail: DENIED } }), width);
+    const block = page.getByRole("alert");
+    await block.waitFor({ timeout: 30000 });
+    assert.ok((await block.innerText()).includes("Не удалось загрузить экзамены"), "the title");
+    assert.ok((await block.innerText()).includes(DENIED), "the words of the server");
+    assert.equal(await page.getByRole("button", { name: "Повторить" }).count(), 0, "a refusal is not repeated");
+    assert.deepEqual(await page.locator("p.text-xl.font-bold").allInnerTexts(), ["—", "—", "—", "—", "—"]);
+    assert.doesNotMatch(await page.locator("body").innerText(), /нет экзаменов|Ничего не найдено/);
+    assert.equal(calls.filter((c) => c.path === "/exams").length, 1, "no repeat by itself either");
+    await shot(page, "exams-library-403", width);
+  });
+}
+
+test("S-R GET /exams: the line is cut (status 0) - «Повторить» is there and loads the library again", async () => {
+  let cut = true;
+  const { page } = await open(() => (cut ? { abort: true } : page1([EXAM])), 1280);
+  const block = page.getByRole("alert");
+  await block.waitFor({ timeout: 40000 });
+  assert.equal(await block.getByRole("button", { name: "Повторить" }).count(), 1);
+  cut = false;
+  await block.getByRole("button", { name: "Повторить" }).click();
+  await page.getByText("Итоговая работа по алгебре").first().waitFor({ timeout: 30000 });
+  assert.equal(await page.getByRole("alert").count(), 0);
+});

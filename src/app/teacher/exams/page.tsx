@@ -504,6 +504,8 @@ export default function TeacherExamsPage() {
   const [statusTab, setStatusTab] = useState<StatusTab>(() => parseStatusTab(searchParams.get("status")));
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") || "");
   const [loadError, setLoadError] = useState<string | null>(null);
+  // «Повторить» only where a repeat can help: the server is busy (503) or the line is cut (0); a refusal («Нет доступа…», 403) is told in the server's words, no button (as the page of an exam)
+  const [loadRetryable, setLoadRetryable] = useState(false);
   const [groupsLoadError, setGroupsLoadError] = useState<string | null>(null);
 
   // Modals
@@ -518,6 +520,7 @@ export default function TeacherExamsPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
+    setLoadRetryable(false);
     setGroupsLoadError(null);
     setMoreError(null);
     try {
@@ -534,6 +537,8 @@ export default function TeacherExamsPage() {
       } else {
         // Never replace the library with an empty state after a failed retry.
         setLoadError(getDataLoadErrorMessage(examsResult.reason));
+        const status = (examsResult.reason as { status?: number } | null)?.status;
+        setLoadRetryable(status === 503 || status === 0);
       }
       if (groupsResult.status === "fulfilled") {
         setGroups(Array.isArray(groupsResult.value) ? groupsResult.value : []);
@@ -712,6 +717,8 @@ export default function TeacherExamsPage() {
     return [...list.filter((e) => e.is_pinned), ...list.filter((e) => !e.is_pinned)];
   }, [exams, statusTab, searchQuery, stateOf]);
 
+  const kpiValue = (count: number) => (loadError && exams.length === 0 ? "—" : tabCountLabel(count, hasMore));
+
   return (
     <div className="w-full max-w-[1400px] mx-auto pb-16 space-y-6">
       {/* Header */}
@@ -736,14 +743,14 @@ export default function TeacherExamsPage() {
         </Link>
       </div>
 
-      {/* KPI Stats */}
+      {/* KPI Stats: a failed first load has NO numbers - «—», never the zeros of an empty state (S-R 56.3) */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {[
-          { label: "Текущие", value: tabCountLabel(counts.active, hasMore), color: "text-emerald-700", bg: "bg-emerald-50", icon: <Zap className="w-4 h-4 text-emerald-500" /> },
-          { label: "Лобби открыто", value: tabCountLabel(counts.lobby, hasMore), color: "text-indigo-700", bg: "bg-indigo-50", icon: <Radio className="w-4 h-4 text-indigo-500" /> },
-          { label: "Запланированы", value: tabCountLabel(counts.scheduled, hasMore), color: "text-sky-700", bg: "bg-sky-50", icon: <Clock className="w-4 h-4 text-sky-500" /> },
-          { label: DRAFT_TAB_LABEL, value: tabCountLabel(counts.draft, hasMore), color: "text-amber-700", bg: "bg-amber-50", icon: <AlertCircle className="w-4 h-4 text-amber-500" /> },
-          { label: "Завершены", value: tabCountLabel(counts.closed, hasMore), color: "text-slate-500", bg: "bg-slate-100", icon: <XCircle className="w-4 h-4 text-slate-400" /> },
+          { label: "Текущие", value: kpiValue(counts.active), color: "text-emerald-700", bg: "bg-emerald-50", icon: <Zap className="w-4 h-4 text-emerald-500" /> },
+          { label: "Лобби открыто", value: kpiValue(counts.lobby), color: "text-indigo-700", bg: "bg-indigo-50", icon: <Radio className="w-4 h-4 text-indigo-500" /> },
+          { label: "Запланированы", value: kpiValue(counts.scheduled), color: "text-sky-700", bg: "bg-sky-50", icon: <Clock className="w-4 h-4 text-sky-500" /> },
+          { label: DRAFT_TAB_LABEL, value: kpiValue(counts.draft), color: "text-amber-700", bg: "bg-amber-50", icon: <AlertCircle className="w-4 h-4 text-amber-500" /> },
+          { label: "Завершены", value: kpiValue(counts.closed), color: "text-slate-500", bg: "bg-slate-100", icon: <XCircle className="w-4 h-4 text-slate-400" /> },
         ].map((s, index, all) => (
           // #159 E9: five cards in two columns - the odd last one takes the whole row of a phone instead of standing alone
           <div key={s.label} className={`${s.bg} rounded-2xl p-4 border border-white shadow-sm flex items-center gap-3 ${index === all.length - 1 && all.length % 2 === 1 ? "col-span-2 md:col-span-1" : ""}`}>
@@ -814,7 +821,7 @@ export default function TeacherExamsPage() {
           Загрузка библиотеки...
         </div>
       ) : loadError && exams.length === 0 ? (
-        <DataLoadError title="Не удалось загрузить экзамены" message={loadError} onRetry={loadData} />
+        <DataLoadError title="Не удалось загрузить экзамены" message={loadError} onRetry={loadRetryable ? loadData : undefined} />
       ) : filteredExams.length === 0 && !hasMore ? (
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -907,7 +914,7 @@ export default function TeacherExamsPage() {
           compact
           title={loadError ? "Библиотека экзаменов не обновлена" : "Список групп не обновлён"}
           message={`${loadError || groupsLoadError} Показаны последние успешно загруженные данные.`}
-          onRetry={loadData}
+          onRetry={loadError && !loadRetryable ? undefined : loadData}
           className="mt-5"
         />
       )}

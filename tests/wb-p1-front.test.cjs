@@ -99,7 +99,8 @@ test("the library asks for pages, offers «Показать ещё» and does no
   assert.match(library, /Показать ещё/);
   assert.match(library, /Показано \{exams\.length\} из \{totalExams\}/);
   assert.match(library, /searchQuery\.trim\(\) && hasMore/);      // a search fetches the rest
-  assert.match(library, /tabCountLabel\(counts\.active, hasMore\)/);
+  assert.match(library, /kpiValue\(counts\.active\)/);
+  assert.match(library, /const kpiValue = \(count: number\) => \(loadError && exams\.length === 0 \? "—" : tabCountLabel\(count, hasMore\)\)/);
   assert.match(library, /Порог: \{examPassThreshold\(exam\)\}%/);
 });
 
