@@ -38,7 +38,16 @@ function s10Unanswered() {
   const out = Q.load("preview_s10_after_write");
   const asks = Q.load("preview_s2_matches").review.find((r) => r.row === 3);
   const row = out.review.find((r) => r.row === 3);
-  Object.assign(row, { chosen: null, chosen_by: null, required: true, summary: "", result: asks.result });
+  Object.assign(row, { chosen: null, chosen_by: null, required: true, summary: "", result: asks.result, situation: asks.situation, situation_title: asks.situation_title });
+  // the server of 43f92c6 lists BOTH rows of its own sample as «already here»: with row 3 asking again, the groups are the ones of the sample s2 (a card of «similar» and one folded row) - the words are the sample's
+  const similar = Q.load("preview_s2_matches").situations.find((one) => one.key === "similar");
+  const already = out.situations.find((one) => one.key === "already_here");
+  const own = similar.actions.find((action) => action.label === "Новые ученики");
+  out.situations = [
+    { ...similar, count: 1, actions: [{ ...own, scope_text: "Для всех 1:", result_text: "Добавим 1 нового ученика", answers: { 3: { ...own.answers[3], key: row.row_key } } }] },
+    { ...already, count: 1, title: already.title.replace(/\d+/, "1") },
+  ];
+  out.review.find((r) => r.row === 2).situation_title = out.situations[1].title;
   out.counts = { ...out.counts, students_new: 0, students_enrolled: 0, students_pending: 1 };
   return out;
 }

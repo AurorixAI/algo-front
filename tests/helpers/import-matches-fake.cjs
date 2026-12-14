@@ -20,7 +20,7 @@ const read = (file) => JSON.parse(filled(fs.readFileSync(path.join(FIX, `${file}
 const clone = (value) => JSON.parse(JSON.stringify(value));
 /**
  * SPEC 62.3: the server puts `key` (= the `row_key` of the row) into every answer of its ready maps (`situations[].actions[].answers[row]`); the screen copies it as it is.  The samples were made before the contract:
- * the stand gives them the key at the place where the server would (and again at every answer, from the rows of THAT answer).
+ * the samples now carry the key (server 43f92c6, byte for byte); `withKeys` only puts it again into the LISTS the stand generates (other rows, other numbers) and at every answer, from the rows of THAT answer.
  */
 function withKeys(plan) {
   const keys = new Map((plan.review ?? []).map((row) => [String(row.row), row.row_key]));
@@ -28,7 +28,7 @@ function withKeys(plan) {
   return plan;
 }
 /** A preview / commit sample of the contract: `load("preview_s2_matches")` = c3v_preview_s2_matches.json. */
-const load = (name) => withKeys(read(`c3v_${name}`));
+const load = (name) => read(`c3v_${name}`);
 
 /** A field of a multipart body written down by `dom-page.cjs` (`record.raw`). */
 function formField(record, name) {

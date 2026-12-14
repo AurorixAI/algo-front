@@ -14,11 +14,11 @@ const index = json("index");
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(path.join(d, entry.name)) : [path.join(d, entry.name)]));
 const sources = walk(path.join(root, "src")).filter((file) => /\.(ts|tsx)$/.test(file)).map((file) => fs.readFileSync(file, "utf8")).join("\n");
 
-test("the contract has 34 operations (the page «Новый ученик» has no match lookup: the server drops it, the front neither calls nor requires it) and every fixture of the index is there and names a schema of the contract", () => {
+test("the contract has 35 operations (34 + GET /org/import/limits of the server S-V 62.3; the page «Новый ученик» has no match lookup: the server drops it, the front neither calls nor requires it) and every fixture of the index is there and names a schema of the contract", () => {
   const operations = Object.entries(contract.paths)
     .flatMap(([route, methods]) => Object.keys(methods).map((method) => `${method.toUpperCase()} ${route}`))
     .filter((operation) => operation !== "GET /org/students/matches");
-  assert.equal(operations.length, 34);
+  assert.equal(operations.length, 35);
   for (const [file, model] of Object.entries(index)) {
     assert.ok(fs.existsSync(path.join(dir, file)), file);
     if (model !== "-") assert.ok(contract.components.schemas[model], `${file}: ${model}`);
@@ -50,6 +50,7 @@ test("every route of the pack that the front calls is in the contract and in api
     "POST /org/schedule/lessons": /\/auth\/org\/schedule\/lessons`, \{ method: "POST"/,
     "POST /org/import/preview": /\/auth\/org\/import\/preview/,
     "POST /org/import/commit": /\/auth\/org\/import\/commit/,
+    "GET /org/import/limits": /\/auth\/org\/import\/limits/,
     "POST /org/students": /"\/auth\/org\/students", \{ method: "POST"/,
   };
   for (const [operation, pattern] of Object.entries(calls)) {
