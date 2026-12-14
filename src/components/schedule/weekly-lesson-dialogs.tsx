@@ -279,7 +279,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
         {error && (
           <div ref={errorBox} role="alert" data-testid="weekly-add-error" className="space-y-1.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
             <p className="flex items-start gap-2 font-semibold"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{error}</span></p>
-            {details.map((line) => <p key={line} className="pl-6 font-normal leading-relaxed">{line}</p>)}
+            {details.map((line, index) => <p key={`${index}:${line}`} className="pl-6 font-normal leading-relaxed">{line}</p>)}
           </div>
         )}
       </form>
@@ -577,7 +577,7 @@ function EditWeeklyLessonForm({ lesson, siblings, onClose, onSaved, onProgress, 
         {error && (
           <div role="alert" data-testid="weekly-edit-error" className="space-y-1.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
             <p className="flex items-start gap-2 font-semibold"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{error}</span></p>
-            {details.map((line) => <p key={line} className="pl-6 font-normal leading-relaxed">{line}</p>)}
+            {details.map((line, index) => <p key={`${index}:${line}`} className="pl-6 font-normal leading-relaxed">{line}</p>)}
           </div>
         )}
       </form>

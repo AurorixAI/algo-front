@@ -140,7 +140,8 @@ export interface PriceImpactSheet {
 export interface PriceImpact {
   students_following: number;
   students_with_override: number;
-  stale_payroll_sheets: number;
+  /** The saved payroll sheets this price touches; `null` = the check of them did NOT happen (A7: that is not «no sheets»), a number from a server that measured. */
+  stale_payroll_sheets: number | null;
   /** The sheets themselves: the owner only (an administrator gets the count). */
   stale_sheets: PriceImpactSheet[];
   /** LOGIC-A decision 4: who gets a debt / buys fewer days with the new price (null from an older server and for a role without money). */
@@ -741,12 +742,16 @@ function staleSheetLabel(sheet: PriceImpactSheet): string {
   return `${who} — ${month}`;
 }
 
+/** A7: the check of the saved payroll did not happen (`stale_payroll_sheets: null`) - NOT «no sheets»: the person is told to save again and to look at the sheets of the month. */
+export const STALE_UNKNOWN_TEXT = "Не удалось проверить, изменит ли это сохранённую зарплату. Сохраните ещё раз; если строка останется — проверьте ведомости месяца.";
+
 /**
  * The warning about saved payroll sheets, or null when none is touched.  The owner gets the list, an administrator
- * (who has no payroll) only the count.
+ * (who has no payroll) only the count.  `null` instead of a number = the measure failed: its own words (A7).
  */
 export function staleSheetsText(impact: Pick<PriceImpact, "stale_payroll_sheets" | "stale_sheets">): { text: string; items: string[] } | null {
-  const count = Math.max(0, impact.stale_payroll_sheets | 0);
+  if (impact.stale_payroll_sheets === null) return { text: STALE_UNKNOWN_TEXT, items: [] };
+  const count = Math.max(0, (impact.stale_payroll_sheets ?? 0) | 0);
   if (count === 0) return null;
   const sheets = impact.stale_sheets ?? [];
   const text = sheets.length > 0

@@ -105,7 +105,7 @@ test("Э1 индивидуальная цена и «Вернуть цену г�
   await back.page.close();
 });
 
-test("Э1 пауза (375): create / end / cancel - «… и подтвердить долг» is read whole", async () => {
+test("Э1 пауза (375): create / end / cancel - «… и подтвердить долг» is read whole (ALGO-72 А12: «поставить» is a state the server does not give: protection for the future)", async () => {
   const day = (shift) => new Date(Date.now() + shift * 86400000).toISOString().slice(0, 10);
   const dmy = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
   const row = (id, first, last) => ({ id, membership_id: "m-a", first_day: first, last_day: last, days: 4, reason: null, created_by_name: null, created_at: null, voided_at: null, void_reason: null });
@@ -132,6 +132,8 @@ test("Э1 пауза (375): create / end / cancel - «… и подтверди�
   await check(cancel, "пауза: снять", /^Снять паузу целиком и подтвердить долг$/);
   await shot(cancel.page, "E1-pause-void", 375);
   await cancel.page.close();
+  // ALGO-72 А12: a NEW pause with a debt to confirm (`issued`) is a state the server does NOT give today (only «закончить» and «снять» come with it): a sample of the protection for the future,
+  // the branch of the screen stays; the picture E1-pause-new is no picture of a reachable state
   const make = await open();
   await make.page.locator('[data-testid="pause-new"]').click();
   await make.page.fill("#pause-first", dmy(day(1)));
@@ -246,7 +248,8 @@ test("Э1 начало учёта (375): the button of the section «Сохра�
   await run.page.close();
 });
 
-test("Э1 отмена выходного (375): «Отменить выходной и подтвердить долг» is read whole", async () => {
+// ALGO-72 А12: the server does NOT give a debt to confirm on «Отменить выходной» today - a sample of the protection for the future (the branch of the screen stays); the picture E1-day-off is no picture of a reachable state
+test("Э1 отмена выходного (375): «Отменить выходной и подтвердить долг» is read whole (ALGO-72 А12: the state is not given by the server: protection for the future)", async () => {
   const { answer } = require("./helpers/lesson-rules-answers.cjs");
   const day1 = answer("day_off_applied").dayOff;
   const plan = { dayOff: day1, restored: [], kept: [], dryRun: true, summary: "Вернём в расписание: 1 урок", issued: issued() };
