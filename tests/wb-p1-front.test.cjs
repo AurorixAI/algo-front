@@ -100,8 +100,8 @@ test("the library asks for pages, offers «Показать ещё» and does no
   assert.match(library, /Показано \{exams\.length\} из \{totalExams\}/);
   assert.match(library, /searchQuery\.trim\(\) && hasMore/);      // a search fetches the rest
   assert.match(library, /kpiValue\(counts\.active\)/);
-  // S-W №15: a dash while nothing is known (the first load is on) as well as when it failed - the same words, one more condition
-  assert.match(library, /const kpiValue = \(count: number\) => \(\(loading \|\| loadError\) && exams\.length === 0 \? "—" : tabCountLabel\(count, hasMore\)\)/);
+  // S-W №15 / S-X 63.7: the dash while the first load is on and when it failed is a BEHAVIOUR of the page - proved in the real DOM (`dom-teacher-exams-library-503.test.cjs`: «the first load is on» and the 503 / 403 tests), not by a line of the source
+  assert.match(library, /kpiValue\(counts\.active\)/);
   assert.match(library, /Порог: \{examPassThreshold\(exam\)\}%/);
 });
 

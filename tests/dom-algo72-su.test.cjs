@@ -47,7 +47,10 @@ for (const width of WIDTHS) {
     assert.equal(await page.locator('[data-testid="refund-submit"]').isDisabled(), true);
     // S-W Г15(3): the words of the server ARE the reason (said once): no second line «Возвращать нечего» under them
     assert.equal(await page.locator('[data-testid="refund-why"]').count(), 0, "the reason is not said twice");
-    assert.ok(plain(await page.textContent('[data-testid="refund-words"]')).length > 3, "the off button has its reason: the words of the server above");
+    // S-X 63.7: the reason of the off button is the EXACT words of the server and they stand above the button
+    assert.equal(plain(await page.textContent('[data-testid="refund-words"]')), WORDS_ZERO, "the off button has its reason: the words of the server, as they are");
+    const above = await page.evaluate(() => document.querySelector('[data-testid="refund-words"]').getBoundingClientRect().bottom <= document.querySelector('[data-testid="refund-submit"]').getBoundingClientRect().top);
+    assert.equal(above, true, "the words stand above the off button");
     assert.ok(await page.getByRole("button", { name: /Отмена|Закрыть/ }).count() > 0, "the way out stays");
     assert.doesNotMatch(plain(await page.locator('[role="dialog"]').innerText()), /Аванс будет возвращён полностью/);
     assert.equal(refundPosts(run).length, 0);

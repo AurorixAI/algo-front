@@ -51,9 +51,20 @@ for (const width of WIDTHS) {
     assert.ok((await dialogText(run.page)).includes(`Вернуть ${sum(150000)}`), "the tile says the refundable of the server");
     await run.page.getByLabel(`Вернуть ${sum(150000)}`).check();
     await run.page.getByRole("radio", { name: "Наличные" }).click();
-    await shot(run.page, "leave-refund", width);
     await leaveGo(run);
     assert.deepEqual(settleOf(run), [{ membership_id: "m-a", action: "refund", expected_unpaid: 0, expected_advance: 185000, expected_as_of: "2026-11-21", expected_refundable: 150000, method: "cash" }]);
+    await run.page.close();
+  });
+
+  // S-X 63.5: the frame is made on numbers the server really gives at a leaving (the advance and `refundable` are EQUAL: nothing holds a running period); the test above, with different numbers, stays as the proof of the field
+  test(`W1 (${width}) уход с возвратом на равных числах (аванс 185 000 = вернуть 185 000): плитка, ярлык и тело записи; кадр`, async () => {
+    const run = await openLeave([advanceLeave({ refundable: 185000 })], { width });
+    assert.ok((await dialogText(run.page)).includes(`Вернуть ${sum(185000)}`), "the tile says the refundable of the server (equal to the advance)");
+    await run.page.getByLabel(`Вернуть ${sum(185000)}`).check();
+    await run.page.getByRole("radio", { name: "Наличные" }).click();
+    await shot(run.page, "leave-refund", width);
+    await leaveGo(run);
+    assert.deepEqual(settleOf(run), [{ membership_id: "m-a", action: "refund", expected_unpaid: 0, expected_advance: 185000, expected_as_of: "2026-11-21", expected_refundable: 185000, method: "cash" }]);
     await run.page.close();
   });
 
@@ -307,6 +318,23 @@ for (const width of WIDTHS) {
     await run.page.waitForFunction((words) => document.querySelector('[data-testid="pause-calc"]')?.textContent.trim() === words, word("pause_breaks_refund_create"));
     assert.equal(plain(await run.page.textContent('[data-testid="pause-calc"]')), plain(word("pause_breaks_refund_create")));
     await shot(run.page, "pause-refused-create", width);
+    await run.page.close();
+  }));
+
+  // S-X 63.8: the EDIT of a pause (it is cut short - PATCH) says the same words as the creation («с новой паузой»); the CANCEL has its own («без этой паузы») - the two samples differ
+  test(`W7/S-X 63.8 (${width}) ПРАВКА паузы (закончить досрочно): проба отказана PAUSE_BREAKS_REFUND - слова создания/правки «с новой паузой» из образца сервера, как есть, кнопка закрыта; слова отмены - другие`, withWorld(async () => {
+    assert.notEqual(word("pause_breaks_refund_create"), word("pause_breaks_refund_cancel"), "create / edit and cancel have their own words");
+    assert.match(word("pause_breaks_refund_create"), /с новой паузой/);
+    assert.match(word("pause_breaks_refund_cancel"), /без этой паузы/);
+    const running = pauseOf("pr", day(-2), day(3));
+    const run = await openPause(pauseServer({ pauses: [running], end: (r) => (isDry(r) ? conflict("PAUSE_BREAKS_REFUND", word("pause_breaks_refund_create")) : { json: { pause: running, impact: null, row: null } }) }), width);
+    await run.page.waitForSelector('[data-testid="pause-end"]');
+    await run.page.locator('[data-testid="pause-end"]').first().click();
+    await run.page.waitForSelector('[data-testid="pause-act-effects"]');
+    assert.equal(plain(await run.page.textContent('[data-testid="pause-act-effects"]')), plain(word("pause_breaks_refund_create")), "the words of the server as they came");
+    assert.equal(await run.page.locator('[data-testid="pause-act-confirm"]').isDisabled(), true, "the edit cannot be confirmed");
+    assert.equal(run.calls.filter((c) => c.method === "PATCH" && !isDry(c)).length, 0, "nothing was written");
+    await shot(run.page, "pause-refused-edit", width);
     await run.page.close();
   }));
 
