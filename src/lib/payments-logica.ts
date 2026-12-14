@@ -104,6 +104,8 @@ export interface FreshBalance {
   membership_id: string;
   debt: number;
   advance: number;
+  /** S-W W1: how much of the advance the server lets go NOW (`FreshBalance.refundable` of a 409 `BALANCE_CHANGED`, `leave_service.py:278-281`): the number the leave window compares and sends back as `expected_refundable`. */
+  refundable: number;
 }
 
 export interface LogicaError {
@@ -133,7 +135,7 @@ export function logicaError(error: unknown, fallback = "Не удалось вы
     message,
     dates: arr<string>(detail?.dates),
     students: arr<{ membership_id: string; student_name: string }>(detail?.students),
-    fresh: arr<FreshBalance>(detail?.fresh).map((item) => ({ membership_id: String(item.membership_id), debt: num(item.debt), advance: num(item.advance) })),
+    fresh: arr<FreshBalance>(detail?.fresh).map((item) => ({ membership_id: String(item.membership_id), debt: num(item.debt), advance: num(item.advance), refundable: num(item.refundable) })),
     debt: detail?.debt === null || detail?.debt === undefined ? null : num(detail.debt),
     payoutId: (detail?.payout_id as string | null | undefined) ?? null,
     canCorrect: detail?.can_correct === true,
@@ -697,6 +699,8 @@ export interface LeaveMoney {
   debt_amount: number;
   due_amount: number;
   advance: number;
+  /** S-W W1: how much of the advance goes back at THIS leaving (the server's `LeaveMoney.refundable`): the limit of «Вернуть» and the number sent as `expected_refundable`; the server decides, the screen does not take it from the advance. */
+  refundable: number;
   paid_until: string | null;
   charged_after_leave: number;
   individual_price_ends: boolean;
@@ -768,6 +772,7 @@ export function normalizeLeavePreview(raw: unknown): LeavePreview {
             debt_amount: item.money.debt_amount === undefined ? num(item.money.unpaid) : num(item.money.debt_amount),
             due_amount: num(item.money.due_amount),
             advance: num(item.money.advance),
+            refundable: num(item.money.refundable),
             paid_until: item.money.paid_until ?? null,
             charged_after_leave: num(item.money.charged_after_leave),
             individual_price_ends: Boolean(item.money.individual_price_ends),
@@ -871,8 +876,9 @@ export function buildSettle(preview: LeavePreview | null, choices: Record<string
     if (!membership.money) continue;
     const choice = choices[membership.membership_id] ?? defaultSettleChoice();
     const seen = { membership_id: membership.membership_id, expected_unpaid: membership.money.unpaid, expected_advance: membership.money.advance, expected_as_of: preview?.as_of || null };
-    if (choice.action === "refund" && membership.money.advance > 0) {
-      out.push({ ...seen, action: "refund", expected_refundable: membership.money.advance, method: choice.method });
+    // S-W W1: «Вернуть» is offered when the SERVER allows it (`allowed` has «refund», `leave_service.py:208`); the number it was shown is `refundable`, what the server compares (`leave_service.py:275`)
+    if (choice.action === "refund" && membership.allowed.includes("refund")) {
+      out.push({ ...seen, action: "refund", expected_refundable: membership.money.refundable, method: choice.method });
     } else if (choice.action === "writeoff" && membership.money.unpaid > 0) {
       out.push({ ...seen, action: "writeoff", reason: choice.reason.trim() });
     } else {

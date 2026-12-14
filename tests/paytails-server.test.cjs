@@ -189,13 +189,19 @@ test("the old names are not read: `refundable` of a row / the money of a leaving
   assert.ok(/\brow\??\.refundable\b/.test(dialogBody), "the window of a refund reads `refundable` of the row for the limit");
   assert.ok(/const refundable = fresh\?\.refundable \?\? rowRefundable/.test(dialogBody), "the limit of the sum is `refundable` (fresh or of the row), not the `advance`");
   assert.ok(/validateRefund\(values, refundable\)/.test(dialogBody), "the check of the sum is made against that limit");
+  // ALGO-72 S-W W1: the money of a LEAVING (`LeaveMoney.refundable`, `leave_service.py:208-275`) is read by the leave / archive block only: the normalizer, `buildSettle` (the number sent as `expected_refundable`) and the tile «Вернуть»
+  const LEAVE_READERS = ["src/lib/payments-logica.ts", "src/components/payments/settle-block.tsx"];
+  const leaveFiles = files.filter((file) => LEAVE_READERS.some((name) => file.replace(/\\/g, "/").endsWith(name)));
+  assert.equal(leaveFiles.length, 2, "both readers of the leaving exist");
+  assert.ok(/expected_refundable: membership\.money\.refundable/.test(read(leaveFiles.find((file) => file.endsWith("payments-logica.ts")))), "the leaving sends `refundable`, not the advance");
+  assert.ok(/membership\.allowed\.includes\("refund"\)/.test(read(leaveFiles.find((file) => file.endsWith("settle-block.tsx")))), "the tile «Вернуть» stands by `allowed` of the server");
   for (const file of files) {
     if (file === dialogFile) continue;
     const body = read(file);
     for (const [index, line] of body.split("\n").entries()) {
       if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
-      const ban = file === dialogFile
-        ? /\b(membership\.money|money|item\.money|impact)\??\.refundable\b|refundable_before|refundable_after|refundable_delta|\.refundable\s*[><]/
+      const ban = leaveFiles.includes(file)
+        ? /\b(row|impact|fresh)\??\.refundable\b|refundable_before|refundable_after|refundable_delta|\.refundable\s*[><]/
         : /\b(row|membership\.money|money|item\.money|impact|fresh)\??\.refundable\b|refundable_before|refundable_after|refundable_delta|\.refundable\s*[><]/;
       if (ban.test(line)) offenders.push(`${file}:${index + 1}: ${line.trim().slice(0, 100)}`);
     }

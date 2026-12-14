@@ -16,7 +16,7 @@ const LEAVE_DEBT = (over = {}) => ({
 /** Frame 7: Мадина paid the whole month: an advance 185 000 stays; it can be given back. */
 const LEAVE_ADVANCE = (over = {}) => ({
   membership_id: "m-a", group_id: "ga", group_name: "Математика 7",
-  money: { unpaid: 0, debt_amount: 0, due_amount: 0, due_until: null, becomes_debt: 0, advance: 185000, paid_until: null, charged_after_leave: 415000, individual_price_ends: false },
+  money: { unpaid: 0, debt_amount: 0, due_amount: 0, due_until: null, becomes_debt: 0, advance: 185000, refundable: 185000, paid_until: null, charged_after_leave: 415000, individual_price_ends: false },
   has_open_balance: true, allowed: ["keep", "refund"],
   effects: { kind: "leave", moves: [], money_text: null, texts: [], ends: [], stays: [{ membership_id: "m-a", group_id: "ga", group_name: "Математика 7", code: "advance", amount: 185000, text: `Останется аванс ${money(185000)}` }] },
   recalc: recalcBlock([RECALC_NOV]),

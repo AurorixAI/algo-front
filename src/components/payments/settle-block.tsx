@@ -165,8 +165,8 @@ function MembershipSettle({
 
       {kind === "advance" && money && (
         <div className="space-y-2">
-          {membership.allowed.includes("refund") && money.advance > 0 && (
-            <ChoiceRow name={name} checked={choice.action === "refund"} onChange={() => onChoice({ action: "refund" })} disabled={disabled}>{SETTLE_LABEL.refund(money.advance)}</ChoiceRow>
+          {membership.allowed.includes("refund") && (
+            <ChoiceRow name={name} checked={choice.action === "refund"} onChange={() => onChoice({ action: "refund" })} disabled={disabled}>{SETTLE_LABEL.refund(money.refundable)}</ChoiceRow>
           )}
           {choice.action === "refund" && (
             <div className="pl-6" role="radiogroup" aria-label="Как вернули деньги">

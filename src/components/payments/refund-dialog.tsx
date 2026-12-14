@@ -7,6 +7,7 @@ import { formatMoney, formatMoneyInput, parseMoneyInput, reformatMoneyTyping, RE
 import { balanceChangeOf, buildRefundPayload, METHODS, payError, refundPreviewText, validateRefund, type RefundFormValues } from "@/lib/payments-ledger";
 import { useDialogAction } from "@/lib/use-dialog-action";
 import { useDialogKey } from "@/lib/use-dialog-key";
+import { isWideScreen } from "@/lib/wide-screen";
 import { BalanceChangedNotice } from "@/components/money/balance-changed-notice";
 import { DialogError } from "@/components/money/dialog-error";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
@@ -65,12 +66,20 @@ export function RefundDialog({
   const shown = change ? change.fresh : refundable;
   const problem = row ? validateRefund(values, refundable) : null;
   const failure = payError(error);
+  // S-W W3: the server refused the sum and named the most it lets go (`REFUND_EXCEEDS_ADVANCE`, `refundable`): that number is the limit of the window from now on (as after a 409) and the words of the row stop speaking
+  useEffect(() => {
+    const refused = payError(error);
+    if (refused.kind === "refund_exceeds" && refused.refundable !== null) setFresh({ refundable: Math.max(0, Math.round(refused.refundable)), advance: refused.advance ?? null });
+  }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
   // Money-2 T8: the server said there is nothing to give back from this stay (the advance went to another group; its sentence names the group): the same press cannot succeed, the sentence stays alone
   const nothingHere = failure.kind === "refund_exceeds" && failure.refundable === 0;
   const words = fresh === null && !change ? (row?.refundable_text?.trim() || null) : null;
   // nothing can go back (the window was opened on `refundable` 0): there is no sum, method or reason to ask - the words of the server and the way out («Отмена») are the whole window
   const nothingToAsk = refundable <= 0 && !change && failure.kind !== "refund_exceeds";
-  const blocker = problem ?? (change || nothingHere ? "" : null);
+  // the sentence of the server stands ONCE (LESSONS 145): while it is on the screen the off button names nothing again - not the refusal of the server, not «Возвращать нечего» under the words of the row
+  const refusedNow = failure.kind === "refund_exceeds";
+  const sayWhy = refusedNow || (words !== null && refundable <= 0) ? null : problem;
+  const blocker = problem !== null ? sayWhy ?? "" : (change || nothingHere ? "" : null);
 
   const continueWith = (next: number, advance: number | null) => {
     setFresh({ refundable: next, advance });
@@ -110,10 +119,12 @@ export function RefundDialog({
       description={row ? `${studentName} · ${row.group_name}` : undefined}
       onClose={onClose}
       busy={busy}
+      // S-W W4: on a phone the sum does not take the focus (the keyboard would cover «Можно вернуть» and the words); on a wide screen the window puts it in the first field, as before
+      initialFocus={isWideScreen() ? "first" : "dialog"}
       footerClassName={CONFIRM_FOOTER_CLASS}
       footer={(
         // UX pack №22 / rule 3: the main button names the action and the sum; off - with the line «почему»
-        <ConfirmFooter primary={`${REFUND_ROW_LABEL}${refundAmount !== null && refundAmount > 0 ? ` ${formatMoney(refundAmount)}` : ""}`} submitFor="refund-form" busy={busy} disabled={blocker !== null} why={problem} whyId="refund-why" onCancel={onClose} testId="refund-submit" />
+        <ConfirmFooter primary={`${REFUND_ROW_LABEL}${refundAmount !== null && refundAmount > 0 ? ` ${formatMoney(refundAmount)}` : ""}`} submitFor="refund-form" busy={busy} disabled={blocker !== null} why={sayWhy} whyId="refund-why" onCancel={onClose} testId="refund-submit" />
       )}
     >
       <form id="refund-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-4 pb-2" noValidate>
@@ -134,7 +145,6 @@ export function RefundDialog({
                 onChange={(event) => patch({ amount: reformatMoneyTyping(event.target.value) })}
                 inputMode="numeric"
                 autoComplete="off"
-                autoFocus
                 disabled={busy}
                 className={`${FIELD} pr-12`}
               />

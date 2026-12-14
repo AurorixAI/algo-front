@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, Plus } from "lucide-react";
 import { orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
+import { refusalDependsOnEnteredData } from "@/lib/money-preview";
 import {
   formatMoney,
   formatMoneyInput,
@@ -102,6 +103,8 @@ const NO_CALCULATION_TEXT = "Нет расчёта — посчитайте ещ
 const CALCULATING_TEXT = "Считаем…";
 // the refusal of the server (a repeat cannot change it) stands ONCE, in the block of the calculation (LESSONS 145); the off button names the WAY OUT, not the refusal again (LESSONS 260)
 const REFUSED_WAY_OUT_TEXT = "Чтобы внести оплату, измените данные выше";
+// S-W W6: a refusal the typed sum or date cannot change (no right to money, ...) promises no way out of the window: the off button only points at the reason above
+const REFUSED_NO_WAY_TEXT = "Внести оплату сейчас нельзя — причина указана выше";
 const CALC_RETRY_LABEL = "Посчитать ещё раз";
 const FIELD = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10";
 const LABEL = "mb-1 block text-xs font-semibold text-slate-600";
@@ -218,7 +221,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
   const seen: SeenNumbers | null = kind === "create" && due !== null ? { expected_unpaid: due.unpaid, expected_advance: due.advance } : null;
   const noCalculation = kind === "create" && (seen === null || state.error !== null || (stale.words !== null && state.loading));
   // 15.9 (LESSONS 260): a button that is off says why in words and the way out is in the block of the calculation («Посчитать ещё раз»)
-  const calculationWhy = state.refused ? REFUSED_WAY_OUT_TEXT : noCalculation ? (state.error !== null && !state.loading ? NO_CALCULATION_TEXT : CALCULATING_TEXT) : null;
+  const calculationWhy = state.refused ? (refusalDependsOnEnteredData(state.refusedCode) ? REFUSED_WAY_OUT_TEXT : REFUSED_NO_WAY_TEXT) : noCalculation ? (state.error !== null && !state.loading ? NO_CALCULATION_TEXT : CALCULATING_TEXT) : null;
   const methods = methodChoices(kind === "replace" && payment ? paymentFormFrom(payment).method : null);
 
   const patch = (next: Partial<PaymentFormValues>) => {

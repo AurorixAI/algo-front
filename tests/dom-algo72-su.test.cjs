@@ -24,7 +24,8 @@ const size = (width) => ({ width, height: width === 375 ? 812 : 900 });
 const shot = async (page, name, width) => { if (SHOTS) { await page.mouse.move(0, 0); await page.waitForTimeout(250); await page.locator('[role="dialog"]').first().screenshot({ path: path.join(SHOTS, `${name}-${width}.png`) }); } };
 
 // ───────────────────────────────────────── U1: the window «Вернуть»
-const WORDS_ZERO = "Период уже идёт: пауза только сдвинула первый день. Вернуть нечего.";
+// S-W: the words of the zero case are the sample of the server of ONE file (`server-words/server_words_sw.json`, Г16 W2): the screen shows them as they come
+const WORDS_ZERO = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures/server-words/server_words_sw.json"), "utf8")).refund_zero.text;
 // the words of the part case are the golden answer of the server (a0683cf, `payments_texts`), as they are - not our own
 const WORDS_PART = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures/paytails/advance_row_pause_part_refundable.json"), "utf8")).items[0].refundable_text;
 async function openRefund(server, row, width = 1280) {
@@ -44,7 +45,9 @@ for (const width of WIDTHS) {
     assert.equal(plain(await page.textContent('[data-testid="refund-words"]')), WORDS_ZERO);
     assert.equal(await page.locator("#refund-amount, #refund-reason").count(), 0, "nothing to ask: no sum, no reason");
     assert.equal(await page.locator('[data-testid="refund-submit"]').isDisabled(), true);
-    assert.ok(plain(await page.textContent('[data-testid="refund-why"]')).length > 3, "the off button says why");
+    // S-W Г15(3): the words of the server ARE the reason (said once): no second line «Возвращать нечего» under them
+    assert.equal(await page.locator('[data-testid="refund-why"]').count(), 0, "the reason is not said twice");
+    assert.ok(plain(await page.textContent('[data-testid="refund-words"]')).length > 3, "the off button has its reason: the words of the server above");
     assert.ok(await page.getByRole("button", { name: /Отмена|Закрыть/ }).count() > 0, "the way out stays");
     assert.doesNotMatch(plain(await page.locator('[role="dialog"]').innerText()), /Аванс будет возвращён полностью/);
     assert.equal(refundPosts(run).length, 0);
@@ -167,21 +170,21 @@ for (const width of WIDTHS) {
     await run.page.close();
   });
 
-  test(`U2 (${width}) блок на всю сумму 177 000: после 409 тот же блок и «… и подтвердить долг», следующее нажатие несёт список; блок изменился — новый список`, async () => {
+  test(`U2 (${width}) блок на сумму прощения 20 000 (не больше прощённого): после 409 тот же блок и «… и подтвердить долг», следующее нажатие несёт список; блок изменился — новый список`, async () => {
     const run = await openWriteoffVoid([
-      conflict("ISSUED_DEBTS_REQUIRED", "Изменение создаёт долг у ученика. Проверьте список и подтвердите его", { issued: issued(177000) }),
-      conflict("ISSUED_DEBTS_CHANGED", "Список долгов изменился: проверьте новый список и подтвердите его", { issued: issued(150000, "b") }),
+      conflict("ISSUED_DEBTS_REQUIRED", "Изменение создаёт долг у ученика. Проверьте список и подтвердите его", { issued: issued(20000) }),
+      conflict("ISSUED_DEBTS_CHANGED", "Список долгов изменился: проверьте новый список и подтвердите его", { issued: issued(15000, "b") }),
     ], width);
     const { page } = run;
     const press = () => page.locator('[role="dialog"] button[type="submit"]').click();
     await press();
-    await page.waitForFunction(() => /Появится долг 177/.test(document.querySelector('[role="dialog"]')?.innerText.replace(/\s/g, " ") ?? ""));
+    await page.waitForFunction(() => /Появится долг 20/.test(document.querySelector('[role="dialog"]')?.innerText.replace(/\s/g, " ") ?? ""));
     const first = plain(await page.locator('[role="dialog"]').innerText());
-    assert.match(first, /Появится долг 177 000 сум/);
+    assert.match(first, /Появится долг 20 000 сум/);
     assert.match(plain(await page.locator('[role="dialog"] button[type="submit"]').innerText()), /и подтвердить долг/);
     await shot(page, "writeoff-void-required", width);
     await press();
-    await page.waitForFunction(() => /Появится долг 150/.test(document.querySelector('[role="dialog"]')?.innerText.replace(/\s/g, " ") ?? ""));
+    await page.waitForFunction(() => /Появится долг 15/.test(document.querySelector('[role="dialog"]')?.innerText.replace(/\s/g, " ") ?? ""));
     assert.match(plain(await page.locator('[role="dialog"]').innerText()), /Список долгов изменился/);
     assert.equal(await page.locator("#record-void-form").count(), 1, "the window stays open");
     await shot(page, "writeoff-void-changed", width);
@@ -190,8 +193,8 @@ for (const width of WIDTHS) {
     const posts = voidPosts(run);
     assert.equal(posts.length, 3);
     assert.equal("confirmDebts" in posts[0].body, false);
-    assert.deepEqual(posts[1].body.confirmDebts, [{ membershipId: "m-a", debt: 177000 }]);
-    assert.deepEqual(posts[2].body.confirmDebts, [{ membershipId: "m-a", debt: 150000 }]);
+    assert.deepEqual(posts[1].body.confirmDebts, [{ membershipId: "m-a", debt: 20000 }]);
+    assert.deepEqual(posts[2].body.confirmDebts, [{ membershipId: "m-a", debt: 15000 }]);
     await run.page.close();
   });
 }

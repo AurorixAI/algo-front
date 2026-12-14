@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 
 import { orgApi } from "./api";
 import type { PaymentPreview, PreviewQuery } from "./payments";
 import { payError } from "./payments-ledger";
-import { refusedInWords } from "./money-preview";
+import { refusalCodeOf, refusedInWords } from "./money-preview";
 import { createRequestSequence, type RequestSequence } from "./request-sequence";
 
 /** Wait this long after the last keystroke of the amount before asking the server again. */
@@ -21,12 +21,14 @@ export interface PaymentPreviewState {
   error: string | null;
   /** The failure is a refusal in the server's own words that a repeat cannot change («только владелец»): the window keeps its button off until the date or the amount changes. */
   refused: boolean;
+  /** S-W W6: the code of that refusal (the window says «измените данные выше» only for a refusal the typed sum or date can change). */
+  refusedCode: string | null;
   /** ALGO-82 15.9: ask the SAME query again at once (the way out of «расчёт не получен»). */
   retry: () => void;
 }
 
 type PreviewData = Omit<PaymentPreviewState, "retry">;
-const IDLE: PreviewData = { preview: null, previewKey: "", loading: false, error: null, refused: false };
+const IDLE: PreviewData = { preview: null, previewKey: "", loading: false, error: null, refused: false, refusedCode: null };
 
 /** Stable text of a query: two requests with the same text ask the same thing. */
 export function previewKey(query: PreviewQuery | null): string {
@@ -45,7 +47,7 @@ export interface PreviewRun {
   /** The key of the form on screen right now: an answer for another one is dropped. */
   currentKey: () => string;
   onPreview: (preview: PaymentPreview, key: string) => void;
-  onFailed: (message: string, refused?: boolean) => void;
+  onFailed: (message: string, refused?: boolean, code?: string | null) => void;
 }
 
 /**
@@ -75,7 +77,7 @@ export function startPreviewRun(run: PreviewRun, timeoutMs: number = PREVIEW_TIM
       .catch((error) => {
         if (!live() || controller.signal.aborted) return;
         clearTimeout(giveUp);
-        run.onFailed(payError(error, "Не удалось посчитать").message, refusedInWords(error) !== null);
+        run.onFailed(payError(error, "Не удалось посчитать").message, refusedInWords(error) !== null, refusalCodeOf(error));
       });
   }, run.delayMs);
   return () => {
@@ -125,10 +127,10 @@ export function usePaymentPreview(input: {
     }
     const current = queryRef.current;
     if (!current) {
-      setState((previous) => (previous.loading || previous.error ? { ...previous, loading: false, error: null, refused: false } : previous));
+      setState((previous) => (previous.loading || previous.error ? { ...previous, loading: false, error: null, refused: false, refusedCode: null } : previous));
       return;
     }
-    setState((previous) => ({ ...previous, loading: true, error: null, refused: false }));
+    setState((previous) => ({ ...previous, loading: true, error: null, refused: false, refusedCode: null }));
     const immediate = Boolean(input.immediate?.current);
     if (input.immediate) input.immediate.current = false;
     const delayMs = first.current || immediate ? 0 : PREVIEW_DEBOUNCE_MS;
@@ -141,10 +143,10 @@ export function usePaymentPreview(input: {
       fetchPreview: (q, signal) => orgApi.getPaymentPreview(membershipId, q, signal),
       currentKey: () => keyRef.current,
       onPreview: (preview, answeredKey) => {
-        setState({ preview, previewKey: answeredKey, loading: false, error: null, refused: false });
+        setState({ preview, previewKey: answeredKey, loading: false, error: null, refused: false, refusedCode: null });
         onPreview.current?.(preview, answeredKey);
       },
-      onFailed: (message, refused) => setState((previous) => ({ ...previous, loading: false, error: message, refused: refused === true })),
+      onFailed: (message, refused, code) => setState((previous) => ({ ...previous, loading: false, error: message, refused: refused === true, refusedCode: refused === true ? code ?? null : null })),
     });
   }, [enabled, membershipId, key, reload, again]); // eslint-disable-line react-hooks/exhaustive-deps
 

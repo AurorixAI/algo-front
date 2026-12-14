@@ -46,6 +46,7 @@ import { PauseMoneyBox } from "@/components/payments/pause-money";
 import { PRICE_FIELD, PRICE_LABEL } from "@/components/payments/price-fields";
 import { DateInput } from "@/components/ui/date-input";
 import { Button } from "@/components/ui/button";
+import { isWideScreen } from "@/lib/wide-screen";
 
 const CALC_DEBOUNCE_MS = 350;
 /** Б11.34 п.3: the two actions of a pause by their meaning - one word, one meaning («Снять паузу целиком» is the void in every case but a pause that has not begun). */
@@ -66,8 +67,6 @@ function probeWords(cause: unknown, failure: { code: string | null; message: str
   const serverText = detail && typeof detail === "object" && typeof (detail as { message?: unknown }).message === "string" && (detail as { message: string }).message.trim() !== "";
   return failure.code || serverText ? failure.message : ours;
 }
-/** `sm` of the design system: below it the field «С» does not take the focus on open (no keyboard over a window that is read first). */
-const WIDE_QUERY = "(min-width: 640px)";
 
 const QUIET_LINK = "-ml-3 min-h-8 text-primary-700 hover:text-primary-800";
 
@@ -168,7 +167,7 @@ export function PauseDialog({
 
   // Б11.39 Э7: on a wide screen the field «С» takes the focus when the form appears; below `sm` it does not (no keyboard)
   useEffect(() => {
-    if (!open || !showForm || typeof window === "undefined" || typeof window.matchMedia !== "function" || !window.matchMedia(WIDE_QUERY).matches) return;
+    if (!open || !showForm || !isWideScreen()) return;
     document.getElementById("pause-first")?.focus();
   }, [open, showForm]);
 

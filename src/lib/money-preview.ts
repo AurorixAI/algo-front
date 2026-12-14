@@ -72,6 +72,17 @@ const REFUSED_IN_WORDS = new Set(["PAYMENT_EXCEEDS_DEBT", "BACKDATE_OWNER_ONLY",
 /** 409: somebody changed the data first - the words of the server and ONE action, «Обновить» (not «Повторить»: the same request would be refused again). */
 const REFUSED_STALE = new Set(["PAYMENT_RESTORE_SUPERSEDED", "TRANSFER_SOURCE_GONE"]);
 export const REFRESH_LABEL = "Обновить";
+/**
+ * S-W W6: the refusals of the calculation of a payment that depend on what the person TYPED (the server, `PaymentService.preview` @a0683cf: `AMOUNT_RANGE` - the sum, :1524; `PAID_ON_RANGE` - the date, :1530;
+ * `BACKDATE_OWNER_ONLY` - the date of a record older than the days an administrator may enter, :1537): changing the sum or the date is the way out.  Any other refusal (no right to money, ...) names no way out of the window.
+ */
+const REFUSED_BY_ENTERED_DATA = new Set(["AMOUNT_RANGE", "PAID_ON_RANGE", "BACKDATE_OWNER_ONLY"]);
+export const refusalDependsOnEnteredData = (code: string | null | undefined): boolean => typeof code === "string" && REFUSED_BY_ENTERED_DATA.has(code);
+export const refusalCodeOf = (error: unknown): string | null => {
+  const code = (error as { code?: unknown; detail?: { code?: unknown } } | null | undefined);
+  const value = code?.code ?? code?.detail?.code;
+  return typeof value === "string" ? value : null;
+};
 
 /** A refusal the server says in its own words and that «Повторить» cannot change (G3M С1: «Ученик ушёл из группы: при исправлении сумма не может быть больше N сум»). */
 export function refusedInWords(error: unknown): string | null {

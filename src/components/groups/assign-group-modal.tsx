@@ -25,7 +25,7 @@ import { workspaceBases, workspaceOfPath } from "@/lib/ia-links";
 import { asOfOf, expectedCarriedOf, isBalanceChanged, leaveUndoOf, transferStaleText } from "@/lib/transfer-effects";
 import { Notice } from "@/components/ui/notice";
 import { ClosedMonthNotice } from "@/components/money/closed-month-notice";
-import { periodClosedOf, type PeriodClosedInfo } from "@/lib/closed-period";
+import { closedWhyOff, periodClosedOf, type PeriodClosedInfo } from "@/lib/closed-period";
 import { SOURCE_LABEL, SOURCE_PLACEHOLDER, SOURCE_WHY, sourcesFromError, transferSource, type SourceGroup } from "@/lib/transfer-source";
 import { splitTransferNotes } from "@/lib/payments";
 import { usePaymentsSummary } from "@/lib/payments-summary";
@@ -383,7 +383,7 @@ export function AssignGroupModal({
   const barRows = [{ id: studentId, name: studentName, amount: row?.amount ?? null, parts: row?.parts ?? [], lines: row?.lines ?? [] }];
   const bar = ready ? enrolBarOf(barRows) : null;
   const noPrice = moneyAvailable && selectedGroup !== null && selectedGroup.price_current === null;
-  const whyOff = source.needed && !source.id ? SOURCE_WHY : !transferAllowed ? (transferPreview.preview.status === "failed" && periodClosedOf(transferPreview.preview.error) ? effectsWhyOff(transferPreview.preview) : "Кнопка включится, когда будет посчитано, что изменится") : !addAllowed && refusedWords === null ? effectsWhyOff(addPreview.preview) : payProblem;
+  const whyOff = source.needed && !source.id ? SOURCE_WHY : !transferAllowed ? (transferPreview.preview.status === "failed" && periodClosedOf(transferPreview.preview.error) ? closedWhyOff(periodClosedOf(transferPreview.preview.error)!) : "Кнопка включится, когда будет посчитано, что изменится") : !addAllowed && refusedWords === null ? effectsWhyOff(addPreview.preview) : payProblem;
   // nobody pays at once because the day of the charge is ahead: the muted line says when it starts (the day is the server's `pay_from`)
   const payStart = ready ? payStartOf(ready.answer) : null;
   // PAY-TAILS Б2.5: the charge STARTS LATER (`upcoming` of the probe): the bar says «Начисление с 24 ноября», the forecast sum of the server and the lessons / the term under it

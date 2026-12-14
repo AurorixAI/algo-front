@@ -753,7 +753,7 @@ test("Т3 уход: `details` is empty - no «Подробнее» at all; a sum
 
 for (const width of WIDTHS) {
   test(`Т3 уход (${width}): an advance (the refund) and «расчётов нет» - the sums and the choice are as before, the reference lines are folded under «Подробнее»; the role without the money right stays as it was`, async () => {
-    const advance = { ...F.leaveMembership(0), recalc: null, money: { unpaid: 0, debt_amount: 0, due_amount: 0, advance: 135000, paid_until: null, charged_after_leave: 0, individual_price_ends: true }, allowed: ["keep", "refund"], debtLine: null, keepLabel: null, keepHint: null, forgiveLabel: null, details: [`Индивидуальная цена 300${NBSP}000${NBSP}сум`] };
+    const advance = { ...F.leaveMembership(0), recalc: null, money: { unpaid: 0, debt_amount: 0, due_amount: 0, advance: 135000, refundable: 135000, paid_until: null, charged_after_leave: 0, individual_price_ends: true }, allowed: ["keep", "refund"], debtLine: null, keepLabel: null, keepHint: null, forgiveLabel: null, details: [`Индивидуальная цена 300${NBSP}000${NBSP}сум`] };
     advance.effects = { ...advance.effects, stays: [{ membership_id: "m-0", group_id: "ga", group_name: "5А", code: "advance", amount: 135000, text: `Останется аванс 135${NBSP}000${NBSP}сум` }] };
     const run = await leaveMount(advance, { width });
     await run.page.waitForSelector('[data-testid="settle-words"]');

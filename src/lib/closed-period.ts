@@ -238,6 +238,14 @@ export function canReopenFrom(info: PeriodClosedInfo | null, hasMoneyRight: bool
   return Boolean(info && hasMoneyRight && info.teacherId && info.month);
 }
 
+/**
+ * S-W W5: why the button of a TRANSFER into a closed month is off: the way out depends on the person - «сначала переоткройте его» only for the one who may (the server's `can_reopen` of the refusal), the others are told who may.
+ * Used by the window of a transfer only (the other windows keep `effectsWhyOff`, LESSONS 259).
+ */
+export const CLOSED_WHY_CAN_REOPEN = "Месяц закрыт: сначала переоткройте его";
+export const CLOSED_WHY_CANNOT_REOPEN = "Месяц закрыт: переоткрыть может владелец или администратор с доступом к деньгам";
+export const closedWhyOff = (info: Pick<PeriodClosedInfo, "canReopen">): string => (info.canReopen ? CLOSED_WHY_CAN_REOPEN : CLOSED_WHY_CANNOT_REOPEN);
+
 /** After a reopening the person repeats the action: the line that says so. */
 export const REOPENED_THEN_REPEAT = "Месяц открыт. Повторите действие.";
 

@@ -1,0 +1,27 @@
+{
+ "_about": "ОДИН файл образцов слов сервера для пачки S-W (ALGO-72 W1-W7). Тесты и стенд денежных окон берут слова ТОЛЬКО отсюда (и из золотого advance_row_pause_part_refundable.json); экран показывает их КАК ЕСТЬ. После серверных пачек Б-IV / Б-V обновить здесь и перегнать tests/dom-algo72-sw.test.cjs. source = где слово живёт на сервере.",
+ "refund_zero": {
+  "text": "Период уже идёт: пауза только сдвинула его первый день, поэтому сейчас вернуть нечего. При уходе ученика из группы аванс возвращается целиком.",
+  "source": "ТЗ ALGO72_TAILS_SPEC Г16 W2 (сервер Б-IV, ещё не в a0683cf): refundable_text при advance > 0 и refundable = 0"
+ },
+ "pause_breaks_refund_create": {
+  "text": "Сначала отмените возврат: с новой паузой оплаченный период начнётся, а деньги за него уже возвращены (177 000 сум)",
+  "source": "auth-service-r1c a0683cf src/auth/logica_service.py:551 (сумма — payments_texts.money(grown)); итоговые слова с суммой ждут Б-IV"
+ },
+ "pause_breaks_refund_cancel": {
+  "text": "Сначала отмените возврат: с новой паузой оплаченный период начнётся, а деньги за него уже возвращены (177 000 сум)",
+  "source": "ЗАМЕНИТЕЛЬ: слова отмены паузы при PAUSE_BREAKS_REFUND на a0683cf те же `_assert_refunds_hold` (logica_service.py:551); итоговые слова отмены — после Б-IV"
+ },
+ "refund_exceeds_177": {
+  "text": "Вернуть можно не больше 177 000 сум",
+  "source": "auth-service-r1c a0683cf payments_service.py:294 REFUND_EXCEEDS_ADVANCE + detail.refundable"
+ },
+ "balance_changed_leave": {
+  "text": "Сумма изменилась, откройте окно заново",
+  "source": "auth-service-r1c a0683cf logica_errors.py LEAVE BALANCE_CHANGED (BALANCE_CHANGED_TEXT, leave_service.py:278)"
+ },
+ "closed_month_no_right": {
+  "text": "Месяц закрыт: переоткрыть может владелец или администратор с доступом к деньгам",
+  "source": "ТЗ Г16 W5; на экране строится из can_reopen = false (closedWhyOff)"
+ }
+}
