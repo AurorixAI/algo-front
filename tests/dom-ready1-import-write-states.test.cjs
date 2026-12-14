@@ -240,7 +240,7 @@ test("55.8 J (the pair «обрыв-проверен» x 503): after a cut line 
   assert.equal(await commitButton(page).isDisabled(), false);
 });
 
-test("55.1 K (the pair «данные изменились» x «идёт запись»): a count after an answer says «import_running» with another plan token - «Запись ещё идёт…», no «данные изменились»", async () => {
+test("55.1 K / 62.5 (the pair «данные изменились» x «идёт запись»): a count after an answer says «import_running» with another plan token - «Запись ещё идёт…», no «данные изменились»", async () => {
   const list = Q.secondList(4);
   const same = list.state({}).situations[0].actions[0];
   let running = false;
@@ -251,6 +251,9 @@ test("55.1 K (the pair «данные изменились» x «идёт зап
   await busyLine(page).waitFor();
   assert.equal(await changed(page).count(), 0, "the plan moves while a write is on: nothing to tell the person yet");
   assert.equal(await commitButton(page).isDisabled(), true);
+  // 62.5: while a write of the centre is on the list is READ-ONLY - the ready buttons and the cards are locked, the answers stay as they were
+  assert.ok((await page.locator("fieldset:disabled").count()) >= 1, "the whole list is locked");
+  assert.equal(await page.locator('[data-testid="import-match"] input[type="radio"]').first().isDisabled(), true, "the cards are locked");
 });
 
 test("55.1 L (the pair «обрыв-проверен» x «идёт запись»): after «ниже то, что ещё не записано» the next count says the write of the centre is on - «Запись ещё идёт…» takes the place of the line", async () => {
@@ -299,11 +302,13 @@ for (const width of [1280, 375]) {
   });
 }
 
-test("55.2 N: a row that stays in the list changed its `row_key` - the notice, the answer of that row is dropped, «Отменить» goes (a real change of the centre)", async () => {
+test("55.2 N (62.5): a row that stays in the list changed its key in the centre - the SERVER names it in `dropped_rows`: the notice with its number, the answer of that row is dropped, «Отменить» goes (a real change of the centre)", async () => {
   const list = Q.secondList(4);
   const same = list.state({}).situations[0].actions[0];
   let moved = false;
-  const answer = Q.server(list.before, { after: (decisions) => {
+  const neighbour = Q.clone(list.before);
+  neighbour.review.find((r) => r.row === 3).row_key = "the-neighbour-wrote";
+  const answer = Q.server(list.before, { current: () => (moved ? neighbour : list.before), after: (decisions) => {
     if (!moved) return null;
     const state = list.state(decisions.answers);
     state.review.find((r) => r.row === 3).row_key = "the-neighbour-wrote";
@@ -313,7 +318,7 @@ test("55.2 N: a row that stays in the list changed its `row_key` - the notice, t
   moved = true;
   await groupOf(page).getByRole("button", { name: same.label }).click();
   await changed(page).waitFor();
-  assert.equal(text(await changed(page).innerText()), PLAN_CHANGED);
+  assert.equal(text(await changed(page).innerText()), `${PLAN_CHANGED.replace(" Проверьте ответы.", "")} Ответ в строке 3 снят — проверьте его.`);
   assert.equal(await appliedLine(page).count(), 0, "what was put by a ready action is forgotten");
 });
 

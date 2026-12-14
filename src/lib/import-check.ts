@@ -1,8 +1,10 @@
 /**
  * ALGO-80 step 5 (SPEC 30, 33, 34.5, 34.9): the list «Проверьте совпадения» of the import window.  Pure: no React, no network.
- *  - the answers of the person are kept by row (`{who, second_group}`) and sent as the form field `decisions` = `{plan_token, answers}`;
+ *  - the answers of the person are kept by row (`{who, second_group, key}`) and sent as the form field `decisions` = `{plan_token, answers}`;
+ *  - SPEC 62.1 / 62.5: `key` = the `row_key` the row had on the list the answer was given on; it is kept WITH the answer (also in the memory of «Отменить») and only SENT: the screen does not compare keys - the server names the rows whose answer
+ *    is of another version (`dropped_rows` of a preview, `changed_rows` of the refusal of a write) and the screen takes off exactly those (`removeRows`);
  *  - the server counts the whole plan again with them: the counters, the list, the groups, the words and the ready maps of the actions «Для всех N» come from its answer - nothing is added up here (LESSONS 143, 259);
- *  - what is done here: put an answer (or a ready map of the server) in, give the former answers back («Отменить»), drop an answer whose row the server counts otherwise now (`row_key`, SPEC 51.1).
+ *  - what is done here: put an answer (or a ready map of the server) in, give the former answers back («Отменить»), take off the answers of the rows the server names.
  */
 import type { ImportReviewAnswer, ImportReviewRow, ImportSituation, ImportSituationAction } from "./ops-b-types";
 
@@ -25,7 +27,7 @@ const empty = (answer: ImportReviewAnswer | undefined): boolean => !answer || (a
 /** The form field `decisions`; undefined when there is nothing to say (the first preview of a file). */
 export function buildDecisions(planToken: string | undefined, answers: ImportAnswers): string | undefined {
   const wire: ImportAnswers = {};
-  for (const [row, answer] of Object.entries(answers)) if (!empty(answer)) wire[row] = { who: answer.who ?? null, second_group: answer.second_group ?? null };
+  for (const [row, answer] of Object.entries(answers)) if (!empty(answer)) wire[row] = { who: answer.who ?? null, second_group: answer.second_group ?? null, key: answer.key };
   if (!planToken && Object.keys(wire).length === 0) return undefined;
   return JSON.stringify({ plan_token: planToken ?? "", answers: wire });
 }
@@ -39,9 +41,14 @@ export function questionsRefusal(issues: Array<{ code?: string | null; message: 
 /** The issues of the file itself: the refusals of the answers are not a defect of the file. */
 export const fileIssues = <T extends { code?: string | null }>(issues: T[]): T[] => issues.filter((issue) => !(issue.code != null && REFUSALS.includes(issue.code)));
 
-/** One answer of the person to a row: the part given replaces the old one, the other part stays; an answer left empty is no answer. */
-export function putAnswer(answers: ImportAnswers, row: number, part: Partial<ImportReviewAnswer>): ImportAnswers {
-  const now = { who: answers[keyOf(row)]?.who ?? null, second_group: answers[keyOf(row)]?.second_group ?? null, ...part };
+/**
+ * One answer of the person to a row: the part given replaces the old one, the other part stays; an answer left empty is no answer.
+ * 62.5: the key of an answer is the key the row has on the list the answer is given on (`rowKey`); a part added to an answer that is there already (`keepKey`: the second group after «Это он») keeps the key of that answer -
+ * the person has not answered the first part on the new version of the row.
+ */
+export function putAnswer(answers: ImportAnswers, row: number, part: Partial<Omit<ImportReviewAnswer, "key">>, rowKey: string, keepKey = false): ImportAnswers {
+  const before = answers[keyOf(row)];
+  const now = { who: before?.who ?? null, second_group: before?.second_group ?? null, ...part, key: keepKey && before ? before.key : rowKey };
   const next = { ...answers };
   if (empty(now)) delete next[keyOf(row)]; else next[keyOf(row)] = now;
   return next;
@@ -57,41 +64,32 @@ export function applyAction(answers: ImportAnswers, action: ImportSituationActio
   for (const [row, answer] of Object.entries(action.answers)) {
     if (stale.has(Number(row))) continue;
     former[row] = answers[row];
-    if (empty(answer)) delete next[row]; else next[row] = { who: answer.who ?? null, second_group: answer.second_group ?? null };
+    if (empty(answer)) delete next[row]; else next[row] = { who: answer.who ?? null, second_group: answer.second_group ?? null, key: answer.key };      // 62.3: the key is the server's own, as it came
   }
   return { answers: next, former };
 }
 
-/** «Отменить»: the former answers of those rows come back. */
+/** «Отменить»: the former answers of those rows come back WITH the keys they had (62.5: no check here - if a row changed meanwhile the server names it at the next count and the answer goes then). */
 export function undoAction(answers: ImportAnswers, former: FormerAnswers): ImportAnswers {
   const next = { ...answers };
   for (const [row, answer] of Object.entries(former)) if (answer) next[row] = answer; else delete next[row];
   return next;
 }
 
-/** SPEC 51.1: the fingerprint of every row of a list the server counted (`row_key`: the rule, the candidates and their state, the default); a row without one has the empty key. */
-export const rowKeysOf = (review: ImportReviewRow[] | undefined): Record<string, string> => {
-  const keys: Record<string, string> = {};
-  for (const row of review ?? []) keys[keyOf(row.row)] = row.row_key ?? "";
-  return keys;
-};
-
 /**
- * SPEC 51.1: an answer of the person is an answer to the row AS THE SERVER SHOWED IT.  When the server counts again (a recount, a look at the file after a cut line, a refusal of the write) the answers of the rows whose `row_key`
- * is not the one they were given at are DROPPED (and told to the person); 55.2: an answer of a row that is NOT in the list any more is dropped silently (`gone`): the answer «Новый ученик» is always a valid key, so it would survive a write of a neighbour (or the person's own write whose answer was lost)
- * and add the same student twice.  `answeredAt` = the keys of the list the answers were given on (the last list the screen took).
+ * SPEC 62.5: the rows the SERVER named (`dropped_rows` of a count, `changed_rows` of the refusal of a write) lose their answer - exactly those, no other rule here.  `removed` = the rows that had an answer on the screen.
  */
-export function dropChanged(answers: ImportAnswers, answeredAt: Record<string, string>, review: ImportReviewRow[] | undefined): { answers: ImportAnswers; dropped: string[]; gone: string[] } {
-  const now = rowKeysOf(review);
-  const kept: ImportAnswers = {};
-  const dropped: string[] = [];
-  const gone: string[] = [];
-  for (const [row, answer] of Object.entries(answers)) {
-    if (!(row in now)) gone.push(row);                         // 55.2: the row left the list (the person's own answer made it no question): its answer goes, silently
-    else if (row in answeredAt && now[row] === answeredAt[row]) kept[row] = answer;
-    else dropped.push(row);                                     // the row is in both lists with another key (or the answer was never given on a list): a change of the centre
-  }
-  return { answers: kept, dropped, gone };
+export function removeRows(answers: ImportAnswers, named: readonly number[] | undefined): { answers: ImportAnswers; removed: string[] } {
+  const kept: ImportAnswers = { ...answers };
+  const removed: string[] = [];
+  for (const row of named ?? []) if (keyOf(row) in kept) { delete kept[keyOf(row)]; removed.push(keyOf(row)); }
+  return { answers: kept, removed };
+}
+
+/** «ответы в строках 3, 5 сняты — проверьте их» (62.5 а): the rows are numbers of the file, in order. */
+export function removedWords(rows: readonly number[]): string {
+  const sorted = [...rows].sort((a, b) => a - b);
+  return sorted.length === 1 ? `Ответ в строке ${sorted[0]} снят — проверьте его.` : `Ответы в строках ${sorted.join(", ")} сняты — проверьте их.`;
 }
 
 /** What the row shows as chosen: the answer just given, else what the server put (its answer or its default). */
@@ -156,3 +154,17 @@ export function groupRows(review: ImportReviewRow[], situations: ImportSituation
   for (const group of groups) if (group.count === 0) group.count = group.rows.length;
   return groups.filter((group) => group.rows.length > 0);
 }
+
+/** SPEC 62.6: «до 1 000 строк на лист» - the number is the server's (`max_rows`), grouped by thousands with a non-breaking space; the words never break apart (a phone does not leave «лист» alone on a line). */
+export const rowsLimitWords = (maxRows: number): string => `до\u00a0${String(maxRows).replace(/\B(?=(\d{3})+$)/g, "\u00a0")}\u00a0строк\u00a0на\u00a0лист`;
+
+/**
+ * 55.8 (S-W 61 №11: lives with the rules of the window, not in the module of the CSV report): the refusal of the write that says «nothing was written».  The server's fuse of overload (`src/core/overload.py`, `ConcurrencyFuse._refuse`) answers 503 `{"detail": BUSY_TEXT, "code": "server_busy"}` BEFORE the route runs.
+ * The pool of connections answers a WRITE with the same code but another sentence («Действие могло сохраниться…»): that one is NOT «nothing written» and goes the way of a cut line.  So: the code AND the sentence of the fuse.
+ */
+export const FUSE_BUSY_CODE = "server_busy";
+export const FUSE_BUSY_SENTENCE = "Сервер занят, повторите через несколько секунд";
+export const isNothingWrittenRefusal = (error: unknown): boolean => {
+  const e = error as { status?: unknown; code?: unknown; message?: unknown } | null | undefined;
+  return e?.status === 503 && e.code === FUSE_BUSY_CODE && typeof e.message === "string" && e.message.trim() === FUSE_BUSY_SENTENCE;
+};

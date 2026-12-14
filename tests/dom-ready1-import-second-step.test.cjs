@@ -82,7 +82,7 @@ for (const width of [1280, 375]) {
     await group(page).getByRole("button", { name: addAll.label }).click(); await settle(page);
     const sent = lastPreview(calls).answers;
     assert.deepEqual(sent, addAll.answers);
-    for (const row of list.rows) assert.deepEqual(sent[String(row.row)], { who: row.options[0].key, second_group: `add:${row.options[0].key.replace("student:", "")}` }, `row ${row.row}`);
+    for (const row of list.rows) assert.deepEqual(Q.plainAnswers({ r: sent[String(row.row)] }).r, { who: row.options[0].key, second_group: `add:${row.options[0].key.replace("student:", "")}` }, `row ${row.row}`);
     assert.equal(text(await applied.innerText()), `${addAll.result_text} Отменить`);
     assert.equal(await left(page), "", `«Осталось ответить» fell by ${N}: nothing is left`);
     assert.equal(await page.getByRole("button", { name: addAll.label }).count(), 0, "the action already in the answers is not shown");

@@ -17,9 +17,18 @@ const uuidOf = (seed) => { const h = hexOf(seed, 32); return `${h.slice(0, 8)}-$
 const plausible = (word) => (word === "ADDED_ON" ? "01.09.2026" : word === "PLAN_TOKEN" ? hexOf(word, 64) : word === "TEACHER_EMAIL" ? "teacher@example.uz" : uuidOf(word));
 const filled = (text) => text.replace(PLACEHOLDER_RE, plausible);
 const read = (file) => JSON.parse(filled(fs.readFileSync(path.join(FIX, `${file}.json`), "utf8")));
-/** A preview / commit sample of the contract: `load("preview_s2_matches")` = c3v_preview_s2_matches.json. */
-const load = (name) => read(`c3v_${name}`);
 const clone = (value) => JSON.parse(JSON.stringify(value));
+/**
+ * SPEC 62.3: the server puts `key` (= the `row_key` of the row) into every answer of its ready maps (`situations[].actions[].answers[row]`); the screen copies it as it is.  The samples were made before the contract:
+ * the stand gives them the key at the place where the server would (and again at every answer, from the rows of THAT answer).
+ */
+function withKeys(plan) {
+  const keys = new Map((plan.review ?? []).map((row) => [String(row.row), row.row_key]));
+  for (const situation of plan.situations ?? []) for (const action of situation.actions ?? []) for (const [row, answer] of Object.entries(action.answers ?? {})) answer.key = keys.get(row) ?? "";
+  return plan;
+}
+/** A preview / commit sample of the contract: `load("preview_s2_matches")` = c3v_preview_s2_matches.json. */
+const load = (name) => withKeys(read(`c3v_${name}`));
 
 /** A field of a multipart body written down by `dom-page.cjs` (`record.raw`). */
 function formField(record, name) {
@@ -128,20 +137,63 @@ const exact = (sample) => Object.assign(clone(sample), { keepAsIs: true });
 /** What the server answers to the preview with `decisions`: the sample `after` returns (with the ids of the base), else the base with the answers reflected. */
 const counted = (base, decisions, after) => {
   const got = decisions && after ? after(decisions, base) : null;
-  if (got?.keepAsIs) { const out = clone(got); delete out.keepAsIs; return out; }
-  if (!got) return reflect(base, decisions);
+  if (got?.keepAsIs) { const out = clone(got); delete out.keepAsIs; return withKeys(out); }
+  if (!got) return withKeys(reflect(base, decisions));
   const out = align(clone(got), base);
   out.plan_token = base.plan_token;       // a recount of the same file in the same centre: the same plan
-  return out;
+  return withKeys(out);
 };
 
-/** `answer(request)` for `openPage`; `commit(decisions, request, state)` answers the write (default: the server writes and says `ok`). */
-function server(base, { after, commit } = {}) {
+/**
+ * SPEC 62.1 (the one rule of the server for a preview and a write): every answer carries the `key` of the row it was given on; a key that is not the `row_key` of the row in the plan the server counts NOW
+ * (`plan`) is stale: the preview does not count that answer and names its row in `dropped_rows`, the write refuses with `QUESTIONS_CHANGED` and `changed_rows`; an answer of a row the plan does not list is not counted and not named
+ * (the question went away by the person's own answer); an answer WITHOUT `key` is 422.  Returns the answers that stand, the stale rows (sorted) and whether a key is missing.
+ */
+function judge(decisions, plan) {
+  const valid = {};
+  const stale = [];
+  let missing = false;
+  const byRow = new Map((plan.review ?? []).map((row) => [String(row.row), row]));
+  for (const [row, answer] of Object.entries(decisions?.answers ?? {})) {
+    if (typeof answer.key !== "string") { missing = true; continue; }
+    const there = byRow.get(row);
+    if (!there) continue;
+    if (answer.key !== (there.row_key ?? "")) stale.push(Number(row)); else valid[row] = answer;
+  }
+  return { valid, stale: stale.sort((a, b) => a - b), missing };
+}
+const NO_KEY = { status: 422, json: { detail: [{ loc: ["body", "decisions", "answers"], msg: "key is required", type: "missing" }] } };
+
+/** The refusal of a write the server gives for answers of another version of a row (or another token): the plan counted for the answers that stand, the words of the sample `c3v_commit_questions_changed`, `changed_rows`. */
+function changedRefusal(state, rows) {
+  const words = read("c3v_commit_questions_changed").issues.find((issue) => issue.code === "QUESTIONS_CHANGED");
+  return { ...clone(state), ok: false, credentials: [], created_groups: [], issues: [...(state.issues ?? []).filter((issue) => issue.code !== "QUESTIONS_CHANGED"), words], changed_rows: rows };
+}
+
+/**
+ * `answer(request)` for `openPage`; `commit(decisions, request, state)` answers the write (default: the server writes and says `ok`).
+ * The stand plays the contract 62.1-62.3: `current()` is the plan the server counts NOW (default: the base) - the keys of the answers are judged against ITS rows (`judge`); a preview carries `dropped_rows`, a write with a stale key
+ * is refused (`changedRefusal`).  `limits`: the number the road `/auth/org/import/limits` says as `max_rows` (absent: the road is not there).
+ */
+function server(base, { after, commit, current, limits } = {}) {
+  const now = () => (current ? current() : base);
   return (request) => {
-    if (request.path === "/auth/org/import/preview") return { json: counted(base, decisionsOf(request), after) };
+    if (request.path === "/auth/org/import/limits") return { json: limits === undefined ? {} : { max_rows: limits } };
+    if (request.path === "/auth/org/import/preview") {
+      const decisions = decisionsOf(request);
+      const seen = judge(decisions, now());
+      if (seen.missing) return NO_KEY;
+      const out = counted(base, decisions && { ...decisions, answers: seen.valid }, after);
+      out.dropped_rows = seen.stale;
+      return { json: out };
+    }
     if (request.path === "/auth/org/import/commit") {
       const decisions = decisionsOf(request);
-      const state = counted(base, decisions, after);
+      const seen = judge(decisions, now());
+      if (seen.missing) return NO_KEY;
+      const otherToken = Boolean(current && decisions?.plan_token && decisions.plan_token !== now().plan_token);
+      const state = counted(base, decisions && { ...decisions, answers: seen.valid }, after);
+      if (seen.stale.length > 0 || otherToken) return { json: changedRefusal(current ? withKeys(clone(now())) : state, seen.stale) };
       if (commit) return commit(decisions, request, state);
       return { json: { ...state, ok: true, credentials: [], created_groups: [], issues: [] } };
     }
@@ -163,9 +215,9 @@ const POOL_BUSY_WRITE = { status: 503, headers: { "Retry-After": "2" }, json: { 
  * -> `done` (the write ended: a preview is the file looked at after it, `done` = «уже в группе»).  The test moves the phases (`start`, `finish`); `commit(stand, request)` answers a write (null = the default: the server writes and says `ok`).
  */
 function writeStand(base, done = writtenFile(base), { commit } = {}) {
-  const before = server(base);
-  const after = server(done);
-  const stand = { phase: "idle", commits: 0, start() { stand.phase = "running"; }, finish() { stand.phase = "done"; } };
+  const middle = intermediatePlan(base, done);
+  const servers = { idle: server(base), running: server(middle), done: server(done) };
+  const stand = { phase: "idle", commits: 0, middle, start() { stand.phase = "running"; }, finish() { stand.phase = "done"; } };
   stand.answer = (request) => {
     if (request.path === "/auth/org/import/commit") {
       stand.commits += 1;
@@ -176,13 +228,26 @@ function writeStand(base, done = writtenFile(base), { commit } = {}) {
       return { json: { ...clone(state), ok: true, credentials: [], created_groups: [], issues: [] } };
     }
     if (request.path === "/auth/org/import/preview") {
-      if (stand.phase === "done") return after(request);
-      const out = before(request);
+      const out = servers[stand.phase](request);
       return stand.phase === "running" ? { json: { ...out.json, import_running: true } } : out;
     }
     return null;
   };
   return stand;
+}
+
+/**
+ * LESSONS 271 п.3: a write of the server goes ROW BY ROW - while it is on, a preview shows the plan HALF WRITTEN: the first half of the cards of the file is «уже в группе» (the key of those rows is new), the second half is as before; the token of the
+ * plan is another.  (Not «the plan of before + a sign».)  `done` = the file after the whole write (`writtenFile`).
+ */
+function intermediatePlan(base, done) {
+  const out = clone(base);
+  const written = new Map((done.review ?? []).map((row) => [row.row, row]));
+  const rows = out.review.map((row) => row.row).filter((n) => written.has(n));
+  const first = new Set(rows.slice(0, Math.ceil(rows.length / 2)));
+  out.review = out.review.map((row) => (first.has(row.row) ? clone(written.get(row.row)) : row));
+  out.plan_token = hexOf(`half${base.plan_token}`, 64);
+  return withKeys(out);
 }
 
 /** The words of the server for a count (`import_review_texts.py` of the server, the `result_text` of its actions): the samples show them for 1-2 rows, the stand needs them for N. */
@@ -460,4 +525,14 @@ function cardsList(n, { answeredFirst = 0 } = {}) {
   return out;
 }
 
-module.exports = { inheritList, writtenFile, FUSE_BUSY, POOL_BUSY_WRITE, writeStand, exact, cardsList, WORDS, secondList, PLACEHOLDER_WORDS, uuidOf, wide, load, read, clone, reflect, align, formField, decisionsOf, counted, server, shortList, longNames, NAMES };
+/** The generated lists give the ready maps their keys (62.3) - as the samples do (`load`). */
+const keyed = {
+  wide: () => withKeys(wide()),
+  cardsList: (...args) => withKeys(cardsList(...args)),
+  shortList: (n) => { const one = shortList(n); return { ...one, before: withKeys(one.before), after: (decisions) => withKeys(one.after(decisions)) }; },
+  secondList: (n) => { const one = secondList(n); return { ...one, before: withKeys(one.before), after: (decisions) => withKeys(one.after(decisions)), state: (answers) => withKeys(one.state(answers)) }; },
+  inheritList: () => { const one = inheritList(); return { ...one, before: withKeys(one.before), state: (answers) => withKeys(one.state(answers)) }; },
+};
+/** The answers of a request without the keys: the legacy checks of «what was answered»; the keys are judged by the stand itself (`judge`) at EVERY request and by the tests of S-W. */
+const plainAnswers = (answers) => Object.fromEntries(Object.entries(answers ?? {}).map(([row, answer]) => { const { key, ...rest } = answer; return [row, rest]; }));
+module.exports = { plainAnswers, intermediatePlan, changedRefusal, withKeys, judge, writtenFile, FUSE_BUSY, POOL_BUSY_WRITE, writeStand, exact, WORDS, PLACEHOLDER_WORDS, uuidOf, load, read, clone, reflect, align, formField, decisionsOf, counted, server, longNames, NAMES, ...keyed };

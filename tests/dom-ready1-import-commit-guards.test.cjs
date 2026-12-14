@@ -52,7 +52,7 @@ for (const width of [1280, 375]) {
     for (const row of list.rows.slice(0, 2)) await page.locator(`[data-testid="import-match"][data-row="${row.row}"]`).getByRole("radio", { name: /^Добавить/ }).click(), await settle(page);
     await page.getByRole("button", { name: COMMIT }).click();
     await page.waitForSelector('[data-testid="import-outcome"]');
-    assert.deepEqual(written.answers[String(row4)], { who: "new", second_group: null }, "row 4: «Новый ученик», no consent for the second group");
+    assert.deepEqual(Q.plainAnswers({ r: written.answers[String(row4)] }).r, { who: "new", second_group: null }, "row 4: «Новый ученик», no consent for the second group");
     assert.equal(calls.filter((c) => c.path === "/auth/org/import/commit").length, 1);
   });
 }

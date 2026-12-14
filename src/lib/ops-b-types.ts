@@ -409,8 +409,12 @@ export interface ImportReviewRow {
   row_key?: string;
 }
 
-/** The answer of the person to ONE row (`who`: a key of `options`; `second_group`: a key of `second.options`). */
-export interface ImportReviewAnswer { who: string | null; second_group: string | null }
+/**
+ * The answer of the person to ONE row (`who`: a key of `options`; `second_group`: a key of `second.options`).
+ * SPEC 62.3: `key` = the `row_key` of the row on the list the answer was given on - the server compares it with the row's key now and refuses (`QUESTIONS_CHANGED`) or drops (`dropped_rows`) an answer given on another version of the row;
+ * in the ready maps of the server (`situations[].actions[].answers[row]`) the key is the server's own and is copied as it is.
+ */
+export interface ImportReviewAnswer { who: string | null; second_group: string | null; key: string }
 /** A ready action of a group of rows («Для всех N»): the answers by row; the screen only puts them in. */
 /** `result_text`: the server's one line about what the action did («Добавим 18 учеников …»); older samples have none (the screen then says «Применено: «подпись»»). */
 export interface ImportSituationAction { label: string; scope_text: string; answers: Record<string, ImportReviewAnswer>; result_text?: string }

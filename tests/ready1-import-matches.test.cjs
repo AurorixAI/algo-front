@@ -15,7 +15,9 @@ const R = require("../src/lib/import-report.ts");
 const root = path.join(__dirname, "..");
 const FIX = path.join(root, "tests", "fixtures", "logB");
 const sample = (name) => JSON.parse(fs.readFileSync(path.join(FIX, `${name}.json`), "utf8"));
-const v = (name) => sample(`c3v_${name}`);
+const { withKeys } = require("./helpers/import-matches-fake.cjs");
+/** the sample of the server as the contract 62.3 gives it: the ready maps carry `key` = the `row_key` of their row */
+const v = (name) => withKeys(sample(`c3v_${name}`));
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const code = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
@@ -64,22 +66,22 @@ const plan = (name = "preview_s2_matches") => {
   return { sample: sampleOf, one: by((r) => r.situation === "similar" && r.options.length === 2), many: by((r) => r.situation === "similar" && r.options.length === 3), twin: by((r) => r.situation === "similar_row"), short: sampleOf.review.filter((r) => r.view === "short") };
 };
 
-test("the form field `decisions`: {plan_token, answers {row: {who, second_group}}}; none before the first answer and without a token; empty answers are not sent", () => {
+test("the form field `decisions`: {plan_token, answers {row: {who, second_group, key}}} (62.1: the key of the row the answer was given on); none before the first answer and without a token; empty answers are not sent", () => {
   const { sample: preview, one, short } = plan();
   assert.equal(C.buildDecisions(undefined, {}), undefined);
   assert.deepEqual(JSON.parse(C.buildDecisions(preview.plan_token, {})), { plan_token: preview.plan_token, answers: {} });
   const who = one.options[0].key;
   const skip = short[0].row;
-  const sent = JSON.parse(C.buildDecisions(preview.plan_token, { [one.row]: { who, second_group: null }, [skip]: { who: null, second_group: "skip" }, 99: { who: null, second_group: null } }));
-  assert.deepEqual(sent, { plan_token: preview.plan_token, answers: { [one.row]: { who, second_group: null }, [skip]: { who: null, second_group: "skip" } } });
+  const sent = JSON.parse(C.buildDecisions(preview.plan_token, { [one.row]: { who, second_group: null, key: one.row_key }, [skip]: { who: null, second_group: "skip", key: short[0].row_key }, 99: { who: null, second_group: null, key: "k99" } }));
+  assert.deepEqual(sent, { plan_token: preview.plan_token, answers: { [one.row]: { who, second_group: null, key: one.row_key }, [skip]: { who: null, second_group: "skip", key: short[0].row_key } } });
 });
 
-test("putAnswer: a part replaces the old one, the other part stays; an answer left empty is no answer; the input is not changed", () => {
-  const start = Object.freeze({ 7: Object.freeze({ who: "student:A", second_group: "add:A" }) });
-  assert.deepEqual(C.putAnswer(start, 7, { second_group: "skip" })[7], { who: "student:A", second_group: "skip" });
-  assert.deepEqual(C.putAnswer(start, 7, { who: "new", second_group: null })[7], { who: "new", second_group: null });
-  assert.deepEqual(C.putAnswer({ 7: { who: "new", second_group: null } }, 7, { who: null }), {}, "nothing left: the row has no answer");
-  assert.deepEqual(C.putAnswer({}, 21, { second_group: "add:B" }), { 21: { who: null, second_group: "add:B" } });
+test("putAnswer (62.5): a part replaces the old one, the other part stays; the key is the key of the row the answer is given on - a part ADDED to an answer keeps the key of that answer; an answer left empty is no answer; the input is not changed", () => {
+  const start = Object.freeze({ 7: Object.freeze({ who: "student:A", second_group: "add:A", key: "k-old" }) });
+  assert.deepEqual(C.putAnswer(start, 7, { second_group: "skip" }, "k-now", true)[7], { who: "student:A", second_group: "skip", key: "k-old" }, "the second group on top of «Это он»: the first part was given on the OLD version of the row");
+  assert.deepEqual(C.putAnswer(start, 7, { who: "new", second_group: null }, "k-now")[7], { who: "new", second_group: null, key: "k-now" }, "a whole new answer is given on the list on screen now");
+  assert.deepEqual(C.putAnswer({ 7: { who: "new", second_group: null, key: "k" } }, 7, { who: null }, "k"), {}, "nothing left: the row has no answer");
+  assert.deepEqual(C.putAnswer({}, 21, { second_group: "add:B" }, "k21", true), { 21: { who: null, second_group: "add:B", key: "k21" } });
 });
 
 test("the ready actions: the map of the server goes in AS IT IS (nothing is worked out on the screen); «Отменить» gives the former answers back, rows without an answer go back to none", () => {
@@ -87,13 +89,13 @@ test("the ready actions: the map of the server goes in AS IT IS (nothing is work
   const second = preview.situations.find((x) => x.key === "second_group");
   const addAll = second.actions.find((x) => x.label.startsWith("Добавить всех"));
   const [r1, r2] = short.map((r) => String(r.row));
-  const before = { [r1]: { who: null, second_group: "skip" }, [one.row]: { who: one.options[0].key, second_group: null } };
+  const before = { [r1]: { who: null, second_group: "skip", key: "k-r1-old" }, [one.row]: { who: one.options[0].key, second_group: null, key: one.row_key } };
   const done = C.applyAction(before, addAll);
-  assert.deepEqual(done.answers[r1], addAll.answers[r1]);
+  assert.deepEqual(done.answers[r1], addAll.answers[r1], "62.3: the key of the map is the server's own, copied as it is");
   assert.deepEqual(done.answers[r2], addAll.answers[r2]);
   assert.deepEqual(done.answers[one.row], before[one.row], "the rows outside the map stay");
   assert.deepEqual(done.former, { [r1]: before[r1], [r2]: undefined });
-  assert.deepEqual(C.undoAction(done.answers, done.former), before, "the former answers are back; the second row had none");
+  assert.deepEqual(C.undoAction(done.answers, done.former), before, "the former answers are back WITH the keys they had (62.5: nothing is renewed, the server judges); the second row had none");
   // «Для 1 из 2»: only the rows of its map
   const some = preview.situations.find((x) => x.key === "similar").actions.find((x) => x.scope_text.startsWith("Для 1 из 2"));
   assert.deepEqual(Object.keys(C.applyAction({}, some).answers), Object.keys(some.answers));
@@ -110,26 +112,22 @@ test("the ready actions: the map of the server goes in AS IT IS (nothing is work
   }
 });
 
-test("dropChanged (51.1): an answer stays only while the `row_key` of its row is the one it was given on; a changed row, a row gone from the list and the answer «Новый ученик» of a changed row all go; `reconcile` and `pruneByOptions` are gone - what the server shows as chosen never overwrites an answer of the person", () => {
+test("removeRows (62.5): the screen takes off EXACTLY the rows the server named (`dropped_rows` / `changed_rows`) - no comparison of keys here; `dropChanged`, `rowKeysOf`, `reconcile` and `pruneByOptions` are gone", () => {
   assert.equal(C.reconcile, undefined);
   assert.equal(C.pruneByOptions, undefined, "the old rule «keep the answer when its key is among the options» is deleted: «new» is always among them");
-  assert.doesNotMatch(code(read("src/components/import/import-modal.tsx")), /reconcile|pruneByOptions/);
-  const changed = v("commit_questions_changed");
-  const [r1, r2, r3, r4] = changed.review;
-  const answeredAt = { ...C.rowKeysOf(changed.review), [r2.row]: "the-key-it-was-given-on", [r3.row]: "other" };
-  const answers = {
-    [r1.row]: { who: r1.options[0].key, second_group: null },
-    [r2.row]: { who: "new", second_group: null },
-    [r3.row]: { who: "student:x", second_group: null },
-    [r4.row]: { who: null, second_group: "skip" },
-    98: { who: "new", second_group: null },
-  };
-  const out = C.dropChanged(answers, answeredAt, changed.review);
-  assert.deepEqual(Object.keys(out.answers).map(Number).sort((a, b) => a - b), [r1.row, r4.row].sort((a, b) => a - b), "the unchanged rows stay as they are");
-  assert.deepEqual(out.dropped.map(Number).sort((a, b) => a - b), [r2.row, r3.row].sort((a, b) => a - b), "changed key (the answer «new» too), changed key: the person is told (55.2)");
-  assert.deepEqual(out.gone.map(Number), [98], "55.2: a row gone from the list is `gone`: its answer goes silently");
-  assert.deepEqual(C.dropChanged(answers, {}, changed.review).answers, {}, "no list the answers were given on: nothing is trusted");
-  assert.deepEqual(C.dropChanged({}, answeredAt, changed.review), { answers: {}, dropped: [], gone: [] });
+  assert.equal(C.dropChanged, undefined, "62.5: the screen does not compare keys itself");
+  assert.equal(C.rowKeysOf, undefined);
+  assert.doesNotMatch(code(read("src/components/import/import-modal.tsx")), /reconcile|pruneByOptions|dropChanged|answeredAt|rowKeysOf/);
+  const answers = { 2: { who: "new", second_group: null, key: "a" }, 3: { who: "student:x", second_group: null, key: "b" }, 4: { who: null, second_group: "skip", key: "c" } };
+  const out = C.removeRows(answers, [3, 98]);
+  assert.deepEqual(Object.keys(out.answers), ["2", "4"], "row 3 goes; 98 (no answer on the screen) is not an error");
+  assert.deepEqual(out.removed, ["3"]);
+  assert.deepEqual(C.removeRows(answers, undefined), { answers, removed: [] }, "the server named nothing: nothing goes");
+  assert.deepEqual(C.removeRows(answers, []).answers, answers);
+  assert.deepEqual(Object.keys(answers), ["2", "3", "4"], "the input is not changed");
+  assert.equal(C.removedWords([3]), "Ответ в строке 3 снят — проверьте его.");
+  assert.equal(C.removedWords([5, 3]), "Ответы в строках 3, 5 сняты — проверьте их.");
+  assert.equal(C.rowsLimitWords(1000), "до\u00a01\u00a0000\u00a0строк\u00a0на\u00a0лист");
 });
 
 test("shownWho / shownSecond: the answer just given, else what the server put (its default too)", () => {
@@ -200,13 +198,13 @@ test("41.3: a ready action also needs to CHANGE an answer: a map already in the 
 });
 
 test("44.1: applyAction leaves a row whose answer is not counted yet (stale) as it is: no «Это он», no consent over the person's «Новый»", () => {
-  const action = { label: "Добавить всех 3", scope_text: "", answers: Object.fromEntries([5, 6, 7].map((n) => [String(n), { who: `student:${n}`, second_group: `add:${n}` }])) };
-  const answers = { "7": { who: "new", second_group: null } };
+  const action = { label: "Добавить всех 3", scope_text: "", answers: Object.fromEntries([5, 6, 7].map((n) => [String(n), { who: `student:${n}`, second_group: `add:${n}`, key: `k${n}` }])) };
+  const answers = { "7": { who: "new", second_group: null, key: "k7" } };
   const done = C.applyAction(answers, action, new Set([7]));
-  assert.deepEqual(done.answers["7"], { who: "new", second_group: null }, "row 7 stays «Новый»");
-  assert.deepEqual(done.answers["5"], { who: "student:5", second_group: "add:5" });
+  assert.deepEqual(done.answers["7"], { who: "new", second_group: null, key: "k7" }, "row 7 stays «Новый»");
+  assert.deepEqual(done.answers["5"], { who: "student:5", second_group: "add:5", key: "k5" }, "the key of the map is copied as it is");
   assert.deepEqual(Object.keys(done.former).sort(), ["5", "6"], "«Отменить» gives back only what the action touched");
-  assert.deepEqual(C.applyAction(answers, action).answers["7"], { who: "student:7", second_group: "add:7" }, "without the set the map goes in as it was");
+  assert.deepEqual(C.applyAction(answers, action).answers["7"], { who: "student:7", second_group: "add:7", key: "k7" }, "without the set the map goes in as it was");
 });
 
 test("the refusals of the write: QUESTIONS_PENDING / QUESTIONS_CHANGED / QUESTIONS_INVALID with the server's words; they are not a defect of the file", () => {

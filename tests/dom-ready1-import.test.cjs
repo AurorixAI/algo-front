@@ -18,6 +18,8 @@ const { plain: text, norm } = require("./helpers/server-words.cjs");
 async function run(frame, { to, width = 1280, previewOf = null }) {
   const previewAnswer = previewOf ?? (to === "done" ? FRAMES.p1 : frame);
   const { page, calls, errors } = await openPage(ctx.browser, "import.entry.tsx", (r) => {
+    if (r.path === "/auth/org/import/limits") return { json: {} };      // S-W 62.6: the road of the limits says no number: no hint
+
     if (r.path === "/auth/org/import/preview") return { json: previewAnswer };
     if (r.path === "/auth/org/import/commit") return { json: frame };
     return null;

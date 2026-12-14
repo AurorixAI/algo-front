@@ -189,7 +189,7 @@ for (const width of [1280, 375]) {
     const { page, calls } = await open(base, { width, after: afterFirst(w, s3) });
     await pick(card(page, w.A.row), labelOf(w.A, w.A.options[0].key));
     await settle(page);
-    assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.A.row]: { who: w.A.options[0].key, second_group: null } });
+    assert.deepEqual(Q.plainAnswers(decisions(previews(calls).at(-1)).answers), { [w.A.row]: { who: w.A.options[0].key, second_group: null } });
     const row = s3.review.find((r) => r.row === w.A.row);
     const second = card(page, w.A.row).locator('[data-testid="import-second"]');
     assert.equal(text(await second.locator("p").innerText()), text(row.second.question));
@@ -258,7 +258,7 @@ for (const width of [1280, 375]) {
     assert.equal(await fold.locator('[data-testid="import-match"]').count(), 1);
     await pick(card(page, second.row), NEW);
     await settle(page);
-    assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [second.row]: { who: "new", second_group: null } });
+    assert.deepEqual(Q.plainAnswers(decisions(previews(calls).at(-1)).answers), { [second.row]: { who: "new", second_group: null } });
     // the server counted the answer «Новый ученик»: the row leaves the fold (the group is «Уже в этой группе: 1») and stands in its own group as one line of the server's words; «Изменить» opens its card with the server's result
     const answered = s6.review.find((r) => r.row === second.row);
     assert.equal(await fold.locator('[data-testid="import-match"]').count(), 0, "the row left the fold");
@@ -416,7 +416,7 @@ for (const width of [1280, 375]) {
     await settle(page);
     const again = decisions(previews(calls).at(-1));
     assert.equal(again.plan_token, changed.plan_token, "the count is for the plan the server just named");
-    assert.deepEqual(again.answers, { [w.A.row]: { who: "new", second_group: null }, [w.B.row]: { who: "new", second_group: null }, [w.T.row]: { who: "new", second_group: null }, ...SKIP_SHORT(w) }, "every option is still there: every answer stays");
+    assert.deepEqual(Q.plainAnswers(again.answers), { [w.A.row]: { who: "new", second_group: null }, [w.B.row]: { who: "new", second_group: null }, [w.T.row]: { who: "new", second_group: null }, ...SKIP_SHORT(w) }, "every option is still there: every answer stays");
     assert.equal(await page.locator('[data-testid="import-matches-checked"]').count(), 0, "after the count too: the open list is the look at the list");
     assert.ok((await page.locator('[data-testid="import-group"]').count()) >= 3);
     assert.equal(await page.locator('[data-testid="import-left"]').count(), 0, "nothing waits");
@@ -479,7 +479,7 @@ function refusing(first, refusal, after) {
   };
 }
 
-test("the refusal QUESTIONS_CHANGED with a changed list (51.1): the rows whose `row_key` changed - the one whose option is gone and the one whose second step is gone - lose their answers WHOLE, the rows of the same key stay", async () => {
+test("the refusal QUESTIONS_CHANGED with a changed list (51.1, 62.5: the rows named in `changed_rows`): the rows the server names - the one whose option is gone and the one whose second step is gone - lose their answers WHOLE, the rows of the same key stay", async () => {
   const base = S2();
   const w = W(base);
   const changed = Q.align(CHANGED(), base);
@@ -488,6 +488,7 @@ test("the refusal QUESTIONS_CHANGED with a changed list (51.1): the rows whose `
   rowB.options = rowB.options.filter((o) => o.key !== goneKey);
   rowB.row_key = "another-classification-of-B";                                         // the server counts the row otherwise now
   changed.review.find((r) => r.row === w.A.row).row_key = "another-classification-of-A";
+  changed.changed_rows = [w.A.row, w.B.row].sort((x, y) => x - y);                   // 62.1: the SERVER names the rows whose answer is of another version of the row
   const second = Q.align(S3(), base).review.find((r) => r.row === w.A.row).second;
   // the plan as the server counts it: «Это он» opens the second step of the first row, the rest follows the answers
   const run = refusing(base, changed, (d, b) => {
@@ -507,7 +508,7 @@ test("the refusal QUESTIONS_CHANGED with a changed list (51.1): the rows whose `
   await page.waitForSelector('[data-testid="import-changed"]');
   await settle(page);
   const skip = SKIP_SHORT(w);
-  assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.T.row]: { who: "new", second_group: null }, ...skip }, "the two rows the server counts otherwise lose the whole answer; the others stay");
+  assert.deepEqual(Q.plainAnswers(decisions(previews(calls).at(-1)).answers), { [w.T.row]: { who: "new", second_group: null }, ...skip }, "the two rows the server counts otherwise lose the whole answer; the others stay");
   assert.deepEqual(await page.locator('[data-testid="import-match"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-row")))), [w.A.row, w.B.row, w.T.row], "the list is the server's");
   assert.equal(await COMMIT_BUTTON(page).isDisabled(), true);
 });
@@ -553,7 +554,7 @@ test("the answer goes as {plan_token, answers {row: {who, second_group}}}; the f
   await page.waitForSelector(BUSY);
   await settle(page);
   assert.equal(previews(calls).length, 2, "one request after the pause");
-  assert.deepEqual(decisions(previews(calls).at(-1)), { plan_token: base.plan_token, answers: { [w.A.row]: { who: w.A.options[0].key, second_group: null } } });
+  assert.deepEqual({ ...decisions(previews(calls).at(-1)), answers: Q.plainAnswers(decisions(previews(calls).at(-1)).answers) }, { plan_token: base.plan_token, answers: { [w.A.row]: { who: w.A.options[0].key, second_group: null } } });
 });
 
 test("a twin row of the file: «Тот же, что строка N» and «Новый ученик» go as `who` (`row:N` is the server's key)", async () => {
@@ -562,7 +563,7 @@ test("a twin row of the file: «Тот же, что строка N» and «Но�
   const key = w.T.options.find((o) => o.key.startsWith("row:")).key;
   await pick(card(page, w.T.row), labelOf(w.T, key));
   await settle(page);
-  assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.T.row]: { who: key, second_group: null } });
+  assert.deepEqual(Q.plainAnswers(decisions(previews(calls).at(-1)).answers), { [w.T.row]: { who: key, second_group: null } });
   // the server counted the answer: the row is answered and folds to its line with the server's words; «Изменить» opens the card with the answer chosen
   assert.ok(text(await folded(page, w.T.row).innerText()).includes("тот же, что строка 6"), "the folded line carries the server's words");
   await folded(page, w.T.row).getByRole("button", { name: /Изменить/ }).click();
@@ -583,11 +584,11 @@ test("a short row: the two words of the server go as `second_group` with `who` n
   const [add, skip] = w.X.second.options;
   await pickShort(shortRow(page, w.X.row), skip.label);
   await settle(page);
-  assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.X.row]: { who: null, second_group: skip.key } });
+  assert.deepEqual(Q.plainAnswers(decisions(previews(calls).at(-1)).answers), { [w.X.row]: { who: null, second_group: skip.key } });
   assert.equal(await shortRow(page, w.X.row).locator('[role="radio"][aria-checked="true"]').innerText(), skip.label);
   await pickShort(shortRow(page, w.X.row), add.label);
   await settle(page);
-  assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.X.row]: { who: null, second_group: add.key } });
+  assert.deepEqual(Q.plainAnswers(decisions(previews(calls).at(-1)).answers), { [w.X.row]: { who: null, second_group: add.key } });
 });
 
 test("«Отменить» gives back the FORMER answers of the rows of the action, not an empty list: an answer given before stays", async () => {
@@ -598,7 +599,7 @@ test("«Отменить» gives back the FORMER answers of the rows of the acti
   await page.getByRole("button", { name: /Добавить всех/ }).click(); await settle(page);
   assert.equal(await shortRow(page, w.X.row).locator('[role="radio"][aria-checked="true"]').innerText(), w.X.second.options[0].label);
   await page.getByRole("button", { name: "Отменить" }).click(); await settle(page);
-  assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.X.row]: { who: null, second_group: skip.key } });
+  assert.deepEqual(Q.plainAnswers(decisions(previews(calls).at(-1)).answers), { [w.X.row]: { who: null, second_group: skip.key } });
   assert.equal(await shortRow(page, w.X.row).locator('[role="radio"][aria-checked="true"]').innerText(), skip.label);
   assert.equal(await shortRow(page, w.Y.row).locator('[role="radio"][aria-checked="true"]').count(), 0);
 });
@@ -701,7 +702,7 @@ test("«Назад» → «Далее» with the same file keeps the answers and
   assert.equal(previews(calls).length, 1, "the count of the answer was stopped: no request behind the person's back");
   await page.getByRole("button", { name: "Далее" }).click();
   await page.waitForSelector('[data-testid="import-counters"]');
-  assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.A.row]: { who: "new", second_group: null } }, "the answer goes in the first preview of the second «Далее»");
+  assert.deepEqual(Q.plainAnswers(decisions(previews(calls).at(-1)).answers), { [w.A.row]: { who: "new", second_group: null } }, "the answer goes in the first preview of the second «Далее»");
   await page.getByRole("button", { name: "Назад" }).click();
   await page.setInputFiles('input[type="file"]', { name: "other.xlsx", mimeType: "application/octet-stream", buffer: Buffer.from("y") });
   await page.getByRole("button", { name: "Далее" }).click();
@@ -729,7 +730,7 @@ test("keyboard: Tab goes to the first option, the arrows move AND choose inside 
   await card(page, w.A.row).locator('input[type="radio"]').first().focus();
   await page.keyboard.press("ArrowDown");
   await settle(page);
-  assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.A.row]: { who: "new", second_group: null } }, "ArrowDown chose the next option of the group");
+  assert.deepEqual(Q.plainAnswers(decisions(previews(calls).at(-1)).answers), { [w.A.row]: { who: "new", second_group: null } }, "ArrowDown chose the next option of the group");
   assert.equal(await card(page, w.A.row).locator('input[type="radio"]:checked').evaluate((el) => el.closest("label").innerText.trim()), NEW);
   await page.keyboard.press("ArrowUp");
   await settle(page);
@@ -738,7 +739,7 @@ test("keyboard: Tab goes to the first option, the arrows move AND choose inside 
   await shortRow(page, w.X.row).getByRole("radio", { name: new RegExp(`^${esc(add.label)} — `) }).focus();
   await page.keyboard.press("ArrowRight");
   await settle(page);
-  assert.deepEqual(decisions(previews(calls).at(-1)).answers[String(w.X.row)], { who: null, second_group: skip.key });
+  assert.deepEqual(Q.plainAnswers({ r: decisions(previews(calls).at(-1)).answers[String(w.X.row)] }).r, { who: null, second_group: skip.key });
   assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), skip.label, "the focus moved with the choice");
   assert.ok((await page.locator('[role="radiogroup"]').count()) >= 5);
 });
@@ -774,7 +775,7 @@ test("an error of the net while counting: ONE line with «Повторить», 
   fail = false;
   await page.getByRole("button", { name: "Повторить" }).click();
   await page.waitForSelector('[data-testid="import-recalc-error"]', { state: "detached" });
-  assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.X.row]: { who: null, second_group: skip.key } });
+  assert.deepEqual(Q.plainAnswers(decisions(previews(calls).at(-1)).answers), { [w.X.row]: { who: null, second_group: skip.key } });
 });
 
 test("the write is NOT sent before the preview for the present answers has come: answer, press at once - no request of the write, the reason in words; after the preview it opens", async () => {
@@ -799,7 +800,7 @@ test("an answer of the person is NEVER overwritten by the server's `chosen`: the
   await pick(card(page, w.A.row), NEW); await settle(page);
   assert.equal(await card(page, w.A.row).locator('input[type="radio"]:checked').evaluate((el) => el.closest("label").innerText.trim()), NEW, "the answer stays after the count");
   await pickShort(shortRow(page, w.X.row), w.X.second.options[1].label); await settle(page);
-  assert.deepEqual(decisions(previews(calls).at(-1)).answers, { [w.A.row]: { who: "new", second_group: null }, [w.X.row]: { who: null, second_group: w.X.second.options[1].key } }, "both answers go; the default rows of the fold are not in it");
+  assert.deepEqual(Q.plainAnswers(decisions(previews(calls).at(-1)).answers), { [w.A.row]: { who: "new", second_group: null }, [w.X.row]: { who: null, second_group: w.X.second.options[1].key } }, "both answers go; the default rows of the fold are not in it");
   assert.equal(decisions(previews(calls).at(-1)).plan_token, w.sample.plan_token);
 });
 

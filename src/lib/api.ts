@@ -2263,6 +2263,19 @@ export const orgApi = {
   /** `decisions`: the answers of the person (the form field `decisions`, JSON: `lib/import-questions.ts`); the server counts the whole plan again with them. `signal` drops a stale request. */
   importPreview: (file: File, decisions?: string, signal?: AbortSignal) => uploadImport<ImportPreviewResult>("/auth/org/import/preview", file, decisions, signal),
   importCommit: (file: File, decisions?: string) => uploadImport<ImportCommitResult>("/auth/org/import/commit", file, decisions, undefined, IMPORT_COMMIT_LIMIT_MS),
+  /**
+   * SPEC 62.6: the limits of the import the window says BEFORE a file is chosen («до N строк на лист»): ONE reader, the field `max_rows` of the answer of `GET /auth/org/import/limits`.
+   * A server without the road or without the field gives null (the hint is not shown, no error).
+   */
+  getImportMaxRows: async (): Promise<number | null> => {
+    try {
+      const body = await api<{ max_rows?: unknown }>("/auth/org/import/limits");
+      const rows = body?.max_rows;
+      return typeof rows === "number" && Number.isInteger(rows) && rows > 0 ? rows : null;
+    } catch {
+      return null;
+    }
+  },
 };
 
 // ── Import types + multipart helper ─────────────────────────────────────────
@@ -2310,6 +2323,8 @@ export interface ImportPreviewResult {
   plan_token?: string;
   /** SPEC 51.2: a write of this centre is on right now (the plan shown may be half of the picture). */
   import_running?: boolean;
+  /** SPEC 62.1: the rows whose answer carried a `key` that is not the row's key now - those answers were NOT counted (the screen takes off exactly these). */
+  dropped_rows?: number[];
 }
 
 export interface TeacherCredential {
@@ -2330,6 +2345,8 @@ export interface ImportCommitResult {
   review?: ImportReviewRow[];
   situations?: ImportSituation[];
   plan_token?: string;
+  /** SPEC 62.1: the refusal `QUESTIONS_CHANGED` names the rows whose answer is of another version of the row (may be empty when only the token of the plan changed). */
+  changed_rows?: number[];
 }
 
 /**

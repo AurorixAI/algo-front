@@ -1,4 +1,5 @@
-// READY-1 ALGO-80 step 5, S-O (SPEC 51.1, 51.2, 51.7, 50.1, the limit of the write): the answer «Новый ученик» does not outlive a change in the centre (the `row_key` of the row), the write that is still on,
+// READY-1 ALGO-80 step 5, S-O / S-W (SPEC 51.1, 51.2, 51.7, 50.1, 62.1-62.5, the limit of the write): the answer «Новый ученик» does not outlive a change in the centre: since S-W the SERVER decides (the answer carries the `key` of its row;
+// the stand plays 62.1: `dropped_rows` of a count, `QUESTIONS_CHANGED` + `changed_rows` of a write) and the screen takes off exactly the rows it names; the write that is still on,
 // the cards of comparison in portions, the pairs of mass buttons on a phone, the wait for a long write.  The REAL ImportModal in a real DOM; the server is played from the REAL samples
 // (c3v_preview_s2_matches before, c3v_preview_s10_after_write after a write, c3v_commit_questions_changed for the refusal); the stand writes no words of its own.
 const assert = require("node:assert/strict");
@@ -12,7 +13,8 @@ const ctx = setup(test);
 const SHOTS = process.env.R1_IMPORT_SHOTS || "";
 const BUSY = '[aria-busy="true"]';
 const COMMIT = "Подтвердить импорт";
-const SERVICE_CHANGED = "Данные в центре изменились, пока окно было открыто. Проверьте ответы.";
+const HEAD = "Данные в центре изменились, пока окно было открыто.";
+const ROW3 = `${HEAD} Ответ в строке 3 снят — проверьте его.`;
 const dialog = (page) => page.locator('[role="dialog"]');
 const settle = (page) => page.waitForSelector(BUSY, { state: "detached", timeout: 8000 });
 const cardOf = (page, n) => page.locator(`[data-testid="import-match"][data-row="${n}"]`);
@@ -56,8 +58,10 @@ for (const width of [1280, 375]) {
     const afterWrite = Q.load("preview_s10_after_write");
     const fresh = s10Unanswered();
     let wrote = false;
+    // 62.1: after the write the plan the server counts has the new keys of the rows (`fresh` = the file as the server shows it right AFTER its own write): the old answers are named in `dropped_rows`
     const server = Q.server(before, {
-      after: (decisions) => (wrote ? Q.exact(decisions?.answers?.["3"]?.who === "new" ? afterWrite : Q.reflect(fresh, decisions)) : null),
+      current: () => (wrote ? fresh : before),
+      after: (decisions) => (wrote ? Q.exact(Q.reflect(fresh, decisions)) : null),
     });
     const answer = (request) => {
       if (request.path === "/auth/org/import/commit" && !wrote) { wrote = true; return { abort: true }; }   // the server wrote, the line was cut
@@ -71,7 +75,7 @@ for (const width of [1280, 375]) {
     await page.getByRole("button", { name: COMMIT }).click();
     await page.waitForSelector('[data-testid="import-changed"]');
     await settle(page);
-    assert.equal(text(await page.locator('[data-testid="import-changed"]').innerText()), SERVICE_CHANGED, "the notice: the data changed while the window was open");
+    assert.equal(text(await page.locator('[data-testid="import-changed"]').innerText()), ROW3, "the notice names the row that waits again (62.5 в): row 2 stands «уже в группе» by the write itself - not named");
     assert.equal(await page.locator('[data-testid="import-matches-checked"]').count(), 0, "the list is open, not «Совпадения проверены»");
     assert.equal(await cardOf(page, 3).getByRole("radio", { name: NEW }).isChecked(), false, "row 3: the answer «Новый ученик» is dropped");
     assert.equal(await cardOf(page, 2).count(), 0, "row 2 is not a question any more (it stands in «Уже в этой группе»)");
@@ -92,43 +96,46 @@ for (const width of [1280, 375]) {
     assert.match(lastTwo.at(-1)["3"].who, /^student:/);
   });
 
-  test(`(${width}) 51.1 B: QUESTIONS_CHANGED after the neighbour wrote - the answer «Новый ученик» is dropped, the server's words stand over the open list, the count goes without it`, async () => {
+  test(`(${width}) 51.1 B (62.5): QUESTIONS_CHANGED after the neighbour wrote - the server names row 3 (`+"`changed_rows`"+`): its answer «Новый ученик» is dropped, the server's words and the number stand over the open list, the count goes without it`, async () => {
     const before = twoRows();
-    const refusal = Q.load("commit_questions_changed");
-    const asRecount = Q.exact({ ...Q.clone(refusal), ok: true, issues: [] });       // the same plan counted again (a preview, not a refusal)
+    const neighbour = Q.clone(before);
+    neighbour.review.find((r) => r.row === 3).row_key = "the-neighbour-wrote-row-3";
+    neighbour.plan_token = "b".repeat(64);
     let refused = false;
-    const server = Q.server(before, { after: () => (refused ? asRecount : null), commit: () => { refused = true; return { json: refusal }; } });
+    const server = Q.server(before, { current: () => (refused ? neighbour : before), after: () => (refused ? Q.exact(neighbour) : null) });
     const { page, calls } = await open(server, { width });
     await cardOf(page, 3).getByRole("radio", { name: NEW }).click(); await settle(page);
     await cardOf(page, 2).getByRole("radio", { name: NEW }).click(); await settle(page);
+    refused = true;
     await commitButton(page).click();
     await page.waitForSelector('[data-testid="import-changed"]');
     await settle(page);
-    assert.equal(text(await page.locator('[data-testid="import-changed"]').innerText()), text(refusal.issues.find((i) => i.code === "QUESTIONS_CHANGED").message), "the server's words");
+    const words = text(Q.load("commit_questions_changed").issues.find((i) => i.code === "QUESTIONS_CHANGED").message);
+    assert.equal(text(await page.locator('[data-testid="import-changed"]').innerText()), `${words} Ответ в строке 3 снят — проверьте его.`, "the server's words and the number of its `changed_rows`");
     assert.equal(await page.locator('[data-testid="import-matches-checked"]').count(), 0, "the list is open");
-    assert.equal(await cardOf(page, 3).getByRole("radio", { name: NEW }).isChecked(), false, "the answer «Новый ученик» is dropped (the row_key of the row changed)");
+    assert.equal(await cardOf(page, 3).getByRole("radio", { name: NEW }).isChecked(), false, "the answer «Новый ученик» is dropped (the server named the row)");
     const last = Q.decisionsOf(previews(calls).at(-1));
-    assert.equal(last.plan_token, refusal.plan_token, "the count is for the new plan");
-    assert.ok(!Object.values(last.answers).some((a) => a.who === "new"), "the count carries no «new»");
+    assert.equal(last.plan_token, neighbour.plan_token, "the count is for the new plan");
+    assert.deepEqual(Object.keys(last.answers), ["2"], "the count carries no «new» of row 3");
     assert.equal(commits(calls).length, 1, "nothing is written by the refusal itself");
     assert.equal(await commitButton(page).isDisabled(), true, "the rows ask again");
     await shot(page, "changed-answers-dropped", width);
   });
 
-  test(`(${width}) 51.1 В: an ordinary count after the neighbour's write (no refusal) - the answer of the changed row is dropped, the answer of the row that did not change stays, the notice is shown`, async () => {
+  test(`(${width}) 51.1 В (62.5): an ordinary count after the neighbour's write (no refusal) - the server names row 3 in `+"`dropped_rows`"+`: its answer is dropped, the answer of the row that did not change stays, the notice names the row`, async () => {
     const before = Q.load("preview_s2_matches");
     const neighbour = Q.clone(before);
     neighbour.review.find((r) => r.row === 3).row_key = "a-key-after-the-write-of-the-neighbour";
     let wrote = false;
-    const server = Q.server(before, { after: (decisions) => (wrote ? Q.exact(Q.reflect(neighbour, decisions)) : null) });
+    const server = Q.server(before, { current: () => (wrote ? neighbour : before), after: (decisions) => (wrote ? Q.exact(Q.reflect(neighbour, decisions)) : null) });
     const { page, calls } = await open(server, { width });
     await cardOf(page, 3).getByRole("radio", { name: NEW }).click(); await settle(page);
     wrote = true;                                   // the neighbour wrote while this person was thinking
     await cardOf(page, 2).getByRole("radio", { name: NEW }).click(); await settle(page);
     await page.waitForSelector('[data-testid="import-changed"]');
-    assert.equal(text(await page.locator('[data-testid="import-changed"]').innerText()), SERVICE_CHANGED);
-    assert.equal(await cardOf(page, 3).getByRole("radio", { name: NEW }).isChecked(), false, "row 3: its row_key changed - the answer is dropped");
-    assert.equal(await page.locator('[data-testid="import-match-folded"][data-row="2"]').count(), 1, "row 2: the same row_key - the answer of the person stays (the row is its summary line)");
+    assert.equal(text(await page.locator('[data-testid="import-changed"]').innerText()), ROW3);
+    assert.equal(await cardOf(page, 3).getByRole("radio", { name: NEW }).isChecked(), false, "row 3: the server named it - the answer is dropped");
+    assert.equal(await page.locator('[data-testid="import-match-folded"][data-row="2"]').count(), 1, "row 2: not named - the answer of the person stays (the row is its summary line)");
     const last = Q.decisionsOf(previews(calls).at(-1));
     assert.deepEqual(Object.keys(last.answers), ["2"], "the count that follows carries the answer of row 2 only");
     assert.equal(await commitButton(page).isDisabled(), true, "row 3 asks again: the write is closed");

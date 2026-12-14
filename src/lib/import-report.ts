@@ -140,17 +140,6 @@ export function importWarningText(line: ImportWarningLine): string {
 
 export const IMPORT_BUSY_TEXT = "Импорт уже выполняется. Подождите минуту";
 
-/**
- * 55.8: the refusal of the write that says «nothing was written».  The server's fuse of overload (`src/core/overload.py`, `ConcurrencyFuse._refuse`) answers 503 `{"detail": BUSY_TEXT, "code": "server_busy"}` BEFORE the route runs.
- * The pool of connections answers a WRITE with the same code but another sentence («Действие могло сохраниться…»): that one is NOT «nothing written» and goes the way of a cut line.  So: the code AND the sentence of the fuse.
- */
-export const FUSE_BUSY_CODE = "server_busy";
-export const FUSE_BUSY_SENTENCE = "Сервер занят, повторите через несколько секунд";
-export const isNothingWrittenRefusal = (error: unknown): boolean => {
-  const e = error as { status?: unknown; code?: unknown; message?: unknown } | null | undefined;
-  return e?.status === 503 && e.code === FUSE_BUSY_CODE && typeof e.message === "string" && e.message.trim() === FUSE_BUSY_SENTENCE;
-};
-
 export function importErrorText(error: unknown, fallback: string): string {
   if (opsErrorCode(error) === "IMPORT_IN_PROGRESS") return IMPORT_BUSY_TEXT;
   return (error instanceof Error && error.message.trim()) || fallback;
