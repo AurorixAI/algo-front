@@ -140,12 +140,13 @@ async function openWriteoffVoid(outcomes, width = 1280) {
   const run = await openPage(ctx.browser, "money2.entry.tsx", server, size(width));
   await run.page.evaluate((u) => window.mount("statement", u, { moneyAvailable: true }), OWNER);
   await run.page.waitForSelector('[aria-label^="Действия с записью: Прощено"]');
-  // the menu of a row is a sheet on a phone: the press is repeated (at most three times) until the window of the cancel is there - every try is checked, not assumed
-  for (let attempt = 0; attempt < 3 && !(await run.page.locator("#record-void-form").count()); attempt++) {
-    if (!(await run.page.getByRole("menuitem", { name: "Отменить прощение" }).count())) await run.page.locator('[aria-label^="Действия с записью: Прощено"]').first().click();
-    await run.page.getByRole("menuitem", { name: "Отменить прощение" }).waitFor({ state: "attached" });
-    await run.page.getByRole("menuitem", { name: "Отменить прощение" }).evaluate((el) => el.click());
-    await run.page.locator("#record-void-form").waitFor({ timeout: 4000 }).catch(() => {});
+  // the menu of a row closes when the page reads its data again, and is a sheet on a phone: the press is repeated (at most five times, each try bounded) until the window of the cancel is there
+  await run.page.waitForTimeout(600);
+  const item = run.page.getByRole("menuitem", { name: "Отменить прощение" });
+  for (let attempt = 0; attempt < 5 && !(await run.page.locator("#record-void-form").count()); attempt++) {
+    if (!(await item.count())) await run.page.locator('[aria-label^="Действия с записью: Прощено"]').first().click({ timeout: 5000 }).catch(() => {});
+    await item.evaluate((el) => el.click(), null, { timeout: 3000 }).catch(() => {});
+    await run.page.locator("#record-void-form").waitFor({ timeout: 3000 }).catch(() => {});
   }
   await run.page.waitForSelector("#record-void-form");
   await run.page.fill("#record-void-reason", "ошиблись");
