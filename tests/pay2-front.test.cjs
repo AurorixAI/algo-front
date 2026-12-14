@@ -521,7 +521,7 @@ function renderer() {
 
 test("the dialog draws the calculation of E1 / E9 / E5 as the contract says (the server's sentence; the top block names both sums)", () => {
   const { React, text, html } = renderer();
-  const { PlanBlock } = require(path.join(root, "src/components/payments/payment-dialog.tsx"));
+  const { PlanBlock } = require(path.join(root, "src/components/payments/plan-block.tsx"));
   const X = require(path.join(root, "src/lib/payment-plan.ts"));
   const plan = (name) => X.planView(L.normalizePreview(fixture(name)));
   const calc = text(React.createElement(PlanBlock, { plan: plan("e1_preview_300000") }));
@@ -626,7 +626,7 @@ test("the dialog: amount first, due block, live calculation from the server, an 
   assert.match(dialog, /replace_payment_id: payment\.id/);
   assert.match(dialog, /failure\.kind === "duplicate"/); // a repeated send is not an error: the payment is there
   assert.match(dialog, /planView\(fresh, amountNow\)/); // the words come from the server's answer (the rows `money_rows`, else the sentence)
-  assert.match(dialog, /plan\.priceAhead\.join/); // D8
+  assert.match(read("src/components/payments/plan-block.tsx"), /plan\.priceAhead\.join/); // D8 (the block moved out of the dialog: ALGO-82 size guard)
   assert.match(dialog, /<SegmentedControl[^>]*ariaLabelledBy="payment-method-label"/); // the methods are the shared radiogroup (INC-15)
   assert.match(read("src/components/ui/radio.tsx"), /role="radiogroup"/);
   assert.match(read("src/lib/payment-plan.ts"), /Прежняя запись будет отменена и останется в истории серым/); // UX pack №13: the sentence is a constant over the fields

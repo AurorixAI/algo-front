@@ -37,7 +37,6 @@ import { ReasonField, reasonFieldError } from "@/components/money/reason-field";
 import { Notice } from "@/components/ui/notice";
 import { Button } from "@/components/ui/button";
 import { StaleNotice } from "@/components/money/stale-notice";
-import { PaymentRepeatedNote } from "./payment-repeated-note";
 import { newIdempotencyKey } from "@/lib/idempotency-key";
 import {
   methodChoices,
@@ -48,8 +47,6 @@ import {
   REPLACE_FILES_NOTE,
   REPLACE_HISTORY_NOTE,
   replaceChangeLine,
-  PLAN_LOADING_TEXT,
-  type PlanView,
 } from "@/lib/payment-plan";
 import { isLeftDebtOnly, LEFT_DEBT_ONLY_TEXT, leftCapApplies, leftPaymentProblem } from "@/lib/payments-logica";
 import { previewKey, usePaymentPreview } from "@/lib/use-payment-preview";
@@ -62,7 +59,7 @@ import { EFFECTS_TITLE } from "@/lib/money-effects";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
 import { groupPriceHref } from "@/lib/group-price";
 import { duplicateNotice, PAYMENT_WORDS, rememberFirstSend, type DuplicateNotice, type FirstSend } from "@/lib/send-attempt";
-import { PlanSplitRows } from "@/components/payments/plan-split";
+import { PlanBlock, PlanSkeleton } from "./plan-block";
 import { Modal } from "@/components/ui/modal";
 import { StatusChip } from "@/components/ui/chip";
 import { PAY_STATE_TONE } from "@/lib/pay-state";
@@ -103,6 +100,8 @@ interface PaymentDialogProps {
 
 const NO_CALCULATION_TEXT = "Нет расчёта — посчитайте ещё раз";
 const CALCULATING_TEXT = "Считаем…";
+// the refusal of the server (a repeat cannot change it) stands ONCE, in the block of the calculation (LESSONS 145); the off button names the WAY OUT, not the refusal again (LESSONS 260)
+const REFUSED_WAY_OUT_TEXT = "Измените дату или сумму — с этими отказ повторится";
 const CALC_RETRY_LABEL = "Посчитать ещё раз";
 const FIELD = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10";
 const LABEL = "mb-1 block text-xs font-semibold text-slate-600";
@@ -219,7 +218,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
   const seen: SeenNumbers | null = kind === "create" && due !== null ? { expected_unpaid: due.unpaid, expected_advance: due.advance } : null;
   const noCalculation = kind === "create" && (seen === null || state.error !== null || (stale.words !== null && state.loading));
   // 15.9 (LESSONS 260): a button that is off says why in words and the way out is in the block of the calculation («Посчитать ещё раз»)
-  const calculationWhy = state.refused ? state.error : noCalculation ? (state.error !== null && !state.loading ? NO_CALCULATION_TEXT : CALCULATING_TEXT) : null;
+  const calculationWhy = state.refused ? REFUSED_WAY_OUT_TEXT : noCalculation ? (state.error !== null && !state.loading ? NO_CALCULATION_TEXT : CALCULATING_TEXT) : null;
   const methods = methodChoices(kind === "replace" && payment ? paymentFormFrom(payment).method : null);
 
   const patch = (next: Partial<PaymentFormValues>) => {
@@ -497,38 +496,6 @@ export function ReplaceHead({ payment, values }: { payment: EditablePayment; val
       </p>
       <p className="text-xs text-slate-600" data-testid="payment-replace-note">{REPLACE_HISTORY_NOTE}</p>
       {(payment.files?.length ?? 0) > 0 && <p className="text-xs text-slate-600" data-testid="payment-replace-files">{REPLACE_FILES_NOTE}</p>}
-    </div>
-  );
-}
-
-/** The student's part of «Что изменится» as a table (UX pack §5.1): «Погасит долг за сентябрь · 400 000 сум», «Останется долг · 800 000 сум» (strong), «из них за прошлые месяцы» (muted). */
-export function PlanBlock({ plan, loading = false }: { plan: PlanView; loading?: boolean }) {
-  return (
-    <div className={`space-y-2 transition-opacity ${loading ? "opacity-60" : ""}`} data-testid="payment-plan">
-      {plan.sentence && <p className="text-sm font-medium text-slate-900" data-testid="payment-plan-sentence">{plan.sentence}</p>}
-      {plan.split && <PlanSplitRows split={plan.split} />}
-      {plan.lessons && <p className="text-xs text-slate-600">{plan.lessons}</p>}
-      {plan.priceAhead.length > 0 && (
-        <div role="note" className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs text-amber-900">
-          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-          <p>{plan.priceAhead.join(" ")}</p>
-        </div>
-      )}
-      {plan.repeated && <PaymentRepeatedNote text={plan.repeated} />}
-      {plan.warnings.length > 0 && (
-        <ul className="list-disc space-y-0.5 pl-4 text-xs text-amber-900">
-          {plan.warnings.map((message) => <li key={message}>{message}</li>)}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-/** The rows of the table while the calculation is on its way: grey bars of the same size (no jump). */
-function PlanSkeleton() {
-  return (
-    <div role="status" aria-busy="true" data-testid="payment-plan-skeleton" className="space-y-1.5"><span className="sr-only">{PLAN_LOADING_TEXT}</span>
-      <div className="h-3.5 w-3/4 animate-pulse rounded bg-slate-200" /><div className="h-3.5 w-2/3 animate-pulse rounded bg-slate-200" /><div className="h-3.5 w-1/2 animate-pulse rounded bg-slate-200" />
     </div>
   );
 }

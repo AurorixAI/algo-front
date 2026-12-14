@@ -207,7 +207,7 @@ test("the dialog layout: both sums on top, the amount, the server's sentence, th
   assert.match(dialog, />сум<\/span>/);
   assert.match(dialog, /commentOpen \|\| values\.note/); // expanded when a comment exists
   assert.match(dialog, /Комментарий\n\s*<\/button>/);
-  assert.match(dialog, /data-testid="payment-plan-sentence"/);   // 14Б.8: the server's sentence is SEEN (it was a line for a screen reader behind a table of rows built by the screen)
+  assert.match(read("src/components/payments/plan-block.tsx"), /data-testid="payment-plan-sentence"/);   // 14Б.8: the server's sentence is SEEN (it was a line for a screen reader behind a table of rows built by the screen)
   // method: its OWN full-width row, all five on one line from sm up; a phone: 3 + 2 of equal width (never a lone orphan); the date is the next row
   const methodRow = dialog.slice(dialog.indexOf('testId="payment-methods"'), dialog.indexOf("Дата оплаты"));
   assert.match(methodRow, /className=\{methods\.length === 6 \? "grid-cols-3" : "grid-cols-3 sm:grid-cols-5"\}/);
