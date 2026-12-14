@@ -56,3 +56,18 @@ for (const width of [1280, 375]) {
     assert.equal(calls.filter((c) => c.path === "/exams/E1/draft").length >= 2, true);
   });
 }
+
+// S-W 61 №5: the page of an exam uses the SAME rule as the library (`isTransientApiError`): the proxy's 502 / 504 offer «Повторить» too (before it was 503 and 0 only)
+for (const status of [502, 504]) {
+  test(`(${status}) the proxy did not pass the request: «Не удалось открыть экзамен» with «Повторить»; the press loads the exam again`, async () => {
+    let broken = true;
+    const { page, calls } = await open(() => (broken ? { status, json: { detail: "Bad Gateway" } } : { json: DRAFT }));
+    await page.getByText("Не удалось открыть экзамен").waitFor({ timeout: 40000 });
+    const retry = page.getByRole("button", { name: "Повторить" });
+    assert.equal(await retry.count(), 1);
+    broken = false;
+    await retry.click();
+    await page.waitForFunction(() => !document.body.innerText.includes("Не удалось открыть экзамен"), null, { timeout: 30000 });
+    assert.equal(calls.filter((c) => c.path === "/exams/E1/draft").length >= 2, true);
+  });
+}

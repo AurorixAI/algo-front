@@ -234,7 +234,7 @@ export default function ExamHubPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);                         // 404: say so once and why; other failures keep their own text
-  /** The server was busy (503) or the line was cut (no answer, status 0): the same failure as in the library offers «Повторить»; 403 / 404 do not (repeating cannot fix them). */
+  /** A failure a repeat can help (`isTransientApiError`, the ONE rule of the library and of this page: 0, 408, 429, 5xx - also 502 / 504 of the proxy): offers «Повторить»; 403 / 404 do not (repeating cannot fix them). */
   const [loadBusy, setLoadBusy] = useState(false);
   const [retryingLoad, setRetryingLoad] = useState(false);
   const { showToast, toastNode } = useToast();
@@ -320,7 +320,7 @@ export default function ExamHubPage() {
     } catch (err: any) {
       console.error("Failed to load exam:", err);
       setNotFound(err?.status === 404);
-      setLoadBusy(err?.status === 503 || err?.status === 0);
+      setLoadBusy(isTransientApiError(err));
       setError(err.message || "Не удалось загрузить экзамен");
       return null;
     } finally {

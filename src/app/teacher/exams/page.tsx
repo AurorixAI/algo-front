@@ -33,7 +33,7 @@ import {
   RotateCcw,
   Target,
 } from "lucide-react";
-import { examsApi, orgApi, type ExamSummary, type Group } from "@/lib/api";
+import { examsApi, isTransientApiError, orgApi, type ExamSummary, type Group } from "@/lib/api";
 import { businessDateWithOffset, formatIsoDateLabel } from "@/lib/business-time";
 import { examListState, examTabOf, lobbyExamLabel, type DashboardExamState, type ExamTab } from "@/lib/exam-lobby";
 import { useTodayLessonStatuses } from "@/lib/use-exam-lessons";
@@ -504,7 +504,7 @@ export default function TeacherExamsPage() {
   const [statusTab, setStatusTab] = useState<StatusTab>(() => parseStatusTab(searchParams.get("status")));
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") || "");
   const [loadError, setLoadError] = useState<string | null>(null);
-  // «Повторить» only where a repeat can help: the server is busy (503) or the line is cut (0); a refusal («Нет доступа…», 403) is told in the server's words, no button (as the page of an exam)
+  // «Повторить» only where a repeat can help (`isTransientApiError`: the line is cut or the server / the proxy in front of it did not answer - 0, 408, 429, 5xx); a refusal («Нет доступа…», 403) is told in the server's words, no button (as the page of an exam)
   const [loadRetryable, setLoadRetryable] = useState(false);
   const [groupsLoadError, setGroupsLoadError] = useState<string | null>(null);
 
@@ -537,8 +537,7 @@ export default function TeacherExamsPage() {
       } else {
         // Never replace the library with an empty state after a failed retry.
         setLoadError(getDataLoadErrorMessage(examsResult.reason));
-        const status = (examsResult.reason as { status?: number } | null)?.status;
-        setLoadRetryable(status === 503 || status === 0);
+        setLoadRetryable(isTransientApiError(examsResult.reason));
       }
       if (groupsResult.status === "fulfilled") {
         setGroups(Array.isArray(groupsResult.value) ? groupsResult.value : []);
@@ -717,7 +716,8 @@ export default function TeacherExamsPage() {
     return [...list.filter((e) => e.is_pinned), ...list.filter((e) => !e.is_pinned)];
   }, [exams, statusTab, searchQuery, stateOf]);
 
-  const kpiValue = (count: number) => (loadError && exams.length === 0 ? "—" : tabCountLabel(count, hasMore));
+  // nothing is known yet (the first load is on, or it failed): a dash, not a «0» that the teacher would read as «no exams»
+  const kpiValue = (count: number) => ((loading || loadError) && exams.length === 0 ? "—" : tabCountLabel(count, hasMore));
 
   return (
     <div className="w-full max-w-[1400px] mx-auto pb-16 space-y-6">

@@ -72,3 +72,33 @@ test("S-R GET /exams: the line is cut (status 0) - «Повторить» is the
   await page.getByText("Итоговая работа по алгебре").first().waitFor({ timeout: 30000 });
   assert.equal(await page.getByRole("alert").count(), 0);
 });
+
+// S-W 61 №5 / №15: ONE rule of «Повторить» (`isTransientApiError`: 0, 408, 429, 5xx - the proxy's 502 / 504 too) and the tiles say «—» while the first load is on
+for (const [status, name] of [[502, "exams-library-502"], [504, "exams-library-504"]]) for (const width of [1280, 375]) {
+  test(`(${width}) S-W GET /exams answers ${status} (the proxy in front of the server): «Повторить» is there, the words of the answer stay, tiles «—», the press loads the library`, async () => {
+    let broken = true;
+    const { page } = await open(() => (broken ? { status, json: { detail: "Bad Gateway" } } : page1([EXAM])), width);
+    const block = page.getByRole("alert");
+    await block.waitFor({ timeout: 40000 });
+    assert.equal(await block.getByRole("button", { name: "Повторить" }).count(), 1, `${status} is passing: a repeat can help`);
+    assert.deepEqual(await page.locator("p.text-xl.font-bold").allInnerTexts(), ["—", "—", "—", "—", "—"]);
+    await shot(page, name, width);
+    broken = false;
+    await block.getByRole("button", { name: "Повторить" }).click();
+    await page.getByText("Итоговая работа по алгебре").first().waitFor({ timeout: 30000 });
+    assert.equal(await page.getByRole("alert").count(), 0);
+  });
+}
+
+for (const width of [1280, 375]) {
+  test(`(${width}) S-W the first load is on (the answer has not come): the five tiles say «—», not «0»; when the library comes the numbers come`, async () => {
+    let release; const held = new Promise((resolve) => { release = resolve; });
+    const { page } = await open(async () => { await held; return page1([EXAM]); }, width);
+    await page.waitForSelector("p.text-xl.font-bold");
+    assert.deepEqual(await page.locator("p.text-xl.font-bold").allInnerTexts(), ["—", "—", "—", "—", "—"], "nothing is known yet");
+    await shot(page, "exams-library-loading", width);
+    release();
+    await page.getByText("Итоговая работа по алгебре").first().waitFor({ timeout: 30000 });
+    assert.deepEqual(await page.locator("p.text-xl.font-bold").allInnerTexts(), ["0", "0", "0", "1", "0"]);
+  });
+}
