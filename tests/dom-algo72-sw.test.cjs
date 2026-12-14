@@ -1,7 +1,7 @@
 // ALGO-72 пачка S-W (экранные части Г16 W1-W7 + Г15 (1)-(5) по поправке Г17): денежные окна.  Настоящие компоненты в настоящем браузере; ответы сервера играет тест.
 // Слова сервера (отказы паузы, «вернуть нечего», пределы) берутся из ОДНОГО файла образцов `tests/fixtures/server-words/server_words_sw.json` и золотого `advance_row_pause_part_refundable.json`: экран показывает их КАК ЕСТЬ.
 // Числа руками (ноябрь 2026): аванс 185 000 при уходе; вернуть можно 177 000 при аванс 444 000 (пауза сдвинула первый день); прощение 20 000 -> «Появится долг 20 000», при оплате 5 000 по дороге -> 15 000.
-// Кадры: R1C_SHOTS=<папка>, суффикс `-w-<ширина>`.
+// Кадры: R1C_SHOTS=<папка>, суффикс `-w-<ширина>` (R1C_SUFFIX=x - `-x-<ширина>`, пачка S-X).
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const path = require("node:path");
@@ -30,7 +30,7 @@ const size = (width) => ({ width, height: width === 375 ? 812 : 900 });
 const shot = async (page, name, width, locator = null) => {
   if (!SHOTS) return;
   await page.mouse.move(0, 0); await page.waitForTimeout(250);
-  await (locator ?? page.locator('[role="dialog"]').first()).screenshot({ path: path.join(SHOTS, `${name}-w-${width}.png`) });
+  await (locator ?? page.locator('[role="dialog"]').first()).screenshot({ path: path.join(SHOTS, `${name}-${process.env.R1C_SUFFIX || "w"}-${width}.png`) });
 };
 const dialogText = async (page) => plain(await page.locator('[role="dialog"]').innerText());
 
