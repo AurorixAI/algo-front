@@ -51,7 +51,7 @@ function restoreServer() {
   return F.baseServer((request) => {
     if (request.path === "/auth/org/memberships/m-a/statement") return { json: F.statementWithVoided(SHORT) };
     if (request.path === "/auth/org/memberships/m-a/payments") return { json: F.paymentsList() };
-    if (request.method === "POST" && request.path === "/auth/org/payments/p3/restore") return { status: 201, json: { payment: { ...F.paymentsList()[2], id: "p4", restored_from_receipt_no: 3 }, other_gains: [GAIN], money_effects: { dryRun: true, text: `${WILL}; ${PAYROLL}`, students: [], payroll: [] } } };
+    if (request.method === "POST" && request.path === "/auth/org/payments/p3/restore") return { status: /dry_run=true/.test(request.query) ? 200 : 201, json: { payment: { ...F.paymentsList()[2], id: "p4", restored_from_receipt_no: 3 }, other_gains: [GAIN], money_effects: { dryRun: true, text: `${WILL}; ${PAYROLL}`, students: [], payroll: [] } } };
     return null;
   }, SHORT);
 }

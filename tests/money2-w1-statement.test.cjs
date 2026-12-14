@@ -28,7 +28,7 @@ function server(restore = null) {
     if (request.method === "GET" && request.path === "/auth/org/memberships/m-a/payments") return { json: F.paymentsList() };
     if (request.method === "POST" && request.path === "/auth/org/payments/p3/restore") {
       if (restore) return restore(request);
-      return { status: 201, json: { payment: { ...F.paymentsList()[2], id: "p4", restored_from_receipt_no: 3 }, money_effects: request.query.includes("dry_run") ? { dryRun: true, text: WILL, students: [], payroll: [] } : { text: WILL, students: [], payroll: [] } } };
+      return { status: request.query.includes("dry_run") ? 200 : 201, json: { payment: { ...F.paymentsList()[2], id: "p4", restored_from_receipt_no: 3 }, money_effects: request.query.includes("dry_run") ? { dryRun: true, text: WILL, students: [], payroll: [] } : { text: WILL, students: [], payroll: [] } } };
     }
     return null;
   });
@@ -79,7 +79,7 @@ test("Т7: the window - the reason is mandatory, «Что изменится» i
 test("Т7: a 409 of the server is said in its own words and the window stays", async () => {
   const text = "Эта оплата уже заменена оплатой № 4: восстановить её второй раз нельзя";
   const run = await open(1280, server((request) => request.query.includes("dry_run")
-    ? { status: 201, json: { payment: F.paymentsList()[2], money_effects: { dryRun: true, text: "", students: [], payroll: [] } } }
+    ? { status: 200, json: { payment: F.paymentsList()[2], money_effects: { dryRun: true, text: "", students: [], payroll: [] } } }
     : { status: 409, json: { detail: { code: "PAYMENT_ALREADY_RESTORED", message: text, receipt_no: 4, payment_id: "p4" } } }));
   await run.page.getByRole("button", { name: "Восстановить оплату" }).click();
   await run.page.fill('[role="dialog"] textarea, [role="dialog"] input[type="text"]', "Нужна оплата");

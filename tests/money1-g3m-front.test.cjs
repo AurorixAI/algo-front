@@ -319,7 +319,7 @@ const k1Server = (request) => {
     const dry = /dry_run=true/.test(request.query);
     const amount = request.body?.amount;
     if (dry && amount > 500000) return invalid("PAYMENT_EXCEEDS_DEBT", "Ученик ушёл из группы: при исправлении сумма не может быть больше 500 000 сум", { debt: 500000 });
-    return { status: 201, json: { payment: { id: "p1", amount, paid_on: "2026-11-05", method: "cash", note: null }, row: ROW, warnings: [], allocation: null, dry_run: dry, new_debts: [], money_effects: { students: [], payroll: [], text: "", dryRun: true } } };
+    return { status: dry ? 200 : 201, json: { payment: { id: "p1", amount, paid_on: "2026-11-05", method: "cash", note: null }, row: ROW, warnings: [], allocation: null, dry_run: dry, new_debts: [], money_effects: { students: [], payroll: [], text: "", dryRun: true } } };
   }
   return null;
 };

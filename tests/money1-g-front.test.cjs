@@ -264,7 +264,7 @@ function paymentServer({ text = NEW_DEBT_TEXT, gate = null, dryStatus = 200, log
       if (dry) {
         if (gate) await gate;
         if (dryStatus !== 200) return { status: dryStatus, json: { detail: { code: "SERVER_ERROR", message: "boom" } } };
-        return { status: request.path.endsWith("/replace") ? 201 : 200, json: { payment: PAYMENT, row: PAYMENT_ROW, warnings: [], allocation: null, dry_run: true, new_debts: [], money_effects: { students: [], payroll: [], text, dryRun: true } } };
+        return { status: 200, json: { payment: PAYMENT, row: PAYMENT_ROW, warnings: [], allocation: null, dry_run: true, new_debts: [], money_effects: { students: [], payroll: [], text, dryRun: true } } };
       }
       return { status: request.path.endsWith("/replace") ? 201 : 200, json: { payment: PAYMENT, row: PAYMENT_ROW, warnings: [], allocation: null, dry_run: false, new_debts: [], money_effects: { students: [], payroll: [], text: DONE_DEBT_TEXT, dryRun: false } } };
     }
@@ -725,7 +725,7 @@ const leftServer = (log = []) => async (request) => {
   if (request.method === "GET" && /\/payments\/preview$/.test(request.path)) return { json: LEFT_PREVIEW };
   if (request.method === "POST" && /\/payments\/p1\/replace$/.test(request.path)) {
     log.push(/dry_run=true/.test(request.query) ? "dry" : "real");
-    return { status: 201, json: { payment: PAYMENT, row: PAYMENT_ROW, warnings: [], allocation: null, dry_run: /dry_run=true/.test(request.query), new_debts: [], money_effects: { students: [], payroll: [], text: "", dryRun: true } } };
+    return { status: /dry_run=true/.test(request.query) ? 200 : 201, json: { payment: PAYMENT, row: PAYMENT_ROW, warnings: [], allocation: null, dry_run: /dry_run=true/.test(request.query), new_debts: [], money_effects: { students: [], payroll: [], text: "", dryRun: true } } };
   }
   return null;
 };

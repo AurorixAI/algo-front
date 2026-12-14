@@ -10,7 +10,7 @@ const TEXT = "Долг 190 000 сум будет прощён. Эти уроки
 const wo = { id: "w1", membership_id: "m-a", amount: 190000, reason: "Болезнь", effective_on: "2026-11-16", created_by_name: null, created_at: null, voided_at: null };
 const answer = (forgiveness) => (request) => {
   if (request.method === "POST" && request.path === "/auth/org/memberships/m-a/writeoffs") {
-    return { status: 201, json: { writeoff: wo, closes: null, debt_before: 190000, debt_after: 0, row: { membership_id: "m-a", debt: 0, advance: 0 }, money_effects: { text: "", students: [], payroll: [], dryRun: isDry(request), forgiveness } } };
+    return { status: isDry(request) ? 200 : 201, json: { writeoff: wo, closes: null, debt_before: 190000, debt_after: 0, row: { membership_id: "m-a", debt: 0, advance: 0 }, money_effects: { text: "", students: [], payroll: [], dryRun: isDry(request), forgiveness } } };
   }
   return null;
 };
