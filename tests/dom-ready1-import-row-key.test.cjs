@@ -73,9 +73,11 @@ for (const width of [1280, 375]) {
     assert.equal(await page.locator('[data-testid="import-matches-checked"]').count(), 1, "both answers are given: «Совпадения проверены»");
     // 51.1: the second recount carries both answers; the write: the line is cut
     await page.getByRole("button", { name: COMMIT }).click();
-    await page.waitForSelector('[data-testid="import-changed"]');
+    await page.waitForFunction(() => /ниже то, что ещё не записано/.test(document.querySelector('[data-testid="import-commit-lost"]')?.textContent ?? ""));
     await settle(page);
-    assert.equal(text(await page.locator('[data-testid="import-changed"]').innerText()), ROW3, "the notice names the row that waits again (62.5 в): row 2 stands «уже в группе» by the write itself - not named");
+    // 63.2: ONE notice for the cut line of the person's own write: the cut, the new check, the row that waits again (62.5 в) - not a second «данные изменились» (the person's own write moved the plan)
+    assert.equal(text(await page.locator('[data-testid="import-commit-lost"]').innerText()), "Связь прервалась во время записи. Файл проверен заново — ниже то, что ещё не записано. Ответ в строке 3 снят — проверьте его.", "row 2 stands «уже в группе» by the write itself - not named");
+    assert.equal(await page.locator('[data-testid="import-changed"]').count(), 0, "no second notice «Данные в центре изменились…»");
     assert.equal(await page.locator('[data-testid="import-matches-checked"]').count(), 0, "the list is open, not «Совпадения проверены»");
     assert.equal(await cardOf(page, 3).getByRole("radio", { name: NEW }).isChecked(), false, "row 3: the answer «Новый ученик» is dropped");
     assert.equal(await cardOf(page, 2).count(), 0, "row 2 is not a question any more (it stands in «Уже в этой группе»)");
@@ -102,7 +104,7 @@ for (const width of [1280, 375]) {
     neighbour.review.find((r) => r.row === 3).row_key = "the-neighbour-wrote-row-3";
     neighbour.plan_token = "b".repeat(64);
     let refused = false;
-    const server = Q.server(before, { current: () => (refused ? neighbour : before), after: () => (refused ? Q.exact(neighbour) : null) });
+    const server = Q.server(before, { current: () => (refused ? neighbour : before), after: (decisions) => (refused ? Q.exact(Q.reflect(neighbour, decisions)) : null) });
     const { page, calls } = await open(server, { width });
     await cardOf(page, 3).getByRole("radio", { name: NEW }).click(); await settle(page);
     await cardOf(page, 2).getByRole("radio", { name: NEW }).click(); await settle(page);
@@ -119,6 +121,9 @@ for (const width of [1280, 375]) {
     assert.deepEqual(Object.keys(last.answers), ["2"], "the count carries no «new» of row 3");
     assert.equal(commits(calls).length, 1, "nothing is written by the refusal itself");
     assert.equal(await commitButton(page).isDisabled(), true, "the rows ask again");
+    // 63.3: the counters follow the answers that are visible: row 2 is «Новый ученик» (one to add), row 3 asks again (one waits)
+    assert.equal(await counter(page, 0), 1, "«Будет добавлено»: row 2 is a new student");
+    assert.equal(await page.locator('[data-testid="import-pending"] b').innerText(), "1", "«Нужен ответ»: row 3");
     await shot(page, "changed-answers-dropped", width);
   });
 

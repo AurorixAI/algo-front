@@ -72,7 +72,7 @@ function reflect(base, decisions) {
     row.required = !(row.chosen && (!row.second || row.second.chosen));
   }
   if (out.counts && decisions?.answers) {
-    out.counts = { ...out.counts, ...secondCounts(out.review, base.counts) };
+    out.counts = { ...out.counts, ...secondCounts(out.review, base.counts, base.review) };
     withSecondStep(out);
   }
   return out;
@@ -82,11 +82,17 @@ function reflect(base, decisions) {
  * 46.2: the counters follow the answers the way the server's do (samples s2 -> s4 -> s5: a second group «Добавить» is one more to add, «Не добавлять» one more skipped; the counter «Нужен ответ» is the rows that wait).
  * `base` = the counters of the plan with no answer of the person.
  */
-function secondCounts(review, base) {
+function secondCounts(review, base, planReview = []) {
   const rows = (review ?? []).filter((row) => row.second?.chosen);
+  // S-X 63.3: a row the person answered «Новый ученик» (no second group to ask) is one more to add and one more new (the sample s6: enrolled 1, new 1).  «Это он — из группы …» is not counted here: whether he is in the group of the file already
+  // (then he is «уже в группах») the stand does not know - the samples of the server (s3-s5) carry the numbers of those answers.
+  // (a sample that already holds the answer - s6 - has it in its own counters: only the answers given by THIS request are added)
+  const fresh = (review ?? []).filter((row) => row.view === "compare" && row.chosen_by === "answer" && !row.required && !row.second && row.chosen === "new"
+    && !planReview.some((was) => was.row === row.row && was.chosen_by === "answer" && was.chosen === "new"));
   return {
     students_pending: (review ?? []).filter((row) => row.required).length,
-    students_enrolled: base.students_enrolled + rows.filter((row) => row.second.chosen !== "skip").length,
+    students_enrolled: base.students_enrolled + rows.filter((row) => row.second.chosen !== "skip").length + fresh.length,
+    students_new: (base.students_new ?? 0) + fresh.length,
     students_skipped: base.students_skipped + rows.filter((row) => row.second.chosen === "skip").length,
   };
 }

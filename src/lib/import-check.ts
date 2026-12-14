@@ -87,6 +87,16 @@ export function removeRows(answers: ImportAnswers, named: readonly number[] | un
   return { answers: kept, removed };
 }
 
+/**
+ * SPEC 63.6: the answers the person can SEE on the shown plan (the rows he can still change or that wait for him): the row stands in the plan and asks, is answered by him, has its second group chosen, or its answer is not counted yet.
+ * The answer of a row that stopped being a question (its question went away by another answer) stays in the memory just to go to the server: closing the window loses nothing the person sees.
+ */
+export const seenAnswers = (review: ImportReviewRow[] | undefined, answers: ImportAnswers, counted: ImportAnswers): string[] =>
+  Object.keys(answers).filter((key) => {
+    const row = (review ?? []).find((one) => String(one.row) === key);
+    return row !== undefined && (row.required || row.chosen_by === "answer" || row.second?.chosen != null || !sameAnswer(answers[key], counted[key]));
+  });
+
 /** «ответы в строках 3, 5 сняты — проверьте их» (62.5 а): the rows are numbers of the file, in order. */
 export function removedWords(rows: readonly number[]): string {
   const sorted = [...rows].sort((a, b) => a - b);

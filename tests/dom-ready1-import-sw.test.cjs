@@ -36,10 +36,14 @@ async function open(answer, { width = 1280, upload = false } = {}) {
   await run.page.waitForSelector('[data-testid="import-counters"], [data-testid="import-errors"]');
   return run;
 }
+const counters = async (page) => ({
+  added: Number(await page.locator('[data-testid="import-counters"] li b').nth(0).innerText()),
+  pending: Number(await page.locator('[data-testid="import-pending"] b').innerText()),
+});
 const keyOfRow = (plan, n) => plan.review.find((r) => r.row === n).row_key;
 
 for (const width of [1280, 375]) {
-  test(`(${width}) 62.5 D: чужая запись идёт - список только для чтения (ответы, ключи, токен не меняются); запись кончилась, «Проверить» - сервер назвал строку 3, ответ снят, замечание с номером, «Отменить» нет, записи нет`, async () => {
+  test(`(${width}) 62.5 D / 63.1: чужая запись идёт - список только для чтения (ответы, ключи, токен не меняются); запись кончилась, «Проверить» - сосед записал всё: «уже записано» и «Закрыть», без замечания с номерами и без «Подтвердить», записи нет`, async () => {
     const base = Q.wide();
     const stand = Q.writeStand(base);
     const { page, calls } = await open(stand.answer, { width });
@@ -63,13 +67,16 @@ for (const width of [1280, 375]) {
     await shot(page, "read-only-while-writing", width);
     stand.finish();
     await page.locator('[data-testid="import-commit-busy"]').getByRole("button", { name: "Проверить" }).click();
-    await changedLine(page).waitFor(); await settle(page);
-    const checked = previews(calls).at(-2);                                  // «Проверить» послал прежние ответы с прежними ключами и прежний токен
+    await page.waitForFunction(() => /всё уже записано/.test(document.querySelector('[data-testid="import-commit-lost"]')?.textContent ?? "")); await settle(page);
+    const checked = previews(calls).at(-1);                                  // «Проверить» послал прежние ответы с прежними ключами и прежний токен
     assert.equal(Q.decisionsOf(checked).answers["3"].key, keyOfRow(base, 3));
     assert.equal(Q.decisionsOf(checked).plan_token, firstToken, "токен не менялся во время записи");
-    assert.equal(text(await changedLine(page).innerText()), `${HEAD} Ответ в строке 3 снят — проверьте его.`, "слова - перечень сервера, не сверка экрана");
+    // 63.1: сосед записал всё; записывать нечего, вопросов нет - «уже записано» и «Закрыть» (строки 3 на экране нет: замечания с номером нет), «Подтвердить» нет
+    assert.equal(text(await page.locator('[data-testid="import-commit-lost"]').innerText()), "Запись закончилась. Файл проверен заново — всё уже записано.");
+    assert.equal(await changedLine(page).count(), 0, "замечания с номером строки, которой на экране нет, - нет");
+    assert.equal(await commitButton(page).count(), 0, "«Подтвердить импорт» нет: записывать нечего");
+    assert.equal(await page.getByRole("button", { name: /^Закрыть — файл записан/ }).count(), 1, "главная кнопка - «Закрыть»");
     assert.equal(await appliedLine(page).count(), 0, "«Отменить» ушло вместе с ответом");
-    assert.deepEqual(Q.decisionsOf(previews(calls).at(-1)).answers, {}, "последний счёт идёт без снятого ответа");
     assert.equal(commits(calls).length, 0, "ничего не записано: дубля нет");
     await shot(page, "foreign-write-undo-notice", width);
   });
@@ -99,6 +106,8 @@ for (const width of [1280, 375]) {
     assert.deepEqual(Object.keys(Q.decisionsOf(previews(calls).at(-1)).answers), ["2"], "новая проверка идёт без снятого ответа");
     assert.equal(Q.decisionsOf(previews(calls).at(-1)).plan_token, neighbour.plan_token, "и с токеном отказа");
     assert.equal(await commitButton(page).isDisabled(), true, "строка 3 ждёт ответа");
+    // 63.3: счётчики соответствуют видимым ответам: строка 2 - «Новый ученик» (+1 к добавлению), строка 3 ждёт (нужен ответ 1)
+    assert.deepEqual(await counters(page), { added: 1, pending: 1 }, "«Будет добавлено» 1 (строка 2), «Нужен ответ» 1 (строка 3)");
     await shot(page, "questions-changed-numbers", width);
   });
 }

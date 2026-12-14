@@ -15,7 +15,7 @@ import { Modal } from "@/components/ui/modal";
 import { Notice } from "@/components/ui/notice";
 import { saveBlobAs } from "@/lib/download";
 import {
-  QUESTIONS_PENDING, applyAction, buildDecisions, fileIssues, isNothingWrittenRefusal, leftRows, putAnswer, questionsRefusal, removeRows, removedWords, rowsLimitWords, staleRows, undoAction,
+  QUESTIONS_PENDING, applyAction, buildDecisions, fileIssues, isNothingWrittenRefusal, leftRows, putAnswer, questionsRefusal, removeRows, removedWords, rowsLimitWords, seenAnswers, staleRows, undoAction,
   type ImportAnswers, type ImportGroup,
 } from "@/lib/import-check";
 import {
@@ -114,20 +114,31 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const commitLineKind = useRef<CommitLine["kind"] | null>(null);
   const answersNow = useRef<ImportAnswers>({});
   const tokenNow = useRef<string | undefined>(undefined);
-  /** SPEC 55.7 / 55.8: since the last press of the write - did the person give an answer to a row that was NOT asked again (`reopened`: the rows the server took the answer off)?  Then «всё уже записано» is not said. */
+  /** SPEC 63.1: a write of the centre was met in this window (a 409, a cut line, a preview with `import_running`) - after it a file with nothing left is «уже записано». */
+  const writeSeen = useRef(false);
+  /** SPEC 55.7 / 55.8: since the write was met - did the person give an answer to a row that was NOT asked again (`reopened`: the rows the server took the answer off)?  An answer given after the failure is not the answer of the write: «всё уже записано» is not said. */
   const sinceWrite = useRef<{ touched: boolean; reopened: Set<string> }>({ touched: false, reopened: new Set() });
-  const touch = (rows: string[]) => { if (rows.some((row) => !sinceWrite.current.reopened.has(row))) sinceWrite.current.touched = true; };
-  /** «Everything is written already»: a look at the file again (not running, nothing dropped, nothing left, no answer of the person to a row that stayed) - the counts are the server's. */
-  const writtenAlready = (res: { ok: boolean; counts: ImportCounts; import_running?: boolean }, dropped: boolean) =>
-    res.ok && res.import_running !== true && !dropped && !sinceWrite.current.touched && nothingToWrite(res.counts);
+  const touch = (rows: string[]) => { if (writeSeen.current && rows.some((row) => !sinceWrite.current.reopened.has(row))) sinceWrite.current.touched = true; };
+  /**
+   * SPEC 63.1: ONE rule for every way back to the screen after a write (a 409, a cut line, the write of another person): the file looked at again has nothing to write (no student to add, no new teacher or group), no row asks for an answer
+   * (the rows the server took the answer off are asked again: `taken.waiting`), and the person gave no answer of his own after the write was met - then it is «всё уже записано» with «Закрыть»: no «Подтвердить», no notice of rows
+   * (a row that is not on the screen as a question is not named).  The context: a write was met, or the server took an answer off (the centre changed under the window).  Returns whether the state was set.
+   */
+  const concludeWritten = (res: { ok: boolean; counts: ImportCounts; import_running?: boolean }, taken: { waiting: boolean; dropped: boolean }, words: string): boolean => {
+    if (!(writeSeen.current || taken.dropped)) return false;
+    if (!res.ok || res.import_running === true || taken.waiting || sinceWrite.current.touched || !nothingToWrite(res.counts)) return false;
+    setCommitLine({ kind: "lost-done", text: words });
+    setChangedLine(null);
+    return true;
+  };
   const check = useImportCheck((res, snapshot) => {
     const taken = adopt(res, "preview", snapshot.answers);
     if (taken.refusal) setChangedLine(taken.refusal.message);
     else if (taken.changed) setChangedLine((line) => line ?? changedWords(taken.noticed));
     if (res.import_running) setCommitLine(null);       // 55.1: «идёт запись» is the main word: the preview's own line takes the place of any line of a cut write
-    if (taken.dropped) recount(0, { planToken: tokenNow.current, answers: taken.kept });
-    // a write that got no answer: the file looked at again again - when the new count finds nothing left, everything is written
-    else if (commitLineKind.current === "lost-checked" && writtenAlready(res, false)) { setCommitLine({ kind: "lost-done", text: WRITE_LOST_DONE }); setChangedLine(null); }
+    // a write that got no answer or another person's write: the file counted again - when the count finds nothing left, everything is written (63.1); else the answers the server took off are counted again without them
+    const written = concludeWritten(res, taken, commitLineKind.current === "lost-checked" ? WRITE_LOST_DONE : WRITE_DONE_AFTER_WAIT);
+    if (taken.dropped && !written) recount(0, { planToken: tokenNow.current, answers: taken.kept });
   });
   const closing = useRef(false);
   // On a phone the step takes the whole screen: a new error is scrolled into view so the footer never hides it (R3 #8)
@@ -146,7 +157,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       setStep("upload"); setFile(null); setBusy(false); setError(null);
       setPreview(null); setResult(null); setDragging(false); setRecheck(false);
       setAnswers({}); setEditing(new Set()); setCounted({}); setHoldOpen(false); setApplied(null); setChangedLine(null); setCommitLine(null); setJump(null);
-      tokenNow.current = undefined; sinceWrite.current = { touched: false, reopened: new Set() };
+      tokenNow.current = undefined; sinceWrite.current = { touched: false, reopened: new Set() }; writeSeen.current = false;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the window resets when it opens
   }, [open]);
@@ -157,6 +168,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const stale = staleRows(preview?.review, answers, counted);
   const unanswered = preview?.ok ? leftRows(preview.review, stale).length : 0;
   const hasAnswers = Object.keys(answers).length > 0;
+  /** SPEC 63.6: only an answer the person SEES is lost by closing: the answer of a row that stopped being a question stays in the memory just to go to the server. */
+  const seesAnswers = seenAnswers(preview?.review, answers, counted).length > 0;
   /** Why «Подтвердить импорт» waits besides the answers: after a 409 until the file is looked at again (46.4); the file looked at again has nothing left to write (45.2). */
   // 51.2: the preview itself says a write of the centre is on - the same notice and the same wait as after a 409
   const runningLine: CommitLine | null = preview?.import_running ? { kind: "busy", text: WRITE_BUSY } : null;
@@ -171,7 +184,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   /** Crosses, the backdrop, Esc and the buttons all come here: answers that are not written are not lost silently (SPEC 22.2). */
   const requestClose = async () => {
     if (closing.current) return;
-    if (step !== "done" && hasAnswers) {
+    if (step !== "done" && seesAnswers) {
       closing.current = true;
       const leave = await askConfirm(CLOSE_WITH_ANSWERS).finally(() => { closing.current = false; });
       if (!leave) return;
@@ -192,7 +205,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const resetAnswers = () => {
     check.stop();
     setPreview(null); setAnswers({}); setEditing(new Set()); setCounted({}); setHoldOpen(false); setApplied(null); setChangedLine(null); setCommitLine(null); setJump(null);
-    tokenNow.current = undefined; sinceWrite.current = { touched: false, reopened: new Set() };
+    tokenNow.current = undefined; sinceWrite.current = { touched: false, reopened: new Set() }; writeSeen.current = false;
   };
 
   const pickFile = (f: File | null) => {
@@ -217,12 +230,13 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
    * A new state of the server (a count, a look at the file again, or a refused write): its list, its groups, the counters and the lists replace the old ones.  A count is taken WHOLE (its warnings too: they depend on the answers); the refusal
    * of a write carries no lists of its own, so the warnings of the plan stand until the count that follows.
    * SPEC 62.5: the screen does NOT compare keys: it takes off the answers of exactly the rows the server names (`dropped_rows` of a count, `changed_rows` of the refusal) and `setApplied(null)` (what a ready action put is forgotten).
-   * `noticed` = the named rows that STAY in the list (the notice with their numbers; in the way of the person's own cut write - `own` - only those that now wait for an answer: the rest went by the write itself).
+   * `noticed` = the named rows that STAY in the list AND are on the screen as a question (they wait for an answer: the notice with their numbers; SPEC 63.1 - a row that is no question is not named: the person looks for it in vain).
    * A change of the token of the plan with no act of the person (not `own`) is a notice too.  While a write of the centre is on (`import_running`) the list is READ-ONLY: the plan is shown, but the answers, the token and what the server names are not touched.
    */
   const adopt = (res: ImportPreviewResult | ImportCommitResult, from: "preview" | "commit", countedFor: ImportAnswers, own = false) => {
     const refusal = questionsRefusal(res.issues);
     if ((res as { import_running?: boolean }).import_running === true) {
+      writeSeen.current = true;
       setPreview(res as ImportPreviewResult);
       setCounted(countedFor);
       return { refusal: null, changed: false, dropped: false, waiting: false, noticed: [] as number[], kept: answersNow.current };
@@ -233,7 +247,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     const rowOf = new Map(listed.map((row) => [row.row, row] as const));
     const stays = removed.map(Number).filter((row) => rowOf.has(row));
     const waiting = stays.filter((row) => rowOf.get(row)?.required);
-    const noticed = own ? waiting : stays;
+    const noticed = waiting;
     const tokenMoved = !own && tokenNow.current !== undefined && res.plan_token !== undefined && res.plan_token !== tokenNow.current;
     const changed = noticed.length > 0 || tokenMoved;
     for (const row of removed) sinceWrite.current.reopened.add(row);
@@ -301,8 +315,11 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     if (row) setJump({ row: row.row });
   };
 
-  /** `own`: the look at the file after the person's own write that got no answer - the plan moved by that write is no news. */
-  const runPreview = async (own = false): Promise<(ImportPreviewResult & { dropped: boolean; waiting: boolean }) | null> => {
+  /**
+   * `own`: the look at the file after the person's own write that got no answer - the plan moved by that write is no news, and its rows are said inside the line of that write (63.2), not in a second notice.
+   * Returns the plan with what the screen took off: `noticed` (the rows that ask again), and `written` (63.1: nothing is left - the state «уже записано» is already set).
+   */
+  const runPreview = async (own = false): Promise<(ImportPreviewResult & { dropped: boolean; waiting: boolean; noticed: number[]; written: boolean }) | null> => {
     if (!file) return null;
     check.stop();
     setBusy(true); setError(null);
@@ -317,9 +334,10 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       setStep("review");
       // 62.5: the file looked at again (after a cut line, or «Назад» → «Далее») - the server names the answers it did not count: they go, with the notice of their rows, and the count follows without them
       if (taken.refusal) setChangedLine(taken.refusal.message);
-      else if (taken.changed) setChangedLine((line) => line ?? changedWords(taken.noticed));
-      if (taken.dropped) recount(0, { planToken: tokenNow.current, answers: taken.kept });
-      return { ...pv, dropped: taken.dropped, waiting: taken.waiting };
+      else if (taken.changed && !own) setChangedLine((line) => line ?? changedWords(taken.noticed));
+      const written = concludeWritten(pv, taken, own ? WRITE_LOST_DONE : WRITE_DONE_AFTER_WAIT);
+      if (taken.dropped && !written) recount(0, { planToken: tokenNow.current, answers: taken.kept });
+      return { ...pv, dropped: taken.dropped, waiting: taken.waiting, noticed: taken.noticed, written };
     } catch (e: any) {
       setError(importErrorText(e, "Ошибка проверки файла"));
       return null;
@@ -359,6 +377,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     } catch (e: any) {
       const status = (e as { status?: unknown })?.status;
       if (opsErrorCode(e) === "IMPORT_IN_PROGRESS" || status === 409) {
+        writeSeen.current = true;
         // SPEC 44.2: another write of the centre is on its way: the server's words as they are, and the way on - to look at the file again
         setCommitLine({ kind: "busy", text: (e instanceof Error && e.message.trim()) || WRITE_BUSY });
       } else if (isNothingWrittenRefusal(e)) {
@@ -366,6 +385,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
         setCommitLine({ kind: "overload", text: WRITE_OVERLOAD });
       } else if (typeof status === "number" && (status === 0 || status === 408 || status >= 500)) {
         // SPEC 44.2: no answer to the write (a cut line, a time-out, a 5xx): it may have gone through - the file is looked at again at once (it shows «уже в группе» for what was written)
+        writeSeen.current = true;
         setCommitLine({ kind: "lost", text: WRITE_LOST });
         setWriting(false);
         setBusy(false);
@@ -376,10 +396,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
           // 55.1: the write of the centre is still on (the cut was the proxy's): «Запись ещё идёт…» with «Проверить» is the whole word; the plan moved by our own write is no news
           setCommitLine(null); setChangedLine(null);
         } else if (again?.ok) {
-          const done = writtenAlready(again, again.waiting);
-          setCommitLine(done ? { kind: "lost-done", text: WRITE_LOST_DONE } : { kind: "lost-checked", text: WRITE_LOST_CHECKED });
-          // everything is written: the centre changed by our own write - no «данные изменились» next to «всё уже записано»
-          if (done) setChangedLine(null);
+          // 63.1: nothing is left - the state «всё уже записано» is set by the look itself (one rule for every way back); else what is left: ONE line (63.2) - the cut, the new look, the rows that ask again
+          if (!again.written) setCommitLine({ kind: "lost-checked", text: again.noticed.length > 0 ? `${WRITE_LOST_CHECKED} ${removedWords(again.noticed)}` : WRITE_LOST_CHECKED });
         }
         else setCommitLine(null);
         return;
@@ -392,13 +410,11 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     }
   };
 
-  /** «Проверить» after a 409 / «запись ещё идёт»: the file is looked at again; the write has ended and nothing is left = the same «всё уже записано» as after a cut line (55.7). */
+  /** «Проверить» after a 409 / «запись ещё идёт»: the file is looked at again; the write has ended and nothing is left = the same «всё уже записано» as after a cut line (55.7, 63.1: the look itself sets it). */
   const recheckAfterWait = async () => {
     setCommitLine(null);
     const again = await runPreview();
-    if (!again) return;
-    if (again.import_running) { setChangedLine(null); return; }
-    if (writtenAlready(again, again.waiting)) { setCommitLine({ kind: "lost-done", text: WRITE_DONE_AFTER_WAIT }); setChangedLine(null); }
+    if (again?.import_running) setChangedLine(null);
   };
 
   return (
@@ -541,7 +557,8 @@ function UploadStep({ file, dragging, setDragging, inputRef, pickFile, clearFile
   return (
     <div className="space-y-4">
       {/* Download template card */}
-      <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-primary-50/60 border border-primary-100">
+      {/* SPEC 63.4: on a phone the button goes UNDER the text, the whole width (beside it the heading broke into three lines); from `sm` as it was: the button to the right */}
+      <div className="flex flex-col gap-3 p-4 rounded-2xl bg-primary-50/60 border border-primary-100 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <Download className="w-5 h-5 text-primary-600 mt-0.5 shrink-0" />
           <div>
@@ -550,7 +567,7 @@ function UploadStep({ file, dragging, setDragging, inputRef, pickFile, clearFile
             <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">{IMPORT_OPENING_COLUMNS_HINT}</p>
           </div>
         </div>
-        <Button onClick={onDownloadTemplate} variant="secondary" size="md" className="shrink-0">
+        <Button onClick={onDownloadTemplate} variant="secondary" size="md" className="w-full sm:w-auto sm:shrink-0">
           Скачать .xlsx
         </Button>
       </div>
