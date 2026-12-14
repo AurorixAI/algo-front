@@ -233,10 +233,10 @@ export default function ExamHubPage() {
   const [exam, setExam] = useState<ExamDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [notFound, setNotFound] = useState(false);
-  /** The server was busy (503): the same failure as in the library offers «Повторить»; 403 / 404 do not (repeating cannot fix them). */
+  const [notFound, setNotFound] = useState(false);                         // 404: say so once and why; other failures keep their own text
+  /** The server was busy (503) or the line was cut (no answer, status 0): the same failure as in the library offers «Повторить»; 403 / 404 do not (repeating cannot fix them). */
   const [loadBusy, setLoadBusy] = useState(false);
-  const [retryingLoad, setRetryingLoad] = useState(false);                 // 404: say so once and why; other failures keep their own text
+  const [retryingLoad, setRetryingLoad] = useState(false);
   const { showToast, toastNode } = useToast();
 
   // The print PDF buttons fire and forget: a refusal (or a session that could not be renewed) must be seen.
@@ -320,7 +320,7 @@ export default function ExamHubPage() {
     } catch (err: any) {
       console.error("Failed to load exam:", err);
       setNotFound(err?.status === 404);
-      setLoadBusy(err?.status === 503);
+      setLoadBusy(err?.status === 503 || err?.status === 0);
       setError(err.message || "Не удалось загрузить экзамен");
       return null;
     } finally {

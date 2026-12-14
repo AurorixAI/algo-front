@@ -39,3 +39,20 @@ for (const [status, title] of [[403, "Не удалось открыть экз�
     assert.equal(await page.getByRole("link", { name: /библиотеку экзаменов/ }).count(), 1, "the way back stays");
   });
 }
+
+// S-Q 55.11: a cut line (no answer at all, status 0) is as passing as a busy server: «Повторить» is offered there too, the press loads the exam again
+for (const width of [1280, 375]) {
+  test(`(${width}) 55.11 the exam did not open because the line was cut (no answer, status 0): «Не удалось открыть экзамен» with «Повторить»; the press loads it again and the exam opens`, async () => {
+    let cut = true;
+    const { page, calls } = await open(() => (cut ? { abort: true } : { json: DRAFT }), width);
+    await page.getByText("Не удалось открыть экзамен").waitFor({ timeout: 30000 });
+    const retry = page.getByRole("button", { name: "Повторить" });
+    assert.equal(await retry.count(), 1, "the cut line offers «Повторить»");
+    assert.equal(await page.getByText("Экзамен не найден").count(), 0, "a cut line is not «не найден»");
+    cut = false;
+    await retry.click();
+    await page.waitForFunction(() => !document.body.innerText.includes("Не удалось открыть экзамен"), null, { timeout: 30000 });
+    assert.ok((await page.locator("body").textContent()).includes("Алгебра 7"), "the exam is open");
+    assert.equal(calls.filter((c) => c.path === "/exams/E1/draft").length >= 2, true);
+  });
+}
