@@ -25,7 +25,8 @@ const shot = async (page, name, width) => { if (SHOTS) { await page.mouse.move(0
 
 // ───────────────────────────────────────── U1: the window «Вернуть»
 const WORDS_ZERO = "Период уже идёт: пауза только сдвинула первый день. Вернуть нечего.";
-const WORDS_PART = "Вернуть можно только часть аванса: пауза сдвинула первый день периода.";
+// the words of the part case are the golden answer of the server (a0683cf, `payments_texts`), as they are - not our own
+const WORDS_PART = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures/paytails/advance_row_pause_part_refundable.json"), "utf8")).items[0].refundable_text;
 async function openRefund(server, row, width = 1280) {
   const run = await openPage(ctx.browser, "money2.entry.tsx", server, size(width));
   await run.page.evaluate(([u, p]) => window.mount("refund", u, p), [OWNER, { row }]);
@@ -57,7 +58,7 @@ for (const width of WIDTHS) {
     const { page } = run;
     assert.equal(plain(await page.textContent('[data-testid="refund-refundable"]')), "177 000 сум");
     assert.equal(plain(await page.inputValue("#refund-amount")), "177 000");
-    assert.equal(plain(await page.textContent('[data-testid="refund-words"]')), WORDS_PART);
+    assert.equal((await page.textContent('[data-testid="refund-words"]')).trim(), WORDS_PART, "the words of the server, byte by byte (with its non-breaking spaces)");
     const text = plain(await page.locator('[role="dialog"]').innerText());
     assert.match(text, /Останется аванс 267 000 сум/);
     assert.doesNotMatch(text, /Аванс будет возвращён полностью/);

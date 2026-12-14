@@ -18,8 +18,8 @@ const { fx, NAMES, plain } = require("./helpers/paytails-server.cjs");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const walk = (dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]));
 
-test("the fixtures of the server are all here: the 21 answers of package Б (with the closed membership)", () => {
-  assert.equal(NAMES.length, 21, NAMES.join(", "));
+test("the fixtures of the server are all here: the 22 answers of package Б (with the closed membership and the part-refundable row of a0683cf)", () => {
+  assert.equal(NAMES.length, 22, NAMES.join(", "));
 });
 
 test("recalc of a leaving / an archiving / a transfer / a result: a list of lines of the server; the group is named in `others` by the server (printed as it is)", () => {
@@ -181,11 +181,23 @@ test("the action of a closed row by its state: the sum to give back is the `adva
 test("the old names are not read: `refundable` of a row / the money of a leaving / the impact, and nothing of the screens rebuilds a sentence of the server", () => {
   const files = walk("src").filter((file) => /\.(ts|tsx)$/.test(file));
   const offenders = [];
+  // ALGO-72 U1: the window "give back" is the ONE place that reads `refundable` of a row (its limit and the sum it sends back); everywhere else the ban stays
+  const REFUND_DIALOG = "src/components/payments/refund-dialog.tsx";
+  const dialogFile = files.find((file) => file.replace(/\\/g, "/").endsWith(REFUND_DIALOG));
+  assert.ok(dialogFile, "the window of a refund exists");
+  const dialogBody = read(dialogFile);
+  assert.ok(/\brow\??\.refundable\b/.test(dialogBody), "the window of a refund reads `refundable` of the row for the limit");
+  assert.ok(/const refundable = fresh\?\.refundable \?\? rowRefundable/.test(dialogBody), "the limit of the sum is `refundable` (fresh or of the row), not the `advance`");
+  assert.ok(/validateRefund\(values, refundable\)/.test(dialogBody), "the check of the sum is made against that limit");
   for (const file of files) {
+    if (file === dialogFile) continue;
     const body = read(file);
     for (const [index, line] of body.split("\n").entries()) {
       if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
-      if (/\b(row|membership\.money|money|item\.money|impact|fresh)\??\.refundable\b|refundable_before|refundable_after|refundable_delta|\.refundable\s*[><]/.test(line)) offenders.push(`${file}:${index + 1}: ${line.trim().slice(0, 100)}`);
+      const ban = file === dialogFile
+        ? /\b(membership\.money|money|item\.money|impact)\??\.refundable\b|refundable_before|refundable_after|refundable_delta|\.refundable\s*[><]/
+        : /\b(row|membership\.money|money|item\.money|impact|fresh)\??\.refundable\b|refundable_before|refundable_after|refundable_delta|\.refundable\s*[><]/;
+      if (ban.test(line)) offenders.push(`${file}:${index + 1}: ${line.trim().slice(0, 100)}`);
     }
   }
   assert.deepEqual(offenders, []);
