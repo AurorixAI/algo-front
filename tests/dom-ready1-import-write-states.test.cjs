@@ -39,6 +39,10 @@ const lost = (page) => page.locator('[data-testid="import-commit-lost"]');
 const busyLine = (page) => page.locator('[data-testid="import-commit-busy"]');
 const changed = (page) => page.locator('[data-testid="import-changed"]');
 const NEW = /^Новый ученик/;
+const counters = async (page) => (await page.locator('[data-testid="import-counters"] li').allInnerTexts()).map(text);
+// S-R 56.2: the file of `base()` (the sample s5) before its write and the SAME file after it, counted by hand: 4 to add / 3 in the groups / 1 skipped -> 0 / 3 + 4 = 7 / 1
+const BEFORE_WRITE = ["4 Будет добавлено", "3 Уже в группах", "1 Будет пропущено"];
+const AFTER_WRITE = ["0 Будет добавлено", "7 Уже в группах", "1 Будет пропущено"];
 const cut = (stand) => { if (stand.commits === 1) { stand.start(); return { abort: true }; } return null; };
 
 /** The file of two «похожих» rows (the first two of the sample s2): both answered - the write is open. */
@@ -51,7 +55,7 @@ function twoRows() {
 }
 /** The stand of the two rows: a list with answers has two students to add (the sample's counts of a list with no answer are zero) - after a cut line there is «ещё что записать». */
 function twoRowsStand(options) {
-  const stand = Q.writeStand(twoRows(), Q.load("preview_s1_repeat"), options);
+  const stand = Q.writeStand(twoRows(), undefined, options);
   const plain = stand.answer;
   stand.answer = (request) => {
     const got = plain(request);
@@ -76,8 +80,9 @@ async function changeRow3(page) {
 
 for (const width of [1280, 375]) {
   test(`(${width}) 55.1 A: the write is cut while it is still on - «Запись ещё идёт…» with «Проверить», the write is closed with the reason; no «Файл проверен заново», no «данные изменились»; when the write ends, «Проверить» says «всё уже записано»`, async () => {
-    const stand = Q.writeStand(base(), Q.load("preview_s1_repeat"), { commit: cut });
+    const stand = Q.writeStand(base(), undefined, { commit: cut });
     const { page, calls } = await open(stand.answer, { width });
+    assert.deepEqual(await counters(page), BEFORE_WRITE, "the file before its write");
     await commitButton(page).click();
     await busyLine(page).waitFor();
     await page.waitForFunction(() => !document.querySelector('[data-testid="import-commit-lost"]'));
@@ -91,6 +96,7 @@ for (const width of [1280, 375]) {
     stand.finish();
     await busyLine(page).getByRole("button", { name: "Проверить" }).click();
     await page.waitForFunction((words) => document.querySelector('[data-testid="import-commit-lost"]')?.textContent.trim() === words, DONE_AFTER_WAIT);
+    assert.deepEqual(await counters(page), AFTER_WRITE, "the SAME file after its write: nothing to add, the written ones are in the groups");
     assert.equal(await commitButton(page).count(), 0, "everything is written: no «Подтвердить импорт»");
     assert.equal(await page.getByRole("button", { name: "Закрыть — файл записан", exact: true }).count(), 1, "the way out is «Закрыть»");
     assert.equal(await changed(page).count(), 0);
@@ -100,7 +106,7 @@ for (const width of [1280, 375]) {
 }
 
 test("55.1 A2: the rows of the recount after the cut line are NOT the plan of the person: «идёт запись» with a changed plan token - still no «данные изменились»", async () => {
-  const stand = Q.writeStand(base(), Q.load("preview_s1_repeat"), { commit: cut });
+  const stand = Q.writeStand(base(), undefined, { commit: cut });
   const moved = stand.answer;
   stand.answer = (request) => {
     const got = moved(request);
@@ -116,13 +122,15 @@ test("55.1 A2: the rows of the recount after the cut line are NOT the plan of th
 
 for (const width of [1280, 375]) {
   test(`(${width}) 55.7 B: 409 «import in progress» -> the write ends -> «Проверить»: the same rule as after a cut line - «всё уже записано» (not «Будет добавлено 0» without words)`, async () => {
-    const stand = Q.writeStand(base(), Q.load("preview_s1_repeat"), { commit: (st) => { st.start(); return { status: 409, json: { detail: Q.read("x_import_in_progress").body.detail } }; } });
+    const stand = Q.writeStand(base(), undefined, { commit: (st) => { st.start(); return { status: 409, json: { detail: Q.read("x_import_in_progress").body.detail } }; } });
     const { page } = await open(stand.answer, { width });
+    assert.deepEqual(await counters(page), BEFORE_WRITE, "the file before its write");
     await commitButton(page).click();
     await busyLine(page).waitFor();
     stand.finish();
     await busyLine(page).getByRole("button", { name: "Проверить" }).click();
     await page.waitForFunction((words) => document.querySelector('[data-testid="import-commit-lost"]')?.textContent.trim() === words, DONE_AFTER_WAIT);
+    assert.deepEqual(await counters(page), AFTER_WRITE, "the SAME file after its write");
     assert.equal(await commitButton(page).count(), 0);
     assert.equal(await page.getByRole("button", { name: "Закрыть — файл записан", exact: true }).count(), 1);
     assert.equal(await changed(page).count(), 0);
@@ -131,7 +139,7 @@ for (const width of [1280, 375]) {
 }
 
 test("55.7 C: the window opened while a write of the centre was on (the preview says `import_running`): the write ends, «Проверить» says «всё уже записано»", async () => {
-  const stand = Q.writeStand(base(), Q.load("preview_s1_repeat"));
+  const stand = Q.writeStand(base());
   stand.start();
   const { page } = await open(stand.answer);
   await busyLine(page).waitFor();
@@ -154,7 +162,7 @@ test("55.7 D: the write ends but something is left (the file has more than the o
 });
 
 test("55.7 E (the pair 409 x «идёт запись»): «Проверить» while the other write is still on - the screen's «Запись ещё идёт…» (the 409 words of the server go), the write stays closed with the reason", async () => {
-  const stand = Q.writeStand(base(), Q.load("preview_s1_repeat"), { commit: (st) => { st.start(); return { status: 409, json: { detail: Q.read("x_import_in_progress").body.detail } }; } });
+  const stand = Q.writeStand(base(), undefined, { commit: (st) => { st.start(); return { status: 409, json: { detail: Q.read("x_import_in_progress").body.detail } }; } });
   const { page, calls } = await open(stand.answer);
   await commitButton(page).click();
   await busyLine(page).waitFor();
@@ -168,7 +176,7 @@ test("55.7 E (the pair 409 x «идёт запись»): «Проверить» 
 });
 
 test("55.7 F: after a 409 the person changed an answer, then «Проверить» finds nothing to write - NOT «всё уже записано» (the answers are not the ones of the write)", async () => {
-  const stand = Q.writeStand(twoRows(), Q.load("preview_s1_repeat"), { commit: (st) => { st.start(); return { status: 409, json: { detail: Q.read("x_import_in_progress").body.detail } }; } });
+  const stand = Q.writeStand(twoRows(), undefined, { commit: (st) => { st.start(); return { status: 409, json: { detail: Q.read("x_import_in_progress").body.detail } }; } });
   const { page } = await answeredTwo(stand, 1280);
   await commitButton(page).click();
   await busyLine(page).waitFor();
@@ -193,7 +201,7 @@ test("55.7 G: a cut line, the file looked at again, the person changes an answer
 
 for (const width of [1280, 375]) {
   test(`(${width}) 55.8 H: the fuse of the server refuses the write (503 «server_busy», nothing written): «Сервер занят — ничего не записано…», no check of the file, no «Запись могла пройти», the button works at once`, async () => {
-    const stand = Q.writeStand(base(), Q.load("preview_s1_repeat"), { commit: (st) => (st.commits === 1 ? Q.FUSE_BUSY : null) });
+    const stand = Q.writeStand(base(), undefined, { commit: (st) => (st.commits === 1 ? Q.FUSE_BUSY : null) });
     const { page, calls } = await open(stand.answer, { width });
     await commitButton(page).click();
     const line = page.locator('[data-testid="import-commit-overload"]');
@@ -213,7 +221,7 @@ for (const width of [1280, 375]) {
 }
 
 test("55.8 I: the POOL of the server answers a write with the same code «server_busy» but «Действие могло сохраниться» - that is NOT «nothing written»: the file is looked at again as after a cut line", async () => {
-  const stand = Q.writeStand(base(), Q.load("preview_s1_repeat"), { commit: (st) => (st.commits === 1 ? Q.POOL_BUSY_WRITE : null) });
+  const stand = Q.writeStand(base(), undefined, { commit: (st) => (st.commits === 1 ? Q.POOL_BUSY_WRITE : null) });
   const { page, calls } = await open(stand.answer);
   await commitButton(page).click();
   await page.waitForFunction((words) => document.querySelector('[data-testid="import-commit-lost"]')?.textContent.trim() === words, LOST_CHECKED);
@@ -222,7 +230,7 @@ test("55.8 I: the POOL of the server answers a write with the same code «server
 });
 
 test("55.8 J (the pair «обрыв-проверен» x 503): after a cut line and the check, the second press is refused by the fuse - the «Файл проверен заново» line gives way to «Сервер занят — ничего не записано»", async () => {
-  const stand = Q.writeStand(base(), Q.load("preview_s1_repeat"), { commit: (st) => (st.commits === 1 ? { abort: true } : st.commits === 2 ? Q.FUSE_BUSY : null) });
+  const stand = Q.writeStand(base(), undefined, { commit: (st) => (st.commits === 1 ? { abort: true } : st.commits === 2 ? Q.FUSE_BUSY : null) });
   const { page } = await open(stand.answer);
   await commitButton(page).click();
   await page.waitForFunction((words) => document.querySelector('[data-testid="import-commit-lost"]')?.textContent.trim() === words, LOST_CHECKED);
@@ -263,16 +271,28 @@ const appliedLine = (page) => page.locator('[data-testid="import-applied"]');
 const groupOf = (page) => page.locator('[data-testid="import-group"][data-situation="similar"]');
 
 for (const width of [1280, 375]) {
-  test(`(${width}) 55.2 M: the person's own answer takes a row out of the list (row 5 is not a question any more) - no «данные изменились», «Отменить» of the ready action stays`, async () => {
-    const list = Q.secondList(4);
-    const same = list.state({}).situations[0].actions[0];
-    const { page, calls } = await open(Q.server(list.before, { after: (decisions) => (Object.keys(decisions.answers).length ? trimmed(list.state(decisions.answers), 5) : null) }), { width });
-    await groupOf(page).getByRole("button", { name: same.label }).click(); await settle(page);
-    assert.equal(await page.locator('[data-testid="import-match"][data-row="5"], [data-testid="import-match-folded"][data-row="5"]').count(), 0, "row 5 is out of the list");
+  test(`(${width}) 55.2 M / 56.1: the short row 14 of «Уже ходят в другие группы» (it repeats row 3) is answered «Добавить», then «Новые ученики» for the similar ones - the similar ones are new students, row 14 LEAVES the list: no «данные изменились», «Отменить» stays, every number of the section is the number of its rows`, async () => {
+    const list = Q.inheritList();
+    const { page, calls } = await open(Q.server(list.before, { after: (decisions) => (Object.keys(decisions.answers).length ? list.state(decisions.answers) : null) }), { width });
+    const section = page.locator('[data-testid="import-group"][data-situation="second_group"]');
+    assert.equal(await section.locator('[data-testid="import-short"]').count(), 5, "before: five rows in the section");
+    assert.match(text(await section.locator("h5").innerText()), /· 5$/);
+    assert.ok(await section.getByRole("button", { name: /^Добавить всех 5/ }).count() === 1 && (await section.innerText()).includes("Для всех 5:"), "before: the words say 5");
+    await page.locator('[data-testid="import-short"][data-row="14"]').getByRole("radio", { name: /^Добавить/ }).click(); await settle(page);
+    assert.equal(await page.locator('[data-testid="import-short"][data-row="14"]').count(), 1, "the row is still there while the similar ones are not new");
+    await groupOf(page).getByRole("button", { name: /^Новые ученики/ }).click(); await settle(page);
+    assert.equal(await page.locator('[data-testid="import-short"][data-row="14"]').count(), 0, "row 14 is out of the list");
+    assert.equal(await section.locator('[data-testid="import-short"]').count(), 4, "four rows are left in the section");
+    assert.match(text(await section.locator("h5").innerText()), /· 4$/);
+    assert.equal(await section.getByRole("button", { name: /^Добавить всех 4/ }).count(), 1, "«Добавить всех» counts the rows that are left");
+    assert.equal(await section.getByRole("button", { name: /^Добавить всех 5/ }).count(), 0);
+    const captions = (await section.innerText()).match(/Для всех \d+:/g);
+    assert.deepEqual(captions, ["Для всех 4:"], "the caption of the buttons says 4 (and says it once)");
     assert.equal(await changed(page).count(), 0, "a row that left the list by the person's own answer is no change of the centre");
     assert.equal(await appliedLine(page).count(), 1, "the line of the ready action is still there");
+    assert.equal(text(await appliedLine(page).innerText()).startsWith("Добавим 4 новых учеников"), true, "its words are the server's, the rows of the similar section");
     assert.equal(await appliedLine(page).getByRole("button", { name: /^Отменить/ }).count(), 1, "«Отменить» stays");
-    assert.equal(previews(calls).length, 2, "no extra count for it");
+    assert.equal(previews(calls).length, 3, "no extra count for it");
     await shot(page, "answer-removed-row-silently", width);
     await appliedLine(page).getByRole("button", { name: /^Отменить/ }).click(); await settle(page);
     assert.equal(await appliedLine(page).count(), 0, "«Отменить» works");

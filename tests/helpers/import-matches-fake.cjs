@@ -162,7 +162,7 @@ const POOL_BUSY_WRITE = { status: 503, headers: { "Retry-After": "2" }, json: { 
  * S-Q 55.1: the server of a LONG write.  `phase`: `idle` (nothing is on) -> `running` (the write of the centre is on: a preview says `import_running: true` over the plan of before, another write is refused with the 409 of the server)
  * -> `done` (the write ended: a preview is the file looked at after it, `done` = «уже в группе»).  The test moves the phases (`start`, `finish`); `commit(stand, request)` answers a write (null = the default: the server writes and says `ok`).
  */
-function writeStand(base, done = load("preview_s1_repeat"), { commit } = {}) {
+function writeStand(base, done = writtenFile(base), { commit } = {}) {
   const before = server(base);
   const after = server(done);
   const stand = { phase: "idle", commits: 0, start() { stand.phase = "running"; }, finish() { stand.phase = "done"; } };
@@ -328,6 +328,101 @@ function secondList(n) {
   return { rows, before: state({}), after: (decisions) => state(decisions.answers), state };
 }
 
+/**
+ * S-R 56.1: the file in which a row of the second group INHERITS from a row above it (`import_review_view.py` `card`, `rt.inherited_note`): row 14 «Юсупова Мадина» (7‑Б → 8‑В) is the same person as the row 3 of the
+ * sample `s2` and has the answer of that row.  The person answers row 14 «Добавить»; then the row 3 is answered «Новый ученик» (alone or with «Новые ученики» for the section): the person of row 10 is a new student,
+ * nobody asks about a second group any more - the row LEAVES the list.  The server's words for what stays are made with the same functions as for the sample `s2`: the section «Уже ходят в другие группы» of 2 rows says
+ * «Для всех 2:», «Добавить всех 2», «Никого из 2 не добавляем…» - every number is the number of the rows of the section.  The counters follow the rule of the samples s4-s6 (a «Новый ученик» is one more to add and one more new;
+ * a second group «Добавить» one more to add, «Не добавлять» one more skipped; «Нужен ответ» = the rows that wait; a row that left is no row of the file).  NOT a sample of the real server (none has a row that leaves):
+ * made by hand by those rules - the report of the pack says so.
+ */
+function inheritList() {
+  const s2 = wide();      // 4 + 4 rows: the buttons «Для всех N» stand only over 3 rows and more (39.4)
+  const before = clone(s2);
+  const nb = " ";
+  const short = clone(s2.review.find((row) => row.view === "short"));
+  const id = uuidOf("inherit-14");
+  Object.assign(short, {
+    row: 14, row_key: hexOf("inherit-14", 20), full_name: "Юсупова Мадина", group: "8-В", file_line: "7‑Б → 8‑В",
+    note: `Это Юсупова Мадина — по строке${nb}3 (уже в «7‑Б»). Если другой — измените строку${nb}3`,
+    result: "Выберите, добавлять ли в «8‑В»",
+  });
+  short.second = { chosen: null, question: "Он уже ходит в «7‑Б». Добавить и в «8‑В»?", options: [{ key: `add:${id}`, label: "Добавить" }, { key: "skip", label: "Не добавлять" }] };
+  before.review = [...s2.review, short].sort((a, b) => a.row - b.row);
+  const sit = (key) => before.situations.find((one) => one.key === key);
+  const rebuild = (out) => {
+    const seconds = out.review.filter((row) => row.situation === "second_group");
+    const group = out.situations.find((one) => one.key === "second_group");
+    group.count = seconds.length;
+    const map = (pick) => Object.fromEntries(seconds.map((row) => [String(row.row), { who: null, second_group: pick(row) }]));
+    group.actions = [
+      { label: "Не добавлять никого", scope_text: `Для всех ${seconds.length}:`, result_text: WORDS.addNone(seconds.length), answers: map(() => "skip") },
+      { label: `Добавить всех ${seconds.length}`, scope_text: `Для всех ${seconds.length}:`, result_text: WORDS.addAll(seconds.length), answers: map((row) => row.second.options[0].key) },
+    ];
+  };
+  rebuild(before);
+  sit("second_group").note = s2.situations.find((one) => one.key === "second_group").note;
+  before.counts = { ...s2.counts, students_total: s2.counts.students_total + 1, students_existing: s2.counts.students_existing + 1, students_pending: s2.counts.students_pending + 1 };
+  const state = (answers) => {
+    const mine = answers ?? {};
+    const own = clone(mine); delete own["14"];
+    const out = reflect(before, { answers: own });
+    const leadNew = mine["3"]?.who === "new";
+    const tenth = out.review.find((row) => row.row === 14);
+    if (leadNew) out.review = out.review.filter((row) => row.row !== 14);
+    else if (mine["14"]?.second_group) {
+      tenth.second.chosen = mine["14"].second_group; tenth.required = false;
+      tenth.result = tenth.second.chosen === "skip" ? "Не добавляем — остаётся в «7‑Б»" : "Добавим в «8‑В». Платить будет за каждую группу";
+      tenth.summary = `Юсупова Мадина · строка${nb}14 — ${tenth.result}`;
+    }
+    rebuild(out);
+    const news = out.review.filter((row) => row.chosen === "new").length;
+    const seconds = out.review.filter((row) => row.second?.chosen);
+    out.counts = { ...before.counts,
+      students_total: before.counts.students_total - (leadNew ? 1 : 0), students_existing: before.counts.students_existing - (leadNew ? 1 : 0),
+      students_new: before.counts.students_new + news, students_enrolled: before.counts.students_enrolled + news + seconds.filter((row) => row.second.chosen !== "skip").length,
+      students_skipped: seconds.filter((row) => row.second.chosen === "skip").length, students_pending: out.review.filter((row) => row.required).length };
+    return out;
+  };
+  return { before, state };
+}
+
+/**
+ * S-R 56.2: the same file checked AFTER its write (every row is in its group now), made of the base the write was started with - never another file.  The rule (the samples `s1` and `s5`): a card of the file that was to be
+ * added or was in the group already is «уже в этой группе» (the situation `already_here`, the words of the sample `s1`); a repeat of a row (`row:K`) stays a skipped one; a student that was to be created has a row of the file
+ * that is not a card in the base (the row `K` of the repeat) - it is a card now.  The counters: «Будет добавлено» 0, «Уже в группах» = the rows of the section, «Будет пропущено» as before, «Нужен ответ» 0.
+ * For the sample `s5` that is 0 / 7 / 1 (3 + 4 and the repeat), counted by hand.
+ */
+function writtenFile(base) {
+  const s1 = load("preview_s1_repeat");
+  const tmpl = s1.review[0];
+  const repeats = base.review.filter((row) => (row.chosen ?? "").startsWith("row:"));
+  const cards = base.review.filter((row) => !(row.chosen ?? "").startsWith("row:")).map((row) => ({ row: row.row, name: row.full_name, group: row.group, key: row.options?.[0]?.key?.startsWith("student:") ? row.options[0].key : null }));
+  for (const rep of repeats) {
+    const lead = Number(rep.chosen.slice(4));
+    if (!cards.some((card) => card.row === lead)) cards.push({ row: lead, name: rep.full_name, group: base.students_preview?.find((one) => one.name === rep.full_name)?.group ?? rep.group, key: null });
+  }
+  cards.sort((a, b) => a.row - b.row);
+  const n = cards.length;
+  const title = s1.situations[0].title.replace(/\d+/, String(n));
+  const out = clone(s1);
+  out.plan_token = hexOf(`written${base.plan_token}`, 64);
+  out.review = cards.map((card) => {
+    const row = clone(tmpl);
+    const key = card.key ?? `student:${uuidOf(`written-${card.row}`)}`;
+    Object.assign(row, { row: card.row, row_key: hexOf(`written-${card.row}`, 20), full_name: card.name, group: card.group, chosen: key, situation_title: title,
+      summary: `${card.name} · строка${" "}${card.row} — уже в группе, повторно не добавляем`, similar: [{ label: tmpl.similar[0].label, text: tmpl.similar[0].text.replace("7‑Б", card.group.replace("-", "‑")) }] });
+    row.options = [{ ...tmpl.options[0], key }, tmpl.options[1]];
+    return row;
+  });
+  out.situations = [{ ...clone(s1.situations[0]), count: n, title }];
+  const refused = (base.skipped ?? []).filter((one) => one.kind === "refused");
+  out.skipped = [...cards.map((card) => ({ ...clone(s1.skipped[0]), row: card.row, group: card.group, student: card.name })), ...refused].sort((a, b) => a.row - b.row);
+  out.issues = clone(base.issues ?? []);
+  out.counts = { ...base.counts, students_enrolled: 0, students_new: 0, students_pending: 0, students_existing: n, students_unchanged: n, students_skipped: refused.length, students_total: base.counts.students_total };
+  return out;
+}
+
 /** The sample `s2` with the long names of the real life (a student of 40+ signs, a group of 40+, a phone in the line of the file). */
 function longNames() {
   const out = load("preview_s2_matches");
@@ -365,4 +460,4 @@ function cardsList(n, { answeredFirst = 0 } = {}) {
   return out;
 }
 
-module.exports = { FUSE_BUSY, POOL_BUSY_WRITE, writeStand, exact, cardsList, WORDS, secondList, PLACEHOLDER_WORDS, uuidOf, wide, load, read, clone, reflect, align, formField, decisionsOf, counted, server, shortList, longNames, NAMES };
+module.exports = { inheritList, writtenFile, FUSE_BUSY, POOL_BUSY_WRITE, writeStand, exact, cardsList, WORDS, secondList, PLACEHOLDER_WORDS, uuidOf, wide, load, read, clone, reflect, align, formField, decisionsOf, counted, server, shortList, longNames, NAMES };

@@ -25,6 +25,30 @@ const RESULT = [
 ];
 const LABEL = [/^Это они$/, /^Это одни и те же$/, /^Новые ученики$/, /^Добавить всех (\d+)$/, /^Не добавлять никого$/];
 
+/** S-R 56.1 / 56.2 (LESSONS 262): every number in the words of a state is the number of the rows of that state: the situation's count, the number in its title, the caption of each action, the counters of the tiles. */
+function shape(name, state) {
+  for (const sit of state.situations ?? []) {
+    const rows = state.review.filter((row) => row.situation === sit.key);
+    assert.equal(sit.count, rows.length, `${name}: the count of «${sit.key}» is the number of its rows`);
+    const inTitle = /(\d+)/.exec(sit.title);
+    if (sit.key === "already_here") assert.equal(Number(inTitle[1]), rows.length, `${name}: «${sit.title}»`);
+    for (const row of rows) assert.equal(row.situation_title, sit.title, `${name}: row ${row.row} carries the title of its section`);
+    for (const a of sit.actions) {
+      const caption = /^Для (?:всех )?(\d+)(?: из (\d+))?/.exec(a.scope_text);
+      assert.ok(Number(caption[2] ?? caption[1]) <= Math.max(rows.length, 0) || /у кого выбрано/.test(a.scope_text), `${name}: «${a.scope_text}» is not more than the rows of the section`);
+      if (sit.key === "second_group") assert.equal(Number(caption[1]), rows.length, `${name}: the buttons of the second group cover all its rows`);
+      for (const text of [a.result_text, a.label]) for (const m of plain(text).matchAll(/\b(\d+)\b/g)) assert.ok(Number(m[1]) <= Object.keys(a.answers).length, `${name}: «${text}»`);
+    }
+  }
+  const c = state.counts;
+  assert.equal(c.students_pending, state.review.filter((row) => row.required).length, `${name}: «Нужен ответ» is the rows that wait`);
+  if (name.startsWith("written")) {
+    const already = state.review.filter((row) => row.situation === "already_here").length;
+    assert.deepEqual([c.students_enrolled, c.students_unchanged, c.students_skipped], [0, already, state.skipped.filter((one) => one.kind === "refused").length], `${name}: the tiles of a written file`);
+    assert.equal(state.review.length, already, `${name}: every card of the written file is «уже в группе»`);
+  }
+}
+
 /** The words of every action of a state; a text that is not a form of the server is reported with the state's name. */
 function misfits(name, state) {
   const bad = [];
@@ -52,6 +76,9 @@ test("46.2 every caption, label and result of the stand's lists is a form of the
   const addAll = second.state(same.answers).situations[0].actions[2];
   const wide = Q.wide();
   const some = wide.situations.find((one) => one.key === "similar").actions.find((a) => a.label === "Это они");
+  const inherit = Q.inheritList();
+  const answered14 = { 14: { who: null, second_group: inherit.before.review.find((r) => r.row === 14).second.options[0].key } };
+  const allNew = Object.fromEntries(inherit.before.review.filter((r) => r.situation === "similar").map((r) => [String(r.row), { who: "new", second_group: null }]));
   const states = {
     "s1": Q.load("preview_s1_repeat"), "s2": Q.load("preview_s2_matches"), "s3": Q.load("preview_s3_group_a"), "s4": Q.load("preview_s4_second_all"), "s5": Q.load("preview_s5_answered"),
     "s6": Q.load("preview_s6_default_changed"), "s7": Q.load("preview_s7_second_pending"), "s9": Q.load("preview_s9_lesson"),
@@ -59,7 +86,10 @@ test("46.2 every caption, label and result of the stand's lists is a form of the
     "short 18": Q.shortList(18).before, "short 18 answered": Q.shortList(18).after({ answers: { 21: { who: null, second_group: "skip" } } }),
     "second 4": second.before, "second 4 after «Это они»": second.state(same.answers), "second 4 after «Добавить всех»": second.state(addAll.answers),
     "second 21": Q.secondList(21).before, "second 11": Q.secondList(11).before,
+    "inherit 14": inherit.before, "inherit 14 answered": inherit.state(answered14), "inherit 14 left": inherit.state({ ...answered14, ...allNew }),
+    "written s5": Q.writtenFile(Q.load("preview_s5_answered")),
   };
+  for (const [name, state] of Object.entries(states)) shape(name, state);
   const bad = Object.entries(states).flatMap(([name, state]) => misfits(name, state));
   assert.deepEqual(bad, [], "the stand says what the server does not");
 });
@@ -115,7 +145,7 @@ test("55.8 the 503 of the stand are the words of the server (`auth-service-rp` s
 });
 
 test("55.1 the stand of a long write: while it is on a preview carries `import_running: true` over the plan of before the write; after its end the file is «уже в группе» (nothing to add); a second write during it is the 409 of the server", () => {
-  const stand = Q.writeStand(Q.load("preview_s5_answered"), Q.load("preview_s1_repeat"));
+  const stand = Q.writeStand(Q.load("preview_s5_answered"));
   const preview = { path: "/auth/org/import/preview", method: "POST", raw: "" };
   assert.notEqual(stand.answer(preview).json.import_running, true);
   stand.start();
@@ -129,4 +159,29 @@ test("55.1 the stand of a long write: while it is on a preview carries `import_r
   const done = stand.answer(preview).json;
   assert.notEqual(done.import_running, true);
   assert.equal(done.counts.students_enrolled, 0, "after the write: «уже в группе»");
+});
+
+test("56.2 the file after its write is made of the SAME file as before it: the sample s5 (4 to add, 3 in the groups, 1 skipped) -> 0 / 7 / 1, the rows of the section are those of the file, the repeat stays the skipped one", () => {
+  const before = Q.load("preview_s5_answered");
+  const after = Q.writtenFile(before);
+  assert.deepEqual([before.counts.students_enrolled, before.counts.students_unchanged, before.counts.students_skipped], [4, 3, 1]);
+  assert.deepEqual([after.counts.students_enrolled, after.counts.students_unchanged, after.counts.students_skipped], [0, 7, 1], "counted by hand: 3 + the 4 written, the repeat");
+  assert.deepEqual(after.review.map((r) => r.row), [2, 3, 4, 5, 6, 8, 9], "the cards of the file; row 7 is the repeat of row 6, not a card");
+  assert.equal(after.situations[0].title, "Уже в этой группе: 7 — повторно не добавляем");
+  assert.equal(after.counts.students_total, before.counts.students_total, "one file");
+  assert.notEqual(after.plan_token, before.plan_token, "the plan of a written file is another plan");
+  assert.deepEqual(after.skipped.filter((one) => one.kind === "refused").map((one) => one.row), [7]);
+});
+
+test("56.1 the stand of the leaving row: the section of 5 rows says 5, after the leading rows are new the section of 4 says 4 everywhere; the row of the second group is gone from `review` and from every map", () => {
+  const inherit = Q.inheritList();
+  const section = (state) => state.situations.find((one) => one.key === "second_group");
+  assert.equal(section(inherit.before).count, 5);
+  assert.deepEqual(section(inherit.before).actions.map((a) => [a.scope_text, a.label]), [["Для всех 5:", "Не добавлять никого"], ["Для всех 5:", "Добавить всех 5"]]);
+  const answers = { 14: { who: null, second_group: inherit.before.review.find((r) => r.row === 14).second.options[0].key }, 3: { who: "new", second_group: null } };
+  const left = inherit.state(answers);
+  assert.equal(left.review.some((r) => r.row === 14), false);
+  assert.deepEqual(section(left).actions.map((a) => [a.scope_text, a.label, a.result_text]), [["Для всех 4:", "Не добавлять никого", "Никого из 4 не добавляем в группы из файла"], ["Для всех 4:", "Добавить всех 4", "Добавим 4 учеников и в группы из файла. Оплата — за каждую группу отдельно"]]);
+  for (const a of section(left).actions) assert.equal(Object.keys(a.answers).includes("14"), false);
+  assert.equal(left.counts.students_total, inherit.before.counts.students_total - 1, "a row that left is no row of the file");
 });
