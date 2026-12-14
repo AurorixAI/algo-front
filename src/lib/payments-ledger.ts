@@ -579,11 +579,15 @@ export function buildRefundPayload(values: RefundFormValues, today?: string, exp
   return body;
 }
 
-/** «Останется аванс 100 000 сум» / «Аванс будет возвращён полностью». */
-export function refundPreviewText(values: RefundFormValues, refundable: number): string {
+/**
+ * «Останется аванс 100 000 сум» / «Аванс будет возвращён полностью».  The limit is `refundable` (what the server lets go), the rest is `advance − сумма` (ALGO-72 Б2: a pause can make `refundable` smaller than the advance,
+ * so «полностью» is said only when NOTHING of the advance stays).  Without `advance` (an older caller) the advance is the limit.
+ */
+export function refundPreviewText(values: RefundFormValues, refundable: number, advance: number = refundable): string {
   const amount = parseMoneyInput(values.amount);
   if (amount === null || amount < 1 || amount > refundable) return "";
-  return amount === refundable ? "Аванс будет возвращён полностью" : `Останется аванс ${formatMoney(refundable - amount)}`;
+  const rest = Math.max(0, advance - amount);
+  return rest === 0 ? "Аванс будет возвращён полностью" : `Останется аванс ${formatMoney(rest)}`;
 }
 
 // ── Statement ──────────────────────────────────────────────────────────────

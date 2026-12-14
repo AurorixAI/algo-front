@@ -743,7 +743,7 @@ function staleSheetLabel(sheet: PriceImpactSheet): string {
 }
 
 /** A7: the check of the saved payroll did not happen (`stale_payroll_sheets: null`) - NOT «no sheets»: the person is told to save again and to look at the sheets of the month. */
-export const STALE_UNKNOWN_TEXT = "Не удалось проверить, изменит ли это сохранённую зарплату. Сохраните ещё раз; если строка останется — проверьте ведомости месяца.";
+export const STALE_UNKNOWN_TEXT = "Не удалось проверить, изменит ли это сохранённую зарплату. После сохранения проверьте ведомости месяца.";
 
 /**
  * The warning about saved payroll sheets, or null when none is touched.  The owner gets the list, an administrator

@@ -399,6 +399,10 @@ export interface MembershipPaymentRow {
   /** The same sum in the normalised row (`normalizeRow` copies `unpaid` here): the screens that have always read `row.debt` keep working, nothing reads the server's name but `rowUnpaid`. */
   debt?: number;
   advance?: number;
+  /** ALGO-72 Б2: how much of the advance can be given back now (a pause on the first days moved the floor); the refund window reads THIS, not `advance`. */
+  refundable?: number;
+  /** The server's words under «Можно вернуть» (nothing / only a part can be returned); null when the numbers speak. */
+  refundable_text?: string | null;
   /** Money that covers a part of a day / lesson not bought completely. */
   partial_credit?: number;
   price_missing?: boolean;

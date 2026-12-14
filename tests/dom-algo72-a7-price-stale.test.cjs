@@ -12,7 +12,7 @@ require("./helpers/money1-env.cjs");
 const SHOTS = process.env.R1C_SHOTS || "";
 const TODAY = "2026-12-15";
 const OWNER = { role: "owner", org_role: "owner" };
-const UNKNOWN = "Не удалось проверить, изменит ли это сохранённую зарплату. Сохраните ещё раз; если строка останется — проверьте ведомости месяца.";
+const UNKNOWN = "Не удалось проверить, изменит ли это сохранённую зарплату. После сохранения проверьте ведомости месяца.";
 const SHEETS = [{ id: "sh1", month: "2026-11", teacher_id: "t1", teacher_name: "Эргашев К." }, { id: "sh2", month: "2026-12", teacher_id: "t2", teacher_name: "Каримова Д." }];
 const base = { students_following: 3, students_with_override: 0, stale_sheets: [], money: null, warnings: [], correction: null };
 const STATES = [

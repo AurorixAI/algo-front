@@ -90,7 +90,7 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
       root.render(<PauseDialog open membershipId="m-a" studentName="Каримов Фарход" groupName={props.groupName ?? "Алгебра"} active={props.active} onClose={() => log("close")} onChanged={(_row, text) => log(`changed:${text}`)} />);
       break;
     case "refund":
-      root.render(<RefundDialog row={{ membership_id: "m-a", group_id: "ga", group_name: props.groupName ?? "Алгебра", advance: 390000, debt: 0, is_active: false } as never} studentName="Каримов Фарход" onClose={() => log("close")} onDone={() => log("done")} />);
+      root.render(<RefundDialog row={{ membership_id: "m-a", group_id: "ga", group_name: props.groupName ?? "Алгебра", advance: 390000, debt: 0, is_active: false, ...(props.row ?? {}) } as never} studentName="Каримов Фарход" onClose={() => log("close")} onDone={() => log("done")} />);
       break;
     case "decisions":
       root.render(<div className="mx-auto max-w-[1100px] p-4"><IncomeDecisions period={periodOf("month", "2026-11-10")} authors={props.authors ?? []} paymentsBase="/owner/payments" studentProfileBasePath="/owner/students" /></div>);

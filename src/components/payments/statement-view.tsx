@@ -286,7 +286,7 @@ function StatementViewContent({ paymentsHref }: { paymentsHref: string }) {
           action: "Отменить прощение",
           // Money-1 V1: the debt the person SAW is checked by the server (a change in between is «Долг изменился: было …, сейчас …»)
           expected: statement?.summary.unpaid, expectedKind: "debt", emptyText: "Долга больше нет", onStale: changed,
-          run: async (reason, expected) => { const result = await orgApi.voidWriteoff(id, reason, expected); const note = studentToast(); showToast("Прощение отменено", note.tone, note.details); changed(); },
+          run: async (reason, expected, body) => { const result = await orgApi.voidWriteoff(id, reason, expected, body?.confirmDebts); const note = studentToast(); showToast("Прощение отменено", note.tone, note.details); changed(); },
         }),
       });
     }

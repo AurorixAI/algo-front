@@ -38,8 +38,11 @@ export function RefundDialog({
   /** The same intention was already written (the same key): the window closes, the caller reads the data again. */
   onDuplicate?: () => void;
 }) {
-  const [fresh, setFresh] = useState<number | null>(null);
-  const refundable = fresh ?? Math.max(0, Math.round(row?.advance ?? 0));
+  const [fresh, setFresh] = useState<{ refundable: number; advance: number | null } | null>(null);
+  // ALGO-72 Б2: the limit is `refundable` of the row (what the server lets go now); a row without it (an older server) is limited by the advance, as before
+  const advanceNow = fresh?.advance ?? Math.max(0, Math.round(row?.advance ?? 0));
+  const rowRefundable = Math.max(0, Math.round(row?.refundable ?? row?.advance ?? 0));
+  const refundable = fresh?.refundable ?? rowRefundable;
   const today = useMemo(() => formatBusinessDate(), [row?.membership_id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [values, setValues] = useState<RefundFormValues>({ amount: "", method: null, reason: "" });
   const [touched, setTouched] = useState(false);
@@ -49,7 +52,7 @@ export function RefundDialog({
 
   useEffect(() => {
     setFresh(null);
-    setValues({ amount: formatMoneyInput(Math.max(0, Math.round(row?.advance ?? 0))), method: null, reason: "" });
+    setValues({ amount: formatMoneyInput(Math.max(0, Math.round(row?.refundable ?? row?.advance ?? 0))), method: null, reason: "" });
     setTouched(false);
     setLowered(null);
   }, [row?.membership_id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -64,10 +67,11 @@ export function RefundDialog({
   const failure = payError(error);
   // Money-2 T8: the server said there is nothing to give back from this stay (the advance went to another group; its sentence names the group): the same press cannot succeed, the sentence stays alone
   const nothingHere = failure.kind === "refund_exceeds" && failure.refundable === 0;
+  const words = fresh === null && !change ? (row?.refundable_text?.trim() || null) : null;
   const blocker = problem ?? (change || nothingHere ? "" : null);
 
-  const continueWith = (next: number) => {
-    setFresh(next);
+  const continueWith = (next: number, advance: number | null) => {
+    setFresh({ refundable: next, advance });
     setError(null);
     // «Продолжить с N» puts N into the field - up or down (walk of stage, Д1): the button promised that sum
     const typed = parseMoneyInput(values.amount);
@@ -115,6 +119,9 @@ export function RefundDialog({
           Можно вернуть: <span className="font-semibold tabular-nums text-slate-900" data-testid="refund-refundable">{formatMoney(shown)}</span>
         </p>
 
+        {/* the words of the server about the part that cannot go back (refundable < advance): as they came, once; not over a number the 409 has already replaced */}
+        {words && <p data-testid="refund-words" className="text-xs text-slate-600">{words}</p>}
+
         <div>
           <label htmlFor="refund-amount" className={LABEL}>Сумма возврата</label>
           <div className="relative">
@@ -130,7 +137,7 @@ export function RefundDialog({
             />
             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">сум</span>
           </div>
-          <p aria-live="polite" className="mt-1 min-h-[1rem] text-xs text-slate-500">{lowered ?? refundPreviewText(values, shown)}</p>
+          <p aria-live="polite" className="mt-1 min-h-[1rem] text-xs text-slate-500">{lowered ?? refundPreviewText(values, shown, change ? failure.advance ?? advanceNow : advanceNow)}</p>
         </div>
 
         <div>
@@ -153,7 +160,7 @@ export function RefundDialog({
         />
 
         {change
-          ? <BalanceChangedNotice message={change.message} fresh={change.fresh} emptyText="Возвращать нечего" onContinue={() => continueWith(change.fresh)} onClose={onClose} />
+          ? <BalanceChangedNotice message={change.message} fresh={change.fresh} emptyText="Возвращать нечего" onContinue={() => continueWith(change.fresh, failure.advance)} onClose={onClose} />
           : failure.kind !== "reason_required" && <DialogError error={error} closed={closed} text={(cause) => payError(cause, "Не удалось оформить возврат").message} onReopened={() => setError(null)} />}
       </form>
     </Modal>

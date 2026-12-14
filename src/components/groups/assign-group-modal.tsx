@@ -24,6 +24,8 @@ import { pastBalancesOf } from "@/lib/past-balances";
 import { workspaceBases, workspaceOfPath } from "@/lib/ia-links";
 import { asOfOf, expectedCarriedOf, isBalanceChanged, leaveUndoOf, transferStaleText } from "@/lib/transfer-effects";
 import { Notice } from "@/components/ui/notice";
+import { ClosedMonthNotice } from "@/components/money/closed-month-notice";
+import { periodClosedOf, type PeriodClosedInfo } from "@/lib/closed-period";
 import { SOURCE_LABEL, SOURCE_PLACEHOLDER, SOURCE_WHY, sourcesFromError, transferSource, type SourceGroup } from "@/lib/transfer-source";
 import { splitTransferNotes } from "@/lib/payments";
 import { usePaymentsSummary } from "@/lib/payments-summary";
@@ -137,6 +139,8 @@ export function AssignGroupModal({
   const [assignmentStale, setAssignmentStale] = useState(false);
   // LEDGER-FREEZE Б3: a lesson that has begun is not marked - the probe of a transfer says it, the save refuses with the same words (409)
   const [refusedSave, setRefusedSave] = useState<LessonNotMarked | null>(null);
+  /** ALGO-72 U4: the write was refused by a closed month of a saved payroll sheet - the same plate (words of the server, «Открыть ведомость») as the probe shows. */
+  const [closedRefusal, setClosedRefusal] = useState<PeriodClosedInfo | null>(null);
   // LEDGER-FREEZE Б1: «Появится долг» of a 409 on an opening balance over a closed stay: the window shows the block, the next press sends the list
   const issuedGate = useIssuedGate(`${selectedGroupId ?? ""}|${studentId}`, null);
   const moneyAvailable = usePaymentsSummary((state) => state.available);
@@ -260,6 +264,7 @@ export function AssignGroupModal({
     }
     setAssigning(true);
     setAssignmentError(null);
+    setClosedRefusal(null);
     setBalanceChanged(false);
     try {
       const result = await orgApi.addStudentToGroup(selectedGroupId, studentId, {
@@ -302,6 +307,8 @@ export function AssignGroupModal({
       onClose();
     } catch (e: any) {
       if (issuedGate.take(e)) return;
+      const closed = periodClosedOf(e);
+      if (closed) { setClosedRefusal(closed); return; }
       const unmarked = lessonNotMarkedOfError(e);
       if (unmarked) { setRefusedSave(unmarked); return; }
       if (isBalanceChanged(e)) {
@@ -376,7 +383,7 @@ export function AssignGroupModal({
   const barRows = [{ id: studentId, name: studentName, amount: row?.amount ?? null, parts: row?.parts ?? [], lines: row?.lines ?? [] }];
   const bar = ready ? enrolBarOf(barRows) : null;
   const noPrice = moneyAvailable && selectedGroup !== null && selectedGroup.price_current === null;
-  const whyOff = source.needed && !source.id ? SOURCE_WHY : !transferAllowed ? "Кнопка включится, когда будет посчитано, что изменится" : !addAllowed && refusedWords === null ? effectsWhyOff(addPreview.preview) : payProblem;
+  const whyOff = source.needed && !source.id ? SOURCE_WHY : !transferAllowed ? (transferPreview.preview.status === "failed" && periodClosedOf(transferPreview.preview.error) ? effectsWhyOff(transferPreview.preview) : "Кнопка включится, когда будет посчитано, что изменится") : !addAllowed && refusedWords === null ? effectsWhyOff(addPreview.preview) : payProblem;
   // nobody pays at once because the day of the charge is ahead: the muted line says when it starts (the day is the server's `pay_from`)
   const payStart = ready ? payStartOf(ready.answer) : null;
   // PAY-TAILS Б2.5: the charge STARTS LATER (`upcoming` of the probe): the bar says «Начисление с 24 ноября», the forecast sum of the server and the lessons / the term under it
@@ -399,7 +406,7 @@ export function AssignGroupModal({
   const transferProbe = transferPreview.preview;
   const notMarked = isTransfer ? (refusedSave ?? (transferProbe.status === "ready" ? lessonNotMarkedOf((transferProbe.answer as { lessonNotMarked?: unknown } | null)?.lessonNotMarked) : transferProbe.status === "failed" ? lessonNotMarkedOfError(transferProbe.error) : null)) : null;
   const way = useOpenUnmarked(notMarked, onClose);
-  useEffect(() => { setRefusedSave(null); }, [selectedGroupId, open]);
+  useEffect(() => { setRefusedSave(null); setClosedRefusal(null); }, [selectedGroupId, open]);
   const buttonText = issuedGate.label(assigning ? (isTransfer ? "Переводим…" : "Зачисляем…") : isTransfer ? "Перевести" : selectedGroup ? enrolIntoLabel(selectedGroup.name, verb) : "Зачислить");
   const submitOff = !selectedGroupId || excluded.has(selectedGroupId) || assigning || !transferAllowed || payProblem !== null || (source.needed && !source.id) || counting || refusedWords !== null || !addAllowed;
   const notes = addPreview.preview.status === "ready" ? pastBalancesOf(addPreview.preview.answer) : [];
@@ -430,6 +437,7 @@ export function AssignGroupModal({
       footerClassName={isTransfer ? MODAL_ACTIONS_FOOTER_CLASS : "flex flex-col"}
       footer={(
         <>
+          {closedRefusal && <ClosedMonthNotice message={closedRefusal.message} canReopen={closedRefusal.canReopen === true} sheetId={closedRefusal.sheetId ?? null} className={isTransfer ? "" : "mx-5 mt-3 max-sm:mx-4"} />}
           {assignmentError && (
             <div role="alert" className={`${isTransfer ? "" : "mx-5 mt-3 max-sm:mx-4 "}flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium leading-relaxed text-rose-800`}>
               <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />

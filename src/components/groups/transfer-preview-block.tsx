@@ -13,6 +13,8 @@ import { effectsEmpty, effectsOfAnswer } from "@/lib/transfer-effects";
 import { othersOf, recalcOf } from "@/lib/paytails-contract";
 import { OtherGroupLines, RecalcLines } from "@/components/money/recalc-lines";
 import { isStaleRefusal, refusedInWords, REFRESH_LABEL } from "@/lib/money-preview";
+import { periodClosedOf } from "@/lib/closed-period";
+import { ClosedMonthNotice } from "@/components/money/closed-month-notice";
 
 /**
  * «Что изменится» before a transfer is confirmed (UX pack №15; the principle of the owner: the window shows only its own - the money OF THE STUDENT): the dry run of the same request
@@ -37,6 +39,9 @@ export function TransferPreviewBlock({ preview, onRetry, onRefresh, names, targe
     );
   }
   if (preview.status === "failed") {
+    // ALGO-72 U4: a closed month of a saved payroll sheet (409 `PERIOD_CLOSED`) is the same plate as in the windows of a price: the words of the server whole and «Открыть ведомость»; a repeat cannot change it
+    const closed = periodClosedOf(preview.error);
+    if (closed) return <div data-testid="transfer-preview" data-state="failed" className={className}><ClosedMonthNotice message={closed.message} canReopen={closed.canReopen === true} sheetId={closed.sheetId ?? null} /></div>;
     return (
       <section aria-label={EFFECTS_TITLE} data-testid="transfer-preview" data-state="failed" className={`${className} rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3`}>
         <h3 className="text-xs font-semibold text-slate-600">{EFFECTS_TITLE}</h3>

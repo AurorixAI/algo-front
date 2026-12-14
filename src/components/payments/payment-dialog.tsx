@@ -101,7 +101,7 @@ interface PaymentDialogProps {
 const NO_CALCULATION_TEXT = "Нет расчёта — посчитайте ещё раз";
 const CALCULATING_TEXT = "Считаем…";
 // the refusal of the server (a repeat cannot change it) stands ONCE, in the block of the calculation (LESSONS 145); the off button names the WAY OUT, not the refusal again (LESSONS 260)
-const REFUSED_WAY_OUT_TEXT = "Измените дату или сумму — с этими отказ повторится";
+const REFUSED_WAY_OUT_TEXT = "Чтобы внести оплату, измените данные выше";
 const CALC_RETRY_LABEL = "Посчитать ещё раз";
 const FIELD = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10";
 const LABEL = "mb-1 block text-xs font-semibold text-slate-600";

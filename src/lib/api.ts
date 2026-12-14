@@ -2003,8 +2003,8 @@ export const orgApi = {
     })
       .then((result) => ({ ...result, row: normalizeRow(result.row) })),
   /** `expectedDebt`: the debt the person SAW (Money-1 V1); another one now -> 409 `BALANCE_CHANGED`. */
-  voidWriteoff: (writeoffId: string, reason: string, expectedDebt?: number) =>
-    api<WriteoffVoided>(`/auth/org/writeoffs/${encodePathId(writeoffId)}/void`, { method: "POST", body: expectedDebt === undefined ? { reason } : { reason, expected_debt: expectedDebt } })
+  voidWriteoff: (writeoffId: string, reason: string, expectedDebt?: number, confirmDebts?: ConfirmDebt[]) =>
+    api<WriteoffVoided>(`/auth/org/writeoffs/${encodePathId(writeoffId)}/void`, { method: "POST", body: { reason, ...(expectedDebt === undefined ? {} : { expected_debt: expectedDebt }), ...(confirmDebts ? { confirmDebts } : {}) } })
       .then((result) => ({ ...result, row: normalizeRow(result.row) })),
   /** Gives an advance back (a record of a refund, the payment stays). */
   createRefund: (membershipId: string, data: RefundCreate, idempotencyKey?: string) =>
