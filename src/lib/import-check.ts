@@ -78,17 +78,20 @@ export const rowKeysOf = (review: ImportReviewRow[] | undefined): Record<string,
 
 /**
  * SPEC 51.1: an answer of the person is an answer to the row AS THE SERVER SHOWED IT.  When the server counts again (a recount, a look at the file after a cut line, a refusal of the write) the answers of the rows whose `row_key`
- * is not the one they were given at - or that are not in the list any more - are DROPPED: the answer «Новый ученик» is always a valid key, so it would survive a write of a neighbour (or the person's own write whose answer was lost)
+ * is not the one they were given at are DROPPED (and told to the person); 55.2: an answer of a row that is NOT in the list any more is dropped silently (`gone`): the answer «Новый ученик» is always a valid key, so it would survive a write of a neighbour (or the person's own write whose answer was lost)
  * and add the same student twice.  `answeredAt` = the keys of the list the answers were given on (the last list the screen took).
  */
-export function dropChanged(answers: ImportAnswers, answeredAt: Record<string, string>, review: ImportReviewRow[] | undefined): { answers: ImportAnswers; dropped: string[] } {
+export function dropChanged(answers: ImportAnswers, answeredAt: Record<string, string>, review: ImportReviewRow[] | undefined): { answers: ImportAnswers; dropped: string[]; gone: string[] } {
   const now = rowKeysOf(review);
   const kept: ImportAnswers = {};
   const dropped: string[] = [];
+  const gone: string[] = [];
   for (const [row, answer] of Object.entries(answers)) {
-    if (row in now && row in answeredAt && now[row] === answeredAt[row]) kept[row] = answer; else dropped.push(row);
+    if (!(row in now)) gone.push(row);                         // 55.2: the row left the list (the person's own answer made it no question): its answer goes, silently
+    else if (row in answeredAt && now[row] === answeredAt[row]) kept[row] = answer;
+    else dropped.push(row);                                     // the row is in both lists with another key (or the answer was never given on a list): a change of the centre
   }
-  return { answers: kept, dropped };
+  return { answers: kept, dropped, gone };
 }
 
 /** What the row shows as chosen: the answer just given, else what the server put (its answer or its default). */

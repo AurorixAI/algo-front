@@ -126,9 +126,10 @@ test("dropChanged (51.1): an answer stays only while the `row_key` of its row is
   };
   const out = C.dropChanged(answers, answeredAt, changed.review);
   assert.deepEqual(Object.keys(out.answers).map(Number).sort((a, b) => a - b), [r1.row, r4.row].sort((a, b) => a - b), "the unchanged rows stay as they are");
-  assert.deepEqual(out.dropped.map(Number).sort((a, b) => a - b), [r2.row, r3.row, 98].sort((a, b) => a - b), "changed key (the answer «new» too), changed key, row gone from the list");
+  assert.deepEqual(out.dropped.map(Number).sort((a, b) => a - b), [r2.row, r3.row].sort((a, b) => a - b), "changed key (the answer «new» too), changed key: the person is told (55.2)");
+  assert.deepEqual(out.gone.map(Number), [98], "55.2: a row gone from the list is `gone`: its answer goes silently");
   assert.deepEqual(C.dropChanged(answers, {}, changed.review).answers, {}, "no list the answers were given on: nothing is trusted");
-  assert.deepEqual(C.dropChanged({}, answeredAt, changed.review), { answers: {}, dropped: [] });
+  assert.deepEqual(C.dropChanged({}, answeredAt, changed.review), { answers: {}, dropped: [], gone: [] });
 });
 
 test("shownWho / shownSecond: the answer just given, else what the server put (its default too)", () => {

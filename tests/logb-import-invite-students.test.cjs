@@ -29,7 +29,7 @@ const St = require(path.join(root, "src/lib/student-status.ts"));
 const React = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
 const { ReviewStep, DoneStep } = require(path.join(root, "src/components/import/import-modal.tsx"));
-const { plain, norm } = require("./helpers/server-words.cjs");
+const { plain } = require("./helpers/server-words.cjs");
 const textOf = (html) => plain(html.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'"));
 const refusal = (status, body) => Object.assign(new Error(body.detail.message), { status, code: body.detail.code, detail: body.detail });
 
@@ -88,12 +88,21 @@ test("[O9.R3] the done screen: «Добавлено 2 из 7», the created grou
 });
 
 test("[O9.R4] the CSV of the report: BOM, semicolons, quotes escaped, the reason is the whole sentence of the server (`message`)", () => {
-  const csv = norm(R.importReportCsv(fixture("c3_preview_ok").skipped));
+  // 55.4э: the file is compared AS IT IS (no `norm`): the report holds plain «-» and plain spaces in every cell, whatever the words of the server carry
+  const csv = R.importReportCsv(fixture("c3_preview_ok").skipped);
+  assert.doesNotMatch(csv, /[\u2010\u2011\u2012\u00a0\u202f]/, "no non-breaking hyphen and no non-breaking space in the file");
   assert.ok(csv.startsWith("﻿Лист;Строка;Ученик;Группа;Причина\r\n"));
   assert.match(csv, /Ученики;2;Бобоев Али;9-А;В группе «9-А» нет мест: лимит 3, занято 3\r\n/);
   assert.match(csv, /Ученики;8;Каримова Лола;6-Д;Строка повторяется в файле\r\n/);
   assert.equal(R.importReportCsv([{ sheet: "Ученики", row: 9, code: "X", kind: "refused", reason: "r", message: 'Строка "с кавычкой"; и точка с запятой', student: "А", group: "Б" }]).split("\r\n")[1], 'Ученики;9;А;Б;"Строка ""с кавычкой""; и точка с запятой"');
   assert.equal(R.importReportCsv([]), "﻿Лист;Строка;Ученик;Группа;Причина\r\n");
+});
+
+test("[55.4э] the CSV of the report: the non-breaking hyphen (U+2011) of the server's words is «-», the non-breaking space is a plain space - in EVERY cell (student, group, reason), the file is read as it is", () => {
+  const NB = "\u2011", SP = "\u00a0";
+  const csv = R.importReportCsv([{ sheet: "Ученики", row: 5, code: "GROUP_FULL", kind: "refused", reason: "r", message: `В группе «7${NB}Б» нет мест, строка${SP}5`, student: `Иванов${SP}Иван`, group: `7${NB}Б` }]);
+  assert.equal(csv.split("\r\n")[1], "Ученики;5;Иванов Иван;7-Б;В группе «7-Б» нет мест, строка 5");
+  assert.doesNotMatch(csv, /[\u2010-\u2012\u00a0\u202f]/);
 });
 
 test("[O9.R4] a parallel import: «Импорт уже выполняется. Подождите минуту»", () => {

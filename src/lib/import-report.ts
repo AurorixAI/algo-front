@@ -140,6 +140,17 @@ export function importWarningText(line: ImportWarningLine): string {
 
 export const IMPORT_BUSY_TEXT = "Импорт уже выполняется. Подождите минуту";
 
+/**
+ * 55.8: the refusal of the write that says «nothing was written».  The server's fuse of overload (`src/core/overload.py`, `ConcurrencyFuse._refuse`) answers 503 `{"detail": BUSY_TEXT, "code": "server_busy"}` BEFORE the route runs.
+ * The pool of connections answers a WRITE with the same code but another sentence («Действие могло сохраниться…»): that one is NOT «nothing written» and goes the way of a cut line.  So: the code AND the sentence of the fuse.
+ */
+export const FUSE_BUSY_CODE = "server_busy";
+export const FUSE_BUSY_SENTENCE = "Сервер занят, повторите через несколько секунд";
+export const isNothingWrittenRefusal = (error: unknown): boolean => {
+  const e = error as { status?: unknown; code?: unknown; message?: unknown } | null | undefined;
+  return e?.status === 503 && e.code === FUSE_BUSY_CODE && typeof e.message === "string" && e.message.trim() === FUSE_BUSY_SENTENCE;
+};
+
 export function importErrorText(error: unknown, fallback: string): string {
   if (opsErrorCode(error) === "IMPORT_IN_PROGRESS") return IMPORT_BUSY_TEXT;
   return (error instanceof Error && error.message.trim()) || fallback;
@@ -151,9 +162,12 @@ export function issueText(issue: ImportIssueB): string {
   return `${where}: ${issue.message}`;
 }
 
+/** 55.4э: the words of the server carry a non-breaking hyphen (U+2011) and non-breaking spaces (a look on the screen); a FILE holds plain «-» and plain spaces (a search in Excel finds «7-Б»). */
+const plainCharacters = (text: string): string => text.replace(/[\u2010-\u2012]/g, "-").replace(/[\u00a0\u202f]/g, " ");
+
 function csvCell(value: unknown): string {
   // the student / group names come from the teacher's uploaded sheet: a «=HYPERLINK(...)» there must not run in Excel
-  const text = value === null || value === undefined ? "" : typeof value === "number" ? String(value) : neutralizeFormula(String(value));
+  const text = value === null || value === undefined ? "" : typeof value === "number" ? String(value) : neutralizeFormula(plainCharacters(String(value)));
   return /[";\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

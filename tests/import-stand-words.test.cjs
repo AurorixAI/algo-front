@@ -106,3 +106,27 @@ test("46.2 the counters follow the consents: «Будет добавлено» g
   const [s2, s5] = [Q.load("preview_s2_matches"), Q.load("preview_s5_answered")];
   assert.equal(s5.counts.students_enrolled - s2.counts.students_enrolled, s5.review.filter((r) => r.second?.chosen && r.second.chosen !== "skip").length, "the sample itself: one more to add per consent");
 });
+
+test("55.8 the 503 of the stand are the words of the server (`auth-service-rp` src/core/overload.py @019e40e: BUSY_CODE :38, BUSY_TEXT :39, BUSY_WRITE_TEXT :40, Retry-After 2 :36): the fuse says «nothing written», the pool says «may have been saved» with the same code", () => {
+  assert.deepEqual(Q.FUSE_BUSY, { status: 503, headers: { "Retry-After": "2" }, json: { detail: "Сервер занят, повторите через несколько секунд", code: "server_busy" } });
+  assert.equal(Q.POOL_BUSY_WRITE.json.code, "server_busy");
+  assert.equal(Q.POOL_BUSY_WRITE.json.detail, "Сервер занят. Действие могло сохраниться — обновите страницу и проверьте, прежде чем повторять");
+  assert.notEqual(Q.FUSE_BUSY.json.detail, Q.POOL_BUSY_WRITE.json.detail, "the screen tells the two apart by the sentence: the code is the same");
+});
+
+test("55.1 the stand of a long write: while it is on a preview carries `import_running: true` over the plan of before the write; after its end the file is «уже в группе» (nothing to add); a second write during it is the 409 of the server", () => {
+  const stand = Q.writeStand(Q.load("preview_s5_answered"), Q.load("preview_s1_repeat"));
+  const preview = { path: "/auth/org/import/preview", method: "POST", raw: "" };
+  assert.notEqual(stand.answer(preview).json.import_running, true);
+  stand.start();
+  const running = stand.answer(preview).json;
+  assert.equal(running.import_running, true);
+  assert.ok(running.counts.students_enrolled > 0, "the plan of before the write: the rows are not written yet");
+  const second = stand.answer({ path: "/auth/org/import/commit", method: "POST", raw: "" });
+  assert.equal(second.status, 409);
+  assert.equal(second.json.detail.code, "IMPORT_IN_PROGRESS");
+  stand.finish();
+  const done = stand.answer(preview).json;
+  assert.notEqual(done.import_running, true);
+  assert.equal(done.counts.students_enrolled, 0, "after the write: «уже в группе»");
+});

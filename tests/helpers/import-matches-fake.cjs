@@ -149,6 +149,42 @@ function server(base, { after, commit } = {}) {
   };
 }
 
+/**
+ * S-Q 55.1 / 55.7 / 55.8: the words of the two 503 of the server that look alike (`auth-service-rp` `src/core/overload.py` @019e40e):
+ *  - the FUSE (`ConcurrencyFuse._refuse`, :274-290) refuses a request BEFORE its route runs: nothing was written; body `{"detail": BUSY_TEXT, "code": "server_busy"}` + `Retry-After: 2` (BUSY_TEXT :39);
+ *  - the POOL (`pool_timeout_handler`, :345-357) answers a WRITE with the same code but `BUSY_WRITE_TEXT` (:40): «Действие могло сохраниться» - the write may have gone through.
+ * The import write is under the fuse (a middleware of the whole app; only the probes of the container are outside it).
+ */
+const FUSE_BUSY = { status: 503, headers: { "Retry-After": "2" }, json: { detail: "Сервер занят, повторите через несколько секунд", code: "server_busy" } };
+const POOL_BUSY_WRITE = { status: 503, headers: { "Retry-After": "2" }, json: { detail: "Сервер занят. Действие могло сохраниться — обновите страницу и проверьте, прежде чем повторять", code: "server_busy" } };
+
+/**
+ * S-Q 55.1: the server of a LONG write.  `phase`: `idle` (nothing is on) -> `running` (the write of the centre is on: a preview says `import_running: true` over the plan of before, another write is refused with the 409 of the server)
+ * -> `done` (the write ended: a preview is the file looked at after it, `done` = «уже в группе»).  The test moves the phases (`start`, `finish`); `commit(stand, request)` answers a write (null = the default: the server writes and says `ok`).
+ */
+function writeStand(base, done = load("preview_s1_repeat"), { commit } = {}) {
+  const before = server(base);
+  const after = server(done);
+  const stand = { phase: "idle", commits: 0, start() { stand.phase = "running"; }, finish() { stand.phase = "done"; } };
+  stand.answer = (request) => {
+    if (request.path === "/auth/org/import/commit") {
+      stand.commits += 1;
+      const own = commit ? commit(stand, request) : null;
+      if (own) return own;
+      if (stand.phase === "running") return { status: 409, json: { detail: read("x_import_in_progress").body.detail } };
+      const state = stand.phase === "done" ? done : base;
+      return { json: { ...clone(state), ok: true, credentials: [], created_groups: [], issues: [] } };
+    }
+    if (request.path === "/auth/org/import/preview") {
+      if (stand.phase === "done") return after(request);
+      const out = before(request);
+      return stand.phase === "running" ? { json: { ...out.json, import_running: true } } : out;
+    }
+    return null;
+  };
+  return stand;
+}
+
 /** The words of the server for a count (`import_review_texts.py` of the server, the `result_text` of its actions): the samples show them for 1-2 rows, the stand needs them for N. */
 const accusative = (n, one, many) => (n % 10 === 1 && n % 100 !== 11 ? one : many);
 const WORDS = {
@@ -329,4 +365,4 @@ function cardsList(n, { answeredFirst = 0 } = {}) {
   return out;
 }
 
-module.exports = { exact, cardsList, WORDS, secondList, PLACEHOLDER_WORDS, uuidOf, wide, load, read, clone, reflect, align, formField, decisionsOf, counted, server, shortList, longNames, NAMES };
+module.exports = { FUSE_BUSY, POOL_BUSY_WRITE, writeStand, exact, cardsList, WORDS, secondList, PLACEHOLDER_WORDS, uuidOf, wide, load, read, clone, reflect, align, formField, decisionsOf, counted, server, shortList, longNames, NAMES };

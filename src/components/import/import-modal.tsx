@@ -36,6 +36,7 @@ import {
   importReportCsv,
   importWarningLines,
   importWarningText,
+  isNothingWrittenRefusal,
   issueText,
   nothingToWrite,
   type ImportReasonGroup,
@@ -64,12 +65,16 @@ export const WRITE_RECHECK = "Проверить";
 export const WRITE_LOST_CHECKED = "Связь прервалась во время записи. Файл проверен заново — ниже то, что ещё не записано.";
 export const WRITE_LOST_DONE = "Связь прервалась во время записи. Файл проверен заново — всё уже записано.";
 export const WRITE_CLOSE = "Закрыть";
+/** SPEC 55.7: after a 409 / «запись ещё идёт» the person looked at the file again and nothing is left: the same rule as after a cut line, with its own words (no line was cut). */
+export const WRITE_DONE_AFTER_WAIT = "Запись закончилась. Файл проверен заново — всё уже записано.";
+/** SPEC 55.8: the fuse of the server refused the write before it began (nothing is written): the screen's own words, no look at the file. */
+export const WRITE_OVERLOAD = "Сервер занят — ничего не записано. Повторите через несколько секунд.";
 /** SPEC 51.1: the screen's own words when the plan changed between two answers of the server and the server has none of its own (a refusal of the write carries its words). */
 export const PLAN_CHANGED = "Данные в центре изменились, пока окно было открыто. Проверьте ответы.";
 /** Why «Подтвердить импорт» waits: after a 409 until the file is looked at again (SPEC 46.4).  When everything is written already (48.3) there is no such button: the footer's main button is «Закрыть». */
 export const COMMIT_WAITS_RECHECK = "Сначала проверьте файл ещё раз — нажмите «Проверить»";
 /** The notice over the list about the write that got no clear answer (SPEC 45.2, 46.4): the same place as «данные изменились». */
-export type CommitLine = { kind: "lost" | "lost-checked" | "lost-done" | "busy"; text: string };
+export type CommitLine = { kind: "lost" | "lost-checked" | "lost-done" | "busy" | "overload"; text: string };
 /** The question before the window closes with answers that are not written (SPEC 22.2): the common confirmation of the product (`askConfirm`, drawn by `ConfirmHost`). */
 const CLOSE_WITH_ANSWERS = { title: "Закрыть без записи?", message: "Ответы на вопросы не сохранятся", confirmLabel: "Закрыть", cancelLabel: "Остаться" };
 export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
@@ -106,13 +111,20 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const answersNow = useRef<ImportAnswers>({});
   const answeredAt = useRef<Record<string, string>>({});
   const tokenNow = useRef<string | undefined>(undefined);
+  /** SPEC 55.7 / 55.8: since the last press of the write - did the person give an answer to a row that was NOT asked again (`reopened`: the rows whose answer a look at the file dropped)?  Then «всё уже записано» is not said. */
+  const sinceWrite = useRef<{ touched: boolean; reopened: Set<string> }>({ touched: false, reopened: new Set() });
+  const touch = (rows: string[]) => { if (rows.some((row) => !sinceWrite.current.reopened.has(row))) sinceWrite.current.touched = true; };
+  /** «Everything is written already»: a look at the file again (not running, nothing dropped, nothing left, no answer of the person to a row that stayed) - the counts are the server's. */
+  const writtenAlready = (res: { ok: boolean; counts: ImportCounts; import_running?: boolean }, dropped: boolean) =>
+    res.ok && res.import_running !== true && !dropped && !sinceWrite.current.touched && nothingToWrite(res.counts);
   const check = useImportCheck((res, snapshot) => {
     const taken = adopt(res, "preview", snapshot.answers);
     if (taken.refusal) setChangedLine(taken.refusal.message);
     else if (taken.changed) setChangedLine((line) => line ?? PLAN_CHANGED);
+    if (res.import_running) setCommitLine(null);       // 55.1: «идёт запись» is the main word: the preview's own line takes the place of any line of a cut write
     if (taken.dropped) recount(0, { planToken: res.plan_token, answers: taken.kept });
     // a write that got no answer: the file looked at again again - when the new count finds nothing left, everything is written
-    else if (commitLineKind.current === "lost-checked" && res.ok && nothingToWrite(res.counts)) { setCommitLine({ kind: "lost-done", text: WRITE_LOST_DONE }); setChangedLine(null); }
+    else if (commitLineKind.current === "lost-checked" && writtenAlready(res, false)) { setCommitLine({ kind: "lost-done", text: WRITE_LOST_DONE }); setChangedLine(null); }
   });
   const closing = useRef(false);
   // On a phone the step takes the whole screen: a new error is scrolled into view so the footer never hides it (R3 #8)
@@ -124,7 +136,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       setStep("upload"); setFile(null); setBusy(false); setError(null);
       setPreview(null); setResult(null); setDragging(false); setRecheck(false);
       setAnswers({}); setEditing(new Set()); setCounted({}); setHoldOpen(false); setApplied(null); setChangedLine(null); setCommitLine(null); setJump(null);
-      answeredAt.current = {}; tokenNow.current = undefined;
+      answeredAt.current = {}; tokenNow.current = undefined; sinceWrite.current = { touched: false, reopened: new Set() };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the window resets when it opens
   }, [open]);
@@ -138,7 +150,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   /** Why «Подтвердить импорт» waits besides the answers: after a 409 until the file is looked at again (46.4); the file looked at again has nothing left to write (45.2). */
   // 51.2: the preview itself says a write of the centre is on - the same notice and the same wait as after a 409
   const runningLine: CommitLine | null = preview?.import_running ? { kind: "busy", text: WRITE_BUSY } : null;
-  const shownLine = commitLine ?? runningLine;
+  // 55.1: «идёт запись» (the server says so) is the main word over every line of a write that got no clear answer
+  const shownLine = runningLine ?? commitLine;
   const commitReason = shownLine?.kind === "busy" ? COMMIT_WAITS_RECHECK : null;
   /** 48.3: the file looked at again has nothing left to write - the way out is «Закрыть», there is nothing to confirm. */
   const allWritten = commitLine?.kind === "lost-done";
@@ -167,7 +180,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const resetAnswers = () => {
     check.stop();
     setPreview(null); setAnswers({}); setEditing(new Set()); setCounted({}); setHoldOpen(false); setApplied(null); setChangedLine(null); setCommitLine(null); setJump(null);
-    answeredAt.current = {}; tokenNow.current = undefined;
+    answeredAt.current = {}; tokenNow.current = undefined; sinceWrite.current = { touched: false, reopened: new Set() };
   };
 
   const pickFile = (f: File | null) => {
@@ -196,11 +209,14 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
    */
   const adopt = (res: ImportPreviewResult | ImportCommitResult, from: "preview" | "commit", countedFor: ImportAnswers) => {
     const refusal = questionsRefusal(res.issues);
-    const { answers: kept, dropped } = res.review ? dropChanged(answersNow.current, answeredAt.current, res.review) : { answers: answersNow.current, dropped: [] as string[] };
-    const changed = dropped.length > 0 || (tokenNow.current !== undefined && res.plan_token !== undefined && res.plan_token !== tokenNow.current);
+    const { answers: kept, dropped, gone } = res.review ? dropChanged(answersNow.current, answeredAt.current, res.review) : { answers: answersNow.current, dropped: [] as string[], gone: [] as string[] };
+    // 55.2: a row that left the list is silent; the notice only for a row that stays with another `row_key`, or for another token of the plan.  55.1: while a write of the centre is on, the plan moves by that write - no notice
+    const running = (res as { import_running?: boolean }).import_running === true;
+    const changed = !running && (dropped.length > 0 || (tokenNow.current !== undefined && res.plan_token !== undefined && res.plan_token !== tokenNow.current));
+    for (const row of [...dropped, ...gone]) sinceWrite.current.reopened.add(row);
     if (res.review) answeredAt.current = rowKeysOf(res.review);
     if (res.plan_token !== undefined) tokenNow.current = res.plan_token;
-    if (dropped.length > 0) { answersNow.current = kept; setAnswers(kept); }
+    if (dropped.length > 0 || gone.length > 0) { answersNow.current = kept; setAnswers(kept); }
     if (changed) { setApplied(null); setEditing(new Set()); setHoldOpen(true); }
     setCounted(countedFor);
     if (!refusal) {
@@ -228,6 +244,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   /** An answer of the person to a row: it replaces the old one, the rest of the list waits for the count of the server. */
   const answerRow = (row: number, part: { who?: string | null; second_group?: string | null }) => {
     const next = putAnswer(answers, row, part);
+    touch([String(row)]);
     setAnswers(next);
     setEditing((e) => { const n = new Set(e); n.delete(row); return n; });
     setApplied(null);
@@ -241,6 +258,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   /** «Для всех N»: the ready map of the server goes in as it is; the former answers of those rows wait behind «Отменить». */
   const applyGroupAction = (group: ImportGroup, action: ImportSituationAction) => {
     const done = applyAction(answers, action, stale);
+    touch(Object.keys(done.former));
     setAnswers(done.answers);
     setApplied({ situation: group.key, label: action.label, former: done.former, resultText: action.result_text || undefined });
     setChangedLine(null);
@@ -249,6 +267,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const undoGroupAction = () => {
     if (!applied) return;
     const back = undoAction(answers, applied.former);
+    touch(Object.keys(applied.former));
     setAnswers(back);
     setApplied(null);
     recount(COUNT_DELAY_MS, { answers: back });
@@ -289,6 +308,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     if (!file || !preview) return;
     check.stop();
     setBusy(true); setWriting(true); setError(null); setHoldOpen(false); setCommitLine(null);
+    sinceWrite.current = { touched: false, reopened: new Set() };
     try {
       const res = await orgApi.importCommit(file, buildDecisions(preview.plan_token, answers));
       if (res.ok) {
@@ -317,6 +337,9 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       if (opsErrorCode(e) === "IMPORT_IN_PROGRESS" || status === 409) {
         // SPEC 44.2: another write of the centre is on its way: the server's words as they are, and the way on - to look at the file again
         setCommitLine({ kind: "busy", text: (e instanceof Error && e.message.trim()) || WRITE_BUSY });
+      } else if (isNothingWrittenRefusal(e)) {
+        // SPEC 55.8: the fuse of the server refused the write before it began: nothing is written - no look at the file, no «запись могла пройти»; the button works at once
+        setCommitLine({ kind: "overload", text: WRITE_OVERLOAD });
       } else if (typeof status === "number" && (status === 0 || status === 408 || status >= 500)) {
         // SPEC 44.2: no answer to the write (a cut line, a time-out, a 5xx): it may have gone through - the file is looked at again at once (it shows «уже в группе» for what was written)
         setCommitLine({ kind: "lost", text: WRITE_LOST });
@@ -325,8 +348,11 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
         const again = await runPreview();
         // SPEC 45.2: the second state of the line - the file is looked at again; nothing left to add = everything is written (the counts are the server's)
         // 51.1 / 51.2: «всё уже записано» only when nothing waits for an answer and no answer of ours was dropped (then the count that follows tells)
-        if (again?.ok) {
-          const done = !again.dropped && nothingToWrite(again.counts);
+        if (again?.ok && again.import_running) {
+          // 55.1: the write of the centre is still on (the cut was the proxy's): «Запись ещё идёт…» with «Проверить» is the whole word; the plan moved by our own write is no news
+          setCommitLine(null); setChangedLine(null);
+        } else if (again?.ok) {
+          const done = writtenAlready(again, again.dropped);
           setCommitLine(done ? { kind: "lost-done", text: WRITE_LOST_DONE } : { kind: "lost-checked", text: WRITE_LOST_CHECKED });
           // everything is written: the centre changed by our own write - no «данные изменились» next to «всё уже записано»
           if (done) setChangedLine(null);
@@ -340,6 +366,15 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       setWriting(false);
       setBusy(false);
     }
+  };
+
+  /** «Проверить» after a 409 / «запись ещё идёт»: the file is looked at again; the write has ended and nothing is left = the same «всё уже записано» as after a cut line (55.7). */
+  const recheckAfterWait = async () => {
+    setCommitLine(null);
+    const again = await runPreview();
+    if (!again) return;
+    if (again.import_running) { setChangedLine(null); return; }
+    if (writtenAlready(again, again.dropped)) { setCommitLine({ kind: "lost-done", text: WRITE_DONE_AFTER_WAIT }); setChangedLine(null); }
   };
 
   return (
@@ -434,7 +469,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             <ReviewStep
               preview={preview}
               recheck={recheck}
-              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, changedLine, locked: busy, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry, commitLine: shownLine, onRecheck: () => { setCommitLine(null); void runPreview(); } }}
+              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, changedLine, locked: busy, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry, commitLine: shownLine, onRecheck: recheckAfterWait }}
             />
           )}
           {step === "done" && result && (
@@ -696,7 +731,7 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
         <Notice
           variant="info"
           compact
-          testId={ui.commitLine.kind === "busy" ? "import-commit-busy" : "import-commit-lost"}
+          testId={ui.commitLine.kind === "busy" ? "import-commit-busy" : ui.commitLine.kind === "overload" ? "import-commit-overload" : "import-commit-lost"}
           role="status"
           action={ui.commitLine.kind === "busy" ? <Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" disabled={ui.locked} onClick={ui.onRecheck}>{WRITE_RECHECK}</Button> : undefined}
         >
