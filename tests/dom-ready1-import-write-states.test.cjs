@@ -14,7 +14,8 @@ const BUSY = '[aria-busy="true"]';
 const COMMIT = "Подтвердить импорт";
 const WRITE_BUSY = "Запись ещё идёт. Подождите и проверьте файл ещё раз";
 const REASON = "Сначала проверьте файл ещё раз — нажмите «Проверить»";
-const DONE_AFTER_WAIT = "Запись закончилась. Файл проверен заново — всё уже записано.";
+// S-X3 (70.2.2): the file of `base()` has ONE skipped row (a refusal of the server), so after its write nothing is left to add but it is not «всё уже записано»: the words of the skipped rows.  The words «всё уже записано» (no row skipped) are tested in dom-ready1-import-sx3.test.cjs
+const DONE_AFTER_WAIT = "Больше добавлять нечего. Не добавлено: 1 — причины ниже";
 const OVERLOAD = "Сервер занят — ничего не записано. Повторите через несколько секунд.";
 const LOST_CHECKED = "Связь прервалась во время записи. Файл проверен заново — ниже то, что ещё не записано.";
 const PLAN_CHANGED = "Данные в центре изменились, пока окно было открыто. Проверьте ответы.";
@@ -79,7 +80,7 @@ async function changeRow3(page) {
 }
 
 for (const width of [1280, 375]) {
-  test(`(${width}) 55.1 A: the write is cut while it is still on - «Запись ещё идёт…» with «Проверить», the write is closed with the reason; no «Файл проверен заново», no «данные изменились»; when the write ends, «Проверить» says «всё уже записано»`, async () => {
+  test(`(${width}) 55.1 A: the write is cut while it is still on - «Запись ещё идёт…» with «Проверить», the write is closed with the reason; no «Файл проверен заново», no «данные изменились»; when the write ends, «Проверить» says «больше добавлять нечего» (1 не добавлено)`, async () => {
     const stand = Q.writeStand(base(), undefined, { commit: cut });
     const { page, calls } = await open(stand.answer, { width });
     assert.deepEqual(await counters(page), BEFORE_WRITE, "the file before its write");
@@ -98,7 +99,7 @@ for (const width of [1280, 375]) {
     await page.waitForFunction((words) => document.querySelector('[data-testid="import-commit-lost"]')?.textContent.trim() === words, DONE_AFTER_WAIT);
     assert.deepEqual(await counters(page), AFTER_WRITE, "the SAME file after its write: nothing to add, the written ones are in the groups");
     assert.equal(await commitButton(page).count(), 0, "everything is written: no «Подтвердить импорт»");
-    assert.equal(await page.getByRole("button", { name: "Закрыть — файл записан", exact: true }).count(), 1, "the way out is «Закрыть»");
+    assert.equal(await page.getByRole("button", { name: "Закрыть", exact: true }).filter({ hasText: "Закрыть" }).count(), 1, "the way out is «Закрыть»");
     assert.equal(await changed(page).count(), 0);
     assert.equal(await page.locator('[data-testid="import-commit-reason"]').count(), 0);
     await shot(page, "commit-cut-then-all-written", width);
@@ -121,7 +122,7 @@ test("55.1 A2: the rows of the recount after the cut line are NOT the plan of th
 });
 
 for (const width of [1280, 375]) {
-  test(`(${width}) 55.7 B: 409 «import in progress» -> the write ends -> «Проверить»: the same rule as after a cut line - «всё уже записано» (not «Будет добавлено 0» without words)`, async () => {
+  test(`(${width}) 55.7 B: 409 «import in progress» -> the write ends -> «Проверить»: the same rule as after a cut line - «больше добавлять нечего» (1 не добавлено) (not «Будет добавлено 0» without words)`, async () => {
     const stand = Q.writeStand(base(), undefined, { commit: (st) => { st.start(); return { status: 409, json: { detail: Q.read("x_import_in_progress").body.detail } }; } });
     const { page } = await open(stand.answer, { width });
     assert.deepEqual(await counters(page), BEFORE_WRITE, "the file before its write");
@@ -132,13 +133,13 @@ for (const width of [1280, 375]) {
     await page.waitForFunction((words) => document.querySelector('[data-testid="import-commit-lost"]')?.textContent.trim() === words, DONE_AFTER_WAIT);
     assert.deepEqual(await counters(page), AFTER_WRITE, "the SAME file after its write");
     assert.equal(await commitButton(page).count(), 0);
-    assert.equal(await page.getByRole("button", { name: "Закрыть — файл записан", exact: true }).count(), 1);
+    assert.equal(await page.getByRole("button", { name: "Закрыть", exact: true }).filter({ hasText: "Закрыть" }).count(), 1);
     assert.equal(await changed(page).count(), 0);
     await shot(page, "commit-409-then-all-written", width);
   });
 }
 
-test("55.7 C: the window opened while a write of the centre was on (the preview says `import_running`): the write ends, «Проверить» says «всё уже записано»", async () => {
+test("55.7 C: the window opened while a write of the centre was on (the preview says `import_running`): the write ends, «Проверить» says «больше добавлять нечего» (1 не добавлено)", async () => {
   const stand = Q.writeStand(base());
   stand.start();
   const { page } = await open(stand.answer);

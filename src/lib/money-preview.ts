@@ -73,10 +73,11 @@ const REFUSED_IN_WORDS = new Set(["PAYMENT_EXCEEDS_DEBT", "BACKDATE_OWNER_ONLY",
 const REFUSED_STALE = new Set(["PAYMENT_RESTORE_SUPERSEDED", "TRANSFER_SOURCE_GONE"]);
 export const REFRESH_LABEL = "Обновить";
 /**
- * S-W W6: the refusals of the calculation of a payment that depend on what the person TYPED (the server, `PaymentService.preview` @a0683cf: `AMOUNT_RANGE` - the sum, :1524; `PAID_ON_RANGE` - the date, :1530;
- * `BACKDATE_OWNER_ONLY` - the date of a record older than the days an administrator may enter, :1537): changing the sum or the date is the way out.  Any other refusal (no right to money, ...) names no way out of the window.
+ * S-W W6 / S-X3 70.2.4: the refusal of the calculation of a payment that depends on what the person TYPED: `BACKDATE_OWNER_ONLY` - the date of a record older than the days an administrator may enter (`PaymentService.preview`):
+ * changing the date is the way out.  The sum and the date out of range (`AMOUNT_RANGE`, `PAID_ON_RANGE`) are checked by the window before it asks, and they are not refusals «in words» (`REFUSED_IN_WORDS`): the code never reaches here.
+ * Any other refusal (no right to money, ...) names no way out of the window.
  */
-const REFUSED_BY_ENTERED_DATA = new Set(["AMOUNT_RANGE", "PAID_ON_RANGE", "BACKDATE_OWNER_ONLY"]);
+const REFUSED_BY_ENTERED_DATA = new Set(["BACKDATE_OWNER_ONLY"]);
 export const refusalDependsOnEnteredData = (code: string | null | undefined): boolean => typeof code === "string" && REFUSED_BY_ENTERED_DATA.has(code);
 export const refusalCodeOf = (error: unknown): string | null => {
   const code = (error as { code?: unknown; detail?: { code?: unknown } } | null | undefined);

@@ -37,6 +37,8 @@ import {
   importWarningLines,
   importWarningText,
   issueText,
+  notAddedWords,
+  nothingToAdd,
   nothingToWrite,
   type ImportReasonGroup,
 } from "@/lib/import-report";
@@ -76,7 +78,19 @@ export const changedWords = (rows: readonly number[]): string => (rows.length > 
 /** Why «Подтвердить импорт» waits: after a 409 until the file is looked at again (SPEC 46.4).  When everything is written already (48.3) there is no such button: the footer's main button is «Закрыть». */
 export const COMMIT_WAITS_RECHECK = "Сначала проверьте файл ещё раз — нажмите «Проверить»";
 /** The notice over the list about the write that got no clear answer (SPEC 45.2, 46.4): the same place as «данные изменились». */
-export type CommitLine = { kind: "lost" | "lost-checked" | "lost-done" | "busy" | "overload"; text: string };
+export type CommitLine = { kind: "lost" | "lost-checked" | "lost-done" | "busy" | "overload"; text: string; /** SPEC 70.2.2: «lost-done» with rows skipped: nothing to add, but not «всё записано» (the number of the rows). */ skipped?: number };
+/** SPEC 70.2.1: the file could not be read at the choice (it was changed or removed on the disk): nothing is chosen. */
+export const FILE_UNREADABLE = "Не удалось прочитать файл. Выберите его ещё раз";
+/** SPEC 70.2.1: under the name of the file on the first step. */
+export const FILE_FIXED_HINT = "Исправили файл? Выберите его ещё раз";
+/** The same bytes: the answers of the person stay (SPEC 70.2.1). */
+const sameBytes = (a: ArrayBuffer | null, b: ArrayBuffer): boolean => {
+  if (!a || a.byteLength !== b.byteLength) return false;
+  const left = new Uint8Array(a);
+  const right = new Uint8Array(b);
+  for (let i = 0; i < left.length; i += 1) if (left[i] !== right[i]) return false;
+  return true;
+};
 /** The question before the window closes with answers that are not written (SPEC 22.2): the common confirmation of the product (`askConfirm`, drawn by `ConfirmHost`). */
 const CLOSE_WITH_ANSWERS = { title: "Закрыть без записи?", message: "Ответы на вопросы не сохранятся", confirmLabel: "Закрыть", cancelLabel: "Остаться" };
 export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
@@ -94,6 +108,11 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   /** SPEC 62.6: the limit of rows per sheet, said on the first step before a file is chosen (the server's number; null = the server did not say: no hint). */
   const [maxRows, setMaxRows] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  /** SPEC 70.2.1: the bytes of the chosen file as they were READ at the choice (the file is sent from memory: the person may change it on the disk meanwhile) and the number of the last choice (a slow read of an older one is dropped). */
+  const fileBytes = useRef<ArrayBuffer | null>(null);
+  const pickTicket = useRef(0);
+  /** SPEC 70.2.3: the write of THIS window was cut: the plan that moved after it is the person's own doing, not news (until a look at the file after it ends). */
+  const ownWrite = useRef(false);
   const errorRef = useRef<HTMLDivElement>(null);
   // ALGO-80 step 5: the answers of the person by row (the server counts the plan again with them), the rows opened by «Изменить»,
   // and the answers the shown plan was counted for (SPEC 39.2: a row whose answer is another is «being checked»: no words of the server under it)
@@ -126,15 +145,15 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
    */
   const concludeWritten = (res: { ok: boolean; counts: ImportCounts; import_running?: boolean }, taken: { waiting: boolean; dropped: boolean }, words: string): boolean => {
     if (!(writeSeen.current || taken.dropped)) return false;
-    if (!res.ok || res.import_running === true || taken.waiting || sinceWrite.current.touched || !nothingToWrite(res.counts)) return false;
-    setCommitLine({ kind: "lost-done", text: words });
+    if (!res.ok || res.import_running === true || taken.waiting || sinceWrite.current.touched || !nothingToAdd(res.counts)) return false;
+    // SPEC 70.2.2: «всё уже записано» only when no row was skipped; else one sentence with the same number as the counter
+    setCommitLine(nothingToWrite(res.counts) ? { kind: "lost-done", text: words } : { kind: "lost-done", text: notAddedWords(res.counts.students_skipped), skipped: res.counts.students_skipped });
     setChangedLine(null);
     return true;
   };
   const check = useImportCheck((res, snapshot) => {
     const taken = adopt(res, "preview", snapshot.answers);
-    if (taken.refusal) setChangedLine(taken.refusal.message);
-    else if (taken.changed) setChangedLine((line) => line ?? changedWords(taken.noticed));
+    if (taken.changed) setChangedLine((line) => line ?? changedWords(taken.noticed));
     if (res.import_running) setCommitLine(null);       // 55.1: «идёт запись» is the main word: the preview's own line takes the place of any line of a cut write
     // a write that got no answer or another person's write: the file counted again - when the count finds nothing left, everything is written (63.1); else the answers the server took off are counted again without them
     const written = concludeWritten(res, taken, commitLineKind.current === "lost-checked" ? WRITE_LOST_DONE : WRITE_DONE_AFTER_WAIT);
@@ -158,6 +177,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       setPreview(null); setResult(null); setDragging(false); setRecheck(false);
       setAnswers({}); setEditing(new Set()); setCounted({}); setHoldOpen(false); setApplied(null); setChangedLine(null); setCommitLine(null); setJump(null);
       tokenNow.current = undefined; sinceWrite.current = { touched: false, reopened: new Set() }; writeSeen.current = false;
+      fileBytes.current = null; pickTicket.current += 1; ownWrite.current = false;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the window resets when it opens
   }, [open]);
@@ -205,22 +225,41 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const resetAnswers = () => {
     check.stop();
     setPreview(null); setAnswers({}); setEditing(new Set()); setCounted({}); setHoldOpen(false); setApplied(null); setChangedLine(null); setCommitLine(null); setJump(null);
-    tokenNow.current = undefined; sinceWrite.current = { touched: false, reopened: new Set() }; writeSeen.current = false;
+    tokenNow.current = undefined; sinceWrite.current = { touched: false, reopened: new Set() }; writeSeen.current = false; ownWrite.current = false;
   };
 
-  const pickFile = (f: File | null) => {
+  /**
+   * SPEC 70.2.1: the field forgets its value after EVERY choice (the same path chosen again fires `change`); the file is READ into memory at the choice and only the read bytes are sent (a file changed on the disk after the choice
+   * is not «нет связи»); a file that can not be read is said so and nothing is chosen.  A second choice compares the CONTENT: the same bytes - the answers stay, other bytes - another plan, the answers begin again.
+   */
+  const pickFile = async (f: File | null) => {
+    if (inputRef.current) inputRef.current.value = "";
     if (!f) return;
     if (!f.name.toLowerCase().endsWith(".xlsx")) {
       setError("Нужен файл .xlsx (Excel). Скачайте наш шаблон.");
       return;
     }
+    const ticket = ++pickTicket.current;
+    let bytes: ArrayBuffer;
+    try {
+      bytes = await f.arrayBuffer();
+    } catch {
+      if (ticket !== pickTicket.current) return;
+      resetAnswers(); fileBytes.current = null; setFile(null);
+      setError(FILE_UNREADABLE);
+      return;
+    }
+    if (ticket !== pickTicket.current) return;
     setError(null);
-    if (f !== file) resetAnswers();
-    setFile(f);
+    if (!file || !sameBytes(fileBytes.current, bytes)) resetAnswers();
+    fileBytes.current = bytes;
+    setFile(new File([bytes], f.name, { type: f.type, lastModified: f.lastModified }));
   };
 
   const clearFile = () => {
     if (inputRef.current) inputRef.current.value = "";
+    pickTicket.current += 1;
+    fileBytes.current = null;
     resetAnswers();
     setFile(null);
     setError(null);
@@ -234,7 +273,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
    * A change of the token of the plan with no act of the person (not `own`) is a notice too.  While a write of the centre is on (`import_running`) the list is READ-ONLY: the plan is shown, but the answers, the token and what the server names are not touched.
    */
   const adopt = (res: ImportPreviewResult | ImportCommitResult, from: "preview" | "commit", countedFor: ImportAnswers, own = false) => {
-    const refusal = questionsRefusal(res.issues);
+    // only a refusal of a WRITE carries `QUESTIONS_*` (SPEC 70.2.4): a count names the stale answers in `dropped_rows`
+    const refusal = from === "commit" ? questionsRefusal(res.issues) : null;
     if ((res as { import_running?: boolean }).import_running === true) {
       writeSeen.current = true;
       setPreview(res as ImportPreviewResult);
@@ -247,11 +287,12 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     const rowOf = new Map(listed.map((row) => [row.row, row] as const));
     const stays = removed.map(Number).filter((row) => rowOf.has(row));
     const waiting = stays.filter((row) => rowOf.get(row)?.required);
-    const noticed = waiting;
-    const tokenMoved = !own && tokenNow.current !== undefined && res.plan_token !== undefined && res.plan_token !== tokenNow.current;
-    const changed = noticed.length > 0 || tokenMoved;
+    // the plan that moved after the write of THIS window is its own doing, not news (SPEC 70.2.3)
+    const tokenMoved = !own && !ownWrite.current && tokenNow.current !== undefined && res.plan_token !== undefined && res.plan_token !== tokenNow.current;
+    const changed = waiting.length > 0 || tokenMoved;
     for (const row of removed) sinceWrite.current.reopened.add(row);
     if (res.plan_token !== undefined) tokenNow.current = res.plan_token;
+    ownWrite.current = false;
     if (removed.length > 0) { answersNow.current = kept; setAnswers(kept); setApplied(null); setEditing(new Set()); }
     if (changed) { setApplied(null); setEditing(new Set()); setHoldOpen(true); }
     setCounted(countedFor);
@@ -261,14 +302,13 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     } else {
       // the refusal of the answers is not a defect of the file
       setPreview((p) => (p ? {
-        ...p, ...(from === "preview" ? (res as ImportPreviewResult) : {}),
+        ...p,
         ok: !fileIssues(res.issues).some((issue) => issue.level === "error"),
         counts: res.counts, skipped: res.skipped ?? p.skipped,
         review: res.review, situations: res.situations, plan_token: res.plan_token,
-        issues: from === "preview" ? res.issues : p.issues,
       } : p));
     }
-    return { refusal, changed, dropped: removed.length > 0, waiting: waiting.length > 0, noticed, kept };
+    return { refusal, changed, dropped: removed.length > 0, waiting: waiting.length > 0, noticed: waiting, kept };
   };
 
   /** The count for the state that the person has just made (passed in: a redraw has not happened yet). */
@@ -333,8 +373,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       setRecheck(false);
       setStep("review");
       // 62.5: the file looked at again (after a cut line, or «Назад» → «Далее») - the server names the answers it did not count: they go, with the notice of their rows, and the count follows without them
-      if (taken.refusal) setChangedLine(taken.refusal.message);
-      else if (taken.changed && !own) setChangedLine((line) => line ?? changedWords(taken.noticed));
+      if (taken.changed && !own) setChangedLine((line) => line ?? changedWords(taken.noticed));
       const written = concludeWritten(pv, taken, own ? WRITE_LOST_DONE : WRITE_DONE_AFTER_WAIT);
       if (taken.dropped && !written) recount(0, { planToken: tokenNow.current, answers: taken.kept });
       return { ...pv, dropped: taken.dropped, waiting: taken.waiting, noticed: taken.noticed, written };
@@ -386,6 +425,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
       } else if (typeof status === "number" && (status === 0 || status === 408 || status >= 500)) {
         // SPEC 44.2: no answer to the write (a cut line, a time-out, a 5xx): it may have gone through - the file is looked at again at once (it shows «уже в группе» for what was written)
         writeSeen.current = true;
+        ownWrite.current = true;
         setCommitLine({ kind: "lost", text: WRITE_LOST });
         setWriting(false);
         setBusy(false);
@@ -470,7 +510,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
                   <ArrowLeft className="w-4 h-4" /> Назад
                 </Button>
                 {allWritten ? (
-                  <Button onClick={() => { onImported?.(); onClose(); }} variant="primary" size="md" aria-label={`${WRITE_CLOSE} — файл записан`}>{WRITE_CLOSE}</Button>
+                  <Button onClick={() => { onImported?.(); onClose(); }} variant="primary" size="md" aria-label={commitLine?.skipped ? undefined : `${WRITE_CLOSE} — файл записан`}>{WRITE_CLOSE}</Button>
                 ) : (
                   <Button
                     onClick={runCommit}
@@ -551,7 +591,7 @@ function StepBar({ step }: { step: Step }) {
 function UploadStep({ file, dragging, setDragging, inputRef, pickFile, clearFile, onDownloadTemplate, maxRows }: {
   maxRows: number | null;
   file: File | null; dragging: boolean; setDragging: (v: boolean) => void;
-  inputRef: React.RefObject<HTMLInputElement>; pickFile: (f: File | null) => void; clearFile: () => void;
+  inputRef: React.RefObject<HTMLInputElement>; pickFile: (f: File | null) => void | Promise<void>; clearFile: () => void;
   onDownloadTemplate: () => void;
 }) {
   return (
@@ -594,7 +634,8 @@ function UploadStep({ file, dragging, setDragging, inputRef, pickFile, clearFile
               <FileSpreadsheet className="w-8 h-8 text-emerald-600" />
               <div className="text-left">
                 <p className="text-sm font-semibold">{file.name}</p>
-                <p className="text-xs text-slate-500">{(file.size / 1024).toFixed(0)} КБ · нажмите, чтобы заменить</p>
+                <p className="text-xs text-slate-500">{(file.size / 1024).toFixed(0)} КБ</p>
+                <p data-testid="import-file-hint" className="text-xs text-slate-500">{FILE_FIXED_HINT}</p>
               </div>
               <button
                 type="button"

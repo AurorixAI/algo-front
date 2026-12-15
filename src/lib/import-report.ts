@@ -42,9 +42,17 @@ export function importOutcomeInput(counts: ImportCountsB): ImportOutcomeInput {
   };
 }
 
-/** SPEC 45.2 / 51.2: a repeated look at the file finds nothing to write - no student to add, no new teacher, no new group, no row that still waits for an answer (the counts are the server's; the window then says «всё уже записано»). */
-export const nothingToWrite = (counts: Pick<ImportCountsB, "students_enrolled" | "teachers_new" | "groups_new"> & { students_pending?: number }): boolean =>
+type LeftCounts = Pick<ImportCountsB, "students_enrolled" | "teachers_new" | "groups_new" | "students_skipped"> & { students_pending?: number };
+
+/** SPEC 45.2 / 51.2: a repeated look at the file finds nothing to ADD - no student to add, no new teacher, no new group, no row that still waits for an answer (the counts are the server's). */
+export const nothingToAdd = (counts: LeftCounts): boolean =>
   counts.students_enrolled === 0 && (counts.teachers_new ?? 0) === 0 && (counts.groups_new ?? 0) === 0 && (counts.students_pending ?? 0) === 0;
+
+/** SPEC 70.2.2: «всё уже записано» is said only when nothing is left to add AND no row of the file was skipped (`students_skipped` = 0): a skipped row is not written. */
+export const nothingToWrite = (counts: LeftCounts): boolean => nothingToAdd(counts) && (counts.students_skipped ?? 0) === 0;
+
+/** SPEC 70.2.2: nothing is left to add but rows were skipped: ONE sentence with the same number as the counter «Будет пропущено»; the reasons are in the list below (no codes on the screen). */
+export const notAddedWords = (skipped: number): string => `Больше добавлять нечего. Не добавлено: ${skipped} — причины ниже`;
 
 /**
  * The state of the result window: the tone, the title and the second line (the table of the spec 13.1; `total = added + unchanged + skipped`).

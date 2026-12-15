@@ -48,7 +48,7 @@ function s10Unanswered() {
     { ...already, count: 1, title: already.title.replace(/\d+/, "1") },
   ];
   out.review.find((r) => r.row === 2).situation_title = out.situations[1].title;
-  out.counts = { ...out.counts, students_new: 0, students_enrolled: 0, students_pending: 1 };
+  out.counts = { ...out.counts, students_new: 0, students_enrolled: 0, students_pending: 1, students_unchanged: 1 };      // S-X3 (67.1): row 3 asks again - only row 2 is «уже в группе»
   return out;
 }
 
@@ -91,6 +91,7 @@ for (const width of [1280, 375]) {
     assert.equal(await cardOf(page, 3).getByRole("radio", { name: NEW }).isChecked(), false, "row 3: the answer «Новый ученик» is dropped");
     assert.equal(await cardOf(page, 2).count(), 0, "row 2 is not a question any more (it stands in «Уже в этой группе»)");
     assert.equal(await counter(page, 0), 0, "«Будет добавлено» promises no duplicate");
+    assert.equal(await counter(page, 1), 1, "S-X3 (67.1): «Уже в группах» = 1 - only row 2 stands in its group; row 3 asks again and is not counted there");
     assert.equal(await page.locator('[data-testid="import-commit-lost"]').innerText().then((t) => /всё уже записано/.test(t)), false, "something is left to answer: not «всё уже записано»");
     assert.equal(await commitButton(page).isDisabled(), true, "row 3 asks again: the write is closed");
     assert.equal(await page.locator('[data-testid="import-already"]').count(), 1, "row 2 is «уже в группе» by the default of the server");

@@ -470,10 +470,12 @@ function changedServer(base, w, changed, then, hold) {
 /** A server that, after it refused the write with `refusal`, counts the plan as the refusal's list says (the data changed / the answers did not fit): the preview answers `first` before the write and `refusal` after it. */
 function refusing(first, refusal, after) {
   let refused = false;
+  // S-X3 (70.2.4): a COUNT never carries `QUESTIONS_*` (only the refusal of a write does): the count after the refusal is the same list as a count - ok, without the refusal's issue and without `changed_rows`
+  const counted = (list) => { const out = clone(list); out.ok = true; out.issues = (out.issues ?? []).filter((issue) => !String(issue.code ?? "").startsWith("QUESTIONS_")); delete out.changed_rows; return out; };
   return {
     answer: (request) => {
       if (request.path === "/auth/org/import/commit") { refused = true; return { json: clone(refusal) }; }
-      if (request.path === "/auth/org/import/preview") { const d = Q.decisionsOf(request); return { json: refused ? clone(refusal) : Q.counted(first, d, after) }; }
+      if (request.path === "/auth/org/import/preview") { const d = Q.decisionsOf(request); return { json: refused ? counted(refusal) : Q.counted(first, d, after) }; }
       return null;
     },
   };
