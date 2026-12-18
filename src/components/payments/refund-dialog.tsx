@@ -160,7 +160,7 @@ export function RefundDialog({
               />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">сум</span>
             </div>
-            <p aria-live="polite" className="mt-1 min-h-[1rem] text-xs text-slate-500">{lowered ?? refundPreviewText(values, shown, change ? failure.advance ?? advanceNow : advanceNow)}</p>
+            {(!kept || lowered) && <p aria-live="polite" className="mt-1 min-h-[1rem] text-xs text-slate-500">{lowered ?? (kept ? "" : refundPreviewText(values, shown, change ? failure.advance ?? advanceNow : advanceNow))}</p>}
           </div>
 
           <div>

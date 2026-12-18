@@ -40,7 +40,7 @@ export function keptLinesOf(row: KeptRow | null | undefined, refundableNow: numb
   const from = formatDayMonthRu(row?.kept_from);
   const to = formatDayMonthRu(row?.kept_to);
   const lessons = whole(row?.kept_lessons);
-  const days = from && to && to !== from ? `${from}–${to}` : from || to;
+  const days = from && to && to !== from ? `${from}\u2060–\u2060${to}` : from || to;
   const keptLine = lessons === null || lessons <= 0
     ? `Останется на период${from ? ` с ${from}` : ""} — ${formatMoney(kept)}.`
     : `Останется на ${lessons} ${pluralRu(lessons, "урок", "урока", "уроков")} после паузы${days ? `, ${days}` : ""} — ${formatMoney(kept)}. Ученик на них ещё придёт.`;

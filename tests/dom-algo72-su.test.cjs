@@ -57,9 +57,11 @@ for (const width of WIDTHS) {
     const { page } = run;
     assert.equal(plain(await page.textContent('[data-testid="refund-refundable"]')), "177 000 сум");
     assert.equal(plain(await page.inputValue("#refund-amount")), "177 000");
-    assert.match(plain(await page.textContent('[data-testid="refund-kept-line"]')), /^Останется на 3 урока после паузы, 23\.11–30\.11 — 267 000 сум\. Ученик на них ещё придёт\.$/, "S-Y5: the lines of the server's numbers instead of the sentence of the row");
+    assert.match(plain(await page.textContent('[data-testid="refund-kept-line"]')).replace(/\u2060/g, ""), /^Останется на 3 урока после паузы, 23\.11–30\.11 — 267 000 сум\. Ученик на них ещё придёт\.$/, "S-Y5: the lines of the server's numbers instead of the sentence of the row");
+    assert.ok((await page.textContent('[data-testid="refund-kept-line"]')).includes("23.11\u2060–\u206030.11"), "S-Y2: the dates are held to their dash (no «23.11–» / «30.11» on two lines)");
     const text = plain(await page.locator('[role="dialog"]').innerText());
-    assert.match(text, /Останется аванс 267 000 сум/);
+    assert.doesNotMatch(text, /Останется аванс/, "S-Y2: under the field no line of the screen's own («Останется аванс …» repeats the second line of the server)");
+    assert.match(plain(await page.textContent('[data-testid="refund-kept-line"]')), /267 000 сум/, "the rest stays said once - by the line of the server");
     assert.doesNotMatch(text, /Аванс будет возвращён полностью/);
     await shot(page, "refund-part", width);
     await fillRefund(page);

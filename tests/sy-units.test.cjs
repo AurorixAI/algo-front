@@ -46,16 +46,16 @@ const row = (over) => ({ account: 444000, refundable: 177000, kept: 267000, kept
 test("Y5: the three lines of the window «Вернуть деньги» - five kinds (the usual, zero, no schedule, an advance for the next month, outside a pause), the numbers of the server in words", () => {
   const usual = K.keptLinesOf(row(), 177000);
   assert.equal(usual.account, `На счёте ученика — ${sum(444000)}`);
-  assert.equal(usual.kept, `Останется на 3 урока после паузы, 23.11–30.11 — ${sum(267000)}. Ученик на них ещё придёт.`);
+  assert.equal(usual.kept.replace(/\u2060/g, ""), `Останется на 3 урока после паузы, 23.11–30.11 — ${sum(267000)}. Ученик на них ещё придёт.`);
   assert.deepEqual([usual.refundableLabel, usual.refundable, usual.zeroNote], ["Можно вернуть —", 177000, null]);
   const zero = K.keptLinesOf(row({ refundable: 0, kept: 444000, kept_lessons: 5, kept_from: "2026-11-16" }), 0);
-  assert.equal(zero.kept, `Останется на 5 уроков после паузы, 16.11–30.11 — ${sum(444000)}. Ученик на них ещё придёт.`);
+  assert.equal(zero.kept.replace(/\u2060/g, ""), `Останется на 5 уроков после паузы, 16.11–30.11 — ${sum(444000)}. Ученик на них ещё придёт.`);
   assert.equal(zero.zeroNote, "Если ученик уйдёт из группы, вернётся вся сумма.");
   const none = K.keptLinesOf(row({ account: 444000, kept: 267000, kept_lessons: null, kept_from: "2026-11-21", kept_to: null }), 177000);
   assert.equal(none.kept, `Останется на период с 21.11 — ${sum(267000)}.`, "no schedule: only the day the period begins");
   const next = K.keptLinesOf(row({ account: 1244000, refundable: 977000 }), 977000);
   assert.equal(next.account, `На счёте ученика — ${sum(1244000)}`);
-  assert.equal(next.kept, `Останется на 3 урока после паузы, 23.11–30.11 — ${sum(267000)}. Ученик на них ещё придёт.`, "the formula holds with a month paid ahead: 444 000 + 800 000, 267 000 stay, 977 000 may go");
+  assert.equal(next.kept.replace(/\u2060/g, ""), `Останется на 3 урока после паузы, 23.11–30.11 — ${sum(267000)}. Ученик на них ещё придёт.`, "the formula holds with a month paid ahead: 444 000 + 800 000, 267 000 stay, 977 000 may go");
   assert.equal(K.keptLinesOf(row({ kept: 0, kept_lessons: null, kept_from: null, kept_to: null }), 444000), null, "outside a pause: no lines, the window is as before");
   assert.equal(K.keptLinesOf({ account: 444000 }, 444000), null, "an answer of the old server has none of the fields");
   assert.equal(K.keptLinesOf(row({ kept_lessons: 1, kept_to: "2026-11-23" }), 177000).kept, `Останется на 1 урок после паузы, 23.11 — ${sum(267000)}. Ученик на них ещё придёт.`, "one lesson: one date");
@@ -99,4 +99,14 @@ test("Y3: the three words of a probe of the new places are the spec's", () => {
   assert.equal(PROBE_FAILED_TEXT, "Не удалось проверить расчёт");
   assert.equal(EFFECTS_RETRY_LABEL, "Повторить");
   assert.equal(`${NB}`.length, 1);
+});
+
+test("S-Y2: a range of dates is held to its dash by word joiners, the words stay the same (the text without them is the server's)", () => {
+  const { holdDateRanges } = require("../src/lib/business-time");
+  const held = holdDateRanges("Останется на 3 урока, 23.11–30.11 — 267 000 сум; с 21.11; 01.12.2026–10.12");
+  assert.equal(held.replace(/\u2060/g, ""), "Останется на 3 урока, 23.11–30.11 — 267 000 сум; с 21.11; 01.12.2026–10.12", "no word added or lost");
+  assert.ok(held.includes("23.11\u2060–\u206030.11") && held.includes("01.12.2026\u2060–\u206010.12"));
+  assert.equal(holdDateRanges("с 21.11"), "с 21.11");
+  assert.equal(holdDateRanges(null), null);
+  assert.ok(K.keptLinesOf({ account: 444000, kept: 267000, kept_lessons: 3, kept_from: "2026-11-23", kept_to: "2026-11-30" }, 177000).kept.includes("23.11\u2060–\u206030.11"), "the line of the window «Вернуть деньги»");
 });

@@ -20,7 +20,7 @@ async function openRefund(row, width, props = {}) {
   await run.page.waitForSelector('[data-testid="refund-refundable"]');
   return run;
 }
-const lines = async (page) => (await page.locator('[data-testid="refund-kept"] p').allTextContents()).map(plain);
+const lines = async (page) => (await page.locator('[data-testid="refund-kept"] p').allTextContents()).map((text) => plain(text).replace(/\u2060/g, "")); // S-Y2: the word joiners hold the dates to their dash; the words are the same
 
 for (const width of [1280, 375]) {
   test(`Y5 (${width}) обычный: «На счёте 444 000» / «Останется на 3 урока после паузы, 23.11–30.11 — 267 000. Ученик на них ещё придёт.» / «Можно вернуть — 177 000» (жирно = предел поля); прежней строки над полем нет`, async () => {

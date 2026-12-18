@@ -263,6 +263,11 @@ export function formatLessonWhen(input: { date: string | null | undefined; start
   return [(input.groupName ?? "").trim(), when].filter(Boolean).join(" · ");
 }
 
+/** S-Y2: «23.11–30.11» never breaks at the dash on a narrow line - the word joiner holds the dash to its two dates (the words stay the server's). */
+export function holdDateRanges<T extends string | null | undefined>(text: T): T {
+  return (typeof text === "string" ? text.replace(/(\d{2}\.\d{2}(?:\.\d{4})?)[–-](\d{2}\.\d{2})/g, "$1\u2060–\u2060$2") : text) as T;
+}
+
 /** «03.11.2026 · 10:00» - a record (a saved sum, a history line); the date alone when there is no time. */
 export function formatRecordWhen(isoDate: string | null | undefined, time?: string | null): string {
   return [formatDateRu(isoDate), clock(time)].filter(Boolean).join(" · ");
