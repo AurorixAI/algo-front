@@ -48,6 +48,13 @@ type LeftCounts = Pick<ImportCountsB, "students_enrolled" | "teachers_new" | "gr
 export const nothingToAdd = (counts: LeftCounts): boolean =>
   counts.students_enrolled === 0 && (counts.teachers_new ?? 0) === 0 && (counts.groups_new ?? 0) === 0 && (counts.students_pending ?? 0) === 0;
 
+/**
+ * SPEC 48.3 / 80.2: the ONE rule of the footer of the step `review` - «Закрыть» is the main button and there is no «Подтвердить импорт»: the file looked at again was said to be written (`lostDone`), or the file is checked (`ok`), nothing
+ * is counting, there is no error of the count, no row waits for an answer, no write of the centre is on (`waiting`) and the server's counts have nothing to add (`nothingToAdd`; rows only skipped are the same).  Nothing else decides it.
+ */
+export const closeIsTheWay = (s: { lostDone: boolean; ok: boolean; counting: boolean; error: boolean; unanswered: number; waiting: boolean; counts: LeftCounts | undefined }): boolean =>
+  s.lostDone || (s.ok && !s.counting && !s.error && s.unanswered === 0 && !s.waiting && s.counts !== undefined && nothingToAdd(s.counts));
+
 /** SPEC 70.2.2: «всё уже записано» is said only when nothing is left to add AND no row of the file was skipped (`students_skipped` = 0): a skipped row is not written. */
 export const nothingToWrite = (counts: LeftCounts): boolean => nothingToAdd(counts) && (counts.students_skipped ?? 0) === 0;
 

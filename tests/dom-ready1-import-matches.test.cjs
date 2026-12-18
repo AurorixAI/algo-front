@@ -123,7 +123,7 @@ async function ownText(page, ...samples) {
 const afterFirst = (w, next) => (d) => (d.answers?.[String(w.A.row)]?.who ? next : null);
 
 for (const width of [1280, 375]) {
-  test(`(${width}) s1: the same file again - no title, no «Нужен ответ», ONE folded line «Уже в этой группе: N — повторно не добавляем»; the button is on`, async () => {
+  test(`(${width}) s1: the same file again - no title, no «Нужен ответ», ONE folded line «Уже в этой группе: N — повторно не добавляем»; 80.2: nothing to add - the main button is «Закрыть»`, async () => {
     const base = S1();
     const { page, errors } = await open(base, { width });
     assert.equal(await page.locator('[data-testid="import-matches"]').count(), 1);
@@ -134,7 +134,8 @@ for (const width of [1280, 375]) {
     assert.equal(await page.locator('[data-testid="import-already"] button[aria-expanded]').getAttribute("aria-expanded"), "false");
     assert.equal(await page.locator('[data-testid="import-match"]').count(), 0, "the rows are inside the fold");
     assert.equal(await page.locator('[data-testid="import-left"]').count(), 0);
-    assert.equal(await COMMIT_BUTTON(page).isDisabled(), false);
+    assert.equal(await COMMIT_BUTTON(page).count(), 0, "80.2: nothing to add - no «Подтвердить импорт»");
+    assert.equal(await page.getByRole("button", { name: "Закрыть", exact: true }).filter({ hasText: "Закрыть" }).isDisabled(), false, "the main button is «Закрыть» and works");
     await measure(page); await shot(page, "s1", width);
     assert.deepEqual(errors, []);
   });
@@ -253,7 +254,8 @@ for (const width of [1280, 375]) {
       assert.equal(await card(page, row.row).locator('input[type="radio"]:checked').evaluate((el) => el.closest("label").innerText.trim()), labelOf(row, row.chosen), `${row.row}: the default answer is chosen`);
       assert.equal(await card(page, row.row).locator("[data-testid='import-result']").count(), 0, "the default needs no result line");
     }
-    assert.equal(await COMMIT_BUTTON(page).isDisabled(), false, "the default needs no answer");
+    assert.equal(await COMMIT_BUTTON(page).count(), 0, "the default needs no answer; 80.2: nothing to add - «Закрыть», not «Подтвердить импорт»");
+    assert.equal(await page.getByRole("button", { name: "Закрыть", exact: true }).filter({ hasText: "Закрыть" }).isDisabled(), false);
     await fold.getByPlaceholder("Найти по имени").fill(second.full_name.split(" ")[0].toLowerCase());
     assert.equal(await fold.locator('[data-testid="import-match"]').count(), 1);
     await pick(card(page, second.row), NEW);
@@ -786,9 +788,13 @@ test("the write is NOT sent before the preview for the present answers has come:
   const { page, calls } = await open(base, { after: (d) => (d.answers?.[String(row.row)]?.who === "new" ? S6() : null) });
   await page.locator('[data-testid="import-already"] button[aria-expanded]').click();
   await pick(card(page, row.row), NEW);
-  await COMMIT_BUTTON(page).click({ force: true, timeout: 1000 }).catch(() => {});
+  // 80.2: the file had nothing to add, so the button was «Закрыть»; while the server counts the answer it stays that button, off - it does not turn into the working «Подтвердить импорт» before the count
+  const closeButton = page.getByRole("button", { name: "Закрыть", exact: true }).filter({ hasText: "Закрыть" });
+  await closeButton.click({ force: true, timeout: 1000 }).catch(() => {});
   assert.equal(commits(calls).length, 0, "no request of the write");
-  assert.equal(await COMMIT_BUTTON(page).isDisabled(), true);
+  assert.equal(await closeButton.isDisabled(), true, "the button that was, off");
+  assert.equal(await COMMIT_BUTTON(page).count(), 0, "no flash of the other button");
+  assert.equal(await page.evaluate(() => window.__closed === true), false, "the window did not close either");
   assert.equal(text(await page.locator('[data-testid="import-counting"]').innerText()), "Проверяем ваши ответы — запись откроется после проверки");
   await settle(page);
   assert.equal(await page.locator('[data-testid="import-counting"]').count(), 0);

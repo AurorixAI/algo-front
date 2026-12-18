@@ -38,6 +38,7 @@ import {
   importWarningText,
   issueText,
   notAddedWords,
+  closeIsTheWay,
   nothingToAdd,
   nothingToWrite,
   type ImportReasonGroup,
@@ -160,6 +161,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     if (taken.dropped && !written) recount(0, { planToken: tokenNow.current, answers: taken.kept });
   });
   const closing = useRef(false);
+  /** SPEC 80.2: the footer's main button as the last settled count made it (true = «Закрыть»). */
+  const closeWay = useRef(false);
   // On a phone the step takes the whole screen: a new error is scrolled into view so the footer never hides it (R3 #8)
   useEffect(() => { if (error) errorRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }, [error]);
 
@@ -198,8 +201,17 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   // 55.1: «идёт запись» (the server says so) is the main word over every line of a write that got no clear answer
   const shownLine = runningLine ?? commitLine;
   const commitReason = shownLine?.kind === "busy" ? COMMIT_WAITS_RECHECK : null;
-  /** 48.3: the file looked at again has nothing left to write - the way out is «Закрыть», there is nothing to confirm. */
-  const allWritten = commitLine?.kind === "lost-done";
+  /**
+   * 48.3 / 80.2: the file has nothing left to write (said after a write, or counted so) - the way out is «Закрыть», there is nothing to confirm.  While the server counts (or an answer waits to be counted) the button stays the one that
+   * was, off: it does not flash between the two (`closeWay`).
+   */
+  const lostDone = commitLine?.kind === "lost-done";
+  const settled = !busy && stale.size === 0;
+  const closeNow = closeIsTheWay({ lostDone, ok: preview?.ok === true, counting: check.counting, error: check.error !== null, unanswered, waiting: commitReason !== null, counts: preview?.counts });
+  if (step !== "review") closeWay.current = false;
+  else if (lostDone || (settled && !check.counting)) closeWay.current = closeNow;
+  const allWritten = closeWay.current;
+  const closeReady = lostDone || (settled && !check.counting);
 
   /** Crosses, the backdrop, Esc and the buttons all come here: answers that are not written are not lost silently (SPEC 22.2). */
   const requestClose = async () => {
@@ -510,7 +522,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
                   <ArrowLeft className="w-4 h-4" /> Назад
                 </Button>
                 {allWritten ? (
-                  <Button onClick={() => { onImported?.(); onClose(); }} variant="primary" size="md" aria-label={commitLine?.skipped ? undefined : `${WRITE_CLOSE} — файл записан`}>{WRITE_CLOSE}</Button>
+                  <Button onClick={() => { onImported?.(); onClose(); }} disabled={!closeReady} variant="primary" size="md" aria-label={lostDone && !commitLine?.skipped ? `${WRITE_CLOSE} — файл записан` : undefined}>{WRITE_CLOSE}</Button>
                 ) : (
                   <Button
                     onClick={runCommit}
