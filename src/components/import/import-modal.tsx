@@ -230,7 +230,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
 
   /**
    * SPEC 70.2.1: the field forgets its value after EVERY choice (the same path chosen again fires `change`); the file is READ into memory at the choice and only the read bytes are sent (a file changed on the disk after the choice
-   * is not «нет связи»); a file that can not be read is said so and nothing is chosen.  A second choice compares the CONTENT: the same bytes - the answers stay, other bytes - another plan, the answers begin again.
+   * is not «нет связи»); a file that can not be read is said so and nothing else changes (the file chosen before and the answers stay).  A second choice compares the CONTENT: the same bytes - the answers stay, other bytes - another plan, the answers begin again.
    */
   const pickFile = async (f: File | null) => {
     if (inputRef.current) inputRef.current.value = "";
@@ -244,8 +244,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
     try {
       bytes = await f.arrayBuffer();
     } catch {
+      // S-Y (73, screen): a choice that can not be read changes NOTHING - the file chosen before and the answers of the person stay, only the error is said
       if (ticket !== pickTicket.current) return;
-      resetAnswers(); fileBytes.current = null; setFile(null);
       setError(FILE_UNREADABLE);
       return;
     }

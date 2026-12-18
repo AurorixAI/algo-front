@@ -213,7 +213,7 @@ function server(base, { after, commit, current, limits } = {}) {
  *  - the POOL (`pool_timeout_handler`, :345-357) answers a WRITE with the same code but `BUSY_WRITE_TEXT` (:40): «Действие могло сохраниться» - the write may have gone through.
  * The import write is under the fuse (a middleware of the whole app; only the probes of the container are outside it).
  */
-const FUSE_BUSY = { status: 503, headers: { "Retry-After": "2" }, json: { detail: "Сервер занят, повторите через несколько секунд", code: "server_busy" } };
+const FUSE_BUSY = { status: 503, headers: { "Retry-After": "2" }, json: { detail: "Сервер занят, повторите через несколько секунд", code: "server_busy", nothing_written: true } };
 const POOL_BUSY_WRITE = { status: 503, headers: { "Retry-After": "2" }, json: { detail: "Сервер занят. Действие могло сохраниться — обновите страницу и проверьте, прежде чем повторять", code: "server_busy" } };
 
 /**
@@ -357,7 +357,8 @@ function secondList(n) {
   const s2 = load("preview_s2_matches"), s7 = load("preview_s7_second_pending"), s5 = load("preview_s5_answered"), s6 = load("preview_s6_default_changed");
   const tmpl = s2.review.find((row) => row.situation === "similar" && row.options.length === 2);
   const pending = s7.review.find((row) => row.row === 2), answered = s5.review.find((row) => row.row === 2), fresh = s6.review.find((row) => row.row === 3);
-  const words = Object.fromEntries(s7.situations.find((one) => one.key === "similar").actions.map((a) => [a.label.replace(/\d+/, "N"), a]));
+  // S-V5: in the sample s7 only ONE of the two rows is of the class of its card, so the server offers there only the buttons that apply to it («Для 1 из 2») and «Это они» is in s2 only: the words of the buttons are taken from both
+  const words = Object.fromEntries([...s2.situations.find((one) => one.key === "similar").actions, ...s7.situations.find((one) => one.key === "similar").actions].map((a) => [a.label.replace(/\d+/, "N"), a]));
   const rows = Array.from({ length: n }, (_, i) => {
     const row = clone(tmpl);
     row.row = 2 + i; row.full_name = NAMES[i % NAMES.length]; row.file_line = `+998 90 ${100 + i} 45 67 · 7 класс`;

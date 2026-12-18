@@ -171,11 +171,11 @@ export const rowsLimitWords = (maxRows: number): string => `до${NBSP}${groupDi
 
 /**
  * 55.8 (S-W 61 №11: lives with the rules of the window, not in the module of the CSV report): the refusal of the write that says «nothing was written».  The server's fuse of overload (`src/core/overload.py`, `ConcurrencyFuse._refuse`) answers 503 `{"detail": BUSY_TEXT, "code": "server_busy"}` BEFORE the route runs.
- * The pool of connections answers a WRITE with the same code but another sentence («Действие могло сохраниться…»): that one is NOT «nothing written» and goes the way of a cut line.  So: the code AND the sentence of the fuse.
+ * The pool of connections answers a WRITE with the same code but another sentence («Действие могло сохраниться…»): that one is NOT «nothing written» and goes the way of a cut line.
+ * S-Y 56.5: the two are told apart by the FIELD `nothing_written: true` of the body of the fuse (read into `nothingWritten` of the error), not by its sentence: the code AND the field.
  */
 export const FUSE_BUSY_CODE = "server_busy";
-export const FUSE_BUSY_SENTENCE = "Сервер занят, повторите через несколько секунд";
 export const isNothingWrittenRefusal = (error: unknown): boolean => {
-  const e = error as { status?: unknown; code?: unknown; message?: unknown } | null | undefined;
-  return e?.status === 503 && e.code === FUSE_BUSY_CODE && typeof e.message === "string" && e.message.trim() === FUSE_BUSY_SENTENCE;
+  const e = error as { status?: unknown; code?: unknown; nothingWritten?: unknown } | null | undefined;
+  return e?.status === 503 && e.code === FUSE_BUSY_CODE && e.nothingWritten === true;
 };

@@ -52,8 +52,8 @@ test("the samples of the server are of ONE shape: every row has the fields of th
 test("the result after a write the server accepted: the rows are added, unchanged or skipped, none waits; «Готово» whenever nothing was skipped", () => {
   const out = (a, u, s, o = 0, f = 0) => R.importOutcome({ added: a, unchanged: u, skipped: s, failed: f, openings: o, total: a + u + s });
   assert.deepEqual(out(24, 0, 0, 5), { tone: "success", title: "Готово: добавлено 24", sub: "Оплата или долг из файла внесены: 5 учеников" });
-  assert.deepEqual(out(16, 4, 2), { tone: "warning", title: "Добавлено 16 из 22", sub: "Уже в своих группах: 4 · не добавлено: 2" });
-  assert.deepEqual(out(0, 0, 3), { tone: "warning", title: "Никто не добавлен", sub: "Не добавлено: 3" });
+  assert.deepEqual(out(16, 4, 2), { tone: "warning", title: "Добавлено 16 из 22", sub: "Уже в своих группах: 4 · пропущено: 2" });
+  assert.deepEqual(out(0, 0, 3), { tone: "warning", title: "Никто не добавлен", sub: "Пропущено: 3" });
   assert.deepEqual(R.importOutcome({ added: 20, unchanged: 4, skipped: 0, failed: 0, openings: 0, total: 24 }), { tone: "success", title: "Готово: добавлено 20", sub: "Уже в своих группах: 4" });
   assert.equal("pending" in R.importOutcomeInput({ students_total: 9, students_enrolled: 2, students_unchanged: 3, students_skipped: 4, students_failed: 1, openings: 7 }), false, "the result has no waiting rows");
   assert.doesNotMatch(read("src/lib/import-report.ts"), /ждут ответа|(?<!students_)pending|importCountsBalance|isInformational/, "the dead branches and helpers are gone (the counter `students_pending` of the server is read by `nothingToWrite`, 51.2)");

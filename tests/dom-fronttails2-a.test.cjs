@@ -139,3 +139,10 @@ test("А, LESSONS 155: a long name of the group inside the text of a reference (
     await run.page.close();
   }
 });
+
+test("S-Y Y6: the statement shows the line of a NEW record as the server words it («Долг после исправления 26.11: …») and the OLD line «Перерасчёт снят …» as before - the screen has no wording of its own", async () => {
+  const NEWWORDS = { date: "2026-11-26", text: `Долг после исправления 26.11: урок 23.11, причина отмены изменена — 50${NB}000${NB}сум`, amount: 50000 };
+  const run = await open(leftStatement([NEWWORDS, REF_NEW]), { today: "2026-12-01", width: 1280, sidebar: 0 });
+  assert.deepEqual(await refs(run.page), [plain(REF_NEW.text), plain(NEWWORDS.text)], "both lines as they came (the later date first)");
+  await run.page.close();
+});

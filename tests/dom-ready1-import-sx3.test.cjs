@@ -1,7 +1,7 @@
 // READY-1 ALGO-80 S-X3 (SPEC 70.2): the window of the import after the check of Opus.  The REAL ImportModal in a real DOM; the server is the stand of the samples (`Q.server`, `Q.writeStand`).
 //  1. the same file after the person has fixed it on the disk: the field forgets the value after every choice, the file is READ into memory at the choice and only the read bytes are sent; a second choice compares the CONTENT
 //     (the same bytes - the answers stay, other bytes - the answers begin again); a file that cannot be read says so (not «нет связи»); the hint «Исправили файл?» stands under the name;
-//  2. «Всё уже записано» only when no row was skipped; otherwise «Больше добавлять нечего. Не добавлено: N — причины ниже» - on every way back (a cut line, a 409 and «Проверить», the write of another person);
+//  2. «Всё уже записано» only when no row was skipped; otherwise «Больше добавлять нечего. Пропущено: N — причины ниже» - on every way back (a cut line, a 409 and «Проверить», the write of another person);
 //  3. the write of the person's own that was cut: «Проверить» after it does not say «данные изменились»; the write of another person still does;
 //  4. the refusal that a person can not meet (a payment: the sum and the date) is gone; the text of the off button after a refusal with no way out stays - the 403 without a code reaches it.
 const assert = require("node:assert/strict");
@@ -143,7 +143,7 @@ const doneWith = (skipped) => {
 };
 const ALL = "Запись закончилась. Файл проверен заново — всё уже записано.";
 const CUT_ALL = "Связь прервалась во время записи. Файл проверен заново — всё уже записано.";
-const NOTHING = (n) => `Больше добавлять нечего. Не добавлено: ${n} — причины ниже`;
+const NOTHING = (n) => `Больше добавлять нечего. Пропущено: ${n} — причины ниже`;
 const paths = {
   "обрыв": { own: true, run: async (stand, page) => { await commitButton(page).click(); await lost(page).waitFor(); }, commit: (st) => { st.finish(); return { abort: true }; }, all: CUT_ALL },
   "409 и «Проверить»": { commit: (st) => { st.start(); return { status: 409, json: { detail: Q.read("x_import_in_progress").body.detail } }; }, run: async (stand, page) => { await commitButton(page).click(); await busyLine(page).waitFor(); stand.finish(); await busyLine(page).getByRole("button", { name: "Проверить" }).click(); await lost(page).waitFor(); }, all: ALL },

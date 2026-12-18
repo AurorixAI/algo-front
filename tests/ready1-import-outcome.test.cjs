@@ -20,13 +20,13 @@ test("13.1 the table of the states: tone, title, second line - every row", () =>
   assert.deepEqual(out(20, 4, 0), { tone: "success", title: "Готово: добавлено 20", sub: "Уже в своих группах: 4" });
   assert.deepEqual(out(20, 4, 0, 0, 1), { tone: "success", title: "Готово: добавлено 20", sub: "Уже в своих группах: 4 · оплата или долг из файла внесены: 1 ученик" });
   // added > 0, skipped > 0: yellow
-  assert.deepEqual(out(18, 4, 2), { tone: "warning", title: "Добавлено 18 из 24", sub: "Уже в своих группах: 4 · не добавлено: 2" });
-  assert.deepEqual(out(18, 0, 6), { tone: "warning", title: "Добавлено 18 из 24", sub: "Не добавлено: 6" });
-  assert.deepEqual(out(18, 2, 4, 2), { tone: "warning", title: "Добавлено 18 из 24", sub: "Уже в своих группах: 2 · не добавлено: 4, из них 2 — из-за сбоя" });
+  assert.deepEqual(out(18, 4, 2), { tone: "warning", title: "Добавлено 18 из 24", sub: "Уже в своих группах: 4 · пропущено: 2" });
+  assert.deepEqual(out(18, 0, 6), { tone: "warning", title: "Добавлено 18 из 24", sub: "Пропущено: 6" });
+  assert.deepEqual(out(18, 2, 4, 2), { tone: "warning", title: "Добавлено 18 из 24", sub: "Уже в своих группах: 2 · пропущено: 4, из них 2 — из-за сбоя" });
   // added = 0, skipped > 0: yellow
-  assert.deepEqual(out(0, 0, 24), { tone: "warning", title: "Никто не добавлен", sub: "Не добавлено: 24" });
-  assert.deepEqual(out(0, 0, 24, 3), { tone: "warning", title: "Никто не добавлен", sub: "Не добавлено: 24, из них 3 — из-за сбоя" });
-  assert.deepEqual(out(0, 4, 20), { tone: "warning", title: "Никто не добавлен", sub: "Уже в своих группах: 4 · не добавлено: 20" });
+  assert.deepEqual(out(0, 0, 24), { tone: "warning", title: "Никто не добавлен", sub: "Пропущено: 24" });
+  assert.deepEqual(out(0, 0, 24, 3), { tone: "warning", title: "Никто не добавлен", sub: "Пропущено: 24, из них 3 — из-за сбоя" });
+  assert.deepEqual(out(0, 4, 20), { tone: "warning", title: "Никто не добавлен", sub: "Уже в своих группах: 4 · пропущено: 20" });
   // nothing added, nothing skipped, some already in: grey
   assert.deepEqual(out(0, 24, 0), { tone: "neutral", title: "Новых записей нет", sub: "Все 24 ученика уже в своих группах" });
   assert.equal(R.importOutcomeInput({ students_total: 9, students_enrolled: 2, students_unchanged: 3, students_skipped: 4, students_failed: 1, openings: 7 }).total, 9);

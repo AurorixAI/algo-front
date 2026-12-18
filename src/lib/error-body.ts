@@ -28,6 +28,8 @@ export interface ParsedErrorBody {
   detail: unknown;
   /** `retry_after` of the body, when it is a positive number. */
   retryAfter?: number;
+  /** S-Y / 56.5: `nothing_written: true` next to `detail` - the fuse of overload refused BEFORE the request began (the sentence is not asked about). */
+  nothingWritten?: boolean;
 }
 
 /** Field name of a FastAPI `loc` (`["body", "email"]` -> `email`; `["body", "items", 0, "name"]` -> `items.0.name`). */
@@ -84,6 +86,7 @@ export function parseErrorBody(body: unknown): ParsedErrorBody {
   // the new routes put `code` / `retry_after` next to `detail` (API_CONTRACT.md §0)
   if (typeof root.code === "string") result.code = root.code;
   if (typeof root.retry_after === "number" && root.retry_after > 0) result.retryAfter = root.retry_after;
+  if (root.nothing_written === true) result.nothingWritten = true;
   return result;
 }
 

@@ -138,10 +138,13 @@ test("46.2 the counters follow the consents: «Будет добавлено» g
 });
 
 test("55.8 the 503 of the stand are the words of the server (`auth-service-rp` src/core/overload.py @019e40e: BUSY_CODE :38, BUSY_TEXT :39, BUSY_WRITE_TEXT :40, Retry-After 2 :36): the fuse says «nothing written», the pool says «may have been saved» with the same code", () => {
-  assert.deepEqual(Q.FUSE_BUSY, { status: 503, headers: { "Retry-After": "2" }, json: { detail: "Сервер занят, повторите через несколько секунд", code: "server_busy" } });
+  assert.deepEqual(Q.FUSE_BUSY, { status: 503, headers: { "Retry-After": "2" }, json: { detail: "Сервер занят, повторите через несколько секунд", code: "server_busy", nothing_written: true } });
   assert.equal(Q.POOL_BUSY_WRITE.json.code, "server_busy");
   assert.equal(Q.POOL_BUSY_WRITE.json.detail, "Сервер занят. Действие могло сохраниться — обновите страницу и проверьте, прежде чем повторять");
-  assert.notEqual(Q.FUSE_BUSY.json.detail, Q.POOL_BUSY_WRITE.json.detail, "the screen tells the two apart by the sentence: the code is the same");
+  assert.notEqual(Q.FUSE_BUSY.json.detail, Q.POOL_BUSY_WRITE.json.detail, "the sentences differ");
+  // S-Y 56.5: the screen tells the two apart by the FIELD `nothing_written` of the body of the fuse, not by the sentence (the code is the same)
+  assert.equal(Q.FUSE_BUSY.json.nothing_written, true);
+  assert.equal("nothing_written" in Q.POOL_BUSY_WRITE.json, false, "the pool says nothing about «nothing written»");
 });
 
 test("55.1 the stand of a long write: while it is on a preview carries `import_running: true` over the plan of before the write; after its end the file is «уже в группе» (nothing to add); a second write during it is the 409 of the server", () => {

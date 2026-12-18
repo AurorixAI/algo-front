@@ -15,7 +15,7 @@ const COMMIT = "Подтвердить импорт";
 const WRITE_BUSY = "Запись ещё идёт. Подождите и проверьте файл ещё раз";
 const REASON = "Сначала проверьте файл ещё раз — нажмите «Проверить»";
 // S-X3 (70.2.2): the file of `base()` has ONE skipped row (a refusal of the server), so after its write nothing is left to add but it is not «всё уже записано»: the words of the skipped rows.  The words «всё уже записано» (no row skipped) are tested in dom-ready1-import-sx3.test.cjs
-const DONE_AFTER_WAIT = "Больше добавлять нечего. Не добавлено: 1 — причины ниже";
+const DONE_AFTER_WAIT = "Больше добавлять нечего. Пропущено: 1 — причины ниже";
 const OVERLOAD = "Сервер занят — ничего не записано. Повторите через несколько секунд.";
 const LOST_CHECKED = "Связь прервалась во время записи. Файл проверен заново — ниже то, что ещё не записано.";
 const PLAN_CHANGED = "Данные в центре изменились, пока окно было открыто. Проверьте ответы.";

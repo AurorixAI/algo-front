@@ -74,7 +74,7 @@ for (const width of [1280, 375]) {
   test(`(${width}) Д2: not all added (the server's write with refusals) - a yellow plate, the list «Не добавлены» is folded, the created group is named; opening a line shows the rows`, async () => {
     const { page } = await run(SAMPLE("c3_commit_ok"), { to: "done", width });
     assert.equal(await toneOf(page), "warning");
-    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 2 из 7 Не добавлено: 5");
+    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 2 из 7 Пропущено: 5");
     const lines = await reasons(page).allInnerTexts();
     assert.deepEqual(lines.map(text), [
       "9-А — нет мест (лимит 3, занято 3) · 1 ученик",
@@ -95,10 +95,10 @@ for (const width of [1280, 375]) {
     await fits(page); await shot(page, "d2-open", width);
   });
 
-  test(`(${width}) Д3: nobody added (the server's repeat of the file) - «Никто не добавлен», «Уже в своих группах: 2 · не добавлено: 5», the reasons grouped by (group, reason), the «already in» rows are not in the list`, async () => {
+  test(`(${width}) Д3: nobody added (the server's repeat of the file) - «Никто не добавлен», «Уже в своих группах: 2 · пропущено: 5», the reasons grouped by (group, reason), the «already in» rows are not in the list`, async () => {
     const { page } = await run(SAMPLE("c3_commit_repeat"), { to: "done", width });
     assert.equal(await toneOf(page), "warning");
-    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Никто не добавлен Уже в своих группах: 2 · не добавлено: 5");
+    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Никто не добавлен Уже в своих группах: 2 · пропущено: 5");
     assert.deepEqual((await reasons(page).allInnerTexts()).map(text), [
       "9-А — нет мест (лимит 3, занято 3) · 1 ученик",
       "6-Д — нет мест (лимит 2, занято 2) · 2 ученика",
@@ -121,7 +121,7 @@ for (const width of [1280, 375]) {
   test(`(${width}) Д5: a failure - ONE yellow plate «из них 2 — из-за сбоя», the failure is the FIRST line of the list and counts rows`, async () => {
     const { page } = await run(FRAMES.d5, { to: "done", width });
     assert.equal(await toneOf(page), "warning");
-    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 18 из 24 Уже в своих группах: 2 · не добавлено: 4, из них 2 — из-за сбоя");
+    assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 18 из 24 Уже в своих группах: 2 · пропущено: 4, из них 2 — из-за сбоя");
     assert.deepEqual((await reasons(page).allInnerTexts()).map(text), [
       "Сбой при обработке · 2 строки. Загрузите файл ещё раз — уже добавленные ученики пропустятся",
       "Математика 7 — нет мест (лимит 20, занято 20) · 1 ученик",
@@ -247,7 +247,7 @@ test("refused rows (ROW_REFUSED, SECOND_GROUP_DECLINED of the frozen contract) a
     "7-Б — Долг на начало: укажите и сумму, и дату долга · 1 ученик",
   ]);
   assert.doesNotMatch(await body(page), /Сбой при обработке/);
-  assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 1 из 3 Не добавлено: 2");
+  assert.equal(text(await page.locator('[data-testid="import-outcome"]').innerText()), "Добавлено 1 из 3 Пропущено: 2");
   assert.equal(await toneOf(page), "warning");
 });
 

@@ -75,13 +75,13 @@ test("[O9.R2] the repeat of chain 3: «уже в этой группе» is info
   assert.equal(repeat.counts.students_total, 7, "7 = 0 + 2 + 5");
   assert.equal(R.importReasonGroups(repeat.skipped).reduce((n, g) => n + g.rows.length, 0), 5, "the two informational rows (kind = info) are not in the list");
   assert.deepEqual(repeat.skipped.filter((row) => row.kind === "info").map((row) => row.code), ["ALREADY_IN_GROUP", "ALREADY_IN_GROUP"]);
-  assert.deepEqual(R.importOutcome(R.importOutcomeInput(repeat.counts)), { tone: "warning", title: "Никто не добавлен", sub: "Уже в своих группах: 2 · не добавлено: 5" });
+  assert.deepEqual(R.importOutcome(R.importOutcomeInput(repeat.counts)), { tone: "warning", title: "Никто не добавлен", sub: "Уже в своих группах: 2 · пропущено: 5" });
 });
 
 test("[O9.R3] the done screen: «Добавлено 2 из 7», the created groups, no roll-back; the list «Не добавлены»", () => {
   const ok = fixture("c3_commit_ok");
   const text = textOf(renderToStaticMarkup(React.createElement(DoneStep, { result: ok })));
-  assert.match(text, /Добавлено 2 из 7 Не добавлено: 5/);
+  assert.match(text, /Добавлено 2 из 7 Пропущено: 5/);
   assert.match(text, /Созданы группы: «6-Д»/);
   assert.match(text, /Отката импорта нет/);
   assert.match(text, /Не добавлены/);

@@ -52,7 +52,7 @@ export const nothingToAdd = (counts: LeftCounts): boolean =>
 export const nothingToWrite = (counts: LeftCounts): boolean => nothingToAdd(counts) && (counts.students_skipped ?? 0) === 0;
 
 /** SPEC 70.2.2: nothing is left to add but rows were skipped: ONE sentence with the same number as the counter «Будет пропущено»; the reasons are in the list below (no codes on the screen). */
-export const notAddedWords = (skipped: number): string => `Больше добавлять нечего. Не добавлено: ${skipped} — причины ниже`;
+export const notAddedWords = (skipped: number): string => `Больше добавлять нечего. Пропущено: ${skipped} — причины ниже`;
 
 /**
  * The state of the result window: the tone, the title and the second line (the table of the spec 13.1; `total = added + unchanged + skipped`).
@@ -62,7 +62,7 @@ export function importOutcome({ added, unchanged, skipped, failed, total, openin
   // SPEC 46.5: the first words of a line start with a capital, what follows «·» with a small letter
   const line = (...parts: string[]) => parts.filter(Boolean).map((part, i) => (i === 0 ? part.charAt(0).toUpperCase() : part.charAt(0).toLowerCase()) + part.slice(1)).join(" · ");
   const already = unchanged > 0 ? `Уже в своих группах: ${unchanged}` : "";
-  const notAdded = `Не добавлено: ${skipped}${failed > 0 ? `, из них ${failed} — из-за сбоя` : ""}`;
+  const notAdded = `Пропущено: ${skipped}${failed > 0 ? `, из них ${failed} — из-за сбоя` : ""}`;
   if (added > 0 && skipped === 0) {
     const opened = openings > 0 ? `Оплата или долг из файла внесены: ${openings} ${pluralRu(openings, STUDENTS)}` : "";
     return { tone: "success", title: `Готово: добавлено ${added}`, sub: line(already, opened) };
