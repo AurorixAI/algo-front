@@ -22,3 +22,11 @@ export function kids(count: number): Kid[] {
     return { surname, surnameLat, first, firstLat, father, fatherLat };
   });
 }
+
+const MANY_FIRSTS = ["Азиз", "Санжар", "Тимур", "Рустам", "Акбар", "Анвар", "Шерзат", "Нигмат", "Джамил", "Карим", "Латиф", "Насир", "Саид", "Тохир", "Умид", "Вали", "Юсуф", "Зафар", "Илхом", "Бахтиёр", "Бобур", "Фарход", "Дилшод", "Жасур", "Сардор", "Достон", "Мурод", "Хасан", "Ойбек", "Равшан", "Шохрух", "Эльдор", "Баходир", "Холмат"];
+
+/** Up to 1000 children that are alike to nobody: 30 different surnames x 20 different first names (Cyrillic only). */
+export function manyKids(count: number): Array<{ surname: string; first: string }> {
+  if (count > SURNAMES.length * MANY_FIRSTS.length) throw new Error("too many kids");
+  return Array.from({ length: count }, (_, i) => ({ surname: SURNAMES[i % SURNAMES.length][0], first: MANY_FIRSTS[Math.floor(i / SURNAMES.length)] }));
+}

@@ -85,3 +85,34 @@ export async function importCallPath(owner: Session, kind: "preview" | "commit",
   const { readFileSync } = await import("node:fs");
   return importCall(owner, kind, readFileSync(path), decisions);
 }
+
+/**
+ * The answers of a neighbour who works through the product's own roads: preview of the file, then ONE answer for every row of the list (`who`: «Это он» = the first like student, or «Новый ученик»;
+ * `second`: «Добавить» or «Не добавлять» for the rows that ask the second choice), then the write with the token of that plan.  Returns the answer of the write.
+ */
+export async function neighbourWrites(owner: Session, bytes: Buffer, who: "he" | "new", second: "add" | "skip" = "add"): Promise<{ status: number; body: any }> {
+  let answers: Record<string, any> = {};
+  let token: string | undefined;
+  for (let pass = 0; pass < 4; pass++) {
+    const preview = await importCall(owner, "preview", bytes, token ? { plan_token: token, answers } : undefined);
+    if (preview.status !== 200) throw new Error(`the neighbour's preview: ${preview.status} ${JSON.stringify(preview.body).slice(0, 300)}`);
+    token = preview.body.plan_token;
+    let changed = false;
+    for (const row of preview.body.review ?? []) {
+      if (!row.required) continue;
+      const mine = answers[String(row.row)] ?? { who: null, second_group: null, key: row.row_key };
+      if (!mine.who) {
+        const pick = who === "new" ? row.options.find((o: any) => o.key === "new") : row.options.find((o: any) => o.label.startsWith("Это он"));
+        if (pick) { mine.who = pick.key; changed = true; }
+      }
+      if (row.second && !mine.second_group) {
+        const key = row.second.options.find((o: any) => (second === "add" ? /^add/.test(o.key) : /^skip/.test(o.key)))?.key;
+        if (key) { mine.second_group = key; changed = true; }
+      }
+      mine.key = row.row_key;
+      answers[String(row.row)] = mine;
+    }
+    if (!changed) break;
+  }
+  return importCall(owner, "commit", bytes, { plan_token: token, answers });
+}

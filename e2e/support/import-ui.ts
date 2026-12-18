@@ -33,7 +33,8 @@ export async function chooseFile(dialog: Locator, path: string): Promise<void> {
 /** «Далее»: the file goes to the server, the second step is on the screen. */
 export async function next(dialog: Locator): Promise<void> {
   await dialog.getByRole("button", { name: "Далее" }).click();
-  await expect(dialog.getByRole("button", { name: "Подтвердить импорт" }).or(dialog.getByRole("button", { name: "Закрыть" }))).toBeVisible({ timeout: 30_000 });
+  await expect(dialog.getByRole("button", { name: "Назад" })).toBeVisible({ timeout: 30_000 }); // only the second step has «Назад»
+  await expect(dialog.getByTestId("import-counters")).toBeVisible();
 }
 
 /** The numbers of the four counters over the list (the words of the server), by the caption under the number. */
@@ -46,8 +47,12 @@ export async function counters(dialog: Locator): Promise<Record<string, number>>
 
 /** Every student of the centre (any status), by the owner's list. */
 export async function allStudents(org: Org): Promise<any[]> {
-  const body = await org.owner.api.get<any>("/auth/org/students", { include_meta: true, limit: 500 });
-  return body.items;
+  const items: any[] = [];
+  for (let offset = 0; ; offset += 500) {
+    const body = await org.owner.api.get<any>("/auth/org/students", { include_meta: true, limit: 500, offset });
+    items.push(...body.items);
+    if (items.length >= body.total || body.items.length === 0) return items;
+  }
 }
 
 /** The students of a group by the owner's detail of the group (the current members). */
