@@ -27,6 +27,12 @@ export interface IssuedLine {
   name: string;
   /** FRONT-TAILS-2 Г3: the group the money went out of (`groupName`), only when it is NOT the group of the debt (`debtGroupName`) - a transfer between two groups says «из «Г»»; same group or an empty name - null. */
   fromGroup: string | null;
+  /** MONEY-ISSUED Д-2б / S-Y1: the row's debt split by the day it falls on (the server's numbers; the screen adds nothing up): `now` today, `later` from `laterFrom` (`YYYY-MM-DD`, null when there is no later part). */
+  now: number | null;
+  later: number | null;
+  laterFrom: string | null;
+  /** The sentence of the row when the days of the students differ («Сейчас — 0, с 21.11, когда кончится пауза, — 100 000 сум»); null when one day is common (the title carries it). */
+  periodText: string | null;
 }
 
 export interface IssuedBlock {
@@ -37,14 +43,23 @@ export interface IssuedBlock {
   total: number;
   students: number;
   text: string;
+  /** The same split for the whole block; null for an older answer. */
+  now: number | null;
+  later: number | null;
+  laterFrom: string | null;
 }
 
 const isText = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+const numberOrNull = (value: unknown): number | null => (isNumber(value) ? value : null);
+const textOrNull = (value: unknown): string | null => (isText(value) ? value.trim() : null);
+
+/** S-Y1: the words of a block that came in a shape the screen cannot read (no name, no sum): the person is not asked to confirm what he cannot see. */
+export const ISSUED_UNREADABLE_TEXT = "Не удалось показать расчёт. Обновите страницу и повторите";
 
 /** The block as the server sent it (`issued` of a dry run, of a 409), or null when there is none / it is not of this shape (checked field by field, never assumed). */
 export function issuedOf(value: unknown): IssuedBlock | null {
-  const raw = value as { title?: unknown; lines?: unknown; debts?: unknown; total?: unknown; students?: unknown; text?: unknown } | null | undefined;
+  const raw = value as { title?: unknown; lines?: unknown; debts?: unknown; total?: unknown; students?: unknown; text?: unknown; now?: unknown; later?: unknown; laterFrom?: unknown } | null | undefined;
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.lines) || !Array.isArray(raw.debts) || !isNumber(raw.total) || raw.total <= 0 || !isText(raw.title)) return null;
   const lines: IssuedLine[] = [];
   for (const item of raw.lines as Array<Record<string, unknown>>) {
@@ -55,6 +70,7 @@ export function issuedOf(value: unknown): IssuedBlock | null {
       date: isText(item.date) ? item.date : "", amount: isNumber(item.amount) ? item.amount : 0, debt: item.debt, name: item.name,
       // «из «группа»»: the money went out of ANOTHER stay than the debt is in (the stays are told apart by their ids - two different groups may share a name); the name is only the text
       fromGroup: isText(item.groupName) && sourceMembershipId !== item.membershipId ? item.groupName.trim() : null,
+      now: numberOrNull(item.now), later: numberOrNull(item.later), laterFrom: textOrNull(item.laterFrom), periodText: textOrNull(item.periodText),
     });
   }
   const debts: IssuedBlock["debts"] = [];
@@ -62,7 +78,24 @@ export function issuedOf(value: unknown): IssuedBlock | null {
     if (!item || !isText(item.membershipId) || !isNumber(item.debt)) return null;
     debts.push({ membershipId: item.membershipId, debt: item.debt });
   }
-  return { title: raw.title, lines, debts, total: raw.total, students: isNumber(raw.students) ? raw.students : lines.length, text: isText(raw.text) ? raw.text : raw.title };
+  return { title: raw.title, lines, debts, total: raw.total, students: isNumber(raw.students) ? raw.students : lines.length, text: isText(raw.text) ? raw.text : raw.title, now: numberOrNull(raw.now), later: numberOrNull(raw.later), laterFrom: textOrNull(raw.laterFrom) };
+}
+
+/**
+ * S-Y1: an `issued` that CAME (not null / undefined) but the screen cannot read (no name, no sum, a broken list) is NOT «no block»: the window must not let the person confirm what he does not see.
+ * A well-formed block with nothing to confirm (`total` 0) is not unreadable - it is simply no block.
+ */
+export function issuedUnreadable(value: unknown): boolean {
+  if (value === null || value === undefined) return false;
+  if (issuedOf(value) !== null) return false;
+  const total = (value as { total?: unknown } | null)?.total;
+  const shaped = typeof value === "object" && Array.isArray((value as { lines?: unknown }).lines) && Array.isArray((value as { debts?: unknown }).debts) && isText((value as { title?: unknown }).title);
+  return !(shaped && isNumber(total) && total <= 0);
+}
+
+/** The same for the `issued` of a dry-run answer. */
+export function issuedUnreadableOfAnswer(answer: unknown): boolean {
+  return issuedUnreadable((answer as { issued?: unknown } | null | undefined)?.issued);
 }
 
 /** The block of the dry run (`issued` of the answer), null when nobody has a debt to confirm. */

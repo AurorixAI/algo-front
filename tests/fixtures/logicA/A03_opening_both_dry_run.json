@@ -1,4 +1,5 @@
 {
+  "issued": null,
   "opening": {
     "id": "00000000-0000-4000-8000-000000000003",
     "membership_id": "00000000-0000-4000-8000-000000000101",
@@ -20,6 +21,8 @@
     "paid_until_before": "2026-10-20",
     "paid_until_after": "2026-10-25",
     "charged_delta": -113000,
+    "recalc_delta": 0,
+    "forgiven_delta": 0,
     "refundable_before": 0,
     "refundable_after": 0
   },
@@ -82,6 +85,11 @@
     "price_missing": false,
     "lessons_unpaid": 0,
     "refundable": 0,
+    "account": 0,
+    "kept": 0,
+    "kept_lessons": null,
+    "kept_from": null,
+    "kept_to": null,
     "writeoff_allowed": true,
     "paused": null,
     "opening": {

@@ -50,10 +50,10 @@ function renderer() {
 
 // ── the contract ─────────────────────────────────────────────────────────────────────────────
 
-test("the contract: 36 operations, every one a screen of the front calls has a helper in orgApi (opening void and the payouts list have no screen: their helpers are gone, wave D)", () => {
+test("the contract: 39 operations (36 of the payments + the three of the basis of the pay of a teacher, `/org/payroll/basis`, which have no screen here), every one a screen of the front calls has a helper in orgApi (opening void and the payouts list have no screen: their helpers are gone, wave D)", () => {
   const contract = fixture("logicA_contract");
   const operations = Object.entries(contract.paths).flatMap(([route, methods]) => Object.keys(methods).map((method) => `${method.toUpperCase()} ${route}`));
-  assert.equal(operations.length, 36);
+  assert.equal(operations.length, 39);
   const api = read("src/lib/api.ts");
   const needed = {
     "opening get/put": /opening-balance\$\{options\?\.dryRun \? "\?dry_run=true" : ""\}/,

@@ -184,7 +184,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
   const ready = Boolean(check.request) && impact !== null && impact.key === key && !checking && !blockedNow && (unusualText === null || confirmed) && reasonProblem === null;
   // The same sum and note on a day that already has them is no change: nothing to save
   const noop = isNoopPriceChange(history, check.request);
-  const canSave = ready && !noop;
+  const canSave = ready && !noop && !gate.unreadable;
   const shownImpact = impact && impact.key === key ? impact.data : null;
   // «Укажите сумму» is not an error yet while the field is untouched.
   const problem = check.error && (amount !== "" || check.error !== "Укажите сумму") ? check.error : null;
@@ -347,7 +347,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
             {noop && <p className="font-medium text-slate-700">Такая цена с этой даты уже сохранена — менять нечего.</p>}
           </div>
         )}
-        {check.request && !blockedNow && !noRightNow && shownImpact && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} />}
+        {check.request && !blockedNow && !noRightNow && shownImpact && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />}
 
         {error && <Notice variant="error" compact>{error}</Notice>}
       </form>

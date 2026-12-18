@@ -41,7 +41,9 @@ import { DayHeading } from "@/components/schedule/day-heading";
 import { useToast } from "@/components/ui/toast";
 import { useCancelResult } from "@/components/teacher/cancel-result-dialog";
 import { LessonScopeFields, LessonSlotFields, ShiftedDayNote } from "@/components/schedule/lesson-slot-fields";
-import { createOneOff, createWeeklyLessons, refusalText, weeklyResolver } from "@/lib/weekly-lessons";
+import { createOneOff, createWeeklyLessons, oneOffRequest, refusalText, weeklyResolver } from "@/lib/weekly-lessons";
+import { MakeupMoneyCheck } from "@/components/schedule/makeup-money-check";
+import { useMakeupCheck } from "@/lib/use-makeup-check";
 import { useWeeklyProbe } from "@/lib/use-weekly-probe";
 import { NewLessonsFields } from "@/components/schedule/new-lessons-block";
 import { SAFE_SERIES_CHOICE } from "@/lib/series-decisions";
@@ -413,6 +415,9 @@ export default function TeacherSchedulePage() {
   );
 
   // Add conflict check (overlapping lessons): every chosen weekday with the time of that day
+  // S-Y3: a MAKE-UP may lift a deduction over money already handed out: the dry run of the server comes before the button (a teacher gets the sentence of a role without the money right)
+  const makeupCheck = useMakeupCheck(isAddModalOpen && newLessonScope === "one_off" && newChoice.purpose === "makeup" && oneOffRole !== null && !choiceProblem(newChoice, oneOffRole, candidatesOf(newMakeup.state)) && newLessonDate && newStartTime && newEndTime && newEndTime > newStartTime
+    ? oneOffRequest(newGroupId || (groups[0]?.id ?? "custom-group"), newLessonDate, { startTime: newStartTime, endTime: newEndTime, format: newFormat, room: newRoom, topic: newTopic, color: newColor }, newChoice) : null);
   const addConflict = useMemo(() => {
     if (newLessonScope === "one_off") {
       return weekOccurrences.find((lesson) =>
@@ -571,7 +576,8 @@ export default function TeacherSchedulePage() {
       let failed: Array<{ day: number; reason: string; detail: string }> = [];
       let added: number[] = [];
       if (newLessonScope === "one_off") {
-        notices = await createOneOff(groupId, newLessonDate, draft, newChoice);
+        if (!makeupCheck.ready) return;          // the save does not go without the answer of the check
+        notices = await createOneOff(groupId, newLessonDate, draft, newChoice, makeupCheck.gate.body.confirmDebts);
       } else {
         const result = await createWeeklyLessons(groupId, addPastPlan.slots, draft);
         notices = result.notices;
@@ -609,6 +615,7 @@ export default function TeacherSchedulePage() {
         setNewTopic("");
       }
     } catch (err) {
+      if (newLessonScope === "one_off" && makeupCheck.gate.take(err)) return;          // 409 «список долгов изменился»: the fresh block stands in the window
       console.error("Failed to persist lesson on backend:", err);
       setScheduleError(refusalText(err, "Не удалось создать урок. Расписание не изменено — повторите попытку.", newLessonScope === "one_off" ? "one_off" : "weekly"));
     } finally {
@@ -1750,7 +1757,7 @@ export default function TeacherSchedulePage() {
         onClose={() => setIsAddModalOpen(false)}
         busy={savingLesson}
         footerClassName={MODAL_ACTIONS_FOOTER_CLASS}
-        footer={<ModalActions primary={savingLesson ? "Сохраняем…" : "Сохранить урок"} submitFor="schedule-add-lesson-form" disabled={!!addConflict || !!addPastTimeConflict || savingLesson} busy={savingLesson} onCancel={() => setIsAddModalOpen(false)} />}
+        footer={<ModalActions primary={savingLesson ? "Сохраняем…" : makeupCheck.gate.label("Сохранить урок", "Добавить")} submitFor="schedule-add-lesson-form" disabled={!!addConflict || !!addPastTimeConflict || savingLesson || (newLessonScope === "one_off" && !makeupCheck.ready)} busy={savingLesson} onCancel={() => setIsAddModalOpen(false)} />}
       >
         <form id="schedule-add-lesson-form" onSubmit={handleAddLesson} noValidate className="space-y-4 pb-2">
           {/* Conflict warning banner */}
@@ -1838,6 +1845,7 @@ export default function TeacherSchedulePage() {
             }}
           />
 
+          {newLessonScope === "one_off" && <MakeupMoneyCheck check={makeupCheck} />}
           {addProbeRows.length > 0 && <NewLessonsFields rows={addProbeRows} choice={SAFE_SERIES_CHOICE} onChoice={() => undefined} idPrefix="sched-add" />}
           {addShifted && <ShiftedDayNote shifted={addShifted} />}
           {/* Conflict warning / Past time warning */}

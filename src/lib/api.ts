@@ -224,6 +224,8 @@ class ApiError extends Error {
     super(message);
     this.name = "ApiError";
   }
+  /** S-Y / 56.5: the body said `nothing_written: true` (the fuse of overload refused before the request began). */
+  nothingWritten?: boolean;
 }
 
 /** `Retry-After` in whole seconds ("120") or as an HTTP-date (turned into the seconds left); garbage is not used.  Read for a 429 and a 503 only. */
@@ -259,7 +261,9 @@ async function apiErrorOf(
   recordClientError(response.status, context.method, context.endpoint);
   // a sentence for people only: the server's Russian text, else the screen's own fallback, else the phrase of the status (lib/error-body.ts)
   const message = errorMessageOf(parsed, context.fallback, response.status, context.fallback !== SERVICE_UNAVAILABLE_MESSAGE);
-  return new ApiError(response.status, message, parsed.code, parsed.action, parsed.detail, retryAfterSeconds(response));
+  const failure = new ApiError(response.status, message, parsed.code, parsed.action, parsed.detail, retryAfterSeconds(response));
+  if (parsed.nothingWritten) failure.nothingWritten = true;
+  return failure;
 }
 
 async function api<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
@@ -1729,7 +1733,9 @@ export const orgApi = {
     /** `makeup` only: the cancelled lesson and its date. */
     madeUpLessonId?: string;
     madeUpDate?: string;
-  }) => api<ScheduleOccurrence>(`/auth/org/schedule/occurrences`, { method: "POST", body: data }),
+    /** MONEY-ISSUED Д-2б 2.7 (S-Y3): the list «участие → долг» the person saw in the block «Появится долг» of the dry run (a make-up that lifts a deduction over money already handed out). */
+    confirmDebts?: ConfirmDebt[];
+  }, options: { dryRun?: boolean; signal?: AbortSignal } = {}) => api<ScheduleOccurrence & { issued?: unknown }>(`/auth/org/schedule/occurrences${options.dryRun ? "?dry_run=true" : ""}`, { method: "POST", body: data, signal: options.signal }),
   /** #154: the cancelled lessons of the group that can be made up (a teacher: his own group). */
   getMakeupCandidates: (groupId: string) =>
     api<MakeupCandidates>(`/auth/org/groups/${encodePathId(groupId)}/makeup-candidates`),
@@ -1951,11 +1957,11 @@ export const orgApi = {
       method: "PUT", body,
     }),
   /** Takes back a SCHEDULED group price (a row with a day after today): 409 once it is in force, 404 when it is gone. Answers like the GET. */
-  cancelGroupPrice: (groupId: string, rowId: string) =>
-    api<GroupPrices>(`/auth/org/groups/${encodePathId(groupId)}/prices/${encodePathId(rowId)}`, { method: "DELETE" }),
+  cancelGroupPrice: (groupId: string, rowId: string, options: { dryRun?: boolean; confirmDebts?: ConfirmDebt[]; signal?: AbortSignal } = {}) =>
+    api<GroupPrices & { issued?: unknown }>(`/auth/org/groups/${encodePathId(groupId)}/prices/${encodePathId(rowId)}${options.dryRun ? "?dry_run=true" : ""}`, { method: "DELETE", signal: options.signal, ...(options.confirmDebts ? { body: { confirmDebts: options.confirmDebts } } : {}) }),
   /** Takes back a SCHEDULED individual price; answers like the GET plus the updated `row`. */
-  cancelMembershipPrice: (membershipId: string, rowId: string) =>
-    api<MembershipPriceChanged>(`/auth/org/memberships/${encodePathId(membershipId)}/price-override/${encodePathId(rowId)}`, { method: "DELETE" }),
+  cancelMembershipPrice: (membershipId: string, rowId: string, options: { dryRun?: boolean; confirmDebts?: ConfirmDebt[]; signal?: AbortSignal } = {}) =>
+    api<MembershipPriceChanged & { issued?: unknown }>(`/auth/org/memberships/${encodePathId(membershipId)}/price-override/${encodePathId(rowId)}${options.dryRun ? "?dry_run=true" : ""}`, { method: "DELETE", signal: options.signal, ...(options.confirmDebts ? { body: { confirmDebts: options.confirmDebts } } : {}) }),
   /** The price of a membership today and the history of its individual prices. */
   getMembershipPrice: (membershipId: string) =>
     api<MembershipPrice>(`/auth/org/memberships/${encodePathId(membershipId)}/price-override`),

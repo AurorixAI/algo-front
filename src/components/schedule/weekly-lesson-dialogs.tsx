@@ -13,13 +13,16 @@ import { addIsoDays, businessDayOfWeek, businessTimeMinutes, formatBusinessDate,
 import { REASON_LIMITS, reasonProblemFor } from "@/lib/reason-rules";
 import { validFromError } from "@/lib/schedule-slots";
 import { warningTexts } from "@/lib/ops-errors";
-import { laterChangeNote, removalNote, createOneOff, createWeeklyLessons, endSeriesNotes, examsToConfirm, laterRevisionNotes, mergeNotices, refusalText, reviseWeeklyLessons, type ExamsToConfirm } from "@/lib/weekly-lessons";
+import { laterChangeNote, removalNote, createOneOff, createWeeklyLessons, oneOffRequest, endSeriesNotes, examsToConfirm, laterRevisionNotes, mergeNotices, refusalText, reviseWeeklyLessons, type ExamsToConfirm } from "@/lib/weekly-lessons";
 import {
   DAYS, DAY_REQUIRED_TEXT, NO_TEACHER_SCHEDULE_HINT, canVaryTimes, dayList, dayShort, dayTimeProblem, dayTimesOf, isTimeRequiredText, nextBusinessDate, overlappingLesson, pastDayPlan,
   reconcileDayTimes, timeRangeProblem, weeklyResultText, revisionPatch, sharedRevisionPatch, CHANGED_WORDS, type DayTimes, type WeeklyLesson,
 } from "@/lib/lesson-slot-form";
 import { LessonScopeFields, LessonSlotFields, ShiftedDayNote, SLOT_FIELD_CLASS, WeekdayChips, type LessonScope, type SlotFormValue } from "@/components/schedule/lesson-slot-fields";
 import { ModalActions } from "@/components/ui/modal-actions";
+import { CancelledAheadRefusal, cancelledAheadOf, type CancelledAhead } from "@/components/schedule/cancelled-ahead-refusal";
+import { MakeupMoneyCheck } from "@/components/schedule/makeup-money-check";
+import { useMakeupCheck } from "@/lib/use-makeup-check";
 import { NewLessonsFields, type NewLessonsRow } from "@/components/schedule/new-lessons-block";
 import { choiceWords, SAFE_SERIES_CHOICE, type SeriesChoice } from "@/lib/series-decisions";
 import { useWeeklyProbe } from "@/lib/use-weekly-probe";
@@ -168,6 +171,9 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
   });
   const { rows: probeRows, pending: probePending, off: probeOff } = probe;
 
+  // S-Y3: a MAKE-UP may lift a deduction over money already handed out - the dry run of the server comes before the button; an additional lesson has no such check
+  const makeupCheck = useMakeupCheck(open && scope === "one_off" && choice.purpose === "makeup" && teacherAssigned && role !== null && !oneOffBlock && !blocking && /^\d{4}-\d{2}-\d{2}$/.test(date) ? oneOffRequest(group.id, date, value, choice) : null);
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy || sending.current) return;
@@ -175,13 +181,14 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
     if (scope === "recurring" && days.length === 0) { setError(DAY_REQUIRED_TEXT); focusFirstInvalid(); return; }
     if (blocking) { focusFirstInvalid(); return; }
     if (oneOffBlock) { if (!teacherAssigned || role === null) setError(oneOffBlock); focusFirstInvalid(); return; } // the choice says what is missing at its own field
+    if (scope === "one_off" && !makeupCheck.ready) return;          // S-Y3: the save does not go without the answer of the check (counting, failed, no right, unreadable)
     sending.current = true;
     setBusy(true);
     setError(null);
     setDetails([]);
     try {
       if (scope === "one_off") {
-        const notices = await createOneOff(group.id, date, value, choice);
+        const notices = await createOneOff(group.id, date, value, choice, makeupCheck.gate.body.confirmDebts);
         onAdded({ text: oneOffAddedText(choice), notices, closed: true });
         return;
       }
@@ -207,6 +214,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
       applyDays(failed.map((item) => item.day));
       if (result.added.length > 0) onAdded({ text: `${dayList(result.added)} — добавлено`, notices: result.notices, closed: false });
     } catch (failure) {
+      if (scope === "one_off" && makeupCheck.gate.take(failure)) return;          // 409 «список долгов изменился»: the fresh block stands in the window, nothing is closed
       setError(refusalText(failure, "Не удалось добавить урок. Расписание не изменено — повторите попытку.", scope === "one_off" ? "one_off" : "weekly"));
     } finally {
       sending.current = false;
@@ -221,7 +229,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
       description={`Урок группы «${group.name}»`}
       onClose={onClose}
       busy={busy}
-      footerClassName={MODAL_ACTIONS_FOOTER_CLASS} footer={<ModalActions primary={"Сохранить урок"} submitFor="lesson-add-form" disabled={busy || Boolean(blockingButton) || probeOff} busy={busy} why={probePending ? "Проверяем уроки…" : null} whyId="lesson-add-why" onCancel={onClose} />}
+      footerClassName={MODAL_ACTIONS_FOOTER_CLASS} footer={<ModalActions primary={makeupCheck.gate.label("Сохранить урок", "Добавить")} submitFor="lesson-add-form" disabled={busy || Boolean(blockingButton) || probeOff || !makeupCheck.ready} busy={busy} why={probePending || makeupCheck.waiting ? "Проверяем уроки…" : null} whyId="lesson-add-why" onCancel={onClose} />}
     >
       <form id="lesson-add-form" onSubmit={submit} className="space-y-4 pb-1" noValidate>
         {!teacherAssigned && (
@@ -270,6 +278,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
           perDay={scope === "recurring" ? { days, times: dayTimes, onTimes: setDayTimes, invalidDays: timeProblems.map((item) => item.day) } : undefined}
         />
 
+        {scope === "one_off" && <MakeupMoneyCheck check={makeupCheck} />}
         {probeRows.length > 0 && <NewLessonsFields rows={probeRows} choice={seriesChoice} onChoice={(next) => { choiceTouched.current = true; setSeriesChoice(next); }} disabled={busy} idPrefix="weekly-add" />}
         {overlaps.map((item) => item.lesson && <OverlapNote key={item.day} lesson={item.lesson} day={byDay ? item.day : undefined} />)}
         {timeProblemsShown.map((item) => <Problem key={item.day}>{item.text}</Problem>)}
@@ -341,6 +350,8 @@ function EditWeeklyLessonForm({ lesson, siblings, onClose, onSaved, onProgress, 
   const [day, setDay] = useState<number | null>(Number(lesson.dayOfWeek));
   const [value, setValue] = useState<SlotFormValue>(fieldsOf(lesson));
   const [effectiveFrom, setEffectiveFrom] = useState(initialFrom);
+  /** S-Y4: the centre cancelled the lesson on a date from the chosen day and took the pay: the words of the server stand at the date, the button beside them puts the day it allows. */
+  const [ahead, setAhead] = useState<CancelledAhead | null>(null);
   const [fromTouched, setFromTouched] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -440,7 +451,9 @@ function EditWeeklyLessonForm({ lesson, siblings, onClose, onSaved, onProgress, 
       }
     } catch (failure) {
       const needed = examsToConfirm(failure);
-      if (needed) { setExams(needed); setReleaseExams(false); setError(null); }
+      const refusedAhead = cancelledAheadOf(failure);
+      if (refusedAhead) { setAhead(refusedAhead); setError(null); }
+      else if (needed) { setExams(needed); setReleaseExams(false); setError(null); }
       else setError(refusalText(failure, "Не удалось изменить постоянное расписание. Данные не изменены — повторите попытку."));
       sending.current = false;
       setBusy(false);
@@ -485,7 +498,7 @@ function EditWeeklyLessonForm({ lesson, siblings, onClose, onSaved, onProgress, 
         <ModalActions
           primary="Изменить расписание"
           submitFor="weekly-lesson-edit-form"
-          disabled={busy || Boolean(overlap) || targetOverlaps.length > 0 || (!mainSaved && !hasChanges) || (mainSaved && targets.length === 0) || Boolean(timeProblem) || Boolean(exams && !releaseExams)}
+          disabled={busy || ahead !== null || Boolean(overlap) || targetOverlaps.length > 0 || (!mainSaved && !hasChanges) || (mainSaved && targets.length === 0) || Boolean(timeProblem) || Boolean(exams && !releaseExams)}
           busy={busy}
           onCancel={onClose}
           extra={!hasChanges && !mainSaved ? <p className="text-xs text-slate-600 sm:text-right">Измените хотя бы один параметр расписания.</p> : undefined}
@@ -504,7 +517,8 @@ function EditWeeklyLessonForm({ lesson, siblings, onClose, onSaved, onProgress, 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="sched-edit-izmeneniya-deystvuyut-s" className="block text-xs font-semibold text-slate-700 mb-1">Изменения действуют с</label>
-            <DateInput id="sched-edit-izmeneniya-deystvuyut-s" value={effectiveFrom} min={nextBusinessDate()} onChange={(next) => { setEffectiveFrom(next); setError(null); setExams(null); setReleaseExams(false); }} required invalid={fromTouched && !effectiveFrom} disabled={busy || mainSaved} className={SLOT_FIELD_CLASS} />
+            <DateInput id="sched-edit-izmeneniya-deystvuyut-s" value={effectiveFrom} min={nextBusinessDate()} onChange={(next) => { setEffectiveFrom(next); setError(null); setAhead(null); setExams(null); setReleaseExams(false); }} required invalid={fromTouched && !effectiveFrom} disabled={busy || mainSaved} className={SLOT_FIELD_CLASS} />
+            {ahead && <CancelledAheadRefusal refusal={ahead} onPick={(picked) => { setEffectiveFrom(picked); setAhead(null); setError(null); setExams(null); setReleaseExams(false); }} />}
             {fromTouched && !effectiveFrom && <p role="alert" data-testid="weekly-edit-from-required" className="mt-1 text-xs font-medium text-danger-700">Укажите, с какой даты действуют изменения</p>}
           </div>
           <div className="flex items-end">
@@ -621,6 +635,8 @@ function EndWeeklyLessonForm({ lesson, onClose, onEnded, defaultEffectiveFrom, r
   const [reason, setReason] = useState("");
   const [impact, setImpact] = useState<RecurringLessonEndImpact | null>(null);
   const [loadingImpact, setLoadingImpact] = useState(false);
+  /** S-Y4: the probe of the stop says at once that the centre cancelled the lesson on a date from the chosen day and took the pay: the words stand at the date, the button beside them puts the day it allows. */
+  const [ahead, setAhead] = useState<CancelledAhead | null>(null);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);        // a second press in the same tick sees the state of the first one (rule 27)
   const [release, setRelease] = useState(false);
@@ -646,12 +662,15 @@ function EndWeeklyLessonForm({ lesson, onClose, onEnded, defaultEffectiveFrom, r
     let cancelled = false;
     setLoadingImpact(true);
     setError(null);
+    setAhead(null);
     setImpact(null);
     setRelease(false);
     void orgApi.getRecurringLessonEndImpact(lesson.id, effectiveFrom)
       .then((result) => { if (!cancelled) setImpact(result); })
       .catch((failure) => {
-        if (!cancelled) {
+        const refusedAhead = cancelledAheadOf(failure);
+        if (!cancelled && refusedAhead) setAhead(refusedAhead);
+        else if (!cancelled) {
           setError(failure instanceof Error && failure.message
             ? failure.message
             : "Не удалось проверить связанные экзамены. Для безопасности прекращение сейчас недоступно.");
@@ -674,7 +693,9 @@ function EndWeeklyLessonForm({ lesson, onClose, onEnded, defaultEffectiveFrom, r
       const ended = await orgApi.endRecurringLesson(lesson.id, { effectiveFrom, reason: text, releaseAffectedExams: release });
       await onEnded(endSeriesNotes(ended));
     } catch (failure) {
-      setError(failure instanceof Error && failure.message ? failure.message : "Не удалось прекратить регулярные занятия. Расписание не изменено.");
+      const refusedAhead = cancelledAheadOf(failure);
+      if (refusedAhead) setAhead(refusedAhead);
+      else setError(failure instanceof Error && failure.message ? failure.message : "Не удалось прекратить регулярные занятия. Расписание не изменено.");
     } finally {
       sending.current = false;
       setBusy(false);
@@ -704,11 +725,12 @@ function EndWeeklyLessonForm({ lesson, onClose, onEnded, defaultEffectiveFrom, r
           <DateInput
             value={effectiveFrom}
             min={nextBusinessDate()}
-            onChange={(next) => setEffectiveFrom(next)}
+            onChange={(next) => { setEffectiveFrom(next); setAhead(null); }}
             disabled={busy}
             wrapperClassName="mt-1.5"
             className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-rose-400 focus:ring-2 focus:ring-rose-100 disabled:cursor-not-allowed disabled:bg-slate-50"
           />
+          {ahead && <CancelledAheadRefusal refusal={ahead} onPick={(picked) => { setEffectiveFrom(picked); setAhead(null); setError(null); }} />}
         </label>
 
         <label className="block text-xs font-semibold text-slate-700">
@@ -764,7 +786,7 @@ function EndWeeklyLessonForm({ lesson, onClose, onEnded, defaultEffectiveFrom, r
               )}
             </div>
           ) : (
-            <p className="mt-2 text-xs text-slate-500">Выберите будущую дату, чтобы проверить последствия.</p>
+            <p className="mt-2 text-xs text-slate-500">{ahead ? "Выберите другой день: экзамены проверим после этого." : "Выберите будущую дату, чтобы проверить последствия."}</p>
           )}
         </div>
 

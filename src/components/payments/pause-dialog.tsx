@@ -235,7 +235,7 @@ export function PauseDialog({
 
   const save = async () => {
     // the button of the footer waits for the calculation; the form must wait for it too (a submit from elsewhere - Enter in a field, a window inside it - is not a press of the button)
-    if (busy || checking || calcFailure !== null || !ready) return;
+    if (busy || checking || calcFailure !== null || !ready || formGate.unreadable) return;
     const refusal = validatePause(values, today);
     if (refusal) { setErrorClosed(null); setError(refusal); return; }
     setBusy(true);
@@ -255,7 +255,7 @@ export function PauseDialog({
   };
 
   const finish = async () => {
-    if (!acting || busy) return;
+    if (!acting || busy || actGate.unreadable) return;
     if (cancelReason.trim().length < REASON_MIN) { setErrorClosed(null); setError(`Укажите причину (не короче ${REASON_MIN} символов)`); return; }
     setBusy(true);
     clearError();
@@ -340,7 +340,7 @@ export function PauseDialog({
             <OtherGroupsRows answer={answer} testId="pause-act-effects" />
           </PauseMoneyBox>
         )}
-        {actPreview?.status === "ready" && <IssuedDebtSection block={actGate.issued} changedMessage={actGate.changedMessage} />}
+        {actPreview?.status === "ready" && <IssuedDebtSection block={actGate.issued} changedMessage={actGate.changedMessage} unreadable={actGate.unreadable} />}
         {actPreview?.status === "failed" && (actPreview.closed
           ? <PeriodClosedNotice purpose="pause" info={actPreview.closed} onReopened={() => setActNonce((value) => value + 1)} />
           : actPreview.needsRight ? <IssuedRefusal message={actPreview.message} verbatim />
@@ -351,7 +351,7 @@ export function PauseDialog({
         </div>
         {errorNode}
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button type="button" onClick={() => void finish()} disabled={busy || actPreview?.status === "loading" || blocked} loading={busy} variant="primary" size="md" data-testid="pause-act-confirm" className="w-full max-md:min-h-[44px] sm:w-auto">
+          <Button type="button" onClick={() => void finish()} disabled={busy || actPreview?.status === "loading" || blocked || actGate.unreadable} loading={busy} variant="primary" size="md" data-testid="pause-act-confirm" className="w-full max-md:min-h-[44px] sm:w-auto">
             {actGate.label(action === "end" ? PAUSE_END_CONFIRM_LABEL : voidLabelOf(pause))}
           </Button>
           <Button type="button" onClick={backFromAction} disabled={busy} variant="secondary" size="md" data-testid="pause-act-back" className="w-full max-md:min-h-[44px] sm:w-auto">Назад</Button>
@@ -452,7 +452,7 @@ export function PauseDialog({
               {calcTail.map((line) => <p key={line} className="text-xs text-slate-700">{line}</p>)}
               <OtherGroupsRows answer={calc} testId="pause-other-groups" />
             </PauseMoneyBox>
-            <IssuedDebtSection block={formGate.issued} changedMessage={formGate.changedMessage} />
+            <IssuedDebtSection block={formGate.issued} changedMessage={formGate.changedMessage} unreadable={formGate.unreadable} />
             {warnings.length > 0 && (
               <div className="space-y-2" data-testid="pause-warnings">
                 {warnings.map((line) => (
@@ -488,7 +488,7 @@ export function PauseDialog({
           primary={formGate.label("Поставить на паузу")}
           submitFor="pause-form"
           busy={busy && acting === null}
-          disabled={busy || !ready || checking || calcFailure !== null}
+          disabled={busy || !ready || checking || calcFailure !== null || formGate.unreadable}
           why={checking ? EFFECTS_LOADING_TEXT : null}
           whyId="pause-why"
           onCancel={groups.cards.length > 0 ? closeNewForm : onClose}

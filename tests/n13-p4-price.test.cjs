@@ -800,7 +800,7 @@ test("«Изменить цену»: «Сохранить» waits for the conseq
   assert.match(dialog, /const asked = \{ amount: check\.request\.amount, valid_from: check\.request\.valid_from, \.\.\.\(correcting \? \{ correction: true \} : \{\}\) \};/);
   // the answer counts for the key it was asked for, and the button waits for it
   assert.match(dialog, /const ready = Boolean\(check\.request\) && impact !== null && impact\.key === key && !checking && !blockedNow && \(unusualText === null \|\| confirmed\) && reasonProblem === null;/);
-  assert.match(dialog, /const canSave = ready && !noop;/);
+  assert.match(dialog, /const canSave = ready && !noop && !gate\.unreadable;/);   // S-Y1: a block that cannot be read keeps the button off
   assert.match(dialog, /busy=\{saving\} disabled=\{!canSave\}/);
   assert.match(dialog, /if \(!check\.request \|\| !canSave \|\| saving\) return;/);
   // the shown words are the helpers' (tested above)
@@ -874,7 +874,7 @@ test("«Вернуть цену группы»: the day is not before the indivi
   assert.match(section, /priceMenuActions\(true, price, history\?\.history\)/);
   assert.match(section, /if \(!open\) \{ setDialog\(null\); return undefined; \}/); // IA audit F1: the history is read when the window opens
   assert.match(section, /checkReturnForm\(validFrom, today, notBefore\)/);
-  assert.match(section, /orgApi\.cancelMembershipPrice\(row\.membership_id, target\.id\)/);
+  assert.match(section, /orgApi\.cancelMembershipPrice\(row\.membership_id, target\.id, \{ confirmDebts: gate\.body\.confirmDebts \}\)/);   // S-Y3: with the list of the block the person saw (the check is `usePriceCancelCheck`)
   assert.match(section, /min=\{earliest\}/);
 });
 
@@ -945,7 +945,7 @@ test("the conflict text does not contradict itself; «Сохранить» is of
   assert.equal(G.isNoopPriceChange(null, request({})), false);
   assert.equal(G.isNoopPriceChange(history, null), false);
   assert.match(dialog, /const noop = isNoopPriceChange\(history, check\.request\);/);
-  assert.match(dialog, /const canSave = ready && !noop;/);
+  assert.match(dialog, /const canSave = ready && !noop && !gate\.unreadable;/);   // S-Y1: a block that cannot be read keeps the button off
   assert.match(dialog, /busy=\{saving\} disabled=\{!canSave\}/);
   assert.match(read("src/components/payments/group-prices-page.tsx"), /history=\{prices\?\.history \?\? \[\]\}/);
 });
@@ -996,8 +996,8 @@ test("the payroll table speaks the centre's mode, names its headers, has one too
 
 test("a scheduled price is taken back with a DELETE: typed in api.ts, confirmed, refusals refresh", () => {
   const api = read("src/lib/api.ts");
-  assert.match(api, /cancelGroupPrice: \(groupId: string, rowId: string\) =>\s*api<GroupPrices>\(`\/auth\/org\/groups\/\$\{encodePathId\(groupId\)\}\/prices\/\$\{encodePathId\(rowId\)\}`, \{ method: "DELETE" \}\)/);
-  assert.match(api, /cancelMembershipPrice: \(membershipId: string, rowId: string\) =>\s*api<MembershipPriceChanged>\(`\/auth\/org\/memberships\/\$\{encodePathId\(membershipId\)\}\/price-override\/\$\{encodePathId\(rowId\)\}`, \{ method: "DELETE" \}\)/);
+  assert.match(api, /cancelGroupPrice: \(groupId: string, rowId: string, options: \{[^}]*\} = \{\}\) =>\s*api<GroupPrices & \{ issued\?: unknown \}>\(`\/auth\/org\/groups\/\$\{encodePathId\(groupId\)\}\/prices\/\$\{encodePathId\(rowId\)\}\$\{options\.dryRun \? "\?dry_run=true" : ""\}`, \{ method: "DELETE"/);   // S-Y3: the dry run and the list ride on the same DELETE
+  assert.match(api, /cancelMembershipPrice: \(membershipId: string, rowId: string, options: \{[^}]*\} = \{\}\) =>\s*api<MembershipPriceChanged & \{ issued\?: unknown \}>\(`\/auth\/org\/memberships\/\$\{encodePathId\(membershipId\)\}\/price-override\/\$\{encodePathId\(rowId\)\}\$\{options\.dryRun \? "\?dry_run=true" : ""\}`, \{ method: "DELETE"/);   // S-Y3: the dry run and the list ride on the same DELETE
   assert.match(api, /export type \{ GroupPriceCancelled, GroupPriceChange, GroupPriceRow, PriceOverrideCancelled, PriceOverrideChange, PriceOverrideRow \} from "\.\/group-price";/);
   // the workaround of the same-day correction is gone
   assert.doesNotMatch(read("src/lib/group-price.ts"), /cancelScheduledRequest/);
@@ -1012,7 +1012,7 @@ test("a scheduled price is taken back with a DELETE: typed in api.ts, confirmed,
   assert.match(prices, /onRefused=\{\(\) => void load\(true\)\}/);
   assert.match(prices, /showToast\("Запланированная цена отменена"\)/);
   const dialog = read("src/components/groups/group-price-cancel-dialog.tsx");
-  assert.match(dialog, /orgApi\.cancelGroupPrice\(groupId, target\.id\)/);
+  assert.match(dialog, /orgApi\.cancelGroupPrice\(groupId, target\.id, \{ confirmDebts: gate\.body\.confirmDebts \}\)/);   // S-Y3: with the list of the block the person saw (the check is `usePriceCancelCheck`)
   assert.match(dialog, /if \(isCancelRefused\(cause\)\) \{\s*setRefused\(true\);[\s\S]*?onRefused\(\);/);
   assert.match(read("src/components/payments/membership-price.tsx"), /if \(isCancelRefused\(cause\)\) \{\s*setRefused\(true\);[\s\S]*?onConflict\(\);/);
   // 409 «уже действует» and 404 «не найдена» are refusals, anything else is not

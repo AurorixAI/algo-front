@@ -1,5 +1,8 @@
 "use client";
 
+import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
+import { PROBE_FAILED_TEXT } from "@/lib/money-effects";
+import { usePriceCancelCheck } from "@/lib/use-price-cancel-check";
 import { refusedInWords } from "@/lib/money-preview";
 import { logicaError, type LogicaError } from "@/lib/payments-logica";
 import { CorrectionSwitch, PriceBlockedBanner, PriceImpactMoneyBlock, UnusualPriceConfirm } from "./price-impact";
@@ -387,7 +390,7 @@ export function AssignOverrideDialog({
   useEffect(() => { setOffered(false); }, [amount, validFrom]);
 
   const submit = async () => {
-    if (busy) return;
+    if (busy || gate.unreadable) return;
     const check = checkOverrideForm({ amount, validFrom, reason }, today);
     if (check.error || !check.request) { setError(check.error); return; }
     setBusy(true);
@@ -423,7 +426,7 @@ export function AssignOverrideDialog({
       busy={busy}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${formCheck.request?.amount ? ` ${formatMoney(formCheck.request.amount)}` : ""}`)} submitFor="membership-price-form" busy={busy} disabled={whatIf.noRight !== null || (unusualText !== null && !confirmed && !whatIf.blocked) || (whatIf.blocked !== null && refusedInWords(whatIf.blocked) !== null) || whatIf.blocked?.code === "PERIOD_CLOSED" || blocked?.code === "PERIOD_CLOSED"} why={null} whyId="membership-price-why" onCancel={onClose} testId="membership-price-save" />}
+      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${formCheck.request?.amount ? ` ${formatMoney(formCheck.request.amount)}` : ""}`)} submitFor="membership-price-form" busy={busy} disabled={whatIf.noRight !== null || gate.unreadable || (unusualText !== null && !confirmed && !whatIf.blocked) || (whatIf.blocked !== null && refusedInWords(whatIf.blocked) !== null) || whatIf.blocked?.code === "PERIOD_CLOSED" || blocked?.code === "PERIOD_CLOSED"} why={null} whyId="membership-price-why" onCancel={onClose} testId="membership-price-save" />}
     >
       <form id="membership-price-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-3.5 pb-2" noValidate>
         <p data-testid="assign-others-pay" className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
@@ -448,7 +451,7 @@ export function AssignOverrideDialog({
         <ReasonField id="membership-price-reason" value={reason} onChange={(text) => { setError(null); setReason(text); }} />
         {past && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">{past}</p>}
         {!blocked && <OverrideImpactBlock impact={whatIf.impact} blocked={whatIf.blocked} checking={whatIf.checking} noRight={whatIf.noRight} />}
-        {!whatIf.checking && !whatIf.blocked && !blocked && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} />}
+        {!whatIf.checking && !whatIf.blocked && !blocked && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />}
         {blocked && <PriceBlockedBanner error={blocked} />}
         {offerNow && <CorrectionSwitch on={correcting} onChange={(next) => { setCorrecting(next); setBlocked(null); setError(null); setConfirmedKey(null); }} />}
         {unusualText !== null && !blocked && !whatIf.blocked && <UnusualPriceConfirm text={unusualText} checked={confirmed} onChange={(next) => setConfirmedKey(next ? askKey : null)} />}
@@ -496,7 +499,7 @@ export function ReturnPriceDialog({
   const gate = useIssuedGate(JSON.stringify(returnCheck.request), whatIf.answer);
 
   const submit = async () => {
-    if (busy) return;
+    if (busy || gate.unreadable) return;
     const check = checkReturnForm(validFrom, today, notBefore);
     if (check.error || !check.request) { setError(check.error); return; }
     setBusy(true);
@@ -523,7 +526,7 @@ export function ReturnPriceDialog({
       onClose={onClose}
       busy={busy}
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label("Вернуть")} submitFor="membership-price-return-form" busy={busy} disabled={whatIf.noRight !== null} onCancel={onClose} testId="membership-price-return-save" />}
+      footer={<ConfirmFooter primary={gate.label("Вернуть")} submitFor="membership-price-return-form" busy={busy} disabled={whatIf.noRight !== null || gate.unreadable} onCancel={onClose} testId="membership-price-return-save" />}
     >
       <form id="membership-price-return-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-3.5 pb-2" noValidate>
         <p className="text-sm text-slate-700">
@@ -545,7 +548,7 @@ export function ReturnPriceDialog({
         </div>
         {past && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">{past}</p>}
         {!blocked && <OverrideImpactBlock impact={whatIf.impact} blocked={whatIf.blocked} checking={whatIf.checking} noRight={whatIf.noRight} />}
-        {!whatIf.checking && !whatIf.blocked && !blocked && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} />}
+        {!whatIf.checking && !whatIf.blocked && !blocked && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />}
         {blocked && <PriceBlockedBanner error={blocked} />}
         {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
       </form>
@@ -572,6 +575,9 @@ export function CancelScheduledDialog({
   const [error, setError] = useState<string | null>(null);
   /** The server said it cannot be cancelled: nothing to confirm any more. */
   const [refused, setRefused] = useState(false);
+  // S-Y3: the window reads the check when it opens - the block «Появится долг» (a refund the plan made legal) decides the words and the button
+  const check = usePriceCancelCheck(target ? `${row.membership_id}|${target.id}` : null, (signal) => orgApi.cancelMembershipPrice(row.membership_id, target!.id, { dryRun: true, signal }));
+  const { gate } = check;
 
   useEffect(() => {
     setBusy(false);
@@ -580,15 +586,16 @@ export function CancelScheduledDialog({
   }, [target?.id]);
 
   const submit = async () => {
-    if (!target || busy || refused) return;
+    if (!target || busy || refused || !check.ready) return;
     setBusy(true);
     setError(null);
     try {
-      const result = await orgApi.cancelMembershipPrice(row.membership_id, target.id);
+      const result = await orgApi.cancelMembershipPrice(row.membership_id, target.id, { confirmDebts: gate.body.confirmDebts });
       onSaved(result.row);
       onClose();
     } catch (cause) {
-      if (isCancelRefused(cause)) {
+      if (gate.take(cause)) { /* the list of debts changed: the fresh block stands in the window, nothing is closed */ }
+      else if (isCancelRefused(cause)) {
         setRefused(true);
         setError(cause instanceof Error ? cause.message : "Цену нельзя отменить");
         onConflict();
@@ -608,11 +615,15 @@ export function CancelScheduledDialog({
       onClose={onClose}
       busy={busy}
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={refused ? null : "Отменить цену"} onPrimary={() => void submit()} busy={busy} onCancel={onClose} cancelLabel={refused ? "Закрыть" : "Не отменять"} testId="membership-price-cancel-confirm" />}
+      footer={<ConfirmFooter primary={refused || check.refusedWords !== null ? null : gate.label("Отменить цену")} onPrimary={() => void submit()} busy={busy} disabled={!check.ready || check.needsRight !== null} onCancel={onClose} cancelLabel={refused || check.refusedWords !== null ? "Закрыть" : "Не отменять"} testId="membership-price-cancel-confirm" />}
     >
       <div className="space-y-3 pb-2">
         {target && <p className="text-sm font-medium text-slate-800">{overrideRowText(target, label)}</p>}
-        <p className="text-sm text-slate-600">Ученик продолжит платить так же, как сейчас. Отмена останется в истории.</p>
+        {check.calm && <p className="text-sm text-slate-600" data-testid="membership-price-cancel-calm">Ученик продолжит платить так же, как сейчас. Отмена останется в истории.</p>}
+        {check.needsRight !== null ? <IssuedRefusal message={check.needsRight} /> : check.refusedWords !== null ? <p role="alert" data-testid="membership-price-cancel-refused" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{check.refusedWords}</p> : <>
+          <MoneyEffectsBlock preview={check.preview} onRetry={check.retry} failedText={PROBE_FAILED_TEXT} bare />
+          <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />
+        </>}
         {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
       </div>
     </Modal>

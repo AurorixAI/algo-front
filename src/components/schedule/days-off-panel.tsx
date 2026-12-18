@@ -84,7 +84,7 @@ function VoidDialog({ day, onClose, onDone }: { day: DayOffOut | null; onClose: 
   }, [day]);
 
   const submit = async () => {
-    if (!day || busy || sending.current) return;
+    if (!day || busy || sending.current || gate.unreadable) return;
     sending.current = true;
     setBusy(true);
     setError(null);
@@ -110,13 +110,13 @@ function VoidDialog({ day, onClose, onDone }: { day: DayOffOut | null; onClose: 
       footerClassName={CONFIRM_FOOTER_CLASS}
       footer={(
         // the main button is «Отменить выходной» (UX pack №12): the secondary one is «Закрыть» (LESSON-TAILS ЭФ11: nothing is cancelled by it); off - with the line «почему»
-        <ConfirmFooter primary={gate.label("Отменить выходной")} onPrimary={() => void submit()} busy={busy} disabled={!plan || noRight !== null} why="Проверяем уроки…" whyId="day-off-void-why" onCancel={onClose} cancelLabel="Закрыть" testId="day-off-void-apply" />
+        <ConfirmFooter primary={gate.label("Отменить выходной")} onPrimary={() => void submit()} busy={busy} disabled={!plan || noRight !== null || gate.unreadable} why="Проверяем уроки…" whyId="day-off-void-why" onCancel={onClose} cancelLabel="Закрыть" testId="day-off-void-apply" />
       )}
     >
       <div className="space-y-3 pb-2" aria-live="polite">
         {!plan && !error && noRight === null && <p className="flex items-center gap-1.5 text-sm text-slate-600"><Loader2 className="h-3.5 w-3.5 animate-spin" />Проверяем уроки…</p>}
         {plan && <VoidPlanBody plan={plan} />}
-        {plan && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} />}
+        {plan && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />}
         {noRight !== null && <IssuedRefusal message={noRight} />}
         {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
       </div>

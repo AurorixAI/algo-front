@@ -1,5 +1,6 @@
 "use client";
 
+import { IssuedDebtSection } from "@/components/money/issued-debt-block";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Ban, CalendarClock, ClipboardCheck, ExternalLink, Loader2, Pencil, RefreshCw, RotateCcw, UserRoundCheck, X } from "lucide-react";
 import { orgApi, substitutionsApi, type Lesson } from "@/lib/api";
@@ -38,7 +39,7 @@ import { SheetDayOffNote } from "./sheet-day-off-note";
 import { useMoneyPreview } from "@/lib/use-money-preview";
 import { DRY_RUN_REASON } from "@/lib/dry-run";
 import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
-import { conflictBlockOf, confirmDebtsBody, issuedOfAnswer, labelWithDebt, type IssuedBlock } from "@/lib/issued-debt";
+import { conflictBlockOf, confirmDebtsBody, issuedOfAnswer, issuedUnreadableOfAnswer, labelWithDebt, type IssuedBlock } from "@/lib/issued-debt";
 import { centreTextOf, kindChangeView, namesSums } from "@/lib/kind-removal";
 import { CancelConsequence } from "@/components/money/cancel-consequence-line";
 import { reasonProblemFor } from "@/lib/reason-rules";
@@ -156,6 +157,8 @@ export function LessonActionSheet({
   const kindView = mode === "kind" && askKind ? kindChangeView(previewAnswer) : null;
   const issued: IssuedBlock | null = mode === "kind" ? (debtsFresh?.block ?? kindView?.issued ?? null) : mode === "restore" ? (debtsFresh?.block ?? issuedOfAnswer(previewAnswer)) : null;
   const removal = kindView?.removal ?? null;
+  // S-Y1: `issued` came but cannot be read: the words stand in the place of the block and the button is off
+  const unreadable = (mode === "kind" || mode === "restore") && debtsFresh === null && issuedUnreadableOfAnswer(previewAnswer);
   const kindWaits = askKind && kindPreview.preview.status !== "ready";
   // DAYOFF-2А ЭФ2: a refusal that a repeat cannot change - the sentence of the server and «Закрыть» (it closes the sheet); no field to fill in, no promise
   const refused = (mode === "restore" && isFinalRefusal(restorePreview.preview)) || (mode === "kind" && askKind && isFinalRefusal(kindPreview.preview));
@@ -236,7 +239,7 @@ export function LessonActionSheet({
   const notRunHint = !pending && !check && !checkError ? (sameSlot ? "Выберите другую дату или время" : !validNew ? "Укажите новую дату и время: начало и окончание, конец позже начала" : null) : null;
 
   const submit = async () => {
-    if (!lesson || busy || restoreWaits || kindWaits || sending.current) return;
+    if (!lesson || busy || restoreWaits || kindWaits || unreadable || sending.current) return;
     if (mode === "reschedule") {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) { setError("Укажите новую дату урока"); return; }
       if (newDate < today) { setError("Новое время урока уже прошло"); return; }
@@ -312,7 +315,7 @@ export function LessonActionSheet({
             primary={mode === "cancel" ? SCHEDULE_ACTION_LABEL.cancel : mode === "kind" ? labelWithDebt(CHANGE_KIND_BUTTON, issued, "Сохранить") : mode === "restore" ? labelWithDebt(SCHEDULE_ACTION_LABEL.restore, issued) : SCHEDULE_ACTION_LABEL.reschedule}
             tone={mode === "cancel" ? "danger" : "primary"}
             onPrimary={() => void submit()}
-            disabled={busy || Boolean(reasonProblem) || restoreWaits || kindWaits || ((mode === "cancel" || mode === "reschedule") && examState.blocked) || (mode === "reschedule" && confirmDisabled)}
+            disabled={busy || Boolean(reasonProblem) || restoreWaits || kindWaits || unreadable || ((mode === "cancel" || mode === "reschedule") && examState.blocked) || (mode === "reschedule" && confirmDisabled)}
             busy={busy}
             why={kindWaits ? (kindPreview.preview.status === "failed" ? RETURN_REFUSED_WHY : EFFECTS_LOADING_TEXT) : restoreWaits ? (restorePreview.preview.status === "failed" ? RETURN_REFUSED_WHY : EFFECTS_LOADING_TEXT) : null}
             onCancel={() => { if (moveOnly) close(); else { setMode("menu"); setError(null); } }}
@@ -428,6 +431,8 @@ export function LessonActionSheet({
               <span className="ml-auto text-xs font-medium text-slate-500">{changeKind === "centre" ? "по вине центра" : "праздник, выходной"}</span>
             </button>
           )}
+
+          {unreadable && !refused && <IssuedDebtSection block={null} unreadable />}
 
           {mode === "kind" && (refused ? <MoneyEffectsBlock preview={kindPreview.preview} onRetry={kindPreview.retry} aboveLessonPanel={aboveLessonPanel} /> : <ChangeKindForm kind={kind} onKind={setKind} reason={reason} onReason={(next) => { setError(null); setReason(next); }} busy={busy} removal={removal} issued={issued} preview={askKind ? kindPreview.preview : null} onRetry={kindPreview.retry} centre={askKind ? { loading: kindPreview.preview.status === "loading", text: centreTextOf(previewAnswer), sums: namesSums(previewAnswer) } : null} conflict={debtsFresh?.message || null} />)}
 

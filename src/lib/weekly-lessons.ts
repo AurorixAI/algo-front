@@ -5,6 +5,7 @@
 import { orgApi, type RecurringRevisionNotes } from "./api";
 import { opsErrorCode, opsErrorDetail, scheduleErrorText, teacherConflictLines, warningTexts } from "./ops-errors";
 import type { TeacherBusyDetail } from "./ops-b-types";
+import type { ConfirmDebt } from "./issued-debt";
 import { roomForSave } from "./schedule-slots";
 import { substitutionErrorText } from "./substitutions";
 import { choicePayload, oneOffErrorText, type OneOffChoice } from "./one-off";
@@ -150,9 +151,11 @@ export async function createWeeklyLessons(
   return result;
 }
 
-/** One lesson on one calendar date (`POST /org/schedule/occurrences`) with its purpose (#154); throws the server's refusal, returns the notes of the save. */
-export async function createOneOff(groupId: string, date: string, draft: Omit<WeeklyDraft, "validFrom">, choice: OneOffChoice): Promise<string[]> {
-  const created = await orgApi.createOneOffLesson({
+export type OneOffDraft = Omit<WeeklyDraft, "validFrom">;
+
+/** The body of `POST /org/schedule/occurrences` (the same for the dry run of a make-up and for the save). */
+export function oneOffRequest(groupId: string, date: string, draft: OneOffDraft, choice: OneOffChoice) {
+  return {
     ...choicePayload(choice),
     groupId,
     lessonDate: date,
@@ -162,7 +165,12 @@ export async function createOneOff(groupId: string, date: string, draft: Omit<We
     format: draft.format,
     color: draft.color,
     topic: draft.topic.trim() || undefined,
-  });
+  };
+}
+
+/** One lesson on one calendar date (`POST /org/schedule/occurrences`) with its purpose (#154); throws the server's refusal, returns the notes of the save.  `confirmDebts`: the list of the block «Появится долг» the person saw (a make-up over money handed out, S-Y3). */
+export async function createOneOff(groupId: string, date: string, draft: OneOffDraft, choice: OneOffChoice, confirmDebts?: ConfirmDebt[]): Promise<string[]> {
+  const created = await orgApi.createOneOffLesson({ ...oneOffRequest(groupId, date, draft, choice), ...(confirmDebts ? { confirmDebts } : {}) });
   if (!created?.id) throw new Error("Сервер не вернул идентификатор урока");
   return warningTexts(created);
 }

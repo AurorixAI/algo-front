@@ -4,6 +4,7 @@ import { AlertTriangle } from "lucide-react";
 import {
   effectsFailureText,
   type EffectsVariant,
+  EFFECTS_FAILED_TEXT,
   EFFECTS_LOADING_TEXT,
   EFFECTS_NONE_TEXT,
   EFFECTS_RETRY_LABEL,
@@ -197,7 +198,7 @@ function EffectsSkeleton() {
  *  - A payment, a write-off and a refund do not draw it (UX pack §5.1-тер, owner 05.11: about the student only); the cancel and the correction of a payment do since Money-1 Г - with `serverText`, the sentence of the server about the debt in another group and the pay of the teachers.
  */
 export function MoneyEffectsBlock({
-  preview, onRetry, aboveLessonPanel = false, variant = "lesson", noneText, noneClassName = "", className = "", closedPurpose, withPaid = false, teacherName = null, serverText = false, bare = false,
+  preview, onRetry, aboveLessonPanel = false, variant = "lesson", noneText, noneClassName = "", className = "", closedPurpose, withPaid = false, teacherName = null, serverText = false, bare = false, failedText,
 }: {
   preview: EffectsPreview;
   onRetry: () => void;
@@ -217,7 +218,10 @@ export function MoneyEffectsBlock({
   serverText?: boolean;
   /** No frame and no title of its own: the window already has a block «Что изменится» (a correction of a payment: the plan of the student) - the server's rows go inside it, ONE title per window. */
   bare?: boolean;
+  /** S-Y3: the words of a failure that has no sentence of the server (a dead network, a timeout, a 5xx) when the window has words of its own («Не удалось проверить расчёт»); a sentence of the server is always shown as it came. */
+  failedText?: string;
 }) {
+  const failureWords = (error: unknown): string => { const general = effectsFailureText(error); return failedText && general === EFFECTS_FAILED_TEXT ? failedText : general; };
   const closed = preview.status === "failed" ? periodClosedOf(preview.error) : null;
   if (closed) return <PeriodClosedNotice info={closed} aboveLessonPanel={aboveLessonPanel} onReopened={onRetry} purpose={closedPurpose} className={className} />;
   const lines = preview.status === "ready" && preview.effects !== null && !serverText ? effectLines(preview.effects, { withPaid, teacherName }) : [];
@@ -246,7 +250,7 @@ export function MoneyEffectsBlock({
       {preview.status === "loading" && <EffectsSkeleton />}
       {failed && (
         <div role="alert" className="space-y-1.5">
-          <p className="text-sm font-medium text-amber-900">{effectsFailureText(preview.error)}</p>
+          <p className="text-sm font-medium text-amber-900">{failureWords(preview.error)}</p>
           {!refusedInWords(preview.error) && <Button type="button" data-testid="money-effects-retry" onClick={onRetry} variant="secondary" size="sm">{EFFECTS_RETRY_LABEL}</Button>}
         </div>
       )}

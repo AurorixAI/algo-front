@@ -76,7 +76,7 @@ export function ExcuseDecisionDialog({
     (signal) => orgApi.reviewAttendanceExcuse(single!.id, { decision, expected_status: single!.status }, { dryRun: true, signal }),
   );
   const gate = useIssuedGate(single ? `${single.id}|${single.status}|${decision}` : null, preview.status === "ready" ? preview.answer : null, conflict);
-  const moneyReady = !single || effectsAllowConfirm(preview);
+  const moneyReady = !single || (effectsAllowConfirm(preview) && !gate.unreadable);
   const canSubmit = canSubmitExcuseDecision(noteMode, note, busy) && moneyReady;
   const count = target?.items.length ?? 1;
   const verb = decision === "confirmed" ? "Подтвердить" : "Отклонить";
@@ -106,7 +106,7 @@ export function ExcuseDecisionDialog({
           onPrimary={() => void submit()}
           busy={busy}
           disabled={!canSubmit}
-          why={!moneyReady ? EFFECTS_LOADING_TEXT : noteMode === "required" && note.trim().length === 0 ? "Напишите примечание." : null}
+          why={!moneyReady ? (gate.unreadable ? null : EFFECTS_LOADING_TEXT) : noteMode === "required" && note.trim().length === 0 ? "Напишите примечание." : null}
           whyId="excuse-decision-why"
           onCancel={onClose}
           cancelLabel={copy.cancelLabel}
@@ -118,7 +118,7 @@ export function ExcuseDecisionDialog({
         <>
           <ExcuseDecisionBody items={target.items} decision={target.decision} serverBlock={Boolean(single)} />
           {single && <MoneyEffectsBlock preview={preview} onRetry={retry} className="mt-3" variant={gate.issued ? "quiet" : undefined} />}
-          {single && <div className="mt-3"><IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} /></div>}
+          {single && <div className="mt-3"><IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} /></div>}
           {noteMode !== "none" && (
             <div className="space-y-1.5 pb-2 pt-3">
               <label htmlFor="excuse-decision-note" className="block text-xs font-medium text-slate-600">

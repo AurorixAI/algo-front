@@ -1,7 +1,7 @@
 import { orgApi, type AttendanceExcuseItem } from "@/lib/api";
 import { askConfirm } from "@/lib/confirm-dialog";
 import { resetDecisionQuestion } from "@/lib/excuse-decision";
-import { confirmDebtsBody, conflictBlockOf, issuedOfAnswer } from "@/lib/issued-debt";
+import { confirmDebtsBody, conflictBlockOf, ISSUED_UNREADABLE_TEXT, issuedOfAnswer, issuedUnreadableOfAnswer } from "@/lib/issued-debt";
 import { effectLines, effectLineTexts, moneyEffectsOf } from "@/lib/money-effects";
 
 /** How many times a 409 «список долгов изменился» is asked again with the fresh block before the failure is shown as it came. */
@@ -17,6 +17,8 @@ export async function confirmExcuseReset(excuse: { id: string; status: Attendanc
 }
 
 async function askReset(dry: unknown, changedMessage: string | null) {
+  // S-Y1: a block that cannot be read is not asked about - the person is not made to confirm what he does not see
+  if (issuedUnreadableOfAnswer(dry)) throw new Error(ISSUED_UNREADABLE_TEXT);
   const block = moneyEffectsOf(dry);
   const question = resetDecisionQuestion(block ? effectLineTexts(effectLines(block)) : null);
   const issued = issuedOfAnswer(dry);

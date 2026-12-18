@@ -149,7 +149,7 @@ test("the method is required: Save is off with a hint until one is chosen", () =
   assert.equal(X.payBlocker({ ...form, method: "click" }, "2026-10-22", null), null);
   const dialog = read("src/components/payments/payment-dialog.tsx");
   // rule 3 of the UX pack: ONE footer for every window - the main button is off while the method (or the amount) is missing, and ALWAYS says why (`why`) over the buttons
-  assert.match(dialog, /disabled=\{blocker !== null( \|\| state\.refused)?( \|\| noCalculation)?\}/);
+  assert.match(dialog, /disabled=\{blocker !== null( \|\| state\.refused)?( \|\| noCalculation)?( \|\| gate\.unreadable)?\}/);
   assert.match(dialog, /why=\{blocker \?\? calculationWhy\}/);      // ALGO-82 15.9: without another blocker the reason is «Нет расчёта — посчитайте ещё раз» / «Считаем…» / the server's words
   assert.match(dialog, /whyId="payment-blocker"/);
 });

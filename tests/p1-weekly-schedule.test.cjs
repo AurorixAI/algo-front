@@ -302,13 +302,15 @@ test("wiring: the group form is the teacher's one (scope, weekdays, fields) and 
   const helper = read("src/lib/weekly-lessons.ts");
   assert.match(dialogs, /<LessonScopeFields/);
   assert.match(dialogs, /createWeeklyLessons\(group\.id, slots/);
-  assert.match(dialogs, /createOneOff\(group\.id, date, value, choice\)/);
+  assert.match(dialogs, /createOneOff\(group\.id, date, value, choice, makeupCheck\.gate\.body\.confirmDebts\)/);
   assert.match(dialogs, /DATE_REQUIRED_TEXT/);
   assert.match(dialogs, /isoDateDayOfWeek\(date\)/, "a one-off lesson is checked against the lessons of its weekday");
   assert.match(dialogs, /<ShiftedDayNote/, "today's past weekday starts a week later and is named, nothing is refused");
   assert.match(helper, /orgApi\.createLesson\(\{\s*\.\.\.lessonBody\(groupId/);
   assert.match(helper, /function lessonBody\(groupId: string,[\s\S]*?\n\s+groupId,/);          // LEDGER-FREEZE В: the body is built once for the probe and for the save
-  assert.match(helper, /orgApi\.createOneOffLesson\(\{\s*\.\.\.choicePayload\(choice\),\s*groupId/);
+  // S-Y3: the body is built by `oneOffRequest` (the same for the dry run of a make-up and for the save); the save adds the list of the block the person saw
+  assert.match(helper, /return \{\s*\.\.\.choicePayload\(choice\),\s*groupId/);
+  assert.match(helper, /orgApi\.createOneOffLesson\(\{ \.\.\.oneOffRequest\(groupId, date, draft, choice\), \.\.\.\(confirmDebts \? \{ confirmDebts \} : \{\}\) \}\)/);
   assert.match(helper, /validFrom,\s+\};/, "each weekday goes with its own «Действует с»");
   assert.match(helper, /scheduleErrorText\(failure/);
   assert.match(helper, /warningTexts\(created\)/);
@@ -337,7 +339,7 @@ test("wiring: the teacher's schedule uses the shared scope switch, fields and di
   assert.match(page, /createWeeklyLessons\(groupId, addPastPlan\.slots/);
   // a repeated click or Enter while the save is on its way does nothing; the button says it
   assert.match(page, /if \(savingLesson\) return;/);
-  assert.match(page, /savingLesson \? "Сохраняем…" : "Сохранить урок"/);
+  assert.match(page, /savingLesson \? "Сохраняем…" : makeupCheck\.gate\.label\("Сохранить урок", "Добавить"\)/);
   // the suggested times follow the first chosen day until the times are typed
   assert.doesNotMatch(page, /suggestedTimes|if \(!isAddModalOpen \|\| timesEdited\) return;/, "no prepared time for a new lesson: the fields start empty");
   assert.match(page, /showRequired=\{addTouched\}/, "a missing time is said at its field");

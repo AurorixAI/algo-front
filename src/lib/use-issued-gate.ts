@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { confirmDebtsBody, conflictBlockOf, isIssuedNeedsRight, issuedOfAnswer, labelWithDebt, type ConfirmDebt, type IssuedBlock } from "./issued-debt";
+import { confirmDebtsBody, conflictBlockOf, isIssuedNeedsRight, issuedOfAnswer, issuedUnreadableOfAnswer, labelWithDebt, type ConfirmDebt, type IssuedBlock } from "./issued-debt";
 
 /**
  * LEDGER-FREEZE Б1: the ONE bookkeeping of the money handed out for a window that changes the past: the block of the dry run (`issued` of the answer), the FRESH block of a 409 (it replaces the first one; the window stays open),
@@ -10,6 +10,8 @@ import { confirmDebtsBody, conflictBlockOf, isIssuedNeedsRight, issuedOfAnswer, 
 export function useIssuedGate(resetKey: string | null, answer: unknown, external: { block: IssuedBlock; message: string } | null = null): {
   issued: IssuedBlock | null;
   changedMessage: string | null;
+  /** S-Y1: the server sent `issued` in a shape the screen cannot read: the block is not drawn, the words of `ISSUED_UNREADABLE_TEXT` stand in its place and the button of the window is OFF. */
+  unreadable: boolean;
   body: { confirmDebts?: ConfirmDebt[] };
   /** a 409 with a block: true when it was one (the window shows the new list), false for any other failure */
   take: (cause: unknown) => boolean;
@@ -24,7 +26,8 @@ export function useIssuedGate(resetKey: string | null, answer: unknown, external
     if (changed) setFresh(changed);
     return changed !== null;
   }, []);
-  return { issued, changedMessage: shown?.message || null, body: confirmDebtsBody(issued), take, label: (plain, base) => labelWithDebt(plain, issued, base) };
+  const unreadable = shown === null && issued === null && issuedUnreadableOfAnswer(answer);
+  return { issued, changedMessage: shown?.message || null, unreadable, body: confirmDebtsBody(issued), take, label: (plain, base) => labelWithDebt(plain, issued, base) };
 }
 
 /** «и подтвердить долг»: the label of the main button when the change leaves a debt (the person agrees by pressing it); the plain label otherwise. */

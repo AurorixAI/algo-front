@@ -70,7 +70,7 @@ export function RecordVoidModal({ target, onClose }: { target: VoidTarget | null
   const stale = isStaleRefusal(error) || (preview.status === "failed" && isStaleRefusal(preview.error));
 
   const submit = async () => {
-    if (!target || busy || waits) return;
+    if (!target || busy || waits || gate.unreadable) return;
     const problem = validateReason(reason);
     if (problem) { setTouched(true); if (reason.trim().length >= REASON_MIN) setError(new Error(problem)); return; }
     if (await run(() => target.run(reason.trim(), expected, gate.body), (cause) => { gate.take(cause); })) onClose();
@@ -92,14 +92,14 @@ export function RecordVoidModal({ target, onClose }: { target: VoidTarget | null
         <ConfirmFooter primary={null} cancelLabel={REFRESH_LABEL} onCancel={() => { target?.onStale?.(); onClose(); }} />
       ) : (
         // red: cancelling a payment / a write-off cannot be undone for the money (UX pack, rule 3); the secondary button is «Не отменять»
-        <ConfirmFooter primary={gate.label(target?.action ?? "")} submitFor="record-void-form" tone={target?.tone ?? "danger"} busy={busy} disabled={change !== null || waits} why={waits ? effectsWhyOffBesideBlock(preview) : null} whyId="record-void-why" onCancel={onClose} />
+        <ConfirmFooter primary={gate.label(target?.action ?? "")} submitFor="record-void-form" tone={target?.tone ?? "danger"} busy={busy} disabled={change !== null || waits || gate.unreadable} why={waits ? effectsWhyOffBesideBlock(preview) : null} whyId="record-void-why" onCancel={onClose} />
       )}
     >
       <form id="record-void-form" onSubmit={(event) => { event.preventDefault(); event.stopPropagation(); void submit(); }} className="space-y-2 pb-2" noValidate>
         <ReasonField id="record-void-reason" value={reason} onChange={(next) => { setReason(next); setError(null); }} required error={reasonFieldError(reason, touched)} onBlur={() => setTouched(reason.length > 0)} autoFocus maxLength={REASON_MAX} />
         {explain.map((text, index) => <p key={index} className="text-xs text-slate-600">{text}</p>)}
         {target?.preview && voided === null && <MoneyEffectsBlock preview={preview} onRetry={retry} serverText className="mt-1" />}
-        {voided === null && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} />}
+        {voided === null && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />}
         {voided !== null && <Notice variant="info" compact testId="already-voided">{voided}</Notice>}
         {change && (
           <BalanceChangedNotice

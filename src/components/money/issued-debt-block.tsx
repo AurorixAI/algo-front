@@ -1,4 +1,4 @@
-import { debtCell, type IssuedBlock, type IssuedLine } from "@/lib/issued-debt";
+import { debtCell, ISSUED_UNREADABLE_TEXT, type IssuedBlock, type IssuedLine } from "@/lib/issued-debt";
 import { formatDayMonthRu } from "@/lib/business-time";
 import { Notice } from "@/components/ui/notice";
 import { MONEY_DENIED_HINT, MONEY_DENIED_TITLE } from "@/lib/payments";
@@ -27,6 +27,7 @@ export function IssuedDebtBlock({ block, changedMessage }: { block: IssuedBlock;
               <span className="ml-auto shrink-0 whitespace-nowrap text-right font-semibold" data-testid="issued-debt-sum">{debtCell(line.debt)}</span>
             </div>
           )}
+          {line.periodText && <p className="mt-0.5 text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-period">{line.periodText}</p>}
           {sharedReason === null && <p className={`${several || !single ? "mt-0.5 border-l-2 border-warning-300 pl-2 " : ""}text-xs text-warning-800 [overflow-wrap:anywhere]`} data-testid="issued-debt-kind">{reasonOf(line)}</p>}
         </li>
       ))}
@@ -43,7 +44,8 @@ export function IssuedDebtBlock({ block, changedMessage }: { block: IssuedBlock;
 }
 
 /** The block, and (after a 409 «список изменился») the sentence of the server INSIDE it: the window shows the FRESH list and nothing is closed. */
-export function IssuedDebtSection({ block, changedMessage }: { block: IssuedBlock | null; changedMessage?: string | null }) {
+export function IssuedDebtSection({ block, changedMessage, unreadable = false }: { block: IssuedBlock | null; changedMessage?: string | null; /** S-Y1: `issued` came in a shape that cannot be read - the words stand instead of the block (the window turns its button off). */ unreadable?: boolean }) {
+  if (!block && unreadable) return <div data-testid="issued-debt-section"><Notice variant="warning" compact testId="issued-debt-unreadable">{ISSUED_UNREADABLE_TEXT}</Notice></div>;
   if (!block) return null;
   return (
     <div data-testid="issued-debt-section">

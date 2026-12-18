@@ -133,7 +133,7 @@ export function OpeningBalanceDialog({
   }, [open, membershipId, key, problem, empty, unchanged]);
 
   const submit = async () => {
-    if (busy) return;
+    if (busy || gate.unreadable) return;
     if (problem) { setError(problem); return; }
     if (empty && !opening) return;
     setBusy(true);
@@ -164,7 +164,7 @@ export function OpeningBalanceDialog({
       onClose={onClose}
       busy={busy}
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label(removing ? "Убрать остаток" : "Сохранить")} tone={removing ? "danger" : "primary"} submitFor="opening-form" busy={busy} disabled={noRight !== null || Boolean(problem) || unchanged || (empty && !opening) || (needsTick && !understood)} why={problem ? String(problem) : unchanged ? "Измените остаток, чтобы сохранить" : needsTick && !understood ? null : "Заполните остаток"} whyId="opening-why" onCancel={onClose} testId="opening-save" />}
+      footer={<ConfirmFooter primary={gate.label(removing ? "Убрать остаток" : "Сохранить")} tone={removing ? "danger" : "primary"} submitFor="opening-form" busy={busy} disabled={noRight !== null || gate.unreadable || Boolean(problem) || unchanged || (empty && !opening) || (needsTick && !understood)} why={problem ? String(problem) : unchanged ? "Измените остаток, чтобы сохранить" : needsTick && !understood ? null : "Заполните остаток"} whyId="opening-why" onCancel={onClose} testId="opening-save" />}
     >
       <form id="opening-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-4 pb-2" noValidate>
         <OpeningBalanceFields
@@ -198,7 +198,7 @@ export function OpeningBalanceDialog({
         )}
 
         {noRight !== null && <IssuedRefusal message={noRight} />}
-        {!checking && !problem && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} />}
+        {!checking && !problem && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />}
 
         {needsTick && (
           <div className="space-y-2" data-testid="opening-over-payments">

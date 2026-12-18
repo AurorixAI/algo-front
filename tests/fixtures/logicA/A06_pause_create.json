@@ -3,6 +3,7 @@
   "advance_drops": [],
   "other_gains": [],
   "other_groups_text": null,
+  "issued": null,
   "pause": {
     "id": "00000000-0000-4000-8000-000000000011",
     "membership_id": "00000000-0000-4000-8000-000000000101",
@@ -13,7 +14,9 @@
     "created_by_name": "Арслан",
     "created_at": "2026-10-21T09:45:00",
     "voided_at": null,
-    "void_reason": null
+    "void_reason": null,
+    "days_locked": false,
+    "days_locked_text": null
   },
   "impact": {
     "debt_before": 20000,
@@ -23,9 +26,13 @@
     "paid_until_before": "2026-10-30",
     "paid_until_after": "2026-11-03",
     "charged_delta": -100000,
+    "recalc_delta": 0,
+    "forgiven_delta": 0,
     "refundable_before": 0,
     "refundable_after": 80000
   },
+  "charge_rows": [],
+  "charge_later": null,
   "lessons": {
     "excluded": [
       {
@@ -104,6 +111,11 @@
     "price_missing": false,
     "lessons_unpaid": 0,
     "refundable": 80000,
+    "account": 0,
+    "kept": 0,
+    "kept_lessons": null,
+    "kept_from": null,
+    "kept_to": null,
     "writeoff_allowed": false,
     "paused": {
       "from": "2026-10-20",

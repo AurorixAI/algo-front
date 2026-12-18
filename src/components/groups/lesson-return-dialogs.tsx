@@ -1,5 +1,6 @@
 "use client";
 
+import { IssuedDebtSection } from "@/components/money/issued-debt-block";
 import { useEffect, useState } from "react";
 import { isAttendanceConflict } from "@/lib/attendance-ops";
 import { orgApi } from "@/lib/api";
@@ -32,7 +33,7 @@ import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-f
 import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
 import { DialogError } from "@/components/money/dialog-error";
 import { RestoreConsequences, useRestorePreview } from "./restore-consequences";
-import { conflictBlockOf, confirmDebtsBody, issuedOfAnswer, labelWithDebt, type IssuedBlock } from "@/lib/issued-debt";
+import { conflictBlockOf, confirmDebtsBody, issuedOfAnswer, issuedUnreadableOfAnswer, labelWithDebt, type IssuedBlock } from "@/lib/issued-debt";
 
 export interface ReturnLessonTarget {
   groupId: string;
@@ -159,9 +160,11 @@ export function ReturnToReviewDialog({
   const issued = fresh?.block ?? (preview.status === "ready" ? issuedOfAnswer(preview.answer) : null);
   // ЭФ2: a refusal that a repeat cannot change (a live day off, no money right, before the start of the accounting, a closed month) is the sentence of the server and «Закрыть»: no field, no promise
   const refused = isFinalRefusal(preview);
+  // S-Y1: `issued` came but cannot be read: the words stand in the place of the block and the button is off
+  const unreadable = fresh === null && preview.status === "ready" && issuedUnreadableOfAnswer(preview.answer);
 
   const submit = async () => {
-    if (!target || busy || !effectsAllowConfirm(preview)) return;
+    if (!target || busy || !effectsAllowConfirm(preview) || unreadable) return;
     const problem = validateReturnReason(reason);
     if (problem) { setReasonError(problem); return; }
     await run(async () => {
@@ -187,8 +190,8 @@ export function ReturnToReviewDialog({
           primary={labelWithDebt(RETURN_TO_REVIEW_LABEL, issued, RETURN_LESSON_LABEL)}
           submitFor="return-review-form"
           busy={busy}
-          disabled={!effectsAllowConfirm(preview) || validateReturnReason(reason) !== null}
-          why={!effectsAllowConfirm(preview) ? (preview.status === "failed" ? RETURN_REFUSED_WHY : EFFECTS_LOADING_TEXT) : validateReturnReason(reason)}
+          disabled={!effectsAllowConfirm(preview) || unreadable || validateReturnReason(reason) !== null}
+          why={!effectsAllowConfirm(preview) ? (preview.status === "failed" ? RETURN_REFUSED_WHY : EFFECTS_LOADING_TEXT) : unreadable ? null : validateReturnReason(reason)}
           whyId="return-review-why"
           onCancel={onClose}
           testId="return-review-submit"
@@ -205,6 +208,7 @@ export function ReturnToReviewDialog({
               <p>{RETURN_REVIEW_PAY}</p>
             </div>
             <RestoreConsequences preview={preview} onRetry={retry} aboveLessonPanel={aboveLessonPanel} noneText={RETURN_REVIEW_NONE_TEXT} noneClassName="pb-3" issued={issued} issuedMessage={fresh?.message || null} />
+            {unreadable && <IssuedDebtSection block={null} unreadable />}
             <ReasonField id="return-review-reason" value={reason} onChange={(text) => { setReason(text); setReasonError(null); setError(null); }} disabled={busy} />
             {reasonError && <p role="alert" className="text-xs font-medium text-rose-700">{reasonError}</p>}
             <DialogError error={conflictBlockOf(error) ? null : error} closed={closed} text={returnErrorText} onReopened={() => { setError(null); retry(); }} aboveLessonPanel={aboveLessonPanel} />

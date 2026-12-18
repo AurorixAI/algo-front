@@ -5,6 +5,10 @@ import { orgApi } from "@/lib/api";
 import { isCancelRefused, type GroupPrices, type HistoryItemView } from "@/lib/group-price";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter, MONEY_WINDOW_QUESTION } from "@/components/money/dialog-footer";
 import { Modal } from "@/components/ui/modal";
+import { IssuedDebtSection, IssuedRefusal } from "@/components/money/issued-debt-block";
+import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
+import { PROBE_FAILED_TEXT } from "@/lib/money-effects";
+import { usePriceCancelCheck } from "@/lib/use-price-cancel-check";
 
 /**
  * «Отменить» a SCHEDULED group price (a row that starts after today): the row is taken back (DELETE) after a confirmation.
@@ -25,6 +29,9 @@ export function GroupPriceCancelDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refused, setRefused] = useState(false);
+  // S-Y3: the window reads the check when it opens - the block «Появится долг» (a refund the plan made legal) decides the words and the button
+  const check = usePriceCancelCheck(target ? `${groupId}|${target.id}` : null, (signal) => orgApi.cancelGroupPrice(groupId, target!.id, { dryRun: true, signal }));
+  const { gate } = check;
 
   useEffect(() => {
     setBusy(false);
@@ -33,14 +40,15 @@ export function GroupPriceCancelDialog({
   }, [target?.id]);
 
   const submit = async () => {
-    if (!target || busy || refused) return;
+    if (!target || busy || refused || !check.ready) return;
     setBusy(true);
     setError(null);
     try {
-      onDone(await orgApi.cancelGroupPrice(groupId, target.id));
+      onDone(await orgApi.cancelGroupPrice(groupId, target.id, { confirmDebts: gate.body.confirmDebts }));
       onClose();
     } catch (cause) {
-      if (isCancelRefused(cause)) {
+      if (gate.take(cause)) { /* the list of debts changed: the fresh block stands in the window, nothing is closed */ }
+      else if (isCancelRefused(cause)) {
         setRefused(true);
         setError(cause instanceof Error ? cause.message : "Цену нельзя отменить");
         onRefused();
@@ -61,11 +69,15 @@ export function GroupPriceCancelDialog({
       busy={busy}
       size="sm"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={refused ? null : "Отменить цену"} onPrimary={() => void submit()} busy={busy} onCancel={onClose} cancelLabel={refused ? "Закрыть" : "Не отменять"} testId="group-price-cancel-confirm" />}
+      footer={<ConfirmFooter primary={refused || check.refusedWords !== null ? null : gate.label("Отменить цену")} onPrimary={() => void submit()} busy={busy} disabled={!check.ready || check.needsRight !== null} onCancel={onClose} cancelLabel={refused || check.refusedWords !== null ? "Закрыть" : "Не отменять"} testId="group-price-cancel-confirm" />}
     >
       <div className="space-y-3 pb-2">
         {target && <p className="text-sm font-medium text-slate-800">{target.amount} · {target.since}</p>}
-        <p className="text-sm text-slate-600">До этого дня остаётся прежняя цена. Отмена останется в истории.</p>
+        {check.calm && <p className="text-sm text-slate-600" data-testid="group-price-cancel-calm">До этого дня остаётся прежняя цена. Отмена останется в истории.</p>}
+        {check.needsRight !== null ? <IssuedRefusal message={check.needsRight} /> : check.refusedWords !== null ? <p role="alert" data-testid="group-price-cancel-refused" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{check.refusedWords}</p> : <>
+          <MoneyEffectsBlock preview={check.preview} onRetry={check.retry} failedText={PROBE_FAILED_TEXT} bare />
+          <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />
+        </>}
         {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
       </div>
     </Modal>

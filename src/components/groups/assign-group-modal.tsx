@@ -141,8 +141,6 @@ export function AssignGroupModal({
   const [refusedSave, setRefusedSave] = useState<LessonNotMarked | null>(null);
   /** ALGO-72 U4: the write was refused by a closed month of a saved payroll sheet - the same plate (words of the server, «Открыть ведомость») as the probe shows. */
   const [closedRefusal, setClosedRefusal] = useState<PeriodClosedInfo | null>(null);
-  // LEDGER-FREEZE Б1: «Появится долг» of a 409 on an opening balance over a closed stay: the window shows the block, the next press sends the list
-  const issuedGate = useIssuedGate(`${selectedGroupId ?? ""}|${studentId}`, null);
   const moneyAvailable = usePaymentsSummary((state) => state.available);
   const scheduledPrices = useScheduledGroupPrices(open && moneyAvailable && groups.some((g) => g.price_current === null));      // G3M Ф6: a price planned from a day is not «не задана»
   const accountingStart = usePaymentsSummary((state) => state.accountingStart);
@@ -346,7 +344,9 @@ export function AssignGroupModal({
   const addKey = !isTransfer && selectedGroupId && !excluded.has(selectedGroupId) && !dryException.error ? `${selectedGroupId}|${studentId}|${JSON.stringify(dryException.request)}` : null;
   const addPreview = useFormMoneyPreview(addKey, (signal) => orgApi.dryRunAddStudent(selectedGroupId as string, studentId, { price_override: dryException.request }, signal));
   // fix2 Э3: the probe that says whether the leaving is undone must have answered before the save: otherwise the day of «Оплата с» could go for a student who only comes back (LEAVE_UNDO_NO_START)
-  const addAllowed = formAllowsConfirm(addKey, addPreview.preview);
+  // LEDGER-FREEZE Б1 / S-Y3: «Появится долг» of the probe of an enrolment that undoes today's leaving over money handed out, and of a 409 on an opening balance over a closed stay: the window shows the block, the next press sends the list
+  const issuedGate = useIssuedGate(`${selectedGroupId ?? ""}|${studentId}`, addKey !== null && addPreview.preview.status === "ready" ? addPreview.preview.answer : null);
+  const addAllowed = formAllowsConfirm(addKey, addPreview.preview) && !issuedGate.unreadable;
   const addFailed = addKey !== null && addPreview.preview.status === "failed" && !refusedInWords(addPreview.preview.error) && probeRefusalOfError(addPreview.preview.error) === null; // a refusal in the server's words has its own row (not «Повторить»)
   const undoSource = transferKey !== null ? transferPreview.preview : addKey !== null ? addPreview.preview : null;
   const leaveUndo = undoSource?.status === "ready" ? leaveUndoOf(undoSource.answer) : null;
@@ -548,7 +548,7 @@ export function AssignGroupModal({
       </div>
 
       {/* Special: only when there is something to say about THIS student and THIS group */}
-      {selectedGroup && (noPrice || needsNotes || transferKey !== null || refusedWords !== null || issuedGate.issued !== null) && (
+      {selectedGroup && (noPrice || needsNotes || transferKey !== null || refusedWords !== null || issuedGate.issued !== null || issuedGate.unreadable) && (
         <EnrolExceptions>
           {refusedWords !== null && <EnrolRefusedRow id={studentId} name={studentName} reason={refusedWords} />}
           {noPrice && (
@@ -563,7 +563,7 @@ export function AssignGroupModal({
           )}
           {needsNotes && <EnrolNoteRows note={undoNote} paymentsBase={paymentsBase} />}
           {notMarked && <LessonNotMarkedNotice value={notMarked} />}
-          {issuedGate.issued && !notMarked && <IssuedDebtSection block={issuedGate.issued} changedMessage={issuedGate.changedMessage} />}
+          {(issuedGate.issued || issuedGate.unreadable) && !notMarked && <IssuedDebtSection block={issuedGate.issued} changedMessage={issuedGate.changedMessage} unreadable={issuedGate.unreadable} />}
           {transferKey !== null && !notMarked && <TransferPreviewBlock preview={transferPreview.preview} onRetry={transferPreview.retry} target={selectedGroup.name} className="" />}
         </EnrolExceptions>
       )}

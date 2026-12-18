@@ -146,6 +146,8 @@ export type EffectsVariant = "lesson" | "quiet";
 export const EFFECTS_LOADING_TEXT = "Считаем, что изменится…";
 export const TRANSFER_LOADING_TEXT = "Считаем, что изменится при переводе…";
 export const EFFECTS_FAILED_TEXT = "Не удалось посчитать, что изменится. Без этого подтвердить нельзя.";
+/** S-Y3: the words of a probe of the NEW places (a make-up, the cancel of a planned price, a lesson given back) that failed without a sentence of the server: the person asks again - the save never goes without the check. */
+export const PROBE_FAILED_TEXT = "Не удалось проверить расчёт";
 export const EFFECTS_RETRY_LABEL = "Повторить";
 export const REOPEN_MONTH_LABEL = "Переоткрыть месяц";
 
