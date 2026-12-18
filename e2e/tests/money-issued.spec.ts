@@ -59,6 +59,7 @@ test("9a. the pause is SHORTENED after the money was handed back: the window say
   const row = page.getByTestId("decision-row").filter({ hasText: "Долг после исправления" });
   await expect(row).toBeVisible();
   await expect(row).toContainText(new RegExp(fmt(F)));
+  await row.scrollIntoViewIfNeeded(); // 80.3: the frame shows the block of decisions with the checked line, not the top of «Поступления»
   await shot(page, "money-9a", "decisions");
 });
 
@@ -113,6 +114,7 @@ test("9b. the payment is CANCELLED after the money was handed back: the window s
   await expect(page.getByTestId("decision-kind").filter({ hasText: /^Оплата отменена$/ })).toBeVisible();
   const debtLine = page.getByTestId("decision-row").filter({ hasText: "Долг после исправления" });
   await expect(debtLine).toContainText(new RegExp(fmt(B)));
+  await debtLine.scrollIntoViewIfNeeded(); // 80.3
   await shot(page, "money-9b", "decisions");
 });
 
@@ -161,7 +163,9 @@ test("9c. the MAKE-UP of a cancelled lesson after the money was handed back: the
   expect(statement.summary.charged).toBe(full); // the deduction is lifted: the charge is the whole rest of the month again
   expect(statement.summary.refunded).toBe(d);
   await page.goto("/owner/payments/income?tab=decisions");
-  await expect(page.getByTestId("decision-row").filter({ hasText: "Долг после исправления" })).toContainText(new RegExp(fmt(d)));
+  const debtLine = page.getByTestId("decision-row").filter({ hasText: "Долг после исправления" });
+  await expect(debtLine).toContainText(new RegExp(fmt(d)));
+  await debtLine.scrollIntoViewIfNeeded(); // 80.3
   await shot(page, "money-9c", "decisions");
 });
 

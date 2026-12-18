@@ -180,7 +180,12 @@ test("11. file with the sheet «Группы» and a cut answer of the write →
   await chooseFile(again, path);
   await next(again);
   await expect.poll(async () => await counters(again), { timeout: 20_000 }).toEqual({ "Будет добавлено": 0, "Уже в группах": 6, "Будет пропущено": 0 });
+  // 80.2: nothing to add - the main button is «Закрыть», no «Подтвердить импорт»; «Закрыть» asks nothing
+  await expect(again.getByRole("button", { name: "Закрыть", exact: true })).toBeVisible();
+  await expect(again.getByRole("button", { name: "Подтвердить импорт" })).toHaveCount(0);
   await shot(page, "import-11", "repeat");
+  await again.getByRole("button", { name: "Закрыть", exact: true }).click();
+  await expect(again).toHaveCount(0);
   expect((await org.owner.api.get<any[]>("/auth/org/groups")).length).toBe(2);
   expect((await allStudents(org)).length).toBe(6);
 });
