@@ -518,13 +518,13 @@ function EditWeeklyLessonForm({ lesson, siblings, onClose, onSaved, onProgress, 
           <div>
             <label htmlFor="sched-edit-izmeneniya-deystvuyut-s" className="block text-xs font-semibold text-slate-700 mb-1">Изменения действуют с</label>
             <DateInput id="sched-edit-izmeneniya-deystvuyut-s" value={effectiveFrom} min={nextBusinessDate()} onChange={(next) => { setEffectiveFrom(next); setError(null); setAhead(null); setExams(null); setReleaseExams(false); }} required invalid={fromTouched && !effectiveFrom} disabled={busy || mainSaved} className={SLOT_FIELD_CLASS} />
-            {ahead && <CancelledAheadRefusal refusal={ahead} onPick={(picked) => { setEffectiveFrom(picked); setAhead(null); setError(null); setExams(null); setReleaseExams(false); }} />}
             {fromTouched && !effectiveFrom && <p role="alert" data-testid="weekly-edit-from-required" className="mt-1 text-xs font-medium text-danger-700">Укажите, с какой даты действуют изменения</p>}
           </div>
           <div className="flex items-end">
             <p className="rounded-xl border border-primary-100 bg-primary-50 px-3 py-2 text-[11px] leading-relaxed text-primary-800">Уроки до этой даты сохраняют прежнее время и посещаемость.</p>
           </div>
         </div>
+        {ahead && <CancelledAheadRefusal refusal={ahead} onPick={(picked) => { setEffectiveFrom(picked); setAhead(null); setError(null); setExams(null); setReleaseExams(false); }} />}
 
         {hasChanges && laterChangeNote(laterRevisions) && <p role="status" data-testid="later-change-note" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">{laterChangeNote(laterRevisions)}</p>}
 

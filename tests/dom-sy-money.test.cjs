@@ -56,6 +56,7 @@ for (const width of WIDTHS) {
     const sums = (await page.locator('[data-testid="issued-debt-sum"]').allTextContents()).map(plain);
     assert.deepEqual(sums, ["долг 100 000 сум", "долг 100 000 сум"], "on the right: «долг N сум»");
     assert.deepEqual((await page.locator('[data-testid="issued-debt-name"]').allTextContents()).map(plain), S.LONG, "the long names wrap by words, never cut");
+    assert.equal(await page.locator('[data-testid="issued-debt-kind"]').count(), 1, "S-Y2: several students - the reason stays, said once");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no horizontal scroll");
     await shot(page, "y1-block-split-two-days", width, '[data-testid="issued-debt"]');
     await page.close();
@@ -67,6 +68,7 @@ for (const width of WIDTHS) {
     await run.page.waitForSelector('[data-testid="issued-debt"]');
     assert.match(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), /^Появится долг 144 000 сум: деньги уже возвращены \(возврат 12\.11\)\. Сейчас — 0 сум, с 21\.11, когда кончится пауза, — 144 000 сум$/);
     assert.equal(await run.page.locator('[data-testid="issued-debt-period"]').count(), 0);
+    assert.equal(await run.page.locator('[data-testid="issued-debt-kind"]').count(), 0, "S-Y2: the title already says «возврат 12.11» - the reason under it would repeat it");
     await shot(run.page, "y1-block-split-one-day", width, '[data-testid="issued-debt"]');
     await run.page.close();
   });
@@ -89,7 +91,7 @@ const fillPause = async (page) => {
 const pausePosts = (run) => run.calls.filter((c) => c.method === "POST" && c.path === "/auth/org/memberships/m-a/pauses" && !isDry(c));
 
 for (const width of WIDTHS) {
-  test(`Y1 (${width}) ответ пробы паузы с «issued» без имени: блока нет, слова «Не удалось показать расчёт…», кнопка ВЫКЛЮЧЕНА, записи нет`, pauseWorld(async () => {
+  test(`Y1 (${width}) ответ пробы паузы с «issued» без имени (создание): блока нет, слова «Не удалось показать расчёт…», кнопка ВЫКЛЮЧЕНА, записи нет`, pauseWorld(async () => {
     const broken = { ...S.ONE(177000), lines: [{ ...S.ONE(177000).lines[0], name: "" }] };
     const run = await openPause(PT.pauseServer({ pauses: [], create: (r) => (isDry(r) ? { json: { ...PT.contract("pause_probe_create_week"), dry_run: true, issued: broken } } : { json: PT.contract("pause_probe_create_week") }) }), width);
     await fillPause(run.page);
@@ -100,6 +102,24 @@ for (const width of WIDTHS) {
     await run.page.locator('[data-testid="pause-submit"]').click({ force: true, timeout: 1000 }).catch(() => undefined);
     await run.page.keyboard.press("Enter").catch(() => undefined);
     assert.equal(pausePosts(run).length, 0, "nothing was written");
+    await run.page.close();
+  }));
+
+  test(`Y1 (${width}) ответ пробы паузы с «issued» без имени (досрочное окончание): блока нет, слова «Не удалось показать расчёт…», кнопка ВЫКЛЮЧЕНА, записи нет`, pauseWorld(async () => {
+    // S-Y2: ONE case of the sample of the server - the pause is made SHORTER (the days come back into the charge: «было 300 000 → станет 450 000»)
+    const broken = { ...S.ONE(150000), lines: [{ ...S.ONE(150000).lines[0], name: "" }] };
+    const running = PT.pauseOf("pr", PT.day(-2), PT.day(3));
+    const run = await openPause(PT.pauseServer({ pauses: [running], end: (r) => ({ json: { ...PT.contract("pause_probe_end_today"), dry_run: true, issued: broken } }) }), width);
+    await run.page.waitForSelector('[data-testid="pause-end"]');
+    await run.page.locator('[data-testid="pause-end"]').first().click();
+    await run.page.waitForSelector('[data-testid="issued-debt-unreadable"]');
+    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-unreadable"]')), UNREADABLE);
+    assert.equal(await run.page.locator('[data-testid="issued-debt"]').count(), 0, "no block drawn empty");
+    assert.equal(await run.page.locator('[data-testid="pause-act-confirm"]').isDisabled(), true, "the person cannot confirm what he does not see");
+    await run.page.fill('[data-testid="pause-act-reason"]', "ошиблись");
+    assert.equal(await run.page.locator('[data-testid="pause-act-confirm"]').isDisabled(), true, "a reason does not open it");
+    await run.page.locator('[data-testid="pause-act-confirm"]').click({ force: true, timeout: 1000 }).catch(() => undefined);
+    assert.equal(run.calls.filter((c) => c.method === "PATCH" && /\/pauses\//.test(c.path) && !isDry(c)).length, 0, "nothing was written");
     await shot(run.page, "y1-unreadable-pause", width);
     await run.page.close();
   }));
@@ -131,7 +151,6 @@ for (const width of WIDTHS) {
     assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), plain(BLOCK_177.title));
     assert.equal(plain(await run.page.textContent('[data-testid="pause-submit"]')), "Поставить на паузу и подтвердить долг");
     assert.doesNotMatch(await dialogText(run.page), /Сначала отмените возврат/);
-    await shot(run.page, "y2-pause-create-block", width);
     await run.page.locator('[data-testid="pause-submit"]').click();
     await run.page.waitForFunction(() => window.__log?.some((t) => t.startsWith("changed:")) ?? true, null, { timeout: 4000 }).catch(() => undefined);
     await run.page.waitForTimeout(500);
@@ -142,14 +161,16 @@ for (const width of WIDTHS) {
   }));
 
   test(`Y2 (${width}) ИЗМЕНЕНИЕ паузы (закончить досрочно) и ОТМЕНА паузы над возвращёнными деньгами: блок в окне, «… и подтвердить долг», запись несёт список`, pauseWorld(async () => {
-    for (const [action, button, route] of [["end", "pause-end", "PATCH"], ["cancel", "pause-void", "POST"]]) {
+    // S-Y2: each action has ONE case of the sample of the server; the block says the growth of the debt that the sample says («было → станет»)
+    for (const [action, button, route, sample, grow] of [["end", "pause-end", "PATCH", "pause_probe_end_today", 150000], ["cancel", "pause-void", "POST", "pause_probe_void_running", 300000]]) {
       const running = PT.pauseOf("pr", PT.day(-2), PT.day(3));
-      const dry = { pause: running, impact: null, row: null, issued: BLOCK_177 };
+      const BLOCK = S.ONE(grow);
+      const dry = { ...PT.contract(sample), dry_run: true, issued: BLOCK };
       const run = await openPause(PT.pauseServer({ pauses: [running], end: (r) => ({ json: dry }), void: (r) => ({ json: dry }) }), width);
       await run.page.waitForSelector(`[data-testid="${button}"]`);
       await run.page.locator(`[data-testid="${button}"]`).first().click();
       await run.page.waitForSelector('[data-testid="issued-debt"]');
-      assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), plain(BLOCK_177.title), action);
+      assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), plain(BLOCK.title), action);
       assert.match(plain(await run.page.locator('[data-testid="pause-act-confirm"]').textContent()), /и подтвердить долг$/, action);
       assert.doesNotMatch(await dialogText(run.page), /Сначала отмените возврат/, action);
       await shot(run.page, `y2-pause-${action}-block`, width);
@@ -158,7 +179,7 @@ for (const width of WIDTHS) {
       await run.page.waitForTimeout(600);
       const writes = run.calls.filter((c) => c.method === route && /\/pauses\//.test(c.path) && !isDry(c));
       assert.equal(writes.length, 1, `${action}: one write`);
-      assert.deepEqual(writes[0].body.confirmDebts, [{ membershipId: "m1", debt: 177000 }], `${action}: the list the person saw`);
+      assert.deepEqual(writes[0].body.confirmDebts, [{ membershipId: "m1", debt: grow }], `${action}: the list the person saw`);
       await run.page.close();
     }
   }));
@@ -166,6 +187,8 @@ for (const width of WIDTHS) {
 
 // ═══════════════════════════════════════════════ Y3: the new places - each x (a debt, no debt, no right, a 409 with a fresh list, a failed probe)
 const CAND = { items: [{ lessonId: "mon", lessonDate: "2026-11-23", startTime: "15:00", endTime: "16:00", label: "пн 23.11, 15:00–16:00", reason: null }], emptyReason: null };
+// S-Y2: the group of a header is a GROUP (one long name of a student + one long name of a group), not a second student
+const LONG_GROUP = "Подготовка к олимпиаде по математике, 9 класс, вечерняя группа";
 const BLOCK_89 = S.ONE(89000, "Каримов Фарход");
 const BLOCK_89_LONG = S.ONE(89000, S.LONG[0]);
 const BLOCK_67 = S.ONE(67000, "Каримов Фарход", { now: 0, later: 67000, laterFrom: "2026-11-21" });
@@ -299,7 +322,7 @@ const OKW = (win, issued = null) => ({ json: { ...win.ok, issued } });
 for (const win of PLAN_WINDOWS) {
   for (const width of WIDTHS) {
     test(`Y3 отмена плана цены ${win.label} (${width}) ЕСТЬ ДОЛГ: окно читает пробу при открытии, блок «Появится долг 67 000 сум… с 21.11», «Отменить цену и подтвердить долг», строки «продолжит платить так же» НЕТ, запись несёт список`, async () => {
-      const run = await open("sy.entry.tsx", win.name, planServer(win, { probe: () => OKW(win, BLOCK_67), save: () => OKW(win, BLOCK_67) }), { width, props: { studentName: S.LONG[0], groupName: S.LONG[1] } });
+      const run = await open("sy.entry.tsx", win.name, planServer(win, { probe: () => OKW(win, BLOCK_67), save: () => OKW(win, BLOCK_67) }), { width, props: { studentName: S.LONG[0], groupName: LONG_GROUP } });
       await run.page.waitForSelector('[data-testid="issued-debt"]');
       assert.equal(planDeletes(run, win, true).length, 1, "the check was asked when the window opened");
       assert.equal(planDeletes(run, win, false).length, 0);

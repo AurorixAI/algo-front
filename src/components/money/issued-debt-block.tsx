@@ -1,10 +1,17 @@
 import { debtCell, ISSUED_UNREADABLE_TEXT, type IssuedBlock, type IssuedLine } from "@/lib/issued-debt";
-import { formatDayMonthRu } from "@/lib/business-time";
+import { formatDayMonthRu, holdDateRanges } from "@/lib/business-time";
 import { Notice } from "@/components/ui/notice";
 import { MONEY_DENIED_HINT, MONEY_DENIED_TITLE } from "@/lib/payments";
 import { Disclosure } from "@/components/ui/disclosure";
 
 const reasonOf = (line: IssuedLine): string => line.reasonText || `${line.kindText}${line.fromGroup ? ` из «${line.fromGroup}»` : ""} ${(formatDayMonthRu(line.date) || line.date)}`;
+
+/** S-Y2: the title of the server already names the money that went out («…: деньги уже возвращены (возврат 12.11)») - the reason line under it would say the same again. */
+const titleNamesMoney = (title: string, line: IssuedLine): boolean => {
+  const day = formatDayMonthRu(line.date);
+  const squash = (text: string) => text.replace(/\s+/g, " ").toLowerCase();
+  return Boolean(day && line.kindText) && squash(title).includes(squash(`${line.kindText} ${day}`));
+};
 
 /**
  * «Появится долг N сум» (LEDGER-FREEZE Э3; the block of DAYOFF-2А is the same component): the title (with the sum) and the reason of every row are the words of the server.
@@ -17,6 +24,7 @@ export function IssuedDebtBlock({ block, changedMessage }: { block: IssuedBlock;
   const single = !several && block.lines.length <= 1;
   const reasons = Array.from(new Set(block.lines.map(reasonOf)));
   const sharedReason = several && reasons.length === 1 ? reasons[0] : null;
+  const reasonSaid = single && block.lines.length === 1 && titleNamesMoney(block.title, block.lines[0]);
   const rows = (
     <ul className="space-y-2" data-testid="issued-debt-rows">
       {block.lines.map((line) => (
@@ -27,8 +35,8 @@ export function IssuedDebtBlock({ block, changedMessage }: { block: IssuedBlock;
               <span className="ml-auto shrink-0 whitespace-nowrap text-right font-semibold" data-testid="issued-debt-sum">{debtCell(line.debt)}</span>
             </div>
           )}
-          {line.periodText && <p className="mt-0.5 text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-period">{line.periodText}</p>}
-          {sharedReason === null && <p className={`${several || !single ? "mt-0.5 border-l-2 border-warning-300 pl-2 " : ""}text-xs text-warning-800 [overflow-wrap:anywhere]`} data-testid="issued-debt-kind">{reasonOf(line)}</p>}
+          {line.periodText && <p className="mt-0.5 text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-period">{holdDateRanges(line.periodText)}</p>}
+          {sharedReason === null && !reasonSaid && <p className={`${several || !single ? "mt-0.5 border-l-2 border-warning-300 pl-2 " : ""}text-xs text-warning-800 [overflow-wrap:anywhere]`} data-testid="issued-debt-kind">{holdDateRanges(reasonOf(line))}</p>}
         </li>
       ))}
     </ul>
@@ -36,8 +44,8 @@ export function IssuedDebtBlock({ block, changedMessage }: { block: IssuedBlock;
   return (
     <section data-testid="issued-debt" aria-label={block.title} className="space-y-2.5 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-3 text-warning-900">
       {changedMessage && <p role="status" data-testid="issued-debt-changed" className="rounded-lg bg-warning-100 px-2.5 py-1.5 text-xs font-medium text-warning-900 [overflow-wrap:anywhere]">{changedMessage}</p>}
-      <h3 className="text-sm font-semibold" data-testid="issued-debt-title">{block.title}</h3>
-      {sharedReason !== null && <p className="text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-kind">{sharedReason}</p>}
+      <h3 className="text-sm font-semibold" data-testid="issued-debt-title">{holdDateRanges(block.title)}</h3>
+      {sharedReason !== null && <p className="text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-kind">{holdDateRanges(sharedReason)}</p>}
       {several ? <Disclosure label="Ученики" size="md" testId="issued-debt-students">{rows}</Disclosure> : rows}
     </section>
   );
