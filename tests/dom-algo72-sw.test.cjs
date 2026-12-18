@@ -20,7 +20,8 @@ const ctx = setup(test);
 test.before(() => { if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true }); });
 const WORDS = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures/server-words/server_words_sw.json"), "utf8"));
 const word = (key) => WORDS[key].text;
-const WORDS_PART = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures/paytails/advance_row_pause_part_refundable.json"), "utf8")).items[0].refundable_text;
+const KEPT_USUAL = { account: 444000, refundable: 177000, kept: 267000, kept_lessons: 3, kept_from: "2026-11-23", kept_to: "2026-11-30" };
+const KEPT_ZERO = { account: 444000, refundable: 0, kept: 444000, kept_lessons: 5, kept_from: "2026-11-16", kept_to: "2026-11-30" };
 const NB = " ";
 const sum = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, NB) + NB + "сум";
 const isDry = (r) => /dry_run/.test(r.query);
@@ -126,12 +127,12 @@ const refundPosts = (run) => run.calls.filter((c) => c.method === "POST" && /\/r
 const fillRefund = async (page) => { await page.click('[role="radio"]:has-text("Наличные")'); await page.fill("#refund-reason", "ученик ушёл"); };
 
 for (const width of WIDTHS) {
-  test(`Г15(3)/W2 (${width}) аванс 444 000, вернуть можно 0: слова сервера стоят ОДИН раз, строки причины «Возвращать нечего» у кнопки нет, кнопка закрыта, запроса нет`, async () => {
-    const run = await openRefund(() => null, { advance: 444000, refundable: 0, refundable_text: word("refund_zero") }, width);
+  test(`Г15(3)/W2 (${width}) аванс 444 000, вернуть можно 0 на паузе: слова стоят ОДИН раз (последняя из трёх строк чисел сервера, S-Y5), строки причины «Возвращать нечего» нет, кнопки возврата нет, запроса нет`, async () => {
+    const run = await openRefund(() => null, { advance: 444000, ...KEPT_ZERO }, width);
     const { page } = run;
-    assert.equal(plain(await page.textContent('[data-testid="refund-words"]')), plain(word("refund_zero")), "the words as they came");
-    assert.equal(await page.locator('[data-testid="refund-submit"]').isDisabled(), true);
-    assert.equal(await page.locator('[data-testid="refund-why"]').count(), 0, "no second line under the words of the server");
+    assert.equal(plain(await page.textContent('[data-testid="refund-zero-note"]')), "Если ученик уйдёт из группы, вернётся вся сумма.", "the words stand once");
+    assert.equal(await page.locator('[data-testid="refund-submit"]').count(), 0, "no button of the refund");
+    assert.equal(await page.locator('[data-testid="refund-why"]').count(), 0, "no second line");
     assert.ok(!(await dialogText(page)).includes("Возвращать нечего"), "not said twice");
     assert.ok(await page.getByRole("button", { name: /Отмена|Закрыть/ }).count() > 0, "the way out stays");
     assert.equal(refundPosts(run).length, 0);
@@ -140,7 +141,7 @@ for (const width of WIDTHS) {
   });
 
   test(`Г15(3) (${width}) вернуть можно 0 и слов сервера нет: причина «Возвращать нечего» остаётся у кнопки (иначе кнопка закрыта молча)`, async () => {
-    const run = await openRefund(() => null, { advance: 0, refundable: 0, refundable_text: null }, width);
+    const run = await openRefund(() => null, { advance: 0, refundable: 0 }, width);
     assert.equal(plain(await run.page.textContent('[data-testid="refund-why"]')), "Возвращать нечего");
     await run.page.close();
   });
@@ -153,7 +154,7 @@ for (const width of WIDTHS) {
         return { status: 201, json: { refund: { id: "rf1", amount: 177000, receipt_no: 1 }, row: { membership_id: "m-a", advance: 267000, refundable: 0, debt: 0 } } };
       }
       return null;
-    }), { advance: 444000, refundable: 200000, refundable_text: WORDS_PART }, width);
+    }), { advance: 444000, refundable: 200000, account: 444000, kept: 244000, kept_lessons: 3, kept_from: "2026-11-23", kept_to: "2026-11-30" }, width);
     const { page } = run;
     assert.equal(plain(await page.textContent('[data-testid="refund-refundable"]')), "200 000 сум");
     assert.equal(plain(await page.inputValue("#refund-amount")), "200 000");
@@ -180,7 +181,7 @@ for (const width of WIDTHS) {
 
 for (const [width, wide] of [[1280, true], [375, false]]) {
   test(`W4 (${width}) окно возврата ${wide ? "на широком экране - фокус в поле суммы" : "на телефоне - БЕЗ автофокуса на сумме (клавиатура не закрывает «Можно вернуть» и слова)"}`, async () => {
-    const run = await openRefund(() => null, { advance: 444000, refundable: 177000, refundable_text: WORDS_PART }, width);
+    const run = await openRefund(() => null, { advance: 444000, ...KEPT_USUAL }, width);
     await run.page.waitForTimeout(300);
     const focused = await run.page.evaluate(() => document.activeElement?.id ?? "");
     assert.equal(focused === "refund-amount", wide, `activeElement = «${focused}»`);
@@ -309,62 +310,5 @@ const openPause = async (server, width) => {
   return run;
 };
 for (const width of WIDTHS) {
-  test(`W7 (${width}) создание паузы: слова отказа PAUSE_BREAKS_REFUND с суммой - из образца сервера, как есть`, withWorld(async () => {
-    const answer = contract("pause_probe_create_week");
-    const run = await openPause(pauseServer({ pauses: [], create: () => conflict("PAUSE_BREAKS_REFUND", word("pause_breaks_refund_create")) }), width);
-    await run.page.waitForSelector("#pause-first");
-    await run.page.fill("#pause-first", dmy(answer.pause.first_day)); await run.page.fill("#pause-last", dmy(answer.pause.last_day));
-    await run.page.fill("#pause-reason", "уехал");
-    await run.page.waitForFunction((words) => document.querySelector('[data-testid="pause-calc"]')?.textContent.trim() === words, word("pause_breaks_refund_create"));
-    assert.equal(plain(await run.page.textContent('[data-testid="pause-calc"]')), plain(word("pause_breaks_refund_create")));
-    await shot(run.page, "pause-refused-create", width);
-    await run.page.close();
-  }));
-
-  // S-X 63.8: the EDIT of a pause (it is cut short - PATCH) says the same words as the creation («с новой паузой»); the CANCEL has its own («без этой паузы») - the two samples differ
-  test(`W7/S-X 63.8 (${width}) ПРАВКА паузы (закончить досрочно): проба отказана PAUSE_BREAKS_REFUND - слова создания/правки «с новой паузой» из образца сервера, как есть, кнопка закрыта; слова отмены - другие`, withWorld(async () => {
-    assert.notEqual(word("pause_breaks_refund_create"), word("pause_breaks_refund_cancel"), "create / edit and cancel have their own words");
-    assert.match(word("pause_breaks_refund_create"), /с новой паузой/);
-    assert.match(word("pause_breaks_refund_cancel"), /без этой паузы/);
-    const running = pauseOf("pr", day(-2), day(3));
-    const run = await openPause(pauseServer({ pauses: [running], end: (r) => (isDry(r) ? conflict("PAUSE_BREAKS_REFUND", word("pause_breaks_refund_create")) : { json: { pause: running, impact: null, row: null } }) }), width);
-    await run.page.waitForSelector('[data-testid="pause-end"]');
-    await run.page.locator('[data-testid="pause-end"]').first().click();
-    await run.page.waitForSelector('[data-testid="pause-act-effects"]');
-    assert.equal(plain(await run.page.textContent('[data-testid="pause-act-effects"]')), plain(word("pause_breaks_refund_create")), "the words of the server as they came");
-    assert.equal(await run.page.locator('[data-testid="pause-act-confirm"]').isDisabled(), true, "the edit cannot be confirmed");
-    assert.equal(run.calls.filter((c) => c.method === "PATCH" && !isDry(c)).length, 0, "nothing was written");
-    await shot(run.page, "pause-refused-edit", width);
-    await run.page.close();
-  }));
-
-  test(`W7/Г15(5) (${width}) ОТМЕНА паузы: проба отказана PAUSE_BREAKS_REFUND - слова сервера у действия, кнопка подтверждения закрыта, «Повторить» нет, окно открыто`, withWorld(async () => {
-    const running = pauseOf("pr", day(-2), day(3));
-    const run = await openPause(pauseServer({ pauses: [running], void: (r) => (isDry(r) ? conflict("PAUSE_BREAKS_REFUND", word("pause_breaks_refund_cancel")) : { json: { pause: running, impact: null, row: null } }) }), width);
-    await run.page.waitForSelector('[data-testid="pause-void"]');
-    await run.page.locator('[data-testid="pause-void"]').first().click();
-    await run.page.waitForSelector('[data-testid="pause-act-effects"]');
-    assert.equal(plain(await run.page.textContent('[data-testid="pause-act-effects"]')), plain(word("pause_breaks_refund_cancel")), "the words of the server as they came");
-    assert.equal(await run.page.locator('[data-testid="pause-act-confirm"]').isDisabled(), true, "the cancel cannot be confirmed");
-    assert.equal(await run.page.locator('[data-testid="pause-act-effects"] button').count(), 0, "a repeat cannot change it: no «Повторить»");
-    assert.equal(await run.page.locator('[data-testid="pause-act-back"]').isEnabled(), true, "the way back is open");
-    assert.equal(run.calls.filter((c) => c.method === "POST" && /\/void$/.test(c.path) && !isDry(c)).length, 0, "nothing was written");
-    await shot(run.page, "pause-cancel-refused", width);
-    await run.page.close();
-  }));
-
-  test(`W7/Г15(5) (${width}) ОТМЕНА паузы: проба прошла, запись отказана PAUSE_BREAKS_REFUND - слова у кнопки, окно открыто, причина на месте, пауза не снята`, withWorld(async () => {
-    const running = pauseOf("pr", day(-2), day(3));
-    const run = await openPause(pauseServer({ pauses: [running], void: (r) => (isDry(r) ? { json: { pause: running, impact: null, row: null } } : conflict("PAUSE_BREAKS_REFUND", word("pause_breaks_refund_cancel"))) }), width);
-    await run.page.waitForSelector('[data-testid="pause-void"]');
-    await run.page.locator('[data-testid="pause-void"]').first().click();
-    await run.page.fill('[data-testid="pause-act-reason"]', "ошиблись");
-    await run.page.locator('[data-testid="pause-act-confirm"]').click();
-    await run.page.waitForSelector('[data-testid="pause-error"]');
-    assert.equal(plain(await run.page.textContent('[data-testid="pause-error"]')), plain(word("pause_breaks_refund_cancel")));
-    assert.equal(await run.page.locator('[data-testid="pause-card-acting"]').count(), 1, "the window stays on the action");
-    assert.equal(await run.page.inputValue('[data-testid="pause-act-reason"]'), "ошиблись");
-    await shot(run.page, "pause-cancel-refused-write", width);
-    await run.page.close();
-  }));
+  // S-Y2: PAUSE_BREAKS_REFUND («Сначала отмените возврат…») is gone: create / change / cancel of a pause show the block «Появится долг» (tests/dom-sy-money.test.cjs, Y2); the four tests of the dead refusal are replaced there
 }

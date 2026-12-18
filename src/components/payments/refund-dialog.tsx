@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
 import { formatMoney, formatMoneyInput, parseMoneyInput, reformatMoneyTyping, REASON_MAX, type MembershipPaymentRow, type RefundCreated } from "@/lib/payments";
+import { keptLinesOf } from "@/lib/refund-kept";
 import { balanceChangeOf, buildRefundPayload, METHODS, payError, refundPreviewText, validateRefund, type RefundFormValues } from "@/lib/payments-ledger";
 import { useDialogAction } from "@/lib/use-dialog-action";
 import { useDialogKey } from "@/lib/use-dialog-key";
@@ -73,12 +74,15 @@ export function RefundDialog({
   }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
   // Money-2 T8: the server said there is nothing to give back from this stay (the advance went to another group; its sentence names the group): the same press cannot succeed, the sentence stays alone
   const nothingHere = failure.kind === "refund_exceeds" && failure.refundable === 0;
-  const words = fresh === null && !change ? (row?.refundable_text?.trim() || null) : null;
+  // S-Y5 (owner 15.12): a student on a pause - three lines of the server's numbers (what is on the account / what the lessons after the pause still hold / what can go back); a sum the 409 or a refusal replaced is not explained by the old numbers
+  const kept = fresh === null && !change ? keptLinesOf(row, refundable) : null;
   // nothing can go back (the window was opened on `refundable` 0): there is no sum, method or reason to ask - the words of the server and the way out («Отмена») are the whole window
   const nothingToAsk = refundable <= 0 && !change && failure.kind !== "refund_exceeds";
+  // S-Y5: at zero with the three lines there is nothing to press - no fields and no button of the refund, the way out is «Отмена»
+  const noRefund = nothingToAsk && kept !== null;
   // the sentence of the server stands ONCE (LESSONS 145): while it is on the screen the off button names nothing again - not the refusal of the server, not «Возвращать нечего» under the words of the row
   const refusedNow = failure.kind === "refund_exceeds";
-  const sayWhy = refusedNow || (words !== null && refundable <= 0) ? null : problem;
+  const sayWhy = refusedNow || (kept !== null && refundable <= 0) ? null : problem;
   const blocker = problem !== null ? sayWhy ?? "" : (change || nothingHere ? "" : null);
 
   const continueWith = (next: number, advance: number | null) => {
@@ -124,16 +128,22 @@ export function RefundDialog({
       footerClassName={CONFIRM_FOOTER_CLASS}
       footer={(
         // UX pack №22 / rule 3: the main button names the action and the sum; off - with the line «почему»
-        <ConfirmFooter primary={`${REFUND_ROW_LABEL}${refundAmount !== null && refundAmount > 0 ? ` ${formatMoney(refundAmount)}` : ""}`} submitFor="refund-form" busy={busy} disabled={blocker !== null} why={sayWhy} whyId="refund-why" onCancel={onClose} testId="refund-submit" />
+        <ConfirmFooter primary={noRefund ? null : `${REFUND_ROW_LABEL}${refundAmount !== null && refundAmount > 0 ? ` ${formatMoney(refundAmount)}` : ""}`} submitFor="refund-form" busy={busy} disabled={blocker !== null} why={sayWhy} whyId="refund-why" onCancel={onClose} testId="refund-submit" />
       )}
     >
       <form id="refund-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-4 pb-2" noValidate>
-        <p className="text-sm text-slate-700">
-          Можно вернуть: <span className="font-semibold tabular-nums text-slate-900" data-testid="refund-refundable">{formatMoney(shown)}</span>
-        </p>
-
-        {/* the words of the server about the part that cannot go back (refundable < advance): as they came, once; not over a number the 409 has already replaced */}
-        {words && <p data-testid="refund-words" className="text-xs text-slate-600">{words}</p>}
+        {kept ? (
+          // S-Y5 (decision of the owner 15.12): the three lines of the server's numbers; the last one IS the limit of the field and is not said again above it
+          <div className="space-y-1 text-sm text-slate-700" data-testid="refund-kept">
+            <p data-testid="refund-account">{kept.account}</p>
+            <p data-testid="refund-kept-line">{kept.kept}</p>
+            <p>{kept.refundableLabel} <span className="font-semibold tabular-nums text-slate-900" data-testid="refund-refundable">{formatMoney(shown)}</span>{kept.zeroNote ? <>. <span data-testid="refund-zero-note">{kept.zeroNote}</span></> : null}</p>
+          </div>
+        ) : (
+          <p className="text-sm text-slate-700">
+            Можно вернуть: <span className="font-semibold tabular-nums text-slate-900" data-testid="refund-refundable">{formatMoney(shown)}</span>
+          </p>
+        )}
 
         {!nothingToAsk && <>
           <div>

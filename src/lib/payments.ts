@@ -401,8 +401,15 @@ export interface MembershipPaymentRow {
   advance?: number;
   /** ALGO-72 Б2: how much of the advance can be given back now (a pause on the first days moved the floor); the refund window reads THIS, not `advance`. */
   refundable?: number;
-  /** The server's words under «Можно вернуть» (nothing / only a part can be returned); null when the numbers speak. */
-  refundable_text?: string | null;
+  /**
+   * MONEY-ISSUED Д-2б 2.12 (S-Y5): the three numbers of the window «Вернуть деньги» of a student on a pause: what is on the account (`account`), how much of it the lessons after the pause hold
+   * (`kept`; 0 outside a pause) and which lessons (`kept_lessons`, `kept_from`, `kept_to`; `kept_lessons` null = no schedule: only the day the period begins).  The screen writes them in words (`lib/refund-kept.ts`).
+   */
+  account?: number;
+  kept?: number;
+  kept_lessons?: number | null;
+  kept_from?: string | null;
+  kept_to?: string | null;
   /** Money that covers a part of a day / lesson not bought completely. */
   partial_credit?: number;
   price_missing?: boolean;
