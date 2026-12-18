@@ -8,6 +8,7 @@ export const SHOTS = process.env.E2E_SHOTS || join(process.cwd(), "..", "artifac
 
 /** A frame of the page as the person sees it; the width of the viewport goes into the name (1280 or 375). */
 export async function shot(page: Page, scenario: string, step: string): Promise<void> {
+  await page.waitForTimeout(600); // the window has finished opening (no half-drawn frame)
   mkdirSync(SHOTS, { recursive: true });
   const width = page.viewportSize()?.width ?? 0;
   await page.screenshot({ path: join(SHOTS, `${scenario}-${step}-${width}.png`) });
