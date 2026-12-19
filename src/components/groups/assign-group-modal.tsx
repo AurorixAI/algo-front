@@ -1,7 +1,7 @@
 "use client";
 
 import { isStaleRefusal, REFRESH_LABEL, formAllowsConfirm, effectsWhyOff, isRetryableFailure, refusedInWords } from "@/lib/money-preview";
-import { effectsFailureText } from "@/lib/money-effects";
+import { EFFECTS_LOADING_TEXT, effectsFailureText } from "@/lib/money-effects";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { X, Search, Loader2, GraduationCap, RotateCcw } from "lucide-react";
 import { orgApi, type GroupJoinMode } from "@/lib/api";
@@ -380,6 +380,8 @@ export function AssignGroupModal({
   const refusedWords = sums && payPreview.status === "failed" ? probeRefusalOfError(payPreview.error) : null;
   // spec 86 п.2/п.4: the day of «Оплата с» was not read (with the right to money) - the same as a failed probe: the button is shut, the words and «Повторить» (it asks both again)
   const dayNotRead = moneyAvailable && payFromAllowed && payDef === null && payDefFailed;
+  // spec 89 п.1: the day is not there yet (the first read or a repeat is on the way) - the button is shut as well; the words are «Считаем…»
+  const dayReading = moneyAvailable && payFromAllowed && payDef === null && !payDefFailed;
   const probeFailedAny = sums && payPreview.status === "failed" && refusedWords === null;
   const payFailedAny = dayNotRead || probeFailedAny;
   const failed = dayNotRead || (probeFailedAny && payPreview.status === "failed" && isRetryableFailure(payPreview.error));
@@ -400,7 +402,7 @@ export function AssignGroupModal({
   const idle = !selectedGroupId ? "Выберите группу"
     : noPrice ? "Сумма появится, когда у группы будет цена"
     : failed ? null      // spec 86 п.7: the words of the failure stand once, beside «Повторить» in the line under the sum
-    : counting ? "Считаем…"
+    : counting || dayReading ? EFFECTS_LOADING_TEXT
     : bar && bar.total === null && payFromIsPast(payFromValue, payDef) ? PAY_FROM_NOTHING_NOW
     : forecastWords && !forecastSum ? <span className="whitespace-nowrap">{forecastWords.caption}</span>
     : bar && bar.total === null && payStart && payStart > (payDef?.today ?? formatBusinessDate()) ? <span className="whitespace-nowrap">{payStartsLine(payStart, payDef?.today ?? formatBusinessDate())}</span>
@@ -417,7 +419,7 @@ export function AssignGroupModal({
   const way = useOpenUnmarked(notMarked, onClose);
   useEffect(() => { setRefusedSave(null); setClosedRefusal(null); }, [selectedGroupId, open]);
   const buttonText = issuedGate.label(assigning ? (isTransfer ? "Переводим…" : "Зачисляем…") : isTransfer ? "Перевести" : selectedGroup ? enrolIntoLabel(selectedGroup.name, verb) : "Зачислить");
-  const submitOff = !selectedGroupId || excluded.has(selectedGroupId) || assigning || !transferAllowed || payProblem !== null || (source.needed && !source.id) || counting || payFailedAny || refusedWords !== null || !addAllowed;
+  const submitOff = !selectedGroupId || excluded.has(selectedGroupId) || assigning || !transferAllowed || payProblem !== null || (source.needed && !source.id) || counting || dayReading || payFailedAny || refusedWords !== null || !addAllowed;
   const notes = addPreview.preview.status === "ready" ? pastBalancesOf(addPreview.preview.answer) : [];
   const undoNote = leaveUndo ? { id: studentId, name: null, past: notes, rewrite: leaveUndo.undone ? null : leaveUndo, undone: leaveUndo.undone ? leaveUndo : null } : { id: studentId, name: null, past: notes, rewrite: null, undone: null };
   const needsNotes = notes.length > 0 || leaveUndo !== null;

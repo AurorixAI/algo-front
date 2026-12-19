@@ -40,7 +40,7 @@ import { enrolBarOf, enrolButtonLabel, forecastBarWords, type EnrolBarRow } from
 import { bulkMoneyLines, forecastBarOf, upcomingEntriesOf, upcomingMessageOf, upcomingTotalOf } from "@/lib/paytails-contract";
 import { dryRunOverride, isOwnPrice, ownPriceError, payStartsLine, priceInWords, type OwnPriceError } from "@/lib/enrol-terms";
 import { groupScheduleLine, type ScheduleSlotLike } from "@/lib/group-schedule-line";
-import { canManageMoney, effectsFailureText } from "@/lib/money-effects";
+import { canManageMoney, EFFECTS_LOADING_TEXT, effectsFailureText } from "@/lib/money-effects";
 import { effectiveEnrolMode, secondGroupLine } from "@/lib/enrol-mode";
 import { useAuthStore } from "@/lib/store";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
@@ -511,6 +511,8 @@ export function AddStudentDrawer({
   // spec 86 п.2/п.4: the day of «Оплата с» was not read (with the right to money) - the same as a failed probe: the button is shut, the words and «Повторить» (it asks both again)
   const dayNotRead = moneyAvailable && payFromAllowed && payDef === null && payDefFailed;
   const probeFailed = sumsOn && payPreview.status === "failed";
+  // spec 89 п.1: the day is not there yet (the first read or a repeat is on the way) - the button is shut as well; the words are «Считаем…»
+  const dayReading = moneyAvailable && payFromAllowed && payDef === null && !payDefFailed;
   const failedAny = dayNotRead || probeFailed;
   // spec 85: «Повторить» only for a failure a repeat can change; any other says the server's words, the button stays shut
   const failed = dayNotRead || (probeFailed && payPreview.status === "failed" && isRetryableFailure(payPreview.error));
@@ -529,6 +531,7 @@ export function AddStudentDrawer({
     ? "Выберите учеников"
     : noPrice ? "Сумма появится, когда у группы будет цена"
     : failed ? "Не удалось посчитать, сколько начислится сразу"
+    : dayReading ? EFFECTS_LOADING_TEXT
     : firstCount ? "Считаем…"
     : bar && bar.total === null && amountsState === "ready" && payFromIsPast(payFromValue, payDef) ? PAY_FROM_NOTHING_NOW
     : forecastWords && !forecastSum ? <span className="whitespace-nowrap">{forecastWords.caption}</span>
@@ -547,7 +550,7 @@ export function AddStudentDrawer({
       </>
     ) : null;
   const buttonText = adding ? (movesOnly ? "Перевод…" : "Зачисление…") : enrolButtonLabel(passing, movesOnly ? "transfer" : "enrol");
-  const submitOff = selected.size === 0 || passing === 0 || adding || !transferAllowed || payProblem !== null || calculating || failedAny; // fix2 Э3: no answer of the probe (loading or failed) - no save: the day could go for somebody who only comes back (LEAVE_UNDO_NO_START); «Повторить» stands in the line
+  const submitOff = selected.size === 0 || passing === 0 || adding || !transferAllowed || payProblem !== null || calculating || failedAny || dayReading; // fix2 Э3: no answer of the probe (loading or failed) - no save: the day could go for somebody who only comes back (LEAVE_UNDO_NO_START); «Повторить» stands in the line
 
   const title = outcome ? outcome.headline : nameOfGroup ? `${movesOnly ? "Перевести" : "Зачислить"} в «${groupNameShown(nameOfGroup)}»` : movesOnly ? TRANSFER_ACTION_LABEL : ENROL_ACTION_LABEL;
   const removeLabel = (label: string) => `Убрать: ${label}`;
