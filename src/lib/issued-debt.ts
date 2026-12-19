@@ -145,6 +145,17 @@ export function labelWithDebt(plain: string, block: IssuedBlock | null, base = p
   return block ? `${base} и ${/^Подтвердить(\s|$)/.test(base) ? "" : "подтвердить "}долг` : plain;
 }
 
+/**
+ * S-Z 3: the server writes the title as ONE sentence «Появится долг 62 000 сум: деньги уже возвращены (возврат 19.12). Сейчас — 0, с 22.12, … — 62 000 сум».  The screen shows what is before the FIRST «: » in bold (the debt)
+ * and the rest as a plain line with a capital letter (the cause); the words are the server's, only the first letter of the rest is raised.  No «: » - the title is whole (`rest` null).
+ */
+export function splitIssuedTitle(title: string): { head: string; rest: string | null } {
+  const at = title.indexOf(": ");
+  const rest = at > 0 ? title.slice(at + 2).trim() : "";
+  if (!rest) return { head: title, rest: null };
+  return { head: title.slice(0, at).trim(), rest: rest.charAt(0).toUpperCase() + rest.slice(1) };
+}
+
 /** The row's debt on the right: «долг 50 000 сум» (the sum is one word: non-breaking spaces, the unit stays with it). */
 export function debtCell(debt: number): string {
   return `долг ${formatMoney(debt)}`;

@@ -10,6 +10,7 @@ const { setup, plain, OWNER } = require("./helpers/money2-w2.cjs");
 const { openPage } = require("./helpers/dom-page.cjs");
 const S = require("./helpers/sy-fixtures.cjs");
 const PT = require("./helpers/paytails-part16.cjs");
+const { shownTitle } = require("./helpers/issued-title.cjs");
 const { WORLD_DAY } = require("./helpers/lesson-rules-answers.cjs");
 
 require("./helpers/money1-env.cjs");
@@ -49,7 +50,7 @@ for (const width of WIDTHS) {
     const run = await open("ledger-freeze.entry.tsx", "issuedBlock", () => null, { width, props: { block: two } });
     const { page } = run;
     await page.waitForSelector('[data-testid="issued-debt"]');
-    assert.equal(plain(await page.textContent('[data-testid="issued-debt-title"]')), plain(two.title), "the title of the server, as it is");
+    assert.equal(await shownTitle(page), plain(two.title), "the title of the server, as it is");
     await page.locator('[data-testid="issued-debt-students"] summary').click();
     const periods = (await page.locator('[data-testid="issued-debt-period"]').allTextContents()).map(plain);
     assert.deepEqual(periods, two.lines.map((line) => plain(line.periodText)), "under the name: the sentence of the row, the server's words");
@@ -66,7 +67,7 @@ for (const width of WIDTHS) {
     const one = S.block({ rows: [{ name: "Каримов Фарход", debt: 144000, now: 0, later: 144000, laterFrom: "2026-11-21" }] });
     const run = await open("ledger-freeze.entry.tsx", "issuedBlock", () => null, { width, props: { block: one } });
     await run.page.waitForSelector('[data-testid="issued-debt"]');
-    assert.match(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), /^Появится долг 144 000 сум: деньги уже возвращены \(возврат 12\.11\)\. Сейчас — 0 сум, с 21\.11, когда кончится пауза, — 144 000 сум$/);
+    assert.match(await shownTitle(run.page), /^Появится долг 144 000 сум: деньги уже возвращены \(возврат 12\.11\)\. Сейчас — 0 сум, с 21\.11, когда кончится пауза, — 144 000 сум$/);
     assert.equal(await run.page.locator('[data-testid="issued-debt-period"]').count(), 0);
     assert.equal(await run.page.locator('[data-testid="issued-debt-kind"]').count(), 0, "S-Y2: the title already says «возврат 12.11» - the reason under it would repeat it");
     await shot(run.page, "y1-block-split-one-day", width, '[data-testid="issued-debt"]');
@@ -148,7 +149,7 @@ for (const width of WIDTHS) {
     const run = await openPause(PT.pauseServer({ pauses: [], create: (r) => (isDry(r) ? { json: { ...answer, dry_run: true, issued: BLOCK_177 } } : { json: { ...answer, issued: BLOCK_177 } }) }), width);
     await fillPause(run.page);
     await run.page.waitForSelector('[data-testid="issued-debt"]');
-    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), plain(BLOCK_177.title));
+    assert.equal(await shownTitle(run.page), plain(BLOCK_177.title));
     assert.equal(plain(await run.page.textContent('[data-testid="pause-submit"]')), "Поставить на паузу и подтвердить долг");
     assert.doesNotMatch(await dialogText(run.page), /Сначала отмените возврат/);
     await run.page.locator('[data-testid="pause-submit"]').click();
@@ -170,7 +171,7 @@ for (const width of WIDTHS) {
       await run.page.waitForSelector(`[data-testid="${button}"]`);
       await run.page.locator(`[data-testid="${button}"]`).first().click();
       await run.page.waitForSelector('[data-testid="issued-debt"]');
-      assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), plain(BLOCK.title), action);
+      assert.equal(await shownTitle(run.page), plain(BLOCK.title), action);
       assert.match(plain(await run.page.locator('[data-testid="pause-act-confirm"]').textContent()), /и подтвердить долг$/, action);
       assert.doesNotMatch(await dialogText(run.page), /Сначала отмените возврат/, action);
       await shot(run.page, `y2-pause-${action}-block`, width);
@@ -225,7 +226,7 @@ for (const width of WIDTHS) {
   test(`Y3 отработка (${width}) ЕСТЬ ДОЛГ: проба до кнопки, блок в окне, «Добавить и подтвердить долг», запись несёт список; длинное имя`, async () => {
     const run = await openMakeup(makeupServer({ probe: () => ({ json: { ...SAVED().json, issued: BLOCK_89_LONG } }), save: () => SAVED(BLOCK_89_LONG) }), { width });
     await run.page.waitForSelector('[data-testid="issued-debt"]');
-    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), plain(BLOCK_89_LONG.title));
+    assert.equal(await shownTitle(run.page), plain(BLOCK_89_LONG.title));
     assert.equal(plain(await saveButton(run.page).textContent()), "Добавить и подтвердить долг");
     assert.equal(occCalls(run, true).length >= 1 && occCalls(run, false).length === 0, true, "the probe came first, nothing was written");
     assert.equal(occCalls(run, true)[0].body.purpose, "makeup");
@@ -326,7 +327,7 @@ for (const win of PLAN_WINDOWS) {
       await run.page.waitForSelector('[data-testid="issued-debt"]');
       assert.equal(planDeletes(run, win, true).length, 1, "the check was asked when the window opened");
       assert.equal(planDeletes(run, win, false).length, 0);
-      assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), plain(BLOCK_67.title));
+      assert.equal(await shownTitle(run.page), plain(BLOCK_67.title));
       assert.equal(await run.page.locator(`[data-testid="${win.calm}"]`).count(), 0, "with the block the line «продолжит платить так же» is not true and is not shown");
       assert.doesNotMatch(await dialogText(run.page), /продолжит платить так же|остаётся прежняя цена/);
       assert.equal(plain(await planButton(run.page, win).textContent()), "Отменить цену и подтвердить долг");
@@ -419,7 +420,7 @@ for (const kind of ["holiday", "centre"]) {
     test(`Y3 «Вернуть урок» (${width}) вид отмены «${kind}»: ЕСТЬ ДОЛГ — блок, «Вернуть урок и подтвердить долг», запись несёт список; НЕТ ДОЛГА — кнопка «Вернуть урок», блока нет`, async () => {
       const run = await openSheetRestore(restoreServer({ probe: () => DRY_OK(BLOCK_89), save: DONE }), { width, kind });
       await run.page.waitForSelector('[data-testid="issued-debt"]');
-      assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), plain(BLOCK_89.title));
+      assert.equal(await shownTitle(run.page), plain(BLOCK_89.title));
       assert.equal(plain(await footerButton(run.page).textContent()), "Вернуть урок и подтвердить долг");
       if (kind === "holiday") await shot(run.page, "y3-restore-holiday-debt", width);
       await run.page.fill("#sheet-reason", "центр работает");
@@ -494,7 +495,7 @@ for (const width of WIDTHS) {
     const ok = { student_id: "st1", group_id: "gt", status: "added" };
     const run = await openAdd((r) => (ADD_PATH.test(r.path) && r.method === "POST" ? (isDry(r) ? { json: { ...ok, dry_run: true, issued: BLOCK_89 } } : { json: ok }) : null), width);
     await run.page.waitForSelector('[data-testid="issued-debt"]');
-    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), plain(BLOCK_89.title));
+    assert.equal(await shownTitle(run.page), plain(BLOCK_89.title));
     assert.match(plain(await run.page.locator('[data-testid="assign-submit"]').first().textContent()), /и подтвердить долг$/);
     await shot(run.page, "y3-enrol-debt", width);
     await run.page.locator('[data-testid="assign-submit"]').first().click();

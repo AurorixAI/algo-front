@@ -1,4 +1,4 @@
-import { debtCell, ISSUED_UNREADABLE_TEXT, type IssuedBlock, type IssuedLine } from "@/lib/issued-debt";
+import { debtCell, ISSUED_UNREADABLE_TEXT, splitIssuedTitle, type IssuedBlock, type IssuedLine } from "@/lib/issued-debt";
 import { formatDayMonthRu, holdDateRanges } from "@/lib/business-time";
 import { Notice } from "@/components/ui/notice";
 import { MONEY_DENIED_HINT, MONEY_DENIED_TITLE } from "@/lib/payments";
@@ -25,6 +25,7 @@ export function IssuedDebtBlock({ block, changedMessage }: { block: IssuedBlock;
   const reasons = Array.from(new Set(block.lines.map(reasonOf)));
   const sharedReason = several && reasons.length === 1 ? reasons[0] : null;
   const reasonSaid = single && block.lines.length === 1 && titleNamesMoney(block.title, block.lines[0]);
+  const title = splitIssuedTitle(block.title);
   const rows = (
     <ul className="space-y-2" data-testid="issued-debt-rows">
       {block.lines.map((line) => (
@@ -44,7 +45,8 @@ export function IssuedDebtBlock({ block, changedMessage }: { block: IssuedBlock;
   return (
     <section data-testid="issued-debt" aria-label={block.title} className="space-y-2.5 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-3 text-warning-900">
       {changedMessage && <p role="status" data-testid="issued-debt-changed" className="rounded-lg bg-warning-100 px-2.5 py-1.5 text-xs font-medium text-warning-900 [overflow-wrap:anywhere]">{changedMessage}</p>}
-      <h3 className="text-sm font-semibold" data-testid="issued-debt-title">{holdDateRanges(block.title)}</h3>
+      <h3 className="text-sm font-semibold" data-testid="issued-debt-title">{holdDateRanges(title.head)}</h3>
+      {title.rest && <p className="text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-title-rest">{holdDateRanges(title.rest)}</p>}
       {sharedReason !== null && <p className="text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-kind">{holdDateRanges(sharedReason)}</p>}
       {several ? <Disclosure label="Ученики" size="md" testId="issued-debt-students">{rows}</Disclosure> : rows}
     </section>

@@ -5,6 +5,7 @@ const test = require("node:test");
 const { setup } = require("./helpers/money2-w2.cjs");
 const { openPage } = require("./helpers/dom-page.cjs");
 const { layoutProbe } = require("./helpers/layout-probe.cjs");
+const { shownTitle } = require("./helpers/issued-title.cjs");
 const { answer, WORLD_DAY, plain } = require("./helpers/lesson-rules-answers.cjs");
 
 const ctx = setup(test);
@@ -129,7 +130,7 @@ for (const width of [1280, 375]) {
     const withLong = { ...ISSUED, issued: twoStudents(ISSUED.issued, LONG) };
     const { page, errors } = await openKind(server({ kindDry: withLong }), { width });
     await page.waitForSelector('[data-testid="issued-debt"]');
-    assert.equal(plain(await page.textContent('[data-testid="issued-debt-title"]')), ISSUED.issued.title);
+    assert.equal(await shownTitle(page), ISSUED.issued.title);
     assert.deepEqual((await page.locator('[data-testid="issued-debt-name"]').allTextContents()).map(plain), [LONG[0], LONG[1]]);
     assert.equal(plain(await page.locator('[data-testid="issued-debt-sum"]').first().textContent()), `долг ${money(50000)}`.replace(new RegExp(NB, "g"), " "), "ЭФ6: «долг 50 000 сум» - the unit is with the sum");
     assert.match(await page.locator('[data-testid="issued-debt-sum"]').first().textContent(), new RegExp(`долг 50${NB}000${NB}сум`), "ЭФ6: non-breaking spaces");
