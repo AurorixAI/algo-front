@@ -20,9 +20,12 @@ const RESULT = [
   ["result_same_rows", /^Считаем эту строку повтором строки выше$/, null],
   ["result_same_rows", /^Считаем эти (\d+) (строка|строки|строк) повторами строк выше$/, () => true],
   ["result_new_students", /^Добавим (\d+) (нового ученика|новых учеников)$/, (n, w) => w === acc(n, "нового ученика", "новых учеников")],
-  ["result_add_all", /^Добавим (\d+) (ученика|учеников) и в группы из файла\. Оплата — за каждую группу отдельно$/, (n, w) => w === acc(n, "ученика", "учеников")],
-  ["result_add_none", /^Никого из (\d+) не добавляем в группы из файла$/, () => true],
+  ["result_add_all", /^Добавим (\d+) (ученика|учеников) и в (группы из файла|«[^»]+»)\. Оплата — за каждую группу отдельно$/, (n, w) => w === acc(n, "ученика", "учеников")],
+  ["result_add_none", /^Никого из (\d+) не добавляем в (группы из файла|«[^»]+»)$/, () => true],
 ];
+// REL-5: `_file_groups` + `gname` of the server: one group in all the rows of the action - it is named (the hyphen never breaks; the spaces too in a name up to 12 signs); several - «группы из файла»
+const gname = (name) => { const out = name.replaceAll("-", "\u2011"); return name.length <= 12 ? out.replaceAll(" ", "\u00a0") : out; };
+const fileGroups = (rows) => { const names = [...new Set(rows.map((row) => gname(row.group)))].sort(); return names.length === 1 ? `«${names[0]}»` : "группы из файла"; };
 const LABEL = [/^Это они$/, /^Это одни и те же$/, /^Новые ученики$/, /^Добавить всех (\d+)$/, /^Не добавлять никого$/];
 
 /** S-R 56.1 / 56.2 (LESSONS 262): every number in the words of a state is the number of the rows of that state: the situation's count, the number in its title, the caption of each action, the counters of the tiles. */
@@ -37,7 +40,7 @@ function shape(name, state) {
       const caption = /^Для (?:всех )?(\d+)(?: из (\d+))?/.exec(a.scope_text);
       assert.ok(Number(caption[2] ?? caption[1]) <= Math.max(rows.length, 0) || /у кого выбрано/.test(a.scope_text), `${name}: «${a.scope_text}» is not more than the rows of the section`);
       if (sit.key === "second_group") assert.equal(Number(caption[1]), rows.length, `${name}: the buttons of the second group cover all its rows`);
-      for (const text of [a.result_text, a.label]) for (const m of plain(text).matchAll(/\b(\d+)\b/g)) assert.ok(Number(m[1]) <= Object.keys(a.answers).length, `${name}: «${text}»`);
+      for (const text of [a.result_text, a.label]) for (const m of plain(text).replace(/«[^»]*»/g, "").matchAll(/\b(\d+)\b/g)) assert.ok(Number(m[1]) <= Object.keys(a.answers).length, `${name}: «${text}»`);
     }
   }
   const c = state.counts;
@@ -59,6 +62,12 @@ function misfits(name, state) {
       else if (/из/.test(plain(a.scope_text)) && Number(scope[1]) >= Number(scope[2])) bad.push(`${name}: «${a.scope_text}» - the server says «Для всех N:» when k = n (scope_some)`);
       const found = RESULT.find(([, re, ok]) => { const m = re.exec(plain(a.result_text)); return m && (!ok || ok(Number(m[1]), m[2])); });
       if (!found) bad.push(`${name}: result «${a.result_text}»`);
+      else if (["result_add_all", "result_add_none"].includes(found[0])) {
+        // strict: the group named is exactly the one of the rows the action covers (or the general words when they differ)
+        const rows = Object.keys(a.answers).map((key) => state.review.find((row) => String(row.row) === key));
+        if (rows.some((row) => !row)) bad.push(`${name}: «${a.result_text}» covers a row that is not in the list`);
+        else if (!a.result_text.includes(` и в ${fileGroups(rows)}`) && !a.result_text.endsWith(` не добавляем в ${fileGroups(rows)}`)) bad.push(`${name}: «${a.result_text}» names not the group of its rows (${fileGroups(rows)})`);
+      }
       if (!LABEL.some((re) => re.test(plain(a.label)))) bad.push(`${name}: label «${a.label}»`);
       const k = /^Добавить всех (\d+)$/.exec(plain(a.label));
       if (k) assert.equal(Number(k[1]), Object.keys(a.answers).length, `${name}: «${a.label}» covers as many rows as it says`);
@@ -184,7 +193,17 @@ test("56.1 the stand of the leaving row: the section of 5 rows says 5, after the
   const answers = { 14: { who: null, second_group: inherit.before.review.find((r) => r.row === 14).second.options[0].key }, 3: { who: "new", second_group: null } };
   const left = inherit.state(answers);
   assert.equal(left.review.some((r) => r.row === 14), false);
-  assert.deepEqual(section(left).actions.map((a) => [a.scope_text, a.label, a.result_text]), [["Для всех 4:", "Не добавлять никого", "Никого из 4 не добавляем в группы из файла"], ["Для всех 4:", "Добавить всех 4", "Добавим 4 учеников и в группы из файла. Оплата — за каждую группу отдельно"]]);
+  assert.deepEqual(section(left).actions.map((a) => [a.scope_text, a.label, a.result_text]), [["Для всех 4:", "Не добавлять никого", "Никого из 4 не добавляем в «7‑Б»"], ["Для всех 4:", "Добавить всех 4", "Добавим 4 учеников и в «7‑Б». Оплата — за каждую группу отдельно"]]);
   for (const a of section(left).actions) assert.equal(Object.keys(a.answers).includes("14"), false);
   assert.equal(left.counts.students_total, inherit.before.counts.students_total - 1, "a row that left is no row of the file");
+});
+
+test("REL-5 the words of the stand for the group: one group in all the rows - it is named with the non-breaking hyphen (short name: no break in spaces too); several groups - «группы из файла»", () => {
+  const rows = (...groups) => groups.map((group) => ({ group }));
+  assert.equal(Q.WORDS.addAll(30, rows("Группа Б", "Группа Б")), "Добавим 30 учеников и в «Группа\u00a0Б». Оплата — за каждую группу отдельно");
+  assert.equal(Q.WORDS.addNone(30, rows("Группа Б")), "Никого из 30 не добавляем в «Группа\u00a0Б»");
+  assert.equal(Q.WORDS.addAll(2, rows("7-Б")), "Добавим 2 учеников и в «7\u2011Б». Оплата — за каждую группу отдельно");
+  assert.equal(Q.WORDS.addNone(21, rows("IELTS Intensive 7.0")), "Никого из 21 не добавляем в «IELTS Intensive 7.0»");
+  assert.equal(Q.WORDS.addAll(3, rows("7-Б", "8-В", "7-Б")), "Добавим 3 учеников и в группы из файла. Оплата — за каждую группу отдельно");
+  assert.equal(Q.WORDS.addNone(3, rows("7-Б", "8-В")), "Никого из 3 не добавляем в группы из файла");
 });

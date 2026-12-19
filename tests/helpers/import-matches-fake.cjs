@@ -110,8 +110,8 @@ function withSecondStep(out) {
     const k = asked.length;
     const map = (pick) => Object.fromEntries(asked.map((row) => [String(row.row), { who: row.chosen, second_group: pick(row) }]));
     sit.actions.push(
-      { label: `Добавить всех ${k}`, scope_text: `Для ${k}, у кого выбрано «Это он»:`, result_text: WORDS.addAll(k), answers: map((row) => row.second.options[0].key) },
-      { label: "Не добавлять никого", scope_text: `Для ${k}, у кого выбрано «Это он»:`, result_text: WORDS.addNone(k), answers: map(() => "skip") },
+      { label: `Добавить всех ${k}`, scope_text: `Для ${k}, у кого выбрано «Это он»:`, result_text: WORDS.addAll(k, asked), answers: map((row) => row.second.options[0].key) },
+      { label: "Не добавлять никого", scope_text: `Для ${k}, у кого выбрано «Это он»:`, result_text: WORDS.addNone(k, asked), answers: map(() => "skip") },
     );
   }
 }
@@ -258,11 +258,15 @@ function intermediatePlan(base, done) {
 
 /** The words of the server for a count (`import_review_texts.py` of the server, the `result_text` of its actions): the samples show them for 1-2 rows, the stand needs them for N. */
 const accusative = (n, one, many) => (n % 10 === 1 && n % 100 !== 11 ? one : many);
+/** `gname` of the server (`import_review_texts.py`): the hyphen never breaks the line; the spaces too, in a name up to 12 signs. */
+const gname = (name) => { const out = name.replaceAll("-", "\u2011"); return name.length <= 12 ? out.replaceAll(" ", "\u00a0") : out; };
+/** `_file_groups` of the server (REL-5): the one group every row of the action has is named; several groups - the general words. */
+const fileGroups = (rows) => { const names = [...new Set(rows.map((row) => gname(row.group)))].sort(); return names.length === 1 ? `«${names[0]}»` : "группы из файла"; };
 const WORDS = {
   same: (n) => (n === 1 ? "Это ученик центра — новую карточку не создаём" : `Это ученики центра (${n}) — новые карточки не создаём`),
   fresh: (n) => `Добавим ${n} ${accusative(n, "нового ученика", "новых учеников")}`,
-  addAll: (n) => `Добавим ${n} ${accusative(n, "ученика", "учеников")} и в группы из файла. Оплата — за каждую группу отдельно`,
-  addNone: (n) => `Никого из ${n} не добавляем в группы из файла`,
+  addAll: (n, rows) => `Добавим ${n} ${accusative(n, "ученика", "учеников")} и в ${fileGroups(rows)}. Оплата — за каждую группу отдельно`,
+  addNone: (n, rows) => `Никого из ${n} не добавляем в ${fileGroups(rows)}`,
 };
 const NAMES = ["Анвар Каримов", "Лола Юсупова", "Тимур Рашидов", "Саид Назаров", "Дильноза Ахмедова", "Жасур Тургунов", "Мадина Хасанова", "Бекзод Алиев", "Зарина Мирзаева", "Рустам Исмаилов", "Нигора Сатторова", "Улугбек Холматов", "Малика Эргашева", "Сардор Бобоев", "Феруза Камилова", "Азиз Норматов", "Шахноза Расулова", "Отабек Садиков"];
 
@@ -286,8 +290,8 @@ function shortList(n) {
   const before = clone(s2);
   before.review = rows;
   before.situations = [{ ...clone(second), count: n, actions: [
-    { label: second.actions[0].label, scope_text: relabel(second.actions[0].scope_text), result_text: WORDS.addNone(n), answers: map(() => "skip") },
-    { label: relabel(second.actions[1].label), scope_text: relabel(second.actions[1].scope_text), result_text: WORDS.addAll(n), answers: map((row) => row.second.options[0].key) },
+    { label: second.actions[0].label, scope_text: relabel(second.actions[0].scope_text), result_text: WORDS.addNone(n, rows), answers: map(() => "skip") },
+    { label: relabel(second.actions[1].label), scope_text: relabel(second.actions[1].scope_text), result_text: WORDS.addAll(n, rows), answers: map((row) => row.second.options[0].key) },
   ] }];
   before.counts = { ...before.counts, students_total: n, students_pending: n, students_existing: n, students_unchanged: 0, students_enrolled: 0 };
   const after = (decisions) => {
@@ -341,8 +345,8 @@ function wide() {
   const sec = group("second_group");
   sec.count = seconds.length;
   sec.actions = [
-    { label: sec.actions[0].label, scope_text: `Для всех ${seconds.length}:`, result_text: WORDS.addNone(seconds.length), answers: map(seconds, () => ({ who: null, second_group: "skip" })) },
-    { label: sec.actions[1].label.replace(/\d+/, String(seconds.length)), scope_text: `Для всех ${seconds.length}:`, result_text: WORDS.addAll(seconds.length), answers: map(seconds, (row) => ({ who: null, second_group: row.second.options[0].key })) },
+    { label: sec.actions[0].label, scope_text: `Для всех ${seconds.length}:`, result_text: WORDS.addNone(seconds.length, seconds), answers: map(seconds, () => ({ who: null, second_group: "skip" })) },
+    { label: sec.actions[1].label.replace(/\d+/, String(seconds.length)), scope_text: `Для всех ${seconds.length}:`, result_text: WORDS.addAll(seconds.length, seconds), answers: map(seconds, (row) => ({ who: null, second_group: row.second.options[0].key })) },
   ];
   out.counts = { ...out.counts, students_pending: out.review.filter((row) => row.required).length, students_total: out.counts.students_total + extra.length };
   return out;
@@ -389,8 +393,8 @@ function secondList(n) {
     if (waiting.length) {
       const k = waiting.length;
       actions.push(
-        { label: words["Добавить всех N"].label.replace(/\d+/, String(k)), scope_text: `Для ${k}, у кого выбрано «Это он»:`, result_text: WORDS.addAll(k), answers: map(waiting, (row) => ({ who: row.chosen, second_group: row.second.options[0].key })) },
-        { label: words["Не добавлять никого"].label, scope_text: `Для ${k}, у кого выбрано «Это он»:`, result_text: WORDS.addNone(k), answers: map(waiting, (row) => ({ who: row.chosen, second_group: "skip" })) },
+        { label: words["Добавить всех N"].label.replace(/\d+/, String(k)), scope_text: `Для ${k}, у кого выбрано «Это он»:`, result_text: WORDS.addAll(k, waiting), answers: map(waiting, (row) => ({ who: row.chosen, second_group: row.second.options[0].key })) },
+        { label: words["Не добавлять никого"].label, scope_text: `Для ${k}, у кого выбрано «Это он»:`, result_text: WORDS.addNone(k, waiting), answers: map(waiting, (row) => ({ who: row.chosen, second_group: "skip" })) },
       );
     }
     out.situations = [{ ...clone(s2.situations.find((one) => one.key === "similar")), count: n, actions }];
@@ -428,8 +432,8 @@ function inheritList() {
     group.count = seconds.length;
     const map = (pick) => Object.fromEntries(seconds.map((row) => [String(row.row), { who: null, second_group: pick(row) }]));
     group.actions = [
-      { label: "Не добавлять никого", scope_text: `Для всех ${seconds.length}:`, result_text: WORDS.addNone(seconds.length), answers: map(() => "skip") },
-      { label: `Добавить всех ${seconds.length}`, scope_text: `Для всех ${seconds.length}:`, result_text: WORDS.addAll(seconds.length), answers: map((row) => row.second.options[0].key) },
+      { label: "Не добавлять никого", scope_text: `Для всех ${seconds.length}:`, result_text: WORDS.addNone(seconds.length, seconds), answers: map(() => "skip") },
+      { label: `Добавить всех ${seconds.length}`, scope_text: `Для всех ${seconds.length}:`, result_text: WORDS.addAll(seconds.length, seconds), answers: map((row) => row.second.options[0].key) },
     ];
   };
   rebuild(before);
