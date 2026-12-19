@@ -110,6 +110,7 @@ test("a topic ticked in the window of the groups answer: the group, the class an
   await page.waitForFunction(() => /Выбрано навыков:\s*1/.test(document.body.innerText), null, { timeout: 5000 });   // the topic is ticked
   await page.getByRole("button", { name: /Назад/ }).click();
   assert.match(await page.locator("body").innerText(), GROUP_LINE, `the group is still the form's: ${JSON.stringify(calls.map((c) => c.path))}`);
+  assert.match(await page.locator("body").innerText(), /9 класс/, "the class chosen before the window is still there");
   await page.close();
 });
 
@@ -130,6 +131,56 @@ for (const [title, leafOnly] of [["a paragraph ticked", true], ["a whole chapter
     await page.waitForFunction(() => /Выбрано параграфов:\s*1/.test(document.body.innerText), null, { timeout: 5000 });
     await page.getByRole("button", { name: /Назад/ }).click();
     assert.match(await page.locator("body").innerText(), GROUP_LINE);
+    assert.match(await page.locator("body").innerText(), /9 класс/, "the class chosen before the window is still there");
     await page.close();
   });
 }
+
+// Spec 82 p.2: the list of the groups did not load, the address has the group («/teacher/exams/new?group_id=…»): the group is put in, the failure is said in words with «Повторить»;
+// the form never goes silently to the Library.
+async function openFailing(search, answerGroups) {
+  const run = await openPage(browser, "exam-new.entry.tsx", (r) => {
+    if (r.path.endsWith("/org/groups")) return answerGroups(r);
+    if (r.path.endsWith("/textbooks/skills/tree")) return { json: TREE };
+    if (r.path.endsWith("/textbooks")) return { json: [BOOK] };
+    return null;
+  }, { initScript: `window.__search = ${JSON.stringify(search)};` });
+  await run.page.evaluate(() => window.mountNewExam());
+  await run.page.waitForSelector("text=Создать экзамен");
+  return run;
+}
+const DOWN = () => ({ status: 500, json: { detail: { code: "SERVER_ERROR", message: "Сервер недоступен" } } });
+
+test("groups did not load, the address has the group and its name: the group is in the form, the failure is in words with «Повторить»; «Повторить» brings the class", async () => {
+  let fail = true;
+  const { page } = await openFailing("group_id=g1&group_name=%D0%90%D0%BB%D0%B3%D0%B5%D0%B1%D1%80%D0%B0%209-%D0%90", () => (fail ? DOWN() : { json: [GROUP] }));
+  await page.getByText("Список групп не загрузился").waitFor();
+  const text = await page.locator("body").innerText();
+  assert.match(text, GROUP_LINE, "the group of the address is the group of the exam, not the Library");
+  assert.doesNotMatch(text, /Без группы/);
+  assert.ok(await page.getByRole("button", { name: "Повторить" }).count() > 0);
+  fail = false;
+  await page.getByRole("button", { name: "Повторить" }).click();
+  await page.getByText("Список групп не загрузился").waitFor({ state: "detached" });
+  assert.match(await page.locator("body").innerText(), /9 класс/, "after the retry the class of the group is put in");
+  assert.match(await page.locator("body").innerText(), GROUP_LINE);
+  await page.close();
+});
+
+test("groups did not load, the address has only the id: the group is still chosen (the name is not made up), and the exam goes to it", async () => {
+  const { page, calls } = await openFailing("group_id=g1", DOWN);
+  await page.getByText("Список групп не загрузился").waitFor();
+  const text = await page.locator("body").innerText();
+  assert.match(text, /Экзамен назначен выбранной группе/);
+  assert.doesNotMatch(text, /undefined|Без группы/);
+  assert.ok(calls.filter((c) => c.path.endsWith("/org/groups")).length >= 1);
+  await page.close();
+});
+
+test("groups did not load and the address has no group: the failure is said, the Library line is true (no group was asked for)", async () => {
+  const { page } = await openFailing("", DOWN);
+  await page.getByText("Список групп не загрузился").waitFor();
+  assert.match(await page.locator("body").innerText(), /Без группы/);
+  assert.match(await page.locator("body").innerText(), /Группу пока не выбрать/);
+  await page.close();
+});

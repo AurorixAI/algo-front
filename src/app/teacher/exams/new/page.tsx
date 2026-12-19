@@ -333,6 +333,9 @@ export default function NewExamPage() {
 
   const [groups, setGroups] = useState<Group[]>([]);
   const [loadingGroups, setLoadingGroups] = useState(false);
+  /** The list of groups did not come: said in words with «Повторить» (a group from the address is kept meanwhile). */
+  const [groupsError, setGroupsError] = useState<string | null>(null);
+  const [groupsNonce, setGroupsNonce] = useState(0);
 
   const [config, setConfig] = useState<ExamConfig>({
     name: "",
@@ -354,6 +357,7 @@ export default function NewExamPage() {
   // Load teacher groups and check searchParams
   useEffect(() => {
     setLoadingGroups(true);
+    setGroupsError(null);
     orgApi.listGroups()
       .then((res) => {
         const loadedGroups = res || [];
@@ -381,9 +385,15 @@ export default function NewExamPage() {
           }));
         }
       })
-      .catch((err) => console.error("Failed to load groups:", err))
+      .catch((err) => {
+        console.error("Failed to load groups:", err);
+        setGroupsError(getDataLoadErrorMessage(err));
+        // the group of the address is the person's choice (he came from the card of the group): it is put in without the list, the name is the one of the address until the list is known
+        const qGroupId = searchParams.get("group_id");
+        if (qGroupId) setConfig((prev) => ({ ...prev, groupId: qGroupId, groupName: searchParams.get("group_name") || prev.groupName }));
+      })
       .finally(() => setLoadingGroups(false));
-  }, [searchParams]);
+  }, [searchParams, groupsNonce]);
 
   // Expandable accordion state for skill tree
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
@@ -666,9 +676,18 @@ export default function NewExamPage() {
                         }));
                       }}
                     />
+                    {groupsError && (
+                      <DataLoadError
+                        compact
+                        title="Список групп не загрузился"
+                        message={config.groupId ? "Группа из ссылки выбрана, но название и класс не подставились — повторите загрузку или выберите класс сами." : "Группу пока не выбрать — повторите загрузку; экзамен можно сохранить и без группы."}
+                        onRetry={() => setGroupsNonce((current) => current + 1)}
+                        isRetrying={loadingGroups}
+                      />
+                    )}
                     <p className="text-xs text-slate-500">
                       {config.groupId
-                        ? `✅ Экзамен назначен группе «${config.groupName}» — будет опубликован для этой группы.`
+                        ? `✅ Экзамен назначен ${config.groupName ? `группе «${config.groupName}»` : "выбранной группе"} — будет опубликован для этой группы.`
                         : "📚 Без группы — экзамен сохранится в вашу Библиотеку и вы сможете назначить его любой группе позже."}
                     </p>
                   </div>
