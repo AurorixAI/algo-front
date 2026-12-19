@@ -58,6 +58,7 @@ for (const width of [1280, 375]) {
     const world = newWorld();
     const { page, calls } = await open(world, { width });
     await page.getByText(LINE).waitFor({ timeout: 30000 });
+    await page.getByText("Алишер Каримов").first().waitFor({ timeout: 30000 });      // the lobby answers on its own poll: the student is awaited, then the text is read
     const body = await bodyOf(page);
     assert.ok(!body.includes("Не удалось открыть экзамен") && !body.includes("Экзамен не найден"), "no refusal screen");
     assert.ok(body.includes("Итоговая работа по алгебре") && body.includes("Ожидает старта") && body.includes("Алгебра 9-А"), "title, status, group");
@@ -81,7 +82,7 @@ for (const search of ["tab=analytics", "tab=tasks"]) {
     const { page, calls } = await open(world, { search });
     await page.getByText(LINE).waitFor({ timeout: 30000 });
     await page.getByRole("button", { name: "Начать экзамен" }).waitFor({ timeout: 30000 });
-    await page.waitForTimeout(500);
+    await page.getByText("Алишер Каримов").first().waitFor({ timeout: 30000 });
     assert.equal(await page.getByText("Алишер Каримов").count(), 1, "the lobby is on screen");
     assert.deepEqual(forbiddenAsked(calls), [], "nothing the server refuses him is asked");
     assert.equal(count(calls, "GET", "/exams/E1/draft"), 1);

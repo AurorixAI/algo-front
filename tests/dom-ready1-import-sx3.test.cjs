@@ -157,6 +157,8 @@ for (const [name, way] of Object.entries(paths)) {
         if (way.opened) stand.start();
         const { page } = await open(stand.answer, { width });
         await way.run(stand, page);
+        // the line first says «…проверяем файл ещё раз» and then the verdict of the second look: the final one is awaited, not a pause
+        await page.waitForFunction(() => { const line = document.querySelector('[data-testid="import-commit-lost"]'); return !!line && !/проверяем файл ещё раз/.test(line.textContent || ""); }, null, { timeout: 30000 });
         const words = text(await lost(page).innerText());
         if (skipped === 0) {
           assert.equal(words, way.all);
