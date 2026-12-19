@@ -212,7 +212,7 @@ for (const width of [1280, 375]) {
     await page.locator('[data-testid="import-group"][data-situation="second_group"]').getByRole("button", { name: action.label }).click();
     await settle(page);
     assert.deepEqual(decisions(previews(calls).at(-1)).answers, action.answers, "the answers of the request are the map of the server, nothing else");
-    assert.equal(text(await page.locator('[data-testid="import-applied"]').innerText()), `${action.result_text} Отменить`);
+    assert.equal(text(await page.locator('[data-testid="import-applied"]').innerText()), text(`${action.result_text} Отменить`));
     for (const row of base.review.filter((r) => r.view === "short")) assert.equal(await shortRow(page, row.row).locator('[role="radio"][aria-checked="true"]').innerText(), row.second.options[0].label);
     assert.deepEqual(await counters(page), countersOf(Q.reflect(base, { answers: action.answers }).counts), "the counters are the recounted plan's");
     await measure(page); await shot(page, "s4", width);
@@ -320,7 +320,7 @@ for (const width of [1280, 375]) {
     await group.getByRole("button", { name: addAll.label }).click();
     await settle(page);
     assert.deepEqual(decisions(previews(calls).at(-1)).answers, addAll.answers);
-    assert.equal(text(await page.locator('[data-testid="import-applied"]').innerText()), `${addAll.result_text} Отменить`);
+    assert.equal(text(await page.locator('[data-testid="import-applied"]').innerText()), text(`${addAll.result_text} Отменить`));
     // 37.4: the long group of short rows stays folded AFTER the mass answer too: six rows and «Ещё 12» (the screen was 2600 px high with all 18)
     assert.equal(await group.locator('[data-testid="import-short"]').count(), 6);
     assert.equal(text(await group.locator('[data-testid="import-more"]').innerText()), "Ещё 12");

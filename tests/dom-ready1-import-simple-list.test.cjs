@@ -13,7 +13,7 @@ const ctx = setup(test);
 const SHOTS = process.env.R1_IMPORT_SHOTS || "";
 const { plain: text } = require("./helpers/server-words.cjs");
 const BUSY = '[aria-busy="true"]';
-const RESULT = Q.WORDS.addAll(18);   // the server's `result_text` of «Добавить всех 18» (the plural forms of import_review_texts.py)
+const RESULT = Q.WORDS.addAll(18, Q.shortList(18).before.review);   // the server's `result_text` of «Добавить всех 18» (the plural forms of import_review_texts.py)
 const NOTE = "Это Иванов Иван — по строке 5 (уже в «Физике»). Если другой — измените строку 5";
 const LONG_NAME = "Абдурахмонов-Мухаммедалиев Шахзодбек Нурмухаммадович";
 
@@ -58,7 +58,7 @@ for (const width of [1280, 375]) {
       // 41.3: the line stands next to the actions, not instead of them: «Не добавлять никого» still changes the answers (18 x «Добавить» -> «Не добавлять»), «Добавить всех 18» is already what the rows say
       assert.deepEqual((await group.locator('[data-testid="import-actions"] button').allInnerTexts()).map(text), [list.before.situations[0].actions[0].label]);
       assert.equal(await group.getByRole("button", { name: new RegExp(`^${addAll.label}( — |$)`) }).count(), 0, "the action already in the answers is not shown");   // (the name of «Отменить — Применено: «…»» holds the label too)
-      assert.equal(text(await applied.innerText()), `${withResult ? RESULT : `Применено: «${addAll.label}»`} Отменить`);
+      assert.equal(text(await applied.innerText()), text(`${withResult ? RESULT : `Применено: «${addAll.label}»`} Отменить`));
       // ONE line: the words on the left, «Отменить» on the right and in the middle of the line, no empty room under or over
       const [line, words, undo] = [await box(applied), await box(applied.locator("span")), await box(applied.getByRole("button", { name: "Отменить" }))];
       assert.ok(undo.x >= words.r - 1, "«Отменить» is to the right of the words, not under them");
