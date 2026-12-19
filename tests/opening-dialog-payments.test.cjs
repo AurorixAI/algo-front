@@ -21,6 +21,16 @@ const GET = "/auth/org/memberships/m1/opening-balance";
 const isDry = (request) => /dry_run/.test(request.query);
 const puts = (calls, dry) => calls.filter((c) => c.method === "PUT" && isDry(c) === dry);
 const save = (page) => page.locator('[data-testid="opening-save"]');
+/** Seen without scrolling: the box of the element is inside the box of the scrolling body of the window (the one that clips it). */
+const seen = (page, selector) => page.evaluate((sel) => {
+  const el = document.querySelector(sel);
+  if (!el) return false;
+  let scroller = el.parentElement;
+  while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+  const box = el.getBoundingClientRect();
+  const view = scroller ? scroller.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+  return box.top >= view.top - 1 && box.bottom <= view.bottom + 1;
+}, selector);
 const settle = (page, ms = 600) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
 
 /** `live`: what the GET gives (a function of the call number); `probe`: what a dry run gives (a function of the request, may be late). */
@@ -37,8 +47,8 @@ function serverOf({ live = () => ({ json: LIVE }), probe = (request) => ({ json:
     return null;
   };
 }
-async function show(server, props, { settled = true } = {}) {
-  const run = await open(browser, "money-v.entry.tsx", props.opening === undefined ? "opening" : "openingLive", { server, props });
+async function show(server, props, { settled = true, width = 1280 } = {}) {
+  const run = await open(browser, "money-v.entry.tsx", props.opening === undefined ? "opening" : "openingLive", { server, props, width });
   await run.page.waitForSelector("#opening-form");
   if (settled) await run.page.waitForFunction(() => document.querySelector("#opening-why")?.textContent !== "Загружаем остаток…");
   return run;
@@ -202,4 +212,21 @@ test("два запроса подряд: the late answer of the first probe doe
   assert.match(plain(await page.textContent('[data-testid="opening-impact"]')), /долг 250 000 сум → долг 270 000 сум/);
   assert.doesNotMatch(plain(await page.textContent('[data-testid="opening-impact"]')), /260 000/);
   await page.close();
+});
+
+test("220 at 375: the refusal «Укажите причину ниже» and the field of the reason are both seen at once after the press; the failure of the live record is seen without scrolling", async () => {
+  const run = await show(serverOf({ probe: (request) => ({ json: { opening: null, dry_run: true, row: ROW, impact: { ...impactOf(Number(request.body.debt_amount ?? 0)), debt_before: 0 }, warnings: [] } }) }), {}, { width: 375 });
+  await run.page.locator("#opening-debt").fill("250 000");
+  await run.page.locator("#opening-debt-on").fill("01.09.2026");
+  await run.page.waitForSelector('[data-testid="opening-impact"]:has-text("Остаток")');
+  await save(run.page).click();
+  await run.page.waitForSelector("#opening-reason");
+  await settle(run.page, 300);
+  assert.equal(await seen(run.page, '[role="alert"]'), true, "the refusal is in the view");
+  assert.equal(await seen(run.page, "#opening-reason"), true, "the field is in the view with it");
+  await run.page.close();
+  const failed = await show(serverOf({ live: () => ({ abort: true }) }), { opening: ROW_OPENING, hasPayments: true }, { width: 375, settled: false });
+  await failed.page.waitForSelector('[data-testid="opening-live-failed"]');
+  assert.equal(await seen(failed.page, '[data-testid="opening-live-failed"]'), true, "the failure of the live record is in the view of a phone, not at the end of the form");
+  await failed.page.close();
 });

@@ -97,6 +97,7 @@ export function OpeningBalanceDialog({
   const [focusReason, setFocusReason] = useState(0);
   const openedRef = useRef<OpeningFormValues>(emptyOpeningValues());
   const reasonRef = useRef<HTMLInputElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
 
   // The note of the live record is not in the row: read it when the dialog opens.
   useEffect(() => {
@@ -139,7 +140,12 @@ export function OpeningBalanceDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, membershipId, liveNonce]);
 
-  useEffect(() => { if (focusReason > 0) reasonRef.current?.focus(); }, [focusReason]);
+  // the refusal stands under the form: the focus goes to the field of the reason and the page is scrolled so that the refusal is seen with it (a phone shows a part of the window)
+  useEffect(() => {
+    if (focusReason === 0) return;
+    reasonRef.current?.focus({ preventScroll: true });
+    errorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [focusReason]);
 
   const hasLive = opening !== null && !gone;
   const empty = openingIsEmpty(values);
@@ -217,6 +223,12 @@ export function OpeningBalanceDialog({
       footer={<ConfirmFooter primary={gate.label(removing ? "Убрать остаток" : "Сохранить")} tone={removing ? "danger" : "primary"} submitFor="opening-form" busy={busy} disabled={live.status !== "ready" || checking || noRight !== null || gate.unreadable || Boolean(problem) || unchanged || (empty && !hasLive) || (needsTick && !understood)} why={problem ? String(problem) : live.status === "loading" ? "Загружаем остаток…" : live.status === "failed" ? null : checking ? EFFECTS_LOADING_TEXT : unchanged ? "Измените остаток, чтобы сохранить" : needsTick && !understood ? null : "Заполните остаток"} whyId="opening-why" onCancel={onClose} testId="opening-save" />}
     >
       <form id="opening-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-4 pb-2" noValidate>
+        {live.status === "failed" && (
+          <p role="alert" data-testid="opening-live-failed" className="rounded-xl bg-rose-50 px-3.5 py-3 text-sm font-medium text-rose-800">
+            {live.message}{live.retry && <> <Button type="button" variant="ghost" size="sm" onClick={() => setLiveNonce((value) => value + 1)} data-testid="opening-live-retry" className="!min-h-0 !px-1 !py-0 align-baseline font-semibold text-rose-800 underline hover:bg-transparent hover:text-rose-900">Повторить</Button></>}
+          </p>
+        )}
+
         <OpeningBalanceFields
           idPrefix="opening"
           values={values}
@@ -240,12 +252,6 @@ export function OpeningBalanceDialog({
           </div>
         )}
 
-        {live.status === "failed" && (
-          <p role="alert" data-testid="opening-live-failed" className="rounded-xl bg-rose-50 px-3.5 py-3 text-sm font-medium text-rose-800">
-            {live.message}{live.retry && <> <Button type="button" variant="ghost" size="sm" onClick={() => setLiveNonce((value) => value + 1)} data-testid="opening-live-retry" className="!min-h-0 !px-1 !py-0 align-baseline font-semibold text-rose-800 underline hover:bg-transparent hover:text-rose-900">Повторить</Button></>}
-          </p>
-        )}
-
         {(checking || lines.length > 0) && !problem && (
           <div aria-live="polite" className="space-y-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs text-slate-700" data-testid="opening-impact">
             <p className="font-semibold text-slate-800">Что изменится</p>
@@ -267,7 +273,7 @@ export function OpeningBalanceDialog({
         )}
 
         {problem && !empty && <p role="alert" className="text-xs font-medium text-rose-700">{problem}</p>}
-        {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
+        {error && <p ref={errorRef} role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
       </form>
     </Modal>
   );
