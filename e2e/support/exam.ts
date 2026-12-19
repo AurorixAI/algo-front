@@ -4,6 +4,7 @@
  */
 import { randomBytes } from "node:crypto";
 import { EXAM_API } from "./env";
+import { sendFetch } from "./fresh-fetch";
 import { ApiError, type Session } from "./api";
 
 export const STUB_SKILL_ID = "E2E-SK-1";
@@ -25,7 +26,7 @@ export class ExamApi {
   async call<T = any>(method: string, path: string, body?: unknown, query?: Record<string, unknown>): Promise<T> {
     const url = new URL(`${EXAM_API}${path}`);
     for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined) url.searchParams.set(k, String(v));
-    const res = await fetch(url, {
+    const res = await sendFetch(url, {
       method,
       headers: {
         "Content-Type": "application/json",
@@ -69,7 +70,7 @@ export class StudentAttempt {
   constructor(private readonly code: string) {}
 
   private async call<T = any>(method: string, path: string, body?: unknown): Promise<T> {
-    const res = await fetch(`${EXAM_API}${path}`, {
+    const res = await sendFetch(`${EXAM_API}${path}`, {
       method,
       headers: { "Content-Type": "application/json", "X-Real-IP": this.ip, ...(this.token ? { "X-Exam-Session-Token": this.token } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),

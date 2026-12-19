@@ -11,6 +11,7 @@
  */
 import type { BrowserContext, Page } from "@playwright/test";
 import { AUTH_API, EXAM_API } from "./env";
+import { sendFetch } from "./fresh-fetch";
 import { businessNow, clockOffsetSeconds, standNow, type BusinessNow } from "./time";
 
 const WITH_EXAM = process.env.E2E_EXAM === "1";
@@ -94,7 +95,7 @@ async function moveTo(target: string): Promise<void> {
   }
   await Promise.all([...openContexts].flatMap((context) => context.pages().map(settle)));
   const oldOffset = clockOffsetSeconds();
-  const res = await fetch(`${AUTH_API}/auth/dev/clock`, {
+  const res = await sendFetch(`${AUTH_API}/auth/dev/clock`, {
     method: "PUT",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ business_now: target }),

@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { AUTH_API } from "./env";
+import { sendFetch } from "./fresh-fetch";
 import type { Session } from "./api";
 import { writeZip, type Zip } from "./xlsx-lite";
 
@@ -73,7 +74,7 @@ export async function importCall(owner: Session, kind: "preview" | "commit", byt
   const form = new FormData();
   form.append("file", new Blob([new Uint8Array(bytes)]), "import.xlsx");
   if (decisions !== undefined) form.append("decisions", JSON.stringify(decisions));
-  const res = await fetch(`${AUTH_API}/auth/org/import/${kind}`, { method: "POST", headers: { Cookie: owner.api.cookie ?? "" }, body: form });
+  const res = await sendFetch(`${AUTH_API}/auth/org/import/${kind}`, { method: "POST", headers: { Cookie: owner.api.cookie ?? "" }, body: form });
   const text = await res.text();
   let body: any = text;
   try { body = text ? JSON.parse(text) : null; } catch { /* keep text */ }

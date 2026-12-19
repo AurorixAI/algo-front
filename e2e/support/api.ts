@@ -9,6 +9,7 @@
 import { randomBytes } from "node:crypto";
 import type { Cookie } from "@playwright/test";
 import { AUTH_API, AUTH_ORIGIN } from "./env";
+import { sendFetch } from "./fresh-fetch";
 import { clockReaches, serverNow } from "./clock";
 import { businessNow, hhmm } from "./time";
 
@@ -89,7 +90,7 @@ export class Api {
     for (const [k, v] of Object.entries(opts.query ?? {})) {
       if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
     }
-    const send = () => fetch(url, {
+    const send = () => sendFetch(url, {
       method,
       headers: {
         "Content-Type": "application/json",
