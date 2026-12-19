@@ -152,7 +152,7 @@ test("the settings page: sections in the address, replace without scrolling, one
   // while the payment settings load, a link to a payment section waits instead of being rewritten
   assert.match(page, /waitingForPaymentSettings/);
   // after saving one section the other's unsaved typing survives
-  assert.match(page, /for \(const key of keys\) merged\[key\] = next\[key\];/);
+  assert.match(page, /for \(const key of keys\) \{[\s\S]{0,400}else merged\[key\] = next\[key\];/);   // only the keys of the section are taken from the answer (§83 п.5: a field typed after the press is not)
 });
 
 // ---- 5. student card tabs -------------------------------------------------------------------

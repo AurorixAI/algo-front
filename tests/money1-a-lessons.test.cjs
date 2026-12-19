@@ -192,7 +192,7 @@ test("the correction of a held lesson: the dry run (impact) is asked for the mon
   assert.match(journal, /disabled=\{correctionChanges\.length === 0 \|\| !effectsAllowConfirm\(impact\)\}[\s\S]{0,40}busy=\{correctionSaving\}/);
   assert.match(journal, /<MoneyEffectsBlock preview=\{impact\} onRetry=\{retryImpact\} \/>/);
   assert.doesNotMatch(journal, /correction-money-note/, "no general note instead of the block");
-  assert.match(journal, /closed: periodClosedOf\(err\)/);
+  assert.match(journal, /const closed = periodClosedOf\(err\);\s*setCorrectionDialog\(\(prev\) => \(prev \? \{ \.\.\.prev, error: line, closed \} : prev\)\);/);   // §82 п.5: the refusal is written over the CURRENT state (`prev`), the closed month is still the one of the answer
   assert.match(journal, /<PeriodClosedNotice\s+info=\{correctionDialog\.closed\}/);
   assert.match(journal, /const money = toastWithEffects\(saved\);\s*showToast\(`Урок \$\{date\} исправлен`, money\.tone, money\.details\)/);
   assert.doesNotMatch(journal, /returnDoneDetails|effectLines\(moneyEffectsOf/, "one helper for the toasts of money");
