@@ -40,7 +40,7 @@ import {
   payrollFormulaText,
   type PayrollSettings,
 } from "@/lib/payroll";
-import type { PaymentSettingsUpdate } from "@/lib/payments";
+import { PAYMENTS_SCOPE_KEYS, type PaymentSettingsUpdate } from "@/lib/payments";
 import { confirmDebtsBody, conflictBlockOf, issuedOfAnswer, type IssuedBlock } from "@/lib/issued-debt";
 import { ACCOUNTING_START_MIN, accountingStartImpactLines, accountingStartOpeningsToReview, formatDateRu, formatMoney, isIsoDate } from "@/lib/payments";
 import { usePaymentsSummary } from "@/lib/payments-summary";
@@ -54,11 +54,11 @@ import { DaysOffPanel } from "@/components/schedule/days-off-panel";
 import { openingsHref } from "@/lib/openings";
 import { CANCELLED_LESSON_TEXT, REGIME_HINT, paymentsSavePlan } from "@/lib/payments-logica";
 import { REGIME_CANCEL_COPY, REGIME_WINDOW, regimeChangeKind } from "@/lib/regime-preview";
-import { RegimeChangeDialog } from "@/components/settings/regime-change-dialog";
+import { RegimeChangeDialog, REGIME_OUTCOME_UNKNOWN, REGIME_REFRESH_FAILED, REGIME_REFRESH_LABEL, writeOutcomeUnknown } from "@/components/settings/regime-change-dialog";
 import { PaymentsHistory } from "@/components/settings/payments-history";
 import { EFFECTS_TIMEOUT_MS, EFFECTS_TIMEOUT_TEXT } from "@/lib/money-preview";
 import { probeFailureOf } from "@/lib/probe-failure";
-import { effectLines, effectLineTexts, moneyEffectsOf } from "@/lib/money-effects";
+import { EFFECTS_RETRY_LABEL, effectLines, effectLineTexts, moneyEffectsOf } from "@/lib/money-effects";
 import { DivisorEffects } from "@/components/payroll/divisor-effects";
 import { PayrollBasisSetting } from "@/components/payroll/basis-setting";
 import { PayrollPriceBaseSetting } from "@/components/payroll/price-base-setting";
@@ -112,9 +112,32 @@ function usePaymentSettingsDraft(enabled: boolean) {
   const [edits, setEdits] = useState(0);
   const refreshSummary = usePaymentsSummary((state) => state.refresh);
 
-  const [reload, setReload] = useState(0);
-  /** §89 п.4: read the settings again (after a write whose outcome is unknown): the form becomes what the server holds, a refusal left from before is gone. */
-  const refresh = () => { setSaves({ payments: IDLE_SAVE, attendance: IDLE_SAVE }); setReload((value) => value + 1); };
+  /** §90 п.1: the second read (after a write whose outcome is unknown) never changes the state of the sections: it is `reading`, or `failed` (the words and «Повторить» stand where the person asked). */
+  const [rereading, setRereading] = useState<"idle" | "reading" | "failed">("idle");
+  const rereadingNow = useRef(false);
+  /**
+   * §89 п.4, §90 п.2: read the settings again after a write whose outcome is unknown.  Only the section «Оплаты» is replaced by what the server holds (its refusal left from before is gone);
+   * what is typed in «Посещаемость» stays.  A failed read changes nothing but `rereading`.  `true` when the read answered.
+   */
+  const refresh = (): Promise<boolean> => {
+    if (rereadingNow.current) return Promise.resolve(false);
+    rereadingNow.current = true;
+    setRereading("reading");
+    return orgApi.getPaymentSettings()
+      .then((data) => {
+        const next = { ...DEFAULT_PAYMENT_SETTINGS, ...data };
+        setLoaded(next);
+        const merged: Record<string, unknown> = { ...latestForm.current, updated_by: next.updated_by, updated_at: next.updated_at };
+        for (const key of PAYMENTS_SCOPE_KEYS) merged[key] = next[key];
+        latestForm.current = merged as unknown as PaymentSettings;
+        setForm(latestForm.current);
+        setSaves((previous) => ({ ...previous, payments: IDLE_SAVE }));
+        setRereading("idle");
+        return true;
+      })
+      .catch(() => { setRereading("failed"); return false; })
+      .finally(() => { rereadingNow.current = false; });
+  };
   useEffect(() => {
     if (!enabled) { setStatus("unavailable"); return; }
     let cancelled = false;
@@ -129,7 +152,7 @@ function usePaymentSettingsDraft(enabled: boolean) {
       })
       .catch(() => { if (!cancelled) setStatus("unavailable"); });
     return () => { cancelled = true; };
-  }, [enabled, reload]);
+  }, [enabled]);
 
   /** Spec 85: a write that is on its way (per section): typing while it goes neither lifts «Сохранение…» nor lets a second press send a second write beside it. */
   const inFlight = useRef<Record<PaymentSettingsScope, boolean>>({ payments: false, attendance: false });
@@ -161,6 +184,7 @@ function usePaymentSettingsDraft(enabled: boolean) {
       setTimeout(() => setSaves((previous) => ({ ...previous, [scope]: { ...previous[scope], saved: false } })), 3000);
     };
     if (Object.keys(changes).length === 0) { flashSaved(); return true; }
+    setRereading("idle");
     setSave(scope, { saving: true, saved: false, error: null });
     inFlight.current[scope] = true;
     try {
@@ -191,7 +215,7 @@ function usePaymentSettingsDraft(enabled: boolean) {
     }
   };
 
-  return { status, form, loaded, saves, edits, patch, dismiss, save, refresh };
+  return { status, form, loaded, saves, edits, patch, dismiss, save, refresh, rereading };
 }
 
 type PaymentSettingsDraft = ReturnType<typeof usePaymentSettingsDraft>;
@@ -341,7 +365,7 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
     void draft.save("payments", { ...confirmExtra, ...(computedOn ? { preview_computed_on: computedOn } : {}) }).then(afterSave).then((ok) => { if (ok) { setRegimeOpen(false); setRegimeSaved(saved); } });
   };
   // §89 п.4: the outcome of the write is unknown - the settings are read again (what is saved is what the server has) and the window closes; nothing is written a second time
-  const refreshRegime = () => { setRegimeOpen(false); draft.refresh(); };
+  const refreshRegime = () => { void draft.refresh().then((ok) => { if (ok) setRegimeOpen(false); }); };
   // the server says the way does not change after all (`regime_impact: null`): no window is needed, the section is saved as usual
   const saveWithoutWindow = () => { setRegimeOpen(false); void draft.save("payments", confirmExtra).then(afterSave); };
   useEffect(() => { setRegimeSaved(null); }, [draft.edits]);
@@ -362,7 +386,7 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
       saveText={shownIssued ? "Сохранить и подтвердить долг" : undefined}
       disabledSave={payDueProbe.failed || payDueProbe.pending || accountingFailed || accountingPending}
     >
-      <RegimeChangeDialog open={regimeOpen} changes={regimeDiff} body={saveBody} newIsPackage={model === "lessons"} saving={state.saving} error={state.error} errorKind={state.formError ? "form" : "server"} errorCode={state.code} errorStatus={state.status ?? null} onRefresh={refreshRegime} onConfirm={confirmRegime} onNoImpact={saveWithoutWindow} onClose={() => setRegimeOpen(false)} />
+      <RegimeChangeDialog open={regimeOpen} changes={regimeDiff} body={saveBody} newIsPackage={model === "lessons"} saving={state.saving} error={state.error} errorKind={state.formError ? "form" : "server"} errorCode={state.code} errorStatus={state.status ?? null} rereading={draft.rereading} onRefresh={refreshRegime} onConfirm={confirmRegime} onNoImpact={saveWithoutWindow} onClose={() => setRegimeOpen(false)} />
       <AccountingStartLine
         loaded={loaded.accounting_start_date ?? null}
         value={form.accounting_start_date ?? null}
@@ -482,7 +506,10 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
       {regimeSaved && <Notice variant="info" testId="regime-saved" role="status">{regimeSaved}</Notice>}
       <PaymentsHistory refreshKey={loaded.updated_at ?? ""} />
 
-      {state.error && !state.issued && !regimeOpen && (
+      {state.error && !state.issued && !regimeOpen && state.formError !== true && writeOutcomeUnknown(state.status) && (
+        <Notice variant="error" title={draft.rereading === "failed" ? REGIME_REFRESH_FAILED : REGIME_OUTCOME_UNKNOWN} testId="settings-outcome-unknown" role="alert" action={<Button variant="secondary" loading={draft.rereading === "reading"} onClick={() => void draft.refresh()}>{draft.rereading === "failed" ? EFFECTS_RETRY_LABEL : REGIME_REFRESH_LABEL}</Button>} />
+      )}
+      {state.error && !state.issued && !regimeOpen && !(state.formError !== true && writeOutcomeUnknown(state.status)) && (
         <p role="alert" className="rounded-xl border border-rose-100 bg-rose-50 p-3 text-sm font-medium text-rose-700">{state.error}</p>
       )}
     </SettingsSection>

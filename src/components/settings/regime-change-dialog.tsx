@@ -29,9 +29,11 @@ type Loaded = { impact: RegimeImpact; start: string[] };
 /** §89 п.4: the outcome of a write is UNKNOWN (no answer, 408, 5xx, an unreadable body = status 0): it may have been saved, so the window never says «Не сохранено» and never writes again - «Обновить» reads the settings. */
 export const REGIME_OUTCOME_UNKNOWN = "Изменение могло сохраниться — обновите страницу";
 export const REGIME_REFRESH_LABEL = "Обновить";
+/** §90 п.1: «Обновить» whose read failed too: the window stays, the sections stay, «Повторить» reads again. */
+export const REGIME_REFRESH_FAILED = "Не удалось обновить";
 export const writeOutcomeUnknown = (status: number | null | undefined): boolean => typeof status === "number" && (status === 0 || status === 408 || status >= 500);
 
-export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, saving, error, errorKind = "server", errorCode = null, errorStatus = null, onConfirm, onRefresh, onNoImpact, onClose }: {
+export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, saving, error, errorKind = "server", errorCode = null, errorStatus = null, rereading = "idle", onConfirm, onRefresh, onNoImpact, onClose }: {
   open: boolean;
   /** The part of the unsaved settings that touches the mode (`regimeChanges`). */
   changes: Record<string, unknown>;
@@ -47,6 +49,8 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
   errorCode?: string | null;
   /** The HTTP status of the refusal (0 = no answer): a write whose outcome is unknown is told as such (§89 п.4). */
   errorStatus?: number | null;
+  /** §90 п.1: the state of the second read: `failed` = the words «Не удалось обновить» and «Повторить» (the window stays). */
+  rereading?: "idle" | "reading" | "failed";
   /** «Обновить» of an unknown outcome: reads the settings again and closes the window; nothing is written. */
   onRefresh?: () => void;
   onConfirm: (computedOn: string | null, cancel: boolean) => void;
@@ -105,7 +109,7 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
   // a return with rows of students needs the wide window (kept while a new calculation runs); a return with nothing to list is small
   const wideCancel = loaded ? loaded.impact.cancel_rows.length > 0 : settledWide.current;
   const copy = cancel ? REGIME_CANCEL_COPY : REGIME_WINDOW[kind];
-  const primary = unknownOutcome ? REGIME_REFRESH_LABEL : refused ? "Пересчитать" : copy.primary;
+  const primary = unknownOutcome ? (rereading === "failed" ? EFFECTS_RETRY_LABEL : REGIME_REFRESH_LABEL) : refused ? "Пересчитать" : copy.primary;
   const title = settled ? copy.title : REGIME_NEUTRAL_TITLE;
 
   return (
@@ -113,7 +117,7 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
       open={open}
       title={title}
       description={cancel ? undefined : REGIME_HINT_LINE}
-      notice={(serverRefused || formRefused) ? <Notice variant="error" title={unknownOutcome ? REGIME_OUTCOME_UNKNOWN : "Не сохранено"} testId="regime-save-error">{unknownOutcome ? null : error}      {/* §89 п.4: the words of the server («Не сохранено, повторите» of a busy base) would contradict the title: an unknown outcome says only its own */}</Notice> : undefined}
+      notice={(serverRefused || formRefused) ? <Notice variant="error" title={unknownOutcome ? (rereading === "failed" ? REGIME_REFRESH_FAILED : REGIME_OUTCOME_UNKNOWN) : "Не сохранено"} testId="regime-save-error">{unknownOutcome ? null : error}      {/* §89 п.4: the words of the server («Не сохранено, повторите» of a busy base) would contradict the title: an unknown outcome says only its own */}</Notice> : undefined}
       onClose={onClose}
       busy={saving}
       size={cancel && !wideCancel ? "sm" : "lg"}
@@ -122,7 +126,7 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
         <ConfirmFooter
           primary={primary}
           onPrimary={unknownOutcome ? () => onRefresh?.() : refused ? recalcAfterRefusal : () => onConfirm(loaded?.impact.computed_on ?? null, cancel)}
-          busy={saving}
+          busy={saving || rereading === "reading"}
           disabled={!loaded}
           cancelLabel={cancel ? REGIME_CANCEL_COPY.keep : undefined}
           onCancel={onClose}

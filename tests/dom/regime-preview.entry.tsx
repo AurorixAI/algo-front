@@ -35,5 +35,7 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
       break;
   }
 };
+/** Re-renders the page of the settings (the stub of the router does not: the test sets `__search` and asks for a new frame). */
+w.rerenderSettings = () => w.__root.render(<OwnerSettingsPage />);
 /** Re-renders the opened window with other props (a refusal of the saving arrives while the window is open). */
 w.update = (props: any) => w.__root.render(<Dialog {...props} />);

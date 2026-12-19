@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { orgApi } from "./api";
 import { normalizeBulkImmediate, normalizePayFromDefault, type BulkImmediate, type PayFromDefault } from "./pay-from";
+import { EFFECTS_TIMEOUT_MS } from "./money-preview";
 import { createRequestSequence } from "./request-sequence";
 
 /**
@@ -16,10 +17,12 @@ export function usePayFromDefault(groupId: string, enabled: boolean): { def: Pay
     if (!enabled || !groupId) { setState({ def: null, loading: false, failed: false }); return undefined; }
     const controller = new AbortController();
     setState({ def: null, loading: true, failed: false });
+    // §90 п.4: a read that does not answer in the common time counts as failed (the words and «Повторить»), the same limit as every calculation of money
+    const giveUp = setTimeout(() => { if (controller.signal.aborted) return; controller.abort(); setState({ def: null, loading: false, failed: true }); }, EFFECTS_TIMEOUT_MS);
     orgApi.getPayFromDefault(groupId, controller.signal)
-      .then((answer) => { if (controller.signal.aborted) return; const def = normalizePayFromDefault(answer); setState({ def, loading: false, failed: def === null }); })
-      .catch(() => { if (!controller.signal.aborted) setState({ def: null, loading: false, failed: true }); });
-    return () => controller.abort();
+      .then((answer) => { if (controller.signal.aborted) return; clearTimeout(giveUp); const def = normalizePayFromDefault(answer); setState({ def, loading: false, failed: def === null }); })
+      .catch(() => { if (!controller.signal.aborted) { clearTimeout(giveUp); setState({ def: null, loading: false, failed: true }); } });
+    return () => { clearTimeout(giveUp); controller.abort(); };
   }, [groupId, enabled, nonce]);
   const retry = useCallback(() => setNonce((value) => value + 1), []);
   return { ...state, retry };
