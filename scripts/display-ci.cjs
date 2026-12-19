@@ -2,10 +2,20 @@
 /**
  * `npm run test:display` for CI: the same run, plus a GitHub annotation `::error title=display test::<name>` for every `not ok` line of the TAP
  * output (annotations are visible without signing in), with the first lines of the failure (location, error) in the annotation.  The exit code is the run's own.
+ * `--shard i/N`: only the i-th part of the files of the script (`node --test --test-shard=i/N`: whole files, each in exactly one part); without it - the whole run.
  */
 const { spawn } = require("node:child_process");
 
-const child = spawn("npm", ["run", "test:display"], { stdio: ["ignore", "pipe", "inherit"], shell: process.platform === "win32" });
+const shardAt = process.argv.indexOf("--shard");
+const shard = shardAt < 0 ? null : process.argv[shardAt + 1];
+if (shardAt >= 0 && !/^[1-9]\d*\/[1-9]\d*$/.test(shard ?? "")) { console.error("usage: display-ci.cjs [--shard i/N]"); process.exit(2); }
+// the flag must stand before the files, so a part is run from the words of the script itself (`node --require … --test <files>`)
+const words = require("../package.json").scripts["test:display"].split(/\s+/);
+const testAt = words.indexOf("--test");
+if (shard && (words[0] !== "node" || testAt < 0)) { console.error("test:display is not `node … --test <files>`"); process.exit(2); }
+const child = shard
+  ? spawn(process.execPath, [...words.slice(1, testAt + 1), `--test-shard=${shard}`, ...words.slice(testAt + 1)], { stdio: ["ignore", "pipe", "inherit"] })
+  : spawn("npm", ["run", "test:display"], { stdio: ["ignore", "pipe", "inherit"], shell: process.platform === "win32" });
 let buffer = "";
 const lines = [];
 child.stdout.on("data", (chunk) => {

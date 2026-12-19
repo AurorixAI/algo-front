@@ -52,7 +52,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 .github/scripts/ci_gate.py gate --repo "${{ github.repository }}" --sha "${{ github.sha }}" \
-            --ref-name "${{ github.ref_name }}" --expect-tests 1 --test-jobs '^build$'
+            --ref-name "${{ github.ref_name }}" --expect-tests 7 --test-jobs '^(build|display \(shard [1-6]/6\))$'
 
   guards:
     name: deploy guards
@@ -87,13 +87,6 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
-      # tests/dom-*.test.cjs run the real components in headless Chromium (the same @playwright/test as e2e.yml): without the browser they FAIL, they are not skipped
-      - name: Install Chromium for Playwright
-        run: npx playwright install --with-deps chromium
-
-      - name: Canonical question display contract
-        run: node scripts/display-ci.cjs
-
       - name: Build
         run: npm run build
 
@@ -127,9 +120,40 @@ jobs:
           path: ${{ runner.temp }}/algo-math-layout
           if-no-files-found: ignore
 
+  # The display tests (5 200+ in 370 files, real components in headless Chromium) in 6 parallel jobs: 19.12 they took 55 minutes in one.
+  # `node --test --test-shard=i/6` splits the files of `npm run test:display`; whole files, each in exactly one shard.
+  display:
+    name: display (shard ${{ matrix.shard }}/6)
+    needs: gate
+    # Skipped only when the gate proved it. A failed or silent gate leaves skip_tests empty: the tests run.
+    if: ${{ !cancelled() && needs.gate.outputs.skip_tests != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      # tests/dom-*.test.cjs run the real components in headless Chromium (the same @playwright/test as e2e.yml): without the browser they FAIL, they are not skipped
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Canonical question display contract (shard ${{ matrix.shard }}/6)
+        run: node scripts/display-ci.cjs --shard ${{ matrix.shard }}/6
+
   tests-ok:
     if: ${{ always() }}
-    needs: [gate, guards, build]
+    needs: [gate, guards, build, display]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -138,10 +162,10 @@ jobs:
         env:
           GATE_REASON: ${{ needs.gate.outputs.reason }}
         run: |
-          echo "gate: ${{ needs.gate.result }}, skip_tests=${{ needs.gate.outputs.skip_tests }}, tests: ${{ needs.build.result }}"
+          echo "gate: ${{ needs.gate.result }}, skip_tests=${{ needs.gate.outputs.skip_tests }}, build: ${{ needs.build.result }}, display: ${{ needs.display.result }}"
           echo "gate reason: $GATE_REASON"
           python3 .github/scripts/ci_gate.py verdict --gate "${{ needs.gate.result }}" \
-            --skip "${{ needs.gate.outputs.skip_tests }}" --tests "${{ needs.build.result }}" --guards "${{ needs.guards.result }}"
+            --skip "${{ needs.gate.outputs.skip_tests }}" --tests "${{ needs.build.result == 'success' && needs.display.result || needs.build.result }}" --guards "${{ needs.guards.result }}"
 
   deploy:
     # The test jobs may be SKIPPED by the gate (the same sha passed them on develop). GitHub skips every job downstream of a skipped one

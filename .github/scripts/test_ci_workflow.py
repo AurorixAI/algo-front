@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = (ROOT / ".github" / "workflows" / "deploy.yml").read_text()
 TEST_JOB = "build"                     # the job that runs the checks
 SHARDS = 0                             # 0 = a single job without a matrix
+DISPLAY_SHARDS = 6                     # the display tests run beside `build`, in their own matrix (scripts/display-ci.cjs --shard i/N)
 
 
 def job(name):
@@ -48,7 +49,7 @@ class GateWiring(unittest.TestCase):
         self.assertRegex(gate, r"outputs:\n\s+skip_tests: \$\{\{ steps\.g\.outputs\.skip_tests \}\}")
 
     def test_the_gate_expects_as_many_test_jobs_as_the_workflow_has(self):
-        expected = SHARDS or 1
+        expected = (SHARDS or 1) + DISPLAY_SHARDS
         self.assertIn(f"--expect-tests {expected}", job("gate"))
         if SHARDS:
             matrix = re.search(r"shard: \[([0-9, ]+)\]", job(TEST_JOB)).group(1)
@@ -57,8 +58,27 @@ class GateWiring(unittest.TestCase):
             self.assertIn(f"ci_shard.py --check {SHARDS}", job(TEST_JOB))
             self.assertIn(f"ci_shard.py ${{{{ matrix.shard }}}} {SHARDS}", job(TEST_JOB))
 
+    def test_the_display_tests_run_in_a_matrix_the_gate_counts(self):
+        text = job("display")
+        matrix = [int(x) for x in re.search(r"shard: \[([0-9, ]+)\]", text).group(1).split(",")]
+        self.assertEqual(matrix, list(range(1, DISPLAY_SHARDS + 1)))
+        self.assertIn(f"name: display (shard ${{{{ matrix.shard }}}}/{DISPLAY_SHARDS})", text)
+        self.assertIn(f"display-ci.cjs --shard ${{{{ matrix.shard }}}}/{DISPLAY_SHARDS}", text)
+        self.assertIn("fail-fast: false", text)
+        self.assertNotIn("display-ci.cjs", job(TEST_JOB))                                  # not run twice
+        pattern = re.search(r"--test-jobs '([^']+)'", job("gate")).group(1)
+        names = [TEST_JOB, *(f"display (shard {i}/{DISPLAY_SHARDS})" for i in matrix)]
+        self.assertTrue(all(re.fullmatch(pattern.strip("^$"), n) for n in names), pattern)
+        self.assertFalse(re.search(pattern, "display (shard 7/6)") or re.search(pattern, "deploy guards"))
+
+    def test_the_verdict_needs_both_the_build_and_the_display_tests(self):
+        self.assertIn("needs.build.result == 'success' && needs.display.result || needs.build.result", job("tests-ok"))
+
     def test_the_tests_are_skipped_only_on_the_word_of_the_gate_and_run_when_it_is_silent(self):
-        text = job(TEST_JOB)
+        for name in (TEST_JOB, "display"):
+            self._skipped_only_by_the_gate(job(name))
+
+    def _skipped_only_by_the_gate(self, text):
         self.assertRegex(text, r"needs: gate")
         condition = re.search(r"^    if: (.*)$", text, re.M).group(1)
         self.assertIn("needs.gate.outputs.skip_tests != 'true'", condition)
@@ -66,10 +86,10 @@ class GateWiring(unittest.TestCase):
 
     def test_the_deploy_waits_for_the_verdict_which_knows_the_gate(self):
         ok = job("tests-ok")
-        self.assertRegex(ok, rf"needs: \[gate, guards, {TEST_JOB}\]")
+        self.assertRegex(ok, rf"needs: \[gate, guards, {TEST_JOB}, display\]")
         self.assertRegex(ok, r"if: \$\{\{ always\(\) \}\}")
         self.assertIn("ci_gate.py verdict", ok)
-        for part in ("needs.gate.result", "needs.gate.outputs.skip_tests", f"needs.{TEST_JOB}.result", "needs.guards.result"):
+        for part in ("needs.gate.result", "needs.gate.outputs.skip_tests", f"needs.{TEST_JOB}.result", "needs.display.result", "needs.guards.result"):
             self.assertIn(part, ok)
         self.assertRegex(job("deploy"), r"needs: tests-ok")
 
