@@ -103,6 +103,7 @@ export function OpeningBalanceDialog({
   const openedRef = useRef<OpeningFormValues>(emptyOpeningValues());
   const reasonRef = useRef<HTMLInputElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
+  const calcFailureRef = useRef<HTMLParagraphElement>(null);
 
   // The note of the live record is not in the row: read it when the dialog opens.
   useEffect(() => {
@@ -151,6 +152,11 @@ export function OpeningBalanceDialog({
     reasonRef.current?.focus({ preventScroll: true });
     errorRef.current?.scrollIntoView({ block: "nearest" });
   }, [focusReason]);
+
+  // the words of a failed calculation come where the person looks (a phone shows a part of the window): they are scrolled into view as the refusal of a write is
+  useEffect(() => {
+    if (calcFailure) calcFailureRef.current?.scrollIntoView({ block: "nearest" });
+  }, [calcFailure]);
 
   const hasLive = opening !== null && !gone;
   const empty = openingIsEmpty(values);
@@ -266,7 +272,7 @@ export function OpeningBalanceDialog({
         )}
 
         {calcFailure && !problem && (
-          <p role="alert" data-testid="opening-calc-failed" className="rounded-xl bg-rose-50 px-3.5 py-3 text-sm font-medium text-rose-800">
+          <p ref={calcFailureRef} role="alert" data-testid="opening-calc-failed" className="rounded-xl bg-rose-50 px-3.5 py-3 text-sm font-medium text-rose-800">
             {calcFailure.message}{calcFailure.retry && <> <Button type="button" variant="ghost" size="sm" onClick={() => setCalcNonce((value) => value + 1)} data-testid="opening-calc-retry" className="!min-h-0 !px-1 !py-0 align-baseline font-semibold text-rose-800 underline hover:bg-transparent hover:text-rose-900">{EFFECTS_RETRY_LABEL}</Button></>}
           </p>
         )}

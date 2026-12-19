@@ -402,8 +402,9 @@ export function AssignGroupModal({
     : forecastWords && !forecastSum ? <span className="whitespace-nowrap">{forecastWords.caption}</span>
     : bar && bar.total === null && payStart && payStart > (payDef?.today ?? formatBusinessDate()) ? <span className="whitespace-nowrap">{payStartsLine(payStart, payDef?.today ?? formatBusinessDate())}</span>
     : null;
+  // spec 85: the words stand beside «Повторить» (a lone «Повторить» does not say what failed)
   const line = failed || addFailed
-    ? <button type="button" onClick={() => { if (failed) payPreview.retry(); if (addFailed) addPreview.retry(); }} data-testid="pay-from-retry" className="font-semibold text-primary-700 underline">Повторить</button>
+    ? <>{failed ? "Не удалось посчитать, сколько начислится сразу" : "Не удалось посчитать, что изменится"}{" "}<button type="button" onClick={() => { if (failed) payPreview.retry(); if (addFailed) addPreview.retry(); }} data-testid="pay-from-retry" className="font-semibold text-primary-700 underline">Повторить</button></>
     : whyOff ? <span id="assign-why" data-testid="assign-why">{whyOff}</span>
     : payWords ? <span id="assign-why" data-testid="assign-why">{payWords}</span>
     : forecastSum?.line ? forecastSum.line
