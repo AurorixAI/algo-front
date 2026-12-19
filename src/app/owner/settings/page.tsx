@@ -41,10 +41,10 @@ import {
   type PayrollSettings,
 } from "@/lib/payroll";
 import { PAYMENTS_SCOPE_KEYS, type PaymentSettingsUpdate } from "@/lib/payments";
-import { confirmDebtsBody, conflictBlockOf, issuedOfAnswer, type IssuedBlock } from "@/lib/issued-debt";
-import { ACCOUNTING_START_MIN, accountingStartImpactLines, accountingStartOpeningsToReview, formatDateRu, formatMoney, isIsoDate } from "@/lib/payments";
+import { confirmDebtsBody, conflictBlockOf, type IssuedBlock } from "@/lib/issued-debt";
+import { ACCOUNTING_START_MIN, formatDateRu, formatMoney } from "@/lib/payments";
 import { usePaymentsSummary } from "@/lib/payments-summary";
-import { AccountingStartLine } from "@/components/payments/accounting-start-line";
+import { AccountingStartLine, useAccountingStart } from "@/components/payments/accounting-start-line";
 import { HelpToggle } from "@/components/ui/help-toggle";
 import { PayDueSetting, usePayDueProbe } from "@/components/settings/pay-due-setting";
 import { payDueSavedText } from "@/lib/pay-due-setting";
@@ -56,8 +56,6 @@ import { CANCELLED_LESSON_TEXT, REGIME_HINT, paymentsSavePlan } from "@/lib/paym
 import { REGIME_CANCEL_COPY, REGIME_WINDOW, regimeChangeKind } from "@/lib/regime-preview";
 import { RegimeChangeDialog, REGIME_OUTCOME_UNKNOWN, REGIME_REFRESH_FAILED, REGIME_REFRESH_LABEL, writeOutcomeUnknown } from "@/components/settings/regime-change-dialog";
 import { PaymentsHistory } from "@/components/settings/payments-history";
-import { EFFECTS_TIMEOUT_MS, EFFECTS_TIMEOUT_TEXT } from "@/lib/money-preview";
-import { probeFailureOf } from "@/lib/probe-failure";
 import { EFFECTS_RETRY_LABEL, effectLines, effectLineTexts, moneyEffectsOf } from "@/lib/money-effects";
 import { DivisorEffects } from "@/components/payroll/divisor-effects";
 import { PayrollBasisSetting } from "@/components/payroll/basis-setting";
@@ -84,6 +82,7 @@ import { profileUpdateBody } from "@/lib/profile-form";
 import { newPasswordProblem, PASSWORD_HINT } from "@/lib/set-password";
 import { Button } from "@/components/ui/button";
 import { SettingsSection } from "@/components/settings/settings-section";
+import { NumberField } from "@/components/settings/number-field";
 import { LessonRulesSection } from "@/components/settings/lesson-rules-section";
 
 const inputClasses = "w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-medium text-slate-900";
@@ -281,35 +280,6 @@ function usePayrollSettingsDraft(enabled: boolean) {
 
 type PayrollSettingsDraft = ReturnType<typeof usePayrollSettingsDraft>;
 
-function NumberField({
-  id, label, value, range, onChange, suffix,
-}: {
-  id: string;
-  label: string;
-  value: number;
-  range: { min: number; max: number };
-  onChange: (value: number) => void;
-  suffix?: string;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className={labelClasses}>{label}</label>
-      <div className="flex items-center gap-2">
-        <NumberInput
-          id={id}
-          min={range.min}
-          max={range.max}
-          value={Number.isNaN(value) ? "" : String(value)}
-          onChange={(next) => onChange(next === "" ? NaN : Number(next))}
-          wrapperClassName="w-24"
-          className={inputClasses}
-        />
-        {suffix && <span className="text-sm text-slate-600">{suffix}</span>}
-      </div>
-    </div>
-  );
-}
-
 /** «Оплаты»: how the center counts the paid period and whether administrators may enter payments. */
 // Money-2 Э9: «Общий месяц» first, with «рекомендуем»
 const shownModels = PAYMENT_MODEL_ORDER.map((key) => PAYMENT_MODELS.find((option) => option.key === key)!);
@@ -317,35 +287,11 @@ const shownModels = PAYMENT_MODEL_ORDER.map((key) => PAYMENT_MODELS.find((option
 function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDraft; onNotify: (text: string) => void }) {
   const { form, loaded, saves } = draft;
   const payDueProbe = usePayDueProbe(form, loaded);
-  const accountingChanged = Boolean(form.accounting_start_date) && form.accounting_start_date !== loaded.accounting_start_date;
-  const [impact, setImpact] = useState<{ date: string; lines: string[]; toReview: number; error: string | null; retry?: boolean; issued: IssuedBlock | null } | null>(null);
-  const [impactNonce, setImpactNonce] = useState(0);
-  // What a new start of the accounting changes (the dry run of the server): asked once the owner stops typing the date.
-  useEffect(() => {
-    const date = form.accounting_start_date;
-    if (!accountingChanged || !date || !isIsoDate(date)) { setImpact(null); return; }
-    let cancelled = false;
-    let giveUp: ReturnType<typeof setTimeout> | null = null;
-    const timer = setTimeout(() => {
-      // §89 п.6: a calculation that does not answer in the common time counts as failed (the same limit as every window of money)
-      giveUp = setTimeout(() => { if (!cancelled) { cancelled = true; setImpact({ date, lines: [], toReview: 0, error: EFFECTS_TIMEOUT_TEXT, retry: true, issued: null }); } }, EFFECTS_TIMEOUT_MS);
-      orgApi.previewPaymentSettings({ accounting_start_date: date })
-        .then((answer) => { if (!cancelled) { if (giveUp) clearTimeout(giveUp); setImpact({ date, lines: accountingStartImpactLines(answer.impact), toReview: accountingStartOpeningsToReview(answer.impact), error: null, issued: issuedOfAnswer(answer) }); } })
-        // The server refuses a date later than the earliest payment («Есть оплаты до этой даты: …») or before 2020: its sentence goes under the field (no «Повторить»); a transient failure speaks with OUR words and has it.
-        .catch((cause) => { if (!cancelled) { if (giveUp) clearTimeout(giveUp); const failure = probeFailureOf(cause, "Не удалось проверить дату"); setImpact({ date, lines: [], toReview: 0, error: failure.message, retry: failure.retry, issued: null }); } });
-    }, 400);
-    return () => { cancelled = true; clearTimeout(timer); if (giveUp) clearTimeout(giveUp); };
-  }, [accountingChanged, form.accounting_start_date, impactNonce]);
-  // §89 п.5: the same rule as the term: a date whose calculation is on its way or failed shuts «Сохранить» of the section (the date is saved only after the person saw what it changes)
-  const accountingDateAsked = accountingChanged && Boolean(form.accounting_start_date) && isIsoDate(form.accounting_start_date as string);
-  const accountingShown = impact && impact.date === form.accounting_start_date ? impact : null;
-  const accountingPending = accountingDateAsked && accountingShown === null;
-  const accountingFailed = accountingDateAsked && accountingShown?.error != null;
-  // «Повторить» shows «Считаем…» at once: the old words of the failure are gone
-  const retryAccounting = () => { setImpact(null); setImpactNonce((value) => value + 1); };
+  const accounting = useAccountingStart(form, loaded);
+  const { changed: accountingChanged, impact, pending: accountingPending, failed: accountingFailed, retry: retryAccounting } = accounting;
   const state = saves.payments;
   // LEDGER-FREEZE Б1: the block of the dry run of a new start (or the fresh one after a 409) - «Сохранить и подтвердить долг» sends the list the person saw
-  const shownIssued = accountingChanged ? (state.issued ?? (impact && impact.date === form.accounting_start_date ? impact.issued : null)) : null;
+  const shownIssued = accountingChanged ? (state.issued ?? accounting.issued) : null;
   const confirmExtra: Partial<PaymentSettingsUpdate> = shownIssued ? confirmDebtsBody(shownIssued) : {};
   const model = paymentModelOf(form);
   // F12: a new mode starts for each student from the start of his next period; the dry run says whom it touches and when.

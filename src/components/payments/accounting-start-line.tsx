@@ -1,16 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { DateInput } from "@/components/ui/date-input";
 import { HelpToggle } from "@/components/ui/help-toggle";
 import { EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL } from "@/lib/money-effects";
+import { EFFECTS_TIMEOUT_MS, EFFECTS_TIMEOUT_TEXT } from "@/lib/money-preview";
+import { probeFailureOf } from "@/lib/probe-failure";
+import { orgApi } from "@/lib/api";
 import { IssuedDebtSection } from "@/components/money/issued-debt-block";
-import type { IssuedBlock } from "@/lib/issued-debt";
-import type { AccountingStartBounds } from "@/lib/payments";
+import { issuedOfAnswer, type IssuedBlock } from "@/lib/issued-debt";
+import { accountingStartImpactLines, accountingStartOpeningsToReview, isIsoDate, type AccountingStartBounds, type PaymentSettings } from "@/lib/payments";
 import {
   ACCOUNTING_CANCEL_LABEL, ACCOUNTING_CHANGE_LABEL, ACCOUNTING_DATE_LABEL, ACCOUNTING_HINT, ACCOUNTING_LIMIT_HELP, accountingLineText,
 } from "@/lib/payf-settings";
+
+type StartImpact = { date: string; lines: string[]; toReview: number; error: string | null; retry?: boolean; issued: IssuedBlock | null };
+
+/** The date of the start of the accounting as the owner types it: the dry run of the server (asked once he stops typing) and what it means for «Сохранить» (§89 п.5). */
+export function useAccountingStart(form: PaymentSettings, loaded: PaymentSettings) {
+  const date = form.accounting_start_date;
+  const changed = Boolean(date) && date !== loaded.accounting_start_date;
+  const [impact, setImpact] = useState<StartImpact | null>(null);
+  const [nonce, setNonce] = useState(0);
+  useEffect(() => {
+    if (!changed || !date || !isIsoDate(date)) { setImpact(null); return; }
+    let cancelled = false;
+    let giveUp: ReturnType<typeof setTimeout> | null = null;
+    const settle = (next: StartImpact) => { if (!cancelled) { if (giveUp) clearTimeout(giveUp); setImpact(next); } };
+    const timer = setTimeout(() => {
+      // §89 п.6: a calculation that does not answer in the common time counts as failed (the same limit as every window of money)
+      giveUp = setTimeout(() => { if (!cancelled) { cancelled = true; setImpact({ date, lines: [], toReview: 0, error: EFFECTS_TIMEOUT_TEXT, retry: true, issued: null }); } }, EFFECTS_TIMEOUT_MS);
+      orgApi.previewPaymentSettings({ accounting_start_date: date })
+        .then((answer) => settle({ date, lines: accountingStartImpactLines(answer.impact), toReview: accountingStartOpeningsToReview(answer.impact), error: null, issued: issuedOfAnswer(answer) }))
+        // The server refuses a date later than the earliest payment («Есть оплаты до этой даты: …») or before 2020: its sentence goes under the field (no «Повторить»); a transient failure speaks with OUR words and has it.
+        .catch((cause) => { const failure = probeFailureOf(cause, "Не удалось проверить дату"); settle({ date, lines: [], toReview: 0, error: failure.message, retry: failure.retry, issued: null }); });
+    }, 400);
+    return () => { cancelled = true; clearTimeout(timer); if (giveUp) clearTimeout(giveUp); };
+  }, [changed, date, nonce]);
+  // a date whose calculation is on its way or failed shuts «Сохранить» of the section (the date is saved only after the person saw what it changes)
+  const asked = changed && Boolean(date) && isIsoDate(date as string);
+  const shown = impact && impact.date === date ? impact : null;
+  // «Повторить» shows «Считаем…» at once: the old words of the failure are gone
+  const retry = () => { setImpact(null); setNonce((value) => value + 1); };
+  return { changed, impact, pending: asked && shown === null, failed: asked && shown?.error != null, issued: shown?.issued ?? null, retry };
+}
 
 export interface AccountingImpact { date: string; lines: string[]; toReview: number; error: string | null; /** a failure a repeat can help (no answer, 408, 429, 5xx, our timeout): «Повторить» stands */ retry?: boolean; /** LEDGER-FREEZE Б1: «Появится долг N сум» of the dry run. */ issued?: IssuedBlock | null }
 
@@ -32,7 +66,7 @@ export function AccountingStartLine({ loaded, value, onChange, impact, openingsH
   /** The block of the dry run, or the fresh one of a 409, with the sentence of the server. */
   issued?: IssuedBlock | null;
   issuedMessage?: string | null;
-  /** §89 п.5: the dry run of the typed date is on its way: «Считаем, что изменится…». */
+  /** §89 п.5: the dry run of the typed date is on its way (the shared loading sentence of the effects block). */
   pending?: boolean;
   onRetry?: () => void;
 }) {
