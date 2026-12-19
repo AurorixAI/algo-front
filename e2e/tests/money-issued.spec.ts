@@ -1,6 +1,6 @@
 import { test, expect } from "../support/fixtures";
 import { addDays } from "../support/time";
-import { dm, fillDate, moneyPattern, pickOption, statementRowMenu, toast } from "../support/ui";
+import { dm, fillDate, fillTime, moneyPattern, pickOption, statementRowMenu, toast } from "../support/ui";
 import { shot } from "../support/import-ui";
 import { PRICE, lessonsWord, moneyWorld, monthEnd, share, weekdayOfDay } from "../support/money-world";
 
@@ -151,7 +151,17 @@ test("9c. the MAKE-UP of a cancelled lesson after the money was handed back: the
   await dialog.getByText("Разовое занятие").click();
   await dialog.getByTestId("weekly-add-purpose-makeup").click();
   await pickOption(page, dialog.getByTestId("weekly-add-makeup-target"), new RegExp(dm(L)));
-  await fillDate(dialog.getByLabel("Дата занятия"), addDays(today, 1));
+  // the day of the make-up is counted from the group's schedule, not from the weekday of the run: the first day AFTER today with no lesson of the group, before L;
+  // if every day between is a lesson day (the run is the eve of L, e.g. Sun -> Mon..Fri with one lesson left), the next day at a free hour (the lessons of the world are at 23:00)
+  let makeUpDay = addDays(today, 1);
+  while (makeUpDay < L && w.lessonIds[weekdayOfDay(makeUpDay)]) makeUpDay = addDays(makeUpDay, 1);
+  if (makeUpDay >= L) makeUpDay = addDays(today, 1);
+  const sameDayAsLesson = Boolean(w.lessonIds[weekdayOfDay(makeUpDay)]);
+  await fillDate(dialog.getByLabel("Дата занятия"), makeUpDay);
+  if (sameDayAsLesson) {
+    await fillTime(dialog.getByLabel("Начало"), "12:00");
+    await fillTime(dialog.getByLabel("Окончание"), "12:45");
+  }
   await expect(dialog.getByText(/Появится\sдолг/)).toBeVisible({ timeout: 20_000 });
   await expect(dialog.getByText(words(`Возврат ${dm(today)} больше, чем положено после изменения`))).toBeVisible();
   // S-Z 2: the make-up window names no student in its header - the block names the one student (first line under the title)
