@@ -103,6 +103,8 @@ function usePaymentSettingsDraft(enabled: boolean) {
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable">(enabled ? "loading" : "unavailable");
   const [loaded, setLoaded] = useState<PaymentSettings>(DEFAULT_PAYMENT_SETTINGS);
   const [form, setForm] = useState<PaymentSettings>(DEFAULT_PAYMENT_SETTINGS);
+  /** The form as the person left it at this moment (written at once by every change; the answer of a save compares with it, not with the screen of a moment ago). */
+  const latestForm = useRef<PaymentSettings>(DEFAULT_PAYMENT_SETTINGS);
   const [saves, setSaves] = useState<Record<PaymentSettingsScope, SaveState>>({ payments: IDLE_SAVE, attendance: IDLE_SAVE });
   /** Counts the changes the PERSON makes to the form (not the ones a saving writes back): a notice about a saved change goes out at the next one. */
   const [edits, setEdits] = useState(0);
@@ -116,6 +118,7 @@ function usePaymentSettingsDraft(enabled: boolean) {
         if (cancelled) return;
         const next = { ...DEFAULT_PAYMENT_SETTINGS, ...data };
         setLoaded(next);
+        latestForm.current = next;
         setForm(next);
         setStatus("ready");
       })
@@ -125,7 +128,8 @@ function usePaymentSettingsDraft(enabled: boolean) {
 
   const patch = (scope: PaymentSettingsScope, next: Partial<PaymentSettings>) => {
     setSaves((previous) => ({ ...previous, [scope]: IDLE_SAVE }));
-    setForm((previous) => ({ ...previous, ...next }));
+    latestForm.current = { ...latestForm.current, ...next };
+    setForm(latestForm.current);
     setEdits((count) => count + 1);
   };
 
@@ -155,15 +159,17 @@ function usePaymentSettingsDraft(enabled: boolean) {
       setLoaded(next);
       // Only this section's fields are taken from the answer: what the other section has typed stays, and so does a field the person changed AFTER pressing the button
       // (it is still the form's value, not the saved one: «Сохранить» stays on for it; the message says only what went).
-      setForm((previous) => {
-        const merged: Record<string, unknown> = { ...previous, updated_by: next.updated_by, updated_at: next.updated_at };
-        for (const key of keys) {
-          const typedAfter = JSON.stringify((previous as unknown as Record<string, unknown>)[key]) !== JSON.stringify((form as unknown as Record<string, unknown>)[key]);
-          if (!typedAfter) merged[key] = next[key];
-        }
-        return merged as unknown as PaymentSettings;
-      });
-      flashSaved();
+      const previous = latestForm.current;
+      const merged: Record<string, unknown> = { ...previous, updated_by: next.updated_by, updated_at: next.updated_at };
+      let typedAfterPressing = false;
+      for (const key of keys) {
+        const typedAfter = JSON.stringify((previous as unknown as Record<string, unknown>)[key]) !== JSON.stringify((form as unknown as Record<string, unknown>)[key]);
+        if (typedAfter) typedAfterPressing = true; else merged[key] = next[key];
+      }
+      latestForm.current = merged as unknown as PaymentSettings;
+      setForm(latestForm.current);
+      // «Сохранено» says that the form is saved: a field changed after the press is not (the button stays on, the message above names what went)
+      if (typedAfterPressing) setSave(scope, { saving: false, saved: false, error: null }); else flashSaved();
       void refreshSummary(true, { recheck: true });
       return true;
     } catch (e: any) {

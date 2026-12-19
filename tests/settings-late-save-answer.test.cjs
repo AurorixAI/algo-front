@@ -55,7 +55,10 @@ test("10 sent, 7 typed while the save is on its way: the answer (10) does not br
   gate.resolve();
   await page.waitForSelector("text=Срок оплаты — 10 дней");
   assert.equal(await page.inputValue("#pay-due-days"), "7", "the number typed after pressing is still in the field");
-  assert.equal(await saveButton(page).isDisabled(), false, "7 is not saved: the button is on");
+  // read AT ONCE, without waiting: a locator by the name «Сохранить» would wait out the 3 seconds of a lit «Сохранено» and pass
+  const label = (await page.locator("button", { hasText: /^\s*(Сохранить|Сохранено|Сохранение\.\.\.)\s*$/ }).first().textContent()).trim();
+  assert.equal(label, "Сохранить", "«Сохранено» is not lit: 7 is not saved");
+  assert.equal(await page.locator("button", { hasText: /^\s*(Сохранить|Сохранено|Сохранение\.\.\.)\s*$/ }).first().isDisabled(), false, "7 is not saved: the button is on");
   assert.deepEqual(puts.filter((p) => !p.dry).at(-1), { dry: false, body: { pay_due_days: 10 } }, "only 10 went");
   await page.close();
 });
@@ -69,5 +72,6 @@ test("nothing typed after pressing: the answer is taken as before (the field hol
   gate.resolve();
   await page.waitForSelector("text=Срок оплаты — 10 дней");
   assert.equal(await page.inputValue("#pay-due-days"), "10");
+  assert.equal((await page.locator("button", { hasText: /^\s*(Сохранить|Сохранено|Сохранение\.\.\.)\s*$/ }).first().textContent()).trim(), "Сохранено", "nothing typed after pressing: «Сохранено» is lit, at once");
   await page.close();
 });
