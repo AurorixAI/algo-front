@@ -323,6 +323,14 @@ export function isReasonRequired(error: { code?: string | null } | null | undefi
   return error?.code === "REASON_REQUIRED";
 }
 
+/**
+ * The line of a refusal `REASON_REQUIRED` of a write (spec 85): the server's words as they are.  A window whose line stands ABOVE the field of the reason (`fieldBelow`) may add «Укажите причину ниже.», but never
+ * when the words already ask for the reason ("укажите причину изменения остатка") - the request is not made twice.  A window whose line is UNDER the field says the server's words only.
+ */
+export function reasonRefusalText(message: string, fieldBelow: boolean): string {
+  return fieldBelow && !/укажите причину/i.test(message) ? `${message}. Укажите причину ниже.` : message;
+}
+
 /** `OpeningPut`: all three empty = the live one is voided (the server needs the reason when money was taken). */
 export function buildOpeningPut(values: OpeningFormValues): OpeningPut {
   const base = buildOpeningIn(values) ?? { paid_until: null, debt_amount: null, debt_on: null };

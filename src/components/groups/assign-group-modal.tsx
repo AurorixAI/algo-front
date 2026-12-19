@@ -1,6 +1,7 @@
 "use client";
 
-import { isStaleRefusal, REFRESH_LABEL, formAllowsConfirm, effectsWhyOff, refusedInWords } from "@/lib/money-preview";
+import { isStaleRefusal, REFRESH_LABEL, formAllowsConfirm, effectsWhyOff, isRetryableFailure, refusedInWords } from "@/lib/money-preview";
+import { effectsFailureText } from "@/lib/money-effects";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { X, Search, Loader2, GraduationCap, RotateCcw } from "lucide-react";
 import { orgApi, type GroupJoinMode } from "@/lib/api";
@@ -32,7 +33,7 @@ import { usePaymentsSummary } from "@/lib/payments-summary";
 import { DataLoadError, getDataLoadErrorMessage } from "@/components/ui/data-load-error";
 import { openingOffered } from "@/lib/openings";
 import { useOpeningsSummary } from "@/lib/openings-summary";
-import { buildOpeningIn, emptyOpeningValues, isReasonRequired, logicaError, validateOpening, validateOpeningReason, type OpeningFormValues } from "@/lib/payments-logica";
+import { buildOpeningIn, emptyOpeningValues, isReasonRequired, reasonRefusalText, logicaError, validateOpening, validateOpeningReason, type OpeningFormValues } from "@/lib/payments-logica";
 import { formatBusinessDate } from "@/lib/business-time";
 import { normalizeBilling, payFromErrorText, payFromIsPast, payFromProblem, payFromRange, payFromRequest, payStartOf, payStartSentenceOf, PAY_FROM_NOTHING_NOW } from "@/lib/pay-from";
 import { usePayFromDefault, usePayFromPreview } from "@/lib/use-pay-from";
@@ -318,7 +319,7 @@ export function AssignGroupModal({
       const failure = logicaError(e);
       setAssignmentStale(isStaleRefusal(e));
       if (isReasonRequired(failure) && openingOn) setOpeningNeedsReason(true);
-      const fieldError = payFromErrorText(failure) || (isReasonRequired(failure) && openingOn ? `${failure.message}. Укажите причину ниже.` : null);
+      const fieldError = payFromErrorText(failure) || (isReasonRequired(failure) && openingOn ? reasonRefusalText(failure.message, true) : null);
       if (fieldError) setTermsSignal((n) => n + 1);
       setAssignmentError(fieldError || failure.message || (isAdd ? "Не удалось зачислить ученика в группу" : isTransfer ? "Не удалось перевести ученика в группу" : "Не удалось зачислить ученика в группу"));
     } finally {
@@ -347,7 +348,7 @@ export function AssignGroupModal({
   // LEDGER-FREEZE Б1 / S-Y3: «Появится долг» of the probe of an enrolment that undoes today's leaving over money handed out, and of a 409 on an opening balance over a closed stay: the window shows the block, the next press sends the list
   const issuedGate = useIssuedGate(`${selectedGroupId ?? ""}|${studentId}`, addKey !== null && addPreview.preview.status === "ready" ? addPreview.preview.answer : null);
   const addAllowed = formAllowsConfirm(addKey, addPreview.preview) && !issuedGate.unreadable;
-  const addFailed = addKey !== null && addPreview.preview.status === "failed" && !refusedInWords(addPreview.preview.error) && probeRefusalOfError(addPreview.preview.error) === null; // a refusal in the server's words has its own row (not «Повторить»)
+  const addFailed = addKey !== null && addPreview.preview.status === "failed" && !refusedInWords(addPreview.preview.error) && probeRefusalOfError(addPreview.preview.error) === null && isRetryableFailure(addPreview.preview.error); // a refusal in the server's words has its own row (not «Повторить»); spec 85: «Повторить» only for a failure a repeat can change (`isRetryableFailure`)
   const undoSource = transferKey !== null ? transferPreview.preview : addKey !== null ? addPreview.preview : null;
   const leaveUndo = undoSource?.status === "ready" ? leaveUndoOf(undoSource.answer) : null;
 
@@ -377,7 +378,10 @@ export function AssignGroupModal({
   const counting = sums && payPreview.status === "loading";
   // a refusal of the probe in the server's words (a full group, a day before his last stay): said before the button as the student who will not be written; any other failure is «Повторить»
   const refusedWords = sums && payPreview.status === "failed" ? probeRefusalOfError(payPreview.error) : null;
-  const failed = sums && payPreview.status === "failed" && refusedWords === null;
+  const payFailedAny = sums && payPreview.status === "failed" && refusedWords === null;
+  const failed = payFailedAny && isRetryableFailure(payPreview.error);
+  // spec 85: a failure no repeat can change (a refusal for a reason that is not one of the known ones) says its words, shuts the button and has no «Повторить»
+  const payWords = payFailedAny && !failed && payPreview.status === "failed" ? effectsFailureText(payPreview.error) : null;
   const ready = sums && payPreview.status === "ready" ? payPreview : null;
   const row = ready?.immediate.rows[0];
   const barRows = [{ id: studentId, name: studentName, amount: row?.amount ?? null, parts: row?.parts ?? [], lines: row?.lines ?? [] }];
@@ -401,6 +405,7 @@ export function AssignGroupModal({
   const line = failed || addFailed
     ? <button type="button" onClick={() => { if (failed) payPreview.retry(); if (addFailed) addPreview.retry(); }} data-testid="pay-from-retry" className="font-semibold text-primary-700 underline">Повторить</button>
     : whyOff ? <span id="assign-why" data-testid="assign-why">{whyOff}</span>
+    : payWords ? <span id="assign-why" data-testid="assign-why">{payWords}</span>
     : forecastSum?.line ? forecastSum.line
     : bar && bar.total !== null && (bar.line || bar.expandable) ? <>{bar.line}{bar.expandable && <>{" "}<BarMoreButton rows={barRows} open={periodsOpen} onToggle={() => setPeriodsOpen((value) => !value)} /></>}</> : null;
   const transferProbe = transferPreview.preview;
@@ -408,7 +413,7 @@ export function AssignGroupModal({
   const way = useOpenUnmarked(notMarked, onClose);
   useEffect(() => { setRefusedSave(null); setClosedRefusal(null); }, [selectedGroupId, open]);
   const buttonText = issuedGate.label(assigning ? (isTransfer ? "Переводим…" : "Зачисляем…") : isTransfer ? "Перевести" : selectedGroup ? enrolIntoLabel(selectedGroup.name, verb) : "Зачислить");
-  const submitOff = !selectedGroupId || excluded.has(selectedGroupId) || assigning || !transferAllowed || payProblem !== null || (source.needed && !source.id) || counting || refusedWords !== null || !addAllowed;
+  const submitOff = !selectedGroupId || excluded.has(selectedGroupId) || assigning || !transferAllowed || payProblem !== null || (source.needed && !source.id) || counting || payFailedAny || refusedWords !== null || !addAllowed;
   const notes = addPreview.preview.status === "ready" ? pastBalancesOf(addPreview.preview.answer) : [];
   const undoNote = leaveUndo ? { id: studentId, name: null, past: notes, rewrite: leaveUndo.undone ? null : leaveUndo, undone: leaveUndo.undone ? leaveUndo : null } : { id: studentId, name: null, past: notes, rewrite: null, undone: null };
   const needsNotes = notes.length > 0 || leaveUndo !== null;

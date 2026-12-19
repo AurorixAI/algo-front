@@ -15,7 +15,7 @@ import {
   type GroupPriceScheduled,
 } from "@/lib/group-price";
 import { splitTransferNotes } from "@/lib/payments";
-import { buildOpeningIn, emptyOpeningValues, isReasonRequired, logicaError, validateOpening, validateOpeningReason, type OpeningFormValues } from "@/lib/payments-logica";
+import { buildOpeningIn, emptyOpeningValues, isReasonRequired, reasonRefusalText, logicaError, validateOpening, validateOpeningReason, type OpeningFormValues } from "@/lib/payments-logica";
 import { formatBusinessDate } from "@/lib/business-time";
 import { formatMoney } from "@/lib/money-format";
 import { normalizeBilling, normalizeBulkImmediate, payFromErrorText, payFromIsPast, payFromProblem, payFromRange, payFromRequest, payStartOf, returnSentencesOfBulk, payStartSentenceOf, PAY_FROM_NOTHING_NOW } from "@/lib/pay-from";
@@ -27,7 +27,7 @@ import { availableStudents, poolSearchTerm, studentPoolQuery } from "@/lib/stude
 import { studentGroupId } from "@/lib/student-status";
 import { openingOffered } from "@/lib/openings";
 import { useOpeningsSummary } from "@/lib/openings-summary";
-import { formAllowsConfirm } from "@/lib/money-preview";
+import { formAllowsConfirm, isRetryableFailure } from "@/lib/money-preview";
 import { useFormMoneyPreview } from "@/lib/use-money-preview";
 import { EnrolTransferRows } from "./enrol-transfer-rows";
 import { BulkOutcomePanel, type BulkOutcomeRow } from "./bulk-outcome-panel";
@@ -40,7 +40,7 @@ import { enrolBarOf, enrolButtonLabel, forecastBarWords, type EnrolBarRow } from
 import { bulkMoneyLines, forecastBarOf, upcomingEntriesOf, upcomingMessageOf, upcomingTotalOf } from "@/lib/paytails-contract";
 import { dryRunOverride, isOwnPrice, ownPriceError, payStartsLine, priceInWords, type OwnPriceError } from "@/lib/enrol-terms";
 import { groupScheduleLine, type ScheduleSlotLike } from "@/lib/group-schedule-line";
-import { canManageMoney } from "@/lib/money-effects";
+import { canManageMoney, effectsFailureText } from "@/lib/money-effects";
 import { effectiveEnrolMode, secondGroupLine } from "@/lib/enrol-mode";
 import { useAuthStore } from "@/lib/store";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
@@ -479,7 +479,7 @@ export function AddStudentDrawer({
     } catch (e: any) {
       const failure = logicaError(e, "Ошибка добавления учеников");
       if (isReasonRequired(failure) && openingOn) setOpeningNeedsReason(true);
-      const fieldError = payFromErrorText(failure) ?? (isReasonRequired(failure) && openingOn ? `${failure.message}. Укажите причину ниже.` : null);
+      const fieldError = payFromErrorText(failure) ?? (isReasonRequired(failure) && openingOn ? reasonRefusalText(failure.message, false) : null);
       if (fieldError) setTermsSignal((n) => n + 1);
       setAddError(fieldError ?? failure.message);
     } finally {
@@ -508,7 +508,10 @@ export function AddStudentDrawer({
 
   // the bar: the sum, the line under it, the button
   const noPrice = moneyAvailable && groupPrice === null;
-  const failed = sumsOn && payPreview.status === "failed";
+  const failedAny = sumsOn && payPreview.status === "failed";
+  // spec 85: «Повторить» only for a failure a repeat can change; any other says the server's words, the button stays shut
+  const failed = failedAny && payPreview.status === "failed" && isRetryableFailure(payPreview.error);
+  const failedWords = failedAny && !failed && payPreview.status === "failed" ? effectsFailureText(payPreview.error) : null;
   const firstCount = counting && amountsState === "off";
   const calculating = counting;
   const stale = amountsState === "stale";
@@ -530,6 +533,7 @@ export function AddStudentDrawer({
   const whyOff = !transferAllowed ? "Кнопка включится, когда будет посчитано, что изменится" : payProblem;
   const line = stale ? (incomplete ? (payProblem ? <span data-testid="enrol-why">{payProblem}</span> : null) : "считаем…") : failed
     ? <button type="button" onClick={payPreview.retry} data-testid="pay-from-retry" className="font-semibold text-primary-700 underline">Повторить</button>
+    : failedWords ? <span id="enrol-why" data-testid="enrol-why">{failedWords}</span>
     : whyOff ? <span id="enrol-why" data-testid="enrol-why">{whyOff}</span>
     : forecastSum?.line ? forecastSum.line
     : bar && bar.total !== null && (bar.line || bar.expandable) ? (
@@ -539,7 +543,7 @@ export function AddStudentDrawer({
       </>
     ) : null;
   const buttonText = adding ? (movesOnly ? "Перевод…" : "Зачисление…") : enrolButtonLabel(passing, movesOnly ? "transfer" : "enrol");
-  const submitOff = selected.size === 0 || passing === 0 || adding || !transferAllowed || payProblem !== null || calculating || failed; // fix2 Э3: no answer of the probe (loading or failed) - no save: the day could go for somebody who only comes back (LEAVE_UNDO_NO_START); «Повторить» stands in the line
+  const submitOff = selected.size === 0 || passing === 0 || adding || !transferAllowed || payProblem !== null || calculating || failedAny; // fix2 Э3: no answer of the probe (loading or failed) - no save: the day could go for somebody who only comes back (LEAVE_UNDO_NO_START); «Повторить» stands in the line
 
   const title = outcome ? outcome.headline : nameOfGroup ? `${movesOnly ? "Перевести" : "Зачислить"} в «${groupNameShown(nameOfGroup)}»` : movesOnly ? TRANSFER_ACTION_LABEL : ENROL_ACTION_LABEL;
   const removeLabel = (label: string) => `Убрать: ${label}`;
