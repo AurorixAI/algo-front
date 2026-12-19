@@ -74,6 +74,8 @@ export const WRITE_OVERLOAD = "Сервер занят — ничего не з�
 /** SPEC 51.1: the screen's own words when the plan changed between two answers of the server and the server has none of its own (a refusal of the write carries its words). */
 export const PLAN_CHANGED = "Данные в центре изменились, пока окно было открыто. Проверьте ответы.";
 const PLAN_CHANGED_HEAD = "Данные в центре изменились, пока окно было открыто.";
+/** S-Z 1: the refusal of the write says «подтвердите ещё раз», but nothing is left to add and the main button is «Закрыть»: the screen's words stand in place of the sentence of the server (the rows it touched are named after them as before). */
+export const CHANGED_NOTHING_TO_ADD = "Данные в центре изменились, пока вы отвечали. Добавлять больше нечего.";
 /** SPEC 62.5 (а): the notice with the rows the server took the answers off (`dropped_rows` / `changed_rows`) that stay in the list; no rows - the plain words. */
 export const changedWords = (rows: readonly number[]): string => (rows.length > 0 ? `${PLAN_CHANGED_HEAD} ${removedWords(rows)}` : PLAN_CHANGED);
 /** Why «Подтвердить импорт» waits: after a 409 until the file is looked at again (SPEC 46.4).  When everything is written already (48.3) there is no such button: the footer's main button is «Закрыть». */
@@ -126,6 +128,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   const [applied, setApplied] = useState<AppliedAction | null>(null);
   /** The write (or a count) found the data of the centre changed, or an answer unfit: ONE line over the list until the next answer. */
   const [changedLine, setChangedLine] = useState<string | null>(null);
+  const refusalMessage = useRef<string | null>(null);
   /** SPEC 44.2: what the person is told when the write got no answer («lost») or another write of the centre is still on («busy»). */
   const [commitLine, setCommitLine] = useState<CommitLine | null>(null);
   /** «К следующему»: the row to bring into view (a new object = a new request). */
@@ -211,6 +214,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   if (step !== "review") closeWay.current = false;
   else if (lostDone || (settled && !check.counting)) closeWay.current = closeNow;
   const allWritten = closeWay.current;
+  // S-Z 1: «Закрыть» is the main button - the sentence of the server asking to confirm again would contradict it
+  const shownChanged = allWritten && changedLine && refusalMessage.current && changedLine.startsWith(refusalMessage.current) ? `${CHANGED_NOTHING_TO_ADD}${changedLine.slice(refusalMessage.current.length)}` : changedLine;
   const closeReady = lostDone || (settled && !check.counting);
 
   /** Crosses, the backdrop, Esc and the buttons all come here: answers that are not written are not lost silently (SPEC 22.2). */
@@ -414,6 +419,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
         // SPEC 39.1: the list of the refusal is counted for NO answer of ours: the rows with a kept answer are «being checked» until the count that goes out at once comes; the list stays open until the next press
         // 62.5: the answers of the rows the server names (`changed_rows`) are dropped (adopt) and said with their numbers; the rest wait for the count that goes out at once
         const taken = adopt(res, "commit", {});
+        refusalMessage.current = taken.refusal?.message ?? null;
         setChangedLine(taken.refusal ? (taken.noticed.length > 0 ? `${taken.refusal.message} ${removedWords(taken.noticed)}` : taken.refusal.message) : null);
         setApplied(null);
         setHoldOpen(true);
@@ -562,7 +568,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             <ReviewStep
               preview={preview}
               recheck={recheck}
-              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, changedLine, locked: busy, readOnly, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry, commitLine: shownLine, onRecheck: recheckAfterWait }}
+              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, changedLine: shownChanged, locked: busy, readOnly, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry, commitLine: shownLine, onRecheck: recheckAfterWait }}
             />
           )}
           {step === "done" && result && (
