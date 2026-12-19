@@ -120,3 +120,20 @@ for (const width of [1280, 375]) {
     assert.deepEqual(await warningLines(run.page), ["Цена группы не задана", `7-Б: ${NO_PRICE_TAIL}`], "one readable group and one that is not: both as they came");
   });
 }
+
+// ── S-Z 5: no «Проверьте совпадения» over the first group
+for (const width of [1280, 375]) {
+  test(`(${width}) S-Z 5: no visible «Проверьте совпадения» (the window is titled, the group is bold); the area keeps its name for the reader; the first group stands at the top of the area`, async () => {
+    const { page } = await open(Q.server(Q.load("preview_s2_matches")), { width });
+    await page.waitForSelector('[data-testid="import-group"]');
+    const section = page.locator('[data-testid="import-matches"]');
+    assert.equal(await section.locator("h4").count(), 0, "no heading line");
+    assert.equal(text(await section.evaluate((el) => el.innerText)).includes("Проверьте совпадения"), false, "the words are not on the screen");
+    assert.equal(await section.getAttribute("aria-label"), "Проверьте совпадения", "the reader still hears the name of the area");
+    assert.equal(await section.getAttribute("aria-labelledby"), null);
+    const gap = await page.evaluate(() => { const s = document.querySelector('[data-testid="import-matches"]'); const g = s.querySelector('[data-testid="import-group"]'); return g.getBoundingClientRect().top - s.getBoundingClientRect().top; });
+    assert.ok(gap <= 1, `the first group is at the top of the area (gap ${gap}px, was a line of the heading)`);
+    assert.equal(await page.getByRole("region", { name: "Проверьте совпадения" }).count(), 1, "the area is found by its name");
+    await shot(page, "question-import", width);
+  });
+}

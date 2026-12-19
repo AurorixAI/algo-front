@@ -393,7 +393,6 @@ export function MatchesSection({ review, situations, answers, editing, stale, co
   onAction: (group: ImportGroup, action: ImportSituationAction) => void;
   onUndo: () => void;
 }) {
-  const heading = useId();
   const root = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   /** 51.7: how many cards of each group are drawn (the group key -> a multiple of the portion). */
@@ -444,7 +443,7 @@ export function MatchesSection({ review, situations, answers, editing, stale, co
     <section
       ref={root}
       data-testid="import-matches"
-      aria-labelledby={listedRows > 0 && !collapsed ? heading : undefined}
+      aria-label={listedRows > 0 && !collapsed ? MATCHES_TITLE : undefined}
       className="space-y-4"
       onFocus={() => { focusInside.current = true; }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) focusInside.current = false; }}
@@ -456,7 +455,6 @@ export function MatchesSection({ review, situations, answers, editing, stale, co
         </div>
       ) : (
         <>
-          <h4 id={heading} className="text-sm font-normal text-slate-600">{MATCHES_TITLE}</h4>
           {listed.map((group) => (
             <GroupBlock
               key={group.key}

@@ -206,12 +206,12 @@ test("39.7 a phone: the content of the window stands 16 px from the sides, three
   for (const r of [w.X, w.Y]) assert.ok((await box(shortRow(two.page, r.row).locator("p").first())).h <= 21, `${r.full_name} in one line`);
 });
 
-test("39.8 the weights: «Проверьте совпадения» is plain, the group titles stay bold, the unchosen half of a switch is plain, «Изменить» / «Отменить» are medium; on the button during the write - «Записываем…»", async () => {
+test("39.8 the weights: the group titles stay bold (S-Z 5: no «Проверьте совпадения» line over them), the unchosen half of a switch is plain, «Изменить» / «Отменить» are medium; on the button during the write - «Записываем…»", async () => {
   const weight = (locator) => locator.evaluate((el) => Number(getComputedStyle(el).fontWeight));
   const wide = Q.wide();
   const w = W(wide);
   const { page } = await open(wide);
-  assert.equal(await weight(page.locator("h4", { hasText: "Проверьте совпадения" })), 400);
+  assert.equal(await page.locator("h4", { hasText: "Проверьте совпадения" }).count(), 0, "S-Z 5: the plain heading line is gone (it was the weight 400 here); the group titles below stay bold");
   assert.ok((await weight(page.locator('[data-testid="import-group"] h5').first())) >= 600);
   await pickShort(shortRow(page, w.X.row), "Не добавлять"); await settle(page);
   assert.equal(await weight(shortRow(page, w.X.row).locator('[role="radio"][aria-checked="false"]')), 400);

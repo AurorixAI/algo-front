@@ -144,7 +144,9 @@ for (const width of [1280, 375]) {
     const base = S2();
     const w = W(base);
     const { page, errors } = await open(base, { width });
-    assert.equal(await page.locator("h4", { hasText: "Проверьте совпадения" }).count(), 1);
+    // S-Z 5: the heading line is gone (the window is titled, the group is bold); the area keeps its name for the reader
+    assert.equal(await page.locator("h4", { hasText: "Проверьте совпадения" }).count(), 0);
+    assert.equal(await page.locator('[data-testid="import-matches"]').getAttribute("aria-label"), "Проверьте совпадения");
     assert.deepEqual(await counters(page), countersOf(base.counts));
     assert.equal(await page.locator('[data-testid="import-counters"] li[data-testid="import-pending"]').count(), 1);
     const listed = base.situations.filter((x) => x.key !== FOLD);
