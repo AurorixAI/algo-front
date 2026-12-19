@@ -98,7 +98,11 @@ test("9b. the payment is CANCELLED after the money was handed back: the window s
   }).toPass({ timeout: 20_000 });
   const dialog = page.getByRole("dialog", { name: "Отменить оплату?" });
   await dialog.getByLabel(/^Причина/).fill("Внесена по ошибке");
-  await expect(dialog.getByText(words(`Появится долг ${groupedMoney(B)} сум: деньги уже возвращены (возврат ${dm(today)}). Сейчас — 0, с ${dm(addDays(l1, 1))}, когда кончится пауза, — ${groupedMoney(B)} сум`))).toBeVisible({ timeout: 20_000 });
+  // S-Z 3: the sentence of the server is shown in two parts - the debt in bold, the cause under it with a capital letter (the words are the same)
+  await expect(dialog.getByTestId("issued-debt-title")).toHaveText(words(`Появится долг ${groupedMoney(B)} сум`), { timeout: 20_000 });
+  await expect(dialog.getByTestId("issued-debt-title-rest")).toHaveText(words(`Деньги уже возвращены (возврат ${dm(today)}). Сейчас — 0, с ${dm(addDays(l1, 1))}, когда кончится пауза, — ${groupedMoney(B)} сум`));
+  // S-Z 2: the header of the window names the student - the block does not
+  await expect(dialog.getByTestId("issued-debt-student")).toHaveCount(0);
   await shot(page, "money-9b", "debt-window");
   await dialog.getByRole("button", { name: "Отменить оплату и подтвердить долг" }).click();
   await expect(toast(page, "Оплата отменена")).toBeVisible();
@@ -150,6 +154,8 @@ test("9c. the MAKE-UP of a cancelled lesson after the money was handed back: the
   await fillDate(dialog.getByLabel("Дата занятия"), addDays(today, 1));
   await expect(dialog.getByText(/Появится\sдолг/)).toBeVisible({ timeout: 20_000 });
   await expect(dialog.getByText(words(`Возврат ${dm(today)} больше, чем положено после изменения`))).toBeVisible();
+  // S-Z 2: the make-up window names no student in its header - the block names the one student (first line under the title)
+  await expect(dialog.getByTestId("issued-debt-student")).toBeVisible();
   await shot(page, "money-9c", "debt-window");
   await dialog.getByRole("button", { name: "Добавить и подтвердить долг" }).click();
   await expect(dialog).toHaveCount(0, { timeout: 20_000 });
