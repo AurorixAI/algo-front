@@ -90,16 +90,16 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
         withReplaced={props.withReplaced} onToggleReplaced={() => log("replaced")} /></div>);
       break;
     case "groupPrice":
-      root.render(<GroupPriceDialog open groupId="g1" groupName="Алгебра 7" label="Цена в месяц" current={{ amount: 300000, valid_from: "2026-09-01" } as never} history={props.history ?? []} onClose={() => log("close")} onSaved={() => log("saved")} onConflict={() => log("conflict")} />);
+      root.render(<GroupPriceDialog open groupId="g1" groupName={props.groupName ?? "Алгебра 7"} label="Цена в месяц" current={{ amount: 300000, valid_from: "2026-09-01" } as never} history={props.history ?? []} onClose={() => log("close")} onSaved={() => log("saved")} onConflict={() => log("conflict")} />);
       break;
     case "groupLessonType":
-      root.render(<GroupLessonTypeDialog open groupId="g1" groupName="Алгебра 7" initialType="individual" onSaved={() => log("saved")} onClose={() => log("close")} />);
+      root.render(<GroupLessonTypeDialog open groupId="g1" groupName={props.groupName ?? "Алгебра 7"} initialType="individual" onSaved={() => log("saved")} onClose={() => log("close")} />);
       break;
     case "assignOverride":
-      root.render(<AssignOverrideDialog open row={{ ...ROW, price: { amount: 300000, source: "group", group_amount: 300000 } } as never} studentName="Иванов Иван" label="Цена в месяц" onClose={() => log("close")} onConflict={() => log("conflict")} onSaved={() => log("saved")} />);
+      root.render(<AssignOverrideDialog open row={{ ...ROW, group_name: props.groupName ?? ROW.group_name, price: { amount: 300000, source: "group", group_amount: 300000 } } as never} studentName={props.studentName ?? "Иванов Иван"} label="Цена в месяц" onClose={() => log("close")} onConflict={() => log("conflict")} onSaved={() => log("saved")} />);
       break;
     case "returnPrice":
-      root.render(<ReturnPriceDialog open row={{ ...ROW, price: { amount: 250000, source: "override", group_amount: 300000, valid_from: "2026-09-01" } } as never} studentName="Иванов Иван" label="Цена в месяц" notBefore={null} onClose={() => log("close")} onConflict={() => log("conflict")} onSaved={() => log("saved")} />);
+      root.render(<ReturnPriceDialog open row={{ ...ROW, group_name: props.groupName ?? ROW.group_name, price: { amount: 250000, source: "override", group_amount: 300000, valid_from: "2026-09-01" } } as never} studentName={props.studentName ?? "Иванов Иван"} label="Цена в месяц" notBefore={null} onClose={() => log("close")} onConflict={() => log("conflict")} onSaved={() => log("saved")} />);
       break;
     case "groupCard":
       root.render(<GroupCard group={props.group as never} href="/owner/groups/g1" />);

@@ -61,6 +61,7 @@ test("spec 85 enrolment: 503 db_timeout - «Повторить», the button is 
   const run = await mount(ctx, addServer(() => (broken ? DB_TIMEOUT : { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: true, past_balances: [] } })), "assign", OWNER, props());
   await pick(run.page);
   await run.page.waitForSelector('[data-testid="pay-from-retry"]');
+  assert.match(plain(await run.page.locator('[role="dialog"]').innerText()), /Не удалось посчитать, (что изменится|сколько начислится сразу) Повторить/, "the words stand beside «Повторить»: a lone «Повторить» does not say what failed");
   assert.equal(await run.page.locator('[data-testid="assign-submit"]').isDisabled(), true);
   broken = false;
   await run.page.click('[data-testid="pay-from-retry"]');
