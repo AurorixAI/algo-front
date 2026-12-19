@@ -84,7 +84,7 @@ const PLACES = {
   // the header of the window names the student: `studentKnown`
   known: { "components/attendance/excuse-decision-dialog.tsx": 1, "components/payments/opening-balance-dialog.tsx": 1, "components/payments/membership-price.tsx": 3, "components/payments/pause-dialog.tsx": 2, "components/payments/payment-dialog.tsx": 1, "components/groups/assign-group-modal.tsx": 1, "components/payments/record-void-modal.tsx": 1 },
   // a window of a group / a lesson / the centre / a file: the block names the student
-  named: { "components/ui/confirm-host.tsx": 1, "components/payments/openings-dialogs.tsx": 2, "components/payments/accounting-start-line.tsx": 1, "components/schedule/makeup-money-check.tsx": 1, "components/groups/restore-consequences.tsx": 1, "components/schedule/days-off-panel.tsx": 1, "components/groups/change-kind-form.tsx": 1, "components/groups/group-price-cancel-dialog.tsx": 1, "components/groups/group-price-dialog.tsx": 1, "components/money/removal-block.tsx": 1 },
+  named: { "components/ui/confirm-host.tsx": 1, "components/payments/openings-dialogs.tsx": 2, "components/payments/accounting-start-line.tsx": 1, "components/schedule/makeup-money-check.tsx": 1, "components/groups/restore-consequences.tsx": 1, "components/schedule/days-off-panel.tsx": 1, "components/groups/change-kind-form.tsx": 1, "components/groups/group-price-cancel-dialog.tsx": 1, "components/groups/group-price-dialog.tsx": 1, "components/groups/lessons-start-dialog.tsx": 1, "components/money/removal-block.tsx": 1 },
   // no block, only the words «не удалось показать расчёт»
   none: { "components/groups/lesson-return-dialogs.tsx": 1, "components/groups/lesson-action-sheet.tsx": 1 },
 };

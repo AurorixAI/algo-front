@@ -68,7 +68,7 @@ const NO_MARKS: LessonMark[] = [];
  * the server what the exam bound to the lesson means (`lesson-exam-binding`).
  */
 export function LessonActionSheet({
-  lesson, groupId, title, groupName = null, subtitle, badge = null, teacherLine, notes = NO_NOTES, marks = NO_MARKS, actions, assignLabel = "", markLock = null, assignLock = null, requestHref, moveOnly = false, aboveLessonPanel = false, cancellationKind = null, dayOffName = null, onClose, onAssign, onJournal, onEditSeries, onEndSeries, seriesPending = null, seriesError = null, onChanged, onRefresh, onReload,
+  lesson, groupId, title, groupName = null, subtitle, badge = null, teacherLine, notes = NO_NOTES, marks = NO_MARKS, actions, beforeStudentsText = null, assignLabel = "", markLock = null, assignLock = null, requestHref, moveOnly = false, aboveLessonPanel = false, cancellationKind = null, dayOffName = null, onClose, onAssign, onJournal, onEditSeries, onEndSeries, seriesPending = null, seriesError = null, onChanged, onRefresh, onReload,
 }: {
   lesson: Lesson | null;
   groupId: string;
@@ -86,6 +86,8 @@ export function LessonActionSheet({
   notes?: string[];
   marks?: LessonMark[];
   actions: ScheduleCardAction[];
+  /** ALGO-95: the sentence of the server for a lesson that went before the students were added («Отмечать не нужно…»); the sheet says it instead of «С этим уроком ничего сделать нельзя». */
+  beforeStudentsText?: string | null;
   assignLabel?: string;
   /** G3M Ф3: why «Отметить посещаемость» is off (an administrator without the money right); null/absent - open. */
   markLock?: string | null;
@@ -339,7 +341,8 @@ export function LessonActionSheet({
 
           {mode === "menu" && (
             actions.length === 0 ? (
-              notes.length > 0 || byDayOff ? null : <p className="rounded-xl bg-slate-50 px-3.5 py-3 text-sm text-slate-500">С этим уроком ничего сделать нельзя.</p>
+              beforeStudentsText ? <p data-testid="sheet-before-students" className="rounded-xl bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-700 [overflow-wrap:anywhere]">{beforeStudentsText}</p>
+              : notes.length > 0 || byDayOff ? null : <p className="rounded-xl bg-slate-50 px-3.5 py-3 text-sm text-slate-500">С этим уроком ничего сделать нельзя.</p>
             ) : (
               <div className="space-y-2" role="group" aria-label="Действия с уроком">
                 {actions.map((action) => {

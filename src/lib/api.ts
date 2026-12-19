@@ -6,6 +6,7 @@ import { recordClientError, resetClientErrors, type SupportCard, type SupportCre
 import { listQuery } from "./substitutions";
 import type { LessonRulesOut, WaitingPreview as ChangeKindPreview } from "./lesson-rules";
 import type { ConfirmDebt } from "./issued-debt";
+import { isMissingRoute, parseLessonsStart, type LessonsStart } from "./lessons-start";
 import { serviceApiV1 } from "./api-base";
 import type {
   CandidatesOut,
@@ -1052,6 +1053,9 @@ export interface Lesson extends LessonPurposeFields {
   reportedBy?: string | null;
   reportedByRole?: string | null;
   canWithdraw?: boolean | null;
+  /** ALGO-95: the lesson went before the students were added - nothing to mark, the sum of the month includes it (the sentence is the server's). */
+  beforeStudents?: boolean | null;
+  beforeStudentsText?: string | null;
 }
 
 /** W1 S26: the author of a one-off lesson. */
@@ -1973,6 +1977,21 @@ export const orgApi = {
     api<GroupPriceResult>(`/auth/org/groups/${encodePathId(groupId)}/price${options?.dryRun ? "?dry_run=1" : ""}`, {
       method: "PUT", body,
     }),
+  /**
+   * ALGO-95: the start of the lessons of a group (the line of the schedule and its question).  Read apart from the schedule; `null` = draw nothing: no schedule, a body of another shape, a server that has no such route (404 / 405).
+   * Any other failure is thrown: the caller decides to stay silent.
+   */
+  lessonsStart: async (groupId: string, options: { signal?: AbortSignal } = {}): Promise<LessonsStart | null> => {
+    try {
+      return parseLessonsStart(await api<unknown>(`/auth/org/groups/${encodePathId(groupId)}/lessons-start`, { signal: options.signal }));
+    } catch (cause) {
+      if (isMissingRoute(cause)) return null;
+      throw cause;
+    }
+  },
+  /** ALGO-95: `expected` is the start the person saw (409 `LESSONS_START_CHANGED` when it is not the start now); `dryRun` writes nothing.  The raw answer: `parseLessonsStartAnswer` reads it. */
+  setLessonsStart: (groupId: string, body: { date: string; expected: string; confirmDebts?: ConfirmDebt[] }, options: { dryRun?: boolean; signal?: AbortSignal } = {}) =>
+    api<unknown>(`/auth/org/groups/${encodePathId(groupId)}/lessons-start${options.dryRun ? "?dry_run=true" : ""}`, { method: "PUT", body, signal: options.signal }),
   /** Takes back a SCHEDULED group price (a row with a day after today): 409 once it is in force, 404 when it is gone. Answers like the GET. */
   cancelGroupPrice: (groupId: string, rowId: string, options: { dryRun?: boolean; confirmDebts?: ConfirmDebt[]; signal?: AbortSignal } = {}) =>
     api<GroupPrices & { issued?: unknown }>(`/auth/org/groups/${encodePathId(groupId)}/prices/${encodePathId(rowId)}${options.dryRun ? "?dry_run=true" : ""}`, { method: "DELETE", signal: options.signal, ...(options.confirmDebts ? { body: { confirmDebts: options.confirmDebts } } : {}) }),
