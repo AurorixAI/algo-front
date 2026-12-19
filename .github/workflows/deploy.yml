@@ -165,7 +165,7 @@ jobs:
           echo "gate: ${{ needs.gate.result }}, skip_tests=${{ needs.gate.outputs.skip_tests }}, build: ${{ needs.build.result }}, display: ${{ needs.display.result }}"
           echo "gate reason: $GATE_REASON"
           python3 .github/scripts/ci_gate.py verdict --gate "${{ needs.gate.result }}" \
-            --skip "${{ needs.gate.outputs.skip_tests }}" --tests "${{ needs.build.result == 'success' && needs.display.result || needs.build.result }}" --guards "${{ needs.guards.result }}"
+            --skip "${{ needs.gate.outputs.skip_tests }}" --build "${{ needs.build.result }}" --display "${{ needs.display.result }}" --guards "${{ needs.guards.result }}"
 
   deploy:
     # The test jobs may be SKIPPED by the gate (the same sha passed them on develop). GitHub skips every job downstream of a skipped one

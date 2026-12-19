@@ -6,7 +6,7 @@ already passed ALL its test jobs in a run of this workflow on ``develop``, the t
 
     ci_gate.py gate    --repo OWNER/NAME --sha SHA --ref-name REF --expect-tests N [--test-jobs REGEX] [--ok-job NAME] [--workflow deploy.yml] [--api URL]
                        prints «skip_tests=true|false» and «reason=...» (to $GITHUB_OUTPUT when set), always exits 0
-    ci_gate.py verdict --gate RESULT --skip true|false --tests RESULT [--guards RESULT]      exit 0 = the deploy may go on
+    ci_gate.py verdict --gate RESULT --skip true|false --build RESULT --display RESULT [--guards RESULT]      exit 0 = the deploy may go on
 
 Fail closed: any doubt (no token, API error, a partial list, several answers that do not agree, an unexpected job set) means «run the tests».
 Only a push to ``main`` can skip; ``develop`` and every other branch always run them. Stdlib only.
@@ -85,14 +85,20 @@ def check_jobs(answer, expect_tests, test_re=TEST_JOB, ok_job="tests-ok"):
     return None
 
 
-def verdict(gate_result, skip, tests_result, guards_result="success"):
+def verdict(gate_result, skip, build_result, display_result, guards_result="success"):
     """-> (ok: bool, message). The one rule of the ``tests-ok`` job that guards the deploy.
 
     «Skipped» is believed only when the gate job itself succeeded AND the test jobs really did not run. In every other case (the gate failed or
     said nothing, it said «run») the test jobs must have run and passed: a broken gate costs time, never safety. The tests of the deploy guards
-    themselves (``guards``) always run and always have to pass."""
+    themselves (``guards``) always run and always have to pass.
+
+    The test jobs are two: ``build`` and ``display``.  Their common outcome is taken only when BOTH are the same (success/success or skipped/skipped):
+    one that ran next to one that did not (a half-run, a half-skipped set) is a refusal, whatever the gate says."""
     if guards_result != "success":
         return False, f"the deploy guards job is {guards_result}: no deploy"
+    if build_result != display_result:
+        return False, f"build is {build_result} but display is {display_result}: the test jobs must end the same way: no deploy"
+    tests_result = build_result
     if skip == "true":
         if gate_result != "success":
             return False, f"the gate output says skip but the gate job is {gate_result}: no deploy"
@@ -137,12 +143,13 @@ def main(argv=None):
     v = sub.add_parser("verdict")
     v.add_argument("--gate", required=True)
     v.add_argument("--skip", default="")
-    v.add_argument("--tests", required=True)
+    v.add_argument("--build", required=True)
+    v.add_argument("--display", required=True)
     v.add_argument("--guards", default="success")
     args = parser.parse_args(argv)
 
     if args.cmd == "verdict":
-        ok, message = verdict(args.gate, args.skip, args.tests, args.guards)
+        ok, message = verdict(args.gate, args.skip, args.build, args.display, args.guards)
         print(message, file=sys.stdout if ok else sys.stderr)
         return 0 if ok else 1
 

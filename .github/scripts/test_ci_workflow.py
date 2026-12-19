@@ -72,7 +72,10 @@ class GateWiring(unittest.TestCase):
         self.assertFalse(re.search(pattern, "display (shard 7/6)") or re.search(pattern, "deploy guards"))
 
     def test_the_verdict_needs_both_the_build_and_the_display_tests(self):
-        self.assertIn("needs.build.result == 'success' && needs.display.result || needs.build.result", job("tests-ok"))
+        ok = job("tests-ok")
+        self.assertIn('--build "${{ needs.build.result }}"', ok)
+        self.assertIn('--display "${{ needs.display.result }}"', ok)
+        self.assertNotIn("--tests", ok, "the two results go to the verdict apart: it refuses a pair that did not end the same way (spec 89 п.9)")
 
     def test_the_tests_are_skipped_only_on_the_word_of_the_gate_and_run_when_it_is_silent(self):
         for name in (TEST_JOB, "display"):

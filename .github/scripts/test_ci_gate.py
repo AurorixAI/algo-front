@@ -174,18 +174,33 @@ class VerdictTests(unittest.TestCase):
             ("cancelled", "false", "failure"): False,
         }
         for (gate, skip, tests), expected in table.items():
-            self.assertEqual(ci_gate.verdict(gate, skip, tests)[0], expected, (gate, skip, tests))
+            self.assertEqual(ci_gate.verdict(gate, skip, tests, tests)[0], expected, (gate, skip, tests))
+
+    def test_build_and_display_must_end_the_same_way(self):
+        # spec 89 п.9: the common outcome is taken only when both are the same; a half-run or half-skipped pair is a refusal in every gate state
+        results = ("success", "failure", "skipped", "cancelled", "")
+        for gate, skip in (("success", "false"), ("success", "true"), ("success", ""), ("failure", "false"), ("failure", "")):
+            for build in results:
+                for display in results:
+                    ok, message = ci_gate.verdict(gate, skip, build, display)
+                    if build != display:
+                        self.assertFalse(ok, (gate, skip, build, display))
+                        self.assertIn("display", message)
+                    else:
+                        self.assertEqual(ok, ci_gate.verdict(gate, skip, build, build)[0])
 
     def test_the_guards_job_must_be_green_in_every_case(self):
         for gate, skip, tests in (("success", "true", "skipped"), ("success", "false", "success"), ("failure", "", "success")):
-            self.assertTrue(ci_gate.verdict(gate, skip, tests, "success")[0])
+            self.assertTrue(ci_gate.verdict(gate, skip, tests, tests, "success")[0])
             for guards in ("failure", "cancelled", "skipped", ""):
-                self.assertFalse(ci_gate.verdict(gate, skip, tests, guards)[0], (gate, skip, tests, guards))
+                self.assertFalse(ci_gate.verdict(gate, skip, tests, tests, guards)[0], (gate, skip, tests, guards))
 
     def test_the_command_exit_code(self):
-        for argv, code in ((["verdict", "--gate", "success", "--skip", "true", "--tests", "skipped"], 0),
-                           (["verdict", "--gate", "success", "--skip", "false", "--tests", "failure"], 1),
-                           (["verdict", "--gate", "success", "--skip", "true", "--tests", "skipped", "--guards", "failure"], 1)):
+        for argv, code in ((["verdict", "--gate", "success", "--skip", "true", "--build", "skipped", "--display", "skipped"], 0),
+                           (["verdict", "--gate", "success", "--skip", "false", "--build", "failure", "--display", "skipped"], 1),
+                           (["verdict", "--gate", "success", "--skip", "true", "--build", "skipped", "--display", "skipped", "--guards", "failure"], 1),
+                           (["verdict", "--gate", "success", "--skip", "true", "--build", "success", "--display", "skipped"], 1),
+                           (["verdict", "--gate", "success", "--skip", "false", "--build", "success", "--display", "success"], 0)):
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(ci_gate.main(argv), code)
 
