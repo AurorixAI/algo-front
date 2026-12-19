@@ -366,7 +366,8 @@ export default function NewExamPage() {
         const qGroupName = searchParams.get("group_name");
         
         let selectedGroup = loadedGroups.find((g) => g.id === qGroupId);
-        if (!selectedGroup && loadedGroups.length === 1) {
+        // the only group is put in by itself ONLY when the address names no group: a group of the address that is not in the list stays as it is (it is the person's choice)
+        if (!selectedGroup && !qGroupId && loadedGroups.length === 1) {
           selectedGroup = loadedGroups[0];
         }
 

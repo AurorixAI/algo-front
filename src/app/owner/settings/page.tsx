@@ -126,21 +126,25 @@ function usePaymentSettingsDraft(enabled: boolean) {
     return () => { cancelled = true; };
   }, [enabled]);
 
+  /** Spec 85: a write that is on its way (per section): typing while it goes neither lifts «Сохранение…» nor lets a second press send a second write beside it. */
+  const inFlight = useRef<Record<PaymentSettingsScope, boolean>>({ payments: false, attendance: false });
+
   const patch = (scope: PaymentSettingsScope, next: Partial<PaymentSettings>) => {
-    setSaves((previous) => ({ ...previous, [scope]: IDLE_SAVE }));
+    setSaves((previous) => ({ ...previous, [scope]: previous[scope].saving ? previous[scope] : IDLE_SAVE }));
     latestForm.current = { ...latestForm.current, ...next };
     setForm(latestForm.current);
     setEdits((count) => count + 1);
   };
 
   /** A refusal that was left from before does not belong to what the person opens next. */
-  const dismiss = (scope: PaymentSettingsScope) => setSaves((previous) => ({ ...previous, [scope]: IDLE_SAVE }));
+  const dismiss = (scope: PaymentSettingsScope) => setSaves((previous) => ({ ...previous, [scope]: previous[scope].saving ? previous[scope] : IDLE_SAVE }));
 
   const setSave = (scope: PaymentSettingsScope, state: SaveState) =>
     setSaves((previous) => ({ ...previous, [scope]: state }));
 
   /** `true` when the settings are saved (or there was nothing to save); the window of a change of the mode closes only then. */
   const save = async (scope: PaymentSettingsScope, extra: Partial<PaymentSettingsUpdate> = {}): Promise<boolean> => {
+    if (inFlight.current[scope]) return false;
     const problem = validatePaymentSettings(form, scope);
     if (problem) { setSave(scope, { saving: false, saved: false, error: problem, formError: true }); return false; }
     // Only the fields this section shows: a hidden leftover (the other model's size, say) is not sent.
@@ -153,6 +157,7 @@ function usePaymentSettingsDraft(enabled: boolean) {
     };
     if (Object.keys(changes).length === 0) { flashSaved(); return true; }
     setSave(scope, { saving: true, saved: false, error: null });
+    inFlight.current[scope] = true;
     try {
       const updated = await orgApi.updatePaymentSettings({ ...changes, ...extra });
       const next = { ...DEFAULT_PAYMENT_SETTINGS, ...updated };
@@ -176,6 +181,8 @@ function usePaymentSettingsDraft(enabled: boolean) {
       const debts = conflictBlockOf(e);
       setSave(scope, { saving: false, saved: false, error: e.message || "Ошибка сохранения", code: e.code ?? null, ...(debts ? { issued: debts.block } : {}) });
       return false;
+    } finally {
+      inFlight.current[scope] = false;
     }
   };
 
