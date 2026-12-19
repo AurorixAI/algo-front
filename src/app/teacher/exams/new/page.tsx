@@ -356,10 +356,10 @@ export default function NewExamPage() {
 
   // Load teacher groups and check searchParams
   useEffect(() => {
-    setLoadingGroups(true);
-    setGroupsError(null);
+    setLoadingGroups(true);          // the failure on the screen stays until an answer comes: «Обновляем…» is seen on its button
     orgApi.listGroups()
       .then((res) => {
+        setGroupsError(null);
         const loadedGroups = res || [];
         setGroups(loadedGroups);
         const qGroupId = searchParams.get("group_id");
@@ -680,7 +680,7 @@ export default function NewExamPage() {
                       <DataLoadError
                         compact
                         title="Список групп не загрузился"
-                        message={config.groupId ? "Группа из ссылки выбрана, но название и класс не подставились — повторите загрузку или выберите класс сами." : "Группу пока не выбрать — повторите загрузку; экзамен можно сохранить и без группы."}
+                        message={config.groupId ? "Класс группы не подставился — повторите загрузку или выберите класс сами." : "Группу пока не выбрать — повторите загрузку; экзамен можно сохранить и без группы."}
                         onRetry={() => setGroupsNonce((current) => current + 1)}
                         isRetrying={loadingGroups}
                       />
@@ -1177,11 +1177,11 @@ export default function NewExamPage() {
 
                       {/* Badges / Chips */}
                       <div className="flex flex-wrap items-center gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
-                        {selectedGroup && (
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/90 text-slate-800 text-xs font-medium border border-slate-200/70">
+                        {config.groupId && (
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/90 text-slate-800 text-xs font-medium border border-slate-200/70" data-testid="exam-summary-group">
                             <Users className="w-3.5 h-3.5 text-primary-600" />
-                            <span className="font-semibold">{selectedGroup.name}</span>
-                            {selectedGroup.students_count ? (
+                            <span className="font-semibold">{selectedGroup?.name ?? (config.groupName || "выбранная группа")}</span>
+                            {selectedGroup?.students_count ? (
                               <span className="text-slate-500 text-[11px]">({selectedGroup.students_count} уч.)</span>
                             ) : null}
                           </div>

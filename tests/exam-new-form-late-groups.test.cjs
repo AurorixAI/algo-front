@@ -184,3 +184,52 @@ test("groups did not load and the address has no group: the failure is said, the
   assert.match(await page.locator("body").innerText(), /Группу пока не выбрать/);
   await page.close();
 });
+
+// Spec 83 p.6: the summary of step 4 names the group of the address when there is no list; the banner speaks only of the class; the failure stays on the screen until an answer comes («Обновляем…» is seen).
+async function toSummary(page) {
+  await page.getByLabel("Название экзамена").fill("Зачёт");
+  const picked = await page.getByText("9 класс").count();
+  if (!picked) { await page.getByText("Выберите класс для базы заданий").click(); await page.getByRole("option", { name: "9 класс" }).click(); }
+  await page.getByRole("button", { name: /Далее/ }).click();
+  await page.getByText("Алгебра", { exact: true }).waitFor();
+  await page.getByText("Уравнения").click().catch(() => {});
+  await page.getByText("Линейные уравнения").waitFor();
+  await page.locator('input[type="checkbox"]').first().check({ force: true });
+  await page.getByRole("button", { name: /Далее/ }).click();
+  await page.getByRole("button", { name: /Далее/ }).click();
+  await page.waitForSelector('[data-testid="exam-summary-group"]', { timeout: 5000 });
+}
+
+test("п.6 groups did not load, the address has the name: the summary of step 4 names that group", async () => {
+  const { page } = await openFailing("group_id=g1&group_name=%D0%90%D0%BB%D0%B3%D0%B5%D0%B1%D1%80%D0%B0%209-%D0%90", DOWN);
+  await page.getByRole("alert").getByText("Список групп не загрузился").waitFor();
+  await toSummary(page);
+  assert.equal((await page.locator('[data-testid="exam-summary-group"]').innerText()).trim(), "Алгебра 9-А");
+  await page.close();
+});
+
+test("п.6 groups did not load, the address has only the id: the summary says «выбранная группа» (no name is made up)", async () => {
+  const { page } = await openFailing("group_id=g1", DOWN);
+  await page.getByRole("alert").getByText("Список групп не загрузился").waitFor();
+  await toSummary(page);
+  assert.equal((await page.locator('[data-testid="exam-summary-group"]').innerText()).trim(), "выбранная группа");
+  await page.close();
+});
+
+test("п.6 the banner speaks only of the class; the failure stays while the retry goes («Обновляем…»), and goes with the good answer", async () => {
+  const retry = deferred();
+  let calls = 0;
+  const { page } = await openFailing("group_id=g1&group_name=%D0%90%D0%BB%D0%B3%D0%B5%D0%B1%D1%80%D0%B0%209-%D0%90", () => { calls += 1; return calls === 1 ? DOWN() : retry.promise.then(() => ({ json: [GROUP] })); });
+  const alert = page.getByRole("alert").filter({ hasText: "Список групп не загрузился" });
+  await alert.waitFor();
+  const text = (await alert.innerText()).replace(/\s+/g, " ");
+  assert.match(text, /Класс группы не подставился — повторите загрузку или выберите класс сами\./);
+  assert.doesNotMatch(text, /название/);
+  await page.getByRole("button", { name: "Повторить" }).click();
+  await page.getByRole("button", { name: "Обновляем…" }).waitFor();
+  assert.equal(await alert.count(), 1, "the failure is not taken off before the answer: the retry is seen");
+  retry.resolve();
+  await alert.waitFor({ state: "detached" });
+  assert.match(await page.locator("body").innerText(), /9 класс/);
+  await page.close();
+});
