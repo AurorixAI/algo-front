@@ -299,7 +299,7 @@ export function AddStudentDrawer({
   // the balances of the last time (`students[].past_balances`) and what a chosen day charges at once.  The screen only shows the words of the server; «Оплата с» / price are not applied to a returning student by the server.
   const movedIds = new Set(mode === "transfer" ? transfers.map((t) => t.id) : []);
   const payFromBase = selected.size > 0 && (transfers.length === 0 || mode === "add");
-  const { def: payDef } = usePayFromDefault(groupId, open && payFromBase);
+  const { def: payDef, failed: payDefFailed, retry: retryPayDef } = usePayFromDefault(groupId, open && payFromBase);
   useEffect(() => { if (payDef) setPayFrom((current) => current || payDef.default_pay_from); }, [payDef]);
   const payRange = payFromRange(payDef?.today ?? today, accountingStart);
   // the default is there from the first frame the server answered (no flash of an empty date)
@@ -508,10 +508,14 @@ export function AddStudentDrawer({
 
   // the bar: the sum, the line under it, the button
   const noPrice = moneyAvailable && groupPrice === null;
-  const failedAny = sumsOn && payPreview.status === "failed";
+  // spec 86 п.2/п.4: the day of «Оплата с» was not read (with the right to money) - the same as a failed probe: the button is shut, the words and «Повторить» (it asks both again)
+  const dayNotRead = moneyAvailable && payFromAllowed && payDef === null && payDefFailed;
+  const probeFailed = sumsOn && payPreview.status === "failed";
+  const failedAny = dayNotRead || probeFailed;
   // spec 85: «Повторить» only for a failure a repeat can change; any other says the server's words, the button stays shut
-  const failed = failedAny && payPreview.status === "failed" && isRetryableFailure(payPreview.error);
-  const failedWords = failedAny && !failed && payPreview.status === "failed" ? effectsFailureText(payPreview.error) : null;
+  const failed = dayNotRead || (probeFailed && payPreview.status === "failed" && isRetryableFailure(payPreview.error));
+  const failedWords = !dayNotRead && probeFailed && !failed && payPreview.status === "failed" ? effectsFailureText(payPreview.error) : null;
+  const retryAll = () => { if (payDefFailed) retryPayDef(); payPreview.retry(); };
   const firstCount = counting && amountsState === "off";
   const calculating = counting;
   const stale = amountsState === "stale";
@@ -530,9 +534,9 @@ export function AddStudentDrawer({
     : forecastWords && !forecastSum ? <span className="whitespace-nowrap">{forecastWords.caption}</span>
     : bar && bar.total === null && amountsState === "ready" && refusals.length === 0 && payStart && payStart > (payDef?.today ?? today) ? <span className="whitespace-nowrap">{payStartsLine(payStart, payDef?.today ?? today)}</span>
     : null;
-  const whyOff = !transferAllowed ? "Кнопка включится, когда будет посчитано, что изменится" : payProblem;
+  const whyOff = !transferAllowed ? (transferPreview.preview.status === "failed" ? null : "Кнопка включится, когда будет посчитано, что изменится") : payProblem;
   const line = stale ? (incomplete ? (payProblem ? <span data-testid="enrol-why">{payProblem}</span> : null) : "считаем…") : failed
-    ? <button type="button" onClick={payPreview.retry} data-testid="pay-from-retry" className="font-semibold text-primary-700 underline">Повторить</button>
+    ? <button type="button" onClick={retryAll} data-testid="pay-from-retry" className="font-semibold text-primary-700 underline">Повторить</button>
     : failedWords ? <span id="enrol-why" data-testid="enrol-why">{failedWords}</span>
     : whyOff ? <span id="enrol-why" data-testid="enrol-why">{whyOff}</span>
     : forecastSum?.line ? forecastSum.line

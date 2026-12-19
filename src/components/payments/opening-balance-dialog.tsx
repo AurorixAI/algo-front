@@ -139,8 +139,9 @@ export function OpeningBalanceDialog({
       })
       .catch((cause) => {
         if (cancelled) return;
-        const failure = logicaError(cause, "Не удалось загрузить остаток");
-        setLive({ status: "failed", message: failure.message, retry: isTransientApiError(cause) });
+        // spec 86 п.3: a failure a repeat can cure says OUR words, the server's words are for a refusal for a reason (4xx)
+        const failure = probeFailureOf(cause, "Не удалось загрузить остаток");
+        setLive({ status: "failed", message: failure.message, retry: failure.retry });
       });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -232,7 +233,7 @@ export function OpeningBalanceDialog({
       onClose={onClose}
       busy={busy}
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label(removing ? "Убрать остаток" : "Сохранить")} tone={removing ? "danger" : "primary"} submitFor="opening-form" busy={busy} disabled={live.status !== "ready" || checking || calcFailure !== null || noRight !== null || gate.unreadable || Boolean(problem) || unchanged || (empty && !hasLive) || (needsTick && !understood)} why={problem ? String(problem) : live.status === "loading" ? "Загружаем остаток…" : live.status === "failed" || calcFailure ? null : checking ? EFFECTS_LOADING_TEXT : unchanged ? "Измените остаток, чтобы сохранить" : needsTick && !understood ? "Отметьте, что покрытие изменится" : "Заполните остаток"} whyId="opening-why" onCancel={onClose} testId="opening-save" />}
+      footer={<ConfirmFooter primary={gate.label(removing ? "Убрать остаток" : "Сохранить")} tone={removing ? "danger" : "primary"} submitFor="opening-form" busy={busy} disabled={live.status !== "ready" || checking || calcFailure !== null || noRight !== null || gate.unreadable || Boolean(problem) || unchanged || (empty && !hasLive) || (needsTick && !understood)} why={problem ? String(problem) : live.status === "loading" ? "Загружаем остаток…" : live.status === "failed" || calcFailure || noRight !== null ? null : checking ? EFFECTS_LOADING_TEXT : unchanged ? "Измените остаток, чтобы сохранить" : needsTick && !understood ? "Отметьте, что покрытие изменится" : "Заполните остаток"} whyId="opening-why" onCancel={onClose} testId="opening-save" />}
     >
       <form id="opening-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-4 pb-2" noValidate>
         {live.status === "failed" && (

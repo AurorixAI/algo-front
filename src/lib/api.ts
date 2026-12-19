@@ -266,6 +266,23 @@ async function apiErrorOf(
   return failure;
 }
 
+/** Spec 86 п.5: the sentence for an answer whose body could not be read (the line was cut on the body, the body is not JSON). */
+export const UNREADABLE_ANSWER_MESSAGE = "Сервис ответил непонятно. Повторите попытку.";
+
+/**
+ * Spec 86 п.5: the body of an OK answer, read ONCE for every client.  A line cut in the middle of the body (`TypeError`) and a body that is no JSON (`SyntaxError`) are `ApiError(0, ...)`: the same «no answer»
+ * as a cut line before the answer - for a WRITE «the outcome is unknown» (the import checks what was saved, a payment keeps its key for the repeat), never «not saved»; nothing is repeated by itself.
+ * A cancelled request (`AbortError`, also while the body is read) stays a cancel.
+ */
+async function readJsonBody<T>(response: Response, read: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  try {
+    return await read();
+  } catch (cause) {
+    if (signal?.aborted || (cause as { name?: unknown } | null)?.name === "AbortError") throw cause;
+    throw new ApiError(0, UNREADABLE_ANSWER_MESSAGE);
+  }
+}
+
 async function api<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
   const { method = "GET", body, noAuth = false, signal, noRepeat = false } = options;
 
@@ -341,7 +358,7 @@ async function api<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
 
   if (!response.ok) throw await apiErrorOf(response, { method, endpoint, fallback: SERVICE_UNAVAILABLE_MESSAGE });
 
-  return response.json();
+  return readJsonBody<T>(response, () => response.json(), signal);
 }
 
 /** AUTH-GATE Р2-19: how many times a read of the cabinet is asked again after a busy 503 (the first try is not counted). */
@@ -566,7 +583,7 @@ async function examApi<T>(endpoint: string, audience: ApiAudience, options: ApiO
     throw failure;
   }
 
-  return response.json();
+  return readJsonBody<T>(response, () => response.json(), signal);
 }
 
 /** A refused answer of the print route, kept unread while the wait goes on: its body is read once, after the last try. */
@@ -661,7 +678,7 @@ async function diagServiceApi<T>(endpoint: string, audience: ApiAudience, option
 
   if (!response.ok) throw await apiErrorOf(response, { method, endpoint, fallback: SERVICE_UNAVAILABLE_MESSAGE });
 
-  return response.json();
+  return readJsonBody<T>(response, () => response.json(), signal);
 }
 
 // ============================================================================
@@ -2384,7 +2401,7 @@ async function uploadMultipart<T>(endpoint: string, file: Blob, filename: string
     body: form,
   });
   if (!res.ok) throw await apiErrorOf(res, { method: "POST", endpoint, fallback });
-  return (await res.json()) as T;
+  return readJsonBody<T>(res, () => res.json() as Promise<T>);
 }
 
 /** Authenticated binary GET, modelled on downloadExamPrintPdf. */
@@ -2459,12 +2476,11 @@ async function uploadImportBody<T>(endpoint: string, form: FormData, signal?: Ab
     signal,
   });
   if (!res.ok) throw await apiErrorOf(res, { method: "POST", endpoint, fallback: IMPORT_FILE_FALLBACK });
-  const text = await res.text();
-  try {
+  // spec 86 п.5: a line cut on the body or a body that is no JSON is «no answer» (status 0), not the status of the answer (200): the write of an import may have gone through - the screen checks the file again
+  return readJsonBody<T>(res, async () => {
+    const text = await res.text();
     return (text ? JSON.parse(text) : null) as T;
-  } catch {
-    throw new ApiError(res.status, "Сервис ответил непонятно. Повторите попытку.");
-  }
+  }, signal);
 }
 
 // ============================================================================

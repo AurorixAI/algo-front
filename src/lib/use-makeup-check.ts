@@ -21,7 +21,8 @@ export function useMakeupCheck(request: ReturnType<typeof oneOffRequest> | null)
   const error = preview.status === "failed" ? preview.error : null;
   const needsRight = error !== null && isIssuedNeedsRight(error) ? refusalWords(error) : null;
   const status = (error as { status?: unknown } | null)?.status;
-  const aboutLesson = error !== null && needsRight === null && typeof status === "number" && status >= 400 && status < 500;
+  // spec 86 п.11: 408 and 429 are 4xx only by number - a repeat can cure them: they are a failure of the check («Повторить»), not a refusal about the lesson
+  const aboutLesson = error !== null && needsRight === null && typeof status === "number" && status >= 400 && status < 500 && status !== 408 && status !== 429;
   const failed = error !== null && needsRight === null && !aboutLesson;
   const shown: EffectsPreview = failed || preview.status === "loading" ? preview : { status: "idle" };
   const ready = key === null || (needsRight === null && !gate.unreadable && (effectsAllowConfirm(preview) || aboutLesson));

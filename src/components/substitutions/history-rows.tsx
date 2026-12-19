@@ -1,5 +1,6 @@
 "use client";
 
+import { probeFailureOf } from "@/lib/probe-failure";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -90,7 +91,7 @@ export function AuditPanel({ entry, workspace, canSeeMoney, onClose, onReturn }:
     // what the lesson gave to the salary: the dry run of the return says it (nothing is written); when it fails the person reads WHY and «Вернуть урок» is not offered
     orgApi.returnHeldLesson(entry.group.id, { lessonDate: entry.lesson.date, lessonId: entry.lesson.lessonId, reason: DRY_RUN_REASON, dryRun: true })
       .then((answer) => { if (!cancelled) setSalary(salaryLineOf(moneyEffectsOf(answer), formatBusinessDate())); })
-      .catch((failure) => { if (!cancelled) setPreviewError(failure instanceof Error && failure.message ? failure.message : RETURN_PREVIEW_ERROR); });
+      .catch((failure) => { if (!cancelled) setPreviewError(probeFailureOf(failure, RETURN_PREVIEW_ERROR).message); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, mayReturn]);

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ProbeFailure } from "@/lib/probe-failure";
+import { probeFailureOf, type ProbeFailure } from "@/lib/probe-failure";
 import { refusedInWords } from "@/lib/money-preview";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
@@ -159,7 +159,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
           const refusal = logicaError(cause);
           if (isPriceBlocked(refusal.code) || refusedInWords(refusal)) { setBlocked({ key: askedKey, error: refusal }); if (refusal.canCorrect) setOfferKey(baseKey); return; }
           setBlocked(null);
-          setCheckError({ message: cause instanceof Error ? cause.message : "Не удалось проверить последствия", retry: isTransientApiError(cause) });
+          setCheckError(probeFailureOf(cause));
         });
     }, IMPACT_DEBOUNCE_MS);
     return () => {
@@ -241,7 +241,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
       busy={saving}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${check.request ? ` ${formatMoney(check.request.amount)}` : ""}`)} submitFor="group-price-form" busy={saving} disabled={!canSave} why={noop ? "Такая цена с этой даты уже сохранена" : unusualText !== null && !confirmed && !blockedNow ? null : reasonProblem ? reasonProblem : ready || blockedNow ? null : "Кнопка включится, когда будут показаны последствия"} whyId="group-price-why" onCancel={onClose} testId="group-price-save" />}
+      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${check.request ? ` ${formatMoney(check.request.amount)}` : ""}`)} submitFor="group-price-form" busy={saving} disabled={!canSave} why={noop ? "Такая цена с этой даты уже сохранена" : unusualText !== null && !confirmed && !blockedNow ? null : reasonProblem ? reasonProblem : ready || blockedNow || checkError || noRightNow ? null : "Кнопка включится, когда будут показаны последствия"} whyId="group-price-why" onCancel={onClose} testId="group-price-save" />}
     >
       <form id="group-price-form" onSubmit={(event) => { event.preventDefault(); void save(); }} className="space-y-3.5 pb-2" noValidate>
         <div>

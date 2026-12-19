@@ -1,6 +1,7 @@
 "use client";
 
 import { isTransientApiError } from "@/lib/api";
+import { probeFailureOf } from "@/lib/probe-failure";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { METHODS } from "@/lib/payments-ledger";
@@ -52,7 +53,7 @@ export function useSettle(load: () => Promise<LeavePreview>, enabled: boolean, r
       .catch((cause) => {
         if (!sequence.current.isCurrent(token)) return;
         const status = (cause as { status?: number } | null)?.status;
-        setFailure({ message: logicaError(cause, "Не удалось проверить расчёты ученика").message, refused: status === 403 || status === 404 || status === 405, retry: isTransientApiError(cause) });
+        setFailure({ message: probeFailureOf(cause, "Не удалось проверить расчёты ученика").message, refused: status === 403 || status === 404 || status === 405, retry: isTransientApiError(cause) });
         setLoading(false);
       });
   }, []);

@@ -46,7 +46,7 @@ import { ACCOUNTING_START_MIN, accountingStartImpactLines, accountingStartOpenin
 import { usePaymentsSummary } from "@/lib/payments-summary";
 import { AccountingStartLine } from "@/components/payments/accounting-start-line";
 import { HelpToggle } from "@/components/ui/help-toggle";
-import { PayDueSetting } from "@/components/settings/pay-due-setting";
+import { PayDueSetting, usePayDueProbe } from "@/components/settings/pay-due-setting";
 import { payDueSavedText } from "@/lib/pay-due-setting";
 import { HELP_LABEL, PAYMENTS_SECTION_DESCRIPTION, PAYMENTS_SECTION_HELP, PAYMENT_MODEL_ORDER, PAYMENT_MODEL_SHORT_HINT, RECOMMENDED_LABEL, RECOMMENDED_MODEL, BILLING_DAY_SHORT_HINT } from "@/lib/payf-settings";
 import { CentreCancelSetting, PackageCancelHint } from "@/components/payments/centre-cancel-setting";
@@ -287,6 +287,7 @@ const shownModels = PAYMENT_MODEL_ORDER.map((key) => PAYMENT_MODELS.find((option
 
 function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDraft; onNotify: (text: string) => void }) {
   const { form, loaded, saves } = draft;
+  const payDueProbe = usePayDueProbe(form, loaded);
   const accountingChanged = Boolean(form.accounting_start_date) && form.accounting_start_date !== loaded.accounting_start_date;
   const [impact, setImpact] = useState<{ date: string; lines: string[]; toReview: number; error: string | null; issued: IssuedBlock | null } | null>(null);
   // What a new start of the accounting changes (the dry run of the server): asked once the owner stops typing the date.
@@ -341,6 +342,7 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
       saving={state.saving}
       saved={state.saved}
       saveText={shownIssued ? "Сохранить и подтвердить долг" : undefined}
+      disabledSave={payDueProbe.failed}
     >
       <RegimeChangeDialog open={regimeOpen} changes={regimeDiff} body={saveBody} newIsPackage={model === "lessons"} saving={state.saving} error={state.error} errorKind={state.formError ? "form" : "server"} errorCode={state.code} onConfirm={confirmRegime} onNoImpact={saveWithoutWindow} onClose={() => setRegimeOpen(false)} />
       <AccountingStartLine
@@ -409,7 +411,7 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
         </div>
       )}
 
-      <PayDueSetting form={form} loaded={loaded} model={model} maxDays={payDueMaxDays} onChange={patch} />
+      <PayDueSetting form={form} loaded={loaded} model={model} maxDays={payDueMaxDays} onChange={patch} probe={payDueProbe} />
 
       {model === "lessons" ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">

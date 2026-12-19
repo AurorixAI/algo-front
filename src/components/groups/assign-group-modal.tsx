@@ -356,7 +356,7 @@ export function AssignGroupModal({
   // Money-2 (server, review): coming back the day of the leaving cancels it - «Оплата с» and the opening balance cannot be set then (the note of the server above says so)
   const leavingUndone = leaveUndo?.undone === true;
   const payFromAllowed = !isTransfer && !leavingUndone && Boolean(selectedGroupId) && !(selectedGroupId && excluded.has(selectedGroupId));
-  const { def: payDef } = usePayFromDefault(selectedGroupId ?? "", open && payFromAllowed);
+  const { def: payDef, failed: payDefFailed, retry: retryPayDef } = usePayFromDefault(selectedGroupId ?? "", open && payFromAllowed);
   useEffect(() => { setPayFrom(payDef ? payDef.default_pay_from : ""); }, [payDef]);
   // the default is there from the first frame the server answered (no flash of an empty date)
   const payFromValue = payFrom || payDef?.default_pay_from || "";
@@ -378,16 +378,19 @@ export function AssignGroupModal({
   const counting = sums && payPreview.status === "loading";
   // a refusal of the probe in the server's words (a full group, a day before his last stay): said before the button as the student who will not be written; any other failure is «Повторить»
   const refusedWords = sums && payPreview.status === "failed" ? probeRefusalOfError(payPreview.error) : null;
-  const payFailedAny = sums && payPreview.status === "failed" && refusedWords === null;
-  const failed = payFailedAny && isRetryableFailure(payPreview.error);
+  // spec 86 п.2/п.4: the day of «Оплата с» was not read (with the right to money) - the same as a failed probe: the button is shut, the words and «Повторить» (it asks both again)
+  const dayNotRead = moneyAvailable && payFromAllowed && payDef === null && payDefFailed;
+  const probeFailedAny = sums && payPreview.status === "failed" && refusedWords === null;
+  const payFailedAny = dayNotRead || probeFailedAny;
+  const failed = dayNotRead || (probeFailedAny && payPreview.status === "failed" && isRetryableFailure(payPreview.error));
   // spec 85: a failure no repeat can change (a refusal for a reason that is not one of the known ones) says its words, shuts the button and has no «Повторить»
-  const payWords = payFailedAny && !failed && payPreview.status === "failed" ? effectsFailureText(payPreview.error) : null;
+  const payWords = !dayNotRead && probeFailedAny && !failed && payPreview.status === "failed" ? effectsFailureText(payPreview.error) : null;
   const ready = sums && payPreview.status === "ready" ? payPreview : null;
   const row = ready?.immediate.rows[0];
   const barRows = [{ id: studentId, name: studentName, amount: row?.amount ?? null, parts: row?.parts ?? [], lines: row?.lines ?? [] }];
   const bar = ready ? enrolBarOf(barRows) : null;
   const noPrice = moneyAvailable && selectedGroup !== null && selectedGroup.price_current === null;
-  const whyOff = source.needed && !source.id ? SOURCE_WHY : !transferAllowed ? (transferPreview.preview.status === "failed" && periodClosedOf(transferPreview.preview.error) ? closedWhyOff(periodClosedOf(transferPreview.preview.error)!) : "Кнопка включится, когда будет посчитано, что изменится") : !addAllowed && refusedWords === null ? effectsWhyOff(addPreview.preview) : payProblem;
+  const whyOff = source.needed && !source.id ? SOURCE_WHY : !transferAllowed ? (transferPreview.preview.status === "failed" ? (periodClosedOf(transferPreview.preview.error) ? closedWhyOff(periodClosedOf(transferPreview.preview.error)!) : null) : "Кнопка включится, когда будет посчитано, что изменится") : !addAllowed && refusedWords === null ? effectsWhyOff(addPreview.preview) : payProblem;
   // nobody pays at once because the day of the charge is ahead: the muted line says when it starts (the day is the server's `pay_from`)
   const payStart = ready ? payStartOf(ready.answer) : null;
   // PAY-TAILS Б2.5: the charge STARTS LATER (`upcoming` of the probe): the bar says «Начисление с 24 ноября», the forecast sum of the server and the lessons / the term under it
@@ -396,7 +399,7 @@ export function AssignGroupModal({
   const forecastSum = forecastWords?.totalText ? forecastWords : null;
   const idle = !selectedGroupId ? "Выберите группу"
     : noPrice ? "Сумма появится, когда у группы будет цена"
-    : failed ? "Не удалось посчитать, сколько начислится сразу"
+    : failed ? null      // spec 86 п.7: the words of the failure stand once, beside «Повторить» in the line under the sum
     : counting ? "Считаем…"
     : bar && bar.total === null && payFromIsPast(payFromValue, payDef) ? PAY_FROM_NOTHING_NOW
     : forecastWords && !forecastSum ? <span className="whitespace-nowrap">{forecastWords.caption}</span>
@@ -404,7 +407,7 @@ export function AssignGroupModal({
     : null;
   // spec 85: the words stand beside «Повторить» (a lone «Повторить» does not say what failed)
   const line = failed || addFailed
-    ? <>{failed ? "Не удалось посчитать, сколько начислится сразу" : "Не удалось посчитать, что изменится"}{" "}<button type="button" onClick={() => { if (failed) payPreview.retry(); if (addFailed) addPreview.retry(); }} data-testid="pay-from-retry" className="font-semibold text-primary-700 underline">Повторить</button></>
+    ? <>{failed ? "Не удалось посчитать, сколько начислится сразу" : "Не удалось посчитать, что изменится"}{" "}<button type="button" onClick={() => { if (payDefFailed) retryPayDef(); if (failed) payPreview.retry(); if (addFailed) addPreview.retry(); }} data-testid="pay-from-retry" className="font-semibold text-primary-700 underline">Повторить</button></>
     : whyOff ? <span id="assign-why" data-testid="assign-why">{whyOff}</span>
     : payWords ? <span id="assign-why" data-testid="assign-why">{payWords}</span>
     : forecastSum?.line ? forecastSum.line

@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { orgApi } from "@/lib/api";
+import { probeFailureOf, type ProbeFailure } from "@/lib/probe-failure";
+import { EFFECTS_RETRY_LABEL } from "@/lib/money-effects";
 import { usePaymentsSummary } from "@/lib/payments-summary";
 import type { PayDueExample, PaymentSettings } from "@/lib/payments";
 import {
@@ -27,12 +29,38 @@ import { NumberInput } from "@/components/ui/number-input";
 const toText = (value: number): string => (Number.isNaN(value) ? "" : String(value));
 const toNumber = (text: string): number => (text === "" ? NaN : Number(text));
 
+/** The dry run of the term (spec 86 п.12, rule of spec 85): the answer of the server for the typed value, or its failure.  The page reads `failed` - a failed run shuts «Сохранить» of the section: the term is saved only after the person saw what it does. */
+export function usePayDueProbe(form: PaymentSettings, loaded: PaymentSettings) {
+  const term = { pay_due_days: form.pay_due_days, pay_due_lessons: form.pay_due_lessons };
+  const valid = payDueValid(term);
+  const body = valid ? payDueBody(loaded, term) : {};
+  const dirty = Object.keys(body).length > 0;
+  const bodyKey = JSON.stringify(body);
+  const [answer, setAnswer] = useState<{ key: string; lines: string[]; example: PayDueExample | null; failure: ProbeFailure | null } | null>(null);
+  const [nonce, setNonce] = useState(0);
+  const retry = useCallback(() => setNonce((value) => value + 1), []);
+
+  // the dry run is asked with the part of the saved body that is the term; nothing is written by it
+  useEffect(() => {
+    if (!dirty) { setAnswer(null); return undefined; }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      orgApi.previewPaymentSettings(JSON.parse(bodyKey))
+        .then((reply) => { if (!cancelled) setAnswer({ key: bodyKey, lines: payDueImpactLines(reply.pay_due_impact), example: reply.pay_due_example ?? null, failure: null }); })
+        .catch((cause) => { if (!cancelled) setAnswer({ key: bodyKey, lines: [], example: null, failure: probeFailureOf(cause, "Не удалось проверить срок") }); });
+    }, 300);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [dirty, bodyKey, nonce]);
+  const current = dirty && answer && answer.key === bodyKey ? answer : null;
+  return { term, valid, dirty, bodyKey, current, retry, failed: current?.failure != null };
+}
+
 /**
  * «Срок оплаты» of the settings (PAY-DUE frames 1-4, 22; 14А.3): a PART OF THE FORM of the page - a grey panel like its neighbours, no buttons of its own: the value is saved by the page's one «Сохранить».
  * While the value differs from the saved one the server's dry run answers the line about the students AND the example under the field (`pay_due_example`, for the requested value) - the screen counts nothing.
  * The owner changes it; the field shown is the one of the chosen mode (days for a calendar mode, lessons for a package).
  */
-export function PayDueSetting({ form, loaded, model, maxDays, onChange }: {
+export function PayDueSetting({ form, loaded, model, maxDays, onChange, probe }: {
   /** What the owner has picked / what the server holds (the draft of the payment settings of the page). */
   form: PaymentSettings;
   loaded: PaymentSettings;
@@ -41,26 +69,11 @@ export function PayDueSetting({ form, loaded, model, maxDays, onChange }: {
   /** «Не дольше N дней» of a package: the server's number (null - not said, nothing is shown). */
   maxDays: number | null;
   onChange: (next: Partial<PaymentSettings>) => void;
+  /** The dry run of the page (`usePayDueProbe`): the page also reads `failed` for its button. */
+  probe: ReturnType<typeof usePayDueProbe>;
 }) {
   const lessonsMode = model === "lessons";
-  const term = { pay_due_days: form.pay_due_days, pay_due_lessons: form.pay_due_lessons };
-  const valid = payDueValid(term);
-  const body = valid ? payDueBody(loaded, term) : {};
-  const dirty = Object.keys(body).length > 0;
-  const bodyKey = JSON.stringify(body);
-  const [answer, setAnswer] = useState<{ key: string; lines: string[]; example: PayDueExample | null; error: string | null } | null>(null);
-
-  // the dry run is asked with the part of the saved body that is the term; nothing is written by it
-  useEffect(() => {
-    if (!dirty) { setAnswer(null); return undefined; }
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      orgApi.previewPaymentSettings(JSON.parse(bodyKey))
-        .then((reply) => { if (!cancelled) setAnswer({ key: bodyKey, lines: payDueImpactLines(reply.pay_due_impact), example: reply.pay_due_example ?? null, error: null }); })
-        .catch((cause) => { if (!cancelled) setAnswer({ key: bodyKey, lines: [], example: null, error: cause instanceof Error ? cause.message : "Не удалось проверить срок" }); });
-    }, 300);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [dirty, bodyKey]);
+  const { term, valid, dirty, current } = probe;
 
   // the example of the saved value comes with the settings (the answer of a SAVE has none: it is asked again, for the saved values); of a typed value - with its dry run (no answer yet - no line, never a guess)
   const [reread, setReread] = useState<{ days: number; lessons: number; example: PayDueExample } | null>(null);
@@ -72,7 +85,6 @@ export function PayDueSetting({ form, loaded, model, maxDays, onChange }: {
       .catch(() => undefined);
     return () => { cancelled = true; };
   }, [dirty, loaded.pay_due_example, loaded.pay_due_days, loaded.pay_due_lessons]);
-  const current = answer && answer.key === bodyKey ? answer : null;
   const savedExample = loaded.pay_due_example ?? (reread && reread.days === loaded.pay_due_days && reread.lessons === loaded.pay_due_lessons ? reread.example : null);
   const example = dirty ? current?.example ?? null : savedExample;
   const exampleText = example ? (lessonsMode ? example.package : example.period) : "";
@@ -136,7 +148,11 @@ export function PayDueSetting({ form, loaded, model, maxDays, onChange }: {
           <span>После сохранения: {line}</span>
         </p>
       ))}
-      {dirty && current?.error && <p role="alert" className="text-sm font-medium text-rose-700">{current.error}</p>}
+      {dirty && current?.failure && (
+        <p role="alert" data-testid="pay-due-failed" className="text-sm font-medium text-rose-700">
+          {current.failure.message}{current.failure.retry && <> <button type="button" onClick={probe.retry} data-testid="pay-due-retry" className="font-semibold underline">{EFFECTS_RETRY_LABEL}</button></>}
+        </p>
+      )}
       {rangeError && <p role="alert" className="text-sm font-medium text-rose-700" data-testid="pay-due-range">{rangeError}</p>}
     </div>
   );

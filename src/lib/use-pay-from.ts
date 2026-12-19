@@ -1,23 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { orgApi } from "./api";
 import { normalizeBulkImmediate, normalizePayFromDefault, type BulkImmediate, type PayFromDefault } from "./pay-from";
 import { createRequestSequence } from "./request-sequence";
 
-/** «Оплата с» by default for a group: asked when the window opens; a failure leaves the field out (nothing is invented). */
-export function usePayFromDefault(groupId: string, enabled: boolean): { def: PayFromDefault | null; loading: boolean } {
-  const [state, setState] = useState<{ def: PayFromDefault | null; loading: boolean }>({ def: null, loading: false });
+/**
+ * «Оплата с» by default for a group: asked when the window opens.  Spec 86 п.4: a failure is NOT silent - `failed` (the day was not read) and `retry` go to the window: the person with the right to money
+ * cannot save «Оплата с» that was never shown (the button stays shut, the words and «Повторить» stand); a role without the right never asks (`enabled` false).
+ */
+export function usePayFromDefault(groupId: string, enabled: boolean): { def: PayFromDefault | null; loading: boolean; failed: boolean; retry: () => void } {
+  const [state, setState] = useState<{ def: PayFromDefault | null; loading: boolean; failed: boolean }>({ def: null, loading: false, failed: false });
+  const [nonce, setNonce] = useState(0);
   useEffect(() => {
-    if (!enabled || !groupId) { setState({ def: null, loading: false }); return undefined; }
+    if (!enabled || !groupId) { setState({ def: null, loading: false, failed: false }); return undefined; }
     const controller = new AbortController();
-    setState({ def: null, loading: true });
+    setState({ def: null, loading: true, failed: false });
     orgApi.getPayFromDefault(groupId, controller.signal)
-      .then((answer) => { if (!controller.signal.aborted) setState({ def: normalizePayFromDefault(answer), loading: false }); })
-      .catch(() => { if (!controller.signal.aborted) setState({ def: null, loading: false }); });
+      .then((answer) => { if (controller.signal.aborted) return; const def = normalizePayFromDefault(answer); setState({ def, loading: false, failed: def === null }); })
+      .catch(() => { if (!controller.signal.aborted) setState({ def: null, loading: false, failed: true }); });
     return () => controller.abort();
-  }, [groupId, enabled]);
-  return state;
+  }, [groupId, enabled, nonce]);
+  const retry = useCallback(() => setNonce((value) => value + 1), []);
+  return { ...state, retry };
 }
 
 export type PayFromPreview = { status: "idle" } | { status: "loading" } | { status: "ready"; immediate: BulkImmediate; /** the whole answer of the dry run: `students[].leave_undo` / `past_balances` are read from it */ answer: unknown } | { status: "failed"; /** why it failed (a refusal of the server comes with its words) */ error?: unknown };

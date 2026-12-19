@@ -276,6 +276,16 @@ export function IndividualPriceDialog({ open, row, studentName, periodMode, onCl
   );
 }
 
+/** The key of what the calculation (and a refusal, and the list of debts) was made for: the sum, the day, the flags - NOT the reason (the person's own words; spec 85 / 86 п.10). */
+const priceRequestKey = (request: PriceOverrideRequest | null): string => JSON.stringify(request ? { ...request, reason: undefined } : request);
+
+/** Spec 86 п.6: ONE condition of the shut button for both windows («Назначить», «Вернуть цену группы»): the calculation is on its way or failed, no right, a refusal for a reason (the probe's or the write's), the closed month. */
+function priceButtonShut(whatIf: { noRight: string | null; checking: boolean; failed: ProbeFailure | null; blocked: LogicaError | null }, written: LogicaError | null, gateUnreadable: boolean): boolean {
+  return whatIf.noRight !== null || whatIf.checking || whatIf.failed !== null || gateUnreadable
+    || (whatIf.blocked !== null && refusedInWords(whatIf.blocked) !== null) || whatIf.blocked?.code === "PERIOD_CLOSED"
+    || (written !== null && (refusedInWords(written) !== null || written.code === "PERIOD_CLOSED"));
+}
+
 /**
  * What an individual price (or «цена группы снова») would do: the server's dry run of exactly this request, asked once the owner stops
  * typing.  `impact` carries the money of this membership and the payroll sheets that go «Есть изменения»; a backdated price over a
@@ -283,7 +293,7 @@ export function IndividualPriceDialog({ open, row, studentName, periodMode, onCl
  */
 function useOverrideImpact(open: boolean, membershipId: string, request: PriceOverrideRequest | null) {
   // the reason is the person's own words and does not change the calculation: typing it neither asks again nor wipes a failure (spec 85)
-  const key = JSON.stringify(request ? { ...request, reason: undefined } : request);
+  const key = priceRequestKey(request);
   const [state, setState] = useState<{ key: string; impact: PriceImpact | null; blocked: LogicaError | null; answer: unknown; noRight: string | null; failed: ProbeFailure | null } | null>(null);
   const [checking, setChecking] = useState(false);
   const [nonce, setNonce] = useState(0);
@@ -363,8 +373,8 @@ export function AssignOverrideDialog({
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  /** 409 `PRICE_BACKDATE_WITH_PAYMENTS`: the day reaches a period that has money behind it. */
-  const [blocked, setBlocked] = useState<LogicaError | null>(null);
+  /** 409 `PRICE_BACKDATE_WITH_PAYMENTS`: the day reaches a period that has money behind it - of the WRITE, kept with the key of the request it was given for (spec 86 п.1). */
+  const [writeRefusal, setWriteRefusal] = useState<{ key: string; error: LogicaError } | null>(null);
   /** Money-1 V3: «Да, цена верная» (the key of the request it was ticked for), a 409 `PRICE_UNUSUAL` of the write, «Исправляю опечатку» after a blocked backdated price. */
   const [confirmedKey, setConfirmedKey] = useState<string | null>(null);
   const [unusual409, setUnusual409] = useState<{ key: string; text: string } | null>(null);
@@ -376,7 +386,7 @@ export function AssignOverrideDialog({
 
   useEffect(() => {
     if (!open) return;
-    setBlocked(null);
+    setWriteRefusal(null);
     setConfirmedKey(null);
     setUnusual409(null);
     setOffered(false);
@@ -395,7 +405,10 @@ export function AssignOverrideDialog({
   const dryRequest = formCheck.request ? { ...formCheck.request, ...(correcting ? { correction: true } : {}) } : null;
   const whatIf = useOverrideImpact(open, row.membership_id, dryRequest);
   const askKey = JSON.stringify(dryRequest);
-  const gate = useIssuedGate(askKey, whatIf.answer);
+  const priceKey = priceRequestKey(dryRequest);
+  const blocked = writeRefusal && writeRefusal.key === priceKey ? writeRefusal.error : null;
+  // spec 86 п.10: the list of debts is kept for the sum and the day, not for the reason (editing the reason after a 409 does not bring the old list back)
+  const gate = useIssuedGate(priceKey, whatIf.answer);
   const keptTeacherShare = useKeptTeacherShare(open, whatIf.answer, whatIf.checking);
   // ALGO-70: the probe and the save say the same under the field: a refusal carries no line about the pay of the teacher, so the line is not shown in either state
   const teacherShare = blocked || whatIf.blocked ? null : keptTeacherShare;
@@ -412,7 +425,7 @@ export function AssignOverrideDialog({
     if (check.error || !check.request) { setError(check.error); return; }
     setBusy(true);
     setError(null);
-    setBlocked(null);
+    setWriteRefusal(null);
     try {
       if (unusualText !== null && !confirmed) { setError("Подтвердите цену: «Да, цена верная»"); setBusy(false); return; }
       const result = await orgApi.setMembershipPrice(row.membership_id, {
@@ -426,7 +439,7 @@ export function AssignOverrideDialog({
     } catch (cause) {
       if (gate.take(cause)) { /* LEDGER-FREEZE Б1: the list of debts changed - the fresh block stands in the window */ }
       else if (isPriceConflict(cause)) { setError(PRICE_CONFLICT_TEXT); onConflict(); }
-      else if (isPriceBlocked(logicaError(cause).code)) { setBlocked(logicaError(cause)); if (logicaError(cause).canCorrect) setOffered(true); }
+      else if (isPriceBlocked(logicaError(cause).code)) { setWriteRefusal({ key: priceKey, error: logicaError(cause) }); if (logicaError(cause).canCorrect) setOffered(true); }
       else if (logicaError(cause).code === "PRICE_UNUSUAL") { setUnusual409({ key: askKey, text: logicaError(cause).message }); setConfirmedKey(null); }
       else setError(cause instanceof Error ? cause.message : "Не удалось сохранить цену");
     } finally {
@@ -443,7 +456,7 @@ export function AssignOverrideDialog({
       busy={busy}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${formCheck.request?.amount ? ` ${formatMoney(formCheck.request.amount)}` : ""}`)} submitFor="membership-price-form" busy={busy} disabled={whatIf.noRight !== null || whatIf.checking || whatIf.failed !== null || gate.unreadable || (unusualText !== null && !confirmed && !whatIf.blocked) || (whatIf.blocked !== null && refusedInWords(whatIf.blocked) !== null) || whatIf.blocked?.code === "PERIOD_CLOSED" || blocked?.code === "PERIOD_CLOSED"} why={null} whyId="membership-price-why" onCancel={onClose} testId="membership-price-save" />}
+      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${formCheck.request?.amount ? ` ${formatMoney(formCheck.request.amount)}` : ""}`)} submitFor="membership-price-form" busy={busy} disabled={priceButtonShut(whatIf, blocked, gate.unreadable) || (unusualText !== null && !confirmed && !whatIf.blocked)} why={null} whyId="membership-price-why" onCancel={onClose} testId="membership-price-save" />}
     >
       <form id="membership-price-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-3.5 pb-2" noValidate>
         <p data-testid="assign-others-pay" className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
@@ -470,7 +483,7 @@ export function AssignOverrideDialog({
         {!blocked && <OverrideImpactBlock impact={whatIf.impact} blocked={whatIf.blocked} checking={whatIf.checking} noRight={whatIf.noRight} failed={whatIf.failed} onRetry={whatIf.retry} />}
         {!whatIf.checking && !whatIf.blocked && !blocked && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} studentKnown />}
         {blocked && <PriceBlockedBanner error={blocked} />}
-        {offerNow && <CorrectionSwitch on={correcting} onChange={(next) => { setCorrecting(next); setBlocked(null); setError(null); setConfirmedKey(null); }} />}
+        {offerNow && <CorrectionSwitch on={correcting} onChange={(next) => { setCorrecting(next); setWriteRefusal(null); setError(null); setConfirmedKey(null); }} />}
         {unusualText !== null && !blocked && !whatIf.blocked && <UnusualPriceConfirm text={unusualText} checked={confirmed} onChange={(next) => setConfirmedKey(next ? askKey : null)} />}
         {error && <Notice variant="error" compact>{error}</Notice>}
       </form>
@@ -496,7 +509,7 @@ export function ReturnPriceDialog({
   const [validFrom, setValidFrom] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [blocked, setBlocked] = useState<LogicaError | null>(null);
+  const [writeRefusal, setWriteRefusal] = useState<{ key: string; error: LogicaError } | null>(null);
   const price = priceOfRow(row);
   const range = priceDateRange(today);
   const earliest = notBefore && notBefore > range.min ? notBefore : range.min;
@@ -506,14 +519,16 @@ export function ReturnPriceDialog({
     setValidFrom(today);
     setBusy(false);
     setError(null);
-    setBlocked(null);
+    setWriteRefusal(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, row.membership_id]);
 
   const past = pastDateWarning(validFrom, today);
   const returnCheck = checkReturnForm(validFrom, today, notBefore);
   const whatIf = useOverrideImpact(open, row.membership_id, returnCheck.request);
-  const gate = useIssuedGate(JSON.stringify(returnCheck.request), whatIf.answer);
+  const priceKey = priceRequestKey(returnCheck.request);
+  const blocked = writeRefusal && writeRefusal.key === priceKey ? writeRefusal.error : null;
+  const gate = useIssuedGate(priceKey, whatIf.answer);
 
   const submit = async () => {
     if (busy || gate.unreadable || whatIf.checking || whatIf.failed !== null) return;
@@ -521,6 +536,7 @@ export function ReturnPriceDialog({
     if (check.error || !check.request) { setError(check.error); return; }
     setBusy(true);
     setError(null);
+    setWriteRefusal(null);
     try {
       const result = await orgApi.setMembershipPrice(row.membership_id, { ...check.request, ...gate.body });
       onSaved(result.row);
@@ -528,7 +544,7 @@ export function ReturnPriceDialog({
     } catch (cause) {
       if (gate.take(cause)) { /* LEDGER-FREEZE Б1: the fresh block stands in the window */ }
       else if (isPriceConflict(cause)) { setError(PRICE_CONFLICT_TEXT); onConflict(); }
-      else if (isPriceBlocked(logicaError(cause).code)) setBlocked(logicaError(cause));
+      else if (isPriceBlocked(logicaError(cause).code)) setWriteRefusal({ key: priceKey, error: logicaError(cause) });
       else setError(cause instanceof Error ? cause.message : "Не удалось вернуть цену группы");
     } finally {
       setBusy(false);
@@ -543,7 +559,7 @@ export function ReturnPriceDialog({
       onClose={onClose}
       busy={busy}
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label("Вернуть")} submitFor="membership-price-return-form" busy={busy} disabled={whatIf.noRight !== null || whatIf.checking || whatIf.failed !== null || gate.unreadable} onCancel={onClose} testId="membership-price-return-save" />}
+      footer={<ConfirmFooter primary={gate.label("Вернуть")} submitFor="membership-price-return-form" busy={busy} disabled={priceButtonShut(whatIf, blocked, gate.unreadable)} onCancel={onClose} testId="membership-price-return-save" />}
     >
       <form id="membership-price-return-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-3.5 pb-2" noValidate>
         <p className="text-sm text-slate-700">

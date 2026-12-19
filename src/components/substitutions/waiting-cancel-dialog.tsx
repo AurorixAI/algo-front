@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle } from "lucide-react";
-import { isTransientApiError, orgApi } from "@/lib/api";
+import { orgApi } from "@/lib/api";
+import { probeFailureOf } from "@/lib/probe-failure";
 import { Modal } from "@/components/ui/modal";
 import { Chip } from "@/components/ui/chip";
 import { Radio } from "@/components/ui/radio";
@@ -82,7 +83,7 @@ export function WaitingCancelDialog({ item, onClose, onDecided, onAlreadyDecided
         if (decided) { setDecidedBy(decided); latest.current.onAlreadyDecided(); return; }
         const closed = periodClosedOf(failure);
         if (closed) { setState({ status: "closed", info: closed }); return; }
-        setState({ status: "error", message: failure instanceof Error && failure.message ? failure.message : PREVIEW_ERROR, retry: isTransientApiError(failure) });
+        setState({ status: "error", ...probeFailureOf(failure, PREVIEW_ERROR) });
       });
   }, []);
 

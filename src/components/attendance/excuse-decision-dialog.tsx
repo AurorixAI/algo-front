@@ -106,7 +106,7 @@ export function ExcuseDecisionDialog({
           onPrimary={() => void submit()}
           busy={busy}
           disabled={!canSubmit}
-          why={!moneyReady ? (gate.unreadable ? null : EFFECTS_LOADING_TEXT) : noteMode === "required" && note.trim().length === 0 ? "Напишите примечание." : null}
+          why={!moneyReady ? (gate.unreadable || preview.status === "failed" ? null : EFFECTS_LOADING_TEXT) : noteMode === "required" && note.trim().length === 0 ? "Напишите примечание." : null}
           whyId="excuse-decision-why"
           onCancel={onClose}
           cancelLabel={copy.cancelLabel}

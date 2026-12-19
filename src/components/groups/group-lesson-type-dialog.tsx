@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { isTransientApiError, orgApi } from "@/lib/api";
-import { type ProbeFailure } from "@/lib/probe-failure";
+import { probeFailureOf, type ProbeFailure } from "@/lib/probe-failure";
 import { formatBusinessDate } from "@/lib/business-time";
 import {
   checkLessonTypeForm,
@@ -122,7 +122,7 @@ export function GroupLessonTypeDialog({ open, groupId, groupName, initialType, o
           if (!impactSequence.current.isCurrent(token)) return;
           setImpact(null);
           setChecking(false);
-          setCheckError({ message: logicaError(cause, "Не удалось проверить последствия").message, retry: isTransientApiError(cause) });
+          setCheckError(probeFailureOf(cause));
           setClosed(periodClosedOf(cause));
         });
     }, IMPACT_DEBOUNCE_MS);
@@ -167,7 +167,7 @@ export function GroupLessonTypeDialog({ open, groupId, groupName, initialType, o
       busy={saving}
       footerClassName={CONFIRM_FOOTER_CLASS}
       footer={(
-        <ConfirmFooter primary="Сохранить тип занятий" submitFor="group-lesson-type-form" busy={saving} disabled={!ready} why={noop ? "Такой тип с этого дня уже действует." : closed ? null : "Кнопка включится, когда будут показаны последствия."} whyId="lesson-type-why" onCancel={onClose} testId="lesson-type-submit" />
+        <ConfirmFooter primary="Сохранить тип занятий" submitFor="group-lesson-type-form" busy={saving} disabled={!ready} why={noop ? "Такой тип с этого дня уже действует." : closed || checkError || loadError ? null : "Кнопка включится, когда будут показаны последствия."} whyId="lesson-type-why" onCancel={onClose} testId="lesson-type-submit" />
       )}
     >
       {loadError ? (

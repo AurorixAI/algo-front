@@ -2,10 +2,13 @@
 
 import { Disclosure } from "@/components/ui/disclosure";
 import { Button } from "@/components/ui/button";
-import { EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL, effectsFailureText } from "@/lib/money-effects";
+import { EFFECTS_FAILED_TEXT, EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL, effectsFailureText } from "@/lib/money-effects";
 import { isRetryableFailure, type EffectsPreview } from "@/lib/money-preview";
 import { tidyMoneyText } from "@/lib/money-format";
 import { FORGIVENESS_LABEL, forgivenessOf } from "@/lib/forgiveness";
+
+/** Spec 86 п.9: the calculation of the pay of the teacher failed; the forgiveness itself is NOT held back by it (the button of the window is open on purpose). */
+export const FORGIVENESS_PAY_FAILED_TEXT = "Не удалось посчитать зарплату преподавателя; простить можно";
 
 /** Money-2 Э6: under the amount of a forgiveness - «Зарплата преподавателя · +125 000 сум» (the server's sum), the sentence of the server under «Подробнее».  The administrator gets nothing (the server sends none). */
 export function ForgivenessLine({ preview, onRetry, className = "" }: { preview: EffectsPreview; onRetry: () => void; className?: string }) {
@@ -14,7 +17,7 @@ export function ForgivenessLine({ preview, onRetry, className = "" }: { preview:
   if (preview.status === "failed") {
     return (
       <div role="alert" data-testid="forgiveness-failed" className={`space-y-1 text-xs ${className}`}>
-        <p className="font-medium text-amber-900">{effectsFailureText(preview.error)}</p>
+        <p className="font-medium text-amber-900">{effectsFailureText(preview.error) === EFFECTS_FAILED_TEXT ? FORGIVENESS_PAY_FAILED_TEXT : effectsFailureText(preview.error)}</p>
         {isRetryableFailure(preview.error) && <Button type="button" variant="secondary" size="sm" onClick={onRetry}>{EFFECTS_RETRY_LABEL}</Button>}
       </div>
     );
