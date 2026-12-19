@@ -255,7 +255,7 @@ for (const [status, code, message] of [
   });
 }
 
-test("the probe is refused with a code (OPENING_RANGE): the server's sentence is shown at once, not after the save; the 403 of a role without the right is the amber words", async () => {
+test("the probe is refused with a code (OPENING_RANGE): the server's sentence is shown at once, not after the save (the 403 of a role without the right: «Б1 остаток» of ledger-freeze-front)", async () => {
   const words = "Оплачено до — не раньше даты зачисления";
   const { page } = await show(serverOf({ probe: () => ({ status: 422, json: { detail: { code: "OPENING_RANGE", message: words } } }) }), { opening: ROW_OPENING, hasPayments: true });
   await page.locator("#opening-debt").fill("260 000");
