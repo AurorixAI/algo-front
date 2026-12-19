@@ -61,7 +61,7 @@ for (const width of [1280, 375]) {
     await group(page).getByRole("button", { name: same.label }).click(); await settle(page);
     assert.deepEqual(lastPreview(calls).answers, mapAfterSame, "the request carries the map of the server");
     const applied = page.locator('[data-testid="import-applied"]');
-    assert.equal(text(await applied.innerText()), `${same.result_text} Отменить`, "the words of the server, «Отменить» to the right");
+    assert.equal(text(await applied.innerText()), text(`${same.result_text} Отменить`), "the words of the server, «Отменить» to the right");
     assert.deepEqual(await buttons(page), [fresh.label, ...second.map((a) => a.label)], "«Это они» is in the answers - hidden; «Новые ученики» changes them - shown; both of the second step are there");
     assert.deepEqual(await captions(page), [fresh.scope_text, second[0].scope_text], "45.1: one caption per scope - the two buttons of the second step stand under ONE caption in one row");
     const lines = group(page).locator('[data-testid="import-actions-row"]');
@@ -83,7 +83,7 @@ for (const width of [1280, 375]) {
     const sent = lastPreview(calls).answers;
     assert.deepEqual(sent, addAll.answers);
     for (const row of list.rows) assert.deepEqual(Q.plainAnswers({ r: sent[String(row.row)] }).r, { who: row.options[0].key, second_group: `add:${row.options[0].key.replace("student:", "")}` }, `row ${row.row}`);
-    assert.equal(text(await applied.innerText()), `${addAll.result_text} Отменить`);
+    assert.equal(text(await applied.innerText()), text(`${addAll.result_text} Отменить`));
     assert.equal(await left(page), "", `«Осталось ответить» fell by ${N}: nothing is left`);
     assert.equal(await page.getByRole("button", { name: addAll.label }).count(), 0, "the action already in the answers is not shown");
     await whole(page); await shot(page, "second-step-applied", width);
