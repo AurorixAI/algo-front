@@ -72,7 +72,7 @@ test("п.1 a student with payments: the probe goes with the reason of a probe, �
   await page.close();
 });
 
-test("п.2 no record yet, the payments are not visible in the row: the refusal «Укажите причину ниже» brings the field with the focus, the typed sum stays, the save goes with the reason", async () => {
+test("п.2 no record yet, the payments are not visible in the row: the refusal (the server's words) brings the field with the focus, the typed sum stays, the save goes with the reason", async () => {
   const { page, calls } = await show(serverOf({ probe: (request) => ({ json: { opening: null, dry_run: true, row: ROW, impact: impactOf(Number(request.body.debt_amount ?? 0)), warnings: [] } }) }), {});
   assert.equal(await page.locator("#opening-reason").count(), 0, "nothing asks for a reason until the server does");
   await page.locator("#opening-debt").fill("250 000");
@@ -80,7 +80,8 @@ test("п.2 no record yet, the payments are not visible in the row: the refusal �
   await page.waitForSelector('[data-testid="opening-impact"]');
   await save(page).click();
   await page.waitForSelector("#opening-reason");
-  assert.match(plain(await page.textContent('[role="alert"]')), /У ученика уже есть оплаты: укажите причину изменения остатка \(от 3 до 500 символов\)\. Укажите причину ниже\./, "the refusal is told where the person looks");
+  assert.equal(plain(await page.textContent('[role="alert"]')), "У ученика уже есть оплаты: укажите причину изменения остатка (от 3 до 500 символов)", "the refusal is the server's words as they are: no addition «ниже» (the field is above the line)");
+  assert.doesNotMatch(plain(await page.textContent("#opening-form")), /ниже/, "no «ниже» anywhere in the window");
   assert.equal(await page.evaluate(() => document.activeElement?.id), "opening-reason", "the focus is in the field");
   assert.equal(plain(await page.locator("#opening-debt").inputValue()), "250 000", "what was typed is not lost");
   await page.keyboard.type("первый остаток при оплатах");
@@ -102,6 +103,21 @@ test("п.2 the row shows payments: the field of the reason is there from the sta
   await page.waitForFunction(() => window.__log.includes("saved"));
   assert.equal(puts(calls, false).length, 1, "no refusal on the way: one write");
   assert.equal(puts(calls, false)[0].body.reason, "перенесено из таблицы");
+  await page.close();
+});
+
+test("84.2 at 375: the plaque «покрытие изменится» stands, the tick is off: the closed button names the reason in `opening-why`, seen without scrolling; after the tick no line, the button is open", async () => {
+  const { page } = await show(serverOf(), { opening: ROW_OPENING, hasPayments: true }, { width: 375 });
+  await page.locator("#opening-debt").fill("260 000");
+  await page.locator("#opening-reason").fill("исправление остатка");
+  await page.waitForSelector('[data-testid="opening-over-payments"]');
+  await settle(page, 300);
+  assert.equal(await save(page).isDisabled(), true);
+  assert.equal(plain(await page.textContent("#opening-why")), "Отметьте, что покрытие изменится");
+  assert.equal(await seen(page, "#opening-why"), true, "the reason of the closed button is in the view at once");
+  await page.check('[data-testid="opening-over-payments-ok"]');
+  assert.equal(await page.locator("#opening-why").count(), 0, "after the tick no line");
+  assert.equal(await save(page).isDisabled(), false);
   await page.close();
 });
 
@@ -214,7 +230,7 @@ test("два запроса подряд: the late answer of the first probe doe
   await page.close();
 });
 
-test("220 at 375: the refusal «Укажите причину ниже» and the field of the reason are both seen at once after the press; the failure of the live record is seen without scrolling", async () => {
+test("220 at 375: the refusal and the field of the reason are both seen at once after the press; the failure of the live record is seen without scrolling", async () => {
   const run = await show(serverOf({ probe: (request) => ({ json: { opening: null, dry_run: true, row: ROW, impact: { ...impactOf(Number(request.body.debt_amount ?? 0)), debt_before: 0 }, warnings: [] } }) }), {}, { width: 375 });
   await run.page.locator("#opening-debt").fill("250 000");
   await run.page.locator("#opening-debt-on").fill("01.09.2026");
