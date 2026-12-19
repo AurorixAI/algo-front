@@ -198,7 +198,7 @@ export function OpeningBalanceDialog({
         )}
 
         {noRight !== null && <IssuedRefusal message={noRight} />}
-        {!checking && !problem && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />}
+        {!checking && !problem && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} studentKnown />}
 
         {needsTick && (
           <div className="space-y-2" data-testid="opening-over-payments">

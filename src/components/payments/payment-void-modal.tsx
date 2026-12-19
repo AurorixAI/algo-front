@@ -23,6 +23,7 @@ export function paymentVoidTarget(payment: VoidablePayment, studentName: string 
     key: payment.id,
     title: "Отменить оплату?",
     description: `${studentName ? `${studentName} · ` : ""}${formatDateRu(payment.paid_on)} · ${paymentAmountLabel(payment)}`,
+    studentNamed: Boolean(studentName),
     explain: [
       "Запись не удаляется: она останется в истории серым с этой причиной.",
       isCarryOver(payment)
@@ -56,6 +57,7 @@ export function paymentRestoreTarget(payment: VoidablePayment, studentName: stri
     key: `restore:${payment.id}`,
     title: "Восстановить оплату?",
     description: `${studentName ? `${studentName} · ` : ""}${formatDateRu(payment.paid_on)} · ${paymentAmountLabel(payment)}`,
+    studentNamed: Boolean(studentName),
     explain: "Оплата вернётся новой записью — на ту же сумму, с той же датой и способом; отменённая запись останется в истории.",
     action: "Восстановить оплату",
     failure: "Не удалось восстановить оплату",

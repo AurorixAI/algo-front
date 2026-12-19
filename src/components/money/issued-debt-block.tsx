@@ -19,7 +19,7 @@ const titleNamesMoney = (title: string, line: IssuedLine): boolean => {
  * names with their sums folded in «Ученики ˅» - a name on the left (it wraps by words, never cut), «долг N сум» on the right in ONE line (it never moves under the name).  A refreshed list (a 409 «список изменился») says it in
  * `changedMessage` - the server's sentence, an amber strip INSIDE the block.  Old answers without `reasonText` keep the old row: the kind and the date of the money that was handed out («возврат 26.11»).
  */
-export function IssuedDebtBlock({ block, changedMessage }: { block: IssuedBlock; changedMessage?: string | null }) {
+export function IssuedDebtBlock({ block, changedMessage, studentKnown = false }: { block: IssuedBlock; changedMessage?: string | null; /** S-Z 2: the header of the window already names the (only) student - the block does not say the name again.  Default: it does (a window of a group, a lesson, the centre). */ studentKnown?: boolean }) {
   const several = block.students > 1;
   const single = !several && block.lines.length <= 1;
   const reasons = Array.from(new Set(block.lines.map(reasonOf)));
@@ -46,6 +46,7 @@ export function IssuedDebtBlock({ block, changedMessage }: { block: IssuedBlock;
     <section data-testid="issued-debt" aria-label={block.title} className="space-y-2.5 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-3 text-warning-900">
       {changedMessage && <p role="status" data-testid="issued-debt-changed" className="rounded-lg bg-warning-100 px-2.5 py-1.5 text-xs font-medium text-warning-900 [overflow-wrap:anywhere]">{changedMessage}</p>}
       <h3 className="text-sm font-semibold" data-testid="issued-debt-title">{holdDateRanges(title.head)}</h3>
+      {!several && !studentKnown && block.lines.length > 0 && <p className="text-sm font-medium [overflow-wrap:anywhere]" data-testid="issued-debt-student">{block.lines[0].name}</p>}
       {title.rest && <p className="text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-title-rest">{holdDateRanges(title.rest)}</p>}
       {sharedReason !== null && <p className="text-xs text-warning-800 [overflow-wrap:anywhere]" data-testid="issued-debt-kind">{holdDateRanges(sharedReason)}</p>}
       {several ? <Disclosure label="Ученики" size="md" testId="issued-debt-students">{rows}</Disclosure> : rows}
@@ -54,12 +55,12 @@ export function IssuedDebtBlock({ block, changedMessage }: { block: IssuedBlock;
 }
 
 /** The block, and (after a 409 «список изменился») the sentence of the server INSIDE it: the window shows the FRESH list and nothing is closed. */
-export function IssuedDebtSection({ block, changedMessage, unreadable = false }: { block: IssuedBlock | null; changedMessage?: string | null; /** S-Y1: `issued` came in a shape that cannot be read - the words stand instead of the block (the window turns its button off). */ unreadable?: boolean }) {
+export function IssuedDebtSection({ block, changedMessage, unreadable = false, studentKnown = false }: { block: IssuedBlock | null; changedMessage?: string | null; /** S-Z 2: see `IssuedDebtBlock`. */ studentKnown?: boolean; /** S-Y1: `issued` came in a shape that cannot be read - the words stand instead of the block (the window turns its button off). */ unreadable?: boolean }) {
   if (!block && unreadable) return <div data-testid="issued-debt-section"><Notice variant="warning" compact testId="issued-debt-unreadable">{ISSUED_UNREADABLE_TEXT}</Notice></div>;
   if (!block) return null;
   return (
     <div data-testid="issued-debt-section">
-      <IssuedDebtBlock block={block} changedMessage={changedMessage} />
+      <IssuedDebtBlock block={block} changedMessage={changedMessage} studentKnown={studentKnown} />
     </div>
   );
 }

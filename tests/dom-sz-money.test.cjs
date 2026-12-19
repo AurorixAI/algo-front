@@ -1,4 +1,5 @@
 // S-Z (MONEY_ISSUED_SCREENS_SPEC «S-Z»), the money windows: 3 - ONE look of the block «Появится долг» (the debt in bold, the cause under it with a capital letter, the words of the server);
+// 2 - the name of the only student (first line under the title) in windows of a GROUP, no name where the header names the student (`studentKnown`); 6 - the block of a make-up on a phone is scrolled to.
 // The REAL components in a real browser, the server played by the test.  Frames: SZ_SHOTS=<folder> (name: case-width).
 const assert = require("node:assert/strict");
 const test = require("node:test");
@@ -57,3 +58,49 @@ for (const width of WIDTHS) {
     assert.match(plain(await two.page.textContent('[data-testid="issued-debt-title-rest"]')), /^Деньги уже возвращены \(возврат 12\.11\)$/);
   });
 }
+
+// ═══════════════════════════════════════════════ 2: whose debt
+for (const width of WIDTHS) {
+  test(`S-Z 2 (${width}): ONE student and the window does not name him - his name is the first line under the title (a long name wraps by words); the window that names him says «studentKnown» - no name; several students - the list names them`, async () => {
+    const one = S.ONE(62000, S.LONG[0]);
+    const named = await block({ block: one }, width);
+    assert.equal(plain(await named.page.textContent('[data-testid="issued-debt-student"]')), plain(S.LONG[0]));
+    assert.equal(await named.page.evaluate(() => { const kids = [...document.querySelector('[data-testid="issued-debt"]').children].map((el) => el.getAttribute("data-testid")); return kids.indexOf("issued-debt-student") === kids.indexOf("issued-debt-title") + 1; }), true, "right under the title");
+    assert.equal(await named.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no horizontal scroll");
+    await shot(named.page, "2-name-shown", width);
+    await named.page.close();
+    const known = await block({ block: one, studentKnown: true }, width);
+    assert.equal(await known.page.locator('[data-testid="issued-debt-student"]').count(), 0, "the header names him: no second name");
+    await known.page.close();
+    const many = await block({ block: S.block({ rows: [{ name: "Каримов Азиз", debt: 100000 }, { name: "Рахимов Санжар", debt: 50000 }] }) }, width);
+    assert.equal(await many.page.locator('[data-testid="issued-debt-student"]').count(), 0, "several students: the folded list «Ученики» names them, no single name line");
+  });
+}
+
+// the decision «who names the student» is made for EVERY place of the block: a new place without it fails here
+const SRC = path.join(__dirname, "..", "src");
+const read = (file) => fs.readFileSync(path.join(SRC, file), "utf8");
+const PLACES = {
+  // the header of the window names the student: `studentKnown`
+  known: { "components/attendance/excuse-decision-dialog.tsx": 1, "components/payments/opening-balance-dialog.tsx": 1, "components/payments/membership-price.tsx": 3, "components/payments/pause-dialog.tsx": 2, "components/payments/payment-dialog.tsx": 1, "components/groups/assign-group-modal.tsx": 1, "components/payments/record-void-modal.tsx": 1 },
+  // a window of a group / a lesson / the centre / a file: the block names the student
+  named: { "components/ui/confirm-host.tsx": 1, "components/payments/openings-dialogs.tsx": 2, "components/payments/accounting-start-line.tsx": 1, "components/schedule/makeup-money-check.tsx": 1, "components/groups/restore-consequences.tsx": 1, "components/schedule/days-off-panel.tsx": 1, "components/groups/change-kind-form.tsx": 1, "components/groups/group-price-cancel-dialog.tsx": 1, "components/groups/group-price-dialog.tsx": 1, "components/money/removal-block.tsx": 1 },
+  // no block, only the words «не удалось показать расчёт»
+  none: { "components/groups/lesson-return-dialogs.tsx": 1, "components/groups/lesson-action-sheet.tsx": 1 },
+};
+const uses = (source) => (source.match(/<IssuedDebt(?:Section|Block)\b[^>]*?\/>/gs) ?? []);
+test("S-Z 2: every place of the block is decided - the windows that name the student say `studentKnown`, the others do not (the table of the report)", () => {
+  for (const [kind, files] of Object.entries(PLACES)) {
+    for (const [file, count] of Object.entries(files)) {
+      const found = uses(read(file));
+      assert.equal(found.length, count, `${file}: ${count} place(s) of the block`);
+      for (const use of found) assert.equal(/\bstudentKnown\b/.test(use) || (kind === "none" && /\bunreadable\b/.test(use) && /block=\{null\}/.test(use)), kind === "known" ? true : kind === "none", `${file}: ${kind} - ${use.slice(0, 90)}`);
+    }
+  }
+  // no place outside the table
+  const all = [];
+  const walk = (dir) => { for (const name of fs.readdirSync(dir, { withFileTypes: true })) { const full = path.join(dir, name.name); if (name.isDirectory()) walk(full); else if (/\.tsx$/.test(name.name) && !/issued-debt-block\.tsx$/.test(name.name) && /<IssuedDebt(?:Section|Block)\b/.test(fs.readFileSync(full, "utf8"))) all.push(path.relative(SRC, full)); } };
+  walk(SRC);
+  const listed = new Set(Object.values(PLACES).flatMap((files) => Object.keys(files)));
+  assert.deepEqual(all.filter((file) => !listed.has(file)), [], "a new place of the block must be put into the table: who names the student");
+});

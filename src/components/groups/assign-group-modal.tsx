@@ -563,7 +563,7 @@ export function AssignGroupModal({
           )}
           {needsNotes && <EnrolNoteRows note={undoNote} paymentsBase={paymentsBase} />}
           {notMarked && <LessonNotMarkedNotice value={notMarked} />}
-          {(issuedGate.issued || issuedGate.unreadable) && !notMarked && <IssuedDebtSection block={issuedGate.issued} changedMessage={issuedGate.changedMessage} unreadable={issuedGate.unreadable} />}
+          {(issuedGate.issued || issuedGate.unreadable) && !notMarked && <IssuedDebtSection block={issuedGate.issued} changedMessage={issuedGate.changedMessage} unreadable={issuedGate.unreadable} studentKnown />}
           {transferKey !== null && !notMarked && <TransferPreviewBlock preview={transferPreview.preview} onRetry={transferPreview.retry} target={selectedGroup.name} className="" />}
         </EnrolExceptions>
       )}

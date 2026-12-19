@@ -340,7 +340,7 @@ export function PauseDialog({
             <OtherGroupsRows answer={answer} testId="pause-act-effects" />
           </PauseMoneyBox>
         )}
-        {actPreview?.status === "ready" && <IssuedDebtSection block={actGate.issued} changedMessage={actGate.changedMessage} unreadable={actGate.unreadable} />}
+        {actPreview?.status === "ready" && <IssuedDebtSection block={actGate.issued} changedMessage={actGate.changedMessage} unreadable={actGate.unreadable} studentKnown />}
         {actPreview?.status === "failed" && (actPreview.closed
           ? <PeriodClosedNotice purpose="pause" info={actPreview.closed} onReopened={() => setActNonce((value) => value + 1)} />
           : actPreview.needsRight ? <IssuedRefusal message={actPreview.message} verbatim />
@@ -452,7 +452,7 @@ export function PauseDialog({
               {calcTail.map((line) => <p key={line} className="text-xs text-slate-700">{line}</p>)}
               <OtherGroupsRows answer={calc} testId="pause-other-groups" />
             </PauseMoneyBox>
-            <IssuedDebtSection block={formGate.issued} changedMessage={formGate.changedMessage} unreadable={formGate.unreadable} />
+            <IssuedDebtSection block={formGate.issued} changedMessage={formGate.changedMessage} unreadable={formGate.unreadable} studentKnown />
             {warnings.length > 0 && (
               <div className="space-y-2" data-testid="pause-warnings">
                 {warnings.map((line) => (

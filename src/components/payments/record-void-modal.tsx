@@ -25,6 +25,8 @@ export interface VoidTarget {
   title: string;
   /** «Иванов · 21.10.2026 · 40 000 сум» */
   description: string;
+  /** S-Z 2: the description names the student - the block of the debt does not repeat the name. */
+  studentNamed?: boolean;
   /** Under the reason: what happens to the money (one paragraph each). */
   explain?: ReactNode | ReactNode[];
   /** Label of the red button: «Отменить прощение». */
@@ -99,7 +101,7 @@ export function RecordVoidModal({ target, onClose }: { target: VoidTarget | null
         <ReasonField id="record-void-reason" value={reason} onChange={(next) => { setReason(next); setError(null); }} required error={reasonFieldError(reason, touched)} onBlur={() => setTouched(reason.length > 0)} autoFocus maxLength={REASON_MAX} />
         {explain.map((text, index) => <p key={index} className="text-xs text-slate-600">{text}</p>)}
         {target?.preview && voided === null && <MoneyEffectsBlock preview={preview} onRetry={retry} serverText className="mt-1" />}
-        {voided === null && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />}
+        {voided === null && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} studentKnown={target?.studentNamed === true} />}
         {voided !== null && <Notice variant="info" compact testId="already-voided">{voided}</Notice>}
         {change && (
           <BalanceChangedNotice

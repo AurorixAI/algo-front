@@ -150,6 +150,7 @@ for (const width of WIDTHS) {
     await fillPause(run.page);
     await run.page.waitForSelector('[data-testid="issued-debt"]');
     assert.equal(await shownTitle(run.page), plain(BLOCK_177.title));
+    assert.equal(await run.page.locator('[data-testid="issued-debt-student"]').count(), 0, "S-Z 2: the header «Пауза ученика» names the student - the block does not say the name again");
     assert.equal(plain(await run.page.textContent('[data-testid="pause-submit"]')), "Поставить на паузу и подтвердить долг");
     assert.doesNotMatch(await dialogText(run.page), /Сначала отмените возврат/);
     await run.page.locator('[data-testid="pause-submit"]').click();
@@ -227,6 +228,8 @@ for (const width of WIDTHS) {
     const run = await openMakeup(makeupServer({ probe: () => ({ json: { ...SAVED().json, issued: BLOCK_89_LONG } }), save: () => SAVED(BLOCK_89_LONG) }), { width });
     await run.page.waitForSelector('[data-testid="issued-debt"]');
     assert.equal(await shownTitle(run.page), plain(BLOCK_89_LONG.title));
+    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-student"]')), plain(S.LONG[0]), "S-Z 2: the make-up window names no student in its header - the block names him, a long name wraps by words");
+    assert.equal(await run.page.evaluate(() => { const b = document.querySelector('[data-testid="issued-debt"]'); const kids = [...b.children].map((el) => el.getAttribute("data-testid")); return kids.indexOf("issued-debt-student") === kids.indexOf("issued-debt-title") + 1; }), true, "the name is the first line under the title");
     assert.equal(plain(await saveButton(run.page).textContent()), "Добавить и подтвердить долг");
     assert.equal(occCalls(run, true).length >= 1 && occCalls(run, false).length === 0, true, "the probe came first, nothing was written");
     assert.equal(occCalls(run, true)[0].body.purpose, "makeup");

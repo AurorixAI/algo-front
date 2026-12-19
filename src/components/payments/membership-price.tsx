@@ -451,7 +451,7 @@ export function AssignOverrideDialog({
         <ReasonField id="membership-price-reason" value={reason} onChange={(text) => { setError(null); setReason(text); }} />
         {past && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">{past}</p>}
         {!blocked && <OverrideImpactBlock impact={whatIf.impact} blocked={whatIf.blocked} checking={whatIf.checking} noRight={whatIf.noRight} />}
-        {!whatIf.checking && !whatIf.blocked && !blocked && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />}
+        {!whatIf.checking && !whatIf.blocked && !blocked && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} studentKnown />}
         {blocked && <PriceBlockedBanner error={blocked} />}
         {offerNow && <CorrectionSwitch on={correcting} onChange={(next) => { setCorrecting(next); setBlocked(null); setError(null); setConfirmedKey(null); }} />}
         {unusualText !== null && !blocked && !whatIf.blocked && <UnusualPriceConfirm text={unusualText} checked={confirmed} onChange={(next) => setConfirmedKey(next ? askKey : null)} />}
@@ -548,7 +548,7 @@ export function ReturnPriceDialog({
         </div>
         {past && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">{past}</p>}
         {!blocked && <OverrideImpactBlock impact={whatIf.impact} blocked={whatIf.blocked} checking={whatIf.checking} noRight={whatIf.noRight} />}
-        {!whatIf.checking && !whatIf.blocked && !blocked && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />}
+        {!whatIf.checking && !whatIf.blocked && !blocked && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} studentKnown />}
         {blocked && <PriceBlockedBanner error={blocked} />}
         {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
       </form>
@@ -622,7 +622,7 @@ export function CancelScheduledDialog({
         {check.calm && <p className="text-sm text-slate-600" data-testid="membership-price-cancel-calm">Ученик продолжит платить так же, как сейчас. Отмена останется в истории.</p>}
         {check.needsRight !== null ? <IssuedRefusal message={check.needsRight} /> : check.refusedWords !== null ? <p role="alert" data-testid="membership-price-cancel-refused" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{check.refusedWords}</p> : <>
           <MoneyEffectsBlock preview={check.preview} onRetry={check.retry} failedText={PROBE_FAILED_TEXT} bare />
-          <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />
+          <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} studentKnown />
         </>}
         {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}
       </div>

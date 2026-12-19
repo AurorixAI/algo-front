@@ -60,7 +60,7 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
       root.render(<div className="mx-auto max-w-[960px] p-4"><GroupScheduleOverview groupId="g1" groupName="7-А Алгебра" viewerRole="owner" teacherAssigned /></div>);
       break;
     case "issuedBlock":
-      root.render(<div className="mx-auto max-w-[520px] p-4">{issuedOf(props.block) ? <IssuedDebtBlock block={issuedOf(props.block)!} /> : null}</div>);
+      root.render(<div className="mx-auto max-w-[520px] p-4">{issuedOf(props.block) ? <IssuedDebtBlock block={issuedOf(props.block)!} studentKnown={props.studentKnown === true} /> : null}</div>);
       break;
     default:
       break;

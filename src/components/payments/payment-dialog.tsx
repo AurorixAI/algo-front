@@ -410,7 +410,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
             <RecalcNote lines={latest?.recalc} />
             {replace.draft !== null && <MoneyEffectsBlock preview={replace.preview} onRetry={replace.retry} serverText bare className="mt-2" />}
           </section>}
-          {!replace.refused && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />}
+          {!replace.refused && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} studentKnown />}
 
           {/* 3. Method (its own full-width row: all five on one line; on a phone 3 + 2 of equal width) and, on the next row, the date */}
           <div>
