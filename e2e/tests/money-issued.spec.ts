@@ -94,8 +94,8 @@ test("9b. the payment is CANCELLED after the money was handed back: the window s
   await expect(async () => {
     if (!(await cancelItem.isVisible())) await statementRowMenu(row).click();
     await expect(cancelItem).toBeVisible({ timeout: 1500 });
+    await cancelItem.click({ timeout: 3000 }); // the click is inside the retry: a re-render that detaches the menu opens it again
   }).toPass({ timeout: 20_000 });
-  await cancelItem.click();
   const dialog = page.getByRole("dialog", { name: "Отменить оплату?" });
   await dialog.getByLabel(/^Причина/).fill("Внесена по ошибке");
   await expect(dialog.getByText(words(`Появится долг ${groupedMoney(B)} сум: деньги уже возвращены (возврат ${dm(today)}). Сейчас — 0, с ${dm(addDays(l1, 1))}, когда кончится пауза, — ${groupedMoney(B)} сум`))).toBeVisible({ timeout: 20_000 });

@@ -188,7 +188,7 @@ test("4a. two tabs of one file: the second tab answers «Новый ученик
 
   // 80.2: nothing is left to add (0 / 1 / 2) - the second tab has «Закрыть» and no «Подтвердить импорт»; it closes without a question, nothing new is written, still no double
   await expect(d2.getByRole("button", { name: "Подтвердить импорт" })).toHaveCount(0);
-  await d2.getByRole("button", { name: "Закрыть", exact: true }).click();
+  await d2.getByRole("button", { name: "Закрыть", exact: true }).filter({ hasText: "Закрыть" }).click();
   await expect(d2).toHaveCount(0);
   expect((await allStudents(org)).length).toBe(3);
   expect(namesOf(await membersOf(org, b.id))).toEqual(["Каримов Азиз"]);
