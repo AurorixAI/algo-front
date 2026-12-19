@@ -1441,7 +1441,7 @@ export function GroupAttendanceJournal({
     if (!effectsAllowConfirm(impact)) return;      // the confirmation waits for the answer about money
     const error = validateCorrectionReason(correctionDialog.reason);
     if (error) {
-      setCorrectionDialog({ ...correctionDialog, error, closed: null });
+      setCorrectionDialog((prev) => (prev ? { ...prev, error, closed: null } : prev));
       return;
     }
     setCorrectionSaving(true);
@@ -1490,11 +1490,10 @@ export function GroupAttendanceJournal({
         setCorrectionDialog(null);
         return;
       }
-      setCorrectionDialog({
-        ...correctionDialog,
-        error: failureLine(failure),
-        closed: periodClosedOf(err),
-      });
+      // the refusal comes after the answer of the server: a reason added meanwhile stays
+      const line = failureLine(failure);
+      const closed = periodClosedOf(err);
+      setCorrectionDialog((prev) => (prev ? { ...prev, error: line, closed } : prev));
     } finally {
       setCorrectionSaving(false);
     }
@@ -2360,7 +2359,7 @@ export function GroupAttendanceJournal({
               {correctionDialog.closed && (
                 <PeriodClosedNotice
                   info={correctionDialog.closed}
-                  onReopened={() => { setCorrectionDialog({ ...correctionDialog, error: null, closed: null }); retryImpact(); }}
+                  onReopened={() => { setCorrectionDialog((prev) => (prev ? { ...prev, error: null, closed: null } : prev)); retryImpact(); }}
                 />
               )}
             </div>
