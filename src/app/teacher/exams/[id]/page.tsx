@@ -210,6 +210,8 @@ function formatBoundLessonLabel(
 }
 
 /** §88: the one line of the mode «заменяющий» under the title. */
+/** §89 п.2: a substitute at a PRINTED exam: the blanks, the copy and the start are the teacher's of the group (the server refuses them), one line stands in place of the actions. */
+const SUBSTITUTE_PRINT_NOTE = "Бланки и запуск печатного экзамена — у преподавателя группы.";
 const SUBSTITUTE_EXAM_NOTE = "Вы проводите этот экзамен на замене. Задания и результаты видит преподаватель группы.";
 
 function safeTeacherReturnPath(value: string | null): string | null {
@@ -236,6 +238,8 @@ export default function ExamHubPage() {
   const [exam, setExam] = useState<ExamDetail | null>(null);
   /** §88: the mode «заменяющий» - the draft was refused (403) but `GET /exams/:id` answered: the substitute teacher RUNS the exam (the lobby, the start, the finish, the removal of a student, the cancel) and sees nothing else of it. */
   const [substitute, setSubstitute] = useState(false);
+  /** §89 п.7: the poll of a substitute got 403 (the substitution was taken away): the poll stops, the page says the server's words and leads to the library. */
+  const [substituteLost, setSubstituteLost] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);                         // 404: say so once and why; other failures keep their own text
@@ -438,6 +442,11 @@ export default function ExamHubPage() {
           // Экзамен печатный, а страница считала его онлайн-экзаменом: переключаем
           // интерфейс на печатный режим (кнопки лобби/запуска онлайн-сессий уходят).
           setExam((prev) => (prev && prev.delivery_mode !== "print" ? { ...prev, delivery_mode: "print" } : prev));
+          return;
+        }
+        if (substitute && (err as { status?: number } | null)?.status === 403) {
+          stopped = true;
+          setSubstituteLost((err as { message?: string }).message || "Нет доступа к этому экзамену");
           return;
         }
         outcome = isTransientApiError(err) ? "transient" : "error";
@@ -675,6 +684,8 @@ export default function ExamHubPage() {
       setShowDeliveryCancellation(false);
       setShowDeliveryDecisionModal(false);
       setDeliveryCancellationReason("");
+      // §89 п.3: after the cancel the exam is a draft again - a substitute has no page for it (no draft, no assign): back to the library with the notice
+      if (substitute) { router.push("/teacher/exams?notice=delivery-cancelled"); return; }
       setActiveTab("lobby");
     } catch (err: any) {
       setDeliveryCancellationError(err.message || "Не удалось отменить проведение экзамена");
@@ -878,6 +889,21 @@ export default function ExamHubPage() {
           <RefreshCw className="w-8 h-8 text-primary-500 animate-spin" />
           <p className="text-sm font-semibold text-slate-500">Загрузка экзамена...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (substituteLost !== null) {
+    return (
+      <div className="p-8 max-w-4xl mx-auto">
+        <GlassCard className="p-8 text-center space-y-4" data-testid="exam-substitute-lost">
+          <AlertTriangle className="w-10 h-10 text-amber-500 mx-auto" />
+          <h2 className="text-xl font-bold text-slate-900">Не удалось открыть экзамен</h2>
+          <p className="text-slate-500">{substituteLost}</p>
+          <Link href="/teacher/exams" className="inline-block pt-2">
+            <Button variant="secondary" icon={<ArrowLeft className="w-4 h-4" />}>В библиотеку экзаменов</Button>
+          </Link>
+        </GlassCard>
       </div>
     );
   }
@@ -1211,7 +1237,7 @@ export default function ExamHubPage() {
         </div>
       </motion.div>
 
-      {isPastUnstartedDelivery && (
+      {isPastUnstartedDelivery && !(substitute && isPrintDelivery) && (
         <section className="overflow-hidden rounded-3xl border border-amber-200 bg-amber-50/70 p-5 shadow-card">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex min-w-0 flex-1 gap-3.5">
@@ -1250,6 +1276,7 @@ export default function ExamHubPage() {
       )}
 
       {/* ─── Centered Navigation Tabs Bar (Outside Header Card) ─── */}
+      {!substitute && (      // §89 п.8: a substitute has the one tab (the lobby): a lone tab is not drawn
       <div className="flex items-center justify-center">
         <div className="flex items-center gap-1.5 sm:gap-2 bg-slate-100/90 rounded-2xl p-1.5 border border-slate-200/60 shadow-card overflow-x-auto max-w-full">
           <button
@@ -1306,6 +1333,7 @@ export default function ExamHubPage() {
           )}
         </div>
       </div>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════════════════ */}
       {/* TAB 1: KAHOOT-STYLE LIVE LOBBY & CLASSROOM SCREEN */}
@@ -1322,6 +1350,7 @@ export default function ExamHubPage() {
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-violet-700">Печатный комплект</p>
+                    {(!substitute || exam.status === "active" || exam.status === "closed") && (
                     <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-950">
                       {exam.status === "print_ready"
                         ? "Бланки и ключ готовы к занятию"
@@ -1333,13 +1362,19 @@ export default function ExamHubPage() {
                         ? "Печатный комплект аннулирован"
                         : "Сначала подготовьте комплект для конкретного занятия"}
                     </h2>
+                    )}
+                    {!substitute && (
                     <p className="mt-2 text-sm leading-relaxed text-slate-600">
                       Закрытые задания выводятся с вариантами и единым листом ответов для отметок. Для открытых заданий в бланке фиксируются отдельные поля ответа и место для решения.
                     </p>
+                    )}
+                    {substitute && exam.status !== "active" && exam.status !== "closed" && (
+                      <p data-testid="exam-substitute-print-note" className="mt-2 text-sm leading-relaxed text-slate-600">{SUBSTITUTE_PRINT_NOTE}</p>
+                    )}
                   </div>
                 </div>
 
-                {hasUsablePrintPackage ? (
+                {substitute ? null : hasUsablePrintPackage ? (
                   <div className="flex flex-wrap gap-2.5 shrink-0">
                     <Button
                       variant="primary"
@@ -1383,7 +1418,7 @@ export default function ExamHubPage() {
 
                 {/* the actions of the printed exam, by status: one main action and «⋯» (the header has none) */}
                 <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                  {exam.status === "print_ready" && !isPastUnstartedDelivery && (
+                  {exam.status === "print_ready" && !isPastUnstartedDelivery && !substitute && (
                     <Button
                       variant="primary"
                       size="md"
@@ -1411,7 +1446,7 @@ export default function ExamHubPage() {
                 </div>
               </div>
 
-              {hasUsablePrintPackage && exam.print_package?.snapshot_sha256 && (
+              {!substitute && hasUsablePrintPackage && exam.print_package?.snapshot_sha256 && (
                 <div className="relative mt-6 border-t border-violet-200/70 pt-4 flex items-center gap-2 text-xs text-slate-500">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   Содержимое зафиксировано в версии {exam.print_package.version}; изменения исходных заданий на комплект не влияют.
@@ -1555,7 +1590,7 @@ export default function ExamHubPage() {
                 </Button>
               )}
 
-              {exam.group_id && (exam.status === "draft" || exam.status === "variants_ready") && (
+              {!substitute && exam.group_id && (exam.status === "draft" || exam.status === "variants_ready") && (
                 <Button
                   variant="primary"
                   size="md"

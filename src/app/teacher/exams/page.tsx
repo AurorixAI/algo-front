@@ -595,6 +595,14 @@ export default function TeacherExamsPage() {
     setSearchQuery((current) => current === nextQuery ? current : nextQuery);
   }, [searchParams]);
 
+  // §89 п.3: a substitute who cancelled the run of the exam comes back here with the notice in the address; it is said once and the address is cleaned
+  useEffect(() => {
+    if (searchParams.get("notice") !== "delivery-cancelled") return;
+    showToast("Проведение отменено", "success");
+    router.replace(libraryHref(parseStatusTab(searchParams.get("status")), searchParams.get("q") || ""), { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
   const updateLibraryState = (nextStatus: StatusTab, nextQuery: string) => {
     setStatusTab(nextStatus);
     setSearchQuery(nextQuery);

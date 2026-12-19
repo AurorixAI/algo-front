@@ -66,7 +66,8 @@ for (const width of [1280, 375]) {
     assert.deepEqual(forbiddenAsked(calls), [], "nothing the server refuses him is asked");
     assert.equal(await page.getByRole("button", { name: /Задания и Варианты/ }).count(), 0, "no tab «Задания»");
     assert.equal(await page.getByRole("button", { name: /Результаты и Аналитика/ }).count(), 0, "no tab «Аналитика»");
-    assert.equal(await page.getByRole("button", { name: /Лобби/ }).count(), 1, "the lobby is the page");
+    assert.equal(await page.getByRole("button", { name: /Лобби \/ Live/ }).count(), 0, "spec 89 п.8: the lone tab «Лобби / Live Комната» is not drawn - the lobby IS the page (its content is checked below)");
+    assert.equal(await page.getByRole("button", { name: "Начать экзамен" }).count(), 1, "the lobby is the page: its main action stands");
     assert.ok(body.includes("K7M2QX") || (await page.getByRole("button", { name: "Скопировать ссылку для учеников" }).count()) === 1, "the code / the link of the entry is there");
     assert.equal(await page.getByRole("button", { name: "Начать экзамен" }).count(), 1, "the start");
     assert.ok(body.includes("Алишер Каримов"), "the students of the lobby");
