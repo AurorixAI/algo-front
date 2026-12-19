@@ -50,13 +50,13 @@ test("2. the answer of the write is cut after the request reached the server: th
 
 /**
  * №3: a SLOW write and the cut on the limit of the line.
- * Hand count BEFORE the run: 10 groups «Много 1»…«Много 10» (100 places each), the centre has 3 cards in «Старая» (Каримов Азиз, Рахимов Санжар, Саидов Тимур); the file has 1000 rows
- * (10 groups x 100): 3 rows are alike to those cards (the person answers them «Новый ученик» by hand), 997 are alike to nobody -> «Нужен ответ» 0 after the answers, «Будет добавлено» 1000.
- *  - the write of 1000 rows takes about 20 s at the server (measured 8.4 s for 450); the answer is held by the test, the clock of the page goes 126 s ahead (the limit of the screen is 125 s,
+ * Hand count BEFORE the run: 5 groups «Много 1»…«Много 5» (100 places each), the centre has 3 cards in «Старая» (Каримов Азиз, Рахимов Санжар, Саидов Тимур); the file has 500 rows (the limit of a file since 19.12)
+ * (5 groups x 100): 3 rows are alike to those cards (the person answers them «Новый ученик» by hand), 497 are alike to nobody -> «Нужен ответ» 0 after the answers, «Будет добавлено» 500.
+ *  - the write of 500 rows takes about 10 s at the server (measured 8.4 s for 450); the answer is held by the test, the clock of the page goes 126 s ahead (the limit of the screen is 125 s,
  *    so it fires): the page gets a cut line while the server is still writing;
  *  - the screen looks at the file again: the server says «идёт запись» -> «Запись ещё идёт. Подождите и проверьте файл ещё раз», the button «Проверить», the list is for reading only
  *    (the radios of the 3 answered rows are disabled), the main button waits;
- *  - after the write ends «Проверить» -> «всё уже записано», «Закрыть»; data: cards 3 -> 1003 (1000 new, each once), every «Много N» has 100 members.
+ *  - after the write ends «Проверить» -> «всё уже записано», «Закрыть»; data: cards 3 -> 503 (500 new, each once), every «Много N» has 100 members.
  */
 test("3. a slow write and a cut on the limit of the line: «Запись ещё идёт… Проверить», the list is read-only → after the end «всё уже записано»", async ({ signIn }) => {
   test.setTimeout(240_000);
@@ -65,13 +65,13 @@ test("3. a slow write and a cut on the limit of the line: «Запись ещё 
   const old = await org.createGroup({ name: "Старая", teacherId: teacher.userId });
   for (const [s, n] of [["Каримов", "Азиз"], ["Рахимов", "Санжар"], ["Саидов", "Тимур"]]) await org.addStudent(old, n, s);
   const groups = [];
-  for (let g = 1; g <= 10; g++) groups.push(await org.createGroup({ name: `Много ${g}`, teacherId: teacher.userId, maxStudents: 100 }));
-  // the three like rows go first (rows 2-4); the other 997 are children of manyKids that are alike to nobody (the three names of the cards are left out)
+  for (let g = 1; g <= 5; g++) groups.push(await org.createGroup({ name: `Много ${g}`, teacherId: teacher.userId, maxStudents: 100 }));
+  // the three like rows go first (rows 2-4); the other 497 are children of manyKids that are alike to nobody (the three names of the cards are left out)
   const likeNames = ["Каримов Азиз", "Рахимов Санжар", "Саидов Тимур"];
-  const fresh = manyKids(1000).filter((k) => !likeNames.includes(`${k.surname} ${k.first}`)).slice(0, 997);
-  const rows = [...likeNames.map((n) => ({ surname: n.split(" ")[0], name: n.split(" ")[1] })), ...fresh.map((k) => ({ surname: k.surname, name: k.first }))].map((r, i) => ({ ...r, group: `Много ${1 + (i % 10)}` }));
-  expect(rows.length).toBe(1000);
-  expect(new Set(rows.map((r) => `${r.surname} ${r.name}`)).size).toBe(1000);
+  const fresh = manyKids(1000).filter((k) => !likeNames.includes(`${k.surname} ${k.first}`)).slice(0, 497);
+  const rows = [...likeNames.map((n) => ({ surname: n.split(" ")[0], name: n.split(" ")[1] })), ...fresh.map((k) => ({ surname: k.surname, name: k.first }))].map((r, i) => ({ ...r, group: `Много ${1 + (i % 5)}` }));
+  expect(rows.length).toBe(500);
+  expect(new Set(rows.map((r) => `${r.surname} ${r.name}`)).size).toBe(500);
   const path = writeImportFile("slow3.xlsx", rows);
 
   const page = await signIn(org.owner);
@@ -81,7 +81,7 @@ test("3. a slow write and a cut on the limit of the line: «Запись ещё 
     if (reached > 0) return route.continue();
     reached += 1;
     writeDone = (async () => {
-      const response = await route.fetch(); // the server writes... (it takes ~20 s)
+      const response = await route.fetch(); // the server writes... (it takes ~10 s)
       await response.body();
     })();
     await writeDone.catch(() => undefined);
@@ -95,7 +95,7 @@ test("3. a slow write and a cut on the limit of the line: «Запись ещё 
     await rowOf(dialog, who).first().getByRole("radio", { name: "Новый ученик" }).click();
     await expect(dialog.getByTestId("import-counting")).toHaveCount(0);
   }
-  await expect.poll(async () => await counters(dialog), { timeout: 30_000 }).toEqual({ "Будет добавлено": 1000, "Уже в группах": 0, "Будет пропущено": 0 });
+  await expect.poll(async () => await counters(dialog), { timeout: 30_000 }).toEqual({ "Будет добавлено": 500, "Уже в группах": 0, "Будет пропущено": 0 });
   await shot(page, "import-3", "before-write");
   await dialog.getByRole("button", { name: "Подтвердить импорт" }).click();
   await expect(dialog.getByRole("button", { name: "Записываем…" })).toBeVisible();
@@ -117,7 +117,7 @@ test("3. a slow write and a cut on the limit of the line: «Запись ещё 
   await expect(dialog.getByRole("button", { name: "Закрыть — файл записан" })).toBeVisible();
   await shot(page, "import-3", "all-written");
 
-  expect((await allStudents(org)).length).toBe(1003);
+  expect((await allStudents(org)).length).toBe(503);
   for (const g of groups) expect((await membersOf(org, g.id)).length).toBe(100);
 });
 
