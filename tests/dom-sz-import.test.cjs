@@ -75,3 +75,48 @@ for (const width of [1280, 375]) {
     assert.equal(text(await page.locator('[data-testid="import-changed"]').innerText()), `${words} Ответ в строке 3 снят — проверьте его.`);
   });
 }
+
+// ── S-Z 4: the same warning of many groups
+const NO_PRICE_TAIL = "у группы нет цены — оплата не считается, пока цена не задана";
+const noPrice = (name) => ({ code: "GROUP_NO_PRICE", field: "Название", level: "warning", message: `${name}: ${NO_PRICE_TAIL}`, row: 0, sheet: "Группы" });
+const withWarnings = (issues) => { const s = Q.load("preview_s1_repeat"); s.issues = issues; return s; };
+const warningLines = (page) => page.evaluate(() => [...document.querySelectorAll('[data-testid="import-warnings"] li')].filter((li) => !li.closest("details")).map((li) => { const own = li.cloneNode(true); own.querySelectorAll("details").forEach((d) => d.remove()); return own.textContent.replace(/\s+/g, " ").trim(); }));
+
+for (const width of [1280, 375]) {
+  test(`(${width}) S-Z 4: ten groups without a price are ONE line «У 10 групп нет цены — …» with the names folded (natural order 1, 2, 10); the long names wrap`, async () => {
+    const order = [10, 2, 9, 1, 3, 8, 4, 7, 5, 6];
+    const names = order.map((n) => `Много ${n}`);
+    names[0] = "Очень длинное название группы подготовки к олимпиадам по математике и информатике Много 10";
+    const { page } = await open(Q.server(withWarnings(names.map(noPrice))), { width });
+    await page.waitForSelector('[data-testid="import-warnings"]');
+    assert.deepEqual(await warningLines(page), ["У 10 групп нет цены — оплата не считается, пока цена не задана"], "one line, the words of the server's tail");
+    const fold = page.locator('[data-testid="import-warnings"] details');
+    assert.equal(await fold.count(), 1, "the names are folded in the common Disclosure");
+    assert.equal(await fold.evaluate((el) => el.open), false, "closed by default");
+    await shot(page, "3-before-write-folded", width);
+    await fold.locator("summary").click();
+    const listed = (await fold.locator("li").allInnerTexts()).map(text);
+    assert.deepEqual(listed, ["Много 1", "Много 2", "Много 3", "Много 4", "Много 5", "Много 6", "Много 7", "Много 8", "Много 9", "Очень длинное название группы подготовки к олимпиадам по математике и информатике Много 10"], "natural order: 1, 2, ..., 9, then the long «… 10» by its name");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no horizontal scroll");
+    await shot(page, "3-before-write-open", width);
+  });
+
+  test(`(${width}) S-Z 4 (the pairs): one group - the line as it was; two groups - «У 2 групп»; 21 - «У 21 группы»; a name that cannot be read - the old line`, async () => {
+    let run = await open(Q.server(withWarnings([noPrice("7-Б")])), { width });
+    assert.deepEqual(await warningLines(run.page), [`7-Б: ${NO_PRICE_TAIL}`], "one group: as it is");
+    assert.equal(await run.page.locator('[data-testid="import-warnings"] details').count(), 0);
+    await run.page.close();
+    run = await open(Q.server(withWarnings([noPrice("7-Б"), noPrice("8-В")])), { width });
+    assert.deepEqual(await warningLines(run.page), ["У 2 групп нет цены — оплата не считается, пока цена не задана"]);
+    await run.page.close();
+    run = await open(Q.server(withWarnings(Array.from({ length: 21 }, (_, i) => noPrice(`Г${i + 1}`)))), { width });
+    assert.deepEqual(await warningLines(run.page), ["У 21 группы нет цены — оплата не считается, пока цена не задана"]);
+    await run.page.close();
+    const odd = { ...noPrice("x"), message: "Цена группы не задана" };
+    run = await open(Q.server(withWarnings([noPrice("7-Б"), odd, noPrice("8-В")])), { width });
+    assert.deepEqual(await warningLines(run.page), ["У 2 групп нет цены — оплата не считается, пока цена не задана", "Цена группы не задана"], "the line whose name is not read stays as it came, nothing is invented; the two that are read are one");
+    await run.page.close();
+    run = await open(Q.server(withWarnings([odd, noPrice("7-Б")])), { width });
+    assert.deepEqual(await warningLines(run.page), ["Цена группы не задана", `7-Б: ${NO_PRICE_TAIL}`], "one readable group and one that is not: both as they came");
+  });
+}

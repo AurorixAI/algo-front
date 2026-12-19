@@ -121,7 +121,7 @@ export function importReasonGroups(skipped: ImportSkipped[] | undefined): Import
 }
 
 /** One line of the notice of warnings: the text and the rows of the file it is about (empty for a warning of a group or of the file: row 0). */
-export interface ImportWarningLine { text: string; rows: number[] }
+export interface ImportWarningLine { text: string; rows: number[]; /** S-Z 4: the names of the groups of ONE folded line «У N групп нет цены — …» (natural order); absent for any other line. */ names?: string[] }
 
 /** How many rows a folded line names before «и ещё N» (a file of 300 rows with the same warning is one short line, not a wall). */
 export const IMPORT_WARNING_ROWS_SHOWN = 10;
@@ -133,7 +133,18 @@ export const IMPORT_WARNING_ROWS_SHOWN = 10;
 export function importWarningLines(issues: ImportIssueB[]): ImportWarningLine[] {
   const lines: ImportWarningLine[] = [];
   const byText = new Map<string, ImportWarningLine>();
+  const noPrice = new Map<string, { names: Set<string>; line: ImportWarningLine }>();
   for (const issue of issues) {
+    // S-Z 4: «{группа}: у группы нет цены — …» of many groups is ONE line with the names inside (the tail is the server's words); a message that cannot be read stays a line of its own
+    const lost = issue.row <= 0 && issue.code === GROUP_NO_PRICE_CODE ? noPriceParts(issue.message) : null;
+    if (lost) {
+      const known = noPrice.get(lost.tail);
+      if (known) { known.names.add(lost.name); continue; }
+      const line: ImportWarningLine = { text: issue.message, rows: [] };
+      noPrice.set(lost.tail, { names: new Set([lost.name]), line });
+      lines.push(line);
+      continue;
+    }
     if (issue.row <= 0) { lines.push({ text: issue.message, rows: [] }); continue; }
     const found = byText.get(issue.message);
     if (found) { if (!found.rows.includes(issue.row)) found.rows.push(issue.row); continue; }
@@ -141,7 +152,21 @@ export function importWarningLines(issues: ImportIssueB[]): ImportWarningLine[] 
     byText.set(issue.message, line);
     lines.push(line);
   }
+  for (const [tail, { names, line }] of noPrice) {
+    if (names.size < 2) continue;
+    line.names = [...names].sort((a, b) => a.localeCompare(b, "ru", { numeric: true }));
+    line.text = `У ${names.size} ${names.size % 10 === 1 && names.size % 100 !== 11 ? "группы" : "групп"} нет цены — ${tail}`;
+  }
   return lines;
+}
+
+const GROUP_NO_PRICE_CODE = "GROUP_NO_PRICE";
+/** The ONE place where the front reads a message of the server: the server sends the group only inside the sentence («{группа}: у группы нет цены — …», no field of its own); a message of another shape is not read (null). */
+const NO_PRICE_MARKER = ": у группы нет цены — ";
+function noPriceParts(message: string): { name: string; tail: string } | null {
+  const at = message.indexOf(NO_PRICE_MARKER);
+  const tail = at > 0 ? message.slice(at + NO_PRICE_MARKER.length).trim() : "";
+  return tail ? { name: message.slice(0, at).trim(), tail } : null;
 }
 
 /** The words of one line of warnings. */

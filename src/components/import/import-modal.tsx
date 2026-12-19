@@ -13,6 +13,7 @@ import type { ImportSkipped } from "@/lib/ops-b-types";
 import { pluralRu } from "@/lib/plural";
 import { Modal } from "@/components/ui/modal";
 import { Notice } from "@/components/ui/notice";
+import { Disclosure } from "@/components/ui/disclosure";
 import { saveBlobAs } from "@/lib/download";
 import {
   QUESTIONS_PENDING, applyAction, buildDecisions, fileIssues, isNothingWrittenRefusal, leftRows, putAnswer, questionsRefusal, removeRows, removedWords, rowsLimitWords, seenAnswers, staleRows, undoAction,
@@ -757,7 +758,12 @@ function Warnings({ warnings }: { warnings: ImportPreviewResult["issues"] }) {
   return (
     <Notice variant="warning" testId="import-warnings" role="status">
       <ul className="space-y-1.5">
-        {shown.map((line, index) => <li key={index} className="[overflow-wrap:anywhere]">{importWarningText(line)}</li>)}
+        {shown.map((line, index) => (
+          <li key={index} className="[overflow-wrap:anywhere]">
+            {importWarningText(line)}
+            {line.names && <Disclosure label="Группы" testId="import-warning-groups"><ul className="space-y-0.5">{line.names.map((name) => <li key={name} className="[overflow-wrap:anywhere]">{name}</li>)}</ul></Disclosure>}
+          </li>
+        ))}
       </ul>
       {rest > 0 && (
         <Button type="button" variant="ghost" size="sm" className="-ml-3 mt-1" aria-expanded={false} onClick={() => setAll(true)}>ещё {rest}</Button>
