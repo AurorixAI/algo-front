@@ -18,7 +18,7 @@ async function launch() { return chromium.launch({ env: browserEnv() }); }
  * The day of the page: pass `today` (ISO day) - the page then stands at noon of that day.  A page without `today` lives in the world day of the tests with a RUNNING shifted clock;
  * a test that needs its own day passes `today` and does not put `page.clock` over a page without it.
  *
- * `answer(request)` -> `{ status?, json? }` for a request of the API; every request is written to `calls` as `{ method, path, query, headers, body }` (`path` without `/api/v1`).
+ * `answer(request)` -> `{ status?, json?, raw? }` (`raw`: the body as it is, e.g. `"null"`, the answer of a server that has no record) for a request of the API; every request is written to `calls` as `{ method, path, query, headers, body }` (`path` without `/api/v1`).
  * `initScript` (a function or a string) is run in the page before any script of it. Anything not answered is a 404 - the test sees it in `calls`.
  */
 async function openPage(browser, entry, answer = () => null, { width = 1280, height = 900, initScript = null, today = null } = {}) {
@@ -52,7 +52,7 @@ async function openPage(browser, entry, answer = () => null, { width = 1280, hei
     // DOM_ANSWER_DELAY_MS=400: every answer of the stand comes late, to show that a test waits for the consequence of the answer; 0 (off) by default
     if (Number(process.env.DOM_ANSWER_DELAY_MS) > 0) await new Promise((resolve) => setTimeout(resolve, Number(process.env.DOM_ANSWER_DELAY_MS)));
     if (result.abort) return route.abort("connectionreset");   // no answer at all: the line was cut
-    return route.fulfill({ status: result.status ?? 200, contentType: "application/json", headers: { "access-control-allow-origin": ORIGIN, "access-control-allow-credentials": "true", "access-control-expose-headers": "Retry-After", ...(result.headers ?? {}) }, body: JSON.stringify(result.json ?? {}) });
+    return route.fulfill({ status: result.status ?? 200, contentType: "application/json", headers: { "access-control-allow-origin": ORIGIN, "access-control-allow-credentials": "true", "access-control-expose-headers": "Retry-After", ...(result.headers ?? {}) }, body: result.raw ?? JSON.stringify(result.json ?? {}) });
   });
   await page.goto(`${ORIGIN}/__dom`);
   await page.addScriptTag({ content: scriptOf(entry) });

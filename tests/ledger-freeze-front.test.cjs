@@ -8,6 +8,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { start, plain, conflict, root } = require("./helpers/money1-v.cjs");
 const { openPage } = require("./helpers/dom-page.cjs");
+const { reasonRefusal } = require("./helpers/opening-server.cjs");
 const { layoutProbe } = require("./helpers/layout-probe.cjs");
 const F = require("./helpers/money2-fixture.cjs");
 
@@ -345,14 +346,18 @@ test("Б1 остаток на начало: the block of the dry run, «Сохр
   const outcomes = [fresh("ISSUED_DEBTS_REQUIRED", issued({ total: 60000, tag: "y" }), REQUIRED_TEXT)];
   const server = (dryRight = true) => (request) => {
     if (request.method === "PUT" && request.path === "/auth/org/memberships/m1/opening-balance") {
-      if (isDry(request)) return dryRight ? { json: openingSaved({ dry_run: true, issued: issued() }) } : FORBIDDEN;
+      if (isDry(request) && !dryRight) return FORBIDDEN;
+      const refused = reasonRefusal(request);
+      if (refused) return refused;
+      if (isDry(request)) return { json: openingSaved({ dry_run: true, issued: issued() }) };
       return outcomes.shift() ?? { json: openingSaved({ row: undefined }) };
     }
     return null;
   };
-  const run = await mount("money-v.entry.tsx", "opening", server(), { props: {} });
+  const run = await mount("money-v.entry.tsx", "opening", server(), { props: { hasPayments: true } });   // a student with payments: the server asks for a reason (the field is there from the start)
   await run.page.waitForSelector("#opening-form");
   await run.page.fill("#opening-paid-until", "20.12.2026");
+  await run.page.fill("#opening-reason", "перенос остатка");
   await run.page.waitForSelector('[data-testid="issued-debt"]');
   assert.match(await label(run.page, '[data-testid="opening-save"]'), /^Сохранить и подтвердить долг$/);
   await run.page.locator('[data-testid="opening-save"]').click();
@@ -364,7 +369,7 @@ test("Б1 остаток на начало: the block of the dry run, «Сохр
   const writes = run.calls.filter((call) => call.method === "PUT" && !isDry(call));
   assert.deepEqual(writes.map((call) => call.body.confirmDebts), [[{ membershipId: "m1", debt: 40000 }], [{ membershipId: "m1y", debt: 60000 }]]);
   await run.page.close();
-  const denied = await mount("money-v.entry.tsx", "opening", server(false), { user: ADMIN_NO_RIGHT, props: {} });
+  const denied = await mount("money-v.entry.tsx", "opening", server(false), { user: ADMIN_NO_RIGHT, props: { hasPayments: true } });
   await denied.page.waitForSelector("#opening-form");
   await denied.page.fill("#opening-paid-until", "20.12.2026");
   await denied.page.waitForSelector('[data-testid="issued-refusal"]');

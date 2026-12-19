@@ -86,6 +86,7 @@ export function MembershipRowActions({ row, studentName, periodMode, archived = 
         studentName={studentName}
         groupName={row.group_name}
         opening={row.opening ?? null}
+        hasPayments={Boolean(row.last_payment)}
         enrolDate={joinedAt}
         accountingStart={accountingStart}
         onClose={close}

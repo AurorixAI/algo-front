@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const ts = require("typescript");
 const { start, plain, open, root } = require("./helpers/money1-v.cjs");
+const { reasonRefusal } = require("./helpers/opening-server.cjs");
 
 require.extensions[".ts"] = (mod, filename) => {
   mod._compile(ts.transpileModule(fs.readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText, filename);
@@ -21,7 +22,7 @@ const WARNING = { code: "OPENING_OVER_PAYMENTS", message: `У ученика у�
 const row = { membership_id: "m1", student_id: "st1", student_name: "Иванов", group_id: "g1", group_name: "7-А", is_primary: true, is_active: true, status: "ok", debt: 0 };
 const server = (warnings) => (request) => {
   if (request.method === "PUT" && request.path === "/auth/org/memberships/m1/opening-balance") {
-    return { json: { opening: /dry_run/.test(request.query) ? null : { id: "o1" }, impact: { before: {}, after: {} }, dry_run: /dry_run/.test(request.query), row, warnings } };
+    return reasonRefusal(request) ?? { json: { opening: /dry_run/.test(request.query) ? null : { id: "o1" }, impact: { before: {}, after: {} }, dry_run: /dry_run/.test(request.query), row, warnings } };
   }
   return null;
 };
@@ -33,9 +34,10 @@ test("the batch review keeps OPENING_OVER_PAYMENTS in the warnings", () => {
 
 test("single window: the warning and the box; «Сохранить» waits for the tick; without a warning there is no box", async () => {
   {
-    const { page, calls } = await open(browser, "money-v.entry.tsx", "opening", { server: server([WARNING]) });
+    const { page, calls } = await open(browser, "money-v.entry.tsx", "opening", { server: server([WARNING]), props: { hasPayments: true } });   // the row shows payments: the reason is asked from the start (spec 83 п.2)
     await page.waitForSelector("#opening-form");
     await page.fill("#opening-paid-until", "20.12.2026");
+    await page.fill("#opening-reason", "перенос остатка");
     await page.waitForSelector('[data-testid="opening-over-payments"]', { timeout: 5000 });
     assert.match(plain(await page.textContent('[data-testid="opening-over-payments"]')), /У ученика уже есть оплаты на 600 000 сум — покрытие станет до 20\.01\s?Понятно, покрытие изменится/);
     const save = page.locator('[data-testid="opening-save"]');
