@@ -212,7 +212,7 @@ function formatBoundLessonLabel(
 /** §88: the one line of the mode «заменяющий» under the title. */
 /** §89 п.2: a substitute at a PRINTED exam: the blanks, the copy and the start are the teacher's of the group (the server refuses them), one line stands in place of the actions. */
 const SUBSTITUTE_PRINT_NOTE = "Бланки и запуск печатного экзамена — у преподавателя группы.";
-const SUBSTITUTE_EXAM_NOTE = "Вы проводите этот экзамен на замене. Задания и результаты видит преподаватель группы.";
+const SUBSTITUTE_EXAM_NOTE = "Вы проводите этот экзамен на замене. Задания видит преподаватель группы.";
 
 function safeTeacherReturnPath(value: string | null): string | null {
   return value && value.startsWith("/teacher/") && !value.startsWith("//") ? value : null;

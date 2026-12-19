@@ -401,7 +401,7 @@ export function AssignGroupModal({
   const forecastSum = forecastWords?.totalText ? forecastWords : null;
   const idle = !selectedGroupId ? "Выберите группу"
     : noPrice ? "Сумма появится, когда у группы будет цена"
-    : failed ? null      // spec 86 п.7: the words of the failure stand once, beside «Повторить» in the line under the sum
+    : failed || addFailed ? null      // spec 86 п.7: the words of the failure stand once, beside «Повторить» in the line under the sum (ALGO-95 п.7а: also when the failed probe is the one of the consequences, while the sum is still counted)
     : counting || dayReading ? EFFECTS_LOADING_TEXT
     : bar && bar.total === null && payFromIsPast(payFromValue, payDef) ? PAY_FROM_NOTHING_NOW
     : forecastWords && !forecastSum ? <span className="whitespace-nowrap">{forecastWords.caption}</span>
