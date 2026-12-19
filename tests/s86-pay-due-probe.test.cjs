@@ -82,3 +82,26 @@ test("spec 86 п.12: the saved value (nothing typed) asks nothing and the button
   assert.equal(await page.locator('[data-testid="pay-due-failed"]').count(), 0);
   await page.close();
 });
+
+// §88 п.7 (rule of spec 85: only what was seen counted is saved): while the dry run of a typed term is on its way «Сохранить» of the section is shut TOO - from the first frame after the change (before the request even leaves),
+// with the caption `EFFECTS_LOADING_TEXT`; the answer opens it.  Pressing Enter in the field meanwhile writes nothing.
+for (const width of [1280, 375]) {
+  test(`§88 п.7 (${width}): the term is typed, the calculation is not back: «Сохранить» is shut with «Считаем, что изменится…»; the answer opens it and the caption goes`, async () => {
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const { page, puts } = await openSettings(async (r) => { await gate; return okProbe(r); }, width);
+    assert.equal(await saveButton(page).isDisabled(), false, "nothing is changed yet: the button is as it always was");
+    await page.fill("#pay-due-days", "10");
+    // the first frame after the change: no wait for the request
+    assert.equal(await saveButton(page).isDisabled(), true, "the button is shut at once");
+    assert.equal(plain(await page.locator('[data-testid="pay-due-loading"]').innerText()), "Считаем, что изменится…", "the caption of the platform");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(250);
+    assert.equal(puts.filter((p) => !p.dry).length, 0, "nothing is written while it is counted");
+    release();
+    await page.waitForSelector('[data-testid="pay-due-impact"]');
+    assert.equal(await page.locator('[data-testid="pay-due-loading"]').count(), 0, "the caption goes with the answer");
+    assert.equal(await saveButton(page).isDisabled(), false, "the answer opens the button");
+    await page.close();
+  });
+}

@@ -342,7 +342,7 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
       saving={state.saving}
       saved={state.saved}
       saveText={shownIssued ? "Сохранить и подтвердить долг" : undefined}
-      disabledSave={payDueProbe.failed}
+      disabledSave={payDueProbe.failed || payDueProbe.pending}
     >
       <RegimeChangeDialog open={regimeOpen} changes={regimeDiff} body={saveBody} newIsPackage={model === "lessons"} saving={state.saving} error={state.error} errorKind={state.formError ? "form" : "server"} errorCode={state.code} onConfirm={confirmRegime} onNoImpact={saveWithoutWindow} onClose={() => setRegimeOpen(false)} />
       <AccountingStartLine

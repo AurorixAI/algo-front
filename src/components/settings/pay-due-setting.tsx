@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { orgApi } from "@/lib/api";
 import { probeFailureOf, type ProbeFailure } from "@/lib/probe-failure";
-import { EFFECTS_RETRY_LABEL } from "@/lib/money-effects";
+import { EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL } from "@/lib/money-effects";
 import { usePaymentsSummary } from "@/lib/payments-summary";
 import type { PayDueExample, PaymentSettings } from "@/lib/payments";
 import {
@@ -52,7 +52,8 @@ export function usePayDueProbe(form: PaymentSettings, loaded: PaymentSettings) {
     return () => { cancelled = true; clearTimeout(timer); };
   }, [dirty, bodyKey, nonce]);
   const current = dirty && answer && answer.key === bodyKey ? answer : null;
-  return { term, valid, dirty, bodyKey, current, retry, failed: current?.failure != null };
+  // `pending`: a changed term whose dry run has not answered yet (from the first frame after the change) - the page shuts «Сохранить» on it as on a failure (§88 п.7)
+  return { term, valid, dirty, bodyKey, current, retry, failed: current?.failure != null, pending: dirty && current === null };
 }
 
 /**
@@ -148,6 +149,9 @@ export function PayDueSetting({ form, loaded, model, maxDays, onChange, probe }:
           <span>После сохранения: {line}</span>
         </p>
       ))}
+      {probe.pending && (
+        <p role="status" data-testid="pay-due-loading" className="text-sm text-slate-500">{EFFECTS_LOADING_TEXT}</p>
+      )}
       {dirty && current?.failure && (
         <p role="alert" data-testid="pay-due-failed" className="text-sm font-medium text-rose-700">
           {current.failure.message}{current.failure.retry && <> <button type="button" onClick={probe.retry} data-testid="pay-due-retry" className="font-semibold underline">{EFFECTS_RETRY_LABEL}</button></>}

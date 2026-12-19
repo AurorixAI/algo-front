@@ -58,7 +58,9 @@ test("10 sent, 7 typed while the save is on its way: the answer (10) does not br
   // read AT ONCE, without waiting: a locator by the name «Сохранить» would wait out the 3 seconds of a lit «Сохранено» and pass
   const label = (await page.locator("button", { hasText: /^\s*(Сохранить|Сохранено|Сохранение\.\.\.)\s*$/ }).first().textContent()).trim();
   assert.equal(label, "Сохранить", "«Сохранено» is not lit: 7 is not saved");
-  assert.equal(await page.locator("button", { hasText: /^\s*(Сохранить|Сохранено|Сохранение\.\.\.)\s*$/ }).first().isDisabled(), false, "7 is not saved: the button is on");
+  // §88 п.7: 7 is a new term - its calculation is on its way and the button waits for it (shut, with the caption); the answer of the calculation turns the button on
+  await page.waitForSelector('[data-testid="pay-due-loading"]', { state: "detached" });
+  assert.equal(await page.locator("button", { hasText: /^\s*(Сохранить|Сохранено|Сохранение\.\.\.)\s*$/ }).first().isDisabled(), false, "7 is not saved: the button is on (once 7 is counted)");
   assert.deepEqual(puts.filter((p) => !p.dry).at(-1), { dry: false, body: { pay_due_days: 10 } }, "only 10 went");
   await page.close();
 });

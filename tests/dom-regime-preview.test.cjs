@@ -941,10 +941,12 @@ test("п.1 «Пакеты → Общий месяц → Пакеты» and a new
     await page.locator('label:has-text("Пакет уроков") input[name="payments-model"]').check();
     assert.equal(await page.locator('label:has-text("Пакет уроков") input[name="payments-model"]').isChecked(), true);
     await page.locator('[data-testid="pay-due-lessons"]').fill("2");
+    // §88 п.7: the term is saved only after the calculation of IT came (the button is shut until then); that calculation is the dry run of the term alone
+    await page.waitForFunction(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "Сохранить"); return Boolean(b) && !b.disabled && !document.querySelector('[data-testid="pay-due-loading"]'); });
     await save(page);
     await page.waitForTimeout(400);
     assert.equal(await page.locator('[role="dialog"]').count(), 0, "no window: the way does not change by meaning");
-    assert.equal(calls.filter(isDry).length, 0, "nothing was asked for a calculation");
+    assert.deepEqual(calls.filter(isDry).map((c) => Object.keys(c.body).sort()), [["pay_due_lessons"]], "nothing was asked for a calculation of the way: the only dry run is the one of the term");
     assert.equal(putsOf(calls).length, 1, "one saving");
     assert.equal(putsOf(calls)[0].body.pay_due_lessons, 2);
     const { preview_computed_on: _unused, ...sentBody } = putsOf(calls)[0].body;
