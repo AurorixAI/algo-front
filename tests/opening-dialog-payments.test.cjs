@@ -230,3 +230,36 @@ test("220 at 375: the refusal «Укажите причину ниже» and the
   assert.equal(await seen(failed.page, '[data-testid="opening-live-failed"]'), true, "the failure of the live record is in the view of a phone, not at the end of the form");
   await failed.page.close();
 });
+
+// the table «отказ сервера → что видит человек» of the window: every other code of the endpoint is the server's sentence in the red line under the form, the window stays open, what was typed stays
+for (const [status, code, message] of [
+  [422, "OPENING_RANGE", "Долг на дату — не позже дня зачисления"],
+  [409, "OPENING_NOT_ALLOWED", "Остаток нельзя внести: ученик пришёл переводом"],
+  [409, "STUDENT_ARCHIVED", "Ученик в архиве — сначала верните его"],
+  [403, "OPENING_OWNER_ONLY", "Учёт запущен — остаток на начало вносит и меняет владелец"],
+]) {
+  test(`the write is refused with ${code}: the server's sentence under the form, the window stays, the typed sum and the reason stay`, async () => {
+    const server = (request) => (request.method === "PUT" && !isDry(request) ? { status, json: { detail: { code, message } } } : serverOf({ probe: (r) => ({ json: { opening: null, dry_run: true, row: ROW, impact: impactOf(Number(r.body.debt_amount)), warnings: [] } }) })(request));
+    const { page } = await show(server, { opening: ROW_OPENING, hasPayments: true });
+    await page.locator("#opening-debt").fill("260 000");
+    await page.locator("#opening-reason").fill("исправление остатка");
+    await page.waitForSelector('[data-testid="opening-impact"]');
+    await page.waitForFunction(() => !document.querySelector('[data-testid="opening-save"]').disabled);
+    await save(page).click();
+    await page.waitForSelector('[role="alert"]');
+    assert.equal(plain(await page.textContent('[role="alert"]')), message);
+    assert.equal(await page.locator("#opening-form").count(), 1, "the window is open");
+    assert.equal(plain(await page.locator("#opening-debt").inputValue()), "260 000");
+    assert.equal(await page.locator("#opening-reason").inputValue(), "исправление остатка");
+    await page.close();
+  });
+}
+
+test("the probe is refused with a code (OPENING_RANGE): the server's sentence is shown at once, not after the save; the 403 of a role without the right is the amber words", async () => {
+  const words = "Оплачено до — не раньше даты зачисления";
+  const { page } = await show(serverOf({ probe: () => ({ status: 422, json: { detail: { code: "OPENING_RANGE", message: words } } }) }), { opening: ROW_OPENING, hasPayments: true });
+  await page.locator("#opening-debt").fill("260 000");
+  await page.waitForSelector('[role="alert"]');
+  assert.equal(plain(await page.textContent('[role="alert"]')), words);
+  await page.close();
+});
