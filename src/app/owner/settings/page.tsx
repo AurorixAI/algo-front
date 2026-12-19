@@ -153,10 +153,14 @@ function usePaymentSettingsDraft(enabled: boolean) {
       const updated = await orgApi.updatePaymentSettings({ ...changes, ...extra });
       const next = { ...DEFAULT_PAYMENT_SETTINGS, ...updated };
       setLoaded(next);
-      // Only this section's fields are taken from the answer: what the other section has typed stays.
+      // Only this section's fields are taken from the answer: what the other section has typed stays, and so does a field the person changed AFTER pressing the button
+      // (it is still the form's value, not the saved one: «Сохранить» stays on for it; the message says only what went).
       setForm((previous) => {
         const merged: Record<string, unknown> = { ...previous, updated_by: next.updated_by, updated_at: next.updated_at };
-        for (const key of keys) merged[key] = next[key];
+        for (const key of keys) {
+          const typedAfter = JSON.stringify((previous as unknown as Record<string, unknown>)[key]) !== JSON.stringify((form as unknown as Record<string, unknown>)[key]);
+          if (!typedAfter) merged[key] = next[key];
+        }
         return merged as unknown as PaymentSettings;
       });
       flashSaved();
