@@ -83,7 +83,7 @@ test("A2b: the sentence under the field is the server's own words (a case with s
 });
 
 test("A3: «Нет» opens no field and no money; the same PUT with date = expected is asked first (a debt or a refusal would be shown), «Сохранить» writes it, the sentence of the server is handed on", LIMIT, async () => {
-  const run = await open(server({ write: (b) => ({ json: W.probeAnswer({ dryRun: false, date: b.date, savedText: "Записано: до 15.01 группа не занималась" }) }) }));
+  const run = await open(server({ probe: (b) => ({ json: W.probeAnswer({ date: b.date, datesText: null, money: null }) }), write: (b) => ({ json: W.probeAnswer({ dryRun: false, date: b.date, savedText: "Записано: до 15.01 группа не занималась" }) }) }));
   await run.page.locator('[data-testid="lessons-start-no"]').click();
   assert.equal(await run.page.locator("#lessons-start-date").count(), 0);
   await run.page.waitForFunction(() => { const b = document.querySelector('[data-testid="lessons-start-save"]'); return b && !b.disabled; }, null, { timeout: 8000 });
@@ -368,5 +368,16 @@ test("a day that is typed again while the old answer is on screen: the button is
   await run.page.waitForFunction(() => { const b = document.querySelector('[data-testid="lessons-start-save"]'); return b && !b.disabled; }, null, { timeout: 8000 });
   await typeDate(run, "13.01.2027");
   assert.equal(await run.page.locator(SAVE).isDisabled(), true, "no write on the sums of the other day");
+  await run.page.close();
+});
+
+test("п.5.1: «Нет» shows the money block too when the server sends it (the students who pay from the 1st: «сейчас → станет» does not change - a sentence), the button stays open", LIMIT, async () => {
+  const note = "У 3 учеников январь — 431 000, 7 уроков из 13";
+  const run = await open(server({ probe: (b) => ({ json: W.probeAnswer({ date: b.date, datesText: null, money: [{ title: "", rows: [], notes: [note] }] }) }) }));
+  await run.page.locator('[data-testid="lessons-start-no"]').click();
+  await until(run, () => document.querySelector('[data-testid="lessons-start-money"]'));
+  assert.equal(plain(await run.page.locator('[data-testid="lessons-start-note"]').innerText()), note);
+  assert.equal(await run.page.locator("#lessons-start-date").count(), 0, "still no field");
+  assert.equal(await run.page.locator(SAVE).isDisabled(), false);
   await run.page.close();
 });

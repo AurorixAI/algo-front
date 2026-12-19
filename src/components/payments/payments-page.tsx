@@ -43,6 +43,7 @@ import {
 import { pricesBaseOf } from "@/lib/group-price";
 import { DEBTORS_GROUP_NOTE, debtorsHref } from "@/lib/payments-income-v2";
 import { groupHref, studentHref } from "@/lib/ia-links";
+import { LessonsStartOpenLine } from "@/components/groups/lessons-start-line";
 import { useMoneyDenied, usePaymentsSummary } from "@/lib/payments-summary";
 import { DATA_BEFORE_CHANGE_LINE, REFRESH_LIST_LABEL, REFRESH_SUMMARY_LABEL, busyListText, isServerBusy, readWithBusyRepeats } from "@/lib/payments-busy";
 import { ServerBusyNotice } from "./server-busy-notice";
@@ -109,6 +110,7 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
   // no right to money (the profile says so, or the summary was refused): the page asks the server for nothing - no 403 in the console
   const noRight = useMoneyDenied();
   const summaryTabs = usePaymentsSummary((state) => state.tabs);
+  const lessonsStartOpen = usePaymentsSummary((state) => state.lessonsStartOpen);
   const studentsPaused = usePaymentsSummary((state) => state.studentsPaused);
   const debtors = usePaymentsSummary((state) => state.debtors);
   const debtTotal = usePaymentsSummary((state) => state.debtTotal);
@@ -443,6 +445,7 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
               </p>
             )}
           </section>
+          <LessonsStartOpenLine open={lessonsStartOpen} groupsBasePath={groupsBasePath} />
         </>
       )}
 

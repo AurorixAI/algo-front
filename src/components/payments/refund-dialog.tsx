@@ -13,6 +13,7 @@ import { BalanceChangedNotice } from "@/components/money/balance-changed-notice"
 import { DialogError } from "@/components/money/dialog-error";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
 import { ReasonField, reasonFieldError } from "@/components/money/reason-field";
+import { LessonsStartRefundWarning } from "@/components/groups/lessons-start-line";
 import { Modal } from "@/components/ui/modal";
 import { SegmentedControl } from "@/components/ui/radio";
 
@@ -144,6 +145,8 @@ export function RefundDialog({
             Можно вернуть: <span className="font-semibold tabular-nums text-slate-900" data-testid="refund-refundable">{formatMoney(shown)}</span>
           </p>
         )}
+
+        {row && <LessonsStartRefundWarning groupId={row.group_id} />}
 
         {!nothingToAsk && <>
           <div>

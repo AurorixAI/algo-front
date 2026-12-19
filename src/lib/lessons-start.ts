@@ -165,6 +165,19 @@ export function isMissingRoute(cause: unknown): boolean {
   return status === 404 || status === 405;
 }
 
+/** ALGO-95 п.5.2: the groups whose start of the lessons is not said yet (the summary of «Оплаты», `lessonsStartOpen`): the words are the server's, the groups are links to their schedule. */
+export interface LessonsStartOpen { count: number; text: string; groups: Array<{ id: string; name: string }> }
+
+/** `null` (draw nothing): no field, `count` 0 or not a whole number, no sentence of the server; a group without an id or a name is dropped (the sentence stays). */
+export function lessonsStartOpenOf(summary: unknown): LessonsStartOpen | null {
+  const raw = (summary as { lessonsStartOpen?: unknown } | null | undefined)?.lessonsStartOpen;
+  if (!isObject(raw) || typeof raw.count !== "number" || !Number.isInteger(raw.count) || raw.count <= 0) return null;
+  const sentence = text(raw.text);
+  if (!sentence) return null;
+  const groups = Array.isArray(raw.groups) ? raw.groups.flatMap((group) => (isObject(group) && text(group.id) && text(group.name) ? [{ id: String(group.id), name: String(group.name) }] : [])) : [];
+  return { count: raw.count, text: sentence, groups };
+}
+
 /** The ones of the lessons the server marks as held before the students were added: nothing to mark, the sum of the month includes it. */
 export const BEFORE_STUDENTS_LABEL = "Отмечать не нужно";
 

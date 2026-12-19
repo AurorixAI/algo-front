@@ -313,8 +313,8 @@ export function LessonsStartDialog({ open, groupId, groupName, state, canOpenLin
               )}
             </Notice>
           ))}
-        {!refusedNow && key !== "" && ((waiting && choice !== "no") || failedNow) && <MoneyEffectsBlock preview={preview} onRetry={() => setNonce((value) => value + 1)} failedText={PROBE_FAILED_TEXT} />}
-        {!refusedNow && shown && choice !== "no" && money.length > 0 && <LessonsStartMoney blocks={money} />}
+        {!refusedNow && key !== "" && (waiting || failedNow) && <MoneyEffectsBlock preview={preview} onRetry={() => setNonce((value) => value + 1)} failedText={PROBE_FAILED_TEXT} />}
+        {!refusedNow && shown && money.length > 0 && <LessonsStartMoney blocks={money} />}
         {!refusedNow && shown && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} />}
 
         {error && <Notice variant="error" compact testId="lessons-start-error">{error}</Notice>}

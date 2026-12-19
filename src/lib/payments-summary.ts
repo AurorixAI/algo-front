@@ -34,6 +34,8 @@ interface PaymentsSummaryState {
   /** PAY-TAILS Б1.1: the server's sub-line of the card «Аванс» and how many of its students have left (read by `lib/paytails.ts`; null - an older server). */
   advanceText: string | null;
   advanceLeftStudents: number | null;
+  /** ALGO-95 п.5.2: the groups without the start of the lessons (the server's sentence and the groups); null - nothing to say / an older server. */
+  lessonsStartOpen: LessonsStartOpen | null;
   /** The numbers of the tabs - STUDENTS, the server's (null until it sends them). */
   tabs: TabCounts | null;
   /** The term of the centre in days / lessons - READ ONLY here (PAY-DUE 10.6); null until the server sends it. */
@@ -67,6 +69,7 @@ interface PaymentsSummaryState {
 
 import { debtAgesOf, type DebtAgeBasket } from "./debt-ages";
 import { advanceSummaryOf } from "./paytails";
+import { lessonsStartOpenOf, type LessonsStartOpen } from "./lessons-start";
 import type { TabCounts } from "./payments";
 const count = (value: unknown) => Math.max(0, Math.floor(Number(value) || 0));
 /** A count the server may leave out: null when it is missing or not a number. */
@@ -91,6 +94,7 @@ const EMPTY = {
   advanceTotal: 0,
   advanceText: null as string | null,
   advanceLeftStudents: null as number | null,
+  lessonsStartOpen: null as LessonsStartOpen | null,
   tabs: null as TabCounts | null,
   payDueDays: null as number | null,
   payDueLessons: null as number | null,
@@ -170,6 +174,7 @@ export function summaryToState(summary: Partial<PaymentsSummary> | null | undefi
     advanceTotal: count(summary?.advance_total),
     advanceText: advanceSummaryOf(summary).text,
     advanceLeftStudents: advanceSummaryOf(summary).leftStudents,
+    lessonsStartOpen: lessonsStartOpenOf(summary),
     tabs: summary?.buckets
       // the numbers of the tabs are the server's `buckets` (STUDENTS, 14А.6); `students_paused` stays the badge of «На паузе» when the server sends it
       ? { debtors: optionalCount(summary.buckets.debtors), to_pay: optionalCount(summary.buckets.to_pay), expiring: optionalCount(summary.buckets.expiring), active: optionalCount(summary.buckets.active), advance: advanceSummaryOf(summary).students, paused: optionalCount(summary?.students_paused) ?? optionalCount(summary.buckets.paused) }
