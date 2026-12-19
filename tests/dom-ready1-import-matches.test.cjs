@@ -784,6 +784,27 @@ test("an error of the net while counting: ONE line with «Повторить», 
   assert.deepEqual(Q.plainAnswers(decisions(previews(calls).at(-1)).answers), { [w.X.row]: { who: null, second_group: skip.key } });
 });
 
+test("spec 85 an error of the count: the REAL 503 with a code keeps «Повторить»; a refusal for a reason (422 with words) says the server's words, NO «Повторить», the button stays off", async () => {
+  for (const [name, answer, retry, words] of [
+    ["503 db_timeout", { status: 503, json: { detail: { code: "db_timeout", message: "База не ответила" } } }, 1, "Не удалось пересчитать — ваши ответы сохранены"],
+    ["422 words", { status: 422, json: { detail: { code: "IMPORT_PLAN_STALE", message: "Файл изменился, загрузите его заново" } } }, 0, "Файл изменился, загрузите его заново"],
+  ]) {
+    const w = W();
+    let fail = false;
+    const { page } = await open(w.sample, { answer: (request) => {
+      if (request.path === "/auth/org/import/preview") return fail && Q.decisionsOf(request) ? answer : { json: w.sample };
+      return null;
+    } });
+    fail = true;
+    await pickShort(shortRow(page, w.X.row), w.X.second.options[1].label);
+    await page.waitForSelector('[data-testid="import-recalc-error"]');
+    assert.equal(text(await page.locator('[data-testid="import-recalc-error"]').innerText()).replace(/\s*Повторить$/, ""), words, name);
+    assert.equal(await page.getByRole("button", { name: "Повторить" }).count(), retry, name);
+    assert.equal(await COMMIT_BUTTON(page).isDisabled(), true, name);
+    await page.close();
+  }
+});
+
 test("the write is NOT sent before the preview for the present answers has come: answer, press at once - no request of the write, the reason in words; after the preview it opens", async () => {
   const base = S1();
   const row = base.review[1];

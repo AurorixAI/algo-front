@@ -172,6 +172,23 @@ test("a lesson of the world with NO words of the server in the dry run (a previe
   await run.page.close();
 });
 
+test("spec 85 the dry run of the decision «по вине центра» fails: the REAL 503 with a code - the server's words + «Повторить»; a refusal for a reason (422 with words) - the words, NO «Повторить»; the button is off in both", async () => {
+  for (const [name, failure, retry, words] of [
+    ["503 db_timeout", { status: 503, json: { detail: { code: "db_timeout", message: "База данных не ответила вовремя. Повторите через минуту" } } }, 1, "База данных не ответила вовремя. Повторите через минуту"],
+    ["422 words", { status: 422, json: { detail: { code: "SOMETHING_ELSE", message: "Это решение сейчас принять нельзя" } } }, 0, "Это решение сейчас принять нельзя"],
+  ]) {
+    const run = await openPage(ctx.browser, "lesson-rules.entry.tsx", listServer({ extra: (r) => (r.method === "PUT" && /cancellation-kind$/.test(r.path) && isDry(r) ? failure : null) }), { width: 1280, height: 900, today: WORLD_DAY });
+    await run.page.evaluate(([who]) => window.mount("substitutions", who, { role: "owner" }), [OWNER]);
+    await run.page.waitForSelector('[data-testid="waiting-row"]');
+    await run.page.click('[data-testid="waiting-row"] button:has-text("Решить")');
+    await run.page.click('[data-testid="waiting-outcome-holiday"]');
+    await run.page.waitForFunction((text) => (document.querySelector('[data-testid="waiting-caption"]')?.textContent ?? "").includes(text), words);
+    assert.equal(await run.page.locator('[data-testid="waiting-caption"]').getByRole("button", { name: "Повторить" }).count(), retry, name);
+    assert.equal(await run.page.locator('[data-testid="waiting-confirm"], [role="dialog"] [data-modal-part="footer"] button').last().isDisabled(), true, name);
+    await run.page.close();
+  }
+});
+
 // ── Э10: «Отозвать отмену» in the sheet of the lesson and in the panel of the teacher ───────────────────────────────────────────────────────────────────────
 
 const WITHDRAW = /\/lessons\/withdraw-cancellation$/;

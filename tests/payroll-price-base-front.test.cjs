@@ -76,7 +76,8 @@ function priceServer(state) {
       const value = new URLSearchParams(request.query).get("value");
       state.previews.push(value);
       if (state.hold) await state.hold.promise;
-      if (state.previewFails && state.previewFails()) return { status: 500, json: { detail: { code: "UNAVAILABLE", message: "Сервис недоступен" } } };
+      if (state.previewRefused && state.previewRefused()) return { status: 422, json: { detail: { code: "PRICE_BASE_NOT_NOW", message: "Эту основу сейчас менять нельзя" } } };
+      if (state.previewFails && state.previewFails()) return state.previewFailure ? state.previewFailure() : { status: 500, json: { detail: { code: "UNAVAILABLE", message: "Сервис недоступен" } } };
       return { json: (state.previewBy ?? {})[value] ?? PREVIEW };
     }
     if (request.method === "DELETE") { state.deletes.push(request.query); state.info = state.deleteAnswer ?? INFO(); return { json: state.info }; }
@@ -272,6 +273,23 @@ test("Э3 (кадры P2n, P2g): no student with an own price - one sentence ins
       await noDashStarts(run.page, '[role="dialog"] [data-testid="price-base-preview"] p');
       await run.page.close();
     }
+  }
+});
+
+test("spec 85 the preview of the base of the pay: the REAL 503 with a code keeps «Повторить»; a refusal for a reason (422 with words) says the server's words with NO «Повторить»; the change is not offered in both", async () => {
+  for (const [name, state, retry, words] of [
+    ["503 db_timeout", { previewFails: () => true, previewFailure: () => ({ status: 503, json: { detail: { code: "db_timeout", message: "База данных не ответила вовремя. Повторите через минуту" } } }) }, 1, "Не удалось посчитать, что изменится. Без этого подтвердить нельзя."],
+    ["422 words", { previewRefused: () => true }, 0, "Эту основу сейчас менять нельзя"],
+  ]) {
+    const run = await openSettings(state);
+    await run.page.getByRole("button", { name: "Изменить: От какой цены считаем зарплату" }).click();
+    const dialog = run.page.getByRole("dialog");
+    await dialog.getByRole("radio", { name: /^От цены группы/ }).check();
+    await dialog.locator('[data-testid="price-base-preview-failed"]').waitFor();
+    assert.equal(plain(await dialog.locator('[data-testid="price-base-preview-failed"]').innerText()).replace(/\s*Повторить$/, ""), words, name);
+    assert.equal(await dialog.locator('[data-testid="price-base-preview-retry"]').count(), retry, name);
+    assert.equal(await dialog.getByRole("button", { name: "Изменить с 1 января" }).isDisabled(), true, name);
+    await run.page.close();
   }
 });
 

@@ -27,7 +27,7 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
       root.render(<div className="mx-auto max-w-2xl p-4"><PaymentsHistory refreshKey={props.refreshKey} /></div>);
       break;
     case "settings":
-      w.__search = "section=payments";
+      w.__search = props?.section ? `section=${props.section}` : "section=payments";
       usePaymentsSummary.setState({ available: true, loaded: true });
       root.render(<OwnerSettingsPage />);
       break;

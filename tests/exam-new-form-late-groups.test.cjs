@@ -233,3 +233,19 @@ test("п.6 the banner speaks only of the class; the failure stays while the retr
   assert.match(await page.locator("body").innerText(), /9 класс/);
   await page.close();
 });
+
+// Spec 85: the ONLY group of the list is put in by itself only when the address names no group; a group of the address that is not in the list stays as it is.
+test("spec 85 the list has ONE group, the address names ANOTHER one: the group of the address stays (not replaced by the only one of the list)", async () => {
+  const { page } = await openFailing("group_id=g2&group_name=%D0%93%D0%B5%D0%BE%D0%BC%D0%B5%D1%82%D1%80%D0%B8%D1%8F%208-%D0%91", () => ({ json: [GROUP] }));
+  await page.waitForFunction(() => !document.body.innerText.includes("Загрузка групп"));
+  const text = await page.locator("body").innerText();
+  assert.match(text, /Экзамен назначен группе «Геометрия 8-Б»/, "the group of the address is the group of the exam");
+  assert.doesNotMatch(text, /Алгебра 9-А/, "the only group of the list did not take its place");
+  await page.close();
+});
+
+test("spec 85 the list has ONE group and the address names none: the only group is put in by itself", async () => {
+  const { page } = await openFailing("", () => ({ json: [GROUP] }));
+  await page.waitForFunction(() => /Экзамен назначен группе «Алгебра 9-А»/.test(document.body.innerText), null, { timeout: 5000 });
+  await page.close();
+});

@@ -166,11 +166,19 @@ test("п.3 the live record did not load (no code): the words and «Повтор�
   await page.close();
 });
 
-test("п.3 the live record is refused with a code (403): the server's words, no «Повторить» (a refusal is not repeated away), «Сохранить» is off", async () => {
-  const { page } = await show(serverOf({ live: () => ({ status: 403, json: { detail: { code: "OPENING_OWNER_ONLY", message: "Учёт запущен — остаток на начало вносит и меняет владелец" } } }) }), { opening: ROW_OPENING }, { settled: false });
+test("п.3 the live record is refused for a reason (404 with words; the real GET gives no 403 here, LESSONS 299): the server's words, no «Повторить» (a refusal is not repeated away), «Сохранить» is off", async () => {
+  const { page } = await show(serverOf({ live: () => ({ status: 404, json: { detail: { code: "MEMBERSHIP_NOT_FOUND", message: "Ученик в группе не найден" } } }) }), { opening: ROW_OPENING }, { settled: false });
   await page.waitForSelector('[data-testid="opening-live-failed"]');
-  assert.equal(plain(await page.textContent('[data-testid="opening-live-failed"]')), "Учёт запущен — остаток на начало вносит и меняет владелец");
+  assert.equal(plain(await page.textContent('[data-testid="opening-live-failed"]')), "Ученик в группе не найден");
   assert.equal(await page.getByRole("button", { name: "Повторить" }).count(), 0);
+  assert.equal(await save(page).isDisabled(), true);
+  await page.close();
+});
+
+test("п.3 the live record: the REAL 503 `db_timeout` (it carries a code) is transient: the server's words and «Повторить», «Сохранить» is off", async () => {
+  const { page } = await show(serverOf({ live: () => ({ status: 503, json: { detail: { code: "db_timeout", message: "База данных не ответила вовремя. Повторите через минуту" } } }) }), { opening: ROW_OPENING }, { settled: false });
+  await page.waitForSelector('[data-testid="opening-live-failed"]');
+  assert.match(plain(await page.textContent('[data-testid="opening-live-failed"]')), /^База данных не ответила вовремя\. Повторите через минуту\s*Повторить$/);
   assert.equal(await save(page).isDisabled(), true);
   await page.close();
 });
@@ -277,5 +285,6 @@ test("the probe is refused with a code (OPENING_RANGE): the server's sentence is
   await page.locator("#opening-debt").fill("260 000");
   await page.waitForSelector('[role="alert"]');
   assert.equal(plain(await page.textContent('[role="alert"]')), words);
+  assert.equal(await save(page).isDisabled(), true, "a refused calculation shuts the button (spec 85)");
   await page.close();
 });
