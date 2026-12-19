@@ -11,6 +11,8 @@ const BALANCES = (money) => [
   { group_id: "gc", group_name: F.SHORT.C, membership_id: "m-old-2", left_on: "2026-10-28", kind: "advance", ...(money ? { amount: 80000 } : {}), text: money ? `${F.SHORT.C} (ушёл 28.10): аванс 80 000 сум` : `${F.SHORT.C} (ушёл 28.10): есть аванс` },
 ];
 const server = (pastBalances) => F.baseServer((request) => (request.method === "POST" && request.path === "/auth/org/groups/gt/students/st1" ? { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: isDry(request), past_balances: pastBalances, leave_undo: null } } : null), F.SHORT);
+// spec 86: the real server always answers the day of «Оплата с»; a window that did not get it is shut («Не удалось посчитать, сколько начислится сразу»)
+const withDay = (answer) => (request) => F.payFromDefaultOf(request) ?? answer(request);
 const props = (extra = {}) => ({ moneyAvailable: true, mode: "add", currentGroupName: F.SHORT.A, excludeGroupIds: ["ga"], groupsBasePath: "/owner/groups", ...extra });
 const pick = (page) => page.click('[data-testid="assign-group-card"][data-group="gt"] [data-testid="group-card-name"]');
 const rows = (page) => page.locator('[data-testid="enrol-note-past"]').evaluateAll((items) => items.map((li) => ({ text: li.innerText.replace(/\s+/g, " ").trim(), href: li.querySelector("a")?.getAttribute("href") ?? null })));
@@ -31,12 +33,12 @@ test("Э2: a debt and an advance of past groups - a row each with the sum and a 
 });
 
 test("Э2: nothing left behind - nothing is drawn; the admin workspace links into /admin", async () => {
-  const empty = await mount(ctx, server([]), "assign", OWNER, props());
+  const empty = await mount(ctx, withDay(server([])), "assign", OWNER, props());
   await pick(empty.page);
   await empty.page.waitForSelector('[data-testid="assign-submit"]:not([disabled])');
   assert.equal(await empty.page.locator('[data-testid="enrol-note-past"], [data-testid="enrol-exceptions"]').count(), 0, "nothing left behind - no row and no block");
   await empty.page.close();
-  const admin = await mount(ctx, server(BALANCES(true)), "assign", OWNER, props({ groupsBasePath: "/admin/groups" }));
+  const admin = await mount(ctx, withDay(server(BALANCES(true))), "assign", OWNER, props({ groupsBasePath: "/admin/groups" }));
   await pick(admin.page);
   await admin.page.waitForSelector('[data-testid="enrol-note-past"]');
   assert.equal((await rows(admin.page))[0].href, "/admin/payments/statement/m-old-1");
@@ -66,7 +68,7 @@ test("Э2 (375): the block fits, no horizontal scroll", async () => {
 
 test("fix2 Э3 (TRANSFER-PRORATION): the save of the window «Зачислить» waits for the answer of the dry run (it says whether the leaving is undone): refused/failed - off with «Повторить», answered - on (no day goes for a student who only comes back: LEAVE_UNDO_NO_START)", async () => {
   let fail = true;
-  const answer = server([]);
+  const answer = withDay(server([]));
   const run = await mount(ctx, (request) => (fail && request.method === "POST" && request.path === "/auth/org/groups/gt/students/st1" && isDry(request) ? { status: 500, json: { detail: "boom" } } : answer(request)), "assign", OWNER, props());
   await pick(run.page);
   await run.page.waitForSelector('[data-testid="pay-from-retry"]');

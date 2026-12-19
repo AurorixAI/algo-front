@@ -102,6 +102,7 @@ test("a 403 OPENING_OWNER_ONLY is the server's words (kind other), not «Нет 
 test("the refusal in the enrolment window is shown once, in the server's words, without «Повторить» (card window of the opening too)", async () => {
   const words = LOCKED;
   const answer = F.baseServer((r) => {
+    if (F.payFromDefaultOf(r)) return F.payFromDefaultOf(r);       // spec 86: the real server always answers the day of «Оплата с»
     if (r.method === "GET" && r.path === "/auth/org/opening-balances/summary") return { json: summaryOf(true) };       // the summary was true a moment ago: the refusal still comes (the start was finished meanwhile)
     // the dry run answers (the window waits for it: fix2 Э3); only the WRITE is refused
     if (r.method === "POST" && r.path === "/auth/org/groups/gt/students/st1" && /dry_run=true/.test(r.query)) return { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: true, leave_undo: null } };

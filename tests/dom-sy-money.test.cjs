@@ -513,7 +513,7 @@ for (const width of WIDTHS) {
 const F = require("./helpers/money2-fixture.cjs");
 const ADD_PATH = /^\/auth\/org\/groups\/gt\/students\/st1$/;
 async function openAdd(answer, width, user = OWNER) {
-  const run = await openPage(ctx.browser, "money2.entry.tsx", F.baseServer(answer, F.SHORT), size(width));
+  const run = await openPage(ctx.browser, "money2.entry.tsx", F.baseServer((r) => F.payFromDefaultOf(r) ?? answer(r), F.SHORT), size(width));
   await run.page.evaluate(([u, p]) => window.mount("assign", u, p), [user, { moneyAvailable: true, mode: "add", excludeGroupIds: ["ga"] }]);
   await run.page.click('[data-testid="assign-group-card"][data-group="gt"] [data-testid="group-card-name"]');
   return run;
