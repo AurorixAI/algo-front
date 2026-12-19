@@ -209,6 +209,9 @@ function formatBoundLessonLabel(
   return occurrence ? `${date} · ${occurrence.startTime}–${occurrence.endTime}` : date;
 }
 
+/** §88: the one line of the mode «заменяющий» under the title. */
+const SUBSTITUTE_EXAM_NOTE = "Вы проводите этот экзамен на замене. Задания и результаты видит преподаватель группы.";
+
 function safeTeacherReturnPath(value: string | null): string | null {
   return value && value.startsWith("/teacher/") && !value.startsWith("//") ? value : null;
 }
@@ -231,6 +234,8 @@ export default function ExamHubPage() {
     return wanted === "analytics" || wanted === "tasks" ? wanted : "lobby";
   });
   const [exam, setExam] = useState<ExamDetail | null>(null);
+  /** §88: the mode «заменяющий» - the draft was refused (403) but `GET /exams/:id` answered: the substitute teacher RUNS the exam (the lobby, the start, the finish, the removal of a student, the cancel) and sees nothing else of it. */
+  const [substitute, setSubstitute] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);                         // 404: say so once and why; other failures keep their own text
@@ -315,9 +320,24 @@ export default function ExamHubPage() {
         ...data,
         id: data.exam_id || examId,
       };
+      setSubstitute(false);
       setExam(examData);
       return examData;
     } catch (err: any) {
+      // §88: the draft (tasks, keys) is not for a substitute (403) - ONE more ask, the exam without them; any other failure of the draft (404, the line, 5xx) is as it was
+      if (err?.status === 403) {
+        try {
+          const data = await examsApi.get(examId);
+          const examData = { ...data, id: data.exam_id || examId, total_time_minutes: data.total_time_minutes ?? 45, variants: [] } as unknown as ExamDetail;
+          setSubstitute(true);
+          setActiveTab("lobby");
+          setExam(examData);
+          return examData;
+        } catch (second: any) {
+          // a refusal there too (or «not found») is the old refusal screen with the old words; a failure a repeat can help (a busy server, a cut line) says so
+          if (isTransientApiError(second)) err = second;
+        }
+      }
       console.error("Failed to load exam:", err);
       setNotFound(err?.status === 404);
       setLoadBusy(isTransientApiError(err));
@@ -467,6 +487,7 @@ export default function ExamHubPage() {
   // or expose online analytics before a separate manual-marking workflow exists.
   const loadAnalytics = useCallback(async (isManualRetry = false) => {
     if (activeTab !== "analytics" || exam?.delivery_mode === "print") return;
+    if (substitute || loading) return;      // §88: his results are not his; and nothing is asked before it is known who he is
 
     // A new request invalidates all previous responses. This is especially
     // important when a teacher clicks «Повторить» while the first request is
@@ -514,7 +535,7 @@ export default function ExamHubPage() {
         setIsRetryingAnalytics(false);
       }
     }
-  }, [activeTab, exam?.delivery_mode, exam?.status, examId]);
+  }, [activeTab, exam?.delivery_mode, exam?.status, examId, substitute, loading]);
 
   useEffect(() => {
     void loadAnalytics();
@@ -930,7 +951,9 @@ export default function ExamHubPage() {
   ].filter((part): part is string => Boolean(part));
 
   // «⋯» of the live block (the header has no buttons): the same list in the same order for every status.
-  const actionsMenu = (wrapperClass = "") => (
+  // §88: a substitute may only finish a running exam and copy the link (the rest of the list - the name, the threshold, the group, the copy, the pin, the archive, the unlocking of the entry - the server refuses him):
+  // while the exam is not running there is nothing in «⋯» for him, so there is no «⋯»
+  const actionsMenu = (wrapperClass = "") => (substitute && exam.status !== "active") ? null : (
     <div className={cn("relative", wrapperClass)}>
                 <Button
                   ref={headerMenuTriggerRef}
@@ -985,7 +1008,7 @@ export default function ExamHubPage() {
                         </button>
                       )}
 
-                      {!isPrintDelivery && exam.access_code && ["lobby", "active"].includes(exam.status) && (
+                      {!substitute && !isPrintDelivery && exam.access_code && ["lobby", "active"].includes(exam.status) && (
                         <button
                           type="button"
                           disabled={resettingLimits}
@@ -1003,9 +1026,9 @@ export default function ExamHubPage() {
                         </button>
                       )}
 
-                      {!isPrintDelivery && exam.access_code && ["lobby", "active"].includes(exam.status) && <div className="border-t border-slate-100 my-1" />}
+                      {!substitute && !isPrintDelivery && exam.access_code && ["lobby", "active"].includes(exam.status) && <div className="border-t border-slate-100 my-1" />}
 
-                      {canRename && (
+                      {!substitute && canRename && (
                         <button
                           type="button"
                           onClick={() => {
@@ -1019,7 +1042,7 @@ export default function ExamHubPage() {
                         </button>
                       )}
 
-                      {canEditPassThreshold(exam) && (
+                      {!substitute && canEditPassThreshold(exam) && (
                         <button
                           type="button"
                           onClick={() => {
@@ -1033,7 +1056,7 @@ export default function ExamHubPage() {
                         </button>
                       )}
 
-                      {isDraft && exam.group_id && !isPrintDelivery && (
+                      {!substitute && isDraft && exam.group_id && !isPrintDelivery && (
                         <button
                           type="button"
                           onClick={() => {
@@ -1047,7 +1070,7 @@ export default function ExamHubPage() {
                         </button>
                       )}
 
-                      {exam.status !== "archived" && (
+                      {!substitute && exam.status !== "archived" && (
                         <button
                           type="button"
                           onClick={() => {
@@ -1061,7 +1084,7 @@ export default function ExamHubPage() {
                         </button>
                       )}
 
-                      {exam.status !== "archived" && (
+                      {!substitute && exam.status !== "archived" && (
                       <button
                         type="button"
                         onClick={() => {
@@ -1084,9 +1107,9 @@ export default function ExamHubPage() {
                       </button>
                       )}
 
-                      {exam.status !== "archived" && <div className="border-t border-slate-100 my-1" />}
+                      {!substitute && exam.status !== "archived" && <div className="border-t border-slate-100 my-1" />}
 
-                      {exam.status === "archived" ? (
+                      {substitute ? null : exam.status === "archived" ? (
                         <>
                           <button
                             type="button"
@@ -1178,6 +1201,9 @@ export default function ExamHubPage() {
                 <p className="text-sm text-slate-500" title={boundLessonRoom ? `Занятие: ${boundLessonLabel} · ${boundLessonRoom}` : undefined}>
                   {headerFacts.join(" · ")}
                 </p>
+                {substitute && (
+                  <p data-testid="exam-substitute-note" className="text-sm text-slate-500">{SUBSTITUTE_EXAM_NOTE}</p>
+                )}
               </div>
             </div>
 
@@ -1197,6 +1223,8 @@ export default function ExamHubPage() {
                 <p className="mt-1 max-w-none text-[15px] leading-6 text-amber-900/85">
                   {isPrintDelivery
                     ? "Назначенное занятие уже прошло. Печатный комплект нельзя переназначить: сначала аннулируйте его, затем создайте копию экзамена для нового урока."
+                    : substitute
+                    ? "Назначенное занятие уже прошло, а экзамен не был запущен."
                     : "Назначенное занятие уже прошло, а экзамен не был запущен. Перенесите его на конкретный следующий урок — старый код доступа будет закрыт и создан новый — либо отмените проведение."}
                 </p>
               </div>
@@ -1242,6 +1270,7 @@ export default function ExamHubPage() {
             )}
           </button>
 
+          {!substitute && (
           <button
             onClick={() => setActiveTab("tasks")}
             className={cn(
@@ -1254,8 +1283,9 @@ export default function ExamHubPage() {
             <Layers className={cn("w-4 h-4", activeTab === "tasks" ? "text-primary-600" : "text-slate-500")} />
             <span>Задания и Варианты</span>
           </button>
+          )}
 
-          {!isPrintDelivery && (
+          {!substitute && !isPrintDelivery && (
             <button
               onClick={() => setActiveTab("analytics")}
               className={cn(
@@ -1538,7 +1568,7 @@ export default function ExamHubPage() {
                 </Button>
               )}
 
-              {exam.status === "closed" && (
+              {!substitute && exam.status === "closed" && (
                 <Button
                   variant="primary"
                   size="md"
@@ -2391,8 +2421,8 @@ export default function ExamHubPage() {
         <p className="max-w-xl text-sm leading-6 text-slate-600">
           Выберите, что сделать с экзаменом, который не был проведён в назначенное занятие.
         </p>
-        <div className={cn("grid gap-3", isPrintDelivery ? "grid-cols-1" : "sm:grid-cols-2")}>
-          {!isPrintDelivery && (
+        <div className={cn("grid gap-3", isPrintDelivery || substitute ? "grid-cols-1" : "sm:grid-cols-2")}>
+          {!isPrintDelivery && !substitute && (
             <button
               type="button"
               onClick={() => {

@@ -147,6 +147,13 @@ interface ExamCardProps {
   onCopyCode: (exam: ExamSummary, e: React.MouseEvent) => void;
   /** #159: the state of a lobby exam by its lesson (one function with the dashboard and the monitor of the administrator). */
   lobbyState: DashboardExamState;
+  /** §88: the exam of a lesson the teacher only SUBSTITUTES in (a group he does not teach): the server lets him run it and nothing else, so the card has no «⋯» (every item of it is refused him). */
+  substitute: boolean;
+}
+
+/** §88: an exam of a group that is not among the groups of the person (`GET /auth/org/groups` of a teacher = the groups he teaches; a substitute has the lesson, not the group).  Only when that list was read (a failed read would turn every card into «замена»). */
+function isSubstituteExam(exam: ExamSummary, groups: ReadonlyArray<{ id: string }>, groupsKnown: boolean): boolean {
+  return groupsKnown && Boolean(exam.group_id) && !groups.some((group) => group.id === exam.group_id);
 }
 
 function ExamCard({
@@ -162,6 +169,7 @@ function ExamCard({
   copiedId,
   onCopyCode,
   lobbyState,
+  substitute,
 }: ExamCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
@@ -292,6 +300,7 @@ function ExamCard({
           {/* Right Actions */}
           <div className="flex items-center gap-2 shrink-0">
             {/* Quick Actions Menu Trigger */}
+            {!substitute && (
             <div className="relative">
               <Button
                 ref={menuTriggerRef}
@@ -443,6 +452,7 @@ function ExamCard({
                     )}
               </FloatingPanel>
             </div>
+            )}
 
             {!isArchived && (
               <div className="w-8 h-8 rounded-full bg-slate-100 group-hover:bg-primary-50 text-slate-400 group-hover:text-primary-600 flex items-center justify-center transition-colors">
@@ -872,6 +882,7 @@ export default function TeacherExamsPage() {
                 copiedId={copiedId}
                 onCopyCode={handleCopyCode}
                 lobbyState={stateOf(ex)}
+                substitute={isSubstituteExam(ex, groups, !loading && !groupsLoadError)}
               />
             ))}
           </div>

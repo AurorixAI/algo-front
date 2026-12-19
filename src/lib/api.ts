@@ -2808,6 +2808,9 @@ export const examsApi = {
       requires_clone_for_print: boolean;
     }>(`/exams/${encodePathId(examId)}/delivery/cancel`, "staff", { method: "POST", body: data }),
 
+  /** The exam WITHOUT tasks and keys (`GET /exams/:id`): the one read a substitute teacher has on the exam of the lesson he substitutes in (his `draft` is refused, 403). */
+  get: (examId: string) => examApi<ExamSummary>(`/exams/${encodePathId(examId)}`, "staff"),
+
   /** Full draft with tasks & correct answers (teacher only) */
   getDraft: (examId: string) =>
     examApi<{
