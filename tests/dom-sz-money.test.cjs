@@ -104,3 +104,24 @@ test("S-Z 2: every place of the block is decided - the windows that name the stu
   const listed = new Set(Object.values(PLACES).flatMap((files) => Object.keys(files)));
   assert.deepEqual(all.filter((file) => !listed.has(file)), [], "a new place of the block must be put into the table: who names the student");
 });
+
+// the window «Отменить оплату» (case 9b): the header names the student, the block does not; the debt under the title in the two parts
+for (const width of WIDTHS) {
+  test(`S-Z 2 / 3 (${width}) «Отменить оплату» (9b): the header names the student - the block names no one; the title is the debt in bold and the cause under it; the window fits`, async () => {
+    const one = S.ONE(62000, "Иванов Иван", { now: 0, later: 62000, laterFrom: "2026-12-22" });
+    const server = (request) => (request.method === "POST" && request.path === "/auth/org/payments/p1/void" && (/dry_run=true/.test(request.query) || request.body?.dryRun === true)
+      ? { json: { payment: { id: "p1" }, row: { membership_id: "m1" }, money_effects: { students: [], payroll: [], text: "", dryRun: true }, issued: one } }
+      : null);
+    const run = await openPage(ctx.browser, "money.entry.tsx", server, { width, height: width === 375 ? 812 : 900, today: WORLD_DAY });
+    await run.page.evaluate(() => window.mount("voidPayment", { role: "owner", org_role: "owner" }, {}));
+    await run.page.waitForSelector("#record-void-reason");
+    await run.page.fill("#record-void-reason", "оплата внесена по ошибке");
+    await run.page.waitForSelector('[data-testid="issued-debt"]');
+    assert.equal(await run.page.locator('[data-testid="issued-debt-student"]').count(), 0, "no second name");
+    assert.match(plain(await run.page.locator('[role="dialog"]').innerText()), /Иванов Иван/, "the header names him");
+    assert.equal(plain(await run.page.textContent('[data-testid="issued-debt-title"]')), plain(`Появится долг ${S.sum(62000)}`));
+    assert.equal(await run.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+    await shot(run.page, "9b-debt-window", width, '[role="dialog"]');
+    await run.page.close();
+  });
+}

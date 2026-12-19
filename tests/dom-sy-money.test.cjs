@@ -30,8 +30,8 @@ const shot = async (page, name, width, selector = '[role="dialog"]') => {
   await page.waitForTimeout(450);
   await page.locator(selector).first().screenshot({ path: path.join(SHOTS, `${name}-${width}.png`) });
 };
-async function open(entry, name, server, { width = 1280, user = OWNER, props = {}, today = WORLD_DAY } = {}) {
-  const run = await openPage(ctx.browser, entry, server, { ...size(width), today });
+async function open(entry, name, server, { width = 1280, user = OWNER, props = {}, today = WORLD_DAY, height = 0 } = {}) {
+  const run = await openPage(ctx.browser, entry, server, { ...size(width), ...(height ? { height } : {}), today });
   await run.page.evaluate(([n, u, p]) => window.mount(n, u, p), [name, user, props]);
   return run;
 }
@@ -210,8 +210,8 @@ function makeupServer({ probe, save }) {
   };
 }
 const SAVED = (issued = null) => ({ json: { id: "new1", groupId: "g1", lessonDate: "2026-11-27", startTime: "15:00", endTime: "16:00", issued } });
-async function openMakeup(server, { width = 1280, user = OWNER, role = "manager" } = {}) {
-  const run = await open("ledger-freeze.entry.tsx", "addLesson", server, { width, user, props: { role } });
+async function openMakeup(server, { width = 1280, user = OWNER, role = "manager", height = 0 } = {}) {
+  const run = await open("ledger-freeze.entry.tsx", "addLesson", server, { width, user, props: { role }, height });
   const { page } = run;
   await page.getByRole("button", { name: /Разовое занятие/ }).click();
   const card = page.getByTestId("weekly-add-purpose-makeup");
@@ -241,6 +241,28 @@ for (const width of WIDTHS) {
     assert.equal(writes.length, 1);
     assert.deepEqual(writes[0].body.confirmDebts, confirmOf(BLOCK_89_LONG));
     await run.page.close();
+  });
+
+  test(`S-Z 6 отработка (${width}) КОРОТКИЙ ЭКРАН: блок долга приходит под длинной формой — окно само прокручивается к нему (видно сразу, до нажатия), фокус поля не отобран; кнопка уже «… и подтвердить долг»`, async () => {
+    const delayed = () => new Promise((resolve) => setTimeout(() => resolve({ json: { ...SAVED().json, issued: BLOCK_89_LONG } }), 700));
+    const run = await openMakeup(makeupServer({ probe: delayed, save: () => SAVED(BLOCK_89_LONG) }), { width, height: width === 375 ? 520 : 900 });
+    const { page } = run;
+    await page.getByTestId("weekly-add-makeup-target").focus();
+    const focusedBefore = await page.evaluate(() => document.activeElement?.getAttribute("data-testid") ?? document.activeElement?.tagName);
+    await page.waitForSelector('[data-testid="issued-debt"]');
+    await page.waitForTimeout(500);
+    const seen = await page.evaluate(() => {
+      const box = document.querySelector('[data-testid="issued-debt"]').getBoundingClientRect();
+      const body = document.querySelector('[data-modal-part="body"]').getBoundingClientRect();
+      const footer = document.querySelector('[data-modal-part="footer"]').getBoundingClientRect();
+      return { top: box.top - body.top, bottom: body.bottom - box.bottom, footerGap: footer.top - box.bottom, height: box.height, bodyHeight: body.height };
+    });
+    assert.ok(seen.top >= -1, `the top of the block is inside the visible part of the window (${seen.top}px)`);
+    assert.ok(seen.bottom >= -1 || seen.height > seen.bodyHeight, `the whole block is inside the visible part (${seen.bottom}px below)`);
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-testid") ?? document.activeElement?.tagName), focusedBefore, "the focus stays where it was: the scroll takes nothing from the field");
+    assert.equal(plain(await saveButton(page).textContent()), "Добавить и подтвердить долг");
+    await shot(page, "y3-makeup-debt-short", width);
+    await page.close();
   });
 
   test(`Y3 отработка (${width}) НЕТ ДОЛГА: проба 200 с issued null — кнопка «Сохранить урок», блока нет, confirmDebts в запись не идёт; дополнительный урок пробы не просит вовсе`, async () => {
