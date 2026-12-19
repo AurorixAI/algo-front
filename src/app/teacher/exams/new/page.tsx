@@ -662,7 +662,7 @@ export default function NewExamPage() {
                   <div className="space-y-1.5">
                     <Select
                       label="Группа — необязательно (можно назначить позже)"
-                      placeholder={loadingGroups ? "Загрузка групп..." : (groups.length === 0 ? "Нет доступных групп" : "Выбрать группу или оставить пустым...")}
+                      placeholder={loadingGroups ? "Загрузка групп..." : groupsError ? "Список групп не загрузился" : (groups.length === 0 ? "Нет доступных групп" : "Выбрать группу или оставить пустым...")}
                       options={groupOptions}
                       value={config.groupId || ""}
                       onChange={(e) => {
