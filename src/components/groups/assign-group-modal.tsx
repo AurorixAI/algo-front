@@ -586,7 +586,7 @@ export function AssignGroupModal({
           priceError={priceError}
           whyNote={forecast?.termsNote ?? (ready ? payStartSentenceOf(ready.answer) : null)}
           openSignal={termsSignal}
-          opening={!isTransfer && openingShown ? { on: openingOn, onChange: (value) => { setAssignmentError(null); setOpeningOn(value); }, values: opening, onValues: (next) => { setAssignmentError(null); setOpening(next); }, today: formatBusinessDate(), accountingStart, needsReason: openingNeedsReason } : null}
+          opening={!isTransfer && openingShown ? { on: openingOn, onChange: (value) => { setAssignmentError(null); setOpeningOn(value); }, values: opening, onValues: (patch) => { setAssignmentError(null); setOpening((prev) => ({ ...prev, ...patch })); }, today: formatBusinessDate(), accountingStart, needsReason: openingNeedsReason } : null}
         />
       )}
     </Modal>

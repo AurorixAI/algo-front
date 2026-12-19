@@ -32,6 +32,17 @@ import { OpeningBalanceFields } from "./opening-balance-fields";
 const IMPACT_DEBOUNCE_MS = 350;
 
 const keyOf = (values: OpeningFormValues): string => JSON.stringify([values.paidUntil, values.debt.replace(/\D/g, ""), values.debtOn, values.note.trim()]);
+/** The money part of the form: the server writes nothing when the sum and the dates are the same, so a note alone is not a change. */
+const moneyKeyOf = (values: OpeningFormValues): string => JSON.stringify([values.paidUntil, values.debt.replace(/\D/g, ""), values.debtOn]);
+
+/**
+ * The answer with the live record comes after the person may have begun to type.  Field by field: a field still equal to what the window opened with takes the answer,
+ * a field the person changed keeps what he put in.  The reason is the person's alone and the answer never touches it.
+ */
+export function mergeLiveOpening(current: OpeningFormValues, opened: OpeningFormValues, live: OpeningFormValues): OpeningFormValues {
+  const take = <K extends "paidUntil" | "debt" | "debtOn" | "note">(field: K): string => (current[field] === opened[field] ? live[field] : current[field]);
+  return { paidUntil: take("paidUntil"), debt: take("debt"), debtOn: take("debtOn"), note: take("note"), reason: current.reason };
+}
 
 /**
  * «Остаток на начало учёта» in the card of the student (Оплаты → группа → ⋯): record, change or remove what the student had before
@@ -75,8 +86,9 @@ export function OpeningBalanceDialog({
   // The note of the live record is not in the row: read it when the dialog opens.
   useEffect(() => {
     if (!open) return undefined;
-    setValues(openingValuesFrom(opening));
-    setBaseline(openingValuesFrom(opening));
+    const opened = openingValuesFrom(opening);
+    setValues(opened);
+    setBaseline(opened);
     setBusy(false);
     setError(null);
     setImpact(null);
@@ -85,7 +97,12 @@ export function OpeningBalanceDialog({
     let cancelled = false;
     if (opening) {
       orgApi.getOpeningBalance(membershipId)
-        .then((live) => { if (!cancelled && live) { setValues(openingValuesFrom(live)); setBaseline(openingValuesFrom(live)); } })
+        .then((live) => {
+          if (cancelled || !live) return;
+          const answer = openingValuesFrom(live);
+          setValues((prev) => mergeLiveOpening(prev, opened, answer));
+          setBaseline(answer);                       // the point of comparison is the answer: what the person changed meanwhile is a change
+        })
         .catch(() => undefined);
     }
     return () => { cancelled = true; };
@@ -95,7 +112,7 @@ export function OpeningBalanceDialog({
 
   const empty = openingIsEmpty(values);
   const problem = validateOpening(values, { enrolDate: enrolDate ?? null, accountingStart, floor, today });
-  const unchanged = keyOf(values) === keyOf(baseline);
+  const unchanged = moneyKeyOf(values) === moneyKeyOf(baseline);
   const removing = empty && opening !== null;
   const key = keyOf(values);
 
@@ -170,7 +187,7 @@ export function OpeningBalanceDialog({
         <OpeningBalanceFields
           idPrefix="opening"
           values={values}
-          onChange={(next) => { setError(null); setValues(next); }}
+          onChange={(patch) => { setError(null); setValues((prev) => ({ ...prev, ...patch })); }}
           enrolDate={enrolDate ?? null}
           today={today}
           accountingStart={accountingStart}

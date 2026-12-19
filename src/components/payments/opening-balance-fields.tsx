@@ -27,7 +27,8 @@ export function OpeningBalanceFields({
 }: {
   idPrefix: string;
   values: OpeningFormValues;
-  onChange: (next: OpeningFormValues) => void;
+  /** Only the field that changed: the owner merges it into its CURRENT values (`setValues((prev) => ({ ...prev, ...patch }))`), so another field written meanwhile is not wiped. */
+  onChange: (patch: Partial<OpeningFormValues>) => void;
   /** The day the membership starts (null: not known here). */
   enrolDate: string | null;
   today: string;
@@ -40,7 +41,7 @@ export function OpeningBalanceFields({
   /** The heading of the group (the toggle of «Добавить ученика» already says it). */
   legend?: boolean;
 }) {
-  const patch = (next: Partial<OpeningFormValues>) => onChange({ ...values, ...next });
+  const patch = onChange;
   const summary = line ? openingLine(values, { enrolDate }) : "";
   const earliest = openingFloor({ enrolDate, accountingStart, floor }) ?? undefined;
   return (
@@ -103,7 +104,8 @@ export function OpeningToggle({
   enabled: boolean;
   onEnabled: (value: boolean) => void;
   values: OpeningFormValues;
-  onChange: (next: OpeningFormValues) => void;
+  /** Only the field that changed: the owner merges it into its CURRENT values (`setValues((prev) => ({ ...prev, ...patch }))`), so another field written meanwhile is not wiped. */
+  onChange: (patch: Partial<OpeningFormValues>) => void;
   enrolDate: string;
   today: string;
   accountingStart?: string | null;
@@ -131,7 +133,7 @@ export function OpeningToggle({
       {enabled && needsReason && (
         <div>
           <label htmlFor={`${idPrefix}-reason`} className={PRICE_LABEL}>Причина <span className="font-normal text-slate-500">(обязательно: у ученика уже есть оплаты)</span></label>
-          <input id={`${idPrefix}-reason`} value={values.reason} onChange={(event) => onChange({ ...values, reason: event.target.value })} maxLength={500} autoComplete="off" className={PRICE_FIELD} />
+          <input id={`${idPrefix}-reason`} value={values.reason} onChange={(event) => onChange({ reason: event.target.value })} maxLength={500} autoComplete="off" className={PRICE_FIELD} />
         </div>
       )}
     </div>

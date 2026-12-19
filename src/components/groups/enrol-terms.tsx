@@ -15,7 +15,8 @@ export interface EnrolTermsOpening {
   on: boolean;
   onChange: (value: boolean) => void;
   values: OpeningFormValues;
-  onValues: (next: OpeningFormValues) => void;
+  /** Only what the person changed: the owner of the form merges it into the CURRENT values (a late answer may have written another field between). */
+  onValues: (patch: Partial<OpeningFormValues>) => void;
   today: string;
   accountingStart: string | null;
   needsReason: boolean;

@@ -592,7 +592,7 @@ export function AddStudentDrawer({
       whyNote={forecast?.termsNote ?? (shownImmediate ? payStartSentenceOf(shownImmediate.answer) : null)}
       openSignal={termsSignal}
       onOpenChange={setTermsOpen}
-      opening={openingAllowed ? { on: openingOn, onChange: (value) => { setAddError(null); setOpeningOn(value); }, values: opening, onValues: (next) => { setAddError(null); setOpening(next); }, today, accountingStart, needsReason: openingNeedsReason } : null}
+      opening={openingAllowed ? { on: openingOn, onChange: (value) => { setAddError(null); setOpeningOn(value); }, values: opening, onValues: (patch) => { setAddError(null); setOpening((prev) => ({ ...prev, ...patch })); }, today, accountingStart, needsReason: openingNeedsReason } : null}
     />
   );
 
