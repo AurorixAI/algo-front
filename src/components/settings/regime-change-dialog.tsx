@@ -26,7 +26,12 @@ type Loaded = { impact: RegimeImpact; start: string[] };
  * the window has nothing to tell - `onNoImpact` closes it and the section is saved as usual.  `onConfirm` gets the day of the calculation
  * the person looked at and whether the saving returns today's way.  The heading is neutral while the calculation runs and is put together with the content: it does not jump.
  */
-export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, saving, error, errorKind = "server", errorCode = null, onConfirm, onNoImpact, onClose }: {
+/** §89 п.4: the outcome of a write is UNKNOWN (no answer, 408, 5xx, an unreadable body = status 0): it may have been saved, so the window never says «Не сохранено» and never writes again - «Обновить» reads the settings. */
+export const REGIME_OUTCOME_UNKNOWN = "Изменение могло сохраниться — обновите страницу";
+export const REGIME_REFRESH_LABEL = "Обновить";
+export const writeOutcomeUnknown = (status: number | null | undefined): boolean => typeof status === "number" && (status === 0 || status === 408 || status >= 500);
+
+export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, saving, error, errorKind = "server", errorCode = null, errorStatus = null, onConfirm, onRefresh, onNoImpact, onClose }: {
   open: boolean;
   /** The part of the unsaved settings that touches the mode (`regimeChanges`). */
   changes: Record<string, unknown>;
@@ -40,6 +45,10 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
   errorKind?: "server" | "form";
   /** The code of the refusal of the server (`REGIME_PREVIEW_STALE` is the one that asks for a new calculation). */
   errorCode?: string | null;
+  /** The HTTP status of the refusal (0 = no answer): a write whose outcome is unknown is told as such (§89 п.4). */
+  errorStatus?: number | null;
+  /** «Обновить» of an unknown outcome: reads the settings again and closes the window; nothing is written. */
+  onRefresh?: () => void;
   onConfirm: (computedOn: string | null, cancel: boolean) => void;
   /** The server says the way does not change by its meaning: the window is closed by the owner of it and the section is saved as usual. */
   onNoImpact?: () => void;
@@ -88,14 +97,15 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
   const { loaded, failed, failure } = state;
   const shown = Boolean(error) && error !== ignored;
   const serverRefused = shown && errorKind === "server" && loaded !== null;
-  const refused = serverRefused && errorCode === REGIME_STALE_CODE;      // the calculation is old: muted, «Пересчитать»
+  const unknownOutcome = serverRefused && writeOutcomeUnknown(errorStatus) && Boolean(onRefresh);
+  const refused = serverRefused && !unknownOutcome && errorCode === REGIME_STALE_CODE;      // the calculation is old: muted, «Пересчитать»
   const formRefused = shown && errorKind === "form";
   const cancel = loaded?.impact.cancel_today ?? settledCancel.current ?? false;
   const settled = loaded !== null || settledCancel.current !== null;
   // a return with rows of students needs the wide window (kept while a new calculation runs); a return with nothing to list is small
   const wideCancel = loaded ? loaded.impact.cancel_rows.length > 0 : settledWide.current;
   const copy = cancel ? REGIME_CANCEL_COPY : REGIME_WINDOW[kind];
-  const primary = refused ? "Пересчитать" : copy.primary;
+  const primary = unknownOutcome ? REGIME_REFRESH_LABEL : refused ? "Пересчитать" : copy.primary;
   const title = settled ? copy.title : REGIME_NEUTRAL_TITLE;
 
   return (
@@ -103,7 +113,7 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
       open={open}
       title={title}
       description={cancel ? undefined : REGIME_HINT_LINE}
-      notice={(serverRefused || formRefused) ? <Notice variant="error" title="Не сохранено" testId="regime-save-error">{error}</Notice> : undefined}
+      notice={(serverRefused || formRefused) ? <Notice variant="error" title={unknownOutcome ? REGIME_OUTCOME_UNKNOWN : "Не сохранено"} testId="regime-save-error">{unknownOutcome ? null : error}      {/* §89 п.4: the words of the server («Не сохранено, повторите» of a busy base) would contradict the title: an unknown outcome says only its own */}</Notice> : undefined}
       onClose={onClose}
       busy={saving}
       size={cancel && !wideCancel ? "sm" : "lg"}
@@ -111,7 +121,7 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
       footer={(
         <ConfirmFooter
           primary={primary}
-          onPrimary={refused ? recalcAfterRefusal : () => onConfirm(loaded?.impact.computed_on ?? null, cancel)}
+          onPrimary={unknownOutcome ? () => onRefresh?.() : refused ? recalcAfterRefusal : () => onConfirm(loaded?.impact.computed_on ?? null, cancel)}
           busy={saving}
           disabled={!loaded}
           cancelLabel={cancel ? REGIME_CANCEL_COPY.keep : undefined}

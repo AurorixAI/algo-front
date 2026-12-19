@@ -56,6 +56,8 @@ import { CANCELLED_LESSON_TEXT, REGIME_HINT, paymentsSavePlan } from "@/lib/paym
 import { REGIME_CANCEL_COPY, REGIME_WINDOW, regimeChangeKind } from "@/lib/regime-preview";
 import { RegimeChangeDialog } from "@/components/settings/regime-change-dialog";
 import { PaymentsHistory } from "@/components/settings/payments-history";
+import { EFFECTS_TIMEOUT_MS, EFFECTS_TIMEOUT_TEXT } from "@/lib/money-preview";
+import { probeFailureOf } from "@/lib/probe-failure";
 import { effectLines, effectLineTexts, moneyEffectsOf } from "@/lib/money-effects";
 import { DivisorEffects } from "@/components/payroll/divisor-effects";
 import { PayrollBasisSetting } from "@/components/payroll/basis-setting";
@@ -91,7 +93,7 @@ const numberInputClasses = `${inputClasses} !w-24`;
 
 /** `formError`: the refusal is the check of the form (nothing was sent), not an answer of the server. */
 /** `code`: the code of the refusal of the server (`REGIME_PREVIEW_STALE`, ...), when it sent one. */
-type SaveState = { saving: boolean; saved: boolean; error: string | null; formError?: boolean; code?: string | null; /** LEDGER-FREEZE Б1: the FRESH block of a 409 «список долгов изменился» (its sentence is `error`). */ issued?: IssuedBlock | null };
+type SaveState = { saving: boolean; saved: boolean; error: string | null; formError?: boolean; code?: string | null; /** §89 п.4: the HTTP status of a failed write (0 = no answer) */ status?: number | null; /** LEDGER-FREEZE Б1: the FRESH block of a 409 «список долгов изменился» (its sentence is `error`). */ issued?: IssuedBlock | null };
 const IDLE_SAVE: SaveState = { saving: false, saved: false, error: null };
 
 /**
@@ -110,6 +112,9 @@ function usePaymentSettingsDraft(enabled: boolean) {
   const [edits, setEdits] = useState(0);
   const refreshSummary = usePaymentsSummary((state) => state.refresh);
 
+  const [reload, setReload] = useState(0);
+  /** §89 п.4: read the settings again (after a write whose outcome is unknown): the form becomes what the server holds, a refusal left from before is gone. */
+  const refresh = () => { setSaves({ payments: IDLE_SAVE, attendance: IDLE_SAVE }); setReload((value) => value + 1); };
   useEffect(() => {
     if (!enabled) { setStatus("unavailable"); return; }
     let cancelled = false;
@@ -124,7 +129,7 @@ function usePaymentSettingsDraft(enabled: boolean) {
       })
       .catch(() => { if (!cancelled) setStatus("unavailable"); });
     return () => { cancelled = true; };
-  }, [enabled]);
+  }, [enabled, reload]);
 
   /** Spec 85: a write that is on its way (per section): typing while it goes neither lifts «Сохранение…» nor lets a second press send a second write beside it. */
   const inFlight = useRef<Record<PaymentSettingsScope, boolean>>({ payments: false, attendance: false });
@@ -179,14 +184,14 @@ function usePaymentSettingsDraft(enabled: boolean) {
       return true;
     } catch (e: any) {
       const debts = conflictBlockOf(e);
-      setSave(scope, { saving: false, saved: false, error: e.message || "Ошибка сохранения", code: e.code ?? null, ...(debts ? { issued: debts.block } : {}) });
+      setSave(scope, { saving: false, saved: false, error: e.message || "Ошибка сохранения", code: e.code ?? null, status: typeof e.status === "number" ? e.status : null, ...(debts ? { issued: debts.block } : {}) });
       return false;
     } finally {
       inFlight.current[scope] = false;
     }
   };
 
-  return { status, form, loaded, saves, edits, patch, dismiss, save };
+  return { status, form, loaded, saves, edits, patch, dismiss, save, refresh };
 }
 
 type PaymentSettingsDraft = ReturnType<typeof usePaymentSettingsDraft>;
@@ -289,20 +294,31 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
   const { form, loaded, saves } = draft;
   const payDueProbe = usePayDueProbe(form, loaded);
   const accountingChanged = Boolean(form.accounting_start_date) && form.accounting_start_date !== loaded.accounting_start_date;
-  const [impact, setImpact] = useState<{ date: string; lines: string[]; toReview: number; error: string | null; issued: IssuedBlock | null } | null>(null);
+  const [impact, setImpact] = useState<{ date: string; lines: string[]; toReview: number; error: string | null; retry?: boolean; issued: IssuedBlock | null } | null>(null);
+  const [impactNonce, setImpactNonce] = useState(0);
   // What a new start of the accounting changes (the dry run of the server): asked once the owner stops typing the date.
   useEffect(() => {
     const date = form.accounting_start_date;
     if (!accountingChanged || !date || !isIsoDate(date)) { setImpact(null); return; }
     let cancelled = false;
+    let giveUp: ReturnType<typeof setTimeout> | null = null;
     const timer = setTimeout(() => {
+      // §89 п.6: a calculation that does not answer in the common time counts as failed (the same limit as every window of money)
+      giveUp = setTimeout(() => { if (!cancelled) { cancelled = true; setImpact({ date, lines: [], toReview: 0, error: EFFECTS_TIMEOUT_TEXT, retry: true, issued: null }); } }, EFFECTS_TIMEOUT_MS);
       orgApi.previewPaymentSettings({ accounting_start_date: date })
-        .then((answer) => { if (!cancelled) setImpact({ date, lines: accountingStartImpactLines(answer.impact), toReview: accountingStartOpeningsToReview(answer.impact), error: null, issued: issuedOfAnswer(answer) }); })
-        // The server refuses a date later than the earliest payment («Есть оплаты до этой даты: …») or before 2020: its sentence goes under the field.
-        .catch((cause) => { if (!cancelled) setImpact({ date, lines: [], toReview: 0, error: cause instanceof Error ? cause.message : "Не удалось проверить дату", issued: null }); });
+        .then((answer) => { if (!cancelled) { if (giveUp) clearTimeout(giveUp); setImpact({ date, lines: accountingStartImpactLines(answer.impact), toReview: accountingStartOpeningsToReview(answer.impact), error: null, issued: issuedOfAnswer(answer) }); } })
+        // The server refuses a date later than the earliest payment («Есть оплаты до этой даты: …») or before 2020: its sentence goes under the field (no «Повторить»); a transient failure speaks with OUR words and has it.
+        .catch((cause) => { if (!cancelled) { if (giveUp) clearTimeout(giveUp); const failure = probeFailureOf(cause, "Не удалось проверить дату"); setImpact({ date, lines: [], toReview: 0, error: failure.message, retry: failure.retry, issued: null }); } });
     }, 400);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [accountingChanged, form.accounting_start_date]);
+    return () => { cancelled = true; clearTimeout(timer); if (giveUp) clearTimeout(giveUp); };
+  }, [accountingChanged, form.accounting_start_date, impactNonce]);
+  // §89 п.5: the same rule as the term: a date whose calculation is on its way or failed shuts «Сохранить» of the section (the date is saved only after the person saw what it changes)
+  const accountingDateAsked = accountingChanged && Boolean(form.accounting_start_date) && isIsoDate(form.accounting_start_date as string);
+  const accountingShown = impact && impact.date === form.accounting_start_date ? impact : null;
+  const accountingPending = accountingDateAsked && accountingShown === null;
+  const accountingFailed = accountingDateAsked && accountingShown?.error != null;
+  // «Повторить» shows «Считаем…» at once: the old words of the failure are gone
+  const retryAccounting = () => { setImpact(null); setImpactNonce((value) => value + 1); };
   const state = saves.payments;
   // LEDGER-FREEZE Б1: the block of the dry run of a new start (or the fresh one after a 409) - «Сохранить и подтвердить долг» sends the list the person saw
   const shownIssued = accountingChanged ? (state.issued ?? (impact && impact.date === form.accounting_start_date ? impact.issued : null)) : null;
@@ -324,6 +340,8 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
     const saved = cancel ? REGIME_CANCEL_COPY.saved : REGIME_WINDOW[regimeChangeKind(regimeDiff)].saved;
     void draft.save("payments", { ...confirmExtra, ...(computedOn ? { preview_computed_on: computedOn } : {}) }).then(afterSave).then((ok) => { if (ok) { setRegimeOpen(false); setRegimeSaved(saved); } });
   };
+  // §89 п.4: the outcome of the write is unknown - the settings are read again (what is saved is what the server has) and the window closes; nothing is written a second time
+  const refreshRegime = () => { setRegimeOpen(false); draft.refresh(); };
   // the server says the way does not change after all (`regime_impact: null`): no window is needed, the section is saved as usual
   const saveWithoutWindow = () => { setRegimeOpen(false); void draft.save("payments", confirmExtra).then(afterSave); };
   useEffect(() => { setRegimeSaved(null); }, [draft.edits]);
@@ -342,14 +360,16 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
       saving={state.saving}
       saved={state.saved}
       saveText={shownIssued ? "Сохранить и подтвердить долг" : undefined}
-      disabledSave={payDueProbe.failed || payDueProbe.pending}
+      disabledSave={payDueProbe.failed || payDueProbe.pending || accountingFailed || accountingPending}
     >
-      <RegimeChangeDialog open={regimeOpen} changes={regimeDiff} body={saveBody} newIsPackage={model === "lessons"} saving={state.saving} error={state.error} errorKind={state.formError ? "form" : "server"} errorCode={state.code} onConfirm={confirmRegime} onNoImpact={saveWithoutWindow} onClose={() => setRegimeOpen(false)} />
+      <RegimeChangeDialog open={regimeOpen} changes={regimeDiff} body={saveBody} newIsPackage={model === "lessons"} saving={state.saving} error={state.error} errorKind={state.formError ? "form" : "server"} errorCode={state.code} errorStatus={state.status ?? null} onRefresh={refreshRegime} onConfirm={confirmRegime} onNoImpact={saveWithoutWindow} onClose={() => setRegimeOpen(false)} />
       <AccountingStartLine
         loaded={loaded.accounting_start_date ?? null}
         value={form.accounting_start_date ?? null}
         onChange={(next) => patch({ accounting_start_date: next || loaded.accounting_start_date || null })}
         impact={impact}
+        pending={accountingPending}
+        onRetry={retryAccounting}
         openingsHref={openingsHref("/owner/payments")}
         minDate={ACCOUNTING_START_MIN}
         formatDate={formatDateRu}

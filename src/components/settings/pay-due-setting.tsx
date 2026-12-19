@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { orgApi } from "@/lib/api";
 import { probeFailureOf, type ProbeFailure } from "@/lib/probe-failure";
 import { EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL } from "@/lib/money-effects";
+import { EFFECTS_TIMEOUT_MS, EFFECTS_TIMEOUT_TEXT } from "@/lib/money-preview";
 import { usePaymentsSummary } from "@/lib/payments-summary";
 import type { PayDueExample, PaymentSettings } from "@/lib/payments";
 import {
@@ -38,18 +39,22 @@ export function usePayDueProbe(form: PaymentSettings, loaded: PaymentSettings) {
   const bodyKey = JSON.stringify(body);
   const [answer, setAnswer] = useState<{ key: string; lines: string[]; example: PayDueExample | null; failure: ProbeFailure | null } | null>(null);
   const [nonce, setNonce] = useState(0);
-  const retry = useCallback(() => setNonce((value) => value + 1), []);
+  // §89 п.6: «Повторить» shows «Считаем…» at once - the old words of the failure are gone
+  const retry = useCallback(() => { setAnswer(null); setNonce((value) => value + 1); }, []);
 
   // the dry run is asked with the part of the saved body that is the term; nothing is written by it
   useEffect(() => {
     if (!dirty) { setAnswer(null); return undefined; }
     let cancelled = false;
+    let giveUp: ReturnType<typeof setTimeout> | null = null;
     const timer = setTimeout(() => {
+      // §89 п.6: the common limit of a calculation: no answer in time counts as a failure with «Повторить»
+      giveUp = setTimeout(() => { if (!cancelled) { cancelled = true; setAnswer({ key: bodyKey, lines: [], example: null, failure: { message: EFFECTS_TIMEOUT_TEXT, retry: true } }); } }, EFFECTS_TIMEOUT_MS);
       orgApi.previewPaymentSettings(JSON.parse(bodyKey))
-        .then((reply) => { if (!cancelled) setAnswer({ key: bodyKey, lines: payDueImpactLines(reply.pay_due_impact), example: reply.pay_due_example ?? null, failure: null }); })
-        .catch((cause) => { if (!cancelled) setAnswer({ key: bodyKey, lines: [], example: null, failure: probeFailureOf(cause, "Не удалось проверить срок") }); });
+        .then((reply) => { if (!cancelled) { if (giveUp) clearTimeout(giveUp); setAnswer({ key: bodyKey, lines: payDueImpactLines(reply.pay_due_impact), example: reply.pay_due_example ?? null, failure: null }); } })
+        .catch((cause) => { if (!cancelled) { if (giveUp) clearTimeout(giveUp); setAnswer({ key: bodyKey, lines: [], example: null, failure: probeFailureOf(cause, "Не удалось проверить срок") }); } });
     }, 300);
-    return () => { cancelled = true; clearTimeout(timer); };
+    return () => { cancelled = true; clearTimeout(timer); if (giveUp) clearTimeout(giveUp); };
   }, [dirty, bodyKey, nonce]);
   const current = dirty && answer && answer.key === bodyKey ? answer : null;
   // `pending`: a changed term whose dry run has not answered yet (from the first frame after the change) - the page shuts «Сохранить» on it as on a failure (§88 п.7)
