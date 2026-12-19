@@ -5,9 +5,10 @@
  *
  * Pure (no React): the hook lives in `use-money-preview.ts`, so node:test drives this file with fake timers.
  */
+import { isTransientApiError } from "./api";
 import { periodClosedOf } from "./closed-period";
 import { isIssuedNeedsRight, refusalWords } from "./issued-debt";
-import { EFFECTS_LOADING_TEXT, moneyEffectsOf, type MoneyEffects } from "./money-effects";
+import { EFFECTS_LOADING_TEXT, effectsFailureText, moneyEffectsOf, type MoneyEffects } from "./money-effects";
 import type { RequestSequence } from "./request-sequence";
 
 /** The dry run that has not answered by now counts as failed. */
@@ -113,13 +114,21 @@ export function isStaleRefusal(error: unknown): boolean {
  * is NOT repeated over the button (one message - once).  A window without such a block uses `effectsWhyOff`.
  */
 export function effectsWhyOffBesideBlock(preview: EffectsPreview): string | null {
-  return preview.status === "failed" && refusedInWords(preview.error) ? null : effectsWhyOff(preview);
+  return preview.status === "failed" && (refusedInWords(preview.error) || (!isRetryableFailure(preview.error) && !periodClosedOf(preview.error))) ? null : effectsWhyOff(preview);
+}
+
+/**
+ * Spec 85 (LESSONS 299): «Повторить» stands when and only when a repeat can help - `isTransientApiError` (no answer, 408, 429, 5xx; a 503 of the real server carries a code too, so the lack of a code says nothing)
+ * and our own timeout of the run (`EFFECTS_TIMEOUT`, it has no status).  A refusal for a reason (4xx with words) is told and not repeated.
+ */
+export function isRetryableFailure(error: unknown): boolean {
+  return isTransientApiError(error) || (error as { code?: unknown } | null | undefined)?.code === "EFFECTS_TIMEOUT";
 }
 
 export function effectsWhyOff(preview: EffectsPreview): string | null {
   if (preview.status === "ready") return null;
   if (preview.status === "failed" && refusedInWords(preview.error)) return refusedInWords(preview.error);
-  if (preview.status === "failed") return periodClosedOf(preview.error) ? "Месяц закрыт: сначала переоткройте его" : "Не удалось посчитать, что изменится: нажмите «Повторить»";
+  if (preview.status === "failed") return periodClosedOf(preview.error) ? "Месяц закрыт: сначала переоткройте его" : isRetryableFailure(preview.error) ? "Не удалось посчитать, что изменится: нажмите «Повторить»" : effectsFailureText(preview.error);
   return EFFECTS_LOADING_TEXT;
 }
 

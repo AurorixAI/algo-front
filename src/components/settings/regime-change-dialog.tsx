@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { orgApi } from "@/lib/api";
-import { EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL } from "@/lib/money-effects";
+import { EFFECTS_FAILED_TEXT, EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL } from "@/lib/money-effects";
+import { probeFailureOf, type ProbeFailure } from "@/lib/probe-failure";
 import { accountingStartImpactLines } from "@/lib/payments";
 import { REGIME_CANCEL_COPY, REGIME_HINT_LINE, REGIME_NEUTRAL_TITLE, REGIME_STALE_CODE, REGIME_WINDOW, STALE_LINE, normalizeRegimeImpact, regimeChangeKind, type RegimeImpact } from "@/lib/regime-preview";
 import { createRequestSequence } from "@/lib/request-sequence";
@@ -44,7 +45,7 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
   onNoImpact?: () => void;
   onClose: () => void;
 }) {
-  const [state, setState] = useState<{ loaded: Loaded | null; failed: boolean }>({ loaded: null, failed: false });
+  const [state, setState] = useState<{ loaded: Loaded | null; failed: boolean; failure?: ProbeFailure }>({ loaded: null, failed: false });
   const [nonce, setNonce] = useState(0);
   const [ignored, setIgnored] = useState<string | null>(null);
   const sequence = useRef(createRequestSequence());
@@ -68,12 +69,12 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
         if (!sequence.current.isCurrent(token)) return;
         if (answer.regime_impact == null && noImpact.current) { noImpact.current(); return; }
         const impact = normalizeRegimeImpact(answer.regime_impact);
-        if (!impact) { setState({ loaded: null, failed: true }); return; }
+        if (!impact) { setState({ loaded: null, failed: true, failure: { message: EFFECTS_FAILED_TEXT, retry: true } }); return; }
         settledCancel.current = impact.cancel_today;
         settledWide.current = impact.cancel_rows.length > 0;
         setState({ loaded: { impact, start: accountingStartImpactLines(answer.impact).filter((line) => line !== NO_DEBT_LINE) }, failed: false });
       })
-      .catch(() => { if (sequence.current.isCurrent(token)) setState({ loaded: null, failed: true }); });
+      .catch((cause) => { if (sequence.current.isCurrent(token)) setState({ loaded: null, failed: true, failure: probeFailureOf(cause) }); });
     return () => { sequence.current.next(); };
     // `changes` is a new object on every render of the page; its key stands for the content.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -84,7 +85,7 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
 
   const recalc = useCallback(() => setNonce((value) => value + 1), []);
   const recalcAfterRefusal = useCallback(() => { setIgnored(error ?? null); recalc(); }, [error, recalc]);
-  const { loaded, failed } = state;
+  const { loaded, failed, failure } = state;
   const shown = Boolean(error) && error !== ignored;
   const serverRefused = shown && errorKind === "server" && loaded !== null;
   const refused = serverRefused && errorCode === REGIME_STALE_CODE;      // the calculation is old: muted, «Пересчитать»
@@ -125,8 +126,9 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
             variant="error"
             title="Не удалось посчитать"
             testId="regime-failed"
-            action={<Button variant="secondary" icon={<RefreshCw className="h-4 w-4" aria-hidden="true" />} onClick={recalc} data-testid="regime-retry">{EFFECTS_RETRY_LABEL}</Button>}
+            action={failure?.retry === false ? undefined : <Button variant="secondary" icon={<RefreshCw className="h-4 w-4" aria-hidden="true" />} onClick={recalc} data-testid="regime-retry">{EFFECTS_RETRY_LABEL}</Button>}
           >
+            {failure && !failure.retry && failure.message !== EFFECTS_FAILED_TEXT && <span className="block" data-testid="regime-failed-words">{failure.message}</span>}
             Сохранять без расчёта нельзя — настройки не изменены
           </Notice>
         ) : !loaded ? (

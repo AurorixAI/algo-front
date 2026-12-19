@@ -1,7 +1,8 @@
 "use client";
 
 import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
-import { PROBE_FAILED_TEXT } from "@/lib/money-effects";
+import { EFFECTS_RETRY_LABEL, PROBE_FAILED_TEXT } from "@/lib/money-effects";
+import { probeFailureOf, type ProbeFailure } from "@/lib/probe-failure";
 import { usePriceCancelCheck } from "@/lib/use-price-cancel-check";
 import { refusedInWords } from "@/lib/money-preview";
 import { logicaError, type LogicaError } from "@/lib/payments-logica";
@@ -48,6 +49,7 @@ import { extrasFromHistory } from "@/lib/group-payments";
 import { useScheduledGroupPrices } from "@/lib/use-scheduled-group-prices";
 import { formatMoney, type MembershipPaymentRow, type PeriodMode } from "@/lib/payments";
 import { Notice } from "@/components/ui/notice";
+import { Button } from "@/components/ui/button";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { Hint } from "@/components/ui/hint";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter, MONEY_WINDOW_TABLE } from "@/components/money/dialog-footer";
@@ -280,34 +282,49 @@ export function IndividualPriceDialog({ open, row, studentName, periodMode, onCl
  * paid period is refused (409 `PRICE_BACKDATE_WITH_PAYMENTS`) and says so before saving.
  */
 function useOverrideImpact(open: boolean, membershipId: string, request: PriceOverrideRequest | null) {
-  const key = JSON.stringify(request);
-  const [state, setState] = useState<{ key: string; impact: PriceImpact | null; blocked: LogicaError | null; answer: unknown; noRight: string | null } | null>(null);
+  // the reason is the person's own words and does not change the calculation: typing it neither asks again nor wipes a failure (spec 85)
+  const key = JSON.stringify(request ? { ...request, reason: undefined } : request);
+  const [state, setState] = useState<{ key: string; impact: PriceImpact | null; blocked: LogicaError | null; answer: unknown; noRight: string | null; failed: ProbeFailure | null } | null>(null);
   const [checking, setChecking] = useState(false);
+  const [nonce, setNonce] = useState(0);
+  const retry = useCallback(() => setNonce((value) => value + 1), []);
   useEffect(() => {
     if (!open || !request) { setState(null); setChecking(false); return undefined; }
     let cancelled = false;
     setChecking(true);
     const timer = setTimeout(() => {
       orgApi.setMembershipPrice(membershipId, request, { dryRun: true })
-        .then((answer) => { if (!cancelled) { setState({ key, impact: answer.impact ?? null, blocked: null, answer, noRight: null }); setChecking(false); } })
+        .then((answer) => { if (!cancelled) { setState({ key, impact: answer.impact ?? null, blocked: null, answer, noRight: null, failed: null }); setChecking(false); } })
         .catch((cause) => {
           if (cancelled) return;
           const failure = logicaError(cause);
-          setState({ key, impact: null, blocked: isPriceBlocked(failure.code) || refusedInWords(failure) ? failure : null, answer: null, noRight: isIssuedNeedsRight(cause) ? refusalWords(cause) : null });
+          const named = isPriceBlocked(failure.code) || refusedInWords(failure) !== null;
+          const noRight = isIssuedNeedsRight(cause);
+          // spec 85: any other failure (a cut line, a 503, a refusal for a reason) shuts the button and says why; «Повторить» only for a transient one
+          setState({ key, impact: null, blocked: named ? failure : null, answer: null, noRight: noRight ? refusalWords(cause) : null, failed: named || noRight ? null : probeFailureOf(cause, PROBE_FAILED_TEXT) });
           setChecking(false);
         });
     }, 350);
     return () => { cancelled = true; clearTimeout(timer); };
-    // `request` is a new object on every render; `key` stands for its content.
+    // `request` is a new object on every render; `key` stands for its content (the reason is the person's own words: the run is asked with the one he had when the sum and the day were set).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, membershipId, key]);
+  }, [open, membershipId, key, nonce]);
   const current = state && state.key === key ? state : null;
-  return { impact: current?.impact ?? null, blocked: current?.blocked ?? null, checking, answer: current?.answer ?? null, noRight: current?.noRight ?? null };
+  // the answer that stands is for ANOTHER key (the sum or the day just changed, the ask has not gone yet): the calculation is on its way - the button is shut from the very first frame, not after the pause
+  const waiting = request !== null && current === null;
+  return { impact: current?.impact ?? null, blocked: current?.blocked ?? null, checking: checking || waiting, answer: current?.answer ?? null, noRight: current?.noRight ?? null, failed: current?.failed ?? null, retry };
 }
 
 /** «Что изменится» of an individual price: the money block and the payroll sheets. */
-function OverrideImpactBlock({ impact, blocked, checking, noRight = null }: { impact: PriceImpact | null; blocked: LogicaError | null; checking: boolean; noRight?: string | null }) {
+function OverrideImpactBlock({ impact, blocked, checking, noRight = null, failed = null, onRetry }: { impact: PriceImpact | null; blocked: LogicaError | null; checking: boolean; noRight?: string | null; failed?: ProbeFailure | null; onRetry?: () => void }) {
   if (noRight) return <IssuedRefusal message={noRight} />;
+  if (failed && !checking) {
+    return (
+      <p role="alert" data-testid="override-calc-failed" className="rounded-xl bg-rose-50 px-3.5 py-3 text-sm font-medium text-rose-800">
+        {failed.message}{failed.retry && onRetry && <> <Button type="button" variant="ghost" size="sm" onClick={onRetry} data-testid="override-calc-retry" className="!min-h-0 !px-1 !py-0 align-baseline font-semibold text-rose-800 underline hover:bg-transparent hover:text-rose-900">{EFFECTS_RETRY_LABEL}</Button></>}
+      </p>
+    );
+  }
   if (blocked) return <PriceBlockedBanner error={blocked} />;
   if (checking) return <p className="flex items-center gap-1.5 text-xs text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" />Считаем последствия…</p>;
   const stale = impact ? staleSheetsText(impact) : null;
@@ -390,7 +407,7 @@ export function AssignOverrideDialog({
   useEffect(() => { setOffered(false); }, [amount, validFrom]);
 
   const submit = async () => {
-    if (busy || gate.unreadable) return;
+    if (busy || gate.unreadable || whatIf.checking || whatIf.failed !== null) return;
     const check = checkOverrideForm({ amount, validFrom, reason }, today);
     if (check.error || !check.request) { setError(check.error); return; }
     setBusy(true);
@@ -426,7 +443,7 @@ export function AssignOverrideDialog({
       busy={busy}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${formCheck.request?.amount ? ` ${formatMoney(formCheck.request.amount)}` : ""}`)} submitFor="membership-price-form" busy={busy} disabled={whatIf.noRight !== null || gate.unreadable || (unusualText !== null && !confirmed && !whatIf.blocked) || (whatIf.blocked !== null && refusedInWords(whatIf.blocked) !== null) || whatIf.blocked?.code === "PERIOD_CLOSED" || blocked?.code === "PERIOD_CLOSED"} why={null} whyId="membership-price-why" onCancel={onClose} testId="membership-price-save" />}
+      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${formCheck.request?.amount ? ` ${formatMoney(formCheck.request.amount)}` : ""}`)} submitFor="membership-price-form" busy={busy} disabled={whatIf.noRight !== null || whatIf.checking || whatIf.failed !== null || gate.unreadable || (unusualText !== null && !confirmed && !whatIf.blocked) || (whatIf.blocked !== null && refusedInWords(whatIf.blocked) !== null) || whatIf.blocked?.code === "PERIOD_CLOSED" || blocked?.code === "PERIOD_CLOSED"} why={null} whyId="membership-price-why" onCancel={onClose} testId="membership-price-save" />}
     >
       <form id="membership-price-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-3.5 pb-2" noValidate>
         <p data-testid="assign-others-pay" className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
@@ -450,7 +467,7 @@ export function AssignOverrideDialog({
         </div>
         <ReasonField id="membership-price-reason" value={reason} onChange={(text) => { setError(null); setReason(text); }} />
         {past && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">{past}</p>}
-        {!blocked && <OverrideImpactBlock impact={whatIf.impact} blocked={whatIf.blocked} checking={whatIf.checking} noRight={whatIf.noRight} />}
+        {!blocked && <OverrideImpactBlock impact={whatIf.impact} blocked={whatIf.blocked} checking={whatIf.checking} noRight={whatIf.noRight} failed={whatIf.failed} onRetry={whatIf.retry} />}
         {!whatIf.checking && !whatIf.blocked && !blocked && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} studentKnown />}
         {blocked && <PriceBlockedBanner error={blocked} />}
         {offerNow && <CorrectionSwitch on={correcting} onChange={(next) => { setCorrecting(next); setBlocked(null); setError(null); setConfirmedKey(null); }} />}
@@ -499,7 +516,7 @@ export function ReturnPriceDialog({
   const gate = useIssuedGate(JSON.stringify(returnCheck.request), whatIf.answer);
 
   const submit = async () => {
-    if (busy || gate.unreadable) return;
+    if (busy || gate.unreadable || whatIf.checking || whatIf.failed !== null) return;
     const check = checkReturnForm(validFrom, today, notBefore);
     if (check.error || !check.request) { setError(check.error); return; }
     setBusy(true);
@@ -526,7 +543,7 @@ export function ReturnPriceDialog({
       onClose={onClose}
       busy={busy}
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label("Вернуть")} submitFor="membership-price-return-form" busy={busy} disabled={whatIf.noRight !== null || gate.unreadable} onCancel={onClose} testId="membership-price-return-save" />}
+      footer={<ConfirmFooter primary={gate.label("Вернуть")} submitFor="membership-price-return-form" busy={busy} disabled={whatIf.noRight !== null || whatIf.checking || whatIf.failed !== null || gate.unreadable} onCancel={onClose} testId="membership-price-return-save" />}
     >
       <form id="membership-price-return-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-3.5 pb-2" noValidate>
         <p className="text-sm text-slate-700">
@@ -547,7 +564,7 @@ export function ReturnPriceDialog({
           />
         </div>
         {past && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">{past}</p>}
-        {!blocked && <OverrideImpactBlock impact={whatIf.impact} blocked={whatIf.blocked} checking={whatIf.checking} noRight={whatIf.noRight} />}
+        {!blocked && <OverrideImpactBlock impact={whatIf.impact} blocked={whatIf.blocked} checking={whatIf.checking} noRight={whatIf.noRight} failed={whatIf.failed} onRetry={whatIf.retry} />}
         {!whatIf.checking && !whatIf.blocked && !blocked && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} studentKnown />}
         {blocked && <PriceBlockedBanner error={blocked} />}
         {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">{error}</p>}

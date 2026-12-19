@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ChevronRight, Loader2 } from "lucide-react";
-import { orgApi } from "@/lib/api";
+import { isTransientApiError, orgApi } from "@/lib/api";
 import { formatBusinessDate, formatDayMonthRu } from "@/lib/business-time";
 import { REASON_MIN, type MembershipPaymentRow } from "@/lib/payments";
 import { newIdempotencyKey } from "@/lib/idempotency-key";
@@ -114,7 +114,7 @@ export function PauseDialog({
   const [values, setValues] = useState<PauseFormValues>(() => emptyPauseValues(today));
   const [pauses, setPauses] = useState<PauseOut[] | null>(null);
   const [calc, setCalc] = useState<PauseSaved | null>(null);
-  /** `retry`: the failure has no code (the network, a broken answer) - «Повторить» can change it; a refusal in the server's words cannot be repeated away. */
+  /** `retry`: the failure is transient (`isTransientApiError`: no answer, 408, 429, 5xx - a 503 of the real server carries a code too) - «Повторить» can change it; a refusal in the server's words cannot be repeated away. */
   const [calcFailure, setCalcFailure] = useState<{ message: string; code?: string | null; dates: string[]; closed: PeriodClosedInfo | null; retry: boolean; needsRight?: boolean } | null>(null);
   /** Money-1 A1: the month of the teacher is closed (422 `PAUSE_LOCKED`): the sentence of the server and «Переоткрыть месяц» (the right) instead of a bare red line. */
   const [errorClosed, setErrorClosed] = useState<PeriodClosedInfo | null>(null);
@@ -187,7 +187,7 @@ export function PauseDialog({
           const failure = logicaError(cause, "Не удалось посчитать паузу");
           setChecking(false);
           const noRight = isIssuedNeedsRight(cause);
-          setCalcFailure({ message: noRight ? refusalWords(cause) : failure.code === "PAUSE_OVERLAPS_ATTENDED" && failure.dates.length > 0 ? attendedText(failure.dates) : probeWords(cause, failure, CALC_FAILED_TEXT), code: failure.code, dates: failure.dates, closed: periodClosedOf(cause), retry: !failure.code && !noRight, needsRight: noRight });
+          setCalcFailure({ message: noRight ? refusalWords(cause) : failure.code === "PAUSE_OVERLAPS_ATTENDED" && failure.dates.length > 0 ? attendedText(failure.dates) : probeWords(cause, failure, CALC_FAILED_TEXT), code: failure.code, dates: failure.dates, closed: periodClosedOf(cause), retry: isTransientApiError(cause) && !noRight, needsRight: noRight });
         });
     }, CALC_DEBOUNCE_MS);
     return () => { clearTimeout(timer); sequence.current.next(); };
@@ -216,7 +216,7 @@ export function PauseDialog({
         // Б11.34 п.4: a leaving cut the pause meanwhile - read the pauses again, the card becomes closed and says it once
         if (failure.code === CLOSED_BY_LEAVE) { void closedMeanwhile(actingId, failure.message); return; }
         const noRight = isIssuedNeedsRight(cause);
-        setActPreview({ status: "failed", message: noRight ? refusalWords(cause) : probeWords(cause, failure, ACT_FAILED_TEXT), closed: periodClosedOf(cause), retry: !failure.code && !noRight, needsRight: noRight });
+        setActPreview({ status: "failed", message: noRight ? refusalWords(cause) : probeWords(cause, failure, ACT_FAILED_TEXT), closed: periodClosedOf(cause), retry: isTransientApiError(cause) && !noRight, needsRight: noRight });
       });
     return () => { current = false; };
     // `today` is fixed for an open dialog

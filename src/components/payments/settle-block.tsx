@@ -1,5 +1,6 @@
 "use client";
 
+import { isTransientApiError } from "@/lib/api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { METHODS } from "@/lib/payments-ledger";
@@ -37,7 +38,7 @@ export function useSettle(load: () => Promise<LeavePreview>, enabled: boolean, r
   const [choices, setChoices] = useState<Record<string, SettleChoice>>({});
   const [loading, setLoading] = useState(false);
   /** `refused`: the server does not offer the preview to this user / this version (the old plain leave stays). */
-  const [failure, setFailure] = useState<{ message: string; refused: boolean } | null>(null);
+  const [failure, setFailure] = useState<{ message: string; refused: boolean; retry: boolean } | null>(null);
   const sequence = useRef(createRequestSequence());
   const loadRef = useRef(load);
   loadRef.current = load;
@@ -51,7 +52,7 @@ export function useSettle(load: () => Promise<LeavePreview>, enabled: boolean, r
       .catch((cause) => {
         if (!sequence.current.isCurrent(token)) return;
         const status = (cause as { status?: number } | null)?.status;
-        setFailure({ message: logicaError(cause, "Не удалось проверить расчёты ученика").message, refused: status === 403 || status === 404 || status === 405 });
+        setFailure({ message: logicaError(cause, "Не удалось проверить расчёты ученика").message, refused: status === 403 || status === 404 || status === 405, retry: isTransientApiError(cause) });
         setLoading(false);
       });
   }, []);
@@ -219,7 +220,7 @@ export function SettleStatus({
   loading, failure, onRetry,
 }: {
   loading: boolean;
-  failure: { message: string; refused: boolean } | null;
+  failure: { message: string; refused: boolean; retry: boolean } | null;
   onRetry: () => void;
 }) {
   return (
@@ -227,8 +228,7 @@ export function SettleStatus({
       {loading && <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Проверяем расчёты ученика…</p>}
       {failure && !failure.refused && (
         <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
-          {failure.message}{" "}
-          <button type="button" onClick={onRetry} className="underline">Повторить</button>
+          {failure.message}{failure.retry && <>{" "}<button type="button" onClick={onRetry} className="underline">Повторить</button></>}
         </p>
       )}
     </>

@@ -571,7 +571,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             <ReviewStep
               preview={preview}
               recheck={recheck}
-              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, changedLine: shownChanged, locked: busy, readOnly, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry, commitLine: shownCommitLine, onRecheck: recheckAfterWait }}
+              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, countRetryable: check.retryable, changedLine: shownChanged, locked: busy, readOnly, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry, commitLine: shownCommitLine, onRecheck: recheckAfterWait }}
             />
           )}
           {step === "done" && result && (
@@ -786,6 +786,8 @@ export interface ReviewUi {
   jump: { row: number } | null;
   counting: boolean;
   countError: string | null;
+  /** Spec 85: a repeat can help (a cut line, 5xx); false - a refusal for a reason, its words stand and there is no «Повторить». */
+  countRetryable?: boolean;
   changedLine: string | null;
   /** SPEC 45.2 / 46.4: the write that got no clear answer; its notice stands over the list, where «данные изменились» stands. */
   commitLine?: CommitLine | null;
@@ -835,8 +837,8 @@ export function ReviewStep({ preview, recheck = false, ui }: { preview: ImportPr
       </div>
       {openings && <p data-testid="import-openings" className="text-xs leading-5 text-slate-600">{openings}</p>}
       {ui?.countError && (
-        <Notice variant="error" compact testId="import-recalc-error" action={<Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" onClick={ui.onRetry}>{COUNT_RETRY}</Button>}>
-          {COUNT_FAILED}
+        <Notice variant="error" compact testId="import-recalc-error" action={ui.countRetryable === false ? undefined : <Button type="button" variant="secondary" size="md" className="min-h-11 max-md:min-h-11" onClick={ui.onRetry}>{COUNT_RETRY}</Button>}>
+          {ui.countRetryable === false ? ui.countError : COUNT_FAILED}
         </Notice>
       )}
       {ui?.commitLine && (

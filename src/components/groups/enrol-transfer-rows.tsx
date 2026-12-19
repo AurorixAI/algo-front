@@ -6,7 +6,7 @@ import { SegmentedControl } from "@/components/ui/radio";
 import { transferWordsOf } from "@/lib/dry-run";
 import { ENROL_HERE_ADD_LABEL, ENROL_HERE_TRANSFER_LABEL, serverPhraseShown } from "@/lib/enrol-labels";
 import { EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL, effectsFailureText } from "@/lib/money-effects";
-import { isStaleRefusal, refusedInWords, REFRESH_LABEL, type EffectsPreview } from "@/lib/money-preview";
+import { isRetryableFailure, isStaleRefusal, refusedInWords, REFRESH_LABEL, type EffectsPreview } from "@/lib/money-preview";
 import { ExceptionRow } from "./enrol-exceptions";
 import type { GroupJoinMode } from "@/lib/api";
 
@@ -35,7 +35,7 @@ function Words({ preview, lines, onRetry }: { preview: EffectsPreview; lines: st
         <p className="text-sm font-medium text-amber-900">{effectsFailureText(preview.error)}</p>
         {isStaleRefusal(preview.error)
           ? <Button type="button" data-testid="transfer-preview-refresh" onClick={() => window.location.reload()} variant="secondary" size="sm">{REFRESH_LABEL}</Button>
-          : !refusedInWords(preview.error) && <Button type="button" data-testid="transfer-preview-retry" onClick={onRetry} variant="secondary" size="sm">{EFFECTS_RETRY_LABEL}</Button>}
+          : !refusedInWords(preview.error) && isRetryableFailure(preview.error) && <Button type="button" data-testid="transfer-preview-retry" onClick={onRetry} variant="secondary" size="sm">{EFFECTS_RETRY_LABEL}</Button>}
       </div>
     );
   }

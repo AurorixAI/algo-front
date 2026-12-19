@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
-import { orgApi } from "@/lib/api";
+import { isTransientApiError, orgApi } from "@/lib/api";
+import { type ProbeFailure } from "@/lib/probe-failure";
 import { formatBusinessDate } from "@/lib/business-time";
 import {
   checkLessonTypeForm,
@@ -53,12 +54,12 @@ interface GroupLessonTypeDialogProps {
 export function GroupLessonTypeDialog({ open, groupId, groupName, initialType, onSaved, onClose }: GroupLessonTypeDialogProps) {
   const today = useMemo(() => formatBusinessDate(), [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const [state, setState] = useState<GroupLessonTypes | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<ProbeFailure | null>(null);
   const [lessonType, setLessonType] = useState<LessonType>("group");
   const [validFrom, setValidFrom] = useState("");
   const [impact, setImpact] = useState<{ key: string; data: LessonTypeImpact | null } | null>(null);
   const [checking, setChecking] = useState(false);
-  const [checkError, setCheckError] = useState<string | null>(null);
+  const [checkError, setCheckError] = useState<ProbeFailure | null>(null);
   /** R3 #4: the change touches a closed month of the teacher (409 `PERIOD_CLOSED`) - the server's sentence and «Переоткрыть месяц» for who may (nothing is saved). */
   const [closed, setClosed] = useState<PeriodClosedInfo | null>(null);
   const [saving, setSaving] = useState(false);
@@ -87,7 +88,7 @@ export function GroupLessonTypeDialog({ open, groupId, groupName, initialType, o
       })
       .catch((cause) => {
         if (!loadSequence.current.isCurrent(token)) return;
-        setLoadError(cause instanceof Error ? cause.message : "Не удалось загрузить тип занятий");
+        setLoadError({ message: cause instanceof Error ? cause.message : "Не удалось загрузить тип занятий", retry: isTransientApiError(cause) });
       });
     return () => { loadSequence.current.next(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -121,7 +122,7 @@ export function GroupLessonTypeDialog({ open, groupId, groupName, initialType, o
           if (!impactSequence.current.isCurrent(token)) return;
           setImpact(null);
           setChecking(false);
-          setCheckError(logicaError(cause, "Не удалось проверить последствия").message);
+          setCheckError({ message: logicaError(cause, "Не удалось проверить последствия").message, retry: isTransientApiError(cause) });
           setClosed(periodClosedOf(cause));
         });
     }, IMPACT_DEBOUNCE_MS);
@@ -171,8 +172,7 @@ export function GroupLessonTypeDialog({ open, groupId, groupName, initialType, o
     >
       {loadError ? (
         <p role="alert" className="text-sm text-rose-700" data-testid="lesson-type-load-error">
-          {loadError}{" "}
-          <button type="button" onClick={() => setNonce((value) => value + 1)} className="font-semibold underline">Повторить</button>
+          {loadError.message}{loadError.retry && <>{" "}<button type="button" onClick={() => setNonce((value) => value + 1)} className="font-semibold underline">Повторить</button></>}
         </p>
       ) : !state ? (
         <p className="inline-flex items-center gap-1.5 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Загружаем…</p>
@@ -221,8 +221,7 @@ export function GroupLessonTypeDialog({ open, groupId, groupName, initialType, o
                 <p className="inline-flex items-center gap-1.5 text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" />Считаем последствия…</p>
               ) : checkError ? (
                 <p role="alert" className="text-rose-700">
-                  {checkError}{" "}
-                  <button type="button" onClick={() => { setImpact(null); setImpactNonce((value) => value + 1); }} className="font-semibold underline">Повторить</button>
+                  {checkError.message}{checkError.retry && <>{" "}<button type="button" onClick={() => { setImpact(null); setImpactNonce((value) => value + 1); }} className="font-semibold underline">Повторить</button></>}
                 </p>
               ) : (
                 <>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { orgApi } from "@/lib/api";
+import { isTransientApiError, orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
 import { REASON_MAX, type MembershipPaymentRow, type OpeningBrief } from "@/lib/payments";
 import {
@@ -19,7 +19,8 @@ import {
 } from "@/lib/payments-logica";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { DRY_RUN_REASON } from "@/lib/dry-run";
-import { EFFECTS_LOADING_TEXT } from "@/lib/money-effects";
+import { probeFailureOf, type ProbeFailure } from "@/lib/probe-failure";
+import { EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL } from "@/lib/money-effects";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
 import { IssuedDebtSection, IssuedRefusal } from "@/components/money/issued-debt-block";
 import { useIssuedGate } from "@/lib/use-issued-gate";
@@ -34,7 +35,6 @@ import { OpeningBalanceFields } from "./opening-balance-fields";
 
 const IMPACT_DEBOUNCE_MS = 350;
 
-const keyOf = (values: OpeningFormValues): string => JSON.stringify([values.paidUntil, values.debt.replace(/\D/g, ""), values.debtOn, values.note.trim()]);
 /** The money part of the form: the server writes nothing when the sum and the dates are the same, so a note alone is not a change. */
 const moneyKeyOf = (values: OpeningFormValues): string => JSON.stringify([values.paidUntil, values.debt.replace(/\D/g, ""), values.debtOn]);
 
@@ -86,8 +86,13 @@ export function OpeningBalanceDialog({
   /** LEDGER-FREEZE Б1: the answer of the dry run (its `issued` is the debt to confirm) and the refusal of a role without the money right (amber, the save stays off). */
   const [dryAnswer, setDryAnswer] = useState<unknown>(null);
   const [noRight, setNoRight] = useState<string | null>(null);
+  /** Spec 85: the dry run FAILED (a cut line, a 503, a refusal for a reason): the button is shut and the words stand until the money part of the form (the sum, the dates) changes - a note or a reason does not wipe them. */
+  const [calcFailure, setCalcFailure] = useState<ProbeFailure | null>(null);
+  const [calcNonce, setCalcNonce] = useState(0);
   const sequence = useRef(createRequestSequence());
-  /** The live record: «Сохранить» waits for it (the PUT replaces the record whole, a note or a date the person has not seen would be written over).  `retry`: no code - «Повторить» can change it. */
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+  /** The live record: «Сохранить» waits for it (the PUT replaces the record whole, a note or a date the person has not seen would be written over).  `retry`: a transient failure (`isTransientApiError`) - «Повторить» can change it. */
   const [live, setLive] = useState<{ status: "loading" | "ready" | "failed"; message?: string; retry?: boolean }>({ status: "ready" });
   const [liveNonce, setLiveNonce] = useState(0);
   /** The answer was `null`: somebody removed the record meanwhile - the form goes on as a first record (the fields the person did not touch are empty). */
@@ -134,7 +139,7 @@ export function OpeningBalanceDialog({
       .catch((cause) => {
         if (cancelled) return;
         const failure = logicaError(cause, "Не удалось загрузить остаток");
-        setLive({ status: "failed", message: failure.message, retry: !failure.code });
+        setLive({ status: "failed", message: failure.message, retry: isTransientApiError(cause) });
       });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -150,9 +155,9 @@ export function OpeningBalanceDialog({
   const hasLive = opening !== null && !gone;
   const empty = openingIsEmpty(values);
   const problem = validateOpening(values, { enrolDate: enrolDate ?? null, accountingStart, floor, today });
-  const unchanged = moneyKeyOf(values) === moneyKeyOf(baseline);
+  const moneyKey = moneyKeyOf(values);
+  const unchanged = moneyKey === moneyKeyOf(baseline);
   const removing = empty && hasLive;
-  const key = keyOf(values);
 
   // The server's calculation of exactly this form (dry run).
   useEffect(() => {
@@ -163,12 +168,14 @@ export function OpeningBalanceDialog({
       setOverPayments(null);
       setDryAnswer(null);
       setNoRight(null);
+      setCalcFailure(null);
       setChecking(false);
       return () => { sequence.current.next(); };
     }
+    setCalcFailure(null);
     setChecking(true);
     const timer = setTimeout(() => {
-      orgApi.putOpeningBalance(membershipId, buildOpeningPut({ ...values, reason: DRY_RUN_REASON }), { dryRun: true })
+      orgApi.putOpeningBalance(membershipId, buildOpeningPut({ ...valuesRef.current, reason: DRY_RUN_REASON }), { dryRun: true })
         .then((result) => { if (sequence.current.isCurrent(token)) { setDryAnswer(result); setNoRight(null); setImpact(result.impact); setOverPayments((result.warnings ?? []).find((warning) => warning.code === "OPENING_OVER_PAYMENTS")?.message ?? null); setChecking(false); } })
         .catch((cause) => {
           if (!sequence.current.isCurrent(token)) return;
@@ -177,18 +184,17 @@ export function OpeningBalanceDialog({
           setDryAnswer(null);
           setChecking(false);
           if (isIssuedNeedsRight(cause)) { setNoRight(refusalWords(cause)); return; }
-          // A refusal of the dry run (range, a transfer) is the answer the owner needs now.
-          const failure = logicaError(cause);
-          if (failure.code === "REASON_REQUIRED") setNeedsReason(true); else setError(failure.message);
+          // A failed run (spec 85): the words (the server's, or ours), the button shut; «Повторить» only for a transient failure.  The dry run always carries the service reason, so no `REASON_REQUIRED` comes from it.
+          setCalcFailure(probeFailureOf(cause));
         });
     }, IMPACT_DEBOUNCE_MS);
     return () => { clearTimeout(timer); sequence.current.next(); };
-    // `values` is a new object on every render; `key` stands for its content.
+    // `values` is a new object on every render; `moneyKey` stands for what the run depends on (the note and the reason do not change the calculation).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, membershipId, key, problem, empty, unchanged, hasLive, live.status]);
+  }, [open, membershipId, moneyKey, problem, empty, unchanged, hasLive, live.status, calcNonce]);
 
   const submit = async () => {
-    if (busy || checking || live.status !== "ready" || gate.unreadable) return;
+    if (busy || checking || calcFailure !== null || live.status !== "ready" || gate.unreadable) return;
     if (problem) { setError(problem); return; }
     if (empty && !hasLive) return;
     setBusy(true);
@@ -207,10 +213,10 @@ export function OpeningBalanceDialog({
     }
   };
 
-  const gate = useIssuedGate(key, dryAnswer);
+  const gate = useIssuedGate(moneyKey, dryAnswer);
   const lines = openingImpactLines(impact);
   const needsTick = overPayments !== null && !checking && !problem;
-  const understood = understoodKey === key;
+  const understood = understoodKey === moneyKey;
 
   return (
     <Modal
@@ -220,7 +226,7 @@ export function OpeningBalanceDialog({
       onClose={onClose}
       busy={busy}
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label(removing ? "Убрать остаток" : "Сохранить")} tone={removing ? "danger" : "primary"} submitFor="opening-form" busy={busy} disabled={live.status !== "ready" || checking || noRight !== null || gate.unreadable || Boolean(problem) || unchanged || (empty && !hasLive) || (needsTick && !understood)} why={problem ? String(problem) : live.status === "loading" ? "Загружаем остаток…" : live.status === "failed" ? null : checking ? EFFECTS_LOADING_TEXT : unchanged ? "Измените остаток, чтобы сохранить" : needsTick && !understood ? "Отметьте, что покрытие изменится" : "Заполните остаток"} whyId="opening-why" onCancel={onClose} testId="opening-save" />}
+      footer={<ConfirmFooter primary={gate.label(removing ? "Убрать остаток" : "Сохранить")} tone={removing ? "danger" : "primary"} submitFor="opening-form" busy={busy} disabled={live.status !== "ready" || checking || calcFailure !== null || noRight !== null || gate.unreadable || Boolean(problem) || unchanged || (empty && !hasLive) || (needsTick && !understood)} why={problem ? String(problem) : live.status === "loading" ? "Загружаем остаток…" : live.status === "failed" || calcFailure ? null : checking ? EFFECTS_LOADING_TEXT : unchanged ? "Измените остаток, чтобы сохранить" : needsTick && !understood ? "Отметьте, что покрытие изменится" : "Заполните остаток"} whyId="opening-why" onCancel={onClose} testId="opening-save" />}
     >
       <form id="opening-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-4 pb-2" noValidate>
         {live.status === "failed" && (
@@ -259,6 +265,12 @@ export function OpeningBalanceDialog({
           </div>
         )}
 
+        {calcFailure && !problem && (
+          <p role="alert" data-testid="opening-calc-failed" className="rounded-xl bg-rose-50 px-3.5 py-3 text-sm font-medium text-rose-800">
+            {calcFailure.message}{calcFailure.retry && <> <Button type="button" variant="ghost" size="sm" onClick={() => setCalcNonce((value) => value + 1)} data-testid="opening-calc-retry" className="!min-h-0 !px-1 !py-0 align-baseline font-semibold text-rose-800 underline hover:bg-transparent hover:text-rose-900">{EFFECTS_RETRY_LABEL}</Button></>}
+          </p>
+        )}
+
         {noRight !== null && <IssuedRefusal message={noRight} />}
         {!checking && !problem && <IssuedDebtSection block={gate.issued} changedMessage={gate.changedMessage} unreadable={gate.unreadable} studentKnown />}
 
@@ -266,7 +278,7 @@ export function OpeningBalanceDialog({
           <div className="space-y-2" data-testid="opening-over-payments">
             <Notice variant="warning" compact>{tidyMoneyText(overPayments)}</Notice>
             <label className="flex min-h-10 items-center gap-2 text-sm text-slate-800">
-              <Checkbox checked={understood} onChange={(event) => setUnderstoodKey(event.target.checked ? key : null)} data-testid="opening-over-payments-ok" />
+              <Checkbox checked={understood} onChange={(event) => setUnderstoodKey(event.target.checked ? moneyKey : null)} data-testid="opening-over-payments-ok" />
               Понятно, покрытие изменится
             </label>
           </div>

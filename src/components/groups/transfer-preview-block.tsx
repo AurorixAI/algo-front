@@ -12,7 +12,7 @@ import { EffectsSections } from "@/components/money/effects-sections";
 import { effectsEmpty, effectsOfAnswer } from "@/lib/transfer-effects";
 import { othersOf, recalcOf } from "@/lib/paytails-contract";
 import { OtherGroupLines, RecalcLines } from "@/components/money/recalc-lines";
-import { isStaleRefusal, refusedInWords, REFRESH_LABEL } from "@/lib/money-preview";
+import { isRetryableFailure, isStaleRefusal, refusedInWords, REFRESH_LABEL } from "@/lib/money-preview";
 import { periodClosedOf } from "@/lib/closed-period";
 import { ClosedMonthNotice } from "@/components/money/closed-month-notice";
 
@@ -48,7 +48,7 @@ export function TransferPreviewBlock({ preview, onRetry, onRefresh, names, targe
         <div role="alert" className="mt-1.5 space-y-1.5">
           <p className="text-sm font-medium text-amber-900">{effectsFailureText(preview.error)}</p>
           {isStaleRefusal(preview.error) ? <Button type="button" data-testid="transfer-preview-refresh" onClick={onRefresh ?? (() => window.location.reload())} variant="secondary" size="sm">{REFRESH_LABEL}</Button>
-            : !refusedInWords(preview.error) && <Button type="button" data-testid="transfer-preview-retry" onClick={onRetry} variant="secondary" size="sm">{EFFECTS_RETRY_LABEL}</Button>}
+            : !refusedInWords(preview.error) && isRetryableFailure(preview.error) && <Button type="button" data-testid="transfer-preview-retry" onClick={onRetry} variant="secondary" size="sm">{EFFECTS_RETRY_LABEL}</Button>}
         </div>
       </section>
     );

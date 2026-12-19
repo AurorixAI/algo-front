@@ -1,5 +1,6 @@
 "use client";
 
+import { probeFailureOf } from "@/lib/probe-failure";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ export interface PayrollRuleDef<V extends string> {
   preview?: (value: V, signal: AbortSignal) => Promise<string[]>;
 }
 
-type PreviewState<V extends string> = { value: V; status: "loading" } | { value: V; status: "ready"; lines: string[] } | { value: V; status: "failed" } | null;
+type PreviewState<V extends string> = { value: V; status: "loading" } | { value: V; status: "ready"; lines: string[] } | { value: V; status: "failed"; words: string; retry: boolean } | null;
 
 /** The height of the block «что изменится» of three one-line sentences: the skeleton holds the place of the block (the window does not jump when the lines come). */
 const PREVIEW_MIN = "min-h-[4.75rem]";
@@ -80,8 +81,8 @@ export function PayrollRuleSetting<V extends string>({ rule }: { rule: PayrollRu
     const abort = new AbortController();
     setPreview({ value: wanted, status: "loading" });
     rule.preview(wanted, abort.signal)
-      .then((lines) => { if (!abort.signal.aborted) setPreview(lines.length > 0 ? { value: wanted, status: "ready", lines } : { value: wanted, status: "failed" }); })
-      .catch(() => { if (!abort.signal.aborted) setPreview({ value: wanted, status: "failed" }); });
+      .then((lines) => { if (!abort.signal.aborted) setPreview(lines.length > 0 ? { value: wanted, status: "ready", lines } : { value: wanted, status: "failed", words: EFFECTS_FAILED_TEXT, retry: true }); })
+      .catch((cause) => { if (!abort.signal.aborted) { const failure = probeFailureOf(cause); setPreview({ value: wanted, status: "failed", words: failure.retry ? EFFECTS_FAILED_TEXT : failure.message, retry: failure.retry }); } });
     return () => abort.abort();
   }, [rule, wanted, previewNonce]);
 
@@ -195,8 +196,8 @@ export function PayrollRuleSetting<V extends string>({ rule }: { rule: PayrollRu
           )}
           {rule.preview && shown?.status === "failed" && (
             <div role="alert" data-testid={`${p}-preview-failed`} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-warning-900">
-              <span>{EFFECTS_FAILED_TEXT}</span>
-              <Button type="button" variant="secondary" size="sm" onClick={() => setPreviewNonce((n) => n + 1)} data-testid={`${p}-preview-retry`}>{EFFECTS_RETRY_LABEL}</Button>
+              <span>{shown.words}</span>
+              {shown.retry && <Button type="button" variant="secondary" size="sm" onClick={() => setPreviewNonce((n) => n + 1)} data-testid={`${p}-preview-retry`}>{EFFECTS_RETRY_LABEL}</Button>}
             </div>
           )}
           {error && <p role="alert" data-testid={`${p}-window-error`} className="text-sm font-medium text-rose-700">{error}</p>}

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle } from "lucide-react";
-import { orgApi } from "@/lib/api";
+import { isTransientApiError, orgApi } from "@/lib/api";
 import { Modal } from "@/components/ui/modal";
 import { Chip } from "@/components/ui/chip";
 import { Radio } from "@/components/ui/radio";
@@ -19,7 +19,7 @@ import {
 } from "@/lib/lesson-rules";
 import type { WaitingTarget } from "@/lib/lesson-rules";
 
-type PreviewState = { status: "loading" } | { status: "ready"; preview: WaitingPreview } | { status: "error"; message: string } | { status: "closed"; info: PeriodClosedInfo };
+type PreviewState = { status: "loading" } | { status: "ready"; preview: WaitingPreview } | { status: "error"; message: string; retry: boolean } | { status: "closed"; info: PeriodClosedInfo };
 
 const DECIDED_FALLBACK = "Отмену уже решил другой человек.";
 const PREVIEW_ERROR = "Не удалось посчитать последствия. Повторите попытку.";
@@ -74,7 +74,7 @@ export function WaitingCancelDialog({ item, onClose, onDecided, onAlreadyDecided
         const verdict = previewVerdict(out);
         if (verdict.kind === "preview") { setState({ status: "ready", preview: verdict.preview }); return; }
         if (verdict.kind === "decided") { setDecidedBy(verdict.text || DECIDED_FALLBACK); latest.current.onAlreadyDecided(); return; }
-        setState({ status: "error", message: PREVIEW_ERROR });
+        setState({ status: "error", message: PREVIEW_ERROR, retry: true });
       })
       .catch((failure) => {
         if (mine !== token.current) return;
@@ -82,7 +82,7 @@ export function WaitingCancelDialog({ item, onClose, onDecided, onAlreadyDecided
         if (decided) { setDecidedBy(decided); latest.current.onAlreadyDecided(); return; }
         const closed = periodClosedOf(failure);
         if (closed) { setState({ status: "closed", info: closed }); return; }
-        setState({ status: "error", message: failure instanceof Error && failure.message ? failure.message : PREVIEW_ERROR });
+        setState({ status: "error", message: failure instanceof Error && failure.message ? failure.message : PREVIEW_ERROR, retry: isTransientApiError(failure) });
       });
   }, []);
 
@@ -191,7 +191,7 @@ export function WaitingCancelDialog({ item, onClose, onDecided, onAlreadyDecided
           {picked !== null && (
             <div data-testid="waiting-caption" aria-live="polite" className="min-h-5 text-sm text-slate-800">
               {caption ?? (state.status === "error"
-                ? <span className="flex flex-wrap items-center gap-2 text-amber-900">{state.message}<Button type="button" onClick={ask} variant="secondary" size="sm">Повторить</Button></span>
+                ? <span className="flex flex-wrap items-center gap-2 text-amber-900">{state.message}{state.retry && <Button type="button" onClick={ask} variant="secondary" size="sm">Повторить</Button>}</span>
                 : <SkeletonLine className="w-2/3" />)}
             </div>
           )}

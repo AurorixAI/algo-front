@@ -7,7 +7,7 @@
  * `counting` goes false on EVERY exit: an answer, a failure, a stop.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { orgApi, type ImportPreviewResult } from "@/lib/api";
+import { isTransientApiError, orgApi, type ImportPreviewResult } from "@/lib/api";
 import { buildDecisions, type ImportAnswers } from "@/lib/import-check";
 import { importErrorText } from "@/lib/import-report";
 
@@ -21,6 +21,8 @@ export interface CheckSnapshot { file: File; planToken: string | undefined; answ
 export function useImportCheck(onResult: (res: ImportPreviewResult, snapshot: CheckSnapshot) => void) {
   const [counting, setCounting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Spec 85: «Повторить» only for a failure a repeat can change (`isTransientApiError`); a refusal for a reason is told in the server's words. */
+  const [retryable, setRetryable] = useState(true);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flight = useRef<AbortController | null>(null);
   const seq = useRef(0);
@@ -55,6 +57,7 @@ export function useImportCheck(onResult: (res: ImportPreviewResult, snapshot: Ch
         if (mine === seq.current) setCounting(false);
       } catch (e: any) {
         if (mine !== seq.current) return;
+        setRetryable(isTransientApiError(e));
         setError(importErrorText(e, COUNT_FAILED));
         setCounting(false);
       }
@@ -65,5 +68,5 @@ export function useImportCheck(onResult: (res: ImportPreviewResult, snapshot: Ch
   const retry = useCallback(() => { if (last.current) start(last.current, 0); }, [start]);
 
   useEffect(() => stop, [stop]);
-  return { counting, error, start, stop, retry };
+  return { counting, error, retryable, start, stop, retry };
 }

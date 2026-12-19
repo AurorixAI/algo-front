@@ -3,7 +3,7 @@
 import { Disclosure } from "@/components/ui/disclosure";
 import { Button } from "@/components/ui/button";
 import { EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL, effectsFailureText } from "@/lib/money-effects";
-import type { EffectsPreview } from "@/lib/money-preview";
+import { isRetryableFailure, type EffectsPreview } from "@/lib/money-preview";
 import { tidyMoneyText } from "@/lib/money-format";
 import { FORGIVENESS_LABEL, forgivenessOf } from "@/lib/forgiveness";
 
@@ -15,7 +15,7 @@ export function ForgivenessLine({ preview, onRetry, className = "" }: { preview:
     return (
       <div role="alert" data-testid="forgiveness-failed" className={`space-y-1 text-xs ${className}`}>
         <p className="font-medium text-amber-900">{effectsFailureText(preview.error)}</p>
-        <Button type="button" variant="secondary" size="sm" onClick={onRetry}>{EFFECTS_RETRY_LABEL}</Button>
+        {isRetryableFailure(preview.error) && <Button type="button" variant="secondary" size="sm" onClick={onRetry}>{EFFECTS_RETRY_LABEL}</Button>}
       </div>
     );
   }

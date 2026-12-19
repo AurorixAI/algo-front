@@ -1,9 +1,10 @@
 "use client";
 
+import { type ProbeFailure } from "@/lib/probe-failure";
 import { refusedInWords } from "@/lib/money-preview";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
-import { orgApi } from "@/lib/api";
+import { isTransientApiError, orgApi } from "@/lib/api";
 import { formatBusinessDate } from "@/lib/business-time";
 import {
   checkGroupPriceForm,
@@ -85,7 +86,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
   /** LEDGER-FREEZE Б1: the whole answer of the dry run (its `issued` is the debt to confirm) and the refusal of a role without the money right. */
   const [dryAnswer, setDryAnswer] = useState<{ key: string; answer: unknown } | null>(null);
   const [noRight, setNoRight] = useState<{ key: string; text: string } | null>(null);
-  const [checkError, setCheckError] = useState<string | null>(null);
+  const [checkError, setCheckError] = useState<ProbeFailure | null>(null);
   /** 409 `PRICE_BACKDATE_WITH_PAYMENTS`: the day reaches a period somebody has paid for; the key of the answer says which sum and day. */
   const [blocked, setBlocked] = useState<{ key: string; error: LogicaError } | null>(null);
   /** Money-1 V3: «Да, цена верная» - the key of the sum and day it was ticked for (another sum, another question). */
@@ -158,7 +159,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
           const refusal = logicaError(cause);
           if (isPriceBlocked(refusal.code) || refusedInWords(refusal)) { setBlocked({ key: askedKey, error: refusal }); if (refusal.canCorrect) setOfferKey(baseKey); return; }
           setBlocked(null);
-          setCheckError(cause instanceof Error ? cause.message : "Не удалось проверить последствия");
+          setCheckError({ message: cause instanceof Error ? cause.message : "Не удалось проверить последствия", retry: isTransientApiError(cause) });
         });
     }, IMPACT_DEBOUNCE_MS);
     return () => {
@@ -316,8 +317,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
               <p className="inline-flex items-center gap-1.5 text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" />Считаем последствия…</p>
             ) : checkError ? (
               <p role="alert" className="text-rose-700">
-                {checkError}{" "}
-                <button type="button" onClick={() => setNonce((value) => value + 1)} className="font-semibold underline">Повторить</button>
+                {checkError.message}{checkError.retry && <>{" "}<button type="button" onClick={() => setNonce((value) => value + 1)} className="font-semibold underline">Повторить</button></>}
               </p>
             ) : shownImpact ? (
               <>
