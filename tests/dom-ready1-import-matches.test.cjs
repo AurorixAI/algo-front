@@ -786,7 +786,7 @@ test("an error of the net while counting: ONE line with «Повторить», 
 
 test("spec 85 an error of the count: the REAL 503 with a code keeps «Повторить»; a refusal for a reason (422 with words) says the server's words, NO «Повторить», the button stays off", async () => {
   for (const [name, answer, retry, words] of [
-    ["503 db_timeout", { status: 503, json: { detail: { code: "db_timeout", message: "База не ответила" } } }, 1, "Не удалось пересчитать — ваши ответы сохранены"],
+    ["503 db_timeout", { status: 503, json: { detail: "Не сохранено, повторите", code: "db_timeout" } }, 1, "Не удалось пересчитать — ваши ответы сохранены"],
     ["422 words", { status: 422, json: { detail: { code: "IMPORT_PLAN_STALE", message: "Файл изменился, загрузите его заново" } } }, 0, "Файл изменился, загрузите его заново"],
   ]) {
     const w = W();
