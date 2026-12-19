@@ -7,7 +7,8 @@ const { setup, plain, mount, F, OWNER } = require("./helpers/money2-w2.cjs");
 const RF = require("./helpers/regime-preview-fixture.cjs");
 
 const ctx = setup(test);
-const DB_TIMEOUT = { status: 503, json: { detail: { code: "db_timeout", message: "База данных не ответила вовремя. Повторите через минуту" } } };
+// the REAL body of overload.py (spec 86, LESSONS 302): its words are about a write - the calculation says its own
+const DB_TIMEOUT = { status: 503, json: { detail: "Не сохранено, повторите", code: "db_timeout" } };
 const REFUSAL = { status: 422, json: { detail: { code: "SOMETHING_ELSE", message: "Такой способ оплаты сейчас менять нельзя" } } };
 const isDry = (r) => /dry_run=(true|1)/.test(r.query);
 
@@ -52,7 +53,7 @@ for (const width of [1280, 375]) {
 const leaveServer = (answer) => F.baseServer((r) => (r.method === "GET" && /\/students\/st1\/leave-preview$/.test(r.path) ? answer() : null));
 for (const width of [1280, 375]) {
   test(`spec 85 leaving (${width}): 503 db_timeout - the words + «Повторить»; a 422 with words - the words, NO «Повторить»; the button is shut in both`, async () => {
-    for (const [answer, retry, pattern] of [[DB_TIMEOUT, 1, /База данных не ответила вовремя/], [REFUSAL, 0, /Такой способ оплаты сейчас менять нельзя/]]) {
+    for (const [answer, retry, pattern] of [[DB_TIMEOUT, 1, /Не удалось проверить расчёты ученика/], [REFUSAL, 0, /Такой способ оплаты сейчас менять нельзя/]]) {
       const run = await mount(ctx, leaveServer(() => answer), "leave", OWNER, {}, width);
       await run.page.waitForFunction((src) => new RegExp(src).test(document.querySelector('[role="dialog"]')?.innerText ?? ""), pattern.source);
       assert.equal(await run.page.locator('[role="dialog"]').getByRole("button", { name: "Повторить" }).count(), retry);

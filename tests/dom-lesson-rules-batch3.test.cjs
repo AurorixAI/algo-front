@@ -172,9 +172,9 @@ test("a lesson of the world with NO words of the server in the dry run (a previe
   await run.page.close();
 });
 
-test("spec 85 the dry run of the decision «по вине центра» fails: the REAL 503 with a code - the server's words + «Повторить»; a refusal for a reason (422 with words) - the words, NO «Повторить»; the button is off in both", async () => {
+test("spec 85 the dry run of the decision «по вине центра» fails: the REAL 503 with a code - OUR words + «Повторить»; a refusal for a reason (422 with words) - the words, NO «Повторить»; the button is off in both", async () => {
   for (const [name, failure, retry, words] of [
-    ["503 db_timeout", { status: 503, json: { detail: { code: "db_timeout", message: "База данных не ответила вовремя. Повторите через минуту" } } }, 1, "База данных не ответила вовремя. Повторите через минуту"],
+    ["503 db_timeout (the REAL body of overload.py: its words are about a write, ours stand)", { status: 503, json: { detail: "Не сохранено, повторите", code: "db_timeout" } }, 1, "Не удалось посчитать последствия"],
     ["422 words", { status: 422, json: { detail: { code: "SOMETHING_ELSE", message: "Это решение сейчас принять нельзя" } } }, 0, "Это решение сейчас принять нельзя"],
   ]) {
     const run = await openPage(ctx.browser, "lesson-rules.entry.tsx", listServer({ extra: (r) => (r.method === "PUT" && /cancellation-kind$/.test(r.path) && isDry(r) ? failure : null) }), { width: 1280, height: 900, today: WORLD_DAY });

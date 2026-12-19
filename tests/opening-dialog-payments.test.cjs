@@ -147,11 +147,11 @@ test("п.3 «Сохранить» waits for the live record: no probe, no save (
   await page.close();
 });
 
-test("п.3 the live record did not load (no code): the words and «Повторить», «Сохранить» is off, nothing is written; the retry brings the record", async () => {
+test("п.3 the live record did not load (no code): OUR words «Не удалось загрузить остаток» and «Повторить», «Сохранить» is off, nothing is written; the retry brings the record", async () => {
   let fail = true;
   const { page, calls } = await show(serverOf({ live: () => (fail ? { abort: true } : { json: LIVE }) }), { opening: ROW_OPENING, hasPayments: true }, { settled: false });
   await page.waitForSelector('[data-testid="opening-live-failed"]');
-  assert.match(plain(await page.textContent('[data-testid="opening-live-failed"]')), /^Не удалось подключиться к сервису\. Проверьте соединение и повторите попытку\s*Повторить$/);
+  assert.match(plain(await page.textContent('[data-testid="opening-live-failed"]')), /^Не удалось загрузить остаток\s*Повторить$/);
   await page.locator("#opening-debt").fill("260 000");
   await settle(page, 700);
   assert.equal(await save(page).isDisabled(), true);
@@ -175,10 +175,10 @@ test("п.3 the live record is refused for a reason (404 with words; the real GET
   await page.close();
 });
 
-test("п.3 the live record: the REAL 503 `db_timeout` (it carries a code) is transient: the server's words and «Повторить», «Сохранить» is off", async () => {
-  const { page } = await show(serverOf({ live: () => ({ status: 503, json: { detail: { code: "db_timeout", message: "База данных не ответила вовремя. Повторите через минуту" } } }) }), { opening: ROW_OPENING }, { settled: false });
+test("п.3 the live record: the REAL 503 `db_timeout` (it carries a code) is transient: OUR words (spec 86 п.3: the words of a busy write do not stand on a read of the record) and «Повторить», «Сохранить» is off", async () => {
+  const { page } = await show(serverOf({ live: () => ({ status: 503, json: { detail: "Не сохранено, повторите", code: "db_timeout" } }) }), { opening: ROW_OPENING }, { settled: false });
   await page.waitForSelector('[data-testid="opening-live-failed"]');
-  assert.match(plain(await page.textContent('[data-testid="opening-live-failed"]')), /^База данных не ответила вовремя\. Повторите через минуту\s*Повторить$/);
+  assert.match(plain(await page.textContent('[data-testid="opening-live-failed"]')), /^Не удалось загрузить остаток\s*Повторить$/);
   assert.equal(await save(page).isDisabled(), true);
   await page.close();
 });

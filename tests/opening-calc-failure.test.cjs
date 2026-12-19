@@ -18,9 +18,11 @@ const isDry = (request) => /dry_run/.test(request.query);
 const puts = (calls, dry) => calls.filter((c) => c.method === "PUT" && isDry(c) === dry);
 const save = (page) => page.locator('[data-testid="opening-save"]');
 const settle = (page, ms = 600) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
-const busy503 = (code, message) => ({ status: 503, json: { detail: { code, message } } });
-const DB_TIMEOUT = busy503("db_timeout", "База данных не ответила вовремя. Повторите через минуту");
-const SERVER_BUSY = busy503("server_busy", "Сервер сейчас занят. Повторите через минуту");
+// the REAL bodies of `auth-service/src/core/overload.py` (spec 86, LESSONS 302): `{detail: "…", code: "…"}`; the words of a busy server are about a WRITE - the screen of a calculation says its OWN words
+const busy503 = (code, text) => ({ status: 503, json: { detail: text, code } });
+const DB_TIMEOUT = busy503("db_timeout", "Не сохранено, повторите");
+const SERVER_BUSY = busy503("server_busy", "Сервер занят. Действие могло сохраниться — обновите страницу и проверьте, прежде чем повторять");
+const OURS = "Не удалось посчитать, что изменится. Без этого подтвердить нельзя.";
 const REFUSAL = { status: 422, json: { detail: { code: "OPENING_RANGE", message: "Оплачено до — не раньше даты зачисления" } } };
 
 function serverOf({ live = () => ({ json: LIVE }), probe, hasMoney = true } = {}) {
@@ -47,8 +49,8 @@ const failed = (page) => page.waitForSelector('[data-testid="opening-calc-failed
 const retryCount = (page) => page.locator('[data-testid="opening-calc-retry"]').count();
 
 for (const [name, failure, words] of [
-  ["503 db_timeout (the real overload answer, it carries a code)", DB_TIMEOUT, "База данных не ответила вовремя. Повторите через минуту"],
-  ["503 server_busy", SERVER_BUSY, "Сервер сейчас занят. Повторите через минуту"],
+  ["503 db_timeout (the real overload answer, it carries a code)", DB_TIMEOUT, OURS],
+  ["503 server_busy", SERVER_BUSY, OURS],
   ["a cut line", { abort: true }, null],
 ]) {
   test(`spec 85 the probe fails (${name}): words + «Повторить», the button is shut, a typed reason / note does not wipe the words, Enter writes nothing; the retry brings the calculation and opens the button`, async () => {
@@ -104,7 +106,7 @@ test("spec 85 the live record: 503 db_timeout - words and «Повторить»
   let fail = true;
   const a = await show(serverOf({ live: () => (fail ? DB_TIMEOUT : { json: LIVE }) }), { opening: ROW_OPENING, hasPayments: true });
   await a.page.waitForSelector('[data-testid="opening-live-failed"]');
-  assert.match(plain(await a.page.textContent('[data-testid="opening-live-failed"]')), /^База данных не ответила вовремя\. Повторите через минуту\s*Повторить$/);
+  assert.match(plain(await a.page.textContent('[data-testid="opening-live-failed"]')), /^Не удалось загрузить остаток\s*Повторить$/);
   assert.equal(await save(a.page).isDisabled(), true);
   fail = false;
   await a.page.getByRole("button", { name: "Повторить" }).click();

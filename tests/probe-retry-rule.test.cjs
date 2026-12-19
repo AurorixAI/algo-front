@@ -24,9 +24,12 @@ test("isRetryableFailure: the line cut, 408, 429, every 5xx WITH a code (the rea
   }
 });
 
-test("probeFailureOf: the server's words (a 503 with a code too) or our sentence; retry follows isTransientApiError, not the lack of a code", () => {
-  const busy = PF.probeFailureOf(apiError(503, "db_timeout", "База данных не ответила вовремя. Повторите через минуту"));
-  assert.deepEqual(busy, { message: "База данных не ответила вовремя. Повторите через минуту", retry: true });
+test("probeFailureOf: a failure a repeat can cure (a 503 with a code too) says OUR sentence (spec 86 п.3); a refusal for a reason says the server's words; retry follows isTransientApiError, not the lack of a code", () => {
+  // the REAL 503 of `overload.py`: `{detail: "Не сохранено, повторите", code: "db_timeout"}` - its words are about a write and are not shown on a calculation
+  const busy = PF.probeFailureOf(Object.assign(new Error("Не сохранено, повторите"), { status: 503, code: "db_timeout" }));
+  assert.deepEqual(busy, { message: ME.EFFECTS_FAILED_TEXT, retry: true });
+  const own = PF.probeFailureOf(Object.assign(new Error("Сервер занят"), { status: 503, code: "server_busy" }), "Не удалось загрузить остаток");
+  assert.deepEqual(own, { message: "Не удалось загрузить остаток", retry: true }, "the window's own sentence, still not the server's");
   const refused = PF.probeFailureOf(apiError(422, "OPENING_RANGE", "Оплачено до — не раньше даты зачисления"));
   assert.deepEqual(refused, { message: "Оплачено до — не раньше даты зачисления", retry: false });
   const cut = PF.probeFailureOf(Object.assign(new Error("Failed to fetch"), { status: 0 }));

@@ -10,7 +10,8 @@ test.after(async () => { await browser.close(); });
 
 const IMPACT = { students_following: 3, students_with_override: 0, stale_payroll_sheets: 0, stale_sheets: [], money: null, warnings: [], correction: null };
 const TYPES = { current: "group", history: [{ valid_from: "2026-09-01", lesson_type: "group", created_by_name: "Админ" }] };
-const DB_TIMEOUT = { status: 503, json: { detail: { code: "db_timeout", message: "База данных не ответила вовремя. Повторите через минуту" } } };
+// the REAL body of overload.py (spec 86, LESSONS 302); its words are about a write - the calculation says its own
+const DB_TIMEOUT = { status: 503, json: { detail: "Не сохранено, повторите", code: "db_timeout" } };
 const REFUSAL = { status: 422, json: { detail: { code: "PRICE_SOMETHING", message: "Такую цену с этого дня поставить нельзя" } } };
 const isDry = (request) => /dry_run/.test(request.query);
 
@@ -38,7 +39,7 @@ const WINDOWS = [
     later: null,
   },
 ];
-const failedLine = (page) => page.locator('[role="dialog"]').getByText(/База данных не ответила|Не удалось проверить|Такую цену/).first();
+const failedLine = (page) => page.locator('[role="dialog"]').getByText(/Не удалось посчитать|Не удалось проверить|Такую цену/).first();
 const saveOf = (page, win) => page.locator(`button[form="${win.form}"]`);
 const retryOf = (page) => page.locator('[role="dialog"]').getByRole("button", { name: "Повторить" });
 const settle = (page, ms = 800) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
@@ -60,12 +61,14 @@ const ok = () => ({ json: { dry_run: true, impact: IMPACT, row: null, current: n
 const writes = (calls, win) => calls.filter((c) => win.route(c) && !isDry(c));
 
 for (const win of WINDOWS) {
-  test(`spec 85 ${win.name}: the probe 503 db_timeout - the server's words + «Повторить», the button is shut, Enter writes nothing; the retry brings the calculation and opens the button`, async () => {
+  test(`spec 85 ${win.name}: the probe 503 db_timeout - our words + «Повторить», the button is shut, Enter writes nothing; the retry brings the calculation and opens the button`, async () => {
     let broken = true;
     const { page, calls } = await show(win, () => (broken ? DB_TIMEOUT : ok()));
     await win.fill(page);
     await failedLine(page).waitFor();
-    assert.match(plain(await page.locator('[role="dialog"]').innerText()), /База данных не ответила вовремя/);
+    const said = plain(await page.locator('[role="dialog"]').innerText());
+    assert.match(said, /Не удалось (посчитать|проверить)/);
+    assert.doesNotMatch(said, /Не сохранено, повторите/, "the words of a busy write do not stand on a calculation");
     assert.equal(await retryOf(page).count(), 1, "a 503 with a code is transient: «Повторить» stands");
     assert.equal(await saveOf(page, win).isDisabled(), true, "the button is shut while the calculation failed");
     if (win.later) {

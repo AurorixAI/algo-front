@@ -278,7 +278,7 @@ test("Э3 (кадры P2n, P2g): no student with an own price - one sentence ins
 
 test("spec 85 the preview of the base of the pay: the REAL 503 with a code keeps «Повторить»; a refusal for a reason (422 with words) says the server's words with NO «Повторить»; the change is not offered in both", async () => {
   for (const [name, state, retry, words] of [
-    ["503 db_timeout", { previewFails: () => true, previewFailure: () => ({ status: 503, json: { detail: { code: "db_timeout", message: "База данных не ответила вовремя. Повторите через минуту" } } }) }, 1, "Не удалось посчитать, что изменится. Без этого подтвердить нельзя."],
+    ["503 db_timeout", { previewFails: () => true, previewFailure: () => ({ status: 503, json: { detail: "Не сохранено, повторите", code: "db_timeout" } }) }, 1, "Не удалось посчитать, что изменится. Без этого подтвердить нельзя."],
     ["422 words", { previewRefused: () => true }, 0, "Эту основу сейчас менять нельзя"],
   ]) {
     const run = await openSettings(state);
