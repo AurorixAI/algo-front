@@ -3,6 +3,7 @@
 // a role without the right, a 409 with a fresh list, a failed probe) (Y3), the refusal CENTRE_CANCELLED_AHEAD at the date field (Y4).  The REAL components in a real browser, the server played by the test; every word and number is the
 // server's (the shape: `recalc_issued.py` block_of, `tests/test_money_issued_d2b_pg.py`).  Frames: SY_SHOTS=<folder>.
 const assert = require("node:assert/strict");
+const { waitEffectsSettled } = require("./helpers/effects-wait.cjs");
 const test = require("node:test");
 const path = require("node:path");
 const fs = require("node:fs");
@@ -437,7 +438,8 @@ async function openSheetRestore(server, { width = 1280, user = OWNER, kind = "ho
   const run = await open("money.entry.tsx", "sheet", server, { width, user, props: { actions: ["restore"], kind, lesson: { date: "2026-11-30" } } });
   await run.page.click('[data-testid="sheet-restore"]');
   // a refusal that a repeat cannot change is the sentence and «Закрыть» alone: there is no field of the reason
-  await run.page.waitForSelector(refused ? '[data-testid="money-effects"]' : "#sheet-reason");
+  if (refused) await waitEffectsSettled(run.page);
+  else await run.page.waitForSelector("#sheet-reason");
   return run;
 }
 for (const kind of ["holiday", "centre"]) {
@@ -463,7 +465,9 @@ for (const kind of ["holiday", "centre"]) {
 }
 for (const width of WIDTHS) {
   test(`Y3 «Вернуть урок» (${width}) РОЛЬ БЕЗ ПРАВА: слова сервера без сумм, действия нет; 409 со СВЕЖИМ списком — новый блок, следующее нажатие несёт его; СБОЙ пробы — кнопка закрыта, «Повторить», запись не уходит`, async () => {
-    const noRight = await openSheetRestore(restoreServer({ probe: () => S.NEEDS_RIGHT("RECALC_ISSUED_NEEDS_MONEY_RIGHT"), save: () => S.NEEDS_RIGHT("RECALC_ISSUED_NEEDS_MONEY_RIGHT") }), { width, user: ADMIN_NO_RIGHT, refused: true });
+    // the answer of the probe comes 1.5 s late (a busy machine): the test reads the block only after the count is over
+    const late = async () => { await new Promise((resolve) => setTimeout(resolve, 1500)); return S.NEEDS_RIGHT("RECALC_ISSUED_NEEDS_MONEY_RIGHT"); };
+    const noRight = await openSheetRestore(restoreServer({ probe: late, save: () => S.NEEDS_RIGHT("RECALC_ISSUED_NEEDS_MONEY_RIGHT") }), { width, user: ADMIN_NO_RIGHT, refused: true });
     const page0 = noRight.page;
     const words = plain(await page0.textContent('[data-testid="money-effects"]'));
     assert.equal(words, "Вернуть этот урок может владелец или администратор с правом на деньги");
