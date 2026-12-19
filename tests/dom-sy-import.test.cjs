@@ -122,3 +122,38 @@ test("73 L: a second file that cannot be read - the first file and its answers s
   assert.equal(await page.getByRole("button", { name: "Далее" }).isDisabled(), false, "the first file can be sent");
   await page.close();
 });
+
+// S-Z2: the lines about a WRITE («Сервер занят — ничего не записано», «Связь прервалась… ниже то, что ещё не записано») do not stand next to the main button «Закрыть» - there will be no write.
+// After the failure the person answers every row «Не добавлять»: nothing to add, the button is «Закрыть», the line is gone; «Добавить» again - the button is «Подтвердить импорт» and the line is back.
+for (const width of [1280, 375]) {
+  for (const [kind, testId, failure] of [
+    ["overload", "import-commit-overload", Q.FUSE_BUSY],
+    ["lost-checked", "import-commit-lost", { ...Q.FUSE_BUSY, json: { detail: Q.FUSE_BUSY.json.detail, code: "server_busy" } }],
+  ]) {
+    test(`S-Z2 (${width}) ${kind}: after the failure every row «Не добавлять» - «Закрыть» and no line about the write; «Добавить» again - the line is back with «Подтвердить импорт»`, async () => {
+      const list = Q.shortList(4);
+      let fails = 1;
+      const answer = Q.server(list.before, { after: list.after, commit: () => (fails-- > 0 ? failure : null) });
+      const { page } = await open(null, { width, answer });
+      const rowOf = (n) => page.locator(`[data-testid="import-short"][data-row="${n}"]`);
+      for (const row of list.before.review) await rowOf(row.row).getByRole("radio", { name: /^Добавить — / }).click();
+      await commitButton(page).waitFor();
+      await page.waitForTimeout(500);
+      await commitButton(page).click();
+      await page.locator(`[data-testid="${testId}"]`).waitFor();
+      const closeBtn = page.getByRole("button", { name: "Закрыть", exact: true }).filter({ hasText: "Закрыть" });
+      const reopen = async () => { const edit = page.getByRole("button", { name: "Изменить", exact: true }); if (await edit.count()) await edit.click(); };
+      await reopen();
+      for (const row of list.before.review) await rowOf(row.row).getByRole("radio", { name: /^Не добавлять — / }).click();
+      await closeBtn.waitFor();
+      assert.equal(await commitButton(page).count(), 0, "nothing to add: no «Подтвердить импорт»");
+      assert.equal(await page.locator(`[data-testid="${testId}"]`).count(), 0, "the line about a write that will not be made is gone");
+      await reopen();
+      for (const row of list.before.review) await rowOf(row.row).getByRole("radio", { name: /^Добавить — / }).click();
+      await commitButton(page).waitFor();
+      await page.locator(`[data-testid="${testId}"]`).waitFor({ timeout: 5000 });
+      assert.equal(await closeBtn.count(), 0);
+      await page.close();
+    });
+  }
+}

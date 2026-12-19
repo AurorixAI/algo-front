@@ -218,6 +218,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
   // S-Z 1: «Закрыть» is the main button - the sentence of the server asking to confirm again would contradict it
   const shownChanged = allWritten && changedLine && refusalMessage.current && changedLine.startsWith(refusalMessage.current) ? `${CHANGED_NOTHING_TO_ADD}${changedLine.slice(refusalMessage.current.length)}` : changedLine;
   const closeReady = lostDone || (settled && !check.counting);
+  // S-Z2: the same rule for the two lines about a WRITE (the pool's «ничего не записано», the cut line with the file looked at again): with «Закрыть» as the main button there is no write to repeat
+  const shownCommitLine = allWritten && (shownLine?.kind === "overload" || shownLine?.kind === "lost-checked") ? null : shownLine;
 
   /** Crosses, the backdrop, Esc and the buttons all come here: answers that are not written are not lost silently (SPEC 22.2). */
   const requestClose = async () => {
@@ -569,7 +571,7 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
             <ReviewStep
               preview={preview}
               recheck={recheck}
-              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, changedLine: shownChanged, locked: busy, readOnly, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry, commitLine: shownLine, onRecheck: recheckAfterWait }}
+              ui={{ answers, editing, stale, holdOpen, applied, jump, counting: check.counting, countError: check.error, changedLine: shownChanged, locked: busy, readOnly, onWho: answerWho, onSecond: answerSecond, onEdit: edit, onAction: applyGroupAction, onUndo: undoGroupAction, onRetry: check.retry, commitLine: shownCommitLine, onRecheck: recheckAfterWait }}
             />
           )}
           {step === "done" && result && (
