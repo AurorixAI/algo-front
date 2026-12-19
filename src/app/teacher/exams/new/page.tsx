@@ -395,9 +395,11 @@ export default function NewExamPage() {
     });
   };
   const handleToggleGroup = (ids: string[], selected: boolean) => {
-    const newSet = new Set(config.selectedTopics);
-    ids.forEach((id) => selected ? newSet.add(id) : newSet.delete(id));
-    setConfig({ ...config, selectedTopics: newSet });
+    setConfig((prev) => {
+      const newSet = new Set(prev.selectedTopics);
+      ids.forEach((id) => selected ? newSet.add(id) : newSet.delete(id));
+      return { ...prev, selectedTopics: newSet };
+    });
   };
 
   // ─── API Data ───
@@ -520,23 +522,29 @@ export default function NewExamPage() {
   }, [apiTextbooks]);
 
   const handleTopicToggle = (topicId: string, selected: boolean) => {
-    const newSet = new Set(config.selectedTopics);
-    if (selected) newSet.add(topicId); else newSet.delete(topicId);
-    setConfig({ ...config, selectedTopics: newSet });
+    setConfig((prev) => {
+      const newSet = new Set(prev.selectedTopics);
+      if (selected) newSet.add(topicId); else newSet.delete(topicId);
+      return { ...prev, selectedTopics: newSet };
+    });
   };
 
   const handleSectionToggle = (sectionId: string, selected: boolean) => {
-    const newSet = new Set(config.selectedSections);
-    if (selected) newSet.add(sectionId); else newSet.delete(sectionId);
-    setConfig({ ...config, selectedSections: newSet });
+    setConfig((prev) => {
+      const newSet = new Set(prev.selectedSections);
+      if (selected) newSet.add(sectionId); else newSet.delete(sectionId);
+      return { ...prev, selectedSections: newSet };
+    });
   };
 
   const handleSectionGroupToggle = (ids: string[], selected: boolean) => {
-    const newSet = new Set(config.selectedSections);
-    ids.forEach((id) => {
-      if (selected) newSet.add(id); else newSet.delete(id);
+    setConfig((prev) => {
+      const newSet = new Set(prev.selectedSections);
+      ids.forEach((id) => {
+        if (selected) newSet.add(id); else newSet.delete(id);
+      });
+      return { ...prev, selectedSections: newSet };
     });
-    setConfig({ ...config, selectedSections: newSet });
   };
 
   const handleGenerate = async () => {
@@ -637,7 +645,7 @@ export default function NewExamPage() {
                     label="Название экзамена"
                     placeholder="Контрольная работа №3: Квадратные уравнения"
                     value={config.name}
-                    onChange={(e) => setConfig({ ...config, name: e.target.value })}
+                    onChange={(e) => { const name = e.target.value; setConfig((prev) => ({ ...prev, name })); }}
                   />
 
                   {/* Group Selection using custom Select */}
@@ -670,13 +678,13 @@ export default function NewExamPage() {
                     placeholder="Выберите класс для базы заданий"
                     options={classes}
                     value={config.classId}
-                    onChange={(e) => setConfig({ ...config, classId: e.target.value })}
+                    onChange={(e) => { const classId = e.target.value; setConfig((prev) => ({ ...prev, classId })); }}
                   />
                   <Select
                     label="Тип работы"
                     options={examTypes}
                     value={config.type}
-                    onChange={(e) => setConfig({ ...config, type: e.target.value as ExamConfig["type"] })}
+                    onChange={(e) => { const type = e.target.value as ExamConfig["type"]; setConfig((prev) => ({ ...prev, type })); }}
                   />
                 </div>
               </GlassCard>
@@ -697,7 +705,7 @@ export default function NewExamPage() {
 
                 <div className="flex gap-2 p-1 bg-slate-100 rounded-xl mb-6">
                   {[{ id: "topics", label: "🎯 По темам" }, { id: "textbook", label: "📚 По учебнику" }, { id: "custom", label: "✏️ Свои задания" }].map((tab) => (
-                    <button key={tab.id} onClick={() => setConfig({ ...config, sourceType: tab.id as SourceType })}
+                    <button key={tab.id} onClick={() => setConfig((prev) => ({ ...prev, sourceType: tab.id as SourceType }))}
                       className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all ${config.sourceType === tab.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}>
                       {tab.label}
                     </button>
@@ -722,7 +730,7 @@ export default function NewExamPage() {
                       </span>
                       {config.selectedTopics.size > 0 && (
                         <button
-                          onClick={() => setConfig({ ...config, selectedTopics: new Set() })}
+                          onClick={() => setConfig((prev) => ({ ...prev, selectedTopics: new Set() }))}
                           className="text-sm text-red-500 hover:underline"
                         >
                           Сбросить
@@ -801,13 +809,13 @@ export default function NewExamPage() {
                       /* TOC tree for selected textbook */
                       <div>
                         <div className="flex items-center justify-between mb-4">
-                          <button onClick={() => { setSelectedTextbookId(""); setApiTOC([]); setConfig({ ...config, selectedSections: new Set() }); }}
+                          <button onClick={() => { setSelectedTextbookId(""); setApiTOC([]); setConfig((prev) => ({ ...prev, selectedSections: new Set() })); }}
                             className="text-sm text-primary-500 hover:underline flex items-center gap-1">
                             <ArrowLeft className="w-3 h-3" /> К списку учебников
                           </button>
                           <div className="flex items-center gap-3">
                             <span className="text-sm text-slate-500">Выбрано параграфов: <strong className="text-slate-900">{config.selectedSections.size}</strong></span>
-                            {config.selectedSections.size > 0 && <button onClick={() => setConfig({ ...config, selectedSections: new Set() })} className="text-sm text-red-500 hover:underline">Сбросить</button>}
+                            {config.selectedSections.size > 0 && <button onClick={() => setConfig((prev) => ({ ...prev, selectedSections: new Set() }))} className="text-sm text-red-500 hover:underline">Сбросить</button>}
                           </div>
                         </div>
                         {loadingAPI ? (
@@ -873,7 +881,7 @@ export default function NewExamPage() {
                         <span className="text-lg font-bold text-primary-600">{config.questionsCount}</span>
                       </div>
                       <Slider id="exam-new-questions-count" min={5} max={20} value={config.questionsCount}
-                        onChange={(next) => setConfig({ ...config, questionsCount: next })} />
+                        onChange={(next) => setConfig((prev) => ({ ...prev, questionsCount: next }))} />
                       <div className="flex justify-between text-[10px] text-slate-500 mt-1"><span>5</span><span>10</span><span>15</span><span>20</span></div>
                     </div>
 
@@ -885,7 +893,7 @@ export default function NewExamPage() {
                       </span>
                       <div role="group" aria-labelledby="exam-new-duration-label" className="flex items-center gap-2 mt-2">
                         {[30, 45, 60, 90].map((mins) => (
-                          <button key={mins} aria-pressed={config.duration === mins} onClick={() => setConfig({ ...config, duration: mins })}
+                          <button key={mins} aria-pressed={config.duration === mins} onClick={() => setConfig((prev) => ({ ...prev, duration: mins }))}
                             className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all ${
                               config.duration === mins
                                 ? "bg-primary-500 text-white shadow-md shadow-primary-500/20"
@@ -911,7 +919,7 @@ export default function NewExamPage() {
                           value={config.passThreshold}
                           aria-invalid={parsePassThreshold(config.passThreshold) === null}
                           aria-describedby="exam-new-pass-threshold-hint"
-                          onChange={(event) => setConfig({ ...config, passThreshold: event.target.value })}
+                          onChange={(event) => { const passThreshold = event.target.value; setConfig((prev) => ({ ...prev, passThreshold })); }}
                           className="h-11 w-24 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-base font-medium text-slate-900 outline-none transition focus:border-primary-400 focus:bg-white focus:ring-4 focus:ring-primary-100"
                         />
                         <span className="text-sm font-semibold text-slate-500">%</span>
@@ -958,7 +966,7 @@ export default function NewExamPage() {
                               const others = Object.keys(config.difficulty).filter(k => k !== level.key) as Array<keyof typeof config.difficulty>;
                               const remaining = 100 - newVal;
                               const perOther = Math.floor(remaining / 2);
-                              setConfig({ ...config, difficulty: { ...config.difficulty, [level.key]: newVal, [others[0]]: perOther, [others[1]]: remaining - perOther } });
+                              setConfig((prev) => ({ ...prev, difficulty: { ...prev.difficulty, [level.key]: newVal, [others[0]]: perOther, [others[1]]: remaining - perOther } }));
                             }}
                           />
                         </div>
@@ -1063,7 +1071,7 @@ export default function NewExamPage() {
                         key={mode.id}
                         type="button"
                         disabled={isUnavailable}
-                        onClick={() => !isUnavailable && setConfig({ ...config, mode: mode.id as ExamMode })}
+                        onClick={() => !isUnavailable && setConfig((prev) => ({ ...prev, mode: mode.id as ExamMode }))}
                         className={`relative h-full min-h-[210px] p-5 sm:p-6 rounded-2xl border-2 text-left transition-all duration-200 flex flex-col group ${isUnavailable ? "cursor-not-allowed opacity-65" : ""} ${
                           isSelected
                             ? "border-primary-500 bg-primary-50/60 ring-2 ring-primary-500/20 shadow-md shadow-primary-500/10"

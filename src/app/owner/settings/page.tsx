@@ -787,7 +787,7 @@ function OwnerSettingsContent() {
                 <input
                   id="owner-settings-nazvanie-organizatsii"
                   value={orgForm.name}
-                  onChange={(e) => setOrgForm({ ...orgForm, name: e.target.value })}
+                  onChange={(e) => { const name = e.target.value; setOrgForm((prev) => ({ ...prev, name })); }}
                   className={inputClasses}
                   placeholder="Например, Школа Алгоритмики"
                 />
@@ -798,7 +798,7 @@ function OwnerSettingsContent() {
                   <input
                     id="owner-settings-gorod"
                     value={orgForm.city}
-                    onChange={(e) => setOrgForm({ ...orgForm, city: e.target.value })}
+                    onChange={(e) => { const city = e.target.value; setOrgForm((prev) => ({ ...prev, city })); }}
                     className={inputClasses}
                     placeholder="Москва"
                   />
@@ -808,7 +808,7 @@ function OwnerSettingsContent() {
                   <input
                     id="owner-settings-telefon"
                     value={orgForm.phone}
-                    onChange={(e) => setOrgForm({ ...orgForm, phone: e.target.value })}
+                    onChange={(e) => { const phone = e.target.value; setOrgForm((prev) => ({ ...prev, phone })); }}
                     className={inputClasses}
                     placeholder="+7 (999) 000-00-00"
                   />
@@ -838,7 +838,7 @@ function OwnerSettingsContent() {
                 <input
                   id="owner-settings-imya"
                   value={profileForm.first_name}
-                  onChange={(e) => setProfileForm({ ...profileForm, first_name: e.target.value })}
+                  onChange={(e) => { const first_name = e.target.value; setProfileForm((prev) => ({ ...prev, first_name })); }}
                   className={inputClasses}
                 />
               </div>
@@ -847,7 +847,7 @@ function OwnerSettingsContent() {
                 <input
                   id="owner-settings-familiya"
                   value={profileForm.last_name}
-                  onChange={(e) => setProfileForm({ ...profileForm, last_name: e.target.value })}
+                  onChange={(e) => { const last_name = e.target.value; setProfileForm((prev) => ({ ...prev, last_name })); }}
                   className={inputClasses}
                 />
               </div>
@@ -857,7 +857,7 @@ function OwnerSettingsContent() {
               <Select
                 id="owner-settings-yazyk-interfeysa"
                 value={profileForm.language}
-                onChange={(e) => setProfileForm({ ...profileForm, language: e.target.value })}
+                onChange={(e) => { const language = e.target.value; setProfileForm((prev) => ({ ...prev, language })); }}
                 options={[{ value: "ru", label: "Русский" }, { value: "en", label: "English" }]}
                 buttonClassName="py-2.5"
               />
