@@ -1863,7 +1863,7 @@ export function GroupAttendanceJournal({
 
                         return (
                           <td ref={isOpen ? openCellContainerRef : undefined} key={key} data-excuse-decided={decidedMark?.lessonKey === key && decidedMark.studentId === student.id ? "true" : undefined} className={`relative border-r border-slate-100 p-2 text-center transition-colors duration-500 ${decidedMark?.lessonKey === key && decidedMark.studentId === student.id ? "bg-warning-50 ring-2 ring-inset ring-warning-300" : inCorrection ? "bg-amber-50/60" : highlightedKey === key ? "bg-primary-50" : ""}`}>
-                            {inCell ? (noMark && locked ? <Hint text={late?.hint ?? LATE_CELL_LABEL} className={`mx-auto flex min-h-8 min-w-[92px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 font-bold ${LATE_CELL_CLASS}`}>{LATE_CELL_LABEL}</Hint> : <button
+                            {inCell ? (noMark && locked ? <Hint text={late?.hint ?? LATE_CELL_LABEL} className={`mx-auto flex w-fit min-h-8 min-w-[92px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 font-bold ${LATE_CELL_CLASS}`}>{LATE_CELL_LABEL}</Hint> : <button
                               type="button"
                               disabled={locked && !reviewable && !excuse}
                               onClick={(event) => toggleAttendanceMenu(event, student.id, key, isOpen)}
@@ -2065,7 +2065,7 @@ export function GroupAttendanceJournal({
                                 </button>
                               ) : (
                                 noMark ? (
-                                  <Hint text={late?.hint ?? LATE_CELL_LABEL} className={`mx-auto flex min-h-8 min-w-[92px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 font-bold ${LATE_CELL_CLASS}`}>{LATE_CELL_LABEL}</Hint>
+                                  <Hint text={late?.hint ?? LATE_CELL_LABEL} className={`mx-auto flex w-fit min-h-8 min-w-[92px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 font-bold ${LATE_CELL_CLASS}`}>{LATE_CELL_LABEL}</Hint>
                                 ) : (
                                 <span title={transferDescription} className={`mx-auto flex min-h-8 min-w-[92px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 font-bold ${option ? option.className.replace(/\shover:bg-\S+/, "") : "border-slate-200 bg-slate-50 text-slate-500"}`}>
                                   {option ? <><span className={`h-1.5 w-1.5 rounded-full ${option.dotClassName}`} />{option.short}</> : "—"}

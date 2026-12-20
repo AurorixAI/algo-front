@@ -53,9 +53,9 @@ test("journal: next month from the 31st never skips a month (Jan 31 -> Feb, Mar 
   assert.equal(prev("2027-01-31"), "2026-12-01");
   assert.equal(prev("2026-03-31"), "2026-02-01");
   assert.equal(prev("2026-12-31"), "2026-11-01");
-  assert.equal(journal.journalPeriod(next("2026-01-31"), "month").label, "февраля 2026");
-  assert.equal(journal.journalPeriod(next("2026-03-31"), "month").label, "апреля 2026");
-  assert.equal(journal.journalPeriod(next("2026-12-15"), "month").label, "января 2027");
+  assert.equal(journal.journalPeriod(next("2026-01-31"), "month").label, "Февраль 2026");
+  assert.equal(journal.journalPeriod(next("2026-03-31"), "month").label, "Апрель 2026");
+  assert.equal(journal.journalPeriod(next("2026-12-15"), "month").label, "Январь 2027");
 });
 
 test("journal: stepping month by month from any day visits every month exactly once", () => {
@@ -75,11 +75,11 @@ test("journal: stepping month by month from any day visits every month exactly o
 });
 
 test("journal month period: first and last day, leap February, label", () => {
-  assert.deepEqual(journal.journalPeriod("2026-10-16", "month"), { start: "2026-10-01", end: "2026-10-31", label: "октября 2026" });
-  assert.deepEqual(journal.journalPeriod("2026-02-01", "month"), { start: "2026-02-01", end: "2026-02-28", label: "февраля 2026" });
-  assert.deepEqual(journal.journalPeriod("2028-02-10", "month"), { start: "2028-02-01", end: "2028-02-29", label: "февраля 2028" });
-  assert.deepEqual(journal.journalPeriod("2026-12-31", "month"), { start: "2026-12-01", end: "2026-12-31", label: "декабря 2026" });
-  assert.deepEqual(journal.journalPeriod("2026-04-30", "month"), { start: "2026-04-01", end: "2026-04-30", label: "апреля 2026" });
+  assert.deepEqual(journal.journalPeriod("2026-10-16", "month"), { start: "2026-10-01", end: "2026-10-31", label: "Октябрь 2026" });
+  assert.deepEqual(journal.journalPeriod("2026-02-01", "month"), { start: "2026-02-01", end: "2026-02-28", label: "Февраль 2026" });
+  assert.deepEqual(journal.journalPeriod("2028-02-10", "month"), { start: "2028-02-01", end: "2028-02-29", label: "Февраль 2028" });
+  assert.deepEqual(journal.journalPeriod("2026-12-31", "month"), { start: "2026-12-01", end: "2026-12-31", label: "Декабрь 2026" });
+  assert.deepEqual(journal.journalPeriod("2026-04-30", "month"), { start: "2026-04-01", end: "2026-04-30", label: "Апрель 2026" });
 });
 
 test("journal week period: Monday to Sunday, labels as before, across a month and a year", () => {
