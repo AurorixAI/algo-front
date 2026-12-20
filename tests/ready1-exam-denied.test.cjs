@@ -111,8 +111,7 @@ for (const name of Object.keys(SCREENS)) {
     await until(() => asks(calls) === 2, "the tab coming back asks once more");
     await page.waitForSelector("text=Итоговая работа по алгебре");
     assert.equal(await page.locator(`text=${LINE}`).count(), 0, "a good answer clears the quiet line");
-    await tickNow(page);
-    await until(() => asks(calls) === 3, "after a good answer the poll is the usual one again");
+    await until(async () => { if (asks(calls) < 3) await tickNow(page); return asks(calls) >= 3; }, "after a good answer the poll is the usual one again");
     await page.close();
   });
 
@@ -135,8 +134,8 @@ for (const name of Object.keys(SCREENS)) {
     await page.waitForSelector("text=Итоговая работа по алгебре");
     await tickNow(page);
     await until(() => asks(calls) === 2, "the second ask");
-    await tickNow(page);
-    await until(() => asks(calls) === 3, "the poll is not stopped after a first success");
+    // a tick that comes while the answer of the second ask is still on its way asks nothing (one ask at a time): the tick is given until the next ask is made - «the poll goes on»
+    await until(async () => { if (asks(calls) < 3) await tickNow(page); return asks(calls) >= 3; }, "the poll is not stopped after a first success");
     assert.equal(await skeletons(page, name), 0, "the skeleton does not come back after a first answer");
     await page.close();
   });
