@@ -327,23 +327,42 @@ test("the write did not answer (503): the row is read back; it holds the day tha
   await run.page.close();
 });
 
-test("the write did not answer and the row read back is NOT the day sent (or cannot be read): «Не удалось узнать, записалось ли» + «Повторить» at once, «Сохранить» shut; «Повторить» reads again, no second write", LIMIT, async () => {
-  for (const mode of ["old", "failed"]) {
-    let count = 0;
-    const w = world({ write: () => W.B503, onRows: (state) => { count += 1; if (count === 1) return { json: state.rows }; if (count === 2) return mode === "failed" ? W.B503 : { json: state.rows }; state.rows[0].payFrom = { ...state.rows[0].payFrom, date: "2027-01-13" }; return { json: state.rows }; } });
-    const run = await open(w);
-    await openWindow(run);
-    await typeDate(run, "13.01.2027");
-    await ready(run);
-    await run.page.locator(SAVE).click();
-    await run.page.locator('[data-testid="pay-from-unknown"]').waitFor({ timeout: 8000 });
-    assert.ok((await dialogText(run)).includes(UNKNOWN), mode);
-    assert.equal(await run.page.locator(SAVE).isDisabled(), true, mode);
-    await run.page.locator('[data-testid="pay-from-recheck"]').click();
-    await until(run, () => !document.querySelector('[role="dialog"]'));
-    assert.equal(writes(run).length, 1, `${mode}: no second write`);
-    await run.page.close();
-  }
+// was -> now -> why: the row read back WORKED and holds the OLD day = the write did not happen: «Не сохранилось. Повторите», the button is open (it used to be «Не удалось узнать» and shut: a dead end);
+// «Не удалось узнать, записалось ли» + «Повторить» stays only when the READ itself failed
+test("the write did not answer and the row read back is the OLD day: «Не сохранилось. Повторите», «Сохранить» is open, the second press writes", LIMIT, async () => {
+  let n = 0;
+  const w = world({ write: (b, r, state) => { n += 1; if (n === 1) return W.B503; state.rows[0].payFrom = { ...state.rows[0].payFrom, date: b.date }; return { json: W.probeAnswer({ dryRun: false, date: b.date }) }; } });
+  const run = await open(w);
+  await openWindow(run);
+  await typeDate(run, "13.01.2027");
+  await ready(run);
+  await run.page.locator(SAVE).click();
+  await run.page.locator('[data-testid="pay-from-error"]').waitFor({ timeout: 8000 });
+  const text = await dialogText(run);
+  assert.ok(text.includes("Не сохранилось. Повторите"), text);
+  assert.equal(text.includes(UNKNOWN), false);
+  assert.equal(await run.page.locator(SAVE).isDisabled(), false);
+  await run.page.locator(SAVE).click();
+  await until(run, () => !document.querySelector('[role="dialog"]'));
+  assert.equal(writes(run).length, 2);
+  await run.page.close();
+});
+
+test("the write did not answer and the row CANNOT be read back: «Не удалось узнать, записалось ли» + «Повторить» at once, «Сохранить» shut; «Повторить» reads again, no second write", LIMIT, async () => {
+  let count = 0;
+  const w = world({ write: () => W.B503, onRows: (state) => { count += 1; if (count === 1) return { json: state.rows }; if (count === 2) return W.B503; state.rows[0].payFrom = { ...state.rows[0].payFrom, date: "2027-01-13" }; return { json: state.rows }; } });
+  const run = await open(w);
+  await openWindow(run);
+  await typeDate(run, "13.01.2027");
+  await ready(run);
+  await run.page.locator(SAVE).click();
+  await run.page.locator('[data-testid="pay-from-unknown"]').waitFor({ timeout: 8000 });
+  assert.ok((await dialogText(run)).includes(UNKNOWN));
+  assert.equal(await run.page.locator(SAVE).isDisabled(), true);
+  await run.page.locator('[data-testid="pay-from-recheck"]').click();
+  await until(run, () => !document.querySelector('[role="dialog"]'));
+  assert.equal(writes(run).length, 1, "no second write");
+  await run.page.close();
 });
 
 // ───────────────────────────────────────────────────────────────────────── two groups: the one that was pressed

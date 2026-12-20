@@ -32,6 +32,7 @@ import { LessonChips } from "@/components/substitutions/lesson-chips";
 import { canUndoDecision, groupsBaseOf, oneOffRoleOf, purposeMarks } from "@/lib/one-off";
 import { assignmentNotes, directAssignToast, lessonMarks, movedToLabel, substitutionsHref, substitutionsPathFor } from "@/lib/substitutions";
 import { useAuthStore } from "@/lib/store";
+import { usePaymentsSummary } from "@/lib/payments-summary";
 import { useToast } from "@/components/ui/toast";
 import { NO_LESSON_TEACHER_TEXT, lacksTeacher, lessonKeyOf, substituteLabel } from "@/lib/lesson-teacher";
 import { LessonActionSheet } from "@/components/groups/lesson-action-sheet";
@@ -166,6 +167,7 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
 }) {
   const today = formatBusinessDate();
   const { user } = useAuthStore();
+  const refreshMoneySummary = usePaymentsSummary((state) => state.refresh);
   const { showToast, toastNode } = useToast();
   const router = useRouter();
   const [teacherTarget, setTeacherTarget] = useState<LessonTeacherTarget | null>(null);
@@ -632,7 +634,7 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
           state={lessonsStart.state}
           canOpenLink={viewerRole === "owner"}
           onClose={() => setStartOpen(false)}
-          onSaved={(saved) => { showToast(saved.text, "success"); void lessonsStart.reload(); void loadSchedule(); }}
+          onSaved={(saved) => { showToast(saved.text, "success"); void lessonsStart.reload(); void loadSchedule(); if (canManageMoney(user)) void refreshMoneySummary(true); }}
           onChanged={() => lessonsStart.reload()}
         />
       )}

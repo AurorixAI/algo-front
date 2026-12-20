@@ -34,6 +34,8 @@ const ready = (run) => until(run, () => { const b = document.querySelector('[dat
 const yes = (run) => run.page.locator('[data-testid="lessons-start-yes"]').click();
 const no = (run) => run.page.locator('[data-testid="lessons-start-no"]').click();
 const B503 = W.B503;
+/** waits (to 10 s) for a state of the node side - the calls the page made - and fails with its name when it does not come */
+const waitFor = async (fn) => { for (let i = 0; i < 100; i += 1) { if (fn()) return; await sleep(100); } assert.fail(`the state did not come: ${fn}`); };
 
 // ───────────────────────────────────────────────────────────────────────── п.1 the answer in the body, «Да» that is not earlier
 test("п.1: «Да» with a day that is NOT earlier than the start that is now - the button is shut at once with the reason, nothing is asked for that day and nothing is written (both the typed day and a later one)", LIMIT, async () => {
@@ -151,26 +153,57 @@ test("п.5: the write did not answer (503), the start is read back and it is the
   await run.page.close();
 });
 
-test("п.5: the write did not answer and the start read back is NOT the one sent (or cannot be read): «Не удалось узнать, записалось ли» + «Повторить» at once, «Сохранить» shut; «Повторить» reads again", LIMIT, async () => {
-  for (const mode of ["old", "failed"]) {
-    let count = 0;
-    const run = await open(server({ write: () => B503, read: () => { count += 1; return count === 1 ? (mode === "old" ? { json: W.answered() } : B503) : { json: W.answered({ date: "2027-01-15", lineText: "Уроки считаются с 15.01.2027" }) }; } }), { state: W.answered() });
-    await typeDate(run, "15.01.2027");
-    await ready(run);
-    await run.page.locator(SAVE).click();
-    await run.page.locator('[data-testid="lessons-start-unknown"]').waitFor({ timeout: 4000 });
-    assert.ok((await dialogText(run)).includes(UNKNOWN), mode);
-    assert.equal(await run.page.locator(SAVE).isDisabled(), true, mode);
-    assert.deepEqual(await logOf(run), [], mode);
-    await run.page.locator('[data-testid="lessons-start-recheck"]').click();
-    await until(run, () => window.__log.includes("close"));
-    assert.deepEqual(await logOf(run), ["saved:2027-01-15:Сохранено", "close"], mode);
-    assert.equal(writes(run).length, 1, `${mode}: the write is not repeated`);
-    await run.page.close();
-  }
+// was -> now -> why: the write did not answer and the read back WORKED but shows the day that was before = the write did not happen (it used to say «Не удалось узнать» and shut the button: a dead end);
+// now the words say it («Не сохранилось. Повторите»), the button is open, the repeat is safe (the server checks `expected`); «Не удалось узнать» stays only for a READ that failed
+test("п.5: the write did not answer, the start read back WORKED and is the old one - «Не сохранилось. Повторите», no «Не удалось узнать», «Сохранить» is OPEN, the second press writes", LIMIT, async () => {
+  let writeN = 0;
+  const run = await open(server({ write: (b) => { writeN += 1; return writeN === 1 ? B503 : { json: W.probeAnswer({ dryRun: false, date: b.date }) }; }, read: () => ({ json: W.answered() }) }), { state: W.answered() });
+  await typeDate(run, "15.01.2027");
+  await ready(run);
+  await run.page.locator(SAVE).click();
+  await run.page.locator('[data-testid="lessons-start-error"]').waitFor({ timeout: 4000 });
+  const text = await dialogText(run);
+  assert.ok(text.includes("Не сохранилось. Повторите"), text);
+  assert.equal(text.includes(UNKNOWN), false);
+  assert.equal(await run.page.locator('[data-testid="lessons-start-unknown"]').count(), 0);
+  assert.equal(await run.page.locator(SAVE).isDisabled(), false);
+  await run.page.locator(SAVE).click();
+  await until(run, () => window.__log.includes("close"));
+  assert.equal(writes(run).length, 2);
+  await run.page.close();
 });
 
-test("п.5: the answer «Нет» whose write did not answer: the start is the same and the question is gone - saved; the question still there - not known", LIMIT, async () => {
+test("п.5: the write did not answer and the read back FAILED: «Не удалось узнать, записалось ли» + «Повторить» at once, «Сохранить» shut; «Повторить» reads again, the write is not repeated", LIMIT, async () => {
+  let count = 0;
+  const run = await open(server({ write: () => B503, read: () => { count += 1; return count === 1 ? B503 : { json: W.answered({ date: "2027-01-15", lineText: "Уроки считаются с 15.01.2027" }) }; } }), { state: W.answered() });
+  await typeDate(run, "15.01.2027");
+  await ready(run);
+  await run.page.locator(SAVE).click();
+  await run.page.locator('[data-testid="lessons-start-unknown"]').waitFor({ timeout: 4000 });
+  assert.ok((await dialogText(run)).includes(UNKNOWN));
+  assert.equal(await run.page.locator(SAVE).isDisabled(), true);
+  assert.deepEqual(await logOf(run), []);
+  await run.page.locator('[data-testid="lessons-start-recheck"]').click();
+  await until(run, () => window.__log.includes("close"));
+  assert.deepEqual(await logOf(run), ["saved:2027-01-15:Сохранено", "close"]);
+  assert.equal(writes(run).length, 1, "the write is not repeated");
+  await run.page.close();
+});
+
+test("п.5: a 503 that says itself «nothing was written» (nothing_written): its words, the button is open, nothing is read back", LIMIT, async () => {
+  const fuse = { status: 503, json: { detail: "Сервер занят, повторите через несколько секунд", code: "server_busy", nothing_written: true } };
+  const run = await open(server({ write: () => fuse }), { state: W.answered() });
+  await typeDate(run, "15.01.2027");
+  await ready(run);
+  await run.page.locator(SAVE).click();
+  await run.page.locator('[data-testid="lessons-start-error"]').waitFor({ timeout: 4000 });
+  assert.ok((await dialogText(run)).includes("Сервер занят, повторите через несколько секунд"));
+  assert.equal(await run.page.locator(SAVE).isDisabled(), false);
+  assert.equal(reads(run).length, 0, "nothing is read back");
+  await run.page.close();
+});
+
+test("п.5: the answer «Нет» whose write did not answer: the start is the same and the question is gone - saved; the question still there - not saved, the button open", LIMIT, async () => {
   const gone = await open(server({ write: () => B503, read: () => ({ json: W.answered({ date: "2027-01-15", lineText: "Уроки считаются с 15.01.2027" }) }) }));
   await no(gone);
   await ready(gone);
@@ -182,25 +215,49 @@ test("п.5: the answer «Нет» whose write did not answer: the start is the s
   await no(still);
   await ready(still);
   await still.page.locator(SAVE).click();
-  await still.page.locator('[data-testid="lessons-start-unknown"]').waitFor({ timeout: 4000 });
+  // was -> now -> why: the read WORKED and the question is still there = the write did not happen: «Не сохранилось. Повторите», the button is open (it used to be «Не удалось узнать» and shut)
+  await still.page.locator('[data-testid="lessons-start-error"]').waitFor({ timeout: 4000 });
+  assert.ok((await dialogText(still)).includes("Не сохранилось. Повторите"));
+  assert.equal(await still.page.locator(SAVE).isDisabled(), false);
   assert.deepEqual(await logOf(still), []);
   await still.page.close();
 });
 
 // ───────────────────────────────────────────────────────────────────────── п.8 the refusals
-test("п.8: a write REFUSED with a code (409): the words stand at once, the old sums are gone, the button is shut, the sums are asked again (a new probe)", LIMIT, async () => {
-  const run = await open(server({ write: () => W.conflict("LESSONS_START_HAS_RECORDS", "Урок пн 11.01 уже отмечен. Начало занятий не может быть позже него") }));
+// was -> now -> why: a refusal of the WRITE used to stand over the button for ever (the key of the ask did not change); the world: «Операция совпала с другой правкой. Повторите.» (CONCURRENT_EDIT) - the words are seen,
+// and the new probe, answered well, opens the button: the second press writes.  A refusal that lasts is returned by the probe itself and the button stays shut (the second test).
+test("п.8: a write REFUSED with a code (409 CONCURRENT_EDIT): the words stand at once, the sums are asked again, the NEW GOOD probe opens the button, the second press writes", LIMIT, async () => {
+  let n = 0;
+  const run = await open(server({ write: (b) => { n += 1; return n === 1 ? W.conflict("CONCURRENT_EDIT", "Операция совпала с другой правкой. Повторите.") : { json: W.probeAnswer({ dryRun: false, date: b.date }) }; } }));
   await yes(run);
   await ready(run);
-  assert.equal(await run.page.locator('[data-testid="lessons-start-money"]').count(), 1);
   await run.page.locator(SAVE).click();
   await run.page.locator('[data-testid="lessons-start-refusal"]').waitFor({ timeout: 3000 });
-  assert.match(plain(await run.page.locator('[data-testid="lessons-start-refusal"]').innerText()), /Урок пн 11\.01 уже отмечен/);
-  assert.equal(await run.page.locator('[data-testid="lessons-start-money"]').count(), 0, "the sums of the refused write are not left standing");
-  assert.equal(await run.page.locator(SAVE).isDisabled(), true);
-  await sleep(600);
+  assert.match(plain(await run.page.locator('[data-testid="lessons-start-refusal"]').innerText()), /Операция совпала с другой правкой\. Повторите\./);
+  await until(run, () => { const b = document.querySelector('[data-testid="lessons-start-save"]'); return b && !b.disabled; });
   assert.equal(probes(run).length, 2, "a new probe");
-  assert.equal(await run.page.locator('[data-testid="lessons-start-money"]').count(), 0, "the new probe does not bring the sums back under a refusal");
+  assert.match(plain(await run.page.locator('[data-testid="lessons-start-refusal"]').innerText()), /Операция совпала/, "the words stay while the button is open: the person sees why the first press did nothing");
+  assert.equal(await run.page.locator('[data-testid="lessons-start-money"]').count(), 1, "the sums are back under them");
+  await run.page.locator(SAVE).click();
+  await until(run, () => window.__log.some((line) => line.startsWith("saved:")));
+  assert.equal(writes(run).length, 2);
+  await run.page.close();
+});
+
+test("п.8: a write REFUSED with a code that LASTS (the probe says the same): the words stand, the button stays shut, no sums under the refusal", LIMIT, async () => {
+  let wrote = false;
+  const words = "Урок пн 11.01 уже отмечен. Начало занятий не может быть позже него";
+  const run = await open(server({ probe: (b) => (wrote ? W.conflict("LESSONS_START_HAS_RECORDS", words) : { json: W.probeAnswer({ date: b.date }) }), write: () => { wrote = true; return W.conflict("LESSONS_START_HAS_RECORDS", words); } }));
+  await yes(run);
+  await ready(run);
+  await run.page.locator(SAVE).click();
+  await run.page.locator('[data-testid="lessons-start-refusal"]').waitFor({ timeout: 3000 });
+  assert.equal(await run.page.locator('[data-testid="lessons-start-money"]').count(), 0, "the sums of the refused write are not left standing");
+  await waitFor(() => probes(run).length === 2);
+  await sleep(300);
+  assert.equal(await run.page.locator(SAVE).isDisabled(), true);
+  assert.match(plain(await run.page.locator('[data-testid="lessons-start-refusal"]').innerText()), /Урок пн 11\.01 уже отмечен/);
+  assert.equal(await run.page.locator('[data-testid="lessons-start-money"]').count(), 0);
   await run.page.close();
 });
 
