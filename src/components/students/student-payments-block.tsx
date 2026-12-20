@@ -10,6 +10,7 @@ import { type MembershipPaymentRow } from "@/lib/payments";
 import { usePaymentsSummary } from "@/lib/payments-summary";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { MembershipPayments } from "@/components/payments/membership-payments";
+import { useAuthStore } from "@/lib/store";
 import { useToast } from "@/components/ui/toast";
 import { studentArchiveAccess } from "@/lib/student-archive";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export function StudentPaymentsBlock({ profile, paymentsBasePath, groupsBasePath
   const studentId = profile.student.id;
   const studentName = profile.student.full_name;
 
+  const isOwner = useAuthStore((state) => state.user?.org_role === "owner" || state.user?.role === "owner");
   const available = usePaymentsSummary((state) => state.available);
   const periodMode = usePaymentsSummary((state) => state.periodMode);
   const moneyEnabled = !isTeacher && available;
@@ -70,6 +72,15 @@ export function StudentPaymentsBlock({ profile, paymentsBasePath, groupsBasePath
   }, [moneyEnabled, load, refreshKey]);
 
   useEffect(() => { if (rows) onRowsChange?.(rows); }, [rows, onRowsChange]);
+
+  // ALGO-101: the rows read again after «Оплата с» was changed (or the day changed meanwhile): the fresh row of one membership; the newest read wins
+  const reloadRow = (membershipId: string) => async (): Promise<MembershipPaymentRow | null> => {
+    const token = requests.current.next();
+    const list = await orgApi.getStudentMemberships(studentId);
+    const fresh = Array.isArray(list) ? list : [];
+    if (requests.current.isCurrent(token)) setRows(fresh);
+    return fresh.find((row) => row.membership_id === membershipId) ?? null;
+  };
 
   const replaceRow = (next: MembershipPaymentRow) =>
     setRows((previous) => previous?.map((row) => (row.membership_id === next.membership_id ? next : row)) ?? previous);
@@ -109,6 +120,8 @@ export function StudentPaymentsBlock({ profile, paymentsBasePath, groupsBasePath
         archived={archived}
         joinedAt={utcNaiveToBusinessIsoDate((profile.groups ?? []).find((group) => group.membership_id === row.membership_id)?.joined_at) || null}
         onRowChange={replaceRow}
+        reloadRow={reloadRow(row.membership_id)}
+        canOpenLink={isOwner}
         onNotify={showToast}
       />
     </li>

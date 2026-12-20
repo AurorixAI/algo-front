@@ -84,7 +84,9 @@ const PLACES = {
   // the header of the window names the student: `studentKnown`
   known: { "components/attendance/excuse-decision-dialog.tsx": 1, "components/payments/opening-balance-dialog.tsx": 1, "components/payments/membership-price.tsx": 3, "components/payments/pause-dialog.tsx": 2, "components/payments/payment-dialog.tsx": 1, "components/groups/assign-group-modal.tsx": 1, "components/payments/record-void-modal.tsx": 1 },
   // a window of a group / a lesson / the centre / a file: the block names the student
-  named: { "components/ui/confirm-host.tsx": 1, "components/payments/openings-dialogs.tsx": 2, "components/payments/accounting-start-line.tsx": 1, "components/schedule/makeup-money-check.tsx": 1, "components/groups/restore-consequences.tsx": 1, "components/schedule/days-off-panel.tsx": 1, "components/groups/change-kind-form.tsx": 1, "components/groups/group-price-cancel-dialog.tsx": 1, "components/groups/group-price-dialog.tsx": 1, "components/groups/lessons-start-dialog.tsx": 1, "components/money/removal-block.tsx": 1 },
+  named: { "components/ui/confirm-host.tsx": 1, "components/payments/openings-dialogs.tsx": 2, "components/payments/accounting-start-line.tsx": 1, "components/schedule/makeup-money-check.tsx": 1, "components/groups/restore-consequences.tsx": 1, "components/schedule/days-off-panel.tsx": 1, "components/groups/change-kind-form.tsx": 1, "components/groups/group-price-cancel-dialog.tsx": 1, "components/groups/group-price-dialog.tsx": 1, "components/money/removal-block.tsx": 1 },
+  // ONE window for two screens (ALGO-101): who names the student is the prop `studentKnown` of the window; each of the two wrappers decides it (checked below)
+  byWindow: { "components/money/start-day-window.tsx": 1 },
   // no block, only the words «не удалось показать расчёт»
   none: { "components/groups/lesson-return-dialogs.tsx": 1, "components/groups/lesson-action-sheet.tsx": 1 },
 };
@@ -94,9 +96,13 @@ test("S-Z 2: every place of the block is decided - the windows that name the stu
     for (const [file, count] of Object.entries(files)) {
       const found = uses(read(file));
       assert.equal(found.length, count, `${file}: ${count} place(s) of the block`);
+      if (kind === "byWindow") { for (const use of found) assert.match(use, /studentKnown=\{studentKnown\}/, `${file}: the window passes the decision of its wrapper`); continue; }
       for (const use of found) assert.equal(/\bstudentKnown\b/.test(use) || (kind === "none" && /\bunreadable\b/.test(use) && /block=\{null\}/.test(use)), kind === "known" ? true : kind === "none", `${file}: ${kind} - ${use.slice(0, 90)}`);
     }
   }
+  // the two wrappers of that window: the group window does not name the student in its header (the block names him), the window of a student does (the header does)
+  assert.doesNotMatch(read("components/groups/lessons-start-dialog.tsx"), /studentKnown/, "«Начало занятий»: the header names the group - the block names the student");
+  assert.match(read("components/payments/pay-from-dialog.tsx"), /\bstudentKnown\b/, "«Оплата с»: the header names the student - the block does not");
   // no place outside the table
   const all = [];
   const walk = (dir) => { for (const name of fs.readdirSync(dir, { withFileTypes: true })) { const full = path.join(dir, name.name); if (name.isDirectory()) walk(full); else if (/\.tsx$/.test(name.name) && !/issued-debt-block\.tsx$/.test(name.name) && /<IssuedDebt(?:Section|Block)\b/.test(fs.readFileSync(full, "utf8"))) all.push(path.relative(SRC, full)); } };

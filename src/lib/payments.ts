@@ -377,6 +377,8 @@ export interface MembershipPaymentRow {
    * Money roles only.  An older server has no `price`; `priceOfRow` reads `monthly_fee` then.
    */
   price?: PriceInfo;
+  /** ALGO-101: the day the student pays from in this group (money roles only; absent - nothing is drawn): `{date, canEdit, sourceText, setText}`, read by `payFromOf` (lib/pay-from-edit.ts). */
+  payFrom?: unknown;
   /** The same sum as `price.amount`, kept by the server as a synonym; the front reads `price`. */
   monthly_fee?: number | null;
   status: PaymentStatus;

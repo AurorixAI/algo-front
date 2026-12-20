@@ -24,6 +24,7 @@ import { Chip } from "@/components/ui/chip";
 import { payLabel } from "@/lib/pay-state";
 import { BalanceNote } from "./balance-note";
 import { MembershipPriceLine } from "./membership-price";
+import { MembershipPayFromLine } from "./pay-from-line";
 import { MembershipRowActions } from "./membership-row-actions";
 import { PaymentDialog, type PaymentFormKind } from "./payment-dialog";
 import { REFUND_ACTION_LABEL } from "./refund-dialog";
@@ -49,6 +50,10 @@ interface MembershipPaymentsProps {
   joinedAt?: string | null;
   /** The server accepted a change: the parent replaces the row it holds. */
   onRowChange: (row: MembershipPaymentRow) => void;
+  /** ALGO-101: the rows of the card read again; the fresh row of this membership (`null` - could not be read).  Without it the line «Оплата с» has no «Изменить». */
+  reloadRow?: () => Promise<MembershipPaymentRow | null>;
+  /** The role has the page of the payroll (the owner): the link of a refusal of «Оплата с» is shown to him only. */
+  canOpenLink?: boolean;
   onNotify: (text: string, type?: "success" | "error" | "warning", details?: string[], link?: { label: string; href: string }) => void;
 }
 
@@ -62,7 +67,7 @@ interface MembershipPaymentsProps {
  * A pause is not here: it is a property of the enrolment («Обучение»); the chip only says «На паузе до …».
  * Rendered only for roles that may see money, and only while the server says so.
  */
-export function MembershipPayments({ row, heading, studentName, periodMode, paymentsBasePath, groupsBasePath, archived = false, joinedAt = null, onRowChange, onNotify }: MembershipPaymentsProps) {
+export function MembershipPayments({ row, heading, studentName, periodMode, paymentsBasePath, groupsBasePath, archived = false, joinedAt = null, onRowChange, reloadRow, canOpenLink = false, onNotify }: MembershipPaymentsProps) {
   const refreshSummary = usePaymentsSummary((state) => state.refresh);
   const pathname = usePathname();
   const editable = row.is_active && !archived;
@@ -73,6 +78,14 @@ export function MembershipPayments({ row, heading, studentName, periodMode, paym
   const changed = (next: MembershipPaymentRow) => {
     onRowChange(next);
     void refreshSummary(true);
+  };
+
+  // ALGO-101: the day «Оплата с» changed - the row is already read again (the window did it), the summary of the money is read again, the sentence of the server stands as the message
+  const onPayFromSaved = (saved: { text: string }) => {
+    void refreshSummary(true);
+    onNotify(saved.text, "success");
+    // the row (the line «Оплата с», the chip, the sums) is read again; a read that failed leaves the old line - said, not hidden
+    void Promise.resolve(reloadRow?.()).then((fresh) => { if (reloadRow && !fresh) onNotify("Сохранено, но карточку не удалось обновить — обновите страницу", "warning"); }, () => onNotify("Сохранено, но карточку не удалось обновить — обновите страницу", "warning"));
   };
 
   const refund = useRefundFlow({ onRowChange: changed, onNotify, paymentsBasePath });
@@ -182,7 +195,11 @@ export function MembershipPayments({ row, heading, studentName, periodMode, paym
 
       {/* Row 2: what the student pays (left) and, for a package, what is left of it (right, under the chip and the buttons; on a phone under the price) */}
       <div className="grid gap-y-2.5 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,19rem)] lg:gap-x-8 [grid-template-areas:'price'_'progress'_'last'] lg:[grid-template-areas:'price_progress'_'last_progress']">
-        <div className="min-w-0 [grid-area:price]"><MembershipPriceLine row={row} periodMode={periodMode} groupsBasePath={groupsBasePath} /></div>
+        <div className="min-w-0 space-y-1 [grid-area:price]">
+          <MembershipPriceLine row={row} periodMode={periodMode} groupsBasePath={groupsBasePath} />
+          {/* ALGO-101: the day he pays from, under the price; «Изменить» opens «Исправить „Оплату с“» */}
+          <MembershipPayFromLine row={row} studentName={studentName} canOpenLink={canOpenLink} editable={editable} reload={reloadRow} onSaved={onPayFromSaved} />
+        </div>
         {editable && <PackageProgress row={row} className="[grid-area:progress] lg:self-start" />}
         {/* IA audit F10: the one line left of the payment history; the history is «Выписка» */}
         {lastLine && <p className="min-w-0 text-xs text-slate-500 [grid-area:last]" data-testid="membership-last-payment">{lastLine}</p>}

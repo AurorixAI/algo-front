@@ -1989,6 +1989,9 @@ export const orgApi = {
   /** ALGO-95: `expected` is the start the person saw (409 `LESSONS_START_CHANGED` when it is not the start now); `dryRun` writes nothing.  The raw answer: `parseLessonsStartAnswer` reads it. */
   setLessonsStart: (groupId: string, body: { date: string; expected: string; answer?: "yes" | "no" | null; confirmDebts?: ConfirmDebt[] }, options: { dryRun?: boolean; signal?: AbortSignal } = {}) =>
     api<unknown>(`/auth/org/groups/${encodePathId(groupId)}/lessons-start${options.dryRun ? "?dry_run=true" : ""}`, { method: "PUT", body, signal: options.signal }),
+  /** ALGO-101: «Исправить „Оплату с“» of a membership: `expected` is the day the person saw (409 `PAY_FROM_CHANGED` when it is not the day now); `dryRun` writes nothing.  The raw answer has the form of `setLessonsStart`. */
+  setMembershipPayFrom: (membershipId: string, body: { date: string; expected: string; confirmDebts?: ConfirmDebt[] }, options: { dryRun?: boolean; signal?: AbortSignal } = {}) =>
+    api<unknown>(`/auth/org/memberships/${encodePathId(membershipId)}/pay-from${options.dryRun ? "?dry_run=true" : ""}`, { method: "PUT", body, signal: options.signal }),
   /** Takes back a SCHEDULED group price (a row with a day after today): 409 once it is in force, 404 when it is gone. Answers like the GET. */
   cancelGroupPrice: (groupId: string, rowId: string, options: { dryRun?: boolean; confirmDebts?: ConfirmDebt[]; signal?: AbortSignal } = {}) =>
     api<GroupPrices & { issued?: unknown }>(`/auth/org/groups/${encodePathId(groupId)}/prices/${encodePathId(rowId)}${options.dryRun ? "?dry_run=true" : ""}`, { method: "DELETE", signal: options.signal, ...(options.confirmDebts ? { body: { confirmDebts: options.confirmDebts } } : {}) }),
