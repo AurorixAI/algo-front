@@ -8,6 +8,8 @@ import { businessWallTimeToInstant, formatUtcNaiveAsBusinessDate, parseUtcNaive,
 /** `periods[]` of the profile (`group_history`, `groups`), of the group card (`students`) and of the journal (`historicalStudents`). */
 export interface MembershipPeriod {
   joined_at?: string | null;
+  /** ALGO-100: the day the student is present in the group for the lessons (the earlier of `joined_at` and the day he pays from); absent - `joined_at`.  Only the belonging to a lesson reads it. */
+  present_from?: string | null;
   left_at?: string | null;
 }
 
@@ -34,7 +36,7 @@ function businessDay(value: string | null | undefined): string {
  */
 export function membershipPeriods(source: MembershipSource | null | undefined): MembershipPeriod[] {
   const listed = Array.isArray(source?.periods) ? source.periods.filter((period) => period && typeof period === "object") : [];
-  if (listed.length > 0) return listed.map((period) => ({ joined_at: period.joined_at ?? null, left_at: period.left_at ?? null }));
+  if (listed.length > 0) return listed.map((period) => ({ joined_at: period.joined_at ?? null, ...(period.present_from ? { present_from: period.present_from } : {}), left_at: period.left_at ?? null }));
   if (source?.joined_at || source?.left_at) return [{ joined_at: source.joined_at ?? null, left_at: source.left_at ?? null }];
   return [];
 }
@@ -49,7 +51,7 @@ export function wasMemberAt(source: MembershipSource | null | undefined, instant
   const periods = membershipPeriods(source);
   if (periods.length === 0) return true;
   return periods.some((period) => {
-    const joined = parseUtcNaive(period.joined_at);
+    const joined = parseUtcNaive(period.present_from || period.joined_at);
     const left = parseUtcNaive(period.left_at);
     return (!joined || joined.getTime() <= at) && (!left || left.getTime() > at);
   });
@@ -68,7 +70,7 @@ export function wasMemberOn(source: MembershipSource | null | undefined, lessonD
   const periods = membershipPeriods(source);
   if (periods.length === 0) return true;
   return periods.some((period) => {
-    const from = businessDay(period.joined_at);
+    const from = businessDay(period.present_from || period.joined_at);
     const to = businessDay(period.left_at);
     return (!from || lessonDate >= from) && (!to || lessonDate < to);
   });

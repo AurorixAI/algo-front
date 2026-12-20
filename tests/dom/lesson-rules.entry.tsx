@@ -80,7 +80,7 @@ w.mount = (name: string, user: Record<string, unknown> = { role: "owner", org_ro
       root.render(<SheetParent moneyRight={props.moneyRight === true} canWithdraw={props.canWithdraw === true} reportedBy={props.reportedBy} reportedByRole={props.reportedByRole} />);
       break;
     case "journal":
-      root.render(<GroupAttendanceJournal groupId={props.groupId} students={props.students ?? []} canEdit adminMode={props.adminMode === true} groupName="Математика 7" initialMonth={props.month ?? "2026-11"} />);
+      root.render(<GroupAttendanceJournal groupId={props.groupId} students={props.students ?? []} canEdit adminMode={props.adminMode === true} groupName="Математика 7" viewerId={props.viewerId ?? null} initialMonth={props.month ?? "2026-11"} />);
       break;
     case "lesson-panel":
       root.render(<PanelProbe lesson={props.lesson} groups={props.groups} user={w.__user} missedAction={props.missedAction ?? null} />);

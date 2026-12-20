@@ -38,6 +38,7 @@ import {
   formatUtcNaiveAsBusinessDateTime,
 } from "@/lib/business-time";
 import { wasMemberOn } from "@/lib/membership-periods";
+import { LATE_CELL_CLASS, LATE_CELL_LABEL, lateMarkOf } from "@/lib/late-roster";
 import { MONTH_CLOSED_TEXT, lessonWindowLock } from "@/lib/ops-errors";
 import { Notice } from "@/components/ui/notice";
 import {
@@ -131,6 +132,9 @@ import { MoneyEffectsBlock } from "@/components/money/money-effects-block";
 import { PeriodClosedNotice } from "@/components/money/period-closed-notice";
 import { Button } from "@/components/ui/button";
 import { CHIP_TONE_CLASS, type ChipTone } from "@/lib/chip-tone";
+
+/** The cell of a lesson the student was not in the group for (one class for the two tables of the journal). */
+const HATCH_CELL = "mx-auto flex min-h-8 min-w-[92px] items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-2 py-1.5 font-medium text-slate-300";
 
 interface GroupAttendanceJournalProps {
   groupId: string;
@@ -1823,8 +1827,12 @@ export function GroupAttendanceJournal({
                         const lessonStatus = attendanceData?.statuses?.[key] || lesson.status || "scheduled";
                         const isFutureLesson = lesson.date > today;
                         const wasInLesson = belongsToLesson(student, lesson);
+                        // ALGO-100: the lesson was marked without him, though he was in the group by the rule: «Нет отметки» (a mark can still be put in the correction)
+                        const late = wasInLesson ? null : lateMarkOf(attendanceData, key, student.id);
+                        const inCell = wasInLesson || late !== null;
+                        const noMark = late !== null && !option;
                         const inCorrection = correcting?.key === key;
-                        const locked = !wasInLesson || !canEdit || lessonIsOthers(key) || columnBusyKey === key || isFutureLesson || lessonStatus === "scheduled" || (lessonStatus === "completed" && !inCorrection) || lessonStatus === "cancelled";
+                        const locked = !inCell || !canEdit || lessonIsOthers(key) || columnBusyKey === key || isFutureLesson || lessonStatus === "scheduled" || (lessonStatus === "completed" && !inCorrection) || lessonStatus === "cancelled";
                         const isOpen = openCell?.studentId === student.id && openCell.lessonKey === key;
                         // The excuse record belongs to the saved mark, not to an unsaved correction.
                         const savedIsExcused = localRecords[key]?.[student.id] === "excused";
@@ -1834,7 +1842,7 @@ export function GroupAttendanceJournal({
                         const cellClassName = excuseView && excuseView.tone !== "plain"
                           ? EXCUSE_TONE_CLASS[excuseView.tone]
                           : option?.className;
-                        const lockedTitle = !wasInLesson
+                        const lockedTitle = !inCell
                             ? "Ученик ещё не состоял в группе на дату этого занятия"
                           : isFutureLesson
                           ? "Нельзя отмечать посещаемость будущего урока"
@@ -1846,7 +1854,7 @@ export function GroupAttendanceJournal({
                               ? "Отменённый урок нельзя отмечать"
                               : "Режим просмотра";
                         const baseTitle = locked ? lockedTitle : "Выбрать отметку";
-                        const cellTitle = excuse ? `${excuseStatusMeaning(excuse.status)}\n${excuseTooltip(excuse)}${locked && !reviewable ? "" : `\n${baseTitle}`}` : baseTitle;
+                        const cellTitle = noMark && late?.hint ? late.hint : excuse ? `${excuseStatusMeaning(excuse.status)}\n${excuseTooltip(excuse)}${locked && !reviewable ? "" : `\n${baseTitle}`}` : baseTitle;
                         const cellBusy = Boolean(excuse && reviewBusyId === excuse.id);
                         // A locked cell that carries an excuse still opens a READ-ONLY menu (the reason, by touch): its marking
                         // actions are all behind `!locked`, its review actions behind `reviewable`.
@@ -1855,23 +1863,23 @@ export function GroupAttendanceJournal({
 
                         return (
                           <td ref={isOpen ? openCellContainerRef : undefined} key={key} data-excuse-decided={decidedMark?.lessonKey === key && decidedMark.studentId === student.id ? "true" : undefined} className={`relative border-r border-slate-100 p-2 text-center transition-colors duration-500 ${decidedMark?.lessonKey === key && decidedMark.studentId === student.id ? "bg-warning-50 ring-2 ring-inset ring-warning-300" : inCorrection ? "bg-amber-50/60" : highlightedKey === key ? "bg-primary-50" : ""}`}>
-                            {wasInLesson ? <button
+                            {inCell ? (noMark && locked ? <Hint text={late?.hint ?? LATE_CELL_LABEL} className={`mx-auto flex min-h-8 min-w-[92px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 font-bold ${LATE_CELL_CLASS}`}>{LATE_CELL_LABEL}</Hint> : <button
                               type="button"
                               disabled={locked && !reviewable && !excuse}
                               onClick={(event) => toggleAttendanceMenu(event, student.id, key, isOpen)}
                               title={cellTitle}
                               aria-expanded={isOpen}
                               aria-controls={isOpen ? `attendance-menu-${student.id}-${key}` : undefined}
-                              className={`mx-auto flex min-h-8 min-w-[92px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 font-bold transition-colors ${option ? cellClassName : "border-slate-200 bg-slate-50 text-slate-500"} ${locked && !reviewable ? (excuse ? "cursor-help opacity-70" : "cursor-not-allowed opacity-70") : "cursor-pointer"}`}
+                              className={`mx-auto flex min-h-8 min-w-[92px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 font-bold transition-colors ${option ? cellClassName : noMark ? LATE_CELL_CLASS : "border-slate-200 bg-slate-50 text-slate-500"} ${locked && !reviewable ? (excuse ? "cursor-help opacity-70" : "cursor-not-allowed opacity-70") : "cursor-pointer"}`}
                             >
                               {option ? (
                                 <>
                                   <span className={`h-1.5 w-1.5 rounded-full ${option.dotClassName}`} />
                                   {excuseView ? excuseView.label : option.short}
                                 </>
-                              ) : "—"}
-                            </button> : (
-                              <span title="Ученик ещё не состоял в группе" className="mx-auto flex min-h-8 min-w-[92px] items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-2 py-1.5 font-medium text-slate-300">—</span>
+                              ) : noMark ? LATE_CELL_LABEL : "—"}
+                            </button>) : (
+                              <span title="Ученик ещё не состоял в группе" className={HATCH_CELL}>—</span>
                             )}
                             {menuAvailable && openCell && (
                               <FloatingMenu anchor={openCell.anchor} menuRef={cellMenuRef} id={`attendance-menu-${student.id}-${key}`} role={readOnlyExcuse ? "group" : "menu"}>
@@ -2030,34 +2038,42 @@ export function GroupAttendanceJournal({
                       {lessons.map((lesson) => {
                         const key = instanceKey(lesson);
                         const wasInLesson = belongsToLesson(student, lesson);
+                        // ALGO-100: the lesson was marked without him, though he was in the group by the rule: «Нет отметки» (a mark can still be put in the correction)
+                        const late = wasInLesson ? null : lateMarkOf(attendanceData, instanceKey(lesson), student.id);
+                        const inCell = wasInLesson || late !== null;
                         const value = getStatus(student.id, lesson);
                         const option = statusOption(value);
+                        const noMark = late !== null && !option;
                         const lessonStatus = attendanceData?.statuses?.[key] || lesson.status || "scheduled";
                         const inCorrection = correcting?.key === key;
                         // A student transferred out later is still on the roster frozen for this lesson.
-                        const editable = wasInLesson && canEdit && !lessonIsOthers(key) && columnBusyKey !== key && lesson.date <= today
+                        const editable = inCell && canEdit && !lessonIsOthers(key) && columnBusyKey !== key && lesson.date <= today
                           && (lessonStatus === "in_progress" || (lessonStatus === "completed" && inCorrection));
                         const isOpen = openCell?.studentId === student.id && openCell.lessonKey === key;
                         return (
                           <td ref={isOpen ? openCellContainerRef : undefined} key={key} data-excuse-decided={decidedMark?.lessonKey === key && decidedMark.studentId === student.id ? "true" : undefined} className={`relative border-r border-slate-100 p-2 text-center ${decidedMark?.lessonKey === key && decidedMark.studentId === student.id ? "bg-warning-50 ring-2 ring-inset ring-warning-300" : ""}`}>
-                            {wasInLesson ? (
+                            {inCell ? (
                               editable ? (
                                 <button
                                   type="button"
                                   onClick={(event) => toggleAttendanceMenu(event, student.id, key, isOpen)}
-                                  title={`${transferDescription} Пока урок открыт, отметку можно поставить или изменить.`}
+                                  title={noMark && late?.hint ? late.hint : `${transferDescription} Пока урок открыт, отметку можно поставить или изменить.`}
                                   aria-expanded={isOpen}
-                                  className={`mx-auto flex min-h-8 min-w-[92px] cursor-pointer items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 font-bold transition-colors ${option ? option.className : "border-slate-200 bg-slate-50 text-slate-500"}`}
+                                  className={`mx-auto flex min-h-8 min-w-[92px] cursor-pointer items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 font-bold transition-colors ${option ? option.className : noMark ? LATE_CELL_CLASS : "border-slate-200 bg-slate-50 text-slate-500"}`}
                                 >
-                                  {option ? <><span className={`h-1.5 w-1.5 rounded-full ${option.dotClassName}`} />{option.short}</> : "—"}
+                                  {option ? <><span className={`h-1.5 w-1.5 rounded-full ${option.dotClassName}`} />{option.short}</> : noMark ? LATE_CELL_LABEL : "—"}
                                 </button>
                               ) : (
+                                noMark ? (
+                                  <Hint text={late?.hint ?? LATE_CELL_LABEL} className={`mx-auto flex min-h-8 min-w-[92px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 font-bold ${LATE_CELL_CLASS}`}>{LATE_CELL_LABEL}</Hint>
+                                ) : (
                                 <span title={transferDescription} className={`mx-auto flex min-h-8 min-w-[92px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 font-bold ${option ? option.className.replace(/\shover:bg-\S+/, "") : "border-slate-200 bg-slate-50 text-slate-500"}`}>
                                   {option ? <><span className={`h-1.5 w-1.5 rounded-full ${option.dotClassName}`} />{option.short}</> : "—"}
                                 </span>
+                                )
                               )
                             ) : (
-                              <span title={transferDescription} className="mx-auto flex min-h-8 min-w-[92px] items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-2 py-1.5 font-medium text-slate-300">—</span>
+                              <span title={transferDescription} className={HATCH_CELL}>—</span>
                             )}
                             {isOpen && editable && openCell && (
                               <FloatingMenu anchor={openCell.anchor} menuRef={cellMenuRef}>

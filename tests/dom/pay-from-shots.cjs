@@ -54,7 +54,7 @@ async function frame(browser, name, width, { rows = [W.row()], probe, write, pro
     await frame(browser, "6-transfer", width, { rows: [W.row({ payFrom: W.payFrom({ date: "2027-01-15", canEdit: false, sourceText: "перевод из «Математика 6Б»" }) })], openIt: false });
     await frame(browser, "7-saved", width, { typed: "13.01.2027", save: true });
     await frame(browser, "8-failed", width, { probe: () => W.B503, typed: "13.01.2027", wait: '[data-testid="money-effects-retry"], [role="alert"]' });
-    await frame(browser, "9-changed", width, { probe: () => W.conflict("PAY_FROM_CHANGED", "Дату уже изменили. Показали новую: 14.01"), typed: "13.01.2027", wait: '[data-testid="pay-from-changed"]' });
+    await frame(browser, "9-changed", width, { probe: () => W.conflict("PAY_FROM_CHANGED", "Дату уже изменили: теперь 14.01"), typed: "13.01.2027", wait: '[data-testid="pay-from-changed"]' });
     await frame(browser, "10-unknown", width, { write: () => W.B503, typed: "13.01.2027", save: true, after: '[data-testid="pay-from-unknown"]' });
   }
   for (const width of [1280, 375]) {

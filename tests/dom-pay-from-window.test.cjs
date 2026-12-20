@@ -253,8 +253,8 @@ test("the day is already the new one (the server answers 200 and writes nothing)
 
 // ───────────────────────────────────────────────────────────────────────── the day changed meanwhile
 for (const [where, mk] of [
-  ["a probe", (ans) => world({ probe: () => W.conflict("PAY_FROM_CHANGED", "Дату уже изменили. Показали новую: 14.01"), onRows: ans })],
-  ["a write", (ans) => world({ write: () => W.conflict("PAY_FROM_CHANGED", "Дату уже изменили. Показали новую: 14.01"), onRows: ans })],
+  ["a probe", (ans) => world({ probe: () => W.conflict("PAY_FROM_CHANGED", "Дату уже изменили: теперь 14.01"), onRows: ans })],
+  ["a write", (ans) => world({ write: () => W.conflict("PAY_FROM_CHANGED", "Дату уже изменили: теперь 14.01"), onRows: ans })],
 ]) {
   test(`${where}, 409 PAY_FROM_CHANGED: the words of the server stand, the row is read again (the new day), the window asks again for the typed day with the new \`expected\``, LIMIT, async () => {
     let reads = 0;
@@ -266,7 +266,7 @@ for (const [where, mk] of [
     await typeDate(run, "13.01.2027");
     if (where === "a write") { await ready(run); await run.page.locator(SAVE).click(); }
     await run.page.locator('[data-testid="pay-from-changed"]').waitFor({ timeout: 8000 });
-    assert.equal(plain(await run.page.locator('[data-testid="pay-from-changed"]').innerText()), "Дату уже изменили. Показали новую: 14.01");
+    assert.equal(plain(await run.page.locator('[data-testid="pay-from-changed"]').innerText()), "Дату уже изменили: теперь 14.01");
     await until(run, () => document.querySelector('[data-testid="membership-pay-from-date"]')?.textContent === "14.01.2027");
     assert.equal(await run.page.getByRole("dialog", { name: "Исправить «Оплату с»" }).count(), 1, "the window does not close by itself");
     assert.ok(rowReads(run).length >= 2, "the row was read again");

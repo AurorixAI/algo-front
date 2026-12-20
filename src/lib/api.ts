@@ -1145,6 +1145,8 @@ export interface GroupAttendance {
   cancellationDayOffs?: Record<string, string>;
   /** Roster frozen when the concrete lesson was started. */
   rosterStudentIds?: Record<string, string[]>;
+  /** ALGO-100: instance_key -> the students who were in the group by the rule but are not in the roster frozen at the start (the lesson was marked without them): `{studentId, hint}`; read by `lateMarkOf` (lib/late-roster.ts). */
+  rosterLateStudents?: Record<string, unknown>;
   /** Transferred-out students with attendance in the selected period. */
   historicalStudents?: Array<{
     id: string;
