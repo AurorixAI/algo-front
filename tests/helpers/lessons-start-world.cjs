@@ -50,8 +50,10 @@ function setup(test) {
 }
 
 /** Mounts `name` of `lessons-start.entry.tsx`; `server(request)` answers, the rest is a 404 (the test sees it in `calls`). */
-async function mount(ctx, name, server, { width = 1280, user, props, today = TODAY } = {}) {
+async function mount(ctx, name, server, { width = 1280, user, props, today = TODAY, fakeClock = false } = {}) {
   const run = await openPage(ctx.browser, "lessons-start.entry.tsx", server, { width, height: width === 375 ? 812 : 900, today });
+  // fakeClock: the timers of the page (the debounce, the limit of the wait of a probe) are driven by the test (`run.page.clock.runFor(ms)`), not waited for by the real clock - the test does not depend on the load of the machine
+  if (fakeClock) await run.page.clock.install({ time: new Date(`${today}T07:00:00Z`) });
   await run.page.evaluate(([n, u, p]) => window.mount(n, u, p), [name, user, props ?? {}]);
   return run;
 }

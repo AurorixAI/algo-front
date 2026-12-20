@@ -19,7 +19,7 @@ const server = ({ probe = (body) => ({ json: W.probeAnswer({ date: body.date }) 
   return null;
 };
 const open = async (answer, over = {}) => {
-  const run = await W.mount(ctx, "dialog", answer, { width: over.width ?? 1280, user: over.user, props: { state: over.state ?? W.startAnswer(), canOpenLink: over.canOpenLink } });
+  const run = await W.mount(ctx, "dialog", answer, { width: over.width ?? 1280, user: over.user, props: { state: over.state ?? W.startAnswer(), canOpenLink: over.canOpenLink }, fakeClock: over.fakeClock });
   await run.page.waitForSelector('[role="dialog"]');
   return run;
 };
@@ -37,20 +37,20 @@ const B503 = W.B503;
 
 // ───────────────────────────────────────────────────────────────────────── п.1 the answer in the body, «Да» that is not earlier
 test("п.1: «Да» with a day that is NOT earlier than the start that is now - the button is shut at once with the reason, nothing is asked for that day and nothing is written (both the typed day and a later one)", LIMIT, async () => {
-  const run = await open(server());
+  const run = await open(server(), { fakeClock: true });
   await yes(run);
   await ready(run);
   const before = probes(run).length;
   for (const typed of ["15.01.2027", "20.01.2027"]) {
     await typeDate(run, typed);
-    await run.page.waitForFunction((words) => document.querySelector('[data-testid="lessons-start-save"]')?.disabled && document.body.innerText.includes(words), NOT_EARLIER, { timeout: 3000 });
+    await run.page.waitForFunction((words) => document.querySelector('[data-testid="lessons-start-save"]')?.disabled && document.body.innerText.includes(words), NOT_EARLIER, { timeout: 8000 });
     assert.equal(await run.page.locator(SAVE).isDisabled(), true, typed);
     assert.ok((await dialogText(run)).includes(NOT_EARLIER), typed);
   }
-  await sleep(900);
+  await run.page.clock.runFor(2000);   // the debounce and more: the clock of the page, not the real wait
   assert.equal(probes(run).length, before, "no probe for a day that cannot be saved");
   await run.page.keyboard.press("Enter");
-  await sleep(200);
+  await run.page.clock.runFor(500);
   assert.deepEqual(writes(run), []);
   // a day that is earlier again - the button opens
   await typeDate(run, "13.01.2027");
@@ -110,11 +110,12 @@ test("п.1: the answer goes to the server beside the day: «Да» - yes, «Не
 // ───────────────────────────────────────────────────────────────────────── п.2 the one asker
 test("п.2: a probe that never answers fails by the common limit of the wait (10 s): «Повторить» stands, the button is shut with its reason; the retry is a new ask and opens the button", LIMIT, async () => {
   let n = 0;
-  const run = await open(server({ probe: (b) => { n += 1; return n === 1 ? new Promise(() => {}) : { json: W.probeAnswer({ date: b.date }) }; } }));
+  const run = await open(server({ probe: (b) => { n += 1; return n === 1 ? new Promise(() => {}) : { json: W.probeAnswer({ date: b.date }) }; } }), { fakeClock: true });
   await yes(run);
   await run.page.waitForSelector('[data-testid="money-effects-skeleton"]');
   assert.equal(await run.page.locator(SAVE).isDisabled(), true);
-  await run.page.getByRole("button", { name: "Повторить" }).waitFor({ timeout: 25_000 });
+  await run.page.clock.runFor(10_500);   // the common limit of the wait (10 s) passes on the clock of the page, not in real time
+  await run.page.getByRole("button", { name: "Повторить" }).waitFor({ timeout: 8000 });
   assert.equal(await run.page.locator(SAVE).isDisabled(), true);
   assert.deepEqual(writes(run), []);
   await run.page.getByRole("button", { name: "Повторить" }).click();
