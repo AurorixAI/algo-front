@@ -1,6 +1,5 @@
 "use client";
 
-import { BEFORE_STUDENTS_LABEL, beforeStudentsTextOf, isBeforeStudents, withoutMarkingActions } from "@/lib/lessons-start";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type MutableRefObject } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
@@ -360,7 +359,7 @@ function formatMembershipEvent(event: MembershipEvent): string {
   return `Переведён${event.source_group_name ? ` из «${event.source_group_name}»` : " в эту группу"}${date ? ` · ${date}` : ""}`;
 }
 
-function lessonStatusPresentation(status: string, lessonDate: string, today: string, cancelKind: string | null = null, lesson: Pick<Lesson, "reportedBy" | "reportedByRole" | "endTime" | "beforeStudents" | "beforeStudentsText"> | null = null) {
+function lessonStatusPresentation(status: string, lessonDate: string, today: string, cancelKind: string | null = null, lesson: Pick<Lesson, "reportedBy" | "reportedByRole" | "endTime"> | null = null) {
   if (status === "completed") {
     return {
       label: "Завершён",
@@ -389,8 +388,6 @@ function lessonStatusPresentation(status: string, lessonDate: string, today: str
   }
   // the border is the END of the lesson in the clock of the centre (`lessonHasEnded`, the rule of «Урока не было»), not the date
   if (lessonHasEnded({ date: lessonDate, today, endTime: lesson?.endTime })) {
-    // ALGO-95: the lesson went before the students were added - the same quiet label as on the schedule, the sentence of the server in the tooltip
-    if (isBeforeStudents(lesson)) return { label: BEFORE_STUDENTS_LABEL, className: "text-slate-500", description: beforeStudentsTextOf(lesson) ?? BEFORE_STUDENTS_LABEL };
     return {
       label: "Не отмечен",
       className: "text-slate-500",
@@ -781,12 +778,10 @@ export function GroupAttendanceJournal({
   const actionsFor = (lesson: Lesson, key: string, lessonStatus: string): AdminLessonAction[] => {
     if (!canEdit) return [];
     if (!adminMode) return lessonTeacherActions(lessonStatus, !lessonIsOthers(key), lesson);
-    const beforeStudents = isBeforeStudents(lesson) && lessonStatus !== "cancelled" && lessonStatus !== "completed";
     const moved = lessonStatus === "cancelled" && lesson.substitutionOutcome?.kind === "rescheduled";
     // R2-4 (walk of 05.11): a cancelled lesson of TODAY that has begun goes back to the review at once (the start of the lesson, like the server), not the next day
     const started = lessonHasStarted({ date: lesson.date, today, startTime: lesson.startTime || lesson.start_time });
-    const adminActions = lessonAdminActions(lessonStatus, lesson.date, today, { moneyRight, cancelKind: attendanceData?.cancellationKinds?.[key] ?? null, moved, undoDecision: canUndoDecision(lesson, moneyRight), started, canWithdraw: lesson.canWithdraw });
-    return beforeStudents ? withoutMarkingActions(adminActions, moneyRight) : adminActions;
+    return lessonAdminActions(lessonStatus, lesson.date, today, { moneyRight, cancelKind: attendanceData?.cancellationKinds?.[key] ?? null, moved, undoDecision: canUndoDecision(lesson, moneyRight), started, canWithdraw: lesson.canWithdraw });
   };
 
   /** LESSON-RULES C10: why a teacher cannot correct the marks of his own held lesson (the server's flags of THIS lesson: a closed month, a lesson older than the window); null when he can or it is not his. */
@@ -795,7 +790,7 @@ export function GroupAttendanceJournal({
 
   /** G3M Ф3: «Отметить посещаемость» of a past lesson nobody started is the money right's (the same rule as the schedule's sheet): without it the column says why. */
   const markLockFor = (lesson: Lesson, lessonStatus: string): string | null =>
-    canEdit && adminMode && !isBeforeStudents(lesson)
+    canEdit && adminMode
       ? pastMarkLockReason({ role: "admin", archived: false, state: lessonStatus, date: lesson.date, today, hasTeacherInfo: false, startTime: lesson.startTime || lesson.start_time, moneyRight })
       : null;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { WAITING_CANCEL_LABEL } from "@/lib/payf";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -48,7 +48,7 @@ import { waitingLessonHint } from "@/lib/lesson-rules";
 import { LessonsStartLine } from "@/components/groups/lessons-start-line";
 import { LessonsStartDialog } from "@/components/groups/lessons-start-dialog";
 import { useLessonsStart } from "@/lib/use-lessons-start";
-import { BEFORE_STUDENTS_LABEL, beforeStudentsTextOf, canAnswerQuestion, isBeforeStudents } from "@/lib/lessons-start";
+import { canAnswerQuestion } from "@/lib/lessons-start";
 
 type ScheduleStatus = {
   label: string;
@@ -77,7 +77,7 @@ function presentationFor(
   today: string,
   moved = false,
   cancelKind: string | null = null,
-  lesson: Pick<Lesson, "reportedBy" | "reportedByRole" | "endTime" | "beforeStudents" | "beforeStudentsText"> | null = null,
+  lesson: Pick<Lesson, "reportedBy" | "reportedByRole" | "endTime"> | null = null,
 ): ScheduleStatus {
   if (moved) {
     return {
@@ -124,15 +124,6 @@ function presentationFor(
   }
   // the border is the END of the lesson in the clock of the centre (`lessonHasEnded`), not the date
   if (lessonHasEnded({ date: lessonDate, today, endTime: lesson?.endTime })) {
-    // ALGO-95: the lesson went before the students were added - nothing to mark; a quiet grey label, the sentence of the server under it
-    if (isBeforeStudents(lesson)) {
-      return {
-        label: BEFORE_STUDENTS_LABEL,
-        description: beforeStudentsTextOf(lesson) ?? BEFORE_STUDENTS_LABEL,
-        badgeClassName: "bg-slate-100 text-slate-600 border-slate-200",
-        icon: CalendarDays,
-      };
-    }
     return {
       label: "Не отмечен",
       description: "Время урока прошло, но он не был начат",
@@ -191,6 +182,9 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
   // ALGO-95: the start of the lessons (the line under the title and the window of its question) is read apart from the week
   const lessonsStart = useLessonsStart(groupId);
   const [startOpen, setStartOpen] = useState(false);
+  // the windows that are open on this screen right now (read when the answer of the start comes, not when the schedule was saved)
+  const otherWindowOpen = useRef<() => boolean>(() => false);
+  otherWindowOpen.current = () => Boolean(sheetLesson || teacherTarget || editTemplate || endTemplate || addOpen || startOpen || opening);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -467,11 +461,11 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
                         const cancellationReason = attendance?.cancellationReasons?.[key];
                         const teacherInfo = attendance?.lessonTeachers?.[lessonKey(lesson) || lessonKeyOf(lesson.date, lesson.id)];
                         const room = roomLine(lesson);
-                        const actions = scheduleCardActions({ role: viewerRole, archived, state: lessonState, date: lesson.date, today, hasTeacherInfo: Boolean(teacherInfo), startTime: lesson.startTime || lesson.start_time, endTime: lesson.endTime, recurring: seriesRunning(lesson), moved, cancelKind: attendance?.cancellationKinds?.[key] ?? null, moneyRight: canManageMoney(user), undoDecision: canUndoDecision(lesson, canManageMoney(user)), beforeStudents: isBeforeStudents(lesson) });
+                        const actions = scheduleCardActions({ role: viewerRole, archived, state: lessonState, date: lesson.date, today, hasTeacherInfo: Boolean(teacherInfo), startTime: lesson.startTime || lesson.start_time, endTime: lesson.endTime, recurring: seriesRunning(lesson), moved, cancelKind: attendance?.cancellationKinds?.[key] ?? null, moneyRight: canManageMoney(user), undoDecision: canUndoDecision(lesson, canManageMoney(user)) });
                         // a moved / cancelled original says it in its own status and line: the marks keep only a waiting request
                         const marks = [...lessonMarks(attendance?.substitutionRequests?.[key], null), ...purposeMarks(lesson, { groupsBase: groupsBaseOf(viewerRole), groupId })];
                         const manager = viewerRole === "owner" || viewerRole === "admin";
-                        const interactive = manager && (actions.length > 0 || lessonState === "cancelled" || isBeforeStudents(lesson));
+                        const interactive = manager && (actions.length > 0 || lessonState === "cancelled");
                         const open = () => setSheetLesson(lesson);
                         const showTeacher = teacherInfo && (lacksTeacher(teacherInfo) || substituteLabel(teacherInfo));
                         return (
@@ -530,7 +524,7 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
         const outcome = lesson?.substitutionOutcome;
         const moved = lessonState === "cancelled" && outcome?.kind === "rescheduled";
         const presentation = lesson ? presentationFor(lessonState, lesson.date, today, moved, lessonState === "cancelled" ? attendance?.cancellationKinds?.[key] ?? null : null, lesson) : null;
-        const cardInput = lesson ? { role: viewerRole, archived, state: lessonState, date: lesson.date, today, hasTeacherInfo: Boolean(info), startTime: lesson.startTime || lesson.start_time, endTime: lesson.endTime, recurring: seriesRunning(lesson), moved, cancelKind: attendance?.cancellationKinds?.[key] ?? null, moneyRight: canManageMoney(user), undoDecision: canUndoDecision(lesson, canManageMoney(user)), beforeStudents: isBeforeStudents(lesson) } : null;
+        const cardInput = lesson ? { role: viewerRole, archived, state: lessonState, date: lesson.date, today, hasTeacherInfo: Boolean(info), startTime: lesson.startTime || lesson.start_time, endTime: lesson.endTime, recurring: seriesRunning(lesson), moved, cancelKind: attendance?.cancellationKinds?.[key] ?? null, moneyRight: canManageMoney(user), undoDecision: canUndoDecision(lesson, canManageMoney(user)) } : null;
         const actions = cardInput ? scheduleCardActions(cardInput) : [];
         const markLock = cardInput ? pastMarkLockReason(cardInput) : null;
         const assignLock = cardInput ? assignLockReason(cardInput) : null;
@@ -560,7 +554,6 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
             cancellationKind={lessonState === "cancelled" ? attendance?.cancellationKinds?.[key] ?? null : null}
             dayOffName={lessonState === "cancelled" ? attendance?.cancellationDayOffs?.[key] ?? null : null}
             actions={actions}
-            beforeStudentsText={lesson && presentation?.label === BEFORE_STUDENTS_LABEL ? beforeStudentsTextOf(lesson) : null}
             markLock={markLock}
             assignLock={assignLock}
             assignLabel={assignActionLabel({ past: Boolean(lesson && lessonHasStarted({ date: lesson.date, today, startTime: lesson.startTime || lesson.start_time })), lacksTeacher: lacksTeacher(info), isSubstitution: Boolean(info?.isSubstitution) })}
@@ -579,8 +572,8 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
             seriesPending={opening === "edit" || opening === "end" ? opening : null}
             seriesError={seriesError}
             onChanged={(text, notes) => { setSheetLesson(null); showToast(text, notes?.length ? "warning" : "success", notes); void loadSchedule(); void lessonsStart.reload(); }}
-            onRefresh={() => { setSheetLesson(null); void loadSchedule(); }}
-            onReload={() => void loadSchedule()}
+            onRefresh={() => { setSheetLesson(null); void loadSchedule(); void lessonsStart.reload(); }}
+            onReload={() => { void loadSchedule(); void lessonsStart.reload(); }}
           />
         );
       })()}
@@ -592,13 +585,14 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
         role={oneOffRoleOf({ org_role: viewerRole, payments_access: user?.payments_access })}
         siblings={templates ?? []}
         onClose={() => setAddOpen(false)}
-        onAdded={({ text, notices, closed }) => {
+        onAdded={({ text, notices, closed, recurring }) => {
           // fix-stage Э2: the toast is for the window that is DONE; a window that stays open (some weekdays refused) says the same in its own plaque, and a toast over the button «Сохранить урок» would cover it on a phone
           if (closed) { setAddOpen(false); showToast(text, "success", notices); }
           void loadSchedule();
           void loadTemplates(); // also after a partial save: the dialog stays open and must see what was just added
-          // ALGO-95: the schedule may have raised the question «Группа занималась раньше?»: it is read again and, when it is there and this person may answer it, the window opens over the card at once
-          void lessonsStart.reload().then((fresh) => { if (closed && canAnswerQuestion(fresh) && fresh?.question) setStartOpen(true); });
+          // ALGO-95: the schedule may have raised the question «Группа занималась раньше?»: it is read again.  The window opens over the card by itself ONLY after a weekly lesson was added (the dialog is done), when this person may
+          // answer and no other window of the screen is open; in every other case the question stays in its line.  A failed read changes nothing.
+          void lessonsStart.reload().then((fresh) => { if (closed && recurring && canAnswerQuestion(fresh) && !otherWindowOpen.current()) setStartOpen(true); });
         }}
       />
       <EditWeeklyLessonDialog
@@ -606,7 +600,7 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
         defaultEffectiveFrom={editTemplate?.from}
         resolveAt={resolveSeriesAt}
         siblings={templates ?? []}
-        onProgress={() => { void loadSchedule(); void loadTemplates(); }}
+        onProgress={() => { void loadSchedule(); void loadTemplates(); void lessonsStart.reload(); }}
         onClose={() => setEditTemplate(null)}
         onSaved={(notices, effectiveFrom) => {
           setEditTemplate(null);
@@ -639,7 +633,7 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
           canOpenLink={viewerRole === "owner"}
           onClose={() => setStartOpen(false)}
           onSaved={(saved) => { showToast(saved.text, "success"); void lessonsStart.reload(); void loadSchedule(); }}
-          onChanged={() => void lessonsStart.reload()}
+          onChanged={() => lessonsStart.reload()}
         />
       )}
 

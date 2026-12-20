@@ -4,6 +4,7 @@
  * and a money block that cannot be read closes the button of the window (LESSONS 151, spec 85).  The words (`lineText`, `cardText`, `datesText`, the refusals) are the server's; the screen prints them as they came.
  */
 import { formatMoneyInput } from "./money-format";
+import { formatDayMonthRu } from "./business-time";
 
 /** The question «Группа занималась до …?» (only when the first paid day of somebody is earlier than the start of the lessons and there is a lesson between). */
 export interface LessonsStartQuestion {
@@ -11,7 +12,6 @@ export interface LessonsStartQuestion {
   cardText: string;
   /** The question of the window; `null` for a role that cannot answer it. */
   askText: string | null;
-  answerBy: string | null;
   /** The earliest day somebody pays from (the date of «Да»); `null` for a role that cannot answer. */
   suggested: string | null;
 }
@@ -48,7 +48,6 @@ export function parseLessonsStart(raw: unknown): LessonsStart | null {
       question = {
         cardText,
         askText: text(raw.question.askText),
-        answerBy: text(raw.question.answerBy),
         suggested: isDay(raw.question.suggested) ? raw.question.suggested : null,
       };
     }
@@ -59,6 +58,23 @@ export function parseLessonsStart(raw: unknown): LessonsStart | null {
 /** The owner's window may be opened: the viewer can edit AND there is a question the window can ask (a question with no `askText` / `suggested` is for a role that cannot answer it). */
 export function canAnswerQuestion(state: LessonsStart | null): boolean {
   return Boolean(state && state.canEdit && state.question && state.question.askText && state.question.suggested);
+}
+
+/** The answer of the person to the question: the `answer` of the body of the PUT (`null` - «Изменить», no question was asked). */
+export type LessonsStartChoice = "yes" | "no";
+
+
+/** The reason of the shut «Сохранить» when the answer is «Да» and the day is not earlier than the start that already is (the server refuses it too: `LESSONS_START_NOT_EARLIER`). */
+export const notEarlierWhy = (expected: string): string => `Укажите день раньше ${formatDayMonthRu(expected)} или ответьте «Нет»`;
+
+/**
+ * Did the write that was sent reach the server (the line was cut, the answer never came)?  «Нет»: the start stays as it was and the question is gone; the others: the day is the one sent (or the one the server took for it).
+ * `read` is what the start looks like now.
+ */
+export function lessonsStartLanded(read: LessonsStart | null, sent: { days: string[]; expected: string; choice: LessonsStartChoice | null }): boolean {
+  if (!read) return false;
+  if (sent.choice === "no") return read.date === sent.expected && read.question === null;
+  return sent.days.includes(read.date) && read.date !== sent.expected;
 }
 
 /** One row of the money block of a probe: a name (a student, «у 11 учеников») and the sum before and after. */
@@ -177,22 +193,3 @@ export function lessonsStartOpenOf(summary: unknown): LessonsStartOpen | null {
   const groups = Array.isArray(raw.groups) ? raw.groups.flatMap((group) => (isObject(group) && text(group.id) && text(group.name) ? [{ id: String(group.id), name: String(group.name) }] : [])) : [];
   return { count: raw.count, text: sentence, groups };
 }
-
-/** The ones of the lessons the server marks as held before the students were added: nothing to mark, the sum of the month includes it. */
-export const BEFORE_STUDENTS_LABEL = "Отмечать не нужно";
-
-export interface BeforeStudentsFields { beforeStudents?: boolean | null; beforeStudentsText?: string | null }
-
-/** `beforeStudents: true` only (a missing field, `false`, a string «true» are an ordinary lesson). */
-export const isBeforeStudents = (lesson: BeforeStudentsFields | null | undefined): boolean => lesson?.beforeStudents === true;
-
-/**
- * The actions of a lesson of the journal that went before the students were added: «Отметить» (`reconcile`) is gone for everybody (there is nobody to mark), «Урока не было» (`cancel_missed`) stays only for the
- * money right (the server refuses it to the others with the same sentence as the card: the cancellation by the fault of the centre changes the sum of the month).
- */
-export function withoutMarkingActions<T extends string>(actions: readonly T[], moneyRight: boolean): T[] {
-  return actions.filter((action) => action !== "reconcile" && (moneyRight || action !== "cancel_missed"));
-}
-
-/** The sentence of the server for such a lesson; a lesson flagged without its sentence says the short label only (the screen does not write the rule itself). */
-export const beforeStudentsTextOf = (lesson: BeforeStudentsFields | null | undefined): string | null => (isBeforeStudents(lesson) ? text(lesson?.beforeStudentsText) : null);

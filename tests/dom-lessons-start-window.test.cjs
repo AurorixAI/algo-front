@@ -63,11 +63,11 @@ for (const width of [1280, 375]) {
     assert.match(text, /Сумма за январь:/);
     const rows = (await run.page.locator('[data-testid="lessons-start-row"]').allInnerTexts()).map(plain);
     assert.deepEqual(rows, ["у 11 учеников 431 000 → 554 000", "Алиев Тимур 431 000 → 492 000"]);
-    assert.deepEqual(probes(run).map((c) => c.body), [{ date: "2027-01-11", expected: "2027-01-15" }]);
+    assert.deepEqual(probes(run).map((c) => c.body), [{ date: "2027-01-11", expected: "2027-01-15", answer: "yes" }]);
     assert.equal(await run.page.locator(SAVE).isDisabled(), false);
     await run.page.locator(SAVE).click();
     await until(run, () => window.__log.some((line) => line.startsWith("saved:")));
-    assert.deepEqual(writes(run).map((c) => c.body), [{ date: "2027-01-11", expected: "2027-01-15" }]);
+    assert.deepEqual(writes(run).map((c) => c.body), [{ date: "2027-01-11", expected: "2027-01-15", answer: "yes" }]);
     assert.deepEqual(await logOf(run), ["saved:2027-01-11:Уроки считаются с 11.01", "close"]);
     await run.page.close();
   });
@@ -87,13 +87,13 @@ test("A3: «Нет» opens no field and no money; the same PUT with date = expec
   await run.page.locator('[data-testid="lessons-start-no"]').click();
   assert.equal(await run.page.locator("#lessons-start-date").count(), 0);
   await run.page.waitForFunction(() => { const b = document.querySelector('[data-testid="lessons-start-save"]'); return b && !b.disabled; }, null, { timeout: 8000 });
-  assert.deepEqual(probes(run).map((c) => c.body), [{ date: "2027-01-15", expected: "2027-01-15" }], "the probe of the answer «Нет»");
+  assert.deepEqual(probes(run).map((c) => c.body), [{ date: "2027-01-15", expected: "2027-01-15", answer: "no" }], "the probe of the answer «Нет»");
   const text = await dialogText(run);
   assert.doesNotMatch(text, /Что изменится/);
   assert.equal(await run.page.locator('[data-testid="lessons-start-money"]').count(), 0);
   await run.page.locator(SAVE).click();
   await until(run, () => window.__log.some((line) => line.startsWith("saved:")));
-  assert.deepEqual(writes(run).map((c) => c.body), [{ date: "2027-01-15", expected: "2027-01-15" }]);
+  assert.deepEqual(writes(run).map((c) => c.body), [{ date: "2027-01-15", expected: "2027-01-15", answer: "no" }]);
   assert.deepEqual(await logOf(run), ["saved:2027-01-15:Записано: до 15.01 группа не занималась", "close"]);
   await run.page.close();
 });
@@ -171,7 +171,7 @@ test("A7: a day earlier than the books - the server moves it: the field takes th
   assert.deepEqual(probes(run).map((c) => c.body.date), ["2026-09-05"], "the moved day is not asked again");
   await run.page.locator(SAVE).click();
   await until(run, () => window.__log.some((line) => line.startsWith("saved:")));
-  assert.deepEqual(writes(run).map((c) => c.body), [{ date: "2027-01-01", expected: "2027-01-11" }], "the day the server took is written");
+  assert.deepEqual(writes(run).map((c) => c.body), [{ date: "2027-01-01", expected: "2027-01-11", answer: null }], "the day the server took is written");
   await run.page.close();
 });
 
@@ -217,10 +217,10 @@ test("C1/C2: «Изменить» - the field holds the day it is now, the butto
   await until(run, () => document.querySelector('[data-testid="lessons-start-money"]'));
   assert.equal(plain(await run.page.locator('[data-testid="lessons-start-dates"]').innerText()), forward);
   assert.deepEqual(plain(await run.page.locator('[data-testid="lessons-start-row"]').first().innerText()), "у 11 учеников 554 000 → 431 000");
-  assert.deepEqual(probes(run).map((c) => c.body), [{ date: "2027-01-15", expected: "2027-01-11" }]);
+  assert.deepEqual(probes(run).map((c) => c.body), [{ date: "2027-01-15", expected: "2027-01-11", answer: null }]);
   await run.page.locator(SAVE).click();
   await until(run, () => window.__log.some((line) => line.startsWith("saved:")));
-  assert.deepEqual(writes(run).map((c) => c.body), [{ date: "2027-01-15", expected: "2027-01-11" }]);
+  assert.deepEqual(writes(run).map((c) => c.body), [{ date: "2027-01-15", expected: "2027-01-11", answer: null }]);
   await run.page.close();
 });
 
@@ -286,7 +286,7 @@ test("C5: money already handed out - the block of the debt stands under «Что
   assert.equal(plain(await run.page.locator(SAVE).innerText()), "Сохранить и подтвердить долг");
   await run.page.locator(SAVE).click();
   await until(run, () => window.__log.some((line) => line.startsWith("saved:")));
-  assert.deepEqual(writes(run).map((c) => c.body), [{ date: "2027-01-01", expected: "2027-01-12", confirmDebts: [{ membershipId: "m-lola", debt: 308000 }] }]);
+  assert.deepEqual(writes(run).map((c) => c.body), [{ date: "2027-01-01", expected: "2027-01-12", answer: null, confirmDebts: [{ membershipId: "m-lola", debt: 308000 }] }]);
   await run.page.close();
 });
 
@@ -329,12 +329,13 @@ test("the start was changed by somebody else (409 LESSONS_START_CHANGED on the w
   await run.page.close();
 });
 
-test("a write that fails (a 503) is said in the window, in the words of the server; the window stays open with what was typed", LIMIT, async () => {
-  const run = await open(server({ write: () => W.B503 }), { state: W.answered() });
+test("a write that is REFUSED without a code (a 400) is said in the window, in the words of the server; the window stays open with what was typed (a line that did not answer is another test: the start is read back)", LIMIT, async () => {
+  const run = await open(server({ write: () => ({ status: 400, json: { detail: "Не сохранено: проверьте дату" } }) }), { state: W.answered() });
   await typeDate(run, "15.01.2027");
   await run.page.waitForFunction(() => { const b = document.querySelector('[data-testid="lessons-start-save"]'); return b && !b.disabled; }, null, { timeout: 8000 });
   await run.page.locator(SAVE).click();
   await until(run, () => document.querySelector('[data-testid="lessons-start-error"]'));
+  assert.match(plain(await run.page.locator('[data-testid="lessons-start-error"]').innerText()), /Не сохранено: проверьте дату/);
   assert.equal(await run.page.inputValue("#lessons-start-date"), "15.01.2027");
   assert.deepEqual(await logOf(run), []);
   await run.page.close();

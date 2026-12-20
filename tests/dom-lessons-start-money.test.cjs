@@ -80,7 +80,7 @@ for (const width of [1280, 375]) {
 }
 
 test("п.5.3: no question, an answer without the right to edit, a server without the route, a failed read - no line, no error, the refund goes on", LIMIT, async () => {
-  for (const [name, start] of [["answered", W.answered()], ["no right", W.startAnswer({ canEdit: false })], ["404", () => ({ status: 404, json: { detail: "Not Found" } })], ["503", () => W.B503], ["no schedule", { date: null }]]) {
+  for (const [name, start] of [["answered", W.answered()], ["archived group (the server: no question, no right to edit)", W.answered({ canEdit: false, question: null })], ["no right", W.startAnswer({ canEdit: false })], ["404", () => ({ status: 404, json: { detail: "Not Found" } })], ["503", () => W.B503], ["no schedule", { date: null }]]) {
     const run = await refund(start, { user: name === "no right" ? W.ADMIN_NO_MONEY : W.OWNER });
     await sleep(500);
     assert.equal(await run.page.locator('[data-testid="lessons-start-refund-warning"]').count(), 0, name);

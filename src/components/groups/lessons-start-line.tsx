@@ -11,7 +11,7 @@ import { canAnswerQuestion, type LessonsStart, type LessonsStartOpen } from "@/l
 
 /**
  * ALGO-95: the line «Уроки считаются с …» under the title of «Расписание группы».  Three looks of ONE place:
- *  - the question waits (yellow): the sentence of the server and «Ответить» - for a role that can answer; without the right the same sentence without a button («… укажет владелец»);
+ *  - the question waits (yellow): the sentence of the server and «Ответить» - for a role that can answer; a role without the right reads the same sentence in a BLUE plate without a button («… укажет владелец») - it is not his to do;
  *  - answered (a quiet line): «Уроки считаются с 11.01.2027 · Изменить · указал Валиев Р., 14.01» - «Изменить» only for a role that can edit;
  * Nothing at all while the answer is not read (`state` null): the schedule below does not wait for it.  Every word is the server's.
  */
@@ -22,7 +22,7 @@ export function LessonsStartLine({ state, archived = false, onOpen }: { state: L
     return (
       <div className="mt-3" data-testid="lessons-start-line" data-kind="question">
         <Notice
-          variant="warning"
+          variant={canAnswer ? "warning" : "info"}
           compact
           testId="lessons-start-question"
           action={canAnswer ? <Button type="button" variant="secondary" size="sm" onClick={onOpen} data-testid="lessons-start-answer">Ответить</Button> : undefined}

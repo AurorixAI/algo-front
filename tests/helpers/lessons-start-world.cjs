@@ -14,7 +14,7 @@ const PLAIN = (text) => String(text ?? "").replace(/[\s ]+/g, " ").trim();
 const QUESTION = {
   cardText: "По расписанию группа начинает 15.01, а 12 учеников платят раньше. Занималась ли она до 15.01?",
   askText: "Группа занималась до 15.01?",
-  answerBy: null,
+ 
   suggested: "2027-01-11",
 };
 /** the answer of `GET lessons-start` */

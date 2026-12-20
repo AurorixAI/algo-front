@@ -75,7 +75,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
   siblings: readonly LessonEvent[];
   onClose: () => void;
   /** Something was saved (also when only some days were): the schedule is read again. `closed` = the dialog is done. */
-  onAdded: (summary: { text: string; notices: string[]; closed: boolean }) => void;
+  onAdded: (summary: { text: string; notices: string[]; closed: boolean; /** a WEEKLY lesson was added (not a one-off one): it is what may raise the question «Группа занималась раньше?» */ recurring: boolean }) => void;
 }) {
   const [scope, setScope] = useState<LessonScope>("recurring");
   const [days, setDays] = useState<number[]>([]);
@@ -189,7 +189,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
     try {
       if (scope === "one_off") {
         const notices = await createOneOff(group.id, date, value, choice, makeupCheck.gate.body.confirmDebts);
-        onAdded({ text: oneOffAddedText(choice), notices, closed: true });
+        onAdded({ text: oneOffAddedText(choice), notices, closed: true, recurring: false });
         return;
       }
       const decideRows = probeRows.filter((item) => item.block.canDecide);
@@ -200,6 +200,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
           text: result.added.length > 1 ? `Уроки добавлены в расписание группы: ${dayList(result.added)}` : "Урок добавлен в расписание группы",
           notices: result.notices,
           closed: true,
+          recurring: true,
         });
         return;
       }
@@ -212,7 +213,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
         ...result.notices, // the notes of the saved days (a busy room) stand in the window: no toast is shown while it stays open
       ]);
       applyDays(failed.map((item) => item.day));
-      if (result.added.length > 0) onAdded({ text: `${dayList(result.added)} — добавлено`, notices: result.notices, closed: false });
+      if (result.added.length > 0) onAdded({ text: `${dayList(result.added)} — добавлено`, notices: result.notices, closed: false, recurring: true });
     } catch (failure) {
       if (scope === "one_off" && makeupCheck.gate.take(failure)) return;          // 409 «список долгов изменился»: the fresh block stands in the window, nothing is closed
       setError(refusalText(failure, "Не удалось добавить урок. Расписание не изменено — повторите попытку.", scope === "one_off" ? "one_off" : "weekly"));

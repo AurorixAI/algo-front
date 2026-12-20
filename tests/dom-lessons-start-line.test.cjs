@@ -1,5 +1,4 @@
-// ALGO-95 (screens): the line «Уроки считаются с …» of «Расписание группы» (frames B1, B1n, B1t, B2, C6), the window that opens over the card after the schedule was saved, and the lessons that went before the
-// students were added (frame D, the journal).  The REAL schedule of a group in a real DOM; the server answers by the contract 3а.
+// ALGO-95 (screens): the line «Уроки считаются с …» of «Расписание группы» (frames B1, B1n, B2, C6) and the window that opens over the card after the schedule was saved.  The REAL schedule of a group in a real DOM; the server answers by the contract 3а.
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const W = require("./helpers/lessons-start-world.cjs");
@@ -9,8 +8,7 @@ const LIMIT = { timeout: 60_000 };
 const { PLAIN: plain } = W;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const WEEK = [W.lesson("2027-01-15")];
-const NOTE = "Урок прошёл до того, как учеников добавили. Отмечать не нужно, в сумму месяца он входит.";
-const noMoneyQuestion = (cardText) => W.startAnswer({ canEdit: false, question: { cardText, askText: null, answerBy: null, suggested: null } });
+const noMoneyQuestion = (cardText) => W.startAnswer({ canEdit: false, question: { cardText, askText: null, suggested: null } });
 
 /** the schedule host: `start` = the answer(s) of the GET lessons-start, `lessons` = the week */
 const host = ({ start = W.startAnswer(), lessons = WEEK, extra = () => null } = {}) => (r) => {
@@ -30,6 +28,7 @@ for (const width of [1280, 375]) {
     const run = await schedule(host(), { width });
     await lineOf(run).waitFor();
     assert.equal(await lineOf(run).getAttribute("data-kind"), "question");
+    assert.equal(await run.page.locator('[data-testid="lessons-start-question"]').getAttribute("data-variant"), "warning", "the one who can answer sees the yellow plate");
     assert.equal(plain(await run.page.locator('[data-testid="lessons-start-question"]').innerText()).startsWith(W.QUESTION.cardText), true);
     assert.equal(await run.page.locator('[data-testid="schedule-card"]').count(), 1);
     await run.page.locator('[data-testid="lessons-start-answer"]').click();
@@ -72,11 +71,11 @@ test("no schedule (date null) and a body of another shape: nothing is drawn", LI
 
 for (const [name, user, role, start, tail] of [
   ["B1n (admin without the money right)", W.ADMIN_NO_MONEY, "admin", noMoneyQuestion("По расписанию группа начинает 15.01, а 12 учеников платят раньше. Занималась ли она до 15.01, укажет владелец"), "укажет владелец"],
-  ["B1t (teacher of the group)", W.TEACHER, "teacher", noMoneyQuestion("Занималась ли группа до 15.01, укажет владелец"), "укажет владелец"],
 ]) {
-  test(`${name}: the same line without a button and without sums or dates of payment; no window can be opened, nothing is written`, LIMIT, async () => {
+  test(`${name}: the same line without a button and without sums or dates of payment, in a BLUE plate (it is not his to do); no window can be opened, nothing is written`, LIMIT, async () => {
     const run = await schedule(host({ start }), { user, viewerRole: role });
     await lineOf(run).waitFor();
+    assert.equal(await run.page.locator('[data-testid="lessons-start-question"]').getAttribute("data-variant"), "info");
     const text = plain(await lineOf(run).innerText());
     assert.ok(text.endsWith(tail), text);
     assert.equal(await run.page.locator('[data-testid="lessons-start-answer"]').count(), 0);
@@ -99,8 +98,8 @@ for (const width of [1280, 375]) {
   });
 }
 
-test("B2 for a role that cannot edit (teacher, admin without the right) and for an archived group: the line says the day, there is no «Изменить»", LIMIT, async () => {
-  for (const [user, role, archived, start] of [[W.TEACHER, "teacher", false, W.answered({ canEdit: false })], [W.OWNER, "owner", true, W.answered()]]) {
+test("B2 for a role that cannot edit (admin without the right) and for an archived group: the line says the day, there is no «Изменить»", LIMIT, async () => {
+  for (const [user, role, archived, start] of [[W.ADMIN_NO_MONEY, "admin", false, W.answered({ canEdit: false })], [W.OWNER, "owner", true, W.answered()]]) {
     const run = await schedule(host({ start }), { user, viewerRole: role, archived });
     await lineOf(run).waitFor();
     assert.equal(plain(await lineOf(run).innerText()).startsWith("Уроки считаются с 11.01.2027"), true);
@@ -159,47 +158,6 @@ test("the schedule is saved but nobody has a question (or this person may not an
     assert.equal(await run.page.getByRole("dialog", { name: "Начало занятий" }).count(), 0);
     await run.page.close();
   }
-});
-
-// ─────────────────────────────────────────── lessons before the students were added
-const BEFORE = [
-  W.lesson("2027-01-11", { beforeStudents: true, beforeStudentsText: NOTE }),
-  W.lesson("2027-01-13"),
-  W.lesson("2027-01-15"),
-];
-test("D: a lesson that went before the students were added - the quiet grey label «Отмечать не нужно»; its sheet says the sentence of the server and offers no marking; an ordinary unmarked lesson stays «Не отмечен» with its action", LIMIT, async () => {
-  const run = await schedule(host({ start: W.answered(), lessons: BEFORE }));
-  await run.page.waitForSelector('[data-testid="schedule-card"]');
-  const labels = (await run.page.locator('[data-testid="schedule-card"] span[title]').allInnerTexts()).map(plain);
-  assert.deepEqual(labels, ["Отмечать не нужно", "Не отмечен", "Запланирован"]);
-  await run.page.locator('[data-testid="schedule-card"]').first().click();
-  await run.page.getByRole("dialog").waitFor();
-  assert.equal(plain(await run.page.locator('[data-testid="sheet-before-students"]').innerText()), NOTE);
-  assert.equal(await run.page.getByRole("button", { name: /Отметить посещаемость/ }).count(), 0);
-  assert.equal(await run.page.locator('[data-testid="sheet-mark-locked"]').count(), 0);
-  assert.doesNotMatch(plain(await run.page.locator('[role="dialog"]').innerText()), /Урока не было|Начать урок|ничего сделать нельзя/);
-  await run.page.keyboard.press("Escape");
-  await run.page.locator('[data-testid="schedule-card"]').nth(1).click();
-  await run.page.getByRole("dialog").waitFor();
-  assert.equal(await run.page.getByRole("button", { name: /Отметить посещаемость/ }).count(), 1, "an ordinary lesson keeps its action");
-  await run.page.close();
-});
-
-test("D for an administrator without the money right: the same sentence, no marking, no «Урока не было»", LIMIT, async () => {
-  const run = await schedule(host({ start: W.answered({ canEdit: false }), lessons: BEFORE }), { user: W.ADMIN_NO_MONEY, viewerRole: "admin" });
-  await run.page.waitForSelector('[data-testid="schedule-card"]');
-  await run.page.locator('[data-testid="schedule-card"]').first().click();
-  await run.page.getByRole("dialog").waitFor();
-  assert.equal(plain(await run.page.locator('[data-testid="sheet-before-students"]').innerText()), NOTE);
-  assert.equal(await run.page.getByRole("button").filter({ hasText: /Отмет|не было/ }).count(), 0);
-  await run.page.close();
-});
-
-test("D: the word «beforeStudents» is read as a boolean only (a string «true» is an ordinary lesson)", LIMIT, async () => {
-  const run = await schedule(host({ start: W.answered(), lessons: [W.lesson("2027-01-11", { beforeStudents: "true", beforeStudentsText: NOTE })] }));
-  await run.page.waitForSelector('[data-testid="schedule-card"]');
-  assert.equal(plain(await run.page.locator('[data-testid="schedule-card"] span[title]').first().innerText()), "Не отмечен");
-  await run.page.close();
 });
 
 test("a question with its full words but WITHOUT the right to edit (canEdit false): no «Ответить», the window is never mounted (no right = no button, whatever the words)", LIMIT, async () => {

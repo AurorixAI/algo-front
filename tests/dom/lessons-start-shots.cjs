@@ -8,10 +8,9 @@ const { launch } = require("../helpers/dom-page.cjs");
 const out = process.argv[2];
 fs.mkdirSync(out, { recursive: true });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const NOTE = "Урок прошёл до того, как учеников добавили. Отмечать не нужно, в сумму месяца он входит.";
 const LONG = "Углублённая математика для поступающих в лицей, 7 класс, группа А";
 const WEEK = [W.lesson("2027-01-15")];
-const PAST = [W.lesson("2027-01-11", { beforeStudents: true, beforeStudentsText: NOTE }), W.lesson("2027-01-13", { beforeStudents: true, beforeStudentsText: NOTE }), W.lesson("2027-01-15")];
+const PAST = [W.lesson("2027-01-11"), W.lesson("2027-01-13"), W.lesson("2027-01-15")];
 const ISSUED = (name) => ({ title: "Появится долг 308 000 сум: деньги уже возвращены (возврат 20.01)", total: 308000, students: 1, text: "долг", now: 308000, later: null, laterFrom: null,
   lines: [{ membershipId: "m1", sourceMembershipId: "m1", outflowId: "o1", studentId: "s1", kind: "refund", kindText: "возврат", reasonText: "Возврат 20.01 больше, чем положено после изменения", date: "2027-01-20", amount: 554000, debt: 308000, name, groupName: "Математика 7А", now: 308000, later: null, laterFrom: null, periodText: null }], debts: [{ membershipId: "m1", debt: 308000 }] });
 
@@ -51,15 +50,13 @@ const settled = (page) => page.waitForFunction(() => { const b = document.queryS
       const base = (start, lessons, probe, extra) => host(start, lessons, probe, extra);
       await frame(browser, n("B1"), { width, groupName, server: base(W.startAnswer(), WEEK) });
       if (suffix === "") {
-        await frame(browser, "B1n", { width, user: W.ADMIN_NO_MONEY, role: "admin", groupName, server: base(W.startAnswer({ canEdit: false, question: { cardText: "По расписанию группа начинает 15.01, а 12 учеников платят раньше. Занималась ли она до 15.01, укажет владелец", askText: null, answerBy: null, suggested: null } }), WEEK) });
-        await frame(browser, "B1t", { width, user: W.TEACHER, role: "teacher", groupName, server: base(W.startAnswer({ canEdit: false, question: { cardText: "Занималась ли группа до 15.01, укажет владелец", askText: null, answerBy: null, suggested: null } }), WEEK) });
+        await frame(browser, "B1n", { width, user: W.ADMIN_NO_MONEY, role: "admin", groupName, server: base(W.startAnswer({ canEdit: false, question: { cardText: "По расписанию группа начинает 15.01, а 12 учеников платят раньше. Занималась ли она до 15.01, укажет владелец", askText: null, suggested: null } }), WEEK) });
       }
       await frame(browser, n("B2"), { width, groupName, server: base(W.answered(), PAST.slice(2)) });
       await frame(browser, n("A1"), { width, groupName, server: base(W.startAnswer(), WEEK), steps: answerBtn });
       await frame(browser, n("A1e"), { width, groupName, server: base(W.startAnswer(), WEEK), steps: async (p) => { await answerBtn(p); await p.locator('[data-testid="lessons-start-save"]').click(); } });
       await frame(browser, n("A2"), { width, groupName, server: base(W.startAnswer(), WEEK, okProbe()), steps: async (p) => { await answerBtn(p); await yes(p); await settled(p); } });
       if (suffix === "") {
-        await frame(browser, "A2b", { width, groupName, server: base(W.startAnswer(), WEEK, okProbe({ datesText: "В сумму учеников войдут прошедшие уроки: пн 11.01, ср 13.01. Отмечать их не нужно: учеников добавили позже. Зарплата за них не начисляется" })), steps: async (p) => { await answerBtn(p); await yes(p); await settled(p); } });
         await frame(browser, "A3", { width, groupName, server: base(W.startAnswer(), WEEK, okProbe({ date: "2027-01-15", datesText: null, money: [] })), steps: async (p) => { await answerBtn(p); await p.locator('[data-testid="lessons-start-no"]').click(); await settled(p); } });
         await frame(browser, "A4", { width, groupName, server: base(W.startAnswer(), WEEK, () => new Promise(() => {})), steps: async (p) => { await answerBtn(p); await yes(p); await p.waitForSelector('[data-testid="money-effects-skeleton"]'); } });
         await frame(browser, "A4e", { width, groupName, server: base(W.startAnswer(), WEEK, () => W.B503), steps: async (p) => { await answerBtn(p); await yes(p); await p.getByRole("button", { name: "Повторить" }).waitFor(); } });
@@ -68,8 +65,6 @@ const settled = (page) => page.waitForFunction(() => { const b = document.queryS
         await frame(browser, "C2", { width, groupName, server: base(W.answered(), WEEK, okProbe({ date: "2027-01-15", datesText: "Из журнала уйдут уроки: пн 11.01, ср 13.01. Отмечено 0, у преподавателя Рахимова Д. уйдут 2 неотмеченных урока.", money: [{ title: "Сумма за январь:", rows: [{ label: "у 11 учеников", was: 554000, will: 431000 }, { label: "Алиев Тимур", was: 492000, will: 431000 }], notes: [] }] })), steps: async (p) => { await p.locator('[data-testid="lessons-start-edit"]').click(); await p.fill("#lessons-start-date", "15.01.2027"); await p.keyboard.press("Tab"); await settled(p); } });
         await frame(browser, "C3", { width, groupName, server: base(W.answered({ date: "2027-01-11" }), WEEK, () => W.conflict("LESSONS_START_HAS_RECORDS", "Урок пн 11.01 уже отмечен. Начало занятий не может быть позже него")), steps: async (p) => { await p.locator('[data-testid="lessons-start-edit"]').click(); await p.fill("#lessons-start-date", "15.01.2027"); await p.keyboard.press("Tab"); await p.waitForSelector('[data-testid="lessons-start-refusal"]'); } });
         await frame(browser, "C4", { width, groupName, server: base(W.answered({ date: "2027-01-11" }), WEEK, () => W.conflict("LESSONS_START_SHEET", "Зарплата за январь закрыта. Чтобы изменить начало, сначала откройте месяц заново", { text: "Открыть ведомость", href: "/owner/payroll?month=2027-01" })), steps: async (p) => { await p.locator('[data-testid="lessons-start-edit"]').click(); await p.fill("#lessons-start-date", "15.01.2027"); await p.keyboard.press("Tab"); await p.waitForSelector('[data-testid="lessons-start-refusal"]'); } });
-        await frame(browser, "D", { width, groupName, server: base(W.answered(), PAST), steps: async (p) => { await p.locator('[data-testid="schedule-card"]').first().click(); await p.waitForSelector('[data-testid="sheet-before-students"]'); } });
-        await frame(browser, "Dcards", { width, groupName, server: base(W.answered(), PAST) });
       }
       await frame(browser, n("C5"), { width, groupName, server: base(W.answered({ date: "2027-01-12", lineText: "Уроки считаются с 12.01.2027" }), WEEK, okProbe({ date: "2027-01-01", issued: ISSUED(student), datesText: "В журнале появятся прошедшие уроки: пт 01.01, пн 04.01, ср 06.01, пт 08.01, пн 11.01" })), steps: async (p) => { await p.locator('[data-testid="lessons-start-edit"]').click(); await p.fill("#lessons-start-date", "01.01.2027"); await p.keyboard.press("Tab"); await p.waitForSelector('[data-testid="issued-debt"]'); } });
     }

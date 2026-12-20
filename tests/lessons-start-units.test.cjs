@@ -1,15 +1,14 @@
-// ALGO-95 (screens), the small pure rules: the reading of the answers of the contract 3а field by field, the money block (always a list), the refusal and its link, the lesson «before the students».
+// ALGO-95 (screens), the small pure rules: the reading of the answers of the contract 3а field by field, the money block (always a list), the refusal and its link, the write that did not answer.
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { lib } = require("./helpers/money1-env.cjs");
 const L = lib("lessons-start.ts");
-const A = lib("schedule-card-actions.ts");
 
 const GET = { date: "2027-01-15", lineText: "Уроки считаются с 15.01.2027", setText: "указал Валиев Р., 14.01", confirmed: true, canEdit: true, question: { cardText: "Вопрос?", askText: "Группа занималась до 15.01?", answerBy: null, suggested: "2027-01-11" } };
 
 test("GET: every field is read by its name and type; the sentences are the server's, as they came", () => {
   const read = L.parseLessonsStart(GET);
-  assert.deepEqual(read, { date: "2027-01-15", lineText: "Уроки считаются с 15.01.2027", setText: "указал Валиев Р., 14.01", confirmed: true, canEdit: true, question: { cardText: "Вопрос?", askText: "Группа занималась до 15.01?", answerBy: null, suggested: "2027-01-11" } });
+  assert.deepEqual(read, { date: "2027-01-15", lineText: "Уроки считаются с 15.01.2027", setText: "указал Валиев Р., 14.01", confirmed: true, canEdit: true, question: { cardText: "Вопрос?", askText: "Группа занималась до 15.01?", suggested: "2027-01-11" } });
   assert.equal(L.canAnswerQuestion(read), true);
 });
 
@@ -26,7 +25,7 @@ test("GET: a question without its sentence is no question; a flag that is not `t
 });
 
 test("a role without the right: askText / suggested are null - the window cannot be opened (the line says it without a button)", () => {
-  const read = L.parseLessonsStart({ ...GET, canEdit: false, question: { cardText: "…укажет владелец", askText: null, answerBy: null, suggested: null } });
+  const read = L.parseLessonsStart({ ...GET, canEdit: false, question: { cardText: "…укажет владелец", askText: null, suggested: null } });
   assert.equal(L.canAnswerQuestion(read), false);
   assert.equal(L.canAnswerQuestion(L.parseLessonsStart({ ...GET, canEdit: false })), false, "a question with the words but without the right");
   assert.equal(L.canAnswerQuestion(null), false);
@@ -72,26 +71,24 @@ test("a server without the route: 404 and 405 only", () => {
   for (const status of [0, 401, 403, 409, 500, 503]) assert.equal(L.isMissingRoute({ status }), false, String(status));
 });
 
-test("the lesson before the students: only `true` is it; the sentence is the server's, absent - nothing is invented", () => {
-  assert.equal(L.isBeforeStudents({ beforeStudents: true }), true);
-  for (const v of [false, null, undefined, "true", 1]) assert.equal(L.isBeforeStudents({ beforeStudents: v }), false);
-  assert.equal(L.isBeforeStudents(null), false);
-  assert.equal(L.beforeStudentsTextOf({ beforeStudents: true, beforeStudentsText: "Текст" }), "Текст");
-  assert.equal(L.beforeStudentsTextOf({ beforeStudents: true }), null);
-  assert.equal(L.beforeStudentsTextOf({ beforeStudents: false, beforeStudentsText: "Текст" }), null);
+test("round 2: the reason of «Да» that is not earlier", () => {
+  assert.equal(L.notEarlierWhy("2027-01-15"), "Укажите день раньше 15.01 или ответьте «Нет»");
 });
 
-test("the journal: no «Отметить»; «Урока не было» stays for the money right only", () => {
-  assert.deepEqual(L.withoutMarkingActions(["reconcile", "cancel_missed"], true), ["cancel_missed"]);
-  assert.deepEqual(L.withoutMarkingActions(["reconcile", "cancel_missed"], false), []);
-  assert.deepEqual(L.withoutMarkingActions(["cancel_missed"], false), []);
+test("round 2: did the write that did not answer land?  «Нет»: the start the same AND the question gone; the others: the day sent (or taken), never the start that was before", () => {
+  const read = (date, question = null) => L.parseLessonsStart({ ...GET, date, question });
+  const no = { days: ["2027-01-15"], expected: "2027-01-15", choice: "no" };
+  assert.equal(L.lessonsStartLanded(read("2027-01-15"), no), true);
+  assert.equal(L.lessonsStartLanded(read("2027-01-15", GET.question), no), false, "the question is still there: it was not written");
+  assert.equal(L.lessonsStartLanded(read("2027-01-11"), no), false);
+  assert.equal(L.lessonsStartLanded(null, no), false, "a read that failed proves nothing");
+  const edit = { days: ["2027-01-09", "2027-01-11"], expected: "2027-01-15", choice: null };
+  assert.equal(L.lessonsStartLanded(read("2027-01-11"), edit), true, "the day the server took for the typed one");
+  assert.equal(L.lessonsStartLanded(read("2027-01-15"), edit), false, "the start that was before the write");
+  assert.equal(L.lessonsStartLanded(read("2027-01-13"), { ...edit, choice: "yes" }), false, "another day: somebody else's change");
 });
 
-test("the sheet of the schedule: a past unmarked lesson offers mark / assign, the same lesson before the students offers nothing; a cancelled / held one is not touched", () => {
-  const base = { role: "owner", archived: false, date: "2027-01-11", today: "2027-01-14", hasTeacherInfo: true, startTime: "15:00", endTime: "16:30", moneyRight: true };
-  assert.deepEqual(A.scheduleCardActions({ ...base, state: "scheduled" }), ["mark", "assign"]);
-  assert.deepEqual(A.scheduleCardActions({ ...base, state: "scheduled", beforeStudents: true }), []);
-  assert.deepEqual(A.scheduleCardActions({ ...base, state: "completed", beforeStudents: true }), A.scheduleCardActions({ ...base, state: "completed" }));
-  assert.deepEqual(A.scheduleCardActions({ ...base, state: "cancelled", beforeStudents: true }), A.scheduleCardActions({ ...base, state: "cancelled" }));
-  assert.equal(A.pastMarkLockReason({ ...base, role: "admin", moneyRight: false, state: "scheduled", beforeStudents: true }), null, "nothing to mark - no lock to explain");
+test("round 2: `answerBy` is not read any more (the contract dropped it)", () => {
+  const read = L.parseLessonsStart({ ...GET, question: { ...GET.question, answerBy: "Валиев Р." } });
+  assert.equal("answerBy" in read.question, false);
 });

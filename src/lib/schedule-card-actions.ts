@@ -77,8 +77,6 @@ export interface ScheduleCardInput {
   moneyRight?: boolean;
   /** Money-1 A3: an additional lesson whose payment was decided (`canUndoDecision`). */
   undoDecision?: boolean;
-  /** ALGO-95: the lesson went before the students were added (`beforeStudents` of the server): there is nothing to mark and nobody to name as the teacher of it - the sheet is the sentence only. */
-  beforeStudents?: boolean;
 }
 
 /**
@@ -155,7 +153,6 @@ export function scheduleCardActions(input: ScheduleCardInput): ScheduleCardActio
 function lessonActions(input: ScheduleCardInput): ScheduleCardAction[] {
   if (input.archived || (input.role !== "owner" && input.role !== "admin")) return [];
   const { state, date, today } = input;
-  if (input.beforeStudents && state !== "cancelled" && state !== "completed") return [];
   if (state === "cancelled") {
     if (canRestoreLesson(input)) return ["restore"];
     const started = lessonHasStarted({ date, today, startTime: input.startTime, now: input.now });

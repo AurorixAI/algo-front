@@ -1053,9 +1053,6 @@ export interface Lesson extends LessonPurposeFields {
   reportedBy?: string | null;
   reportedByRole?: string | null;
   canWithdraw?: boolean | null;
-  /** ALGO-95: the lesson went before the students were added - nothing to mark, the sum of the month includes it (the sentence is the server's). */
-  beforeStudents?: boolean | null;
-  beforeStudentsText?: string | null;
 }
 
 /** W1 S26: the author of a one-off lesson. */
@@ -1990,7 +1987,7 @@ export const orgApi = {
     }
   },
   /** ALGO-95: `expected` is the start the person saw (409 `LESSONS_START_CHANGED` when it is not the start now); `dryRun` writes nothing.  The raw answer: `parseLessonsStartAnswer` reads it. */
-  setLessonsStart: (groupId: string, body: { date: string; expected: string; confirmDebts?: ConfirmDebt[] }, options: { dryRun?: boolean; signal?: AbortSignal } = {}) =>
+  setLessonsStart: (groupId: string, body: { date: string; expected: string; answer?: "yes" | "no" | null; confirmDebts?: ConfirmDebt[] }, options: { dryRun?: boolean; signal?: AbortSignal } = {}) =>
     api<unknown>(`/auth/org/groups/${encodePathId(groupId)}/lessons-start${options.dryRun ? "?dry_run=true" : ""}`, { method: "PUT", body, signal: options.signal }),
   /** Takes back a SCHEDULED group price (a row with a day after today): 409 once it is in force, 404 when it is gone. Answers like the GET. */
   cancelGroupPrice: (groupId: string, rowId: string, options: { dryRun?: boolean; confirmDebts?: ConfirmDebt[]; signal?: AbortSignal } = {}) =>
