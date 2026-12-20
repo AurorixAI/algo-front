@@ -264,7 +264,7 @@ test("INC-14: no always-visible legend rows; the same words live in a «?» hint
   assert.match(journal, /<h3[^>]*>Журнал посещаемости<\/h3>\s*<AttendanceLegendHint \/>/);
   assert.ok(journal.indexOf("<AttendanceLegendHint") < journal.indexOf("<table"));
   // a chip's tooltip says what the decision means; the teacher and the owner journals are one component
-  assert.match(journal, /const cellTitle = excuse \? `\$\{excuseStatusMeaning\(excuse\.status\)\}\\n\$\{excuseTooltip\(excuse\)\}/);
+  assert.match(journal, /const cellTitle = noMark && late\?\.hint \? late\.hint : excuse \? `\$\{excuseStatusMeaning\(excuse\.status\)\}\\n\$\{excuseTooltip\(excuse\)\}/);
   assert.equal(marks.excuseStatusMeaning("confirmed"), "Подтверждена — урок не идёт в зарплату");
   assert.equal(marks.excuseStatusMeaning("pending"), "Ждёт решения — решит администратор");
   assert.equal(marks.excuseStatusMeaning("rejected"), "Отклонена — считается обычным пропуском");
@@ -274,7 +274,7 @@ test("INC-14: no always-visible legend rows; the same words live in a «?» hint
 
 test("a cell keeps its size: the longest words fit the 132 px column of a lesson", () => {
   const journal = read("src/components/groups/group-attendance-journal.tsx");
-  assert.equal((journal.match(/items-center justify-center gap-1 rounded-xl border px-1\.5 py-1\.5 font-bold/g) || []).length, 3);
+  assert.equal((journal.match(/items-center justify-center gap-1 rounded-xl border px-1\.5 py-1\.5 font-bold/g) || []).length, 4, "three cells with a mark and «Нет отметки» (ALGO-100)");
   assert.doesNotMatch(journal, /gap-1\.5 rounded-xl border px-2 py-1\.5 font-bold/);
   assert.equal((journal.match(/min-h-8 min-w-\[92px\]/g) || []).length, 5, "the minimum size of a cell is unchanged");
   assert.match(journal, /min-w-\[132px\]/);
