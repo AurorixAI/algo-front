@@ -1483,7 +1483,7 @@ export type PaymentModel = "payment_date" | "fixed_day" | "lessons";
 // PAY-F: ONE dictionary of the names (settings, hints, statements); the server mirrors it in `payments_texts.MODE_NAMES`.
 export const PAYMENT_MODELS: Array<{ key: PaymentModel; title: string; hint: string }> = [
   { key: "payment_date", title: "Свой месяц у каждого ученика", hint: "Месяц считается с даты «Оплата с» — по умолчанию это первое занятие ученика в группе: 05.10 → 04.11" },
-  { key: "fixed_day", title: "Общий месяц для всех", hint: "У всех один период, например с 1-го по последнее число; первый неполный месяц — по урокам" },
+  { key: "fixed_day", title: "Общий месяц для всех", hint: "У всех один период, например с 1-го по последнее число; первый неполный месяц и месяц, в котором группа открылась, — по урокам" },
   { key: "lessons", title: "Пакет уроков", hint: "Оплата закрывает заданное число проведённых уроков; отменённые уроки не списываются" },
 ];
 

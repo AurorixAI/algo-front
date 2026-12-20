@@ -68,7 +68,7 @@ test("4. ONE dictionary of the names: settings, hints and the statement read the
   assert.deepEqual(P.PAYMENT_MODELS.map((m) => [m.key, m.title]), [
     ["payment_date", "Свой месяц у каждого ученика"], ["fixed_day", "Общий месяц для всех"], ["lessons", "Пакет уроков"]]);
   assert.equal(P.PAYMENT_MODELS[0].hint, "Месяц считается с даты «Оплата с» — по умолчанию это первое занятие ученика в группе: 05.10 → 04.11");
-  assert.equal(P.PAYMENT_MODELS[1].hint, "У всех один период, например с 1-го по последнее число; первый неполный месяц — по урокам");
+  assert.equal(P.PAYMENT_MODELS[1].hint, "У всех один период, например с 1-го по последнее число; первый неполный месяц и месяц, в котором группа открылась, — по урокам");
   assert.match(P.PAYMENT_MODELS[2].hint, /отменённые уроки не списываются/);
   assert.equal(P.paymentModelTitle("fixed_day"), "Общий месяц для всех");
   // the statement's title of a package is taken from the dictionary, not typed again
