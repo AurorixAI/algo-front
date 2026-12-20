@@ -109,8 +109,9 @@ test("п.1: the answer goes to the server beside the day: «Да» - yes, «Не
 
 // ───────────────────────────────────────────────────────────────────────── п.2 the one asker
 test("п.2: a probe that never answers fails by the common limit of the wait (10 s): «Повторить» stands, the button is shut with its reason; the retry is a new ask and opens the button", LIMIT, async () => {
-  let n = 0;
-  const run = await open(server({ probe: (b) => { n += 1; return n === 1 ? new Promise(() => {}) : { json: W.probeAnswer({ date: b.date }) }; } }), { fakeClock: true });
+  // not «the first request»: a request the limit cut off may never reach the stand, and the count would hang the second one
+  let silent = true;
+  const run = await open(server({ probe: (b) => (silent ? new Promise(() => {}) : { json: W.probeAnswer({ date: b.date }) }) }), { fakeClock: true });
   await yes(run);
   await run.page.waitForSelector('[data-testid="money-effects-skeleton"]');
   assert.equal(await run.page.locator(SAVE).isDisabled(), true);
@@ -118,10 +119,11 @@ test("п.2: a probe that never answers fails by the common limit of the wait (10
   await run.page.getByRole("button", { name: "Повторить" }).waitFor({ timeout: 8000 });
   assert.equal(await run.page.locator(SAVE).isDisabled(), true);
   assert.deepEqual(writes(run), []);
+  silent = false;
   await run.page.getByRole("button", { name: "Повторить" }).click();
   await until(run, () => document.querySelector('[data-testid="lessons-start-money"]'));
   await ready(run);
-  assert.equal(probes(run).length, 2);
+  assert.ok(probes(run).length <= 2 && probes(run).length >= 1, "one ask, one retry");
   await run.page.close();
 });
 
