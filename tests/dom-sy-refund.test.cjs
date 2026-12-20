@@ -14,8 +14,10 @@ const NB = "\u00a0";
 const sum = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, NB) + NB + "сум";
 const shot = async (page, name, width) => { if (SHOTS) { await page.mouse.move(0, 0); await page.waitForTimeout(350); await page.locator('[role="dialog"]').first().screenshot({ path: path.join(SHOTS, `${name}-${width}.png`) }); } };
 const ROW = { account: 444000, advance: 444000, refundable: 177000, kept: 267000, kept_lessons: 3, kept_from: "2026-11-23", kept_to: "2026-11-30" };
+// ALGO-95: «Вернуть деньги» asks whether the start of the lessons of the group is known; here it is not asked about
+const NO_START = { date: null, lineText: null, setText: null, confirmed: null, canEdit: false, question: null };
 async function openRefund(row, width, props = {}) {
-  const run = await openPage(ctx.browser, "money2.entry.tsx", () => null, { width, height: width === 375 ? 812 : 900 });
+  const run = await openPage(ctx.browser, "money2.entry.tsx", (request) => (/\/lessons-start$/.test(request.path) ? { json: NO_START } : null), { width, height: width === 375 ? 812 : 900 });
   await run.page.evaluate(([u, p]) => window.mount("refund", u, p), [OWNER, { row, ...props }]);
   await run.page.waitForSelector('[data-testid="refund-refundable"]');
   return run;

@@ -111,7 +111,7 @@ test("spec 85 the live record: 503 db_timeout - words and «Повторить»
   fail = false;
   await a.page.getByRole("button", { name: "Повторить" }).click();
   await a.page.waitForSelector('[data-testid="opening-live-failed"]', { state: "detached" });
-  assert.equal(await a.page.locator("#opening-note").inputValue(), "из таблицы Excel");
+  await a.page.waitForFunction(() => document.querySelector("#opening-note")?.value === "из таблицы Excel");
   await a.page.close();
   const b = await show(serverOf({ live: () => ({ status: 404, json: { detail: { code: "MEMBERSHIP_NOT_FOUND", message: "Ученик в группе не найден" } } }) }), { opening: ROW_OPENING });
   await b.page.waitForSelector('[data-testid="opening-live-failed"]');

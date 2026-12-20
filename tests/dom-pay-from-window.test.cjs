@@ -295,8 +295,9 @@ test("a probe that failed (503): «Повторить» stands, the button is sh
 });
 
 test("a probe that never answers fails by the common limit of the wait (10 s) on the clock of the page: «Повторить» stands, the button is shut", LIMIT, async () => {
-  let n = 0;
-  const w = world({ probe: (b) => { n += 1; return n === 1 ? new Promise(() => {}) : { json: W.probeAnswer({ date: b.date }) }; } });
+  // not «the first request»: a request the limit cut off may never reach the stand, and the count would hang the second one
+  let silent = true;
+  const w = world({ probe: (b) => (silent ? new Promise(() => {}) : { json: W.probeAnswer({ date: b.date }) }) });
   const run = await open(w, { fakeClock: true });
   await openWindow(run);
   await typeDate(run, "13.01.2027");
@@ -305,6 +306,7 @@ test("a probe that never answers fails by the common limit of the wait (10 s) on
   await run.page.clock.runFor(10_500);
   await run.page.getByRole("button", { name: "Повторить" }).waitFor({ timeout: 8000 });
   assert.equal(await run.page.locator(SAVE).isDisabled(), true);
+  silent = false;
   await run.page.getByRole("button", { name: "Повторить" }).click();
   await ready(run);
   assert.deepEqual(writes(run), []);

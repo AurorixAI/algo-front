@@ -76,16 +76,18 @@ test("write-off: the button is free, a press with a missing reason says what is 
 });
 
 test("refund: one request once the method and the amount make it, no dry run", async () => {
-  const { page, calls } = await openPage(browser, "money.entry.tsx", (request) => (request.path === "/auth/org/memberships/m1/refunds" ? { status: 201, json: fixture("e7_refund_344000") } : null));
+  const { page, calls: all } = await openPage(browser, "money.entry.tsx", (request) => (request.path === "/auth/org/memberships/m1/refunds" ? { status: 201, json: fixture("e7_refund_344000") } : null));
+  // ALGO-95: the window reads whether the start of the lessons of the group is known (a GET, nothing is written); the money is asked of nobody before the press
+  const money = () => all.filter((c) => !(c.method === "GET" && c.path.endsWith("/lessons-start")));
   await page.evaluate(() => window.mount("refund"));
   await page.waitForTimeout(400);
-  assert.equal(calls.length, 0, "nothing is asked before the press");
+  assert.equal(money().length, 0, "nothing is asked before the press");
   await page.click('[role="radiogroup"] >> text=Наличные');
   await page.fill("#refund-reason", "ученик ушёл");
   await page.click('button[form="refund-form"]');
   await page.waitForFunction(() => window.__log.includes("done"));
-  assert.equal(calls.length, 1);
-  assert.ok(!isDry(calls[0]));
+  assert.equal(money().length, 1);
+  assert.ok(!isDry(money()[0]));
   await page.close();
 });
 
