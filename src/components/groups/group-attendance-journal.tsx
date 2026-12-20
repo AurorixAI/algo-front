@@ -875,6 +875,8 @@ export function GroupAttendanceJournal({
       pendingReasonsRef.current[lessonKey] = rest;
     }
 
+    // ALGO-100: the first mark of a student who was not in the roster takes him into it on the server - the journal is read again (the finish must not meet a roster the screen does not know)
+    const wasLate = lateMarkOf(attendanceData, lessonKey, student.id) !== null;
     setSaveError(null);
     setOpenCell(null);
     setLocalRecords(recordsRef.current);
@@ -918,6 +920,7 @@ export function GroupAttendanceJournal({
             instanceKey(item) === lessonKey ? { ...item, status: "in_progress" } : item,
           ),
         } : previous);
+        if (wasLate) reloadWantedRef.current = true;
         // The excuse record lives on the server; fetch its id and review state.
         if (Object.keys(sentReasons).length > 0 || previousStatus === "excused") {
           reloadWantedRef.current = true;

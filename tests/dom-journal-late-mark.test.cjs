@@ -205,3 +205,29 @@ for (const [width, long] of [[1024, false], [375, false], [1280, true], [375, tr
     await page.close();
   });
 }
+
+test("п.5: a lesson that goes on - after the FIRST mark of the added student the journal is read again (the server has taken him into the roster; the finish must not meet a roster the screen does not know); a mark of an ordinary student reads nothing", async () => {
+  const state = { journal: journal() };
+  let saved = 0;
+  const extra = (r, st) => {
+    if (r.method === "POST" && /\/attendance$/.test(r.path)) {
+      saved += 1;
+      st.journal = journal({ records: { ...st.journal.records, [L18]: { ...r.body.records } }, rosterStudentIds: { ...st.journal.rosterStudentIds, [L18]: ["a", "y", "k"] }, rosterLateStudents: {} });
+      return { json: { ok: true } };
+    }
+    return null;
+  };
+  const run = await open(OWNER, 1280, state, extra);
+  const reads = () => run.calls.filter((c) => c.method === "GET" && /\/attendance(\?|$)/.test(c.path + (c.query ? `?${c.query}` : ""))).length;
+  const before = reads();
+  await cell(run.page, "Алиев", L18).locator("button").first().click();
+  await run.page.click('[role="menuitemradio"]:has-text("Не был")');
+  await waitCalls(() => saved === 1);
+  await new Promise((r) => setTimeout(r, 600));
+  assert.equal(reads(), before, "an ordinary mark: no read");
+  await cell(run.page, "Каримова", L18).locator("button").first().click();
+  await run.page.click('[role="menuitemradio"]:has-text("Был")');
+  await waitCalls(() => saved === 2 && reads() > before);
+  await run.page.waitForFunction(() => document.body.innerText.includes("Был"), null, { timeout: 4000 });
+  await run.page.close();
+});

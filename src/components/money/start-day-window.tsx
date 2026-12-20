@@ -35,6 +35,7 @@ import { Notice } from "@/components/ui/notice";
  */
 export const START_DAY_UNKNOWN_TEXT = "Не удалось узнать, записалось ли";
 export const START_DAY_SAVED_TEXT = "Сохранено";
+export const START_DAY_NOT_SAVED_TEXT = "Не сохранилось. Повторите";
 
 const FIELD = "min-h-10 w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500";
 const LABEL = "block text-xs font-semibold text-slate-700 mb-1";
@@ -132,6 +133,8 @@ export function StartDayWindow<T>({
   const [unknown, setUnknown] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [writeRefusal, setWriteRefusal] = useState<{ key: string; refusal: LessonsStartRefusal; needsRight: boolean } | null>(null);
+  /** The words of the last refusal of the WRITE: they stay in the window after a good new probe opened the button (the person sees why the first press did nothing), until he types, chooses or presses again. */
+  const [writeWords, setWriteWords] = useState<{ refusal: LessonsStartRefusal; needsRight: boolean } | null>(null);
   const savingRef = useRef(false);
   const firstTile = useRef<HTMLButtonElement>(null);
   const changedRetries = useRef(0);
@@ -144,12 +147,16 @@ export function StartDayWindow<T>({
 
   // the window starts again when it is opened (or for another group / membership)
   useEffect(() => {
-    if (!open) return;
+    // closed: the typed day is forgotten AT ONCE, so the next opening already paints the day that stands (no flash of the abandoned day)
+    if (!open) { setDate(question ? "" : expectedRef.current); setChoice(null); setSnap(null); return; }
     setSaving(false);
     savingRef.current = false;
     setVerifying(false);
     setChangedText(null);
     handled.current = null;
+    // a window that is opened again holds the day that stands now, not the day that was typed and left last time
+    setDate(question ? "" : expected);
+    previousExpected.current = expected;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, scopeKey]);
   // ... and what was chosen / typed is forgotten when the screen behind reads ANOTHER day or another kind of the question (the words about the change stay)
@@ -163,13 +170,14 @@ export function StartDayWindow<T>({
     setSnap(null);
     setAsked(false);
     setWriteRefusal(null);
+    setWriteWords(null);
     setError(null);
     setUnknown(false);
     changedRetries.current = 0;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, scopeKey, expected, question === null]);
 
-  const clearOutcome = () => { setError(null); setChangedText(null); setUnknown(false); setWriteRefusal(null); changedRetries.current = 0; };
+  const clearOutcome = () => { setError(null); setChangedText(null); setUnknown(false); setWriteRefusal(null); setWriteWords(null); changedRetries.current = 0; };
 
   // what the server is asked: «Да» - the typed day (a day that is not earlier than the day that stands is not asked: the window says so itself); «Нет» - the day it is now; no question - the typed day, when it is not the day it already is
   const probeDate = snap && snap.to === date ? snap.from : date;
@@ -226,6 +234,9 @@ export function StartDayWindow<T>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hooked]);
 
+  // a refusal of the WRITE stands until the probe asked again after it is answered: a good answer opens the button (a refusal that lasts is returned by the probe itself)
+  useEffect(() => { if (hooked.status === "ready") setWriteRefusal(null); }, [hooked]);
+
   const probeRefusal = verdict?.kind === "refusal" ? verdict : null;
   const refusedNow = (writeRefusal && writeRefusal.key === key ? writeRefusal : null) ?? (probeRefusal ? { key: key ?? "", refusal: probeRefusal.refusal, needsRight: probeRefusal.needsRight } : null);
   const failedNow = verdict?.kind === "failed" ? failure : null;
@@ -271,6 +282,9 @@ export function StartDayWindow<T>({
       onClose();
       return;
     }
+    // the read WORKED and it is not the day that was sent: the write did not happen - say so, the button is open (a repeat is safe: the server checks `expected`);
+    // only a read that failed leaves the person without an answer
+    if (now !== null) { setError(START_DAY_NOT_SAVED_TEXT); return; }
     setUnknown(true);
   };
 
@@ -286,6 +300,7 @@ export function StartDayWindow<T>({
     setSaving(true);
     setError(null);
     setUnknown(false);
+    setWriteWords(null);
     try {
       const raw = await send({ ...bodyOf(writeDate), ...gate.body }, {});
       const wrote = parseLessonsStartAnswer(raw);
@@ -295,6 +310,9 @@ export function StartDayWindow<T>({
       if (gate.take(cause)) {
         // the list of the money handed out changed: the fresh block stands in the window, the sums are asked again, the person confirms the new list
         retry();
+      } else if ((cause as { nothingWritten?: unknown }).nothingWritten === true) {
+        // the server says itself that nothing was written: its words, the button is open, nothing is read back
+        setError(lessonsStartRefusalOf(cause, START_DAY_NOT_SAVED_TEXT).message);
       } else if (isTransientApiError(cause)) {
         savingRef.current = false;
         setSaving(false);
@@ -303,8 +321,8 @@ export function StartDayWindow<T>({
         const said = lessonsStartRefusalOf(cause, "Не удалось сохранить");
         const status = (cause as { status?: unknown }).status;
         if (said.code === codes.changed) void startChanged(said.message, !question);
-        else if (isIssuedNeedsRight(cause)) { setWriteRefusal({ key, refusal: { code: null, message: refusalWords(cause), link: null }, needsRight: true }); retry(); }
-        else if ((said.code && (status === 409 || said.code.startsWith(codes.prefix))) || status === 403) { setWriteRefusal({ key, refusal: said, needsRight: false }); retry(); }
+        else if (isIssuedNeedsRight(cause)) { const refusal = { code: null, message: refusalWords(cause), link: null }; setWriteRefusal({ key, refusal, needsRight: true }); setWriteWords({ refusal, needsRight: true }); retry(); }
+        else if ((said.code && (status === 409 || said.code.startsWith(codes.prefix))) || status === 403) { setWriteRefusal({ key, refusal: said, needsRight: false }); setWriteWords({ refusal: said, needsRight: false }); retry(); }
         else setError(said.message);
       }
     } finally {
@@ -352,13 +370,13 @@ export function StartDayWindow<T>({
         )}
 
         {/* a refusal stands ALONE: the yellow plate with the words of the server, no grey «Что изменится» round a thing that will not change */}
-        {refusedNow && (refusedNow.needsRight
-          ? <IssuedRefusal message={refusedNow.refusal.message} />
+        {(refusedNow ?? writeWords) && ((refusedNow ?? writeWords)!.needsRight
+          ? <IssuedRefusal message={(refusedNow ?? writeWords)!.refusal.message} />
           : (
             <Notice variant="warning" role="alert" compact testId={`${prefix}-refusal`}>
-              <span className="[overflow-wrap:anywhere]" data-testid={`${prefix}-refusal-text`}>{refusedNow.refusal.message}</span>
-              {refusedNow.refusal.link && canOpenLink && (
-                <Link href={refusedNow.refusal.link.href} data-testid={`${prefix}-refusal-link`} className="mt-1 block w-fit font-medium text-primary-700 hover:underline max-md:flex max-md:min-h-[44px] max-md:items-center">{refusedNow.refusal.link.text}</Link>
+              <span className="[overflow-wrap:anywhere]" data-testid={`${prefix}-refusal-text`}>{(refusedNow ?? writeWords)!.refusal.message}</span>
+              {(refusedNow ?? writeWords)!.refusal.link && canOpenLink && (
+                <Link href={(refusedNow ?? writeWords)!.refusal.link!.href} data-testid={`${prefix}-refusal-link`} className="mt-1 block w-fit font-medium text-primary-700 hover:underline max-md:flex max-md:min-h-[44px] max-md:items-center">{(refusedNow ?? writeWords)!.refusal.link!.text}</Link>
               )}
             </Notice>
           ))}
