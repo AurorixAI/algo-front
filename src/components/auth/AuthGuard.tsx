@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/store";
-import { REFRESH_UNAVAILABLE_MESSAGE } from "@/lib/api";
+import { REFRESH_UNAVAILABLE_MESSAGE, authApi } from "@/lib/api";
 import { forbiddenTarget, isRoleAllowed } from "@/lib/role-home";
 import { loginUrlForPage } from "@/lib/safe-redirect";
 import { Button } from "@/components/ui/button";
+import { safeSessionStorage, settleLanguage } from "@/lib/lang-sync";
 
 type UserRole = "owner" | "admin" | "teacher";
 
@@ -86,6 +87,19 @@ export function AuthGuard({
           return;
         }
         router.replace(signIn());
+        return;
+      }
+
+      // The language of the profile against the language of the page: settled here, once, before the page is shown (UZ P1).
+      const languageTarget = await settleLanguage({
+        profileLanguage: currentUser.language,
+        cookieString: document.cookie,
+        location: window.location,
+        storage: safeSessionStorage(),
+        saveProfile: async (language) => { await authApi.updateProfile({ language }); },
+      });
+      if (languageTarget) {
+        window.location.replace(languageTarget);
         return;
       }
 

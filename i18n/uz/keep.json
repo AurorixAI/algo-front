@@ -1,4 +1,23 @@
 [
-  { "ru": "не знаю", "ctx": "src/lib/diagnostic-not-checked.ts#константа SKIP_ANSWER", "keep": true, "status": "approved", "where": "протокол: токен «не знаю» уходит на сервер" },
-  { "ru": "Экзамен {0} класс", "ctx": "src/app/teacher/exams/new/page.tsx", "keep": true, "status": "approved", "where": "название экзамена по умолчанию (данные), до П7" }
+ {
+  "ru": "не знаю",
+  "ctx": "src/lib/diagnostic-not-checked.ts#константа SKIP_ANSWER",
+  "keep": true,
+  "status": "approved",
+  "where": "протокол: токен «не знаю» уходит на сервер"
+ },
+ {
+  "ru": "Экзамен {0} класс",
+  "ctx": "src/app/teacher/exams/new/page.tsx",
+  "keep": true,
+  "status": "approved",
+  "where": "название экзамена по умолчанию (данные), до П7"
+ },
+ {
+  "ru": "Русский",
+  "ctx": "src/components/ui/language-switch.tsx",
+  "keep": true,
+  "status": "approved",
+  "where": "название языка на нём самом"
+ }
 ]

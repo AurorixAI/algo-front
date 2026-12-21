@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { PublicBackground } from "@/components/ui/public-background";
+import { LanguageSwitch } from "@/components/ui/language-switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, AlertCircle } from "lucide-react";
@@ -62,6 +63,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6 pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] relative overflow-hidden">
       <PublicBackground />
+      <LanguageSwitch variant="corner" />
 
       <div className="w-full max-w-md relative z-10">
         {/* Logo */}

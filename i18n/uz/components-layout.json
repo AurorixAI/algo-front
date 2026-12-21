@@ -1,0 +1,206 @@
+[
+ {
+  "ru": "Администратор",
+  "uz": "Administrator",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "Владелец",
+  "uz": "Markaz egasi",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "Выйти из системы",
+  "uz": "Tizimdan chiqish",
+  "where": "текст <span>",
+  "status": "draft"
+ },
+ {
+  "ru": "Выходим…",
+  "uz": "Chiqilmoqda…",
+  "where": "текст <div>",
+  "status": "draft"
+ },
+ {
+  "ru": "Группы",
+  "uz": "Guruhlar",
+  "where": "поле label, поле shortLabel",
+  "status": "draft"
+ },
+ {
+  "ru": "Дашборд",
+  "uz": "Bosh sahifa",
+  "where": "поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "Диагностика",
+  "uz": "Diagnostika",
+  "where": "поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "Должники",
+  "uz": "Qarzdorlar",
+  "where": "поле badgeLabel",
+  "status": "draft"
+ },
+ {
+  "ru": "Есть ответ: {0}",
+  "uz": "Javob bor: {0}",
+  "where": "выражение в разметке",
+  "status": "draft"
+ },
+ {
+  "ru": "Ещё",
+  "uz": "Yana",
+  "where": "условие, текст <span>, атрибут aria-label",
+  "status": "draft"
+ },
+ {
+  "ru": "Ещё, требуют действий: {0}",
+  "uz": "Yana, eʼtibor talab qiladi: {0}",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "Закрыть",
+  "uz": "Yopish",
+  "where": "атрибут aria-label",
+  "status": "draft"
+ },
+ {
+  "ru": "Замены",
+  "uz": "Almashtirishlar",
+  "where": "поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "Зарплата",
+  "uz": "Oylik",
+  "where": "поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "Мои группы",
+  "uz": "Guruhlarim",
+  "where": "поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "Моя зарплата",
+  "uz": "Oyligim",
+  "where": "поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "Навигация",
+  "uz": "Menyu",
+  "where": "текст <span>",
+  "status": "draft"
+ },
+ {
+  "ru": "Настройки",
+  "uz": "Sozlamalar",
+  "where": "текст <span>",
+  "status": "draft"
+ },
+ {
+  "ru": "Оплаты",
+  "uz": "Toʻlovlar",
+  "where": "поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "Основное меню",
+  "uz": "Asosiy menyu",
+  "where": "атрибут aria-label",
+  "status": "draft"
+ },
+ {
+  "ru": "Панель",
+  "uz": "Panel",
+  "where": "поле shortLabel",
+  "status": "draft"
+ },
+ {
+  "ru": "Панель управления",
+  "uz": "Boshqaruv paneli",
+  "where": "поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "Посещаемость",
+  "uz": "Davomat",
+  "where": "поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "Посещения",
+  "uz": "Davomat",
+  "where": "поле shortLabel",
+  "status": "draft"
+ },
+ {
+  "ru": "После подключения",
+  "uz": "Ulangandan soʻng",
+  "where": "текст <span>",
+  "status": "draft"
+ },
+ {
+  "ru": "Преподаватель",
+  "uz": "Oʻqituvchi",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "Расписание",
+  "uz": "Dars jadvali",
+  "where": "поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "Свернуть сайдбар",
+  "uz": "Menyuni yigʻish",
+  "where": "текст <span>",
+  "status": "draft"
+ },
+ {
+  "ru": "Создать экзамен",
+  "uz": "Imtihon yaratish",
+  "where": "выражение в разметке, текст <span>, поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "Сотрудники",
+  "uz": "Xodimlar",
+  "where": "поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "требуют действий",
+  "uz": "eʼtibor talab qiladi",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "Требуют действий",
+  "uz": "Eʼtibor talab qiladi",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "Ученики",
+  "uz": "Oʻquvchilar",
+  "where": "поле label",
+  "status": "draft"
+ },
+ {
+  "ru": "Экзамены",
+  "uz": "Imtihonlar",
+  "where": "поле label",
+  "status": "draft"
+ }
+]

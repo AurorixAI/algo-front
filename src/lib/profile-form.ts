@@ -4,6 +4,8 @@
  * centre (K2-1, a letter to the new address) - so for the administrator and the teacher it is shown, read-only (WAVE E, decision 1).
  */
 
+import { UZ_ENABLED } from "./lang";
+
 export const EMAIL_OWNER_ONLY_HINT = "Почту меняет владелец центра";
 
 export interface ProfileFormValues {
@@ -17,6 +19,7 @@ export function profileUpdateBody(form: ProfileFormValues): ProfileFormValues {
   const body: ProfileFormValues = {};
   if (form.first_name !== undefined) body.first_name = form.first_name;
   if (form.last_name !== undefined) body.last_name = form.last_name;
-  if (form.language !== undefined) body.language = form.language;
+  // With the language choice on (UZ_ENABLED) the language is set only by the switch in the menu, never by the settings form.
+  if (!UZ_ENABLED && form.language !== undefined) body.language = form.language;
   return body;
 }

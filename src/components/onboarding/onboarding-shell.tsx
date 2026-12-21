@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PublicBackground } from "@/components/ui/public-background";
+import { LanguageSwitch } from "@/components/ui/language-switch";
 
 export function BrandMark({ size = "md" }: { size?: "md" | "lg" }) {
   return (
@@ -22,6 +23,7 @@ export function NarrowPage({ children, caption }: { children: ReactNode; caption
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6 pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] relative overflow-hidden">
       <PublicBackground />
+      <LanguageSwitch variant="corner" />
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8">
           <BrandMark size="lg" />

@@ -1,6 +1,9 @@
 "use client";
 
 import { Select } from "@/components/ui/select";
+import { LanguageSwitch } from "@/components/ui/language-switch";
+import { UZ_ENABLED } from "@/lib/lang";
+import { normalizeLang } from "@/lib/lang-switch";
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -671,7 +674,7 @@ function OwnerSettingsContent() {
   };
 
   // Forms
-  const [orgForm, setOrgForm] = useState({ name: "", city: "", phone: "" });
+  const [orgForm, setOrgForm] = useState({ name: "", city: "", phone: "", default_language: "ru" });
   const [profileForm, setProfileForm] = useState({ first_name: "", last_name: "", language: "ru" });
   const [passwordForm, setPasswordForm] = useState({ old_password: "", new_password: "", confirm: "" });
 
@@ -701,7 +704,7 @@ function OwnerSettingsContent() {
   const profileBase = useRef<typeof profileForm | null>(null);
   useEffect(() => {
     if (!org) return;
-    const next = { name: org.name || "", city: org.city || "", phone: org.phone || "" };
+    const next = { name: org.name || "", city: org.city || "", phone: org.phone || "", default_language: normalizeLang(org.default_language) };
     const base = orgBase.current;
     orgBase.current = next;
     setOrgForm((draft) => reconcileDraft(draft, base, next));
@@ -717,7 +720,9 @@ function OwnerSettingsContent() {
   const handleSaveOrg = async () => {
     setSavingOrg(true);
     try {
-      const updated = await orgApi.update(orgForm);
+      // The language of the centre is sent only with the language choice on (UZ_ENABLED); before that the body is what it always was.
+      const { default_language: _defaultLanguage, ...orgFields } = orgForm;
+      const updated = await orgApi.update(UZ_ENABLED ? orgForm : orgFields);
       useAuthStore.setState((state) => ({
         org: { ...state.org, ...(updated ?? orgForm) },
       }));
@@ -826,6 +831,13 @@ function OwnerSettingsContent() {
                   />
                 </div>
               </div>
+              {UZ_ENABLED && (
+                <div>
+                  <p id="owner-settings-yazyk-tsentra" className={labelClasses}>Язык для новых сотрудников и учеников</p>
+                  <LanguageSwitch variant="field" labelledBy="owner-settings-yazyk-tsentra" value={normalizeLang(orgForm.default_language)} onChange={(default_language) => setOrgForm((prev) => ({ ...prev, default_language }))} testId="org-language" />
+                  <p className="mt-2 text-xs text-slate-500">Приглашения и ссылки для учеников открываются на этом языке. Каждый может сменить язык себе.</p>
+                </div>
+              )}
             </SettingsSection>
           )}
 
@@ -864,6 +876,7 @@ function OwnerSettingsContent() {
                 />
               </div>
             </div>
+            {!UZ_ENABLED && (
             <div>
               <label htmlFor="owner-settings-yazyk-interfeysa" className={labelClasses}>Язык интерфейса</label>
               <Select
@@ -874,6 +887,7 @@ function OwnerSettingsContent() {
                 buttonClassName="py-2.5"
               />
             </div>
+            )}
           </SettingsSection>
           )}
 

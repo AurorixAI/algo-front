@@ -4,6 +4,8 @@ import { loginReturnTarget } from "./lib/safe-redirect";
 import { DEMO_CONTACT_PATH, isLegacyDemoPath, legacyDemoAnswer } from "./lib/site-url";
 import { authCookieValue, isSecureDeployment } from "./lib/auth-cookie";
 import { OPEN_EXACT_PATHS, OPEN_PATH_PREFIXES } from "./lib/public-pages";
+import { LANG_COOKIE } from "./lib/lang";
+import { LANG_COOKIE_MAX_AGE, langParamAnswer } from "./lib/lang-switch";
 
 /**
  * Server-side gate of the pages: a request without the session cookie goes to /login (with the return address).
@@ -37,6 +39,23 @@ export function middleware(request: NextRequest) {
     (STATIC_FILE.test(pathname) && !STAFF_AREA.test(pathname))
   ) {
     return NextResponse.next();
+  }
+
+  // The language choice (UZ_SPEC §10 п. 4): `?lang=uz|ru` puts the cookie in the answer HEADER (a year) and sends the browser back to the same
+  // address without the parameter; `?lang_default=` (a link of a centre) counts only when there is no cookie yet.
+  const langAnswer = langParamAnswer(request.nextUrl, request.cookies.get(LANG_COOKIE)?.value);
+  if (langAnswer) {
+    const back = NextResponse.redirect(new URL(langAnswer.redirectTo, request.url), 302);
+    if (langAnswer.setCookie) {
+      back.cookies.set(LANG_COOKIE, langAnswer.setCookie, {
+        path: "/",
+        maxAge: LANG_COOKIE_MAX_AGE,
+        sameSite: "lax",
+        secure: isSecureDeployment(process.env, request.nextUrl.protocol, request.headers.get("x-forwarded-proto")),
+      });
+    }
+    back.headers.set("Cache-Control", "private, no-store");
+    return back;
   }
 
   // The old demo form and the closed registration lived here; the form is on the landing now (K3 P2).  A temporary

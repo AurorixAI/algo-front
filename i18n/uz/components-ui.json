@@ -1,0 +1,4 @@
+[
+ { "ru": "Язык", "uz": "Til", "where": "подпись выбора языка в меню", "status": "draft" },
+ { "ru": "Не удалось сменить язык. Попробуйте ещё раз.", "uz": "Tilni oʻzgartirib boʻlmadi. Qayta urinib koʻring.", "where": "отказ при смене языка", "status": "draft" }
+]

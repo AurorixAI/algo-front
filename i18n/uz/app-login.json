@@ -1,0 +1,56 @@
+[
+ {
+  "ru": "Введите пароль",
+  "uz": "Parolni kiriting",
+  "where": "атрибут placeholder",
+  "status": "draft"
+ },
+ {
+  "ru": "Войдите в свой аккаунт",
+  "uz": "Hisobingizga kiring",
+  "where": "текст <p>",
+  "status": "draft"
+ },
+ {
+  "ru": "Войти",
+  "uz": "Kirish",
+  "where": "кнопка",
+  "status": "draft"
+ },
+ {
+  "ru": "Ещё нет доступа? Центр подключается по заявке — {0}",
+  "uz": "Hali hisobingiz yoʻqmi? Markaz ariza orqali ulanadi — {0}",
+  "where": "текст <p>",
+  "status": "draft"
+ },
+ {
+  "ru": "Забыли пароль?",
+  "uz": "Parolni unutdingizmi?",
+  "where": "ссылка",
+  "status": "draft"
+ },
+ {
+  "ru": "Запомнить меня",
+  "uz": "Eslab qolish",
+  "where": "текст <span>",
+  "status": "draft"
+ },
+ {
+  "ru": "Запросить демо",
+  "uz": "Demo soʻrash",
+  "where": "ссылка",
+  "status": "draft"
+ },
+ {
+  "ru": "Пароль",
+  "uz": "Parol",
+  "where": "атрибут label",
+  "status": "draft"
+ },
+ {
+  "ru": "Почта",
+  "uz": "Elektron pochta",
+  "where": "атрибут label",
+  "status": "draft"
+ }
+]
