@@ -85,7 +85,6 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
   // ALGO-58: no id in the address - nothing is asked, the page says «не найдена» at once
   const [loading, setLoading] = useState(groupId !== "");
   const [loadError, setLoadError] = useState<string | null>(groupId === "" ? "Группа не найдена" : null);
-  const [loadForbidden, setLoadForbidden] = useState(false);      // the refusal is a 403 (no right): a retry cannot help - decided by the status, not by the words
 
   const requestedTab = searchParams?.get("tab");
   // #126: the tab «Оплаты» is for the owner and for an administrator with the money right; never on an archived group
@@ -138,7 +137,6 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     setLoadError(null);
-    setLoadForbidden(false);
     try {
       const [g, m] = await Promise.all([
         orgApi.getGroup(groupId),
@@ -157,7 +155,6 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
     } catch (error) {
       // Keep the last verified snapshot on a retry; on the first visit surface the outage instead of sending the user away.
       setLoadError(getDataLoadErrorMessage(error));
-      setLoadForbidden((error as { status?: unknown } | null)?.status === 403);
     } finally {
       setLoading(false);
     }
@@ -281,7 +278,7 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
         <DataLoadError
           title="Не удалось загрузить группу"
           message={loadError || "Группа пока недоступна. Повторите попытку."}
-          onRetry={loadForbidden ? undefined : () => void load()}
+          onRetry={/Нет доступа/i.test(loadError || "") ? undefined : () => void load()}
         />
         <p className="mt-4 text-center">
           <Link href={paths.groups} className="text-sm font-semibold text-primary-600 hover:text-primary-700">{isTeacher ? "К моим группам" : "К группам"}</Link>

@@ -713,7 +713,7 @@ export function AddStudentDrawer({
               {restRows.map((s, index) => {
                 const current = studentGroupId(s);
                 const elsewhere = current && current !== groupId;
-                const status = inGroupsLabel(s.groups_count) || (elsewhere ? (groupNames[current as string] ? `в «${groupNames[current as string]}»` : "в «другой группе»") : "без группы");
+                const status = inGroupsLabel(s.groups_count) || (elsewhere ? `в «${groupNames[current as string] || "другой группе"}»` : "без группы");
                 const detail = namesakeDetail(s, everyone);
                 return (
                   <li key={s.id} className={`border-t border-slate-100 first:border-t-0 ${!listOpen && index >= LIST_PREVIEW ? "max-sm:hidden" : ""}`}>

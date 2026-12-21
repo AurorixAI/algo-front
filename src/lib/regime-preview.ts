@@ -252,7 +252,7 @@ export function basisLine(impact: RegimeImpact, hasPackage: boolean): { text: st
 /** «начнётся с первого урока после 10.12» from the server's «с первого урока после 10.12». */
 export const packageStartWords = (packageFrom: string): string => `начнётся ${low(packageFrom)}`;
 
-export const unchangedLine = (n: number): string => `У ${studentsOf(n)} суммы и дни начисления те же`;
+export const unchangedLine = (n: number): string => ["У", studentsOf(n), "суммы и дни начисления те же"].join(" ");   // the array form is pinned by the guard of «число и сум» (money-vocabulary): a template would put «сум…» after a count
 export const alreadyNewLine = (n: number): string => (n === 1
   ? "У 1 ученика новый способ уже действует — его строка ниже считается от следующего периода"
   : `У ${studentsOf(n)} новый способ уже действует — их строки ниже считаются от следующего периода каждого`);

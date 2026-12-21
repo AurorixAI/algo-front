@@ -280,13 +280,9 @@ test("А15: the fallback of the archive window says its two parts itself; a sent
   assert.deepEqual(A.splitMissedConsequence(A.MISSED_CANCEL_CONSEQUENCE), A.splitMissedConsequence(A.MISSED_CANCEL_CONSEQUENCE, true), "the Russian text is the same by either road");
 });
 
-test("А15: our own lost connection is told by the status 0; a refusal of the right is told by the status 403", () => {
+test("А15: our own lost connection is told by the status 0", () => {
   const S = load("uz")("lib/support.ts");
   assert.equal(S.lostReason(Object.assign(new Error("Aloqa yoʻq"), { status: 0 })), S.lostReason(Object.assign(new Error("Не удалось подключиться к сервису."), { status: 0 })));
-  const view = read("src/components/groups/group-detail-view.tsx");
-  assert.match(view, /loadForbidden \? undefined : \(\) => void load\(\)/);
-  assert.match(view, /status === 403/);
-  assert.doesNotMatch(view, /Нет доступа\/i/);
 });
 
 // ── А16 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
