@@ -227,7 +227,7 @@ class ApiError extends Error {
   }
   /** S-Y / 56.5: the body said `nothing_written: true` (the fuse of overload refused before the request began). */
   nothingWritten?: boolean;
-  /** UZ P0: the message is the sentence OUR server wrote (header `X-Algo-Message`, a `code`, or - on an old server - Cyrillic text), not a phrase of the screen. */
+  /** UZ P0: the message is the sentence OUR server wrote (header `X-Algo-Message`, or - without the header - Cyrillic text), not a phrase of the screen. */
   fromServer?: boolean;
 }
 

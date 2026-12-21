@@ -1,4 +1,4 @@
-// UZ P0 (screens): an answer's text is OUR server's when the server says so (header `X-Algo-Message: 1`, a machine `code`, a validator's `type: "value_error"`),
+// UZ P0 (screens): an answer's text is OUR server's when the server says so (header `X-Algo-Message: 1`; a `code` or `value_error` alone is not a mark),
 // not when it has Cyrillic letters.  Without a mark the old rule stands (only Cyrillic is shown).  For each place: with the mark / without it / OTHER text with the same mark.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -37,15 +37,15 @@ test("error-body.ts:122 errorMessageOf: header decides - Latin text with the hea
   assert.equal(E.errorMessageOf(E.parseErrorBody({ detail: "Not Found" }, false), "ЗАПАСНОЙ", 404, true), "ЗАПАСНОЙ");
 });
 
-test("error-body.ts: a machine code marks the message; a value_error item is shown, a `missing` item is not", () => {
-  assert.equal(E.errorMessageOf(E.parseErrorBody({ detail: { code: "X", message: "Xato yuz berdi" } }), "ЗАПАСНОЙ"), "Xato yuz berdi");
-  const list = { detail: [{ loc: ["body", "a"], type: "value_error", msg: "Value error, Telefon notoʻgʻri" }, { loc: ["body", "b"], type: "missing", msg: "Field required" }] };
-  assert.equal(E.errorMessageOf(E.parseErrorBody(list), "ЗАПАСНОЙ", 422, true), "Telefon notoʻgʻri");
-  // the same list written in Russian by an old server: as before
-  const old = { detail: [{ loc: ["body", "a"], type: "value_error", msg: "Value error, Телефон неверен" }, { loc: ["body", "b"], type: "missing", msg: "Field required" }] };
-  assert.equal(E.errorMessageOf(E.parseErrorBody(old), "ЗАПАСНОЙ", 422, true), "Телефон неверен");
-  // no mark, Latin: nothing is shown
-  assert.equal(E.errorMessageOf(E.parseErrorBody({ detail: [{ loc: ["body", "b"], type: "missing", msg: "Field required" }] }), "ЗАПАСНОЙ", 422, true), "ЗАПАСНОЙ");
+test("error-body.ts: a machine code or a value_error is NOT a mark - an English text of our own validator stays hidden, a Russian one is shown as before", () => {
+  // auth schemas.py answers «Invalid email format» with type value_error: a person must keep seeing the Russian fallback
+  const english = { detail: [{ loc: ["body", "email"], type: "value_error", msg: "Value error, Invalid email format" }] };
+  assert.equal(E.errorMessageOf(E.parseErrorBody(english), "ЗАПАСНОЙ", 422, true), "ЗАПАСНОЙ");
+  assert.equal(E.errorMessageOf(E.parseErrorBody({ detail: { code: "X", message: "Something went wrong" } }), "ЗАПАСНОЙ", 400, true), "ЗАПАСНОЙ");
+  const russian = { detail: [{ loc: ["body", "a"], type: "value_error", msg: "Value error, Телефон неверен" }, { loc: ["body", "b"], type: "missing", msg: "Field required" }] };
+  assert.equal(E.errorMessageOf(E.parseErrorBody(russian), "ЗАПАСНОЙ", 422, true), "Телефон неверен");
+  // the same code WITH the header: the server says the text is for people
+  assert.equal(E.errorMessageOf(E.parseErrorBody({ detail: { code: "X", message: "Xato yuz berdi" } }, true), "ЗАПАСНОЙ"), "Xato yuz berdi");
 });
 
 test("http-json.ts:88,93 errorFromBody: message and fields follow the mark", () => {

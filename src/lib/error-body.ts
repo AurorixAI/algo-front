@@ -31,12 +31,11 @@ export interface ParsedErrorBody {
   /** S-Y / 56.5: `nothing_written: true` next to `detail` - the fuse of overload refused BEFORE the request began (the sentence is not asked about). */
   nothingWritten?: boolean;
   /**
-   * UZ P0: the sentence is written by OUR server (not a framework default).  True when the answer carries the header `X-Algo-Message: 1`,
-   * or the body has a machine `code`.  Then the text is shown in any language (Latin Uzbek too); without these marks the old test stands: only Cyrillic text is ours.
+   * UZ P0: the sentence is written for people by OUR server: the answer carries the header `X-Algo-Message: 1`.  Then the text is shown in any language
+   * (Latin Uzbek too); without the header the old test stands: only Cyrillic text is ours.  A machine `code` or `type: "value_error"` is NOT a mark: our own
+   * validators answer in English with that very type («Invalid email format», auth schemas.py), and such a text is not for people.
    */
   ours: boolean;
-  /** UZ P0: the validation items our validators raised (`type: "value_error"`) - shown in any language, like `ours` for the whole message. */
-  ownIssues: string[];
 }
 
 /** The header our servers put on an answer whose text we wrote (UZ P0, С10).  Works with a bare fake that has no `headers`. */
@@ -70,7 +69,7 @@ function takeFields(into: Record<string, string>, source: unknown): void {
 export function parseErrorBody(body: unknown, serverMessageHeader = false): ParsedErrorBody {
   const root = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
   const detail: unknown = "detail" in root ? root.detail : body;
-  const result: ParsedErrorBody = { message: "", issues: [], fields: {}, detail: "detail" in root ? root.detail : undefined, ours: serverMessageHeader, ownIssues: [] };
+  const result: ParsedErrorBody = { message: "", issues: [], fields: {}, detail: "detail" in root ? root.detail : undefined, ours: serverMessageHeader };
 
   if (typeof detail === "string") {
     result.message = stripValueError(detail);
@@ -83,10 +82,7 @@ export function parseErrorBody(body: unknown, serverMessageHeader = false): Pars
       if (!item || typeof item !== "object") continue;
       const entry = item as Record<string, unknown>;
       const text = typeof entry.msg === "string" ? stripValueError(entry.msg) : "";
-      if (text) {
-        result.issues.push(text);
-        if (entry.type === "value_error") result.ownIssues.push(text);
-      }
+      if (text) result.issues.push(text);
       const field = fieldOf(entry.loc);
       if (field && !(field in result.fields)) result.fields[field] = text;
     }
@@ -103,7 +99,6 @@ export function parseErrorBody(body: unknown, serverMessageHeader = false): Pars
   if (typeof root.code === "string") result.code = root.code;
   if (typeof root.retry_after === "number" && root.retry_after > 0) result.retryAfter = root.retry_after;
   if (root.nothing_written === true) result.nothingWritten = true;
-  if (result.code) result.ours = true;
   return result;
 }
 
@@ -143,7 +138,7 @@ export function errorMessageOf(parsed: ParsedErrorBody, fallback: string, status
   // re-audit В5: a sentence of the server about money never breaks inside «360 000 сум»
   if (parsed.ours && parsed.message) return tidyMoneyText(parsed.message);   // UZ P0: the server's own mark decides, in any language
   if (parsed.message && CYRILLIC.test(parsed.message)) return tidyMoneyText(parsed.message);
-  const russian = parsed.issues.filter((item) => CYRILLIC.test(item) || parsed.ownIssues.includes(item));
+  const russian = parsed.issues.filter((item) => CYRILLIC.test(item));
   if (russian.length) return tidyMoneyText(russian.join("; "));
   if (parsed.code && CODE_TEXT[parsed.code]) return CODE_TEXT[parsed.code];
   if (specific) return fallback;
