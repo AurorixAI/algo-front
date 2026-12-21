@@ -1,6 +1,6 @@
 // Money-1 V2: «Денежные решения» - who cancelled or corrected a payment, forgave a debt, gave an advance back (and cancelled that), with the reason.  The server (`GET /org/payments/decisions`) says every word;
 // this file only reads the answer, names the filter and draws the numbers of a row in one line.
-import { formatMoney } from "./money-format";
+import { formatMoney, moneyUnitTail } from "./money-format";
 import { formatDateRu, formatDayMonthRu, formatUtcNaiveAsBusinessDateTime } from "./business-time";
 import type { ChipTone } from "./chip-tone";
 import { periodShort, restoredNames } from "./transfer-effects";
@@ -120,13 +120,13 @@ export function decisionTone(kind: string): ChipTone {
 
 /** «400 000 сум» / «400 000 → 200 000 сум» (a corrected payment). */
 export function decisionAmountText(row: Pick<DecisionRow, "amount" | "new_amount">): string {
-  return row.new_amount !== null && row.new_amount !== row.amount ? `${formatMoney(row.amount).replace(/\s*сум$/, "")} → ${formatMoney(row.new_amount)}` : formatMoney(row.amount);
+  return row.new_amount !== null && row.new_amount !== row.amount ? `${formatMoney(row.amount).replace(moneyUnitTail("\\s*"), "")} → ${formatMoney(row.new_amount)}` : formatMoney(row.amount);
 }
 
 /** «долг 0 → 400 000 сум»; a dash when the server did not count it. */
 export function decisionDebtText(row: Pick<DecisionRow, "debt_before" | "debt_after">): string {
   if (row.debt_before === null || row.debt_after === null || row.debt_before === row.debt_after) return "—";      // an unchanged debt (0 → 0, N → N) is no news (Money-1 Г, Ф-9)
-  return `${formatMoney(row.debt_before).replace(/\s*сум$/, "")} → ${formatMoney(row.debt_after)}`;
+  return `${formatMoney(row.debt_before).replace(moneyUnitTail("\\s*"), "")} → ${formatMoney(row.debt_after)}`;
 }
 
 /** «05.11 · 14:20» on the business clock. */

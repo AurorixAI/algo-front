@@ -8,7 +8,7 @@ import { pluralRu } from "./plural";
 import { monthLabel } from "./ru-calendar";
 import { formatDayMonthRu } from "./business-time";
 import { dayAndDateLabel } from "./ops-errors";
-import { lessonLine, shortWhen } from "./substitutions";
+import { lessonLine, shortWhen, shortWhenAt } from "./substitutions";
 import type { AuditEntryItem, PersonRef, SubstitutionItem, SubstitutionListRow, WaitingCancellationItem } from "./substitution-types";
 import { isAuditRow, isRequestRow, isWaitingRow } from "./list-rows";
 
@@ -86,7 +86,7 @@ export function waitingDialogSubtitle(item: Pick<WaitingTarget, "group" | "lesso
 
 /** «Эргашев К., 24.11 в 12:50: «Отключили свет»»: who, when and what he wrote - ONE sentence of the head of the window. */
 export function waitingDialogHead(item: Pick<WaitingTarget, "cancelledBy" | "cancelledAt" | "reason" | "reportedBy">): string {
-  const when = item.cancelledAt ? shortWhen(item.cancelledAt).replace(" ", " в ") : "";
+  const when = item.cancelledAt ? shortWhenAt(item.cancelledAt) : "";
   const reason = (item.reason ?? "").trim();
   const said = reason && reason.toLowerCase() !== WAITING_REASON_PREFIX.toLowerCase() ? `: «${reason}»` : "";
   return [item.reportedBy || item.cancelledBy?.name || "", when].filter(Boolean).join(", ") + said;

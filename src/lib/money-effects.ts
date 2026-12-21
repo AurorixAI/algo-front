@@ -11,7 +11,7 @@
  *
  * Pure: no React, no network.
  */
-import { formatMoney, formatSignedMoney, tidyMoneyText } from "./money-format";
+import { formatMoney, formatSignedMoney, tidyMoneyText, moneyUnitTail } from "./money-format";
 import { canDecideMoney } from "./one-off";
 import { carriedRows } from "./dry-run";
 import { pluralRu } from "./plural";
@@ -239,7 +239,7 @@ const signedSum = formatSignedMoney;
 /** «475 000 сум» for a sum in a line. */
 const sum = (value: number): string => formatMoney(value);
 /** «860 000» - the sum without the word «сум» (inside a bracket that already follows «+133 333 сум»). */
-const bare = (value: number): string => formatMoney(value).replace(/[\s\u00a0]*сум$/, "");
+const bare = (value: number): string => formatMoney(value).replace(moneyUnitTail("[\\s\\u00a0]*"), "");
 
 export { monthLabel };
 

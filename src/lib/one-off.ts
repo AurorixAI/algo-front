@@ -429,6 +429,12 @@ export function teacherPayPhrase(teacherName: string | null | undefined): string
   return genitive ? `в зарплату ${genitive}` : "в зарплату преподавателя";
 }
 
+/** The same, for «Исключить урок из …»: «зарплаты Эргашева К.» / «зарплаты преподавателя». */
+export function teacherPayPhraseFrom(teacherName: string | null | undefined): string {
+  const genitive = genitiveShortName(teacherName);
+  return genitive ? `зарплаты ${genitive}` : "зарплаты преподавателя";
+}
+
 /** The filter of the page «Замены» (a group, a teacher) and its search (a group or a teacher) applied to a row of money. */
 export function decisionMatches(item: Pick<OneOffDecisionItem, "groupId" | "groupName" | "teacher">, query: { groupId?: string; teacherId?: string; search?: string }): boolean {
   if (query.groupId && item.groupId !== query.groupId) return false;
@@ -544,7 +550,7 @@ export const UNDO_DECISION_LABEL = "Отменить решение";
 export const UNDO_DECISION_BUTTON = "Отменить решение";
 /** UX pack №1: the window of taking back a decision - «Исключить урок из зарплаты?» for an included lesson, «Отменить решение «Не включать»?» for a lesson that was left out. */
 export function undoDecisionTitle(money: OneOffMoney | null | undefined, teacherName?: string | null): string {
-  return money === "paid" ? `Исключить урок из ${teacherPayPhrase(teacherName).replace(/^в зарплату/, "зарплаты")}?` : "Отменить решение «Не включать»?";
+  return money === "paid" ? `Исключить урок из ${teacherPayPhraseFrom(teacherName)}?` : "Отменить решение «Не включать»?";
 }
 export const UNDO_DECISION_NOTE = "Урок снова будет ждать решения «Включить в зарплату / Не включать» в «Заменах». Решить можно будет заново.";
 export const UNDO_DECISION_TOAST = "Решение отменено: урок снова ждёт решения";
@@ -567,7 +573,7 @@ export function decisionToastText(decision: OneOffDecision, teacherName: string 
 /** The toast after taking a decision back: an included lesson leaves the pay («Урок исключён из зарплаты Эргашева К.: −45 000 сум»), a skipped one just waits again. */
 export function undoToastText(money: OneOffMoney | null | undefined, teacherName: string | null | undefined, changedBy?: number | null): string {
   if (money !== "paid") return UNDO_DECISION_TOAST;
-  const head = `Урок исключён из ${teacherPayPhrase(teacherName).replace(/^в зарплату/, "зарплаты")}`;
+  const head = `Урок исключён из ${teacherPayPhraseFrom(teacherName)}`;
   return typeof changedBy === "number" && changedBy !== 0 ? `${head}: ${formatSignedMoney(changedBy)}` : head;
 }
 

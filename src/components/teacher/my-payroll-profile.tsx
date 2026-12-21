@@ -21,6 +21,7 @@ import { QuietCard } from "./my-payroll-quiet";
 import { MyPayrollNotCounted, NOT_COUNTED_ID } from "./my-payroll-not-counted";
 import { MyPayrollWaitingOwner } from "./my-payroll-waiting-owner";
 import { MyPayrollRemarks, RemarkDialog, RemarkLink, type RemarkSent } from "./my-payroll-remarks";
+import { moneyUnitTail } from "@/lib/money-format";
 
 const ADVANCE_LINE = "Аванс прошлых месяцев";
 /** The strip of a failed reload (LESSONS 215, the lead's decision 02.12): everything stays as it was - the sum too - and ONE calm line says since when. */
@@ -233,7 +234,7 @@ function Payouts({ profile, heading = false }: { profile: MyPayrollProfile; head
             <li key={`${payout.date}|${index}`} data-testid="my-payout-row" className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 px-4 py-3 text-sm text-slate-900">
               <span className="tabular-nums">{formatDayMonthRu(payout.date)}</span>
               <span className="min-w-0 break-words">{payoutWords(payout.method)}</span>
-              <span className="whitespace-nowrap text-right font-semibold tabular-nums">{formatMoney(payout.amount).replace(/ сум$/, "")}</span>
+              <span className="whitespace-nowrap text-right font-semibold tabular-nums">{formatMoney(payout.amount).replace(moneyUnitTail(" "), "")}</span>
             </li>
           ))}
         </ul>

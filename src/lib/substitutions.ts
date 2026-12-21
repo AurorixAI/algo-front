@@ -3,7 +3,7 @@
  * requests, the reading of a refusal, who may ask for a substitute, whose roster comes from where.  No React and no network,
  * so node:test loads this file directly.
  */
-import { MONTHS_GENITIVE } from "./ru-calendar";
+import { dayMonthLabel } from "./ru-calendar";
 import type { GroupDetail, StudentInGroup } from "./api";
 import { WAITING_CANCEL_LABEL, type CancellationKind } from "./payf";
 import { payrollSheetsNote } from "./lesson-teacher";
@@ -198,7 +198,7 @@ export function shortDateLabel(iso: string | null | undefined): string {
 /** «1 ноября» (for a sentence). */
 export function longDateLabel(iso: string | null | undefined): string {
   const parts = isoDay(iso);
-  return parts ? `${parts.day} ${MONTHS_GENITIVE[parts.month - 1]}` : "";
+  return parts ? dayMonthLabel(parts.day, parts.month) : "";
 }
 
 export function deadlineOf(item: Pick<SubstitutionItem, "status" | "overdue" | "minutesToStart" | "lesson">): Deadline | null {
@@ -583,6 +583,13 @@ export function assignedAhead<T extends { lessonDate: string; startTime?: string
 /** «ДД.ММ ЧЧ:ММ» of a moment the server sends as UTC without a zone («28.10 12:24»). */
 export function shortWhen(at: string | null | undefined): string {
   return formatUtcNaiveAsBusinessDateTime(at).replace(/^(\d{2}\.\d{2})\.\d{4}/, "$1");
+}
+
+/** «ДД.ММ в ЧЧ:ММ»: `shortWhen` with the word «в» between the date and the time («24.11 в 12:50»). */
+export function shortWhenAt(at: string | null | undefined): string {
+  const text = shortWhen(at);
+  const space = text.indexOf(" ");
+  return space < 0 ? text : `${text.slice(0, space)} в ${text.slice(space + 1)}`;
 }
 
 /** «Замена снята: 9-А — пн, 28.10, 10:00–11:30 (администратор, 26.10 09:30)» - the new event of the substitute: the assignment was taken off; by whom - by the role alone (another person's name is not for a teacher). */

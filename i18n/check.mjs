@@ -43,7 +43,7 @@ for (const h of handled.filter((x) => x.decision === "translate")) {
   if (variants.size > 1) errors.push(`«${h.ru}» is compared in ${h.file} but has ${variants.size} different Uzbek texts`);
 }
 // "keep" is for a person's input, the text of the task bank and an old text of the server only.
-for (const h of handled) if (!seen.has(handledKey(h))) warnings.push(`handled entry no longer in the source: ${handledKey(h).slice(0, 100)}`);
+for (const h of handled) if (h.decision !== "translate" && !seen.has(handledKey(h))) warnings.push(`handled entry no longer in the source: ${handledKey(h).slice(0, 100)}`);
 
 // 2. the dictionary against the source.
 const ruSet = new Map();

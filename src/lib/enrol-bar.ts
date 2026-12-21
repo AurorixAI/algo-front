@@ -7,20 +7,15 @@ import { pluralRu } from "./plural";
 import { groupNameShown } from "./enrol-labels";
 import { formatDayMonthRu } from "./business-time";
 import { dayMonthWords } from "./enrol-terms";
+import { monthPrepositional } from "./ru-calendar";
 import type { ForecastBar } from "./paytails-contract";
 import { lessonsUnknown, type ImmediatePart } from "./pay-from";
-
-/** The server names the month in the nominative («ноябрь»); a sentence about lessons wants «в ноябре». */
-const MONTH_IN: Record<string, string> = {
-  январь: "январе", февраль: "феврале", март: "марте", апрель: "апреле", май: "мае", июнь: "июне",
-  июль: "июле", август: "августе", сентябрь: "сентябре", октябрь: "октябре", ноябрь: "ноябре", декабрь: "декабре",
-};
 
 const lower = (text: string) => text.trim().toLocaleLowerCase("ru");
 
 /** «в ноябре» for a calendar month; a period given by dates («19.11–18.12») is «за период 19.11–18.12». */
 export function periodIn(label: string): string {
-  const prepositional = MONTH_IN[lower(label)];
+  const prepositional = monthPrepositional(lower(label));
   return prepositional ? `в ${prepositional}` : `за период ${label.trim()}`;
 }
 
@@ -40,7 +35,7 @@ export function lessonsLine(part: ImmediatePart): string | null {
 export function periodsOf(labels: readonly string[]): string {
   const unique = labels.map((label) => label.trim()).filter((label, index, all) => label && all.indexOf(label) === index);
   if (unique.length === 0) return "";
-  const named = unique.map((label) => (MONTH_IN[lower(label)] ? lower(label) : label));
+  const named = unique.map((label) => (monthPrepositional(lower(label)) ? lower(label) : label));
   const head = named.length === 1 ? named[0] : `${named.slice(0, -1).join(", ")} и ${named[named.length - 1]}`;
   return `за ${head}`;
 }

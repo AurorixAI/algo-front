@@ -581,7 +581,7 @@ export default function ExamHubPage() {
       await fetchExam();
       setShowAssignModal(false);
     } catch (err: any) {
-      showToast("Не удалось привязать к группе: " + (err.message || ""), "error");
+      showToast(`Не удалось привязать к группе: ${err.message || ""}`, "error");
     } finally {
       setAssignLoading(false);
     }
@@ -592,7 +592,7 @@ export default function ExamHubPage() {
       const res = await examsApi.clone(examId);
       router.push(`/teacher/exams/${res.exam_id}/draft?return_to=${encodeURIComponent(backHref)}`);
     } catch (err: any) {
-      showToast("Не удалось скопировать экзамен: " + (err.message || ""), "error");
+      showToast(`Не удалось скопировать экзамен: ${err.message || ""}`, "error");
     }
   };
 
@@ -636,7 +636,7 @@ export default function ExamHubPage() {
       if (err?.status === 409 && err?.code === "EXAM_NOT_ARCHIVED") {
         await fetchExam();
       } else {
-        showToast("Не удалось восстановить экзамен: " + (err.message || ""), "error");
+        showToast(`Не удалось восстановить экзамен: ${err.message || ""}`, "error");
       }
     } finally {
       restoringRef.current = false;
@@ -709,7 +709,7 @@ export default function ExamHubPage() {
         setExam((prev) => (prev ? { ...prev, status: "active" } : null));
       }
     } catch (err: any) {
-      showToast("Ошибка при запуске экзамена: " + (err.message || ""), "error");
+      showToast(`Ошибка при запуске экзамена: ${err.message || ""}`, "error");
     } finally {
       setActionLoading(false);
     }
@@ -746,7 +746,7 @@ export default function ExamHubPage() {
       await examsApi.kickStudent(examId, sessionId);
       setLobbyStudents((prev) => prev.filter((s) => s.session_id !== sessionId));
     } catch (err: any) {
-      showToast("Ошибка при удалении ученика: " + (err.message || ""), "error");
+      showToast(`Ошибка при удалении ученика: ${err.message || ""}`, "error");
     }
   };
 
@@ -868,6 +868,8 @@ export default function ExamHubPage() {
 
   // Back link URL and Label
   const backHref = returnTo || (fromGroup ? `/teacher/groups/${fromGroup}?tab=exams` : "/teacher/exams");
+  // The way back leads to a group in every case but the last of the chain below.
+  const backToGroup = Boolean(returnTo?.startsWith("/teacher/groups/") || fromName || fromGroup);
   const backLabel = returnTo?.startsWith("/teacher/groups/")
     ? (fromName ? `Назад в группу «${fromName}»` : "Назад в группу")
     : fromName
@@ -1185,7 +1187,7 @@ export default function ExamHubPage() {
         <Link href={backHref} data-testid="exam-back-link" className="hover:text-slate-900 flex items-center gap-1.5 transition-colors font-medium whitespace-nowrap">
           <ArrowLeft className="w-4 h-4 shrink-0" />
           {/* on a phone one short line: the way back only (the title is in the header below) */}
-          <span className="sm:hidden">{backLabel.startsWith("Назад в группу") ? "Группа" : "Экзамены"}</span>
+          <span className="sm:hidden">{backToGroup ? "Группа" : "Экзамены"}</span>
           <span className="hidden sm:inline">{backLabel}</span>
         </Link>
         <span className="hidden text-slate-300 sm:inline">/</span>

@@ -644,7 +644,7 @@ export default function TeacherExamsPage() {
       // the read-only/live exam screen.
       router.push(`/teacher/exams/${res.exam_id}/draft?return_to=${encodeURIComponent(currentLibraryHref)}`);
     } catch (err: any) {
-      showToast("Не удалось создать копию экзамена: " + (err?.message || "Повторите попытку."), "error");
+      showToast(`Не удалось создать копию экзамена: ${err?.message || "Повторите попытку."}`, "error");
     }
   };
 

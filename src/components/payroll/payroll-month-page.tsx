@@ -7,7 +7,7 @@ import { AlertCircle, AlertTriangle, Calculator, ChevronLeft, ChevronRight, Down
 import { orgApi } from "@/lib/api";
 import { formatBusinessDate, shiftMonthKey } from "@/lib/business-time";
 import { formatMoney } from "@/lib/payments";
-import { tidyMoneyText } from "@/lib/money-format";
+import { tidyMoneyText, moneyUnitTail } from "@/lib/money-format";
 import {
   EMPTY_EDITS,
   EMPTY_SHEET_REASON,
@@ -695,7 +695,7 @@ function PreviewBody({
 }
 
 /** «75 834» - a sum without the unit: the header of the column says «сум» at 1280; a card says it itself. */
-const plainSum = (value: number): string => formatMoney(value).replace(/[\s\u00a0]*сум$/, "");
+const plainSum = (value: number): string => formatMoney(value).replace(moneyUnitTail("[\\s\\u00a0]*"), "");
 
 /** «Сум» after a number in a card (the table says it in the header of the column). */
 function Unit() {

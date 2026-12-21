@@ -3,7 +3,7 @@
 // form (the method, the button, the reasons).  No React: node:test loads it.
 import { formatDateRu, formatDayMonthRu } from "./business-time";
 import { MONTHS_GENITIVE, MONTHS_NOMINATIVE } from "./ru-calendar";
-import { tidyMoneyText } from "./money-format";
+import { tidyMoneyText, moneyUnitTail } from "./money-format";
 import { formatMoney, type PayMethod, type PaymentPreview } from "./payments";
 import {
   METHODS,
@@ -63,7 +63,7 @@ export const SPLIT_ALL_PAID = "Всё оплачено";
 /** The title of the block - the pair of the receipt's «Куда пошли деньги» (the sum is in the field above and on the button). */
 export const SPLIT_TITLE = "Куда пойдут деньги";
 
-const digits = (value: number) => formatMoney(value).replace(/[\s\u00a0]сум$/, "");
+const digits = (value: number) => formatMoney(value).replace(moneyUnitTail("[\\s\\u00a0]"), "");
 
 /** «Октябрь 42 000»; «Пакет № 4 — 250 000» - the label is the server's word as it came (no change of its case; the dash only keeps a number of the label from joining the sum). */
 function restPiece(label: string, amount: number): string {

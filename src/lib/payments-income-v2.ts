@@ -8,7 +8,7 @@
  * (rounded so they add up to 100) and the height of a bar.  Contract: tests/fixtures/income2 (the frozen income2_contract.json).
  * No React and no network here, so node:test loads this file.
  */
-import { MONTHS_GENITIVE, MONTHS_NOMINATIVE, MONTHS_SHORT_TITLE } from "./ru-calendar";
+import { MONTHS_GENITIVE, MONTHS_NOMINATIVE, MONTHS_SHORT_TITLE, dayMonthLabel, monthPrepositional, withYearLabel } from "./ru-calendar";
 import { formatDateRu, formatMoney, isIsoDate, pluralRu } from "./payments";
 import { monthEnd, monthStart } from "./payments-income";
 import { METHODS, sum } from "./payments-ledger";
@@ -375,7 +375,8 @@ export function validatePeriod(period: Period): string | null {
 /** «21 октября» (+ « 2025» when the year is not the year of `today`). */
 export function dayLabel(iso: string, today: string): string {
   const [year, month, day] = iso.split("-").map(Number);
-  return `${day} ${MONTHS_GENITIVE[month - 1]}${iso.slice(0, 4) === today.slice(0, 4) ? "" : ` ${year}`}`;
+  const text = dayMonthLabel(day, month);
+  return iso.slice(0, 4) === today.slice(0, 4) ? text : withYearLabel(text, year);
 }
 
 /** The title between the arrows: «Октябрь 2026 г.».  A custom range is the chip `rangeChipText`. */
@@ -510,11 +511,6 @@ export function foldPreviousHint(sentence: string, overview: Pick<IncomeOverview
   return sentence;
 }
 
-const MONTH_PREPOSITIONAL: Record<string, string> = {
-  январь: "январе", февраль: "феврале", март: "марте", апрель: "апреле", май: "мае", июнь: "июне",
-  июль: "июле", август: "августе", сентябрь: "сентябре", октябрь: "октябре", ноябрь: "ноябре", декабрь: "декабре",
-};
-
 /**
  * «Вчера оплат не было» / «На прошлой неделе оплат не было» / «В августе оплат не было» / «В декабре 2025 оплат не было»;
  * any other label («5–11 окт.», «1–21 сент.») is not declined: «5–11 окт.: оплат не было».
@@ -524,8 +520,8 @@ export function noPaymentsBefore(label: string): string {
   if (!name) return "";
   if (name === "вчера") return "Вчера оплат не было";
   if (name === "прошлая неделя") return "На прошлой неделе оплат не было";
-  const month = /^([а-яё]+)(?: (\d{4}))?$/i.exec(name);
-  if (month && MONTH_PREPOSITIONAL[month[1].toLowerCase()]) return `В ${MONTH_PREPOSITIONAL[month[1].toLowerCase()]}${month[2] ? ` ${month[2]}` : ""} оплат не было`;
+  const month = /^(\p{L}+)(?: (\d{4}))?$/iu.exec(name);
+  if (month && monthPrepositional(month[1])) return `В ${monthPrepositional(month[1])}${month[2] ? ` ${month[2]}` : ""} оплат не было`;
   return `${capitalizeFirst(name)}: оплат не было`;
 }
 
@@ -1668,8 +1664,8 @@ export interface EmptyContext {
  */
 export function focusEmptyText(label: string, kind: PeriodKind, year?: string): string {
   const name = label.trim();
-  const month = /^([а-яё]+)(?: (\d{4}))?(?: г\.)?$/i.exec(name);
-  const declined = month ? MONTH_PREPOSITIONAL[month[1].toLowerCase()] : undefined;
+  const month = /^(\p{L}+)(?: (\d{4}))?(?: г\.)?$/iu.exec(name);
+  const declined = month ? monthPrepositional(month[1]) : undefined;
   if (month && declined) return `В ${declined}${month[2] && month[2] !== year ? ` ${month[2]}` : ""} оплат не было`;
   if (/^\d/.test(name)) return "В этот день оплат не было";
   return `${periodWords(kind)} оплат не было`;

@@ -376,7 +376,7 @@ export default function ExamDraftPage() {
       hydrateDraft(data);
       setShowAssignModal(false);
     } catch (err: any) {
-      showToast("Не удалось привязать группу: " + (err.message || ""), "error");
+      showToast(`Не удалось привязать группу: ${err.message || ""}`, "error");
     } finally {
       setAssignLoading(false);
     }
@@ -401,7 +401,7 @@ export default function ExamDraftPage() {
       const result = await examsApi.clone(examId);
       router.push(`/teacher/exams/${result.exam_id}/draft?return_to=${encodeURIComponent(backHref)}`);
     } catch (err: any) {
-      showToast("Не удалось создать копию экзамена: " + (err?.message || "Повторите попытку."), "error");
+      showToast(`Не удалось создать копию экзамена: ${err?.message || "Повторите попытку."}`, "error");
     }
   };
 
@@ -410,7 +410,7 @@ export default function ExamDraftPage() {
       const result = await examsApi.pin(examId);
       setDraft((previous) => previous ? { ...previous, is_pinned: result.is_pinned } : previous);
     } catch (err: any) {
-      showToast("Не удалось изменить закрепление: " + (err?.message || "Повторите попытку."), "error");
+      showToast(`Не удалось изменить закрепление: ${err?.message || "Повторите попытку."}`, "error");
     }
   };
 

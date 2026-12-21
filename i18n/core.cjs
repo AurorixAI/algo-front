@@ -115,9 +115,14 @@ function blockerKind(node) {
   if (ts.isComputedPropertyName(p)) return "ключ";
   if ((ts.isPropertyAssignment(p) || ts.isPropertyDeclaration(p) || ts.isEnumMember(p) || ts.isMethodDeclaration(p)
     || ts.isPropertySignature(p)) && p.name === cur) return "ключ";
-  if (ts.isPropertyAccessExpression(p) && p.expression === cur) return "метод строки";
+  if (ts.isPropertyAccessExpression(p) && p.expression === cur && STRING_METHODS.has(p.name.text)) return "метод строки";
   if (ts.isCallExpression(p) && p.arguments.includes(cur) && ts.isPropertyAccessExpression(p.expression)
-    && STRING_METHODS.has(p.expression.name.text)) return "метод строки";
+    && STRING_METHODS.has(p.expression.name.text)) {
+    // the replacement of replace() is a message; the thing looked for is not
+    const name = p.expression.name.text;
+    if ((name === "replace" || name === "replaceAll") && p.arguments.indexOf(cur) >= 1) return null;
+    return "метод строки";
+  }
   if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && p.arguments && p.arguments.includes(cur)
     && ts.isIdentifier(p.expression) && p.expression.text === "RegExp") return "регулярка";
   if (ts.isTaggedTemplateExpression(p) && p.template === cur) return "тег-шаблон";

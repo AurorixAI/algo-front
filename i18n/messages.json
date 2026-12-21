@@ -1,17 +1,17 @@
 {
  "summary": {
-  "occurrences": 7671,
-  "unique": 5524,
-  "uniqueBySection": 6298,
+  "occurrences": 7709,
+  "unique": 5546,
+  "uniqueBySection": 6323,
   "byKind": {
    "attr": 620,
    "jsx": 1653,
    "plural": 106,
-   "string": 4113,
-   "template": 1179
+   "string": 4138,
+   "template": 1192
   },
   "bySection": {
-   "app-admin": 364,
+   "app-admin": 367,
    "app-change-password": 13,
    "app-confirm-email": 1,
    "app-d": 42,
@@ -21,38 +21,37 @@
    "app-forgot-password": 1,
    "app-invite": 17,
    "app-login": 9,
-   "app-owner": 144,
+   "app-owner": 145,
    "app-root": 2,
    "app-set-password": 1,
-   "app-teacher": 870,
+   "app-teacher": 881,
    "components-attendance": 116,
    "components-auth": 5,
    "components-diagnostics": 5,
    "components-exam": 67,
-   "components-groups": 618,
+   "components-groups": 620,
    "components-import": 78,
    "components-layout": 54,
    "components-money": 68,
    "components-onboarding": 55,
-   "components-payments": 675,
-   "components-payroll": 202,
+   "components-payments": 677,
+   "components-payroll": 203,
    "components-schedule": 156,
    "components-settings": 28,
    "components-staff": 36,
    "components-students": 186,
-   "components-substitutions": 194,
+   "components-substitutions": 195,
    "components-support": 40,
    "components-tasks": 17,
    "components-teacher": 159,
-   "components-ui": 69,
-   "lib": 3296
+   "components-ui": 70,
+   "lib": 3312
   },
   "blockersByKind": {
-   "ключ (идентификатор)": 24,
-   "метод строки": 13,
-   "регулярка": 71,
-   "склейка": 13,
-   "сравнение": 20,
+   "метод строки": 4,
+   "регулярка": 56,
+   "склейка": 4,
+   "сравнение": 1,
    "тип": 6
   }
  },
@@ -1536,9 +1535,16 @@
    ],
    "section": "app-admin",
    "where": [
+    "условие",
     "поле label"
    ],
    "at": [
+    {
+     "file": "src/app/admin/diagnostics/page.tsx",
+     "line": 206,
+     "kind": "string",
+     "where": "условие"
+    },
     {
      "file": "src/app/admin/diagnostics/page.tsx",
      "line": 234,
@@ -3594,9 +3600,16 @@
    ],
    "section": "app-admin",
    "where": [
+    "условие",
     "поле label"
    ],
    "at": [
+    {
+     "file": "src/app/admin/diagnostics/page.tsx",
+     "line": 207,
+     "kind": "string",
+     "where": "условие"
+    },
     {
      "file": "src/app/admin/diagnostics/page.tsx",
      "line": 235,
@@ -4851,9 +4864,16 @@
    ],
    "section": "app-admin",
    "where": [
+    "условие",
     "поле label"
    ],
    "at": [
+    {
+     "file": "src/app/admin/diagnostics/page.tsx",
+     "line": 208,
+     "kind": "string",
+     "where": "условие"
+    },
     {
      "file": "src/app/admin/diagnostics/page.tsx",
      "line": 236,
@@ -11615,7 +11635,8 @@
    ],
    "section": "app-owner",
    "where": [
-    "поле label"
+    "поле label",
+    "условие"
    ],
    "at": [
     {
@@ -11623,6 +11644,12 @@
      "line": 140,
      "kind": "string",
      "where": "поле label"
+    },
+    {
+     "file": "src/app/owner/dashboard/page.tsx",
+     "line": 147,
+     "kind": "string",
+     "where": "условие"
     }
    ]
   },
@@ -12007,7 +12034,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1527,
+     "line": 1529,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -12135,7 +12162,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1738,
+     "line": 1740,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -12203,7 +12230,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1933,
+     "line": 1935,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -12395,7 +12422,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1549,
+     "line": 1551,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -12539,7 +12566,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1996,
+     "line": 1998,
      "kind": "template",
      "where": "выражение в разметке",
      "slots": [
@@ -12587,7 +12614,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1735,
+     "line": 1737,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -12608,7 +12635,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1328,
+     "line": 1330,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -12629,7 +12656,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2236,
+     "line": 2238,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -12650,7 +12677,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2049,
+     "line": 2051,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -13135,7 +13162,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1726,
+     "line": 1728,
      "kind": "jsx",
      "where": "текст <div>",
      "slots": [
@@ -13198,7 +13225,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1140,
+     "line": 1142,
      "kind": "jsx",
      "where": "кнопка",
      "slots": [
@@ -13435,7 +13462,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1008,
+     "line": 1010,
      "kind": "jsx",
      "where": "кнопка",
      "slots": [
@@ -13561,7 +13588,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1128,
+     "line": 1130,
      "kind": "jsx",
      "where": "текст <>",
      "slots": [
@@ -13673,7 +13700,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1058,
+     "line": 1060,
      "kind": "jsx",
      "where": "кнопка",
      "slots": [
@@ -13712,7 +13739,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1072,
+     "line": 1074,
      "kind": "jsx",
      "where": "кнопка",
      "slots": [
@@ -13868,7 +13895,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1744,
+     "line": 1746,
      "kind": "jsx",
      "where": "текст <div>",
      "slots": [
@@ -13940,7 +13967,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1123,
+     "line": 1125,
      "kind": "jsx",
      "where": "текст <>",
      "slots": [
@@ -14042,7 +14069,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1165,
+     "line": 1167,
      "kind": "jsx",
      "where": "кнопка",
      "slots": [
@@ -14211,7 +14238,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1023,
+     "line": 1025,
      "kind": "jsx",
      "where": "кнопка",
      "slots": [
@@ -14253,7 +14280,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1086,
+     "line": 1088,
      "kind": "jsx",
      "where": "кнопка",
      "slots": [
@@ -14274,7 +14301,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1450,
+     "line": 1452,
      "kind": "jsx",
      "where": "текст <div>",
      "slots": [
@@ -14296,7 +14323,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1100,
+     "line": 1102,
      "kind": "jsx",
      "where": "кнопка",
      "slots": [
@@ -14347,7 +14374,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2085,
+     "line": 2087,
      "kind": "jsx",
      "where": "кнопка",
      "slots": [
@@ -14516,7 +14543,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2383,
+     "line": 2385,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -14537,7 +14564,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1152,
+     "line": 1154,
      "kind": "jsx",
      "where": "кнопка",
      "slots": [
@@ -15015,7 +15042,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2299,
+     "line": 2301,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -15051,7 +15078,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1873,
+     "line": 1875,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -15069,7 +15096,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2130,
+     "line": 2132,
      "kind": "string",
      "where": "поле label"
     }
@@ -15087,7 +15114,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1919,
+     "line": 1921,
      "kind": "template",
      "where": "выражение в разметке",
      "slots": [
@@ -15126,13 +15153,13 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2411,
+     "line": 2413,
      "kind": "string",
      "where": "выражение в разметке"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2491,
+     "line": 2493,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -15150,7 +15177,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2402,
+     "line": 2404,
      "kind": "string",
      "where": "условие"
     }
@@ -15169,7 +15196,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 961,
+     "line": 963,
      "kind": "string",
      "where": "поле label"
     },
@@ -15229,7 +15256,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2197,
+     "line": 2199,
      "kind": "jsx",
      "where": "заголовок колонки"
     }
@@ -15289,7 +15316,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1461,
+     "line": 1463,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -15397,7 +15424,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1356,
+     "line": 1358,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -15537,7 +15564,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2281,
+     "line": 2283,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -15555,7 +15582,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1460,
+     "line": 1462,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -15646,7 +15673,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2327,
+     "line": 2329,
      "kind": "string",
      "where": "условие"
     },
@@ -15690,13 +15717,13 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 877,
+     "line": 879,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 904,
+     "line": 906,
      "kind": "jsx",
      "where": "кнопка"
     }
@@ -15771,7 +15798,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1477,
+     "line": 1479,
      "kind": "string",
      "where": "условие"
     }
@@ -15789,7 +15816,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2241,
+     "line": 2243,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -15807,7 +15834,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1528,
+     "line": 1530,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -15867,7 +15894,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1699,
+     "line": 1701,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -15876,7 +15903,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2212,
+     "line": 2214,
      "kind": "jsx",
      "where": "текст <td>",
      "slots": [
@@ -15898,7 +15925,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2196,
+     "line": 2198,
      "kind": "jsx",
      "where": "заголовок колонки"
     },
@@ -15943,7 +15970,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1770,
+     "line": 1772,
      "kind": "jsx",
      "where": "кнопка",
      "slots": [
@@ -15965,7 +15992,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1943,
+     "line": 1945,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -15986,7 +16013,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1981,
+     "line": 1983,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -16040,7 +16067,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1768,
+     "line": 1770,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -16158,7 +16185,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2343,
+     "line": 2345,
      "kind": "jsx",
      "where": "заголовок"
     }
@@ -16230,7 +16257,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 917,
+     "line": 919,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -16436,7 +16463,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2005,
+     "line": 2007,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -16476,7 +16503,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1525,
+     "line": 1527,
      "kind": "string",
      "where": "условие"
     }
@@ -16530,7 +16557,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2614,
+     "line": 2616,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -16608,7 +16635,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2474,
+     "line": 2476,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -16626,7 +16653,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2310,
+     "line": 2312,
      "kind": "attr",
      "where": "атрибут description"
     }
@@ -16680,7 +16707,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2456,
+     "line": 2458,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -16794,7 +16821,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1409,
+     "line": 1411,
      "kind": "jsx",
      "where": "кнопка"
     }
@@ -16812,7 +16839,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2374,
+     "line": 2376,
      "kind": "jsx",
      "where": "кнопка"
     }
@@ -16902,7 +16929,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2054,
+     "line": 2056,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -16920,7 +16947,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1477,
+     "line": 1479,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -16950,13 +16977,13 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1387,
+     "line": 1389,
      "kind": "string",
      "where": "выражение в разметке"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1396,
+     "line": 1398,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -16984,7 +17011,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1188,
+     "line": 1190,
      "kind": "string",
      "where": "выражение в разметке"
     },
@@ -17032,7 +17059,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1465,
+     "line": 1467,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -17143,7 +17170,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2200,
+     "line": 2202,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -17161,7 +17188,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2251,
+     "line": 2253,
      "kind": "template",
      "where": "выражение в разметке",
      "slots": [
@@ -17288,7 +17315,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1547,
+     "line": 1549,
      "kind": "attr",
      "where": "атрибут title"
     }
@@ -17489,7 +17516,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2433,
+     "line": 2435,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -17525,7 +17552,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1050,
+     "line": 1052,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -17577,19 +17604,19 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 963,
+     "line": 965,
      "kind": "string",
      "where": "поле label"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1477,
+     "line": 1479,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2327,
+     "line": 2329,
      "kind": "string",
      "where": "условие"
     },
@@ -17649,7 +17676,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2574,
+     "line": 2576,
      "kind": "attr",
      "where": "атрибут primary"
     }
@@ -17667,7 +17694,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2568,
+     "line": 2570,
      "kind": "attr",
      "where": "атрибут title"
     }
@@ -17685,7 +17712,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2569,
+     "line": 2571,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -17703,7 +17730,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1434,
+     "line": 1436,
      "kind": "jsx",
      "where": "кнопка"
     }
@@ -17843,7 +17870,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 890,
+     "line": 892,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -17863,7 +17890,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1883,
+     "line": 1885,
      "kind": "attr",
      "where": "атрибут alt"
     },
@@ -17970,7 +17997,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1311,
+     "line": 1313,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -18060,7 +18087,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1367,
+     "line": 1369,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -18098,7 +18125,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2662,
+     "line": 2664,
      "kind": "jsx",
      "where": "кнопка"
     }
@@ -18152,7 +18179,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2325,
+     "line": 2327,
      "kind": "jsx",
      "where": "заголовок"
     }
@@ -18170,7 +18197,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2309,
+     "line": 2311,
      "kind": "attr",
      "where": "атрибут title"
     }
@@ -18196,7 +18223,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1873,
+     "line": 1875,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -18257,7 +18284,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1518,
+     "line": 1520,
      "kind": "string",
      "where": "условие"
     }
@@ -18275,7 +18302,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1227,
+     "line": 1229,
      "kind": "template",
      "where": "выражение в разметке",
      "slots": [
@@ -18400,7 +18427,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1479,
+     "line": 1481,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -18504,13 +18531,13 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 965,
+     "line": 967,
      "kind": "string",
      "where": "поле label"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2327,
+     "line": 2329,
      "kind": "string",
      "where": "условие"
     },
@@ -18629,13 +18656,13 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2277,
+     "line": 2279,
      "kind": "attr",
      "where": "атрибут label"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2280,
+     "line": 2282,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -18653,7 +18680,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1696,
+     "line": 1698,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -18751,7 +18778,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2178,
+     "line": 2180,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -18769,7 +18796,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2099,
+     "line": 2101,
      "kind": "jsx",
      "where": "текст <div>"
     }
@@ -18847,7 +18874,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 953,
+     "line": 955,
      "kind": "string",
      "where": "условие"
     }
@@ -18865,7 +18892,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2403,
+     "line": 2405,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -18925,7 +18952,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1396,
+     "line": 1398,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -19015,7 +19042,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1518,
+     "line": 1520,
      "kind": "string",
      "where": "условие"
     }
@@ -19069,7 +19096,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2432,
+     "line": 2434,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -19087,7 +19114,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1471,
+     "line": 1473,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -19380,7 +19407,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1292,
+     "line": 1294,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -19435,7 +19462,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1862,
+     "line": 1864,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -19751,13 +19778,13 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 872,
+     "line": 874,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 876,
+     "line": 878,
      "kind": "string",
      "where": "условие"
     }
@@ -19775,7 +19802,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 872,
+     "line": 874,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -19784,7 +19811,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 874,
+     "line": 876,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -19805,7 +19832,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2420,
+     "line": 2422,
      "kind": "attr",
      "where": "атрибут cancelLabel"
     }
@@ -19859,7 +19886,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1253,
+     "line": 1255,
      "kind": "string",
      "where": "условие"
     }
@@ -19877,7 +19904,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1254,
+     "line": 1256,
      "kind": "string",
      "where": "условие"
     }
@@ -19895,7 +19922,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1251,
+     "line": 1253,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -19931,7 +19958,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2446,
+     "line": 2448,
      "kind": "attr",
      "where": "атрибут placeholder"
     }
@@ -20003,7 +20030,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1422,
+     "line": 1424,
      "kind": "jsx",
      "where": "кнопка"
     }
@@ -20039,7 +20066,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1581,
+     "line": 1583,
      "kind": "jsx",
      "where": "кнопка"
     }
@@ -20057,7 +20084,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2241,
+     "line": 2243,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -20093,7 +20120,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2423,
+     "line": 2425,
      "kind": "attr",
      "where": "атрибут cancelLabel"
     }
@@ -20132,6 +20159,27 @@
      "line": 684,
      "kind": "string",
      "where": "условие"
+    }
+   ]
+  },
+  {
+   "ru": "Не удалось восстановить экзамен: {0}",
+   "kinds": [
+    "template"
+   ],
+   "section": "app-teacher",
+   "where": [
+    "вызов showToast"
+   ],
+   "at": [
+    {
+     "file": "src/app/teacher/exams/[id]/page.tsx",
+     "line": 639,
+     "kind": "template",
+     "where": "вызов showToast",
+     "slots": [
+      "err.message || \"\""
+     ]
     }
    ]
   },
@@ -20316,6 +20364,27 @@
    ]
   },
   {
+   "ru": "Не удалось изменить закрепление: {0}",
+   "kinds": [
+    "template"
+   ],
+   "section": "app-teacher",
+   "where": [
+    "вызов showToast"
+   ],
+   "at": [
+    {
+     "file": "src/app/teacher/exams/[id]/draft/page.tsx",
+     "line": 413,
+     "kind": "template",
+     "where": "вызов showToast",
+     "slots": [
+      "err?.message || \"Повторите попытку.\""
+     ]
+    }
+   ]
+  },
+  {
    "ru": "Не удалось изменить пароль",
    "kinds": [
     "string"
@@ -20401,13 +20470,13 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 901,
+     "line": 903,
      "kind": "jsx",
      "where": "заголовок"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 916,
+     "line": 918,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -20450,6 +20519,48 @@
    ]
   },
   {
+   "ru": "Не удалось привязать группу: {0}",
+   "kinds": [
+    "template"
+   ],
+   "section": "app-teacher",
+   "where": [
+    "вызов showToast"
+   ],
+   "at": [
+    {
+     "file": "src/app/teacher/exams/[id]/draft/page.tsx",
+     "line": 379,
+     "kind": "template",
+     "where": "вызов showToast",
+     "slots": [
+      "err.message || \"\""
+     ]
+    }
+   ]
+  },
+  {
+   "ru": "Не удалось привязать к группе: {0}",
+   "kinds": [
+    "template"
+   ],
+   "section": "app-teacher",
+   "where": [
+    "вызов showToast"
+   ],
+   "at": [
+    {
+     "file": "src/app/teacher/exams/[id]/page.tsx",
+     "line": 584,
+     "kind": "template",
+     "where": "вызов showToast",
+     "slots": [
+      "err.message || \"\""
+     ]
+    }
+   ]
+  },
+  {
    "ru": "Не удалось сбросить ограничения входа. Повторите попытку.",
    "kinds": [
     "string"
@@ -20482,6 +20593,57 @@
      "line": 261,
      "kind": "string",
      "where": "условие"
+    }
+   ]
+  },
+  {
+   "ru": "Не удалось скопировать экзамен: {0}",
+   "kinds": [
+    "template"
+   ],
+   "section": "app-teacher",
+   "where": [
+    "вызов showToast"
+   ],
+   "at": [
+    {
+     "file": "src/app/teacher/exams/[id]/page.tsx",
+     "line": 595,
+     "kind": "template",
+     "where": "вызов showToast",
+     "slots": [
+      "err.message || \"\""
+     ]
+    }
+   ]
+  },
+  {
+   "ru": "Не удалось создать копию экзамена: {0}",
+   "kinds": [
+    "template"
+   ],
+   "section": "app-teacher",
+   "where": [
+    "вызов showToast"
+   ],
+   "at": [
+    {
+     "file": "src/app/teacher/exams/[id]/draft/page.tsx",
+     "line": 404,
+     "kind": "template",
+     "where": "вызов showToast",
+     "slots": [
+      "err?.message || \"Повторите попытку.\""
+     ]
+    },
+    {
+     "file": "src/app/teacher/exams/page.tsx",
+     "line": 647,
+     "kind": "template",
+     "where": "вызов showToast",
+     "slots": [
+      "err?.message || \"Повторите попытку.\""
+     ]
     }
    ]
   },
@@ -20641,7 +20803,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2355,
+     "line": 2357,
      "kind": "jsx",
      "where": "текст <div>"
     }
@@ -20661,7 +20823,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2620,
+     "line": 2622,
      "kind": "jsx",
      "where": "текст <p>"
     },
@@ -20928,7 +21090,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 920,
+     "line": 922,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -20946,7 +21108,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2047,
+     "line": 2049,
      "kind": "jsx",
      "where": "заголовок"
     }
@@ -21090,7 +21252,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 969,
+     "line": 971,
      "kind": "string",
      "where": "поле label"
     }
@@ -21108,7 +21270,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1634,
+     "line": 1636,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -21127,7 +21289,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 953,
+     "line": 955,
      "kind": "string",
      "where": "условие"
     },
@@ -21195,19 +21357,19 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 989,
+     "line": 991,
      "kind": "attr",
      "where": "атрибут aria-label"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 991,
+     "line": 993,
      "kind": "attr",
      "where": "атрибут title"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1004,
+     "line": 1006,
      "kind": "attr",
      "where": "атрибут label"
     },
@@ -21387,7 +21549,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1541,
+     "line": 1543,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -21405,7 +21567,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1708,
+     "line": 1710,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -21480,7 +21642,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1594,
+     "line": 1596,
      "kind": "jsx",
      "where": "кнопка"
     }
@@ -21519,7 +21681,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1607,
+     "line": 1609,
      "kind": "jsx",
      "where": "кнопка"
     }
@@ -21630,7 +21792,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2404,
+     "line": 2406,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -21671,6 +21833,12 @@
      "line": 1566,
      "kind": "string",
      "where": "выражение в разметке"
+    },
+    {
+     "file": "src/app/teacher/schedule/page.tsx",
+     "line": 1719,
+     "kind": "string",
+     "where": "условие"
     }
    ]
   },
@@ -21723,19 +21891,19 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2402,
+     "line": 2404,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2411,
+     "line": 2413,
      "kind": "string",
      "where": "выражение в разметке"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2491,
+     "line": 2493,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -21919,6 +22087,48 @@
    ]
   },
   {
+   "ru": "Ошибка при запуске экзамена: {0}",
+   "kinds": [
+    "template"
+   ],
+   "section": "app-teacher",
+   "where": [
+    "вызов showToast"
+   ],
+   "at": [
+    {
+     "file": "src/app/teacher/exams/[id]/page.tsx",
+     "line": 712,
+     "kind": "template",
+     "where": "вызов showToast",
+     "slots": [
+      "err.message || \"\""
+     ]
+    }
+   ]
+  },
+  {
+   "ru": "Ошибка при удалении ученика: {0}",
+   "kinds": [
+    "template"
+   ],
+   "section": "app-teacher",
+   "where": [
+    "вызов showToast"
+   ],
+   "at": [
+    {
+     "file": "src/app/teacher/exams/[id]/page.tsx",
+     "line": 749,
+     "kind": "template",
+     "where": "вызов showToast",
+     "slots": [
+      "err.message || \"\""
+     ]
+    }
+   ]
+  },
+  {
    "ru": "Ошибка:",
    "kinds": [
     "jsx"
@@ -21930,7 +22140,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2107,
+     "line": 2109,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -22018,7 +22228,8 @@
    "where": [
     "поле label",
     "текст <span>",
-    "выражение в разметке"
+    "выражение в разметке",
+    "условие"
    ],
    "at": [
     {
@@ -22044,6 +22255,12 @@
      "line": 1566,
      "kind": "string",
      "where": "выражение в разметке"
+    },
+    {
+     "file": "src/app/teacher/schedule/page.tsx",
+     "line": 1719,
+     "kind": "string",
+     "where": "условие"
     }
    ]
   },
@@ -22077,7 +22294,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2473,
+     "line": 2475,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -22095,7 +22312,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2075,
+     "line": 2077,
      "kind": "attr",
      "where": "атрибут title"
     }
@@ -22133,13 +22350,13 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1292,
+     "line": 1294,
      "kind": "string",
      "where": "выражение в разметке"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1352,
+     "line": 1354,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -22157,7 +22374,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1362,
+     "line": 1364,
      "kind": "string",
      "where": "условие"
     }
@@ -22211,7 +22428,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1360,
+     "line": 1362,
      "kind": "string",
      "where": "условие"
     }
@@ -22493,7 +22710,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 920,
+     "line": 922,
      "kind": "string",
      "where": "выражение в разметке"
     },
@@ -22529,7 +22746,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1505,
+     "line": 1507,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -22565,7 +22782,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1521,
+     "line": 1523,
      "kind": "string",
      "where": "условие"
     }
@@ -22619,7 +22836,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2352,
+     "line": 2354,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -22673,7 +22890,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2189,
+     "line": 2191,
      "kind": "jsx",
      "where": "текст <div>"
     }
@@ -22737,7 +22954,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1796,
+     "line": 1798,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -22755,7 +22972,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2129,
+     "line": 2131,
      "kind": "string",
      "where": "поле label"
     }
@@ -22809,7 +23026,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 976,
+     "line": 978,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -22866,7 +23083,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1638,
+     "line": 1640,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -22926,7 +23143,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1897,
+     "line": 1899,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -22998,7 +23215,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1634,
+     "line": 1636,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -23016,7 +23233,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1493,
+     "line": 1495,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -23052,7 +23269,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1505,
+     "line": 1507,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -23078,7 +23295,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2609,
+     "line": 2611,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -23096,7 +23313,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1464,
+     "line": 1466,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -23132,7 +23349,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1259,
+     "line": 1261,
      "kind": "jsx",
      "where": "кнопка"
     }
@@ -23150,7 +23367,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2437,
+     "line": 2439,
      "kind": "jsx",
      "where": "подпись"
     }
@@ -23186,7 +23403,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1960,
+     "line": 1962,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -23330,7 +23547,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1248,
+     "line": 1250,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -23456,7 +23673,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2290,
+     "line": 2292,
      "kind": "attr",
      "where": "атрибут description"
     }
@@ -23474,7 +23691,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2068,
+     "line": 2070,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -23528,7 +23745,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2577,
+     "line": 2579,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -23564,7 +23781,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1048,
+     "line": 1050,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -23681,7 +23898,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1832,
+     "line": 1834,
      "kind": "jsx",
      "where": "текст <p>",
      "slots": [
@@ -23792,7 +24009,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2198,
+     "line": 2200,
      "kind": "jsx",
      "where": "заголовок колонки"
     }
@@ -23810,7 +24027,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1326,
+     "line": 1328,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -23828,7 +24045,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2176,
+     "line": 2178,
      "kind": "jsx",
      "where": "заголовок"
     }
@@ -23846,7 +24063,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1995,
+     "line": 1997,
      "kind": "attr",
      "where": "атрибут title"
     }
@@ -23964,7 +24181,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1813,
+     "line": 1815,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -23982,7 +24199,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1809,
+     "line": 1811,
      "kind": "attr",
      "where": "атрибут title"
     }
@@ -24091,7 +24308,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2010,
+     "line": 2012,
      "kind": "jsx",
      "where": "текст <p>"
     },
@@ -24115,7 +24332,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1527,
+     "line": 1529,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -24202,7 +24419,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1387,
+     "line": 1389,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -24220,7 +24437,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2182,
+     "line": 2184,
      "kind": "jsx",
      "where": "кнопка"
     }
@@ -24238,7 +24455,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1575,
+     "line": 1577,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -24275,13 +24492,13 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1566,
+     "line": 1568,
      "kind": "attr",
      "where": "атрибут title"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1567,
+     "line": 1569,
      "kind": "attr",
      "where": "атрибут aria-label"
     }
@@ -24359,7 +24576,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1919,
+     "line": 1921,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -24383,7 +24600,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1796,
+     "line": 1798,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -24533,7 +24750,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2609,
+     "line": 2611,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -24590,7 +24807,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1363,
+     "line": 1365,
      "kind": "string",
      "where": "условие"
     }
@@ -24662,7 +24879,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1400,
+     "line": 1402,
      "kind": "jsx",
      "where": "кнопка"
     }
@@ -24944,7 +25161,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2017,
+     "line": 2019,
      "kind": "jsx",
      "where": "текст <p>"
     },
@@ -24968,7 +25185,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1575,
+     "line": 1577,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -25007,7 +25224,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1028,
+     "line": 1030,
      "kind": "string",
      "where": "вызов showToast"
     }
@@ -25026,13 +25243,13 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1475,
+     "line": 1477,
      "kind": "jsx",
      "where": "текст <p>"
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2199,
+     "line": 2201,
      "kind": "jsx",
      "where": "заголовок колонки"
     }
@@ -25050,7 +25267,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2178,
+     "line": 2180,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -25086,7 +25303,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2650,
+     "line": 2652,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -25237,7 +25454,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1932,
+     "line": 1934,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -25273,7 +25490,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1477,
+     "line": 1479,
      "kind": "string",
      "where": "условие"
     }
@@ -25291,7 +25508,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2404,
+     "line": 2406,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -25335,7 +25552,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1686,
+     "line": 1688,
      "kind": "string",
      "where": "условие"
     }
@@ -25443,7 +25660,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1669,
+     "line": 1671,
      "kind": "attr",
      "where": "атрибут title"
     }
@@ -25461,7 +25678,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1670,
+     "line": 1672,
      "kind": "template",
      "where": "выражение в разметке",
      "slots": [
@@ -25500,7 +25717,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2429,
+     "line": 2431,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -25518,7 +25735,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2496,
+     "line": 2498,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -25536,7 +25753,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2495,
+     "line": 2497,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -25572,7 +25789,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1854,
+     "line": 1856,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -25581,7 +25798,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2365,
+     "line": 2367,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -25602,7 +25819,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 975,
+     "line": 977,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -25659,7 +25876,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1467,
+     "line": 1469,
      "kind": "jsx",
      "where": "текст <p>",
      "slots": [
@@ -25759,7 +25976,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1625,
+     "line": 1627,
      "kind": "jsx",
      "where": "текст <p>",
      "slots": [
@@ -25852,7 +26069,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2195,
+     "line": 2197,
      "kind": "jsx",
      "where": "заголовок колонки"
     }
@@ -25903,7 +26120,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2646,
+     "line": 2648,
      "kind": "plural",
      "where": "число и слово"
     }
@@ -25921,7 +26138,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1518,
+     "line": 1520,
      "kind": "string",
      "where": "условие"
     }
@@ -25939,7 +26156,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2569,
+     "line": 2571,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -25975,7 +26192,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1639,
+     "line": 1641,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -25993,7 +26210,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1520,
+     "line": 1522,
      "kind": "string",
      "where": "условие"
     }
@@ -26029,7 +26246,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1525,
+     "line": 1527,
      "kind": "string",
      "where": "условие"
     }
@@ -26140,7 +26357,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1459,
+     "line": 1461,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -26176,7 +26393,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2131,
+     "line": 2133,
      "kind": "string",
      "where": "поле label"
     }
@@ -26194,7 +26411,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2115,
+     "line": 2117,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -26266,7 +26483,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 974,
+     "line": 976,
      "kind": "string",
      "where": "условие"
     }
@@ -26284,7 +26501,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2116,
+     "line": 2118,
      "kind": "jsx",
      "where": "текст <span>",
      "slots": [
@@ -26362,7 +26579,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2577,
+     "line": 2579,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -26388,7 +26605,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1556,
+     "line": 1558,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -26424,7 +26641,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1216,
+     "line": 1218,
      "kind": "attr",
      "where": "атрибут aria-label"
     }
@@ -26469,7 +26686,7 @@
     },
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 916,
+     "line": 918,
      "kind": "string",
      "where": "выражение в разметке"
     },
@@ -26529,7 +26746,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1492,
+     "line": 1494,
      "kind": "jsx",
      "where": "заголовок"
     }
@@ -26547,7 +26764,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1358,
+     "line": 1360,
      "kind": "string",
      "where": "условие"
     }
@@ -26583,7 +26800,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 2326,
+     "line": 2328,
      "kind": "jsx",
      "where": "текст <p>",
      "slots": [
@@ -26604,7 +26821,7 @@
    "at": [
     {
      "file": "src/app/teacher/exams/[id]/page.tsx",
-     "line": 1188,
+     "line": 1190,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -30507,16 +30724,26 @@
   {
    "ru": "{0} класс",
    "kinds": [
-    "jsx",
-    "template"
+    "template",
+    "jsx"
    ],
    "section": "components-groups",
    "where": [
+    "выражение",
     "текст <span>",
     "выражение в разметке",
     "поле label"
    ],
    "at": [
+    {
+     "file": "src/components/groups/assign-group-modal.tsx",
+     "line": 232,
+     "kind": "template",
+     "where": "выражение",
+     "slots": [
+      "g.class_level"
+     ]
+    },
     {
      "file": "src/components/groups/assign-group-modal.tsx",
      "line": 435,
@@ -39086,6 +39313,24 @@
    ]
   },
   {
+   "ru": "Укажите сумму",
+   "kinds": [
+    "string"
+   ],
+   "section": "components-groups",
+   "where": [
+    "условие"
+   ],
+   "at": [
+    {
+     "file": "src/components/groups/group-price-dialog.tsx",
+     "line": 191,
+     "kind": "string",
+     "where": "условие"
+    }
+   ]
+  },
+  {
    "ru": "Управление учебными группами и составом учеников",
    "kinds": [
     "jsx"
@@ -46998,6 +47243,7 @@
     "список",
     "поле header",
     "поле cardLabel",
+    "условие",
     "атрибут ariaLabel",
     "атрибут label",
     "ссылка"
@@ -47026,6 +47272,12 @@
      "line": 45,
      "kind": "string",
      "where": "поле cardLabel"
+    },
+    {
+     "file": "src/components/payments/income-journal.tsx",
+     "line": 149,
+     "kind": "string",
+     "where": "условие"
     },
     {
      "file": "src/components/payments/openings-page.tsx",
@@ -54304,6 +54556,12 @@
      "where": "поле header"
     },
     {
+     "file": "src/components/payments/income-journal.tsx",
+     "line": 148,
+     "kind": "string",
+     "where": "условие"
+    },
+    {
      "file": "src/components/payments/openings-dialogs.tsx",
      "line": 144,
      "kind": "string",
@@ -56579,6 +56837,24 @@
      "line": 333,
      "kind": "jsx",
      "where": "заголовок колонки"
+    }
+   ]
+  },
+  {
+   "ru": "К выплате",
+   "kinds": [
+    "string"
+   ],
+   "section": "components-payroll",
+   "where": [
+    "условие"
+   ],
+   "at": [
+    {
+     "file": "src/components/payroll/sheet-summary.tsx",
+     "line": 91,
+     "kind": "string",
+     "where": "условие"
     }
    ]
   },
@@ -67917,7 +68193,8 @@
     "текст <legend>",
     "атрибут ariaLabel",
     "атрибут label",
-    "список"
+    "список",
+    "условие"
    ],
    "at": [
     {
@@ -67967,6 +68244,12 @@
      "line": 515,
      "kind": "string",
      "where": "список"
+    },
+    {
+     "file": "src/components/substitutions/substitutions-page.tsx",
+     "line": 515,
+     "kind": "string",
+     "where": "условие"
     }
    ]
   },
@@ -69984,7 +70267,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 25,
+     "line": 26,
      "kind": "string",
      "where": "константа ADVANCE_LINE"
     }
@@ -70135,7 +70418,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 145,
+     "line": 146,
      "kind": "jsx",
      "where": "текст <QuietCard>"
     }
@@ -70197,7 +70480,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 28,
+     "line": 29,
      "kind": "string",
      "where": "константа NO_PAYOUTS"
     }
@@ -70219,19 +70502,19 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 151,
+     "line": 152,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 225,
+     "line": 226,
      "kind": "attr",
      "where": "атрибут aria-label"
     },
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 226,
+     "line": 227,
      "kind": "jsx",
      "where": "заголовок"
     }
@@ -70249,7 +70532,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 151,
+     "line": 152,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -70270,7 +70553,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 206,
+     "line": 207,
      "kind": "attr",
      "where": "атрибут label"
     }
@@ -70288,7 +70571,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 199,
+     "line": 200,
      "kind": "string",
      "where": "поле label"
     }
@@ -70324,7 +70607,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 229,
+     "line": 230,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -70378,7 +70661,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 96,
+     "line": 97,
      "kind": "attr",
      "where": "атрибут label"
     },
@@ -70597,7 +70880,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 201,
+     "line": 202,
      "kind": "attr",
      "where": "атрибут aria-label"
     }
@@ -70690,7 +70973,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 203,
+     "line": 204,
      "kind": "string",
      "where": "выражение в разметке"
     },
@@ -70714,7 +70997,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 203,
+     "line": 204,
      "kind": "template",
      "where": "выражение в разметке",
      "slots": [
@@ -70789,7 +71072,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 196,
+     "line": 197,
      "kind": "jsx",
      "where": "кнопка",
      "slots": [
@@ -70885,7 +71168,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 27,
+     "line": 28,
      "kind": "template",
      "where": "выражение",
      "slots": [
@@ -70978,7 +71261,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 110,
+     "line": 111,
      "kind": "string",
      "where": "выражение в разметке"
     }
@@ -71014,7 +71297,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 199,
+     "line": 200,
      "kind": "string",
      "where": "поле label"
     }
@@ -71438,7 +71721,7 @@
     },
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 110,
+     "line": 111,
      "kind": "string",
      "where": "выражение в разметке"
     },
@@ -71949,7 +72232,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 229,
+     "line": 230,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -71973,7 +72256,7 @@
     },
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 229,
+     "line": 230,
      "kind": "jsx",
      "where": "текст <span>"
     }
@@ -72268,7 +72551,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 151,
+     "line": 152,
      "kind": "string",
      "where": "список"
     }
@@ -72286,7 +72569,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 150,
+     "line": 151,
      "kind": "attr",
      "where": "атрибут aria-label"
     }
@@ -72304,7 +72587,7 @@
    "at": [
     {
      "file": "src/components/teacher/my-payroll-profile.tsx",
-     "line": 210,
+     "line": 211,
      "kind": "attr",
      "where": "атрибут label"
     },
@@ -72780,6 +73063,12 @@
     {
      "file": "src/components/ui/modal-actions.tsx",
      "line": 49,
+     "kind": "string",
+     "where": "условие"
+    },
+    {
+     "file": "src/components/ui/modal.tsx",
+     "line": 113,
      "kind": "string",
      "where": "условие"
     },
@@ -73886,7 +74175,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 801,
+     "line": 808,
      "kind": "string",
      "where": "условие"
     }
@@ -74378,7 +74667,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 951,
+     "line": 958,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -74459,7 +74748,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1486,
+     "line": 1482,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -74988,7 +75277,7 @@
      "where": "возврат",
      "slots": [
       "unit.label",
-      "format(unit.min).replace(/\\s*сум$/, \"\")",
+      "format(unit.min).replace(moneyUnitTail(\"\\\\s*\"), \"\")",
       "format(unit.max)"
      ]
     }
@@ -75115,7 +75404,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 34,
+     "line": 29,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -75203,7 +75492,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1138,
+     "line": 1134,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -75212,7 +75501,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1139,
+     "line": 1135,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -75431,7 +75720,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 973,
+     "line": 980,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -75501,7 +75790,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 621,
+     "line": 617,
      "kind": "template",
      "where": "поле caption",
      "slots": [
@@ -75626,7 +75915,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1102,
+     "line": 1098,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -75648,7 +75937,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1408,
+     "line": 1404,
      "kind": "template",
      "where": "выражение",
      "slots": [
@@ -75856,7 +76145,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 60,
+     "line": 55,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -75893,6 +76182,28 @@
      "where": "условие",
      "slots": [
       "RETURNED_LABEL"
+     ]
+    }
+   ]
+  },
+  {
+   "ru": "{0} в {1}",
+   "kinds": [
+    "template"
+   ],
+   "section": "lib",
+   "where": [
+    "условие"
+   ],
+   "at": [
+    {
+     "file": "src/lib/substitutions.ts",
+     "line": 592,
+     "kind": "template",
+     "where": "условие",
+     "slots": [
+      "text.slice(0, space)",
+      "text.slice(space + 1)"
      ]
     }
    ]
@@ -76217,7 +76528,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 44,
+     "line": 39,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -76292,7 +76603,7 @@
     },
     {
      "file": "src/lib/one-off.ts",
-     "line": 499,
+     "line": 505,
      "kind": "template",
      "where": "поле value",
      "slots": [
@@ -76315,7 +76626,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 36,
+     "line": 31,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -76506,7 +76817,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 360,
+     "line": 345,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -76589,7 +76900,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1539,
+     "line": 1535,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -76662,7 +76973,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 785,
+     "line": 792,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -76683,7 +76994,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 765,
+     "line": 772,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -76705,7 +77016,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1675,
+     "line": 1671,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -76714,7 +77025,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1682,
+     "line": 1678,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -76780,7 +77091,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 131,
+     "line": 126,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -77128,7 +77439,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 131,
+     "line": 126,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -77171,7 +77482,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 361,
+     "line": 346,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -77202,7 +77513,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 362,
+     "line": 347,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -77234,7 +77545,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1531,
+     "line": 1527,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -77257,7 +77568,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 501,
+     "line": 507,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -77413,7 +77724,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1114,
+     "line": 1121,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -77457,7 +77768,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 497,
+     "line": 498,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -77466,7 +77777,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 529,
+     "line": 525,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -77726,7 +78037,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1307,
+     "line": 1303,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -77748,7 +78059,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1016,
+     "line": 1012,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -77771,7 +78082,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 988,
+     "line": 995,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -77800,29 +78111,6 @@
       "MINUS",
       "money(line.amount)",
       "formatDayMonthRu(line.lesson_date)"
-     ]
-    }
-   ]
-  },
-  {
-   "ru": "{0}{1}{2}сум",
-   "kinds": [
-    "template"
-   ],
-   "section": "lib",
-   "where": [
-    "возврат"
-   ],
-   "at": [
-    {
-     "file": "src/lib/money-format.ts",
-     "line": 15,
-     "kind": "template",
-     "where": "возврат",
-     "slots": [
-      "sign",
-      "groupDigits(String(Math.abs(amount)))",
-      "NBSP"
      ]
     }
    ]
@@ -78332,7 +78620,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 729,
+     "line": 725,
      "kind": "string",
      "where": "поле chip"
     },
@@ -78386,7 +78674,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1461,
+     "line": 1457,
      "kind": "string",
      "where": "условие"
     }
@@ -78672,7 +78960,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 621,
+     "line": 617,
      "kind": "string",
      "where": "поле amount"
     },
@@ -78696,13 +78984,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 23,
+     "line": 36,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 26,
+     "line": 45,
      "kind": "string",
      "where": "список"
     }
@@ -78738,7 +79026,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 7,
+     "line": 8,
      "kind": "string",
      "where": "список"
     }
@@ -78756,7 +79044,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 13,
+     "line": 26,
      "kind": "string",
      "where": "список"
     }
@@ -78774,7 +79062,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 19,
+     "line": 32,
      "kind": "string",
      "where": "список"
     }
@@ -78787,20 +79075,14 @@
    ],
    "section": "lib",
    "where": [
-    "поле август"
+    "список"
    ],
    "at": [
     {
-     "file": "src/lib/enrol-bar.ts",
-     "line": 16,
+     "file": "src/lib/ru-calendar.ts",
+     "line": 14,
      "kind": "string",
-     "where": "поле август"
-    },
-    {
-     "file": "src/lib/payments-income-v2.ts",
-     "line": 515,
-     "kind": "string",
-     "where": "поле август"
+     "where": "список"
     }
    ]
   },
@@ -78835,7 +79117,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 591,
+     "line": 598,
      "kind": "string",
      "where": "условие"
     }
@@ -78967,13 +79249,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 23,
+     "line": 36,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 26,
+     "line": 45,
      "kind": "string",
      "where": "список"
     }
@@ -79004,20 +79286,14 @@
    ],
    "section": "lib",
    "where": [
-    "поле апрель"
+    "список"
    ],
    "at": [
     {
-     "file": "src/lib/enrol-bar.ts",
-     "line": 15,
+     "file": "src/lib/ru-calendar.ts",
+     "line": 13,
      "kind": "string",
-     "where": "поле апрель"
-    },
-    {
-     "file": "src/lib/payments-income-v2.ts",
-     "line": 514,
-     "kind": "string",
-     "where": "поле апрель"
+     "where": "список"
     }
    ]
   },
@@ -79033,7 +79309,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 6,
+     "line": 7,
      "kind": "string",
      "where": "список"
     }
@@ -79051,7 +79327,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 12,
+     "line": 25,
      "kind": "string",
      "where": "список"
     }
@@ -79069,7 +79345,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 18,
+     "line": 31,
      "kind": "string",
      "where": "список"
     }
@@ -79205,7 +79481,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1096,
+     "line": 1092,
      "kind": "string",
      "where": "условие"
     },
@@ -79420,7 +79696,7 @@
    "at": [
     {
      "file": "src/lib/enrol-terms.ts",
-     "line": 70,
+     "line": 69,
      "kind": "string",
      "where": "возврат"
     },
@@ -79492,7 +79768,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 500,
+     "line": 506,
      "kind": "string",
      "where": "поле value"
     }
@@ -79726,7 +80002,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 737,
+     "line": 733,
      "kind": "string",
      "where": "константа INSIGHT_OLD_DEBT_TEXT"
     }
@@ -79972,7 +80248,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1263,
+     "line": 1259,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -79993,7 +80269,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1193,
+     "line": 1189,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -80164,7 +80440,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 24,
+     "line": 19,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -80207,17 +80483,17 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 528,
+     "line": 524,
      "kind": "template",
      "where": "возврат",
      "slots": [
-      "MONTH_PREPOSITIONAL[month[1].toLowerCase()]",
+      "monthPrepositional(month[1])",
       "month[2] ? ` ${month[2]}` : \"\""
      ]
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1673,
+     "line": 1669,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -80240,13 +80516,13 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 671,
+     "line": 667,
      "kind": "string",
      "where": "поле label"
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 729,
+     "line": 725,
      "kind": "string",
      "where": "поле notice"
     }
@@ -80582,7 +80858,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 710,
+     "line": 717,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -80665,7 +80941,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 501,
+     "line": 507,
      "kind": "string",
      "where": "поле label"
     }
@@ -80758,7 +81034,7 @@
    "at": [
     {
      "file": "src/lib/enrol-terms.ts",
-     "line": 71,
+     "line": 70,
      "kind": "string",
      "where": "условие"
     },
@@ -81025,7 +81301,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1674,
+     "line": 1670,
      "kind": "string",
      "where": "возврат"
     }
@@ -81451,7 +81727,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 987,
+     "line": 994,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -81460,7 +81736,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1075,
+     "line": 1082,
      "kind": "template",
      "where": "поле text",
      "slots": [
@@ -82226,7 +82502,7 @@
     },
     {
      "file": "src/lib/one-off.ts",
-     "line": 473,
+     "line": 479,
      "kind": "string",
      "where": "константа DECISION_PAY_LABEL"
     },
@@ -82250,7 +82526,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 577,
+     "line": 583,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -82283,7 +82559,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 591,
+     "line": 598,
      "kind": "string",
      "where": "условие"
     }
@@ -82319,7 +82595,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1360,
+     "line": 1356,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -82328,7 +82604,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1501,
+     "line": 1497,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -82688,7 +82964,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 730,
+     "line": 726,
      "kind": "string",
      "where": "поле chip"
     },
@@ -82752,7 +83028,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 813,
+     "line": 809,
      "kind": "string",
      "where": "поле refunded_eq_rows"
     }
@@ -82770,7 +83046,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 672,
+     "line": 668,
      "kind": "string",
      "where": "поле label"
     }
@@ -82831,6 +83107,24 @@
    ]
   },
   {
+   "ru": "воскресенье",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "список"
+   ],
+   "at": [
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 39,
+     "kind": "string",
+     "where": "список"
+    }
+   ]
+  },
+  {
    "ru": "Воскресенье",
    "kinds": [
     "string"
@@ -82878,7 +83172,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1460,
+     "line": 1456,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -82899,7 +83193,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1460,
+     "line": 1456,
      "kind": "string",
      "where": "условие"
     }
@@ -82978,7 +83272,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 856,
+     "line": 863,
      "kind": "template",
      "where": "список",
      "slots": [
@@ -83051,7 +83345,13 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 858,
+     "line": 854,
+     "kind": "string",
+     "where": "список"
+    },
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 42,
      "kind": "string",
      "where": "список"
     },
@@ -83194,7 +83494,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 616,
+     "line": 612,
      "kind": "string",
      "where": "поле caption"
     }
@@ -83298,7 +83598,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1133,
+     "line": 1129,
      "kind": "string",
      "where": "поле title"
     }
@@ -83328,7 +83628,13 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 858,
+     "line": 854,
+     "kind": "string",
+     "where": "список"
+    },
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 42,
      "kind": "string",
      "where": "список"
     },
@@ -83380,6 +83686,24 @@
      "line": 11,
      "kind": "string",
      "where": "поле short"
+    }
+   ]
+  },
+  {
+   "ru": "вторник",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "список"
+   ],
+   "at": [
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 39,
+     "kind": "string",
+     "where": "список"
     }
    ]
   },
@@ -83456,6 +83780,24 @@
    ]
   },
   {
+   "ru": "вчера",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "условие"
+   ],
+   "at": [
+    {
+     "file": "src/lib/payments-income-v2.ts",
+     "line": 521,
+     "kind": "string",
+     "where": "условие"
+    }
+   ]
+  },
+  {
    "ru": "Вчера оплат не было",
    "kinds": [
     "string"
@@ -83467,7 +83809,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 525,
+     "line": 521,
      "kind": "string",
      "where": "возврат"
     }
@@ -83714,7 +84056,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 833,
+     "line": 840,
      "kind": "string",
      "where": "возврат"
     }
@@ -84051,7 +84393,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1511,
+     "line": 1507,
      "kind": "string",
      "where": "поле label"
     }
@@ -84706,7 +85048,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1480,
+     "line": 1476,
      "kind": "string",
      "where": "поле label"
     },
@@ -85582,7 +85924,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 49,
+     "line": 44,
      "kind": "string",
      "where": "поле 2"
     }
@@ -85600,7 +85942,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 48,
+     "line": 43,
      "kind": "string",
      "where": "поле 2"
     }
@@ -85714,13 +86056,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 23,
+     "line": 36,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 26,
+     "line": 45,
      "kind": "string",
      "where": "список"
     }
@@ -85751,20 +86093,14 @@
    ],
    "section": "lib",
    "where": [
-    "поле декабрь"
+    "список"
    ],
    "at": [
     {
-     "file": "src/lib/enrol-bar.ts",
-     "line": 16,
+     "file": "src/lib/ru-calendar.ts",
+     "line": 14,
      "kind": "string",
-     "where": "поле декабрь"
-    },
-    {
-     "file": "src/lib/payments-income-v2.ts",
-     "line": 515,
-     "kind": "string",
-     "where": "поле декабрь"
+     "where": "список"
     }
    ]
   },
@@ -85780,7 +86116,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 7,
+     "line": 8,
      "kind": "string",
      "where": "список"
     }
@@ -85798,7 +86134,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 13,
+     "line": 26,
      "kind": "string",
      "where": "список"
     }
@@ -85816,7 +86152,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 19,
+     "line": 32,
      "kind": "string",
      "where": "список"
     }
@@ -86261,7 +86597,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 500,
+     "line": 506,
      "kind": "string",
      "where": "поле label"
     }
@@ -86680,7 +87016,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 339,
+     "line": 324,
      "kind": "string",
      "where": "возврат"
     }
@@ -86698,7 +87034,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 338,
+     "line": 323,
      "kind": "string",
      "where": "возврат"
     }
@@ -86716,7 +87052,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 341,
+     "line": 326,
      "kind": "string",
      "where": "возврат"
     }
@@ -86734,7 +87070,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 340,
+     "line": 325,
      "kind": "string",
      "where": "возврат"
     }
@@ -86879,7 +87215,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1129,
+     "line": 1125,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -87373,7 +87709,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1102,
+     "line": 1098,
      "kind": "string",
      "where": "условие"
     }
@@ -87398,13 +87734,13 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 616,
+     "line": 612,
      "kind": "string",
      "where": "поле amount"
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 616,
+     "line": 612,
      "kind": "string",
      "where": "поле amount"
     }
@@ -87459,7 +87795,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 475,
+     "line": 481,
      "kind": "string",
      "where": "константа DECISIONS_GROUP_TITLE"
     },
@@ -87633,7 +87969,7 @@
     },
     {
      "file": "src/lib/one-off.ts",
-     "line": 482,
+     "line": 488,
      "kind": "plural",
      "where": "число и слово"
     }
@@ -88007,6 +88343,24 @@
    ]
   },
   {
+   "ru": "Если урок был",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "вызов replace"
+   ],
+   "at": [
+    {
+     "file": "src/lib/group-archive.ts",
+     "line": 66,
+     "kind": "string",
+     "where": "вызов replace"
+    }
+   ]
+  },
+  {
    "ru": "Если урока не было — вернитесь и нажмите «Урока не было».",
    "kinds": [
     "string"
@@ -88252,7 +88606,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1008,
+     "line": 1015,
      "kind": "string",
      "where": "константа WAITING_MARK"
     }
@@ -88313,7 +88667,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 947,
+     "line": 954,
      "kind": "string",
      "where": "константа BADGE_LABEL"
     }
@@ -88349,7 +88703,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 700,
+     "line": 707,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -88452,7 +88806,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1692,
+     "line": 1688,
      "kind": "string",
      "where": "константа JOURNAL_QUIET_TEXT"
     }
@@ -88526,7 +88880,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 45,
+     "line": 40,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -88544,7 +88898,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 771,
+     "line": 767,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -88553,7 +88907,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1129,
+     "line": 1125,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -88562,7 +88916,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1424,
+     "line": 1420,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -88583,7 +88937,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 528,
+     "line": 534,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -88661,7 +89015,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 496,
+     "line": 502,
      "kind": "string",
      "where": "условие"
     }
@@ -88697,7 +89051,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 496,
+     "line": 502,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -88718,7 +89072,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 496,
+     "line": 502,
      "kind": "string",
      "where": "условие"
     }
@@ -88801,7 +89155,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1129,
+     "line": 1125,
      "kind": "string",
      "where": "условие"
     }
@@ -88841,7 +89195,7 @@
    "at": [
     {
      "file": "src/lib/enrol-terms.ts",
-     "line": 71,
+     "line": 70,
      "kind": "string",
      "where": "условие"
     },
@@ -88865,7 +89219,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 24,
+     "line": 19,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -88874,12 +89228,30 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1424,
+     "line": 1420,
      "kind": "template",
      "where": "условие",
      "slots": [
       "names[0]"
      ]
+    }
+   ]
+  },
+  {
+   "ru": "за период $1",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "вызов replace"
+   ],
+   "at": [
+    {
+     "file": "src/lib/payments-income-v2.ts",
+     "line": 1403,
+     "kind": "string",
+     "where": "вызов replace"
     }
    ]
   },
@@ -88895,7 +89267,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1425,
+     "line": 1421,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -89068,7 +89440,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 401,
+     "line": 402,
      "kind": "string",
      "where": "условие"
     }
@@ -89086,7 +89458,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 401,
+     "line": 402,
      "kind": "string",
      "where": "условие"
     }
@@ -89104,7 +89476,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 592,
+     "line": 588,
      "kind": "string",
      "where": "поле caption"
     }
@@ -89122,7 +89494,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 401,
+     "line": 402,
      "kind": "string",
      "where": "условие"
     }
@@ -89176,7 +89548,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 401,
+     "line": 402,
      "kind": "string",
      "where": "условие"
     }
@@ -89356,7 +89728,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 769,
+     "line": 765,
      "kind": "string",
      "where": "возврат"
     }
@@ -89708,13 +90080,13 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1072,
+     "line": 1079,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1108,
+     "line": 1115,
      "kind": "string",
      "where": "условие"
     }
@@ -89732,7 +90104,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 800,
+     "line": 807,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -89799,6 +90171,36 @@
      "line": 118,
      "kind": "string",
      "where": "условие"
+    }
+   ]
+  },
+  {
+   "ru": "Замена назначена: {0}",
+   "kinds": [
+    "template"
+   ],
+   "section": "lib",
+   "where": [
+    "выражение"
+   ],
+   "at": [
+    {
+     "file": "src/lib/substitutions.ts",
+     "line": 913,
+     "kind": "template",
+     "where": "выражение",
+     "slots": [
+      "result.teacherName ?? out.item.decision?.substitute?.name ?? \"\""
+     ]
+    },
+    {
+     "file": "src/lib/substitutions.ts",
+     "line": 994,
+     "kind": "template",
+     "where": "выражение",
+     "slots": [
+      "result.teacherName ?? \"\""
+     ]
     }
    ]
   },
@@ -89885,7 +90287,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 594,
+     "line": 601,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -89981,7 +90383,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1071,
+     "line": 1078,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -89990,7 +90392,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1072,
+     "line": 1079,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -89999,7 +90401,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1108,
+     "line": 1115,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -90050,7 +90452,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1071,
+     "line": 1078,
      "kind": "string",
      "where": "условие"
     }
@@ -90086,13 +90488,13 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1170,
+     "line": 1166,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1304,
+     "line": 1300,
      "kind": "string",
      "where": "условие"
     }
@@ -90110,7 +90512,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1304,
+     "line": 1300,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -90191,7 +90593,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1170,
+     "line": 1166,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -90308,7 +90710,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 755,
+     "line": 762,
      "kind": "string",
      "where": "константа SUBSTITUTE_NOTE_HINT"
     }
@@ -90448,7 +90850,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 799,
+     "line": 806,
      "kind": "string",
      "where": "возврат"
     }
@@ -90489,7 +90891,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 801,
+     "line": 808,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -90973,7 +91375,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 973,
+     "line": 980,
      "kind": "plural",
      "where": "число и слово"
     }
@@ -91162,7 +91564,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 913,
+     "line": 920,
      "kind": "string",
      "where": "возврат"
     }
@@ -91283,7 +91685,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 936,
+     "line": 943,
      "kind": "string",
      "where": "условие"
     }
@@ -91319,7 +91721,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 691,
+     "line": 698,
      "kind": "string",
      "where": "константа EMPTY_TEXT"
     }
@@ -91337,7 +91739,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1005,
+     "line": 1012,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -91358,7 +91760,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1000,
+     "line": 1007,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -91418,7 +91820,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 693,
+     "line": 700,
      "kind": "string",
      "where": "константа PAGE_HINT"
     }
@@ -91483,7 +91885,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 531,
+     "line": 537,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -91504,7 +91906,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 530,
+     "line": 536,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -91568,7 +91970,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 469,
+     "line": 475,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -91611,7 +92013,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 468,
+     "line": 474,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -91679,7 +92081,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 535,
+     "line": 541,
      "kind": "string",
      "where": "константа DECISION_UNDO_NO_SHEET_TEXT"
     }
@@ -91969,6 +92371,45 @@
    ]
   },
   {
+   "ru": "зарплаты {0}",
+   "kinds": [
+    "template"
+   ],
+   "section": "lib",
+   "where": [
+    "условие"
+   ],
+   "at": [
+    {
+     "file": "src/lib/one-off.ts",
+     "line": 435,
+     "kind": "template",
+     "where": "условие",
+     "slots": [
+      "genitive"
+     ]
+    }
+   ]
+  },
+  {
+   "ru": "зарплаты преподавателя",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "условие"
+   ],
+   "at": [
+    {
+     "file": "src/lib/one-off.ts",
+     "line": 435,
+     "kind": "string",
+     "where": "условие"
+    }
+   ]
+  },
+  {
    "ru": "засчитан",
    "kinds": [
     "string"
@@ -92193,13 +92634,13 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 53,
+     "line": 48,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 60,
+     "line": 55,
      "kind": "string",
      "where": "условие"
     },
@@ -92280,7 +92721,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 695,
+     "line": 702,
      "kind": "string",
      "where": "константа DECIDED_EMPTY_HINT"
     }
@@ -92640,7 +93081,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 594,
+     "line": 590,
      "kind": "template",
      "where": "поле caption",
      "slots": [
@@ -93004,7 +93445,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 457,
+     "line": 463,
      "kind": "string",
      "where": "константа SUM_CHANGES"
     }
@@ -93736,11 +94177,11 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 547,
+     "line": 553,
      "kind": "template",
      "where": "условие",
      "slots": [
-      "teacherPayPhrase(teacherName).replace(/^в зарплату/, \"зарплаты\")"
+      "teacherPayPhraseFrom(teacherName)"
      ]
     }
    ]
@@ -93758,7 +94199,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1195,
+     "line": 1191,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -93767,7 +94208,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1267,
+     "line": 1263,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -93864,13 +94305,13 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1175,
+     "line": 1171,
      "kind": "string",
      "where": "константа CORRECTED_CHIP"
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1195,
+     "line": 1191,
      "kind": "string",
      "where": "условие"
     }
@@ -93909,7 +94350,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1265,
+     "line": 1261,
      "kind": "template",
      "where": "константа head",
      "slots": [
@@ -94013,7 +94454,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1489,
+     "line": 1485,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -94084,7 +94525,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 700,
+     "line": 707,
      "kind": "string",
      "where": "условие"
     }
@@ -94120,7 +94561,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 761,
+     "line": 768,
      "kind": "string",
      "where": "константа MOVE_EXPLAIN_TEXT"
     }
@@ -94210,13 +94651,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 23,
+     "line": 36,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 26,
+     "line": 45,
      "kind": "string",
      "where": "список"
     }
@@ -94247,20 +94688,14 @@
    ],
    "section": "lib",
    "where": [
-    "поле июль"
+    "список"
    ],
    "at": [
     {
-     "file": "src/lib/enrol-bar.ts",
-     "line": 16,
+     "file": "src/lib/ru-calendar.ts",
+     "line": 14,
      "kind": "string",
-     "where": "поле июль"
-    },
-    {
-     "file": "src/lib/payments-income-v2.ts",
-     "line": 515,
-     "kind": "string",
-     "where": "поле июль"
+     "where": "список"
     }
    ]
   },
@@ -94276,7 +94711,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 7,
+     "line": 8,
      "kind": "string",
      "where": "список"
     }
@@ -94294,7 +94729,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 13,
+     "line": 26,
      "kind": "string",
      "where": "список"
     }
@@ -94312,7 +94747,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 19,
+     "line": 32,
      "kind": "string",
      "where": "список"
     }
@@ -94330,13 +94765,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 23,
+     "line": 36,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 26,
+     "line": 45,
      "kind": "string",
      "where": "список"
     }
@@ -94367,20 +94802,14 @@
    ],
    "section": "lib",
    "where": [
-    "поле июнь"
+    "список"
    ],
    "at": [
     {
-     "file": "src/lib/enrol-bar.ts",
-     "line": 15,
+     "file": "src/lib/ru-calendar.ts",
+     "line": 13,
      "kind": "string",
-     "where": "поле июнь"
-    },
-    {
-     "file": "src/lib/payments-income-v2.ts",
-     "line": 514,
-     "kind": "string",
-     "where": "поле июнь"
+     "where": "список"
     }
    ]
   },
@@ -94396,7 +94825,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 6,
+     "line": 7,
      "kind": "string",
      "where": "список"
     }
@@ -94414,7 +94843,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 12,
+     "line": 25,
      "kind": "string",
      "where": "список"
     }
@@ -94432,7 +94861,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 18,
+     "line": 31,
      "kind": "string",
      "where": "список"
     }
@@ -94707,7 +95136,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 753,
+     "line": 749,
      "kind": "string",
      "where": "константа JUMP_TEXT"
     }
@@ -94764,7 +95193,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 780,
+     "line": 787,
      "kind": "template",
      "where": "выражение",
      "slots": [
@@ -94835,6 +95264,12 @@
     {
      "file": "src/lib/weekly-lessons.ts",
      "line": 274,
+     "kind": "string",
+     "where": "условие"
+    },
+    {
+     "file": "src/lib/weekly-lessons.ts",
+     "line": 276,
      "kind": "string",
      "where": "условие"
     }
@@ -95020,7 +95455,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1510,
+     "line": 1506,
      "kind": "string",
      "where": "поле label"
     }
@@ -95038,7 +95473,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1509,
+     "line": 1505,
      "kind": "string",
      "where": "условие"
     }
@@ -95057,7 +95492,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1509,
+     "line": 1505,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -95460,7 +95895,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1481,
+     "line": 1477,
      "kind": "string",
      "where": "поле label"
     }
@@ -95643,20 +96078,14 @@
    ],
    "section": "lib",
    "where": [
-    "поле май"
+    "список"
    ],
    "at": [
     {
-     "file": "src/lib/enrol-bar.ts",
-     "line": 15,
+     "file": "src/lib/ru-calendar.ts",
+     "line": 13,
      "kind": "string",
-     "where": "поле май"
-    },
-    {
-     "file": "src/lib/payments-income-v2.ts",
-     "line": 514,
-     "kind": "string",
-     "where": "поле май"
+     "where": "список"
     }
    ]
   },
@@ -95672,13 +96101,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 6,
+     "line": 7,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 26,
+     "line": 45,
      "kind": "string",
      "where": "список"
     }
@@ -95696,7 +96125,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 12,
+     "line": 25,
      "kind": "string",
      "where": "список"
     }
@@ -95732,13 +96161,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 23,
+     "line": 36,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 26,
+     "line": 45,
      "kind": "string",
      "where": "список"
     }
@@ -95774,7 +96203,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 6,
+     "line": 7,
      "kind": "string",
      "where": "список"
     }
@@ -95792,7 +96221,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 12,
+     "line": 25,
      "kind": "string",
      "where": "список"
     }
@@ -95810,7 +96239,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 18,
+     "line": 31,
      "kind": "string",
      "where": "список"
     }
@@ -95823,20 +96252,14 @@
    ],
    "section": "lib",
    "where": [
-    "поле март"
+    "список"
    ],
    "at": [
     {
-     "file": "src/lib/enrol-bar.ts",
-     "line": 15,
+     "file": "src/lib/ru-calendar.ts",
+     "line": 13,
      "kind": "string",
-     "where": "поле март"
-    },
-    {
-     "file": "src/lib/payments-income-v2.ts",
-     "line": 514,
-     "kind": "string",
-     "where": "поле март"
+     "where": "список"
     }
    ]
   },
@@ -95888,13 +96311,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 18,
+     "line": 31,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 23,
+     "line": 36,
      "kind": "string",
      "where": "список"
     },
@@ -96135,7 +96558,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 525,
+     "line": 531,
      "kind": "string",
      "where": "константа DECISION_MONTH_CLOSED_TEXT"
     }
@@ -96409,7 +96832,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1019,
+     "line": 1015,
      "kind": "string",
      "where": "вызов write"
     }
@@ -96427,7 +96850,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1020,
+     "line": 1016,
      "kind": "string",
      "where": "вызов write"
     }
@@ -96445,7 +96868,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 738,
+     "line": 734,
      "kind": "string",
      "where": "константа INSIGHT_ADVANCE_TEXT"
     }
@@ -96592,7 +97015,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 502,
+     "line": 508,
      "kind": "template",
      "where": "поле value",
      "slots": [
@@ -96845,7 +97268,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 728,
+     "line": 724,
      "kind": "string",
      "where": "поле notice"
     }
@@ -96863,7 +97286,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 526,
+     "line": 522,
      "kind": "string",
      "where": "возврат"
     }
@@ -96918,13 +97341,13 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 669,
+     "line": 665,
      "kind": "string",
      "where": "поле label"
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 726,
+     "line": 722,
      "kind": "string",
      "where": "поле notice"
     }
@@ -96964,13 +97387,13 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 670,
+     "line": 666,
      "kind": "string",
      "where": "поле label"
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 727,
+     "line": 723,
      "kind": "string",
      "where": "поле notice"
     }
@@ -97199,7 +97622,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 738,
+     "line": 745,
      "kind": "string",
      "where": "поле title"
     }
@@ -97274,7 +97697,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 738,
+     "line": 745,
      "kind": "string",
      "where": "поле late"
     }
@@ -97554,7 +97977,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 154,
+     "line": 149,
      "kind": "template",
      "where": "поле caption",
      "slots": [
@@ -97563,7 +97986,7 @@
     },
     {
      "file": "src/lib/enrol-terms.ts",
-     "line": 98,
+     "line": 97,
      "kind": "template",
      "where": "выражение",
      "slots": [
@@ -97905,7 +98328,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 474,
+     "line": 480,
      "kind": "string",
      "where": "константа DECISION_SKIP_LABEL"
     }
@@ -97959,7 +98382,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 577,
+     "line": 583,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -97998,7 +98421,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 501,
+     "line": 507,
      "kind": "string",
      "where": "условие"
     }
@@ -98747,7 +99170,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 833,
+     "line": 829,
      "kind": "string",
      "where": "условие"
     }
@@ -98765,7 +99188,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 833,
+     "line": 829,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -99111,7 +99534,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 696,
+     "line": 703,
      "kind": "string",
      "where": "константа LOAD_ERROR_TEXT"
     }
@@ -99273,7 +99696,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1694,
+     "line": 1690,
      "kind": "string",
      "where": "константа LOAD_ERROR_FALLBACK"
     }
@@ -99309,7 +99732,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 555,
+     "line": 561,
      "kind": "string",
      "where": "константа DECISIONS_LOAD_ERROR_TEXT"
     }
@@ -100246,7 +100669,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1711,
+     "line": 1707,
      "kind": "string",
      "where": "условие"
     }
@@ -100440,7 +100863,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 974,
+     "line": 970,
      "kind": "string",
      "where": "условие"
     }
@@ -100923,7 +101346,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1695,
+     "line": 1691,
      "kind": "string",
      "where": "константа NO_ACCESS_TEXT"
     }
@@ -101278,7 +101701,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 621,
+     "line": 617,
      "kind": "string",
      "where": "поле caption"
     }
@@ -101350,7 +101773,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 616,
+     "line": 612,
      "kind": "string",
      "where": "поле caption"
     }
@@ -101477,7 +101900,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 832,
+     "line": 839,
      "kind": "string",
      "where": "возврат"
     }
@@ -101683,13 +102106,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 23,
+     "line": 36,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 26,
+     "line": 45,
      "kind": "string",
      "where": "список"
     }
@@ -101720,20 +102143,14 @@
    ],
    "section": "lib",
    "where": [
-    "поле ноябрь"
+    "список"
    ],
    "at": [
     {
-     "file": "src/lib/enrol-bar.ts",
-     "line": 16,
+     "file": "src/lib/ru-calendar.ts",
+     "line": 14,
      "kind": "string",
-     "where": "поле ноябрь"
-    },
-    {
-     "file": "src/lib/payments-income-v2.ts",
-     "line": 515,
-     "kind": "string",
-     "where": "поле ноябрь"
+     "where": "список"
     }
    ]
   },
@@ -101749,7 +102166,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 7,
+     "line": 8,
      "kind": "string",
      "where": "список"
     }
@@ -101767,7 +102184,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 13,
+     "line": 26,
      "kind": "string",
      "where": "список"
     }
@@ -101785,7 +102202,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 19,
+     "line": 32,
      "kind": "string",
      "where": "список"
     }
@@ -102129,7 +102546,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 831,
+     "line": 838,
      "kind": "string",
      "where": "возврат"
     }
@@ -102147,13 +102564,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 23,
+     "line": 36,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 26,
+     "line": 45,
      "kind": "string",
      "where": "список"
     }
@@ -102184,20 +102601,14 @@
    ],
    "section": "lib",
    "where": [
-    "поле октябрь"
+    "список"
    ],
    "at": [
     {
-     "file": "src/lib/enrol-bar.ts",
-     "line": 16,
+     "file": "src/lib/ru-calendar.ts",
+     "line": 14,
      "kind": "string",
-     "where": "поле октябрь"
-    },
-    {
-     "file": "src/lib/payments-income-v2.ts",
-     "line": 515,
-     "kind": "string",
-     "where": "поле октябрь"
+     "where": "список"
     }
    ]
   },
@@ -102213,7 +102624,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 7,
+     "line": 8,
      "kind": "string",
      "where": "список"
     }
@@ -102231,7 +102642,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 13,
+     "line": 26,
      "kind": "string",
      "where": "список"
     }
@@ -102249,7 +102660,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 19,
+     "line": 32,
      "kind": "string",
      "where": "список"
     }
@@ -102267,7 +102678,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 775,
+     "line": 782,
      "kind": "string",
      "where": "условие"
     }
@@ -102339,7 +102750,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 775,
+     "line": 782,
      "kind": "string",
      "where": "условие"
     }
@@ -102496,13 +102907,13 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 550,
+     "line": 546,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 895,
+     "line": 891,
      "kind": "string",
      "where": "условие"
     }
@@ -102520,7 +102931,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 573,
+     "line": 569,
      "kind": "string",
      "where": "поле text"
     }
@@ -102538,7 +102949,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 776,
+     "line": 772,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -102578,7 +102989,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1494,
+     "line": 1490,
      "kind": "string",
      "where": "условие"
     },
@@ -102602,7 +103013,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1167,
+     "line": 1163,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -102645,7 +103056,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1494,
+     "line": 1490,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -102838,7 +103249,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1486,
+     "line": 1482,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -102914,7 +103325,7 @@
    "at": [
     {
      "file": "src/lib/enrol-terms.ts",
-     "line": 62,
+     "line": 61,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -102956,13 +103367,13 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 550,
+     "line": 546,
      "kind": "plural",
      "where": "число и слово"
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 778,
+     "line": 774,
      "kind": "plural",
      "where": "число и слово"
     }
@@ -102980,7 +103391,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 621,
+     "line": 617,
      "kind": "plural",
      "where": "число и слово"
     }
@@ -104655,7 +105066,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 741,
+     "line": 748,
      "kind": "string",
      "where": "поле title"
     }
@@ -105267,13 +105678,13 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1169,
+     "line": 1165,
      "kind": "string",
      "where": "возврат"
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1277,
+     "line": 1273,
      "kind": "string",
      "where": "условие"
     }
@@ -105291,7 +105702,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1207,
+     "line": 1203,
      "kind": "string",
      "where": "условие"
     }
@@ -105309,7 +105720,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1277,
+     "line": 1273,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -105330,7 +105741,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1207,
+     "line": 1203,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -105351,7 +105762,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1165,
+     "line": 1172,
      "kind": "string",
      "where": "константа STUDENT_NOTICE_FOOTNOTE"
     }
@@ -105459,7 +105870,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1749,
+     "line": 1745,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -105526,7 +105937,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 502,
+     "line": 508,
      "kind": "string",
      "where": "поле label"
     },
@@ -105587,13 +105998,13 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 543,
+     "line": 549,
      "kind": "string",
      "where": "константа UNDO_DECISION_LABEL"
     },
     {
      "file": "src/lib/one-off.ts",
-     "line": 544,
+     "line": 550,
      "kind": "string",
      "where": "константа UNDO_DECISION_BUTTON"
     }
@@ -105611,7 +106022,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 547,
+     "line": 553,
      "kind": "string",
      "where": "условие"
     }
@@ -105636,7 +106047,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 740,
+     "line": 747,
      "kind": "string",
      "where": "поле title"
     }
@@ -107274,7 +107685,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 731,
+     "line": 727,
      "kind": "string",
      "where": "поле chip"
     }
@@ -107292,7 +107703,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 673,
+     "line": 669,
      "kind": "string",
      "where": "поле label"
     }
@@ -107328,13 +107739,13 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 53,
+     "line": 48,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 60,
+     "line": 55,
      "kind": "string",
      "where": "условие"
     },
@@ -107693,7 +108104,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 739,
+     "line": 746,
      "kind": "string",
      "where": "поле title"
     }
@@ -108299,7 +108710,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 728,
+     "line": 724,
      "kind": "string",
      "where": "поле chip"
     }
@@ -108446,7 +108857,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 152,
+     "line": 147,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -108522,7 +108933,13 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 858,
+     "line": 854,
+     "kind": "string",
+     "where": "список"
+    },
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 42,
      "kind": "string",
      "where": "список"
     },
@@ -108589,7 +109006,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 131,
+     "line": 126,
      "kind": "string",
      "where": "условие"
     }
@@ -108796,7 +109213,7 @@
    "at": [
     {
      "file": "src/lib/enrol-terms.ts",
-     "line": 61,
+     "line": 60,
      "kind": "string",
      "where": "условие"
     }
@@ -108814,7 +109231,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1680,
+     "line": 1676,
      "kind": "string",
      "where": "возврат"
     }
@@ -109365,7 +109782,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 778,
+     "line": 774,
      "kind": "string",
      "where": "условие"
     }
@@ -109383,7 +109800,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 778,
+     "line": 774,
      "kind": "string",
      "where": "условие"
     }
@@ -109401,7 +109818,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1715,
+     "line": 1711,
      "kind": "string",
      "where": "константа DEBTORS_GROUP_NOTE"
     }
@@ -109476,7 +109893,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 975,
+     "line": 982,
      "kind": "string",
      "where": "константа EXPIRING_SHOW"
     }
@@ -109494,7 +109911,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 786,
+     "line": 782,
      "kind": "string",
      "where": "поле clearLabel"
     }
@@ -109512,7 +109929,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 976,
+     "line": 983,
      "kind": "string",
      "where": "константа EXPIRING_SHOW_ALL"
     }
@@ -109530,7 +109947,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 788,
+     "line": 784,
      "kind": "string",
      "where": "поле clearLabel"
     }
@@ -109548,7 +109965,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 787,
+     "line": 783,
      "kind": "string",
      "where": "поле clearLabel"
     }
@@ -109566,7 +109983,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1553,
+     "line": 1549,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -109651,6 +110068,24 @@
      "line": 727,
      "kind": "string",
      "where": "условие"
+    }
+   ]
+  },
+  {
+   "ru": "понедельник",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "список"
+   ],
+   "at": [
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 39,
+     "kind": "string",
+     "where": "список"
     }
    ]
   },
@@ -110424,7 +110859,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 812,
+     "line": 808,
      "kind": "string",
      "where": "поле received_eq_strip"
     }
@@ -110442,7 +110877,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 816,
+     "line": 812,
      "kind": "string",
      "where": "поле received_eq_journal"
     }
@@ -110460,7 +110895,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 815,
+     "line": 811,
      "kind": "string",
      "where": "поле received_eq_series"
     }
@@ -110478,7 +110913,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 814,
+     "line": 810,
      "kind": "string",
      "where": "поле received_eq_methods"
     }
@@ -110653,7 +111088,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 804,
+     "line": 811,
      "kind": "string",
      "where": "константа SUGGESTED_CHIP"
     }
@@ -110782,7 +111217,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1303,
+     "line": 1299,
      "kind": "string",
      "where": "условие"
     }
@@ -111098,7 +111533,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 939,
+     "line": 946,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -111253,7 +111688,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 987,
+     "line": 994,
      "kind": "string",
      "where": "условие"
     }
@@ -111403,7 +111838,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 520,
+     "line": 526,
      "kind": "template",
      "where": "список",
      "slots": [
@@ -111467,7 +111902,7 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 846,
+     "line": 853,
      "kind": "string",
      "where": "условие"
     }
@@ -112130,7 +112565,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 758,
+     "line": 765,
      "kind": "string",
      "where": "константа REJECT_REASON_LABEL"
     }
@@ -112148,7 +112583,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 759,
+     "line": 766,
      "kind": "string",
      "where": "константа CANCEL_REASON_LABEL"
     }
@@ -112166,7 +112601,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 760,
+     "line": 767,
      "kind": "string",
      "where": "константа MOVE_REASON_LABEL"
     }
@@ -112185,7 +112620,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1197,
+     "line": 1193,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -112194,7 +112629,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1209,
+     "line": 1205,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -112203,7 +112638,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1268,
+     "line": 1264,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -112212,7 +112647,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1279,
+     "line": 1275,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -112221,7 +112656,7 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1304,
+     "line": 1300,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -112509,7 +112944,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 499,
+     "line": 505,
      "kind": "string",
      "where": "поле label"
     }
@@ -113153,7 +113588,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 452,
+     "line": 458,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -113411,6 +113846,24 @@
    ]
   },
   {
+   "ru": "прошлая неделя",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "условие"
+   ],
+   "at": [
+    {
+     "file": "src/lib/payments-income-v2.ts",
+     "line": 522,
+     "kind": "string",
+     "where": "условие"
+    }
+   ]
+  },
+  {
    "ru": "Прошлые месяцы",
    "kinds": [
     "string"
@@ -113622,7 +114075,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 706,
+     "line": 702,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -113655,7 +114108,13 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 858,
+     "line": 854,
+     "kind": "string",
+     "where": "список"
+    },
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 42,
      "kind": "string",
      "where": "список"
     },
@@ -113707,6 +114166,24 @@
      "line": 14,
      "kind": "string",
      "where": "поле short"
+    }
+   ]
+  },
+  {
+   "ru": "пятница",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "список"
+   ],
+   "at": [
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 39,
+     "kind": "string",
+     "where": "список"
     }
    ]
   },
@@ -114200,7 +114677,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 482,
+     "line": 488,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -114276,7 +114753,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 550,
+     "line": 556,
      "kind": "string",
      "where": "константа UNDO_DECISION_TOAST"
     }
@@ -114294,7 +114771,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 472,
+     "line": 478,
      "kind": "string",
      "where": "константа MONEY_RIGHT_TEXT"
     }
@@ -114384,7 +114861,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 476,
+     "line": 482,
      "kind": "string",
      "where": "константа DECISIONS_GROUP_HINT"
     }
@@ -114441,7 +114918,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 914,
+     "line": 921,
      "kind": "string",
      "where": "возврат"
     }
@@ -114540,7 +115017,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 927,
+     "line": 934,
      "kind": "template",
      "where": "поле text",
      "slots": [
@@ -114964,7 +115441,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 730,
+     "line": 726,
      "kind": "string",
      "where": "поле notice"
     }
@@ -115040,7 +115517,7 @@
    "at": [
     {
      "file": "src/lib/enrol-terms.ts",
-     "line": 62,
+     "line": 61,
      "kind": "string",
      "where": "условие"
     }
@@ -115058,7 +115535,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 731,
+     "line": 727,
      "kind": "string",
      "where": "поле notice"
     }
@@ -115252,7 +115729,13 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 858,
+     "line": 854,
+     "kind": "string",
+     "where": "список"
+    },
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 42,
      "kind": "string",
      "where": "список"
     },
@@ -115391,7 +115874,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 756,
+     "line": 763,
      "kind": "string",
      "where": "константа NO_FREE_TEACHERS_TEXT"
     }
@@ -115445,7 +115928,7 @@
    "at": [
     {
      "file": "src/lib/enrol-terms.ts",
-     "line": 61,
+     "line": 60,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -115736,13 +116219,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 23,
+     "line": 36,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 26,
+     "line": 45,
      "kind": "string",
      "where": "список"
     }
@@ -115773,20 +116256,14 @@
    ],
    "section": "lib",
    "where": [
-    "поле сентябрь"
+    "список"
    ],
    "at": [
     {
-     "file": "src/lib/enrol-bar.ts",
-     "line": 16,
+     "file": "src/lib/ru-calendar.ts",
+     "line": 14,
      "kind": "string",
-     "where": "поле сентябрь"
-    },
-    {
-     "file": "src/lib/payments-income-v2.ts",
-     "line": 515,
-     "kind": "string",
-     "where": "поле сентябрь"
+     "where": "список"
     }
    ]
   },
@@ -115802,7 +116279,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 7,
+     "line": 8,
      "kind": "string",
      "where": "список"
     }
@@ -115820,7 +116297,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 13,
+     "line": 26,
      "kind": "string",
      "where": "список"
     }
@@ -115838,7 +116315,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 19,
+     "line": 32,
      "kind": "string",
      "where": "список"
     }
@@ -116091,7 +116568,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1143,
+     "line": 1139,
      "kind": "string",
      "where": "константа COLLECTION_COST_HINT"
     }
@@ -116127,7 +116604,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 956,
+     "line": 963,
      "kind": "string",
      "where": "константа EXPIRING_LABEL"
     }
@@ -116435,7 +116912,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1705,
+     "line": 1701,
      "kind": "string",
      "where": "константа EXPORT_TOO_LONG_TEXT"
     }
@@ -117317,13 +117794,13 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 974,
+     "line": 970,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1054,
+     "line": 1050,
      "kind": "string",
      "where": "условие"
     },
@@ -117396,7 +117873,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1264,
+     "line": 1260,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -117417,7 +117894,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 772,
+     "line": 768,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -117510,7 +117987,13 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 858,
+     "line": 854,
+     "kind": "string",
+     "where": "список"
+    },
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 42,
      "kind": "string",
      "where": "список"
     },
@@ -117577,7 +118060,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 537,
+     "line": 533,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -117598,7 +118081,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 536,
+     "line": 532,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -117622,6 +118105,24 @@
      "line": 132,
      "kind": "string",
      "where": "константа PAY_FROM_NOTHING_NOW"
+    }
+   ]
+  },
+  {
+   "ru": "среда",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "список"
+   ],
+   "at": [
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 39,
+     "kind": "string",
+     "where": "список"
     }
    ]
   },
@@ -118246,7 +118747,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 508,
+     "line": 514,
      "kind": "string",
      "where": "поле RATE_MISSING"
     }
@@ -118442,7 +118943,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 726,
+     "line": 722,
      "kind": "string",
      "where": "поле chip"
     }
@@ -118478,7 +118979,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1458,
+     "line": 1454,
      "kind": "string",
      "where": "условие"
     }
@@ -118496,7 +118997,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1458,
+     "line": 1454,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -118553,7 +119054,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1146,
+     "line": 1142,
      "kind": "template",
      "where": "константа COLLECTION_COST_LINE",
      "slots": [
@@ -118575,7 +119076,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 817,
+     "line": 813,
      "kind": "string",
      "where": "поле collection_total_eq_groups"
     }
@@ -118831,6 +119332,24 @@
    ]
   },
   {
+   "ru": "суббота",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "список"
+   ],
+   "at": [
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 39,
+     "kind": "string",
+     "where": "список"
+    }
+   ]
+  },
+  {
    "ru": "Суббота",
    "kinds": [
     "string"
@@ -118845,6 +119364,24 @@
      "line": 15,
      "kind": "string",
      "where": "поле name"
+    }
+   ]
+  },
+  {
+   "ru": "сум",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "константа MONEY_UNIT"
+   ],
+   "at": [
+    {
+     "file": "src/lib/money-format.ts",
+     "line": 8,
+     "kind": "string",
+     "where": "константа MONEY_UNIT"
     }
    ]
   },
@@ -119005,7 +119542,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 833,
+     "line": 829,
      "kind": "string",
      "where": "условие"
     }
@@ -119257,7 +119794,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 727,
+     "line": 723,
      "kind": "string",
      "where": "поле chip"
     }
@@ -119275,7 +119812,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1459,
+     "line": 1455,
      "kind": "string",
      "where": "условие"
     }
@@ -119293,7 +119830,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1459,
+     "line": 1455,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -119604,7 +120141,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 49,
+     "line": 44,
      "kind": "string",
      "where": "поле 3"
     }
@@ -119622,7 +120159,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 48,
+     "line": 43,
      "kind": "string",
      "where": "поле 3"
     }
@@ -119792,7 +120329,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 849,
+     "line": 856,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -120005,7 +120542,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 852,
+     "line": 859,
      "kind": "template",
      "where": "вызов push",
      "slots": [
@@ -120284,7 +120821,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 509,
+     "line": 515,
      "kind": "string",
      "where": "поле NO_STUDENTS"
     }
@@ -121180,13 +121717,13 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 829,
+     "line": 836,
      "kind": "string",
      "where": "возврат"
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 830,
+     "line": 837,
      "kind": "string",
      "where": "возврат"
     }
@@ -121457,6 +121994,7 @@
    "section": "lib",
    "where": [
     "поле error",
+    "условие",
     "возврат"
    ],
    "at": [
@@ -121465,6 +122003,12 @@
      "line": 540,
      "kind": "string",
      "where": "поле error"
+    },
+    {
+     "file": "src/lib/payment-plan.ts",
+     "line": 155,
+     "kind": "string",
+     "where": "условие"
     },
     {
      "file": "src/lib/payments-ledger.ts",
@@ -122108,7 +122652,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 563,
+     "line": 569,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -122365,11 +122909,11 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 570,
+     "line": 576,
      "kind": "template",
      "where": "константа head",
      "slots": [
-      "teacherPayPhrase(teacherName).replace(/^в зарплату/, \"зарплаты\")"
+      "teacherPayPhraseFrom(teacherName)"
      ]
     }
    ]
@@ -122458,7 +123002,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 563,
+     "line": 569,
      "kind": "template",
      "where": "условие",
      "slots": [
@@ -122623,7 +123167,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 775,
+     "line": 782,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -122645,7 +123189,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 773,
+     "line": 780,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -122827,25 +123371,25 @@
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 909,
+     "line": 916,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1031,
+     "line": 1038,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1081,
+     "line": 1088,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 1113,
+     "line": 1120,
      "kind": "string",
      "where": "условие"
     }
@@ -123086,7 +123630,7 @@
    "at": [
     {
      "file": "src/lib/one-off.ts",
-     "line": 549,
+     "line": 555,
      "kind": "string",
      "where": "константа UNDO_DECISION_NOTE"
     }
@@ -123269,7 +123813,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 940,
+     "line": 947,
      "kind": "string",
      "where": "условие"
     }
@@ -123416,6 +123960,12 @@
     {
      "file": "src/lib/substitutions.ts",
      "line": 149,
+     "kind": "string",
+     "where": "условие"
+    },
+    {
+     "file": "src/lib/substitutions.ts",
+     "line": 207,
      "kind": "string",
      "where": "условие"
     },
@@ -123650,7 +124200,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 33,
+     "line": 28,
      "kind": "plural",
      "where": "число и слово"
     },
@@ -124225,13 +124775,13 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1480,
+     "line": 1476,
      "kind": "string",
      "where": "поле label"
     },
     {
      "file": "src/lib/substitutions.ts",
-     "line": 659,
+     "line": 666,
      "kind": "string",
      "where": "условие"
     }
@@ -124727,13 +125277,13 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 607,
+     "line": 603,
      "kind": "plural",
      "where": "число и слово"
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1102,
+     "line": 1098,
      "kind": "plural",
      "where": "число и слово"
     },
@@ -125117,7 +125667,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 757,
+     "line": 764,
      "kind": "string",
      "where": "константа CANCEL_CONSEQUENCES"
     }
@@ -125160,7 +125710,7 @@
    "at": [
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 1148,
+     "line": 1144,
      "kind": "string",
      "where": "константа COLLECTION_DEBTORS_TOTAL_TITLE"
     }
@@ -125496,13 +126046,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 23,
+     "line": 36,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 26,
+     "line": 45,
      "kind": "string",
      "where": "список"
     }
@@ -125533,20 +126083,14 @@
    ],
    "section": "lib",
    "where": [
-    "поле февраль"
+    "список"
    ],
    "at": [
     {
-     "file": "src/lib/enrol-bar.ts",
-     "line": 15,
+     "file": "src/lib/ru-calendar.ts",
+     "line": 13,
      "kind": "string",
-     "where": "поле февраль"
-    },
-    {
-     "file": "src/lib/payments-income-v2.ts",
-     "line": 514,
-     "kind": "string",
-     "where": "поле февраль"
+     "where": "список"
     }
    ]
   },
@@ -125562,7 +126106,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 6,
+     "line": 7,
      "kind": "string",
      "where": "список"
     }
@@ -125580,7 +126124,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 12,
+     "line": 25,
      "kind": "string",
      "where": "список"
     }
@@ -125598,7 +126142,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 18,
+     "line": 31,
      "kind": "string",
      "where": "список"
     }
@@ -126342,14 +126886,27 @@
    ],
    "section": "lib",
    "where": [
+    "условие",
     "константа PRICE_LABEL_LESSONS"
    ],
    "at": [
+    {
+     "file": "src/lib/group-payments.ts",
+     "line": 138,
+     "kind": "string",
+     "where": "условие"
+    },
     {
      "file": "src/lib/group-price.ts",
      "line": 270,
      "kind": "string",
      "where": "константа PRICE_LABEL_LESSONS"
+    },
+    {
+     "file": "src/lib/payroll-help.ts",
+     "line": 57,
+     "kind": "string",
+     "where": "условие"
     }
    ]
   },
@@ -126663,6 +127220,24 @@
    ]
   },
   {
+   "ru": "четверг",
+   "kinds": [
+    "string"
+   ],
+   "section": "lib",
+   "where": [
+    "список"
+   ],
+   "at": [
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 39,
+     "kind": "string",
+     "where": "список"
+    }
+   ]
+  },
+  {
    "ru": "Четверг",
    "kinds": [
     "string"
@@ -126710,7 +127285,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 49,
+     "line": 44,
      "kind": "string",
      "where": "поле 4"
     }
@@ -126728,7 +127303,7 @@
    "at": [
     {
      "file": "src/lib/enrol-bar.ts",
-     "line": 48,
+     "line": 43,
      "kind": "string",
      "where": "поле 4"
     }
@@ -126861,7 +127436,13 @@
     },
     {
      "file": "src/lib/payments-income-v2.ts",
-     "line": 858,
+     "line": 854,
+     "kind": "string",
+     "where": "список"
+    },
+    {
+     "file": "src/lib/ru-calendar.ts",
+     "line": 42,
      "kind": "string",
      "where": "список"
     },
@@ -127194,7 +127775,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 777,
+     "line": 784,
      "kind": "template",
      "where": "выражение",
      "slots": [
@@ -127215,7 +127796,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 778,
+     "line": 785,
      "kind": "template",
      "where": "выражение",
      "slots": [
@@ -127280,7 +127861,7 @@
    "at": [
     {
      "file": "src/lib/substitutions.ts",
-     "line": 781,
+     "line": 788,
      "kind": "template",
      "where": "выражение",
      "slots": [
@@ -128144,13 +128725,13 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 23,
+     "line": 36,
      "kind": "string",
      "where": "список"
     },
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 26,
+     "line": 45,
      "kind": "string",
      "where": "список"
     }
@@ -128181,20 +128762,14 @@
    ],
    "section": "lib",
    "where": [
-    "поле январь"
+    "список"
    ],
    "at": [
     {
-     "file": "src/lib/enrol-bar.ts",
-     "line": 15,
+     "file": "src/lib/ru-calendar.ts",
+     "line": 13,
      "kind": "string",
-     "where": "поле январь"
-    },
-    {
-     "file": "src/lib/payments-income-v2.ts",
-     "line": 514,
-     "kind": "string",
-     "where": "поле январь"
+     "where": "список"
     }
    ]
   },
@@ -128210,7 +128785,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 6,
+     "line": 7,
      "kind": "string",
      "where": "список"
     }
@@ -128228,7 +128803,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 12,
+     "line": 25,
      "kind": "string",
      "where": "список"
     }
@@ -128246,7 +128821,7 @@
    "at": [
     {
      "file": "src/lib/ru-calendar.ts",
-     "line": 18,
+     "line": 31,
      "kind": "string",
      "where": "список"
     }

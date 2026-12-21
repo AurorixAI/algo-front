@@ -7,7 +7,7 @@
  */
 import { formatUtcNaiveAsBusinessDateTime } from "./business-time";
 import { MONTHS_GENITIVE, MONTHS_NOMINATIVE } from "./ru-calendar";
-import { formatMoneyInput } from "./money-format";
+import { formatMoneyInput, moneyUnitTail } from "./money-format";
 import {
   formatDateRu,
   formatMoney,
@@ -611,7 +611,7 @@ const MINUS = "−";
 export function effectText(row: Pick<StatementRow, "debit" | "credit" | "outflow">): string {
   const effect = sum(row.credit) - sum(row.debit) - sum(row.outflow);
   if (effect === 0) return "0";
-  const digits = formatMoney(Math.abs(effect)).replace(/ сум$/, "");
+  const digits = formatMoney(Math.abs(effect)).replace(moneyUnitTail(" "), "");
   return `${effect > 0 ? "+" : MINUS}${digits}`;
 }
 
@@ -1024,7 +1024,7 @@ function partWords(daysText: string): string {
 }
 
 function digitsOf(value: number): string {
-  return formatMoney(value).replace(/ сум$/, "");
+  return formatMoney(value).replace(moneyUnitTail(" "), "");
 }
 
 /** TRANSFER-PRORATION Э4: a cut period by lessons has no `days_text` (the server explains it in the row's `sub`); without that `sub` the lessons are still said: «9 уроков из 13» (the numbers of the segment). */
