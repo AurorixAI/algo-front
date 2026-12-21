@@ -41,3 +41,12 @@ test("Uzbek build: «15-dekabr, dushanba», «2026-yil 15-dekabr», numbers as i
   assert.equal(cal.dayMonthLabel(5, 12), "5-dekabr");
   assert.equal(cal.withYearLabel("5-dekabr", 2026), "2026-yil 5-dekabr");
 });
+
+test("a name is declined in the Russian build and left whole in the Uzbek one", () => {
+  const ru = load("ru");
+  const caseOf = () => require(path.join(root, "src/lib/name-case.ts"));
+  assert.equal(caseOf().genitiveShortName("Иванов А."), "Иванова А.");
+  load("uz");
+  assert.equal(caseOf().genitiveShortName("Иванов А."), null);
+  assert.ok(ru);
+});

@@ -675,8 +675,7 @@ function OwnerSettingsContent() {
 
   // Forms
   const [orgForm, setOrgForm] = useState({ name: "", city: "", phone: "" });
-  // UZ P1: the language of the centre for new staff and students (`organizations.settings.default_language`); sent only with the language choice on.
-  const [orgLanguage, setOrgLanguage] = useState<string>("ru");
+  const [orgLanguage, setOrgLanguage] = useState<string>("ru");   // UZ P1: the centre's language for new people (settings.default_language), sent only with the choice on
   const [profileForm, setProfileForm] = useState({ first_name: "", last_name: "", language: "ru" });
   const [passwordForm, setPasswordForm] = useState({ old_password: "", new_password: "", confirm: "" });
 
