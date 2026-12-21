@@ -223,6 +223,8 @@ export function suggestedLine(item: Pick<SubstitutionItem, "suggestedTeacher">):
 
 // ── status lines ───────────────────────────────────────────────────────────────────────────────
 
+/** The screen's own words for a closing with no code and no text of the server. */
+const CLOSED_FALLBACK_TEXT = "Запрос закрыт";
 export const CLOSED_REASON_TEXT: Record<ClosedReasonCode, string> = {
   LESSON_STARTED: "Урок начат — запрос закрыт",
   LESSON_CANCELLED: "Урок отменён",
@@ -244,7 +246,7 @@ export function closedReasonText(item: Pick<SubstitutionItem, "decision">): stri
   const code = String(decision?.closedReason ?? "");
   const own = (decision?.closedReasonText ?? "").trim();
   if (own) return own;
-  return CLOSED_REASON_TEXT[code as ClosedReasonCode] ?? "Запрос закрыт";
+  return CLOSED_REASON_TEXT[code as ClosedReasonCode] ?? CLOSED_FALLBACK_TEXT;
 }
 
 // ── refusals ─────────────────────────────────────────────────────────────────────────────────────
@@ -261,9 +263,10 @@ export function alreadyDecided(error: unknown): { item: SubstitutionItem | null;
 export function alreadyDecidedText(item: SubstitutionItem | null | undefined): string {
   if (item?.status === "withdrawn") return "Учитель отозвал запрос";
   if (item?.status === "closed") {
-    // the text of the server already says «Запрос закрыт …» (or names a person: no lower case, no second prefix)
+    // the text of the server for GROUP_TEACHER_CHANGED names a person: no lower case, no second prefix; the screen's own bare «Запрос закрыт» gets no second one either
+    // (UZ P0: the start of the server's sentence no longer decides - the code does)
     const own = closedReasonText(item);
-    return item.decision?.closedReason === "GROUP_TEACHER_CHANGED" || /^Запрос закрыт/.test(own) ? own : `Запрос закрыт: ${own.toLowerCase()}`;
+    return item.decision?.closedReason === "GROUP_TEACHER_CHANGED" || own === CLOSED_FALLBACK_TEXT ? own : `Запрос закрыт: ${own.toLowerCase()}`;
   }
   return "Запрос уже решён";
 }
