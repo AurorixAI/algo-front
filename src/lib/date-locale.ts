@@ -11,11 +11,11 @@ export function formatDateUz(instant: Date, offsetMinutes: number, options: Intl
   const local = new Date(instant.getTime() + offsetMinutes * 60_000);
   const year = local.getUTCFullYear();
   const month = local.getUTCMonth() + 1;
-  const dayNumber = local.getUTCDate();
+  const monthDay = local.getUTCDate();
   const weekday = local.getUTCDay();
   const two = (value: number) => String(value).padStart(2, "0");
 
-  const day = options.day === "2-digit" ? two(dayNumber) : String(dayNumber);
+  const day = options.day === "2-digit" ? two(monthDay) : String(monthDay);
   const chunks: string[] = [];
   let date = "";
   if (options.month === "long" || options.month === "short") {
