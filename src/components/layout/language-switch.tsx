@@ -21,7 +21,7 @@ const REFUSAL = "Не удалось сменить язык. Попробуйт
  * Hidden until `UZ_ENABLED` (P8); a link of Uzbek is still opened by `?lang=uz`.
  */
 export function LanguageSwitch(props: {
-  variant: "corner" | "menu" | "field";
+  variant: "corner" | "menu" | "field" | "page";
   /** `field` only: the value and the change. */
   value?: Lang;
   onChange?: (lang: Lang) => void;
@@ -29,8 +29,10 @@ export function LanguageSwitch(props: {
   /** `field` only: the id of the label that names it. */
   labelledBy?: string;
   testId?: string;
+  /** `page` only: called just before the page reloads in the other language (the page keeps what the person has typed). */
+  beforeSwitch?: () => void;
 }) {
-  const { variant, value, onChange, disabled = false, labelledBy, testId = "language-switch" } = props;
+  const { variant, value, onChange, disabled = false, labelledBy, testId = "language-switch", beforeSwitch } = props;
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   if (!UZ_ENABLED) return null;
@@ -45,6 +47,12 @@ export function LanguageSwitch(props: {
       return;
     }
     const target = switchAddress(window.location, lang);
+    if (variant === "page") {
+      // a page of a link (exam, diagnostic): no profile, no sign-in to wait for - the cookie of the middleware carries the choice
+      beforeSwitch?.();
+      window.location.assign(target);
+      return;
+    }
     if (variant === "corner") {
       try { window.sessionStorage.setItem(EXPLICIT_CHOICE_KEY, lang); } catch { /* private mode: the cookie still carries the choice */ }
       window.location.assign(target);
@@ -90,6 +98,7 @@ export function LanguageSwitch(props: {
   );
 
   if (variant === "corner") return <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-5">{segments}</div>;
+  if (variant === "page") return <div className="absolute right-3 top-2 z-20 sm:right-6 sm:top-4" data-testid={`${testId}-place`}>{segments}</div>;
   if (variant === "field") return segments;
   return (
     <div className="px-3 py-2">

@@ -50,6 +50,9 @@ import { browserWaitingPollEnv, startWaitingRoomPoll } from "@/lib/exam-waiting-
 import { canRetryNow, rateLimitDeadline, rateLimitFallbackText, rateLimitText, secondsLeft, waitLabel } from "@/lib/exam-rate-limit";
 import { createAutoSubmit, type AutoSubmit, type SubmitOutcome } from "@/lib/exam-auto-submit";
 import { useNowUntil } from "@/lib/use-countdown";
+import { LanguageSwitch } from "@/components/layout/language-switch";
+import { UZ_ENABLED } from "@/lib/lang";
+import { stashPageDraft, takePageDraft } from "@/lib/lang-switch";
 import { MathRenderer } from "@/components/ui/math-renderer";
 import { pickOptionDisplayProjection, pickTaskDisplayProjection } from "@/lib/task-display";
 import { createAdvanceOnce } from "@/lib/option-tap";
@@ -163,6 +166,14 @@ export default function ExamPage() {
   useScrollLock(showStartConfirm && !!examInfo);
   const [studentName, setStudentName] = useState("");
   const [studentId, setStudentId] = useState("");
+  // the language was changed on this page: the two fields typed before the reload come back once (UZ_SPEC §10, the page of a link has no login to keep them)
+  useEffect(() => {
+    const draft = takePageDraft(window.sessionStorage, window.location.pathname);
+    if (!draft) return;
+    if (draft.studentName) setStudentName(draft.studentName);
+    if (draft.studentId) setStudentId(draft.studentId);
+  }, []);
+  const stashFields = () => stashPageDraft(window.sessionStorage, window.location.pathname, { studentName, studentId });
   const [confirmedStudent, setConfirmedStudent] = useState<ConfirmedStudent | null>(null);
 
   // Exam session
@@ -675,7 +686,8 @@ export default function ExamPage() {
     return (
       <div className="h-screen w-full overflow-hidden relative bg-background-light">
         <PublicBackground />
-        <div className="relative z-10 h-full flex items-center justify-center p-4">
+        <LanguageSwitch variant="page" testId="exam-language-switch" />
+        <div className={cn("relative z-10 h-full flex items-center justify-center p-4", UZ_ENABLED && "pt-16")}>
           <RateLimitCard deadline={loadLimit?.deadline ?? null} fallback={loadLimit?.fallback ?? null} onRetry={retryLoad} />
         </div>
       </div>
@@ -690,7 +702,8 @@ export default function ExamPage() {
     return (
       <div className="h-screen w-full overflow-hidden relative bg-background-light">
         <PublicBackground />
-        <div className="relative z-10 h-full flex items-center justify-center p-4">
+        <LanguageSwitch variant="page" testId="exam-language-switch" />
+        <div className={cn("relative z-10 h-full flex items-center justify-center p-4", UZ_ENABLED && "pt-16")}>
           <div className="w-full max-w-md animate-slide-up">
             <GlassCard variant="panel" className="p-8 md:p-12 text-center" glow>
               <div
@@ -723,7 +736,8 @@ export default function ExamPage() {
 
         {/* ═══════════════ LOBBY ═══════════════ */}
         {(phase === "lobby" || phase === "starting") && examInfo && (
-          <div className="flex-1 flex items-center justify-center p-4 py-8">
+          <div className={cn("flex-1 flex items-center justify-center p-4 py-8", UZ_ENABLED && "pt-16")}>
+            {phase === "lobby" && <LanguageSwitch variant="page" testId="exam-language-switch" beforeSwitch={stashFields} />}
             <div
               className="w-full max-w-md animate-slide-up"
             >
@@ -1257,7 +1271,8 @@ export default function ExamPage() {
 
         {/* ═══════════════ RESULTS ═══════════════ */}
         {phase === "results" && result && (
-          <div className="flex-1 flex items-center justify-center p-4">
+          <div className={cn("flex-1 flex items-center justify-center p-4", UZ_ENABLED && "pt-16")}>
+            <LanguageSwitch variant="page" testId="exam-language-switch" />
             <div
               className="w-full max-w-lg animate-slide-up"
             >

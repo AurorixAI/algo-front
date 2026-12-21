@@ -80,3 +80,30 @@ export function readCookie(cookieString: string, name: string): string | undefin
   }
   return undefined;
 }
+
+// ── what a person has typed on a page of a link survives the change of the language (the reload) ───────────────────────
+
+export const PAGE_DRAFT_KEY = "algo_page_draft";
+type DraftStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+/** Keeps the typed fields for the time of the reload: only this page's path, only text, only until it is read once. */
+export function stashPageDraft(storage: DraftStorage | null | undefined, pathname: string, fields: Record<string, string>): void {
+  try { storage?.setItem(PAGE_DRAFT_KEY, JSON.stringify({ pathname, fields })); } catch { /* private mode: the fields are simply empty after the reload */ }
+}
+
+/** Reads the kept fields ONCE and erases them; fields of another page (another path) are erased and not given. */
+export function takePageDraft(storage: DraftStorage | null | undefined, pathname: string): Record<string, string> | null {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(PAGE_DRAFT_KEY);
+    storage.removeItem(PAGE_DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { pathname?: unknown; fields?: unknown };
+    if (parsed.pathname !== pathname || !parsed.fields || typeof parsed.fields !== "object") return null;
+    const out: Record<string, string> = {};
+    for (const [key, value] of Object.entries(parsed.fields as Record<string, unknown>)) if (typeof value === "string") out[key] = value;
+    return out;
+  } catch {
+    return null;
+  }
+}
