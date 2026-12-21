@@ -1,7 +1,7 @@
 import { normalizeDecisions, type DecisionsPage, type DecisionsQuery } from "./payments-decisions";
 import { saveBlobAs } from "./download";
 import { encodePathId } from "./encode-id";
-import { errorMessageOf, parseErrorBody, readErrorBody } from "./error-body";
+import { errorMessageOf, hasServerMessageHeader, isOurText, parseErrorBody, readErrorBody } from "./error-body";
 import { recordClientError, resetClientErrors, type SupportCard, type SupportCreateBody, type SupportCreated, type SupportFileInfo, type SupportItem } from "./support";
 import { listQuery } from "./substitutions";
 import type { LessonRulesOut, WaitingPreview as ChangeKindPreview } from "./lesson-rules";
@@ -227,6 +227,8 @@ class ApiError extends Error {
   }
   /** S-Y / 56.5: the body said `nothing_written: true` (the fuse of overload refused before the request began). */
   nothingWritten?: boolean;
+  /** UZ P0: the message is the sentence OUR server wrote (header `X-Algo-Message`, a `code`, or - on an old server - Cyrillic text), not a phrase of the screen. */
+  fromServer?: boolean;
 }
 
 /** `Retry-After` in whole seconds ("120") or as an HTTP-date (turned into the seconds left); garbage is not used.  Read for a 429 and a 503 only. */
@@ -258,12 +260,13 @@ async function apiErrorOf(
   response: Response,
   context: { method: string; endpoint: string; fallback: string },
 ): Promise<ApiError> {
-  const parsed = parseErrorBody(await readErrorBody(response));
+  const parsed = parseErrorBody(await readErrorBody(response), hasServerMessageHeader(response));
   recordClientError(response.status, context.method, context.endpoint);
   // a sentence for people only: the server's Russian text, else the screen's own fallback, else the phrase of the status (lib/error-body.ts)
   const message = errorMessageOf(parsed, context.fallback, response.status, context.fallback !== SERVICE_UNAVAILABLE_MESSAGE);
   const failure = new ApiError(response.status, message, parsed.code, parsed.action, parsed.detail, retryAfterSeconds(response));
   if (parsed.nothingWritten) failure.nothingWritten = true;
+  failure.fromServer = isOurText(parsed, parsed.message);
   return failure;
 }
 

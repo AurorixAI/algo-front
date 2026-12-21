@@ -7,7 +7,7 @@
  * per-field messages of a 422, the seconds of a 429.
  */
 
-import { parseErrorBody } from "./error-body";
+import { hasServerMessageHeader, isOurText, parseErrorBody } from "./error-body";
 import { retryText } from "./portable/demo-form";
 
 export interface HttpErrorInit {
@@ -52,7 +52,6 @@ export const SERVER_MESSAGE = "Сервис временно недоступе�
 // «через 40 с» / «через 5 мин» / «через 2 ч»: one copy, in the portable module that the landing copies as is.
 export { retryText };
 
-const CYRILLIC = /[а-яё]/i;
 
 function fallbackMessage(status: number, retryAfter?: number): string {
   if (status === 401) return "Сессия закончилась. Войдите снова.";
@@ -79,18 +78,19 @@ function retryAfterSeconds(response: Response): number | undefined {
 }
 
 /** Turn the JSON body of a failed response into an error.  Understands FastAPI (`detail` string / list / object) and `{message, fields}`; the body is read by `parseErrorBody` (lib/error-body.ts), the one reader of every client. */
-export function errorFromBody(status: number, body: unknown, retryAfter?: number): HttpError {
+export function errorFromBody(status: number, body: unknown, retryAfter?: number, serverMessageHeader = false): HttpError {
   const root = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
   const detail = "detail" in root ? root.detail : body;
   const parsed = parseErrorBody(body);
+  if (serverMessageHeader) parsed.ours = true;
   let message = parsed.message;
   const fields: Record<string, string> = {};
-  for (const [name, text] of Object.entries(parsed.fields)) fields[name] = CYRILLIC.test(text) ? text : "Проверьте это поле";
+  for (const [name, text] of Object.entries(parsed.fields)) fields[name] = isOurText(parsed, text) ? text : "Проверьте это поле";
   if (retryAfter === undefined) retryAfter = parsed.retryAfter;
 
   if (status === 429 && !message) message = fallbackMessage(429, retryAfter);
   // A message that is not Russian (a framework default such as «Not Found») is never shown to a person.
-  if (!message || !CYRILLIC.test(message)) message = fallbackMessage(status, retryAfter);
+  if (!isOurText(parsed, message)) message = fallbackMessage(status, retryAfter);
   return new HttpError({ status, message, code: parsed.code, fields, retryAfter, detail, body });
 }
 
@@ -153,7 +153,7 @@ export function createJsonClient(config: JsonClientConfig) {
     }
     if (!response.ok) {
       const body = await response.json().catch(() => null);
-      const error = errorFromBody(response.status, body, retryAfterSeconds(response));
+      const error = errorFromBody(response.status, body, retryAfterSeconds(response), hasServerMessageHeader(response));
       if (response.status === 401 && !options.skipUnauthorizedHook) config.onUnauthorized?.(error);
       throw error;
     }
