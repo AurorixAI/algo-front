@@ -32,6 +32,7 @@ import {
   priceDateRange,
   priceLabelOf,
   priceLabelOfAnswer,
+  individualPriceLabelOf,
   priceNotInForceText,
   priceMenuActions,
   plannedPriceOf,
@@ -464,7 +465,7 @@ export function AssignOverrideDialog({
           Это исключение только для этого ученика. {othersPayText(price.group_amount, label, groupPlanned)}
         </p>
         <div>
-          <MoneyField id="membership-price-amount" label={`Индивидуальная ${label.charAt(0).toLowerCase()}${label.slice(1)}`} value={amount} onChange={(text) => { setError(null); setAmount(text); }} autoFocus describedBy={teacherShare ? "membership-price-teacher-share" : undefined} />
+          <MoneyField id="membership-price-amount" label={individualPriceLabelOf(label)} value={amount} onChange={(text) => { setError(null); setAmount(text); }} autoFocus describedBy={teacherShare ? "membership-price-teacher-share" : undefined} />
           <TeacherShareNote text={teacherShare} id="membership-price-teacher-share" />
         </div>
         <div>
@@ -564,9 +565,8 @@ export function ReturnPriceDialog({
     >
       <form id="membership-price-return-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-3.5 pb-2" noValidate>
         <p className="text-sm text-slate-700">
-          С выбранного дня ученик снова платит по цене группы
-          {price.group_amount !== null && price.group_amount !== undefined ? ` (${formatPrice(price.group_amount, label)})` : ""}.
-          Индивидуальная цена остаётся в истории.
+          {price.group_amount !== null && price.group_amount !== undefined ? `С выбранного дня ученик снова платит по цене группы (${formatPrice(price.group_amount, label)}).` : "С выбранного дня ученик снова платит по цене группы."}
+          {" "}Индивидуальная цена остаётся в истории.
         </p>
         <div>
           <label htmlFor="membership-price-return-from" className={PRICE_LABEL}>С какого дня</label>

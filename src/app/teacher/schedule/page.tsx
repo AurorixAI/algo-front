@@ -1858,7 +1858,9 @@ export default function TeacherSchedulePage() {
                 </p>
                 {addConflict && !addPastTimeConflict && (
                   <p className="mt-0.5">
-                    {addByDay ? `${dayShort(addConflict.dayOfWeek)}: в` : "В"} это время уже назначен урок группы «{addConflict.groupName}» ({addConflict.startTime} — {addConflict.endTime}).
+                    {addByDay
+                      ? <>{dayShort(addConflict.dayOfWeek)}: в это время уже назначен урок группы «{addConflict.groupName}» ({addConflict.startTime} — {addConflict.endTime}).</>
+                      : <>В это время уже назначен урок группы «{addConflict.groupName}» ({addConflict.startTime} — {addConflict.endTime}).</>}
                   </p>
                 )}
               </div>

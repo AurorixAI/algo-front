@@ -726,7 +726,7 @@ export default function ExamDraftPage() {
               )}
             </div>
             <p className="text-sm text-slate-500 mt-0.5">
-              {draft.variants_count} вариант{draft.variants_count > 1 ? "ов" : ""} · {totalTasks}{" "}
+              {draft.variants_count} {pluralRu(draft.variants_count, "вариант", "вариантов", "вариантов")} · {totalTasks}{" "}
               заданий · {draft.total_time_minutes} мин
               {draft.delivery_mode !== "print" && <> · порог {examPassThreshold(draft)}%</>}
             </p>

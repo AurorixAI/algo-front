@@ -52,7 +52,9 @@ function Problem({ children, tone = "rose" }: { children: React.ReactNode; tone?
 function OverlapNote({ lesson, day }: { lesson: { groupName: string; startTime: string; endTime: string }; day?: number }) {
   return (
     <Problem>
-      {day ? `${dayShort(day)}: пересечение` : "Пересечение"} по времени: в это время уже назначен урок группы «{lesson.groupName}» ({lesson.startTime} — {lesson.endTime}).
+      {day
+        ? <>{dayShort(day)}: пересечение по времени: в это время уже назначен урок группы «{lesson.groupName}» ({lesson.startTime} — {lesson.endTime}).</>
+        : <>Пересечение по времени: в это время уже назначен урок группы «{lesson.groupName}» ({lesson.startTime} — {lesson.endTime}).</>}
     </Problem>
   );
 }

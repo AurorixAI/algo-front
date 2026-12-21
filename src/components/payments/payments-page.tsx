@@ -441,7 +441,7 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
             ))}
             {advanceCard && (
               <p className="flex flex-wrap items-center gap-x-3 border-t border-slate-100 py-2 text-xs text-slate-500">
-                <Link href={cardHref("advance")} data-testid="position-advance-compact" className="inline-flex min-h-6 items-center tabular-nums">Аванс {advanceCard.amount}{advanceCard.students ? ` · ${advanceCard.students} уч.` : ""}</Link>
+                <Link href={cardHref("advance")} data-testid="position-advance-compact" className="inline-flex min-h-6 items-center tabular-nums">{advanceCard.students ? `Аванс ${advanceCard.amount} · ${advanceCard.students} уч.` : `Аванс ${advanceCard.amount}`}</Link>
               </p>
             )}
           </section>

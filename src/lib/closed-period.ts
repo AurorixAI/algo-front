@@ -253,7 +253,7 @@ export const REOPENED_THEN_REPEAT = "Месяц открыт. Повторите
 
 /** What the person wanted to do when the closed month refused it: the second sentence of the block («Чтобы изменить урок, переоткройте месяц»). */
 export type ClosedPurpose = "lesson" | "pause" | "decision";
-const CLOSED_TO: Record<ClosedPurpose, string> = { lesson: "изменить урок", pause: "изменить паузу", decision: "изменить решение" };
+const REOPEN_TO: Record<ClosedPurpose, string> = { lesson: "Чтобы изменить урок, переоткройте месяц.", pause: "Чтобы изменить паузу, переоткройте месяц.", decision: "Чтобы изменить решение, переоткройте месяц." };
 
 /**
  * The amber block of a closed month in a window, from the FACTS the refusal carries (month, teacher, the day the sheet was saved), not from the sentence of the server (it speaks in other words):
@@ -263,9 +263,9 @@ const CLOSED_TO: Record<ClosedPurpose, string> = { lesson: "изменить у�
  */
 export function periodClosedText(info: PeriodClosedInfo, options: { canReopen: boolean; purpose?: ClosedPurpose; today?: string }): { head: string; advice: string } {
   const today = options.today ?? formatBusinessDate();
-  const saved = info.closedOn ? ` (зарплата сохранена ${formatDateRu(info.closedOn)})` : "";
+  const savedOn = info.closedOn ? formatDateRu(info.closedOn) : null;
   const advice = options.canReopen
-    ? `Чтобы ${CLOSED_TO[options.purpose ?? "lesson"]}, переоткройте месяц.`
+    ? REOPEN_TO[options.purpose ?? "lesson"]
     : "Месяц переоткрывает владелец или администратор с доступом к деньгам.";
   // a refusal that names no teacher (the price of a group, the individual price, the kind of lessons: `{message, month, can_reopen}`): the server's sentence whole - it says who reopens the month
   if (!info.month || (!info.teacherName && !info.teacherId && info.message)) return { head: info.message || "Месяц закрыт", advice: "" };
@@ -274,9 +274,9 @@ export function periodClosedText(info: PeriodClosedInfo, options: { canReopen: b
   const genitive = genitiveShortName(info.teacherName);
   const month = monthLabel(info.month, today, true);
   const head = !info.teacherName
-    ? `${month} закрыт${saved}.`
+    ? (savedOn ? `${month} закрыт (зарплата сохранена ${savedOn}).` : `${month} закрыт.`)
     : genitive
-      ? `${month} у ${genitive} закрыт${saved}.`
-      : `Преподаватель: ${info.teacherName} · ${monthLabel(info.month, today)} закрыт${saved}.`;
+      ? (savedOn ? `${month} у ${genitive} закрыт (зарплата сохранена ${savedOn}).` : `${month} у ${genitive} закрыт.`)
+      : (savedOn ? `Преподаватель: ${info.teacherName} · ${monthLabel(info.month, today)} закрыт (зарплата сохранена ${savedOn}).` : `Преподаватель: ${info.teacherName} · ${monthLabel(info.month, today)} закрыт.`);
   return { head, advice };
 }

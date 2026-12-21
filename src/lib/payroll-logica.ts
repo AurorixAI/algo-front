@@ -621,7 +621,12 @@ export function divisorHistoryRows(history: DivisorRow[] | null | undefined): Ar
     .map((row, index) => {
       const earlier = index > 0 ? rows[index - 1] : null;
       const from = row.valid_from === RATE_FROM_START ? RATE_FROM_START_LABEL : `С ${monthWordGenitive(row.valid_from)}`;
-      return { key: row.valid_from, from, divisor: row.divisor, text: `${from} — ${row.divisor}${earlier ? ` · раньше ${earlier.divisor}` : ""}` };
+      const fromStart = row.valid_from === RATE_FROM_START;
+      const month = fromStart ? "" : monthWordGenitive(row.valid_from);
+      const text = fromStart
+        ? (earlier ? `${RATE_FROM_START_LABEL} — ${row.divisor} · раньше ${earlier.divisor}` : `${RATE_FROM_START_LABEL} — ${row.divisor}`)
+        : (earlier ? `С ${month} — ${row.divisor} · раньше ${earlier.divisor}` : `С ${month} — ${row.divisor}`);
+      return { key: row.valid_from, from, divisor: row.divisor, text };
     })
     .reverse();
 }
@@ -648,10 +653,9 @@ export function buildDivisorBody(divisor: number, validFrom: string): { divisor:
 /** The line under the form that says what saving does: «С октября 2026 делитель 13 (сейчас 12). Старые месяцы не меняются.» */
 export function divisorChangeText(divisor: number | null, validFrom: string, current: number): string {
   if (divisor === null) return "";
-  const from = validFrom === RATE_FROM_START ? "С самого начала" : `С ${monthWordGenitive(validFrom)}`;
-  return divisor === current && validFrom !== RATE_FROM_START
-    ? `${from} делитель ${divisor}, как сейчас.`
-    : `${from} делитель ${divisor} (сейчас ${current}). Старые месяцы не меняются.`;
+  if (validFrom === RATE_FROM_START) return `С самого начала делитель ${divisor} (сейчас ${current}). Старые месяцы не меняются.`;
+  const month = monthWordGenitive(validFrom);
+  return divisor === current ? `С ${month} делитель ${divisor}, как сейчас.` : `С ${month} делитель ${divisor} (сейчас ${current}). Старые месяцы не меняются.`;
 }
 
 export function divisorMonthTitle(month: string): string {

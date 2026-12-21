@@ -7,7 +7,7 @@ import { confirmDebtsBody, conflictBlockOf, isIssuedNeedsRight, issuedOfAnswer, 
  * LEDGER-FREEZE Б1: the ONE bookkeeping of the money handed out for a window that changes the past: the block of the dry run (`issued` of the answer), the FRESH block of a 409 (it replaces the first one; the window stays open),
  * the body part of the save (`confirmDebts`: the list the person saw) and the label of the button («… и подтвердить долг»).  `resetKey` changes -> the 409 block is forgotten.
  */
-export function useIssuedGate(resetKey: string | null, answer: unknown, external: { block: IssuedBlock; message: string } | null = null): {
+export function useIssuedGate(resetKey: string | null, answer: unknown, external: { block: IssuedBlock; message: string } | null = null, confirms = false): {
   issued: IssuedBlock | null;
   changedMessage: string | null;
   /** S-Y1: the server sent `issued` in a shape the screen cannot read: the block is not drawn, the words of `ISSUED_UNREADABLE_TEXT` stand in its place and the button of the window is OFF. */
@@ -27,7 +27,7 @@ export function useIssuedGate(resetKey: string | null, answer: unknown, external
     return changed !== null;
   }, []);
   const unreadable = shown === null && issued === null && issuedUnreadableOfAnswer(answer);
-  return { issued, changedMessage: shown?.message || null, unreadable, body: confirmDebtsBody(issued), take, label: (plain, base, confirms) => labelWithDebt(plain, issued, base, confirms) };
+  return { issued, changedMessage: shown?.message || null, unreadable, body: confirmDebtsBody(issued), take, label: (plain, base, own) => labelWithDebt(plain, issued, base, own ?? confirms) };
 }
 
 /** «и подтвердить долг»: the label of the main button when the change leaves a debt (the person agrees by pressing it); the plain label otherwise. */

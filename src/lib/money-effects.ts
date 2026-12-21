@@ -268,6 +268,13 @@ export function paidLine(line: MoneyPayrollEffect): string | null {
 }
 
 /** The payout of a teacher for the table: the same rule as `paidLine` (an open or reopened month, something paid, the fresh total known). */
+/** «Зарплата Эргашева К. за ноябрь» / «Зарплата преподавателя Эргашев Камол за ноябрь» / «Зарплата преподавателя за ноябрь»: one whole phrase per case. */
+function tableTitle(teacherName: string | null | undefined, month: string): string {
+  const genitive = genitiveShortName(teacherName);
+  if (genitive) return `Зарплата ${genitive} за ${month}`;
+  return teacherName ? `Зарплата преподавателя ${teacherName} за ${month}` : `Зарплата преподавателя за ${month}`;
+}
+
 export function paidOf(line: MoneyPayrollEffect): EffectPaid | null {
   if (line.state === "closed" || line.paid === null || line.paid <= 0 || line.freshAfter === null) return null;
   const left = line.balanceAfter ?? line.freshAfter - line.paid;
@@ -287,19 +294,27 @@ function payrollGroups(payroll: ReadonlyArray<MoneyPayrollEffect>, done: boolean
   if (!owner) {
     const parts = groups.map((group, index) => {
       const n = group.moved.length;
-      return `за ${monthLabel(group.month, today)} — ${n}${index === 0 ? ` ${pluralRu(n, ["преподаватель", "преподавателя", "преподавателей"])}` : ""}`;
+      return index === 0 ? `за ${monthLabel(group.month, today)} — ${n} ${pluralRu(n, ["преподаватель", "преподавателя", "преподавателей"])}` : `за ${monthLabel(group.month, today)} — ${n}`;
     });
     const closedMonths = groups.filter((group) => closedOf(group.moved).length > 0);
     const several = closedMonths.some((group) => closedOf(group.moved).length > 1) || closedMonths.length > 1;
     const names = closedMonths.map((group, index) => monthLabel(group.month, today, index === 0)).join(" и ");
-    const note = closedMonths.length > 0 ? `${names} ${closedMonths.length > 1 ? "закрыты" : "закрыт"}: владелец сохранит ${several ? "новые суммы" : "новую сумму"}.` : undefined;
+    const monthsMany = closedMonths.length > 1;
+    const note = closedMonths.length === 0 ? undefined
+      : monthsMany ? (several ? `${names} закрыты: владелец сохранит новые суммы.` : `${names} закрыты: владелец сохранит новую сумму.`)
+      : (several ? `${names} закрыт: владелец сохранит новые суммы.` : `${names} закрыт: владелец сохранит новую сумму.`);
     // ONE teacher the window knows by name (a decision about his lesson): «Изменится зарплата Эргашева К. за ноябрь · суммы видит владелец» (owner 06.11)
     if (teacherName && groups.length === 1 && groups[0].moved.length === 1) {
-      const whose = genitiveShortName(teacherName) ?? "преподавателя";
+      const whose = genitiveShortName(teacherName);
       const closedNote = closedMonths.length > 0 ? `${monthLabel(groups[0].month, today, true)} закрыт: владелец сохранит новую сумму.` : undefined;
-      return [{ key: "payroll:admin", text: `${done ? "Изменилась" : "Изменится"} зарплата ${whose} за ${monthLabel(groups[0].month, today)} · суммы видит владелец`, note: closedNote, tone: closedNote ? "warn" : "plain" }];
+      const when = monthLabel(groups[0].month, today);
+      const text = whose
+        ? (done ? `Изменилась зарплата ${whose} за ${when} · суммы видит владелец` : `Изменится зарплата ${whose} за ${when} · суммы видит владелец`)
+        : (done ? `Изменилась зарплата преподавателя за ${when} · суммы видит владелец` : `Изменится зарплата преподавателя за ${when} · суммы видит владелец`);
+      return [{ key: "payroll:admin", text, note: closedNote, tone: closedNote ? "warn" : "plain" }];
     }
-    return [{ key: "payroll:admin", text: `${done ? "Изменилась" : "Изменится"} зарплата ${parts.join(", ")}. Суммы видит владелец.`, note, tone: note ? "warn" : "plain" }];
+    const adminText = done ? `Изменилась зарплата ${parts.join(", ")}. Суммы видит владелец.` : `Изменится зарплата ${parts.join(", ")}. Суммы видит владелец.`;
+    return [{ key: "payroll:admin", text: adminText, note, tone: note ? "warn" : "plain" }];
   }
 
   const out: EffectLine[] = [];
@@ -307,22 +322,31 @@ function payrollGroups(payroll: ReadonlyArray<MoneyPayrollEffect>, done: boolean
     const m = monthLabel(month, today);
     const counted = moved.filter((line) => line.changedBy !== null);
     const count = closedOf(moved).length;
-    const note = count > 0 ? `${monthLabel(month, today, true)} закрыт: сохраните ${count > 1 ? "новые суммы, чтобы они вошли" : "новую сумму, чтобы она вошла"} в выплату.` : undefined;
+    const note = count === 0 ? undefined
+      : count > 1 ? `${monthLabel(month, today, true)} закрыт: сохраните новые суммы, чтобы они вошли в выплату.`
+      : `${monthLabel(month, today, true)} закрыт: сохраните новую сумму, чтобы она вошла в выплату.`;
     const tone: EffectLine["tone"] = count > 0 ? "warn" : "plain";
     const key = `payroll:${month}`;
     if (counted.length === 0) {
       const who = moved.map((line) => line.teacherName || "преподаватель").join(", ");
-      out.push({ key, text: `${done ? "Изменилась" : "Изменится"} зарплата за ${m} — ${who}${who.endsWith(".") ? "" : "."}`, note, tone });
+      const whoText = `${who}${who.endsWith(".") ? "" : "."}`;
+      out.push({ key, text: done ? `Изменилась зарплата за ${m} — ${whoText}` : `Изменится зарплата за ${m} — ${whoText}`, note, tone });
       continue;
     }
     const ups = counted.filter((line) => (line.changedBy as number) > 0).length;
     const downs = counted.filter((line) => (line.changedBy as number) < 0).length;
-    const verb = ups > 0 && downs === 0 ? (done ? "выросла" : "вырастет") : downs > 0 && ups === 0 ? (done ? "уменьшилась" : "уменьшится") : (done ? "изменилась" : "изменится");
+    const kind = ups > 0 && downs === 0 ? "up" : downs > 0 && ups === 0 ? "down" : "same";
+    const headline = kind === "up" ? (done ? `Зарплата за ${m} выросла:` : `Зарплата за ${m} вырастет:`)
+      : kind === "down" ? (done ? `Зарплата за ${m} уменьшилась:` : `Зарплата за ${m} уменьшится:`)
+      : (done ? `Зарплата за ${m} изменилась:` : `Зарплата за ${m} изменится:`);
     const items = moved.map((line) => {
       const name = line.teacherName || "Преподаватель";
       if (line.changedBy === null) return name;
-      const sums = line.freshBefore !== null && line.freshAfter !== null ? ` (было ${bare(line.freshBefore)}, ${done ? "стало" : "станет"} ${bare(line.freshAfter)})` : "";
-      return `${name} — ${signedSum(line.changedBy)}${sums}${done && line.driftAfter === 0 ? " — снова как сохранённая" : ""}`;
+      const change = signedSum(line.changedBy);
+      const again = done && line.driftAfter === 0;
+      if (line.freshBefore === null || line.freshAfter === null) return again ? `${name} — ${change} — снова как сохранённая` : `${name} — ${change}`;
+      if (!done) return `${name} — ${change} (было ${bare(line.freshBefore)}, станет ${bare(line.freshAfter)})`;
+      return again ? `${name} — ${change} (было ${bare(line.freshBefore)}, стало ${bare(line.freshAfter)}) — снова как сохранённая` : `${name} — ${change} (было ${bare(line.freshBefore)}, стало ${bare(line.freshAfter)})`;
     });
     const after = withPaid ? moved.map((line) => paidLine(line)).filter((text): text is string => text !== null) : [];
     const rows: EffectRow[] = moved.map((line) => ({
@@ -331,11 +355,11 @@ function payrollGroups(payroll: ReadonlyArray<MoneyPayrollEffect>, done: boolean
       delta: line.changedBy === null ? null : signedSum(line.changedBy),
     }));
     const table: EffectTable = {
-      title: moved.length === 1 ? `Зарплата ${genitiveShortName(moved[0].teacherName) ?? (moved[0].teacherName ? `преподавателя ${moved[0].teacherName}` : "преподавателя")} за ${m}` : `Зарплата за ${m}`,
+      title: moved.length === 1 ? tableTitle(moved[0].teacherName, m) : `Зарплата за ${m}`,
       multi: moved.length > 1,
       rows: moved.map((line) => ({ name: line.teacherName || "Преподаватель", before: line.freshBefore, after: line.freshAfter, delta: line.changedBy, paid: withPaid ? paidOf(line) : null })),
     };
-    out.push({ key, text: `Зарплата за ${m} ${verb}:`, items, rows, table, ...(after.length > 0 ? { after } : {}), note, tone });
+    out.push({ key, text: headline, items, rows, table, ...(after.length > 0 ? { after } : {}), note, tone });
   }
   return out;
 }

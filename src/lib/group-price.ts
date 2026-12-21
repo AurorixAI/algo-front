@@ -284,6 +284,11 @@ export function priceLabelOfAnswer(answer: { period_mode?: PeriodMode | null; pr
   return answer?.price_label ?? fallback;
 }
 
+/** The label of the field of an individual price: «Индивидуальная цена в месяц» / «Индивидуальная цена пакета» - a whole phrase per mode, not the label with its first letter changed. */
+export function individualPriceLabelOf(label: string): string {
+  return isLessonsPriceLabel(label) ? "Индивидуальная цена пакета" : "Индивидуальная цена в месяц";
+}
+
 /** What the sum means in the centre: «Цена в месяц» for calendar periods, «Цена пакета» for lesson packages. */
 export function priceLabelOf(mode: PeriodMode | null | undefined): string {
   return mode === "lessons" ? PRICE_LABEL_LESSONS : PRICE_LABEL_CALENDAR;
@@ -733,13 +738,13 @@ function studentsWord(count: number): string {
 export function impactStudentsText(impact: Pick<PriceImpact, "students_following" | "students_with_override">, options: { overridesListed?: boolean } = {}): string {
   const following = Math.max(0, impact.students_following | 0);
   const exceptions = Math.max(0, impact.students_with_override | 0);
-  const verb = following % 10 === 1 && following % 100 !== 11 ? "получит" : "получат";
+  const one = following % 10 === 1 && following % 100 !== 11;
   const head = following > 0
-    ? `Цену ${verb} ${following} ${studentsWord(following)}`
+    ? (one ? `Цену получит ${following} ${studentsWord(following)}` : `Цену получат ${following} ${studentsWord(following)}`)
     : "В группе пока нет учеников, которые получат эту цену";
   // the individual prices are listed (and explained) under the table: said once
   if (exceptions === 0 || options.overridesListed) return head;
-  return `${head}; у ${exceptions} — индивидуальная цена, ${exceptions === 1 ? "её" : "их"} не затронет`;
+  return exceptions === 1 ? `${head}; у ${exceptions} — индивидуальная цена, её не затронет` : `${head}; у ${exceptions} — индивидуальная цена, их не затронет`;
 }
 
 const STALE_LIST_LIMIT = 6;
@@ -852,7 +857,7 @@ export function overrideChangeLine(
  * writer: «… · Запланированная цена 500 000 с 01.11.2026 отменена».
  */
 function cancelledLine(
-  what: { accusative: string; nominative: string; done: string },
+  what: { byActor: (actor: string, rest: string) => string; byNobody: (rest: string) => string },
   c: { at: string | null; actor_name: string | null; amount: number | null; valid_from: string | null },
   tail: string | null,
   formatAt: (value: string | null | undefined) => string,
@@ -861,20 +866,20 @@ function cancelledLine(
   const actor = (c.actor_name ?? "").trim();
   const sum = c.amount === null ? "" : ` ${c.amount === 0 ? FREE_WORD : formatMoneyInput(c.amount)}`;
   const since = c.valid_from ? ` ${sinceText(c.valid_from)}` : "";
-  const text = actor ? `${actor} отменил ${what.accusative}${sum}${since}` : `${what.nominative}${sum}${since} ${what.done}`;
+  const text = actor ? what.byActor(actor, `${sum}${since}`) : what.byNobody(`${sum}${since}`);
   return withTail(when ? `${when} · ${text}` : text, tail);
 }
 
 /** A cancelled scheduled group price in words. */
 export function groupCancelledLine(c: GroupPriceCancelled, formatAt: (value: string | null | undefined) => string = formatUtcNaiveAsBusinessDateTime): string {
-  return cancelledLine({ accusative: "запланированную цену", nominative: "Запланированная цена", done: "отменена" }, c, c.note, formatAt);
+  return cancelledLine({ byActor: (actor, rest) => `${actor} отменил запланированную цену${rest}`, byNobody: (rest) => `Запланированная цена${rest} отменена` }, c, c.note, formatAt);
 }
 
 /** A cancelled scheduled individual price in words; a scheduled «цена группы» (no sum) was a scheduled return. */
 export function overrideCancelledLine(c: PriceOverrideCancelled, formatAt: (value: string | null | undefined) => string = formatUtcNaiveAsBusinessDateTime): string {
   const what = c.amount === null
-    ? { accusative: "запланированный возврат цены группы", nominative: "Запланированный возврат цены группы", done: "отменён" }
-    : { accusative: "запланированную индивидуальную цену", nominative: "Запланированная индивидуальная цена", done: "отменена" };
+    ? { byActor: (actor: string, rest: string) => `${actor} отменил запланированный возврат цены группы${rest}`, byNobody: (rest: string) => `Запланированный возврат цены группы${rest} отменён` }
+    : { byActor: (actor: string, rest: string) => `${actor} отменил запланированную индивидуальную цену${rest}`, byNobody: (rest: string) => `Запланированная индивидуальная цена${rest} отменена` };
   return cancelledLine(what, c, c.reason, formatAt);
 }
 

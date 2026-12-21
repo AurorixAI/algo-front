@@ -45,7 +45,12 @@ function pastBalanceRows(raw: unknown): PastBalance[] {
 /** The note under a student in the summary of the window of an enrolment: «Долг с прошлого раза 15 000 сум · в этой же группе, ушёл 19.11» (no sum for a role without money; a row the structure does not explain says the server's sentence). */
 export function pastBalanceNote(row: PastBalance): string {
   if ((!row.group && !row.sameGroup) || !row.kind) return row.text;
-  const where = row.sameGroup ? "в этой же группе" : `в «${row.group}»`;
-  const name = row.kind === "debt" ? "Долг" : row.kind === "due" ? "К оплате" : "Аванс"; // the name of the state is the server's `kind` (the term decides debt or «к оплате»)
-  return `${name} с прошлого раза${row.value ? ` ${row.value}` : ""}${row.dueUntil ? ` до ${row.dueUntil}` : ""} · ${where}${row.leftOn ? `, ушёл ${row.leftOn}` : ""}`;
+  // the name of the state is the server's `kind` (the term decides debt or «к оплате»); one whole phrase per kind
+  const head = row.kind === "debt" ? "Долг с прошлого раза" : row.kind === "due" ? "К оплате с прошлого раза" : "Аванс с прошлого раза";
+  const withSum = row.value ? `${head} ${row.value}` : head;
+  const state = row.dueUntil ? `${withSum} до ${row.dueUntil}` : withSum;
+  const where = row.sameGroup
+    ? (row.leftOn ? `в этой же группе, ушёл ${row.leftOn}` : "в этой же группе")
+    : (row.leftOn ? `в «${row.group}», ушёл ${row.leftOn}` : `в «${row.group}»`);
+  return `${state} · ${where}`;
 }

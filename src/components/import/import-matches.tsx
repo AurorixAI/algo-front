@@ -38,12 +38,11 @@ export const ROW_CHECKING = "Проверяем…";
 export const BULK_COUNTING_REASON = "Проверяем ваши ответы…";
 export const COUNTING_REASON = "Проверяем ваши ответы — запись откроется после проверки";
 const FILE_LABEL = "В файле";
-const ROW_WORD = "строка";
 /** 48.7: the name of a repeated button for a screen reader: the visible words, then what tells it from the others (the visible words stay as they are). */
 export const nameOf = (visible: string, what: string): string => `${visible} — ${what}`;
 const NBSP = "\u00a0";
 /** 48.11 on the screen's own words: «строка 5» does not break between the word and the number. */
-const rowWords = (row: number): string => `${ROW_WORD}${NBSP}${row}`;
+const rowWords = (row: number): string => `строка${NBSP}${row}`;
 
 /**
  * 48.8: the name of a group in the words the screen builds («строка 5 · 7-Б»): a short word with a hyphen («7-Б») does not break at the hyphen; the rest of the name wraps as usual (a long name must not leave the window).

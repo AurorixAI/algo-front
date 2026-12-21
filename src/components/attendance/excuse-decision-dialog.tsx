@@ -75,7 +75,7 @@ export function ExcuseDecisionDialog({
     single ? `${single.id}|${single.status}|${decision}` : null,
     (signal) => orgApi.reviewAttendanceExcuse(single!.id, { decision, expected_status: single!.status }, { dryRun: true, signal }),
   );
-  const gate = useIssuedGate(single ? `${single.id}|${single.status}|${decision}` : null, preview.status === "ready" ? preview.answer : null, conflict);
+  const gate = useIssuedGate(single ? `${single.id}|${single.status}|${decision}` : null, preview.status === "ready" ? preview.answer : null, conflict, decision === "confirmed");
   const moneyReady = !single || (effectsAllowConfirm(preview) && !gate.unreadable);
   const canSubmit = canSubmitExcuseDecision(noteMode, note, busy) && moneyReady;
   const count = target?.items.length ?? 1;
@@ -102,7 +102,7 @@ export function ExcuseDecisionDialog({
       footer={(
         // UX pack №11 / rule 3: the main button names the action («Подтвердить пропуск», «Отклонить 3 пропуска»); a decision can be reset - blue; off - with the line «почему»
         <ConfirmFooter
-          primary={gate.label(decisionLabel, undefined, decision === "confirmed")}
+          primary={gate.label(decisionLabel)}
           onPrimary={() => void submit()}
           busy={busy}
           disabled={!canSubmit}

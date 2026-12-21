@@ -774,7 +774,9 @@ export const MOVE_EXPLAIN_TEXT = "Исходный урок будет отме�
 
 export function moveExplain(groupTeacherName: string | null | undefined): string {
   const name = (groupTeacherName ?? "").trim();
-  return `${MOVE_EXPLAIN_TEXT} Новый урок проведёт преподаватель группы${name ? ` (${name})` : ""}. Замена, назначенная на исходный урок, на новый не переходит. Отменённый урок вернуть нельзя.`;
+  return name
+    ? `${MOVE_EXPLAIN_TEXT} Новый урок проведёт преподаватель группы (${name}). Замена, назначенная на исходный урок, на новый не переходит. Отменённый урок вернуть нельзя.`
+    : `${MOVE_EXPLAIN_TEXT} Новый урок проведёт преподаватель группы. Замена, назначенная на исходный урок, на новый не переходит. Отменённый урок вернуть нельзя.`;
 }
 
 /** «Урок остаётся за Ивановым И. Если он не придёт, урок попадёт в «Уроки без отметки».» - a surname that cannot be declined by rule gets the neutral wording. */
@@ -784,7 +786,9 @@ export function rejectConsequence(teacherName: string): string {
   const stop = (text: string) => (text.endsWith(".") ? text : `${text}.`);
   if (!instrumental) return `Урок остаётся за преподавателем: ${stop(teacherName.trim())} Если урок не будет проведён, он попадёт в «Уроки без отметки».`;
   const she = FEMININE.test(teacherName.trim().split(/\s+/)[0]);
-  return `Урок остаётся за ${stop(instrumental)} Если ${she ? "она" : "он"} не придёт, урок попадёт в «Уроки без отметки».`;
+  return she
+    ? `Урок остаётся за ${stop(instrumental)} Если она не придёт, урок попадёт в «Уроки без отметки».`
+    : `Урок остаётся за ${stop(instrumental)} Если он не придёт, урок попадёт в «Уроки без отметки».`;
 }
 export const examDraftText = (title: string): string => `Экзамен «${title}» вернётся в черновик — привяжите его к новому уроку.`;
 export const examDraftCancelText = (title: string): string => `Экзамен «${title}» вернётся в черновик, код доступа будет закрыт.`;

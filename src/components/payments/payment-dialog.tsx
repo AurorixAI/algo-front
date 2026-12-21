@@ -385,7 +385,7 @@ export function PaymentDialog({ open, kind, membership, payment, groupsBasePath,
             {leftOnly && (kind === "replace" ? !replace.refused && !(amountNow !== null && amountNow > leftCeiling) && leftWords !== null && <p className="mt-2.5 text-xs text-slate-600" data-testid="left-debt-only">{leftWords}</p> : (
               <p role="note" className="mt-2.5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900" data-testid="left-debt-only">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-                <span>{LEFT_DEBT_ONLY_TEXT}{leftCeiling > 0 ? `: не больше ${formatMoney(leftCeiling)}` : kind === "create" ? "; долга нет — принимать нечего" : ""}</span>
+                <span>{leftCeiling > 0 ? `${LEFT_DEBT_ONLY_TEXT}: не больше ${formatMoney(leftCeiling)}` : kind === "create" ? `${LEFT_DEBT_ONLY_TEXT}; долга нет — принимать нечего` : LEFT_DEBT_ONLY_TEXT}</span>
               </p>
             ))}
           </div>

@@ -4,7 +4,11 @@ import { Notice } from "@/components/ui/notice";
 import { MONEY_DENIED_HINT, MONEY_DENIED_TITLE } from "@/lib/payments";
 import { Disclosure } from "@/components/ui/disclosure";
 
-const reasonOf = (line: IssuedLine): string => line.reasonText || `${line.kindText}${line.fromGroup ? ` из «${line.fromGroup}»` : ""} ${(formatDayMonthRu(line.date) || line.date)}`;
+const reasonOf = (line: IssuedLine): string => {
+  if (line.reasonText) return line.reasonText;
+  const day = formatDayMonthRu(line.date) || line.date;
+  return line.fromGroup ? `${line.kindText} из «${line.fromGroup}» ${day}` : `${line.kindText} ${day}`;
+};
 
 /** S-Y2: the title of the server already names the money that went out («…: деньги уже возвращены (возврат 12.11)») - the reason line under it would say the same again. */
 const titleNamesMoney = (title: string, line: IssuedLine): boolean => {

@@ -1495,7 +1495,9 @@ export function sheetRateLine(sheet: Pick<PayrollSheet, "lines" | "percents">, n
   const parts = rateParts(types.map((type) => ({ type, percent: percents[type] }))).map((text, index) => {
     const current = now?.[types[index]];
     if (!current || serverPercentHundredths(current.percent) === serverPercentHundredths(percents[types[index]])) return text;
-    return `${text} (в «Сотрудниках» ${rateSinceText(current.valid_from)} ${percentShort(current.percent)} — пересчитайте)`;
+    return isRateFromStart(current.valid_from)
+      ? `${text} (в «Сотрудниках» с самого начала ${percentShort(current.percent)} — пересчитайте)`
+      : `${text} (в «Сотрудниках» с ${monthGenitive(current.valid_from)} ${percentShort(current.percent)} — пересчитайте)`;
   });
   return `Ставка: ${parts.join(" · ")}`;
 }
@@ -1787,7 +1789,8 @@ export function rateItemLine(item: PayrollRateItem): { text: string; missing: bo
   const parts = entries.map((entry) => {
     const label = lessonTypeLabel(entry.type);
     const base = entry.rate ? `${label} ${percentShort(entry.rate.percent)}` : `${label} не задана`;
-    return entry.next ? `${base} (${rateSinceText(entry.next.valid_from)} ${percentShort(entry.next.percent)})` : base;
+    if (!entry.next) return base;
+    return isRateFromStart(entry.next.valid_from) ? `${base} (с самого начала ${percentShort(entry.next.percent)})` : `${base} (с ${monthGenitive(entry.next.valid_from)} ${percentShort(entry.next.percent)})`;
   });
   return { text: `Ставка: ${parts.join(" · ")}`, missing: entries.some((entry) => !entry.rate && !entry.next) };
 }
@@ -1876,11 +1879,11 @@ export function ratePutBody(
 
 /** One line of «История ставки»: «Группа 50%» and «с 01.09.2026 · Иванов И. · 16.10.2026». */
 export function rateHistoryView(item: PayrollRateHistoryItem): { title: string; detail: string } {
-  const from = isRateFromStart(item.valid_from) ? "самого начала" : formatUtcNaiveAsBusinessDate(item.valid_from);
+  const from = isRateFromStart(item.valid_from) ? "с самого начала" : `с ${formatUtcNaiveAsBusinessDate(item.valid_from)}`;
   const when = formatUtcNaiveAsBusinessDate(item.set_at);
   return {
     title: `${lessonTypeLabel(item.lesson_type)} ${percentShort(item.percent)}`,
-    detail: [`с ${from}`, item.set_by_name, when, item.note].filter(Boolean).join(" · "),
+    detail: [from, item.set_by_name, when, item.note].filter(Boolean).join(" · "),
   };
 }
 

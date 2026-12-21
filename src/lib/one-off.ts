@@ -412,8 +412,8 @@ export function decisionLessonLine(item: Pick<OneOffDecisionItem, "groupName" | 
 /** «пришёл 1 из 10» / «пришли 2 из 3»: the verb agrees with the number that follows it (21 - «пришёл», 12 - «пришли»). */
 export function presentLine(present: number, total: number): string {
   const n = Math.max(0, Math.trunc(Number(present) || 0));
-  const verb = n % 10 === 1 && n % 100 !== 11 ? "пришёл" : "пришли";
-  return `${verb} ${n} из ${Math.max(0, Math.trunc(Number(total) || 0))}`;
+  const of = Math.max(0, Math.trunc(Number(total) || 0));
+  return n % 10 === 1 && n % 100 !== 11 ? `пришёл ${n} из ${of}` : `пришли ${n} из ${of}`;
 }
 
 /** «провёл Рахимов Т. · пришли 2 из 3» - who held the lesson and how many students came (a sentence of its own starts with a capital: the window does it). */
@@ -564,7 +564,9 @@ export const UNDO_DECISION_LABEL = "Отменить решение";
 export const UNDO_DECISION_BUTTON = "Отменить решение";
 /** UX pack №1: the window of taking back a decision - «Исключить урок из зарплаты?» for an included lesson, «Отменить решение «Не включать»?» for a lesson that was left out. */
 export function undoDecisionTitle(money: OneOffMoney | null | undefined, teacherName?: string | null): string {
-  return money === "paid" ? `Исключить урок из ${teacherPayPhraseFrom(teacherName)}?` : "Отменить решение «Не включать»?";
+  if (money !== "paid") return "Отменить решение «Не включать»?";
+  const genitive = genitiveShortName(teacherName);
+  return genitive ? `Исключить урок из зарплаты ${genitive}?` : "Исключить урок из зарплаты преподавателя?";
 }
 export const UNDO_DECISION_NOTE = "Урок снова будет ждать решения «Включить в зарплату / Не включать» в «Заменах». Решить можно будет заново.";
 export const UNDO_DECISION_TOAST = "Решение отменено: урок снова ждёт решения";
@@ -579,22 +581,26 @@ export const DECISIONS_LOAD_ERROR_TEXT = "Не удалось загрузить
  * `changedBy`); an administrator, or a month with no saved sheet, gets the phrase without a sum.  The next step (a closed month: «сохраните новую сумму») lives on the sheet and in the list, not in the toast.
  */
 export function decisionToastText(decision: OneOffDecision, teacherName: string | null | undefined, changedBy?: number | null): string {
-  const where = teacherPayPhrase(teacherName);
-  const head = decision === "pay" ? `Урок включён ${where}` : `Урок не включён ${where}`;
+  const genitive = genitiveShortName(teacherName);
+  const head = decision === "pay"
+    ? (genitive ? `Урок включён в зарплату ${genitive}` : "Урок включён в зарплату преподавателя")
+    : (genitive ? `Урок не включён в зарплату ${genitive}` : "Урок не включён в зарплату преподавателя");
   return typeof changedBy === "number" && changedBy !== 0 ? `${head}: ${formatSignedMoney(changedBy)}` : head;
 }
 
 /** The toast after taking a decision back: an included lesson leaves the pay («Урок исключён из зарплаты Эргашева К.: −45 000 сум»), a skipped one just waits again. */
 export function undoToastText(money: OneOffMoney | null | undefined, teacherName: string | null | undefined, changedBy?: number | null): string {
   if (money !== "paid") return UNDO_DECISION_TOAST;
-  const head = `Урок исключён из ${teacherPayPhraseFrom(teacherName)}`;
+  const genitive = genitiveShortName(teacherName);
+  const head = genitive ? `Урок исключён из зарплаты ${genitive}` : "Урок исключён из зарплаты преподавателя";
   return typeof changedBy === "number" && changedBy !== 0 ? `${head}: ${formatSignedMoney(changedBy)}` : head;
 }
 
 /** The question of the window of a decision (UX pack №1): «Включить урок в зарплату Эргашева К.?» / «Не включать урок в зарплату Эргашева К.?». */
 export function decisionQuestion(item: Pick<OneOffDecisionItem, "teacher">, decision: OneOffDecision = "pay"): string {
-  const where = teacherPayPhrase(item.teacher?.name);
-  return decision === "pay" ? `Включить урок ${where}?` : `Не включать урок ${where}?`;
+  const genitive = genitiveShortName(item.teacher?.name);
+  if (decision === "pay") return genitive ? `Включить урок в зарплату ${genitive}?` : "Включить урок в зарплату преподавателя?";
+  return genitive ? `Не включать урок в зарплату ${genitive}?` : "Не включать урок в зарплату преподавателя?";
 }
 
 /**

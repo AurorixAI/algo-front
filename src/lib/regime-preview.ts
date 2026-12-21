@@ -252,7 +252,7 @@ export function basisLine(impact: RegimeImpact, hasPackage: boolean): { text: st
 /** «начнётся с первого урока после 10.12» from the server's «с первого урока после 10.12». */
 export const packageStartWords = (packageFrom: string): string => `начнётся ${low(packageFrom)}`;
 
-export const unchangedLine = (n: number): string => ["У", studentsOf(n), "суммы и дни начисления те же"].join(" ");
+export const unchangedLine = (n: number): string => `У ${studentsOf(n)} суммы и дни начисления те же`;
 export const alreadyNewLine = (n: number): string => (n === 1
   ? "У 1 ученика новый способ уже действует — его строка ниже считается от следующего периода"
   : `У ${studentsOf(n)} новый способ уже действует — их строки ниже считаются от следующего периода каждого`);
@@ -348,14 +348,18 @@ const firstLine = (f: RegimeFirst): string => firstParts(f).join(" · ");
  * not a month got from a date.  `compact` (a line under the header of the reason): «оплачено до 28.02 (вместо 10.03), остаток 215 000 сум».
  */
 function paidPhrase(s: RegimeSpecial, compact: boolean): string | null {
-  const rest = s.advance_after ? `, остаток ${formatMoney(s.advance_after)}` : "";
+  const rest = s.advance_after ? formatMoney(s.advance_after) : null;
   // package to package: the lessons paid first, then the sentence of the advance (it holds its own rest, so the rest is not said twice)
   if (s.advance_text) return s.lessons_paid_after !== null ? sentences([`Оплачено уроков: ${s.lessons_paid_after}`, s.advance_text]) : s.advance_text;
-  if (s.lessons_paid_after !== null) return `Оплачено уроков: ${s.lessons_paid_after}${rest}`;
+  if (s.lessons_paid_after !== null) return rest ? `Оплачено уроков: ${s.lessons_paid_after}, остаток ${rest}` : `Оплачено уроков: ${s.lessons_paid_after}`;
   if (!s.paid_until_after) return null;
   const was = s.paid_until_before && s.paid_until_before !== s.paid_until_after ? formatDayMonthRu(s.paid_until_before) : null;
-  const wasText = was ? (compact ? ` (вместо ${was})` : ` вместо ${was}`) : "";
-  return `Оплачено до ${formatDayMonthRu(s.paid_until_after)}${wasText}${rest}${rest && !compact ? " — в счёт следующего периода" : ""}`;
+  const day = formatDayMonthRu(s.paid_until_after);
+  // one whole phrase per case: «вместо …» (in brackets in a compact line) and the rest of the money (told «в счёт следующего периода» outside a compact line)
+  if (was && rest) return compact ? `Оплачено до ${day} (вместо ${was}), остаток ${rest}` : `Оплачено до ${day} вместо ${was}, остаток ${rest} — в счёт следующего периода`;
+  if (was) return compact ? `Оплачено до ${day} (вместо ${was})` : `Оплачено до ${day} вместо ${was}`;
+  if (rest) return compact ? `Оплачено до ${day}, остаток ${rest}` : `Оплачено до ${day}, остаток ${rest} — в счёт следующего периода`;
+  return `Оплачено до ${day}`;
 }
 
 /** A student who came today: the sums when the server has them, the plain fact when it has not (never «→ —»). */

@@ -284,8 +284,8 @@ export function inviteOutcomeText(result: { mail_status?: MailStatusValue; email
 export const INVITE_SENT_TITLE = "Приглашение отправлено";
 /** G3M Ф7: the term is the server's `expires_at` of the answer («Ссылка действует до 28.10, 14:00 и открывается один раз»); without it - no promise about the term. */
 export function inviteLinkNote(expiresAt: string | null | undefined): string {
-  const until = inviteValidUntilText(expiresAt);
-  return until ? `Ссылка ${until.charAt(0).toLowerCase()}${until.slice(1)} и открывается один раз` : "Ссылка открывается один раз";
+  const label = formatUtcNaiveAsBusinessDayTime(expiresAt, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  return label ? `Ссылка действует до ${label} и открывается один раз` : "Ссылка открывается один раз";
 }
 export const INVITE_SENT_NOTES = [
   "Ссылка открывается один раз",

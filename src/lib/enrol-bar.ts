@@ -40,19 +40,23 @@ export function periodsOf(labels: readonly string[]): string {
   return `за ${head}`;
 }
 
-const COUNT_ACCUSATIVE: Record<number, string> = { 2: "двоих", 3: "троих", 4: "четверых" };
-const COUNT_DATIVE: Record<number, string> = { 2: "двоим", 3: "троим", 4: "четверым" };
+/** Whole phrases per count (no Russian number-word is put into another sentence): «Зачислить двоих» / «Перевести троих». */
+const ENROL_BUTTON: Record<number, string> = { 2: "Зачислить двоих", 3: "Зачислить троих", 4: "Зачислить четверых" };
+const TRANSFER_BUTTON: Record<number, string> = { 2: "Перевести двоих", 3: "Перевести троих", 4: "Перевести четверых" };
+/** «двоим по 188 000 · 5 уроков из 12 в ноябре» - the few chosen who pay; the line after the dot is optional. */
+const SOME_PAY_EACH: Record<number, (each: string) => string> = { 2: (each) => `двоим по ${each}`, 3: (each) => `троим по ${each}`, 4: (each) => `четверым по ${each}` };
 
 /** «Зачислить» / «Зачислить двоих / троих / четверых» / «Зачислить 8»; a transfer says «Перевести …» by the same rule. */
 export function enrolButtonLabel(count: number, verb: "enrol" | "transfer" = "enrol"): string {
-  const word = verb === "transfer" ? "Перевести" : "Зачислить";
-  if (count <= 1) return word;
-  return `${word} ${COUNT_ACCUSATIVE[count] ?? count}`;
+  if (count <= 1) return verb === "transfer" ? "Перевести" : "Зачислить";
+  const named = (verb === "transfer" ? TRANSFER_BUTTON : ENROL_BUTTON)[count];
+  if (named) return named;
+  return verb === "transfer" ? `Перевести ${count}` : `Зачислить ${count}`;
 }
 
 /** The button of the window of a student's card: «Зачислить в «Физика 7»» / «Перевести в «Физика 7»». */
 export function enrolIntoLabel(groupName: string, verb: "enrol" | "transfer" = "enrol"): string {
-  return `${verb === "transfer" ? "Перевести" : "Зачислить"} в «${groupNameShown(groupName)}»`;
+  return verb === "transfer" ? `Перевести в «${groupNameShown(groupName)}»` : `Зачислить в «${groupNameShown(groupName)}»`;
 }
 
 export interface EnrolBarRow {
@@ -123,8 +127,11 @@ export function enrolBarOf(rows: readonly EnrolBarRow[], totalLines: readonly st
   if (identical && (periodLine || periodUnknown)) {
     const each = splitMoney(payers[0].amount ?? 0);
     const everyone = payers.length === rows.length;
-    const who = everyone ? "по" : payers.length === 1 ? `${payers[0].name} —` : `${COUNT_DATIVE[payers.length] ?? `${payers.length} ученикам`} по`;
-    return { ...base, line: periodLine ? `${who} ${each.text} · ${periodLine}` : `${who} ${each.text}`, expandable: captionsDiffer(payers) };
+    // one whole phrase per case: «по 188 000», «Каримов — 188 000», «троим по 188 000», «5 ученикам по 188 000»; the line of the period follows after a dot
+    const lead = everyone ? `по ${each.text}`
+      : payers.length === 1 ? `${payers[0].name} — ${each.text}`
+      : (SOME_PAY_EACH[payers.length] ?? ((sum: string) => `${payers.length} ученикам по ${sum}`))(each.text);
+    return { ...base, line: periodLine ? `${lead} · ${periodLine}` : lead, expandable: captionsDiffer(payers) };
   }
   // the periods in the order of the longest story (a student with two months says «октябрь, ноябрь»), a new one is added after them
   const labels = [...payers].sort((a, b) => b.parts.length - a.parts.length).flatMap((row) => row.parts.map((part) => part.label));

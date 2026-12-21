@@ -771,7 +771,7 @@ export function filterNoticeText(input: FilterState & { count: number | null }):
   const n = Math.max(0, Math.round(sum(input.count)));
   if (n === 0) return `Оплат нет${tail}`;
   const one = n % 10 === 1 && n % 100 !== 11;
-  return `${one ? "Показана" : "Показаны"} ${n} ${pluralRu(n, "оплата", "оплаты", "оплат")}${tail}`;
+  return one ? `Показана ${n} ${pluralRu(n, "оплата", "оплаты", "оплат")}${tail}` : `Показаны ${n} ${pluralRu(n, "оплата", "оплаты", "оплат")}${tail}`;
 }
 
 export interface FilterChip { key: "day" | "method" | "kind"; label: string; clearLabel: string }

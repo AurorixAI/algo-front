@@ -22,6 +22,7 @@ import { businessDateWithOffset, formatBusinessCalendarDate, formatIsoDateLabel,
 import { examListState, lobbyBucketOf, lobbyCounts, lobbyExamLabel, monitorLobbyCounts, type DashboardExamState, type LobbyBucket } from "@/lib/exam-lobby";
 import { useTodayLessonStatuses } from "@/lib/use-exam-lessons";
 import { Button } from "@/components/ui/button";
+import { pluralRu } from "@/lib/plural";
 
 type Period = "all" | "today" | "yesterday" | "7d" | "30d";
 /**
@@ -234,7 +235,7 @@ export default function AdminExamsPage() {
 
       {error && <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><span>{error}</span><button type="button" onClick={() => void load({ manual: true })} className="shrink-0 font-semibold underline">Повторить</button></div>}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm"><div className="border-b border-slate-100 px-6 py-4"><h2 className="font-bold text-slate-900">Экзамены</h2><p className="mt-0.5 text-sm text-slate-500">{shownTotal} {shownTotal === 1 ? "запись" : shownTotal < 5 ? "записи" : "записей"} по выбранному фильтру</p></div>{shownItems.length === 0 ? <div className="px-6 py-16 text-center"><FileText className="mx-auto h-10 w-10 text-slate-300" /><h3 className="mt-4 font-bold text-slate-800">Нет экзаменов в выбранном контексте</h3><p className="mx-auto mt-1 max-w-md text-sm text-slate-500">Измените период или статус — история проведения, завершения и переноса появится здесь.</p></div> : <div className="divide-y divide-slate-100">{shownItems.map((exam) => {
+      <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm"><div className="border-b border-slate-100 px-6 py-4"><h2 className="font-bold text-slate-900">Экзамены</h2><p className="mt-0.5 text-sm text-slate-500">{shownTotal} {pluralRu(shownTotal, "запись", "записи", "записей")} по выбранному фильтру</p></div>{shownItems.length === 0 ? <div className="px-6 py-16 text-center"><FileText className="mx-auto h-10 w-10 text-slate-300" /><h3 className="mt-4 font-bold text-slate-800">Нет экзаменов в выбранном контексте</h3><p className="mx-auto mt-1 max-w-md text-sm text-slate-500">Измените период или статус — история проведения, завершения и переноса появится здесь.</p></div> : <div className="divide-y divide-slate-100">{shownItems.map((exam) => {
         const examState = stateOf(exam);
         const dayLabel = exam.scheduled_lesson_date ? formatIsoDateLabel(exam.scheduled_lesson_date, { weekday: "short", day: "numeric", month: "short" }) : "";
         const status = exam.status === "lobby" ? { label: lobbyExamLabel(examState, dayLabel), tone: STATE_TONE[examState] ?? "warn" } : examStatusView(exam.status);
