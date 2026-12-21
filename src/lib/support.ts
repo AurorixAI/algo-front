@@ -197,7 +197,7 @@ export function lostReason(error: unknown): string {
   if (status === 415) return /слишком большое/i.test(message) ? "слишком большое изображение" : "формат не подходит (нужен JPEG или PNG)";
   if (status === 409) return /не больше 3/.test(message) ? "уже приложено 3 снимка" : "обращение закрыто";
   if (status === 429) return "слишком много запросов — повторите позже";
-  if (status === 0 || /Не удалось подключиться/.test(message)) return "нет связи";
+  if (status === 0) return "нет связи";   // our own sentence of a lost connection is an `ApiError` of status 0 (api.ts)
   if (status === undefined && message) return message.replace(/[.\s]+$/, "").replace(/^./, (c) => c.toLowerCase());
   return "не удалось загрузить";
 }

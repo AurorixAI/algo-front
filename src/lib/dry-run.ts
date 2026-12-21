@@ -6,8 +6,9 @@ import { CARRY_OVER_CODE, PAID_DAYS_CARRIED_CODE, TRANSFER_BALANCE_CODE } from "
 import { tidyMoneyText } from "./money-format";
 import { effectFullTexts, effectsEmpty, effectsOfAnswer } from "./transfer-effects";
 
-/** A dry run of a cancel needs a reason too (the server checks it like the real one); the person has not typed it yet. */
-export const DRY_RUN_REASON = "Проверка последствий";
+import { DRY_RUN_REASON } from "./server-texts";
+
+export { DRY_RUN_REASON };
 
 export interface CarriedLine {
   code: string;

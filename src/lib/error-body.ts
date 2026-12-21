@@ -20,6 +20,8 @@ export interface ParsedErrorBody {
   message: string;
   /** The texts of a validation list, in order ("" entries are dropped); the message of an error with no text of its own. */
   issues: string[];
+  /** The items of a validation list that the server marked `ours: true` (a sentence of our own checks, in any language); empty for a server that marks none (the Cyrillic test is then the fallback). */
+  ourIssues: string[];
   code?: string;
   action?: string;
   /** Field name -> text (a 422 or `fields`).  The texts are the server's, not yet checked for language. */
@@ -69,7 +71,7 @@ function takeFields(into: Record<string, string>, source: unknown): void {
 export function parseErrorBody(body: unknown, serverMessageHeader = false): ParsedErrorBody {
   const root = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
   const detail: unknown = "detail" in root ? root.detail : body;
-  const result: ParsedErrorBody = { message: "", issues: [], fields: {}, detail: "detail" in root ? root.detail : undefined, ours: serverMessageHeader };
+  const result: ParsedErrorBody = { message: "", issues: [], ourIssues: [], fields: {}, detail: "detail" in root ? root.detail : undefined, ours: serverMessageHeader };
 
   if (typeof detail === "string") {
     result.message = stripValueError(detail);
@@ -82,7 +84,10 @@ export function parseErrorBody(body: unknown, serverMessageHeader = false): Pars
       if (!item || typeof item !== "object") continue;
       const entry = item as Record<string, unknown>;
       const text = typeof entry.msg === "string" ? stripValueError(entry.msg) : "";
-      if (text) result.issues.push(text);
+      if (text) {
+        result.issues.push(text);
+        if (entry.ours === true) result.ourIssues.push(text);
+      }
       const field = fieldOf(entry.loc);
       if (field && !(field in result.fields)) result.fields[field] = text;
     }
@@ -138,8 +143,9 @@ export function errorMessageOf(parsed: ParsedErrorBody, fallback: string, status
   // re-audit В5: a sentence of the server about money never breaks inside «360 000 сум»
   if (parsed.ours && parsed.message) return tidyMoneyText(parsed.message);   // UZ P0: the server's own mark decides, in any language
   if (parsed.message && CYRILLIC.test(parsed.message)) return tidyMoneyText(parsed.message);
-  const russian = parsed.issues.filter((item) => CYRILLIC.test(item));
-  if (russian.length) return tidyMoneyText(russian.join("; "));
+  // the items the server marked `ours: true` are chosen by the mark (any language); only a server that marks none is judged as before, by Cyrillic
+  const ours = parsed.ourIssues?.length ? parsed.ourIssues : parsed.issues.filter((item) => CYRILLIC.test(item));
+  if (ours.length) return tidyMoneyText(ours.join("; "));
   if (parsed.code && CODE_TEXT[parsed.code]) return CODE_TEXT[parsed.code];
   if (specific) return fallback;
   return statusPhrase(status) ?? fallback;

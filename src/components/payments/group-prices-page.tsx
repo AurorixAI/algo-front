@@ -14,6 +14,7 @@ import {
   priceCellText,
   priceColumnLabel,
   priceLabelOf,
+  priceLabelOfAnswer,
   rowWithPrices,
   scheduledAsHistoryItem,
   scheduledCellText,
@@ -146,7 +147,7 @@ function GroupPricesContent({ paymentsHref, groupsBasePath }: { paymentsHref: st
   };
 
   const items = data?.items ?? [];
-  const label = data?.price_label ?? priceLabelOf("calendar");
+  const label = priceLabelOfAnswer(data, priceLabelOf("calendar"));
   const shown = useMemo(() => filterGroupPrices(items, search), [items, search]);
   const searchable = items.length >= GROUP_PRICES_SEARCH_FROM;
 
@@ -228,7 +229,7 @@ function GroupPricesContent({ paymentsHref, groupsBasePath }: { paymentsHref: st
           open
           groupId={target.item.group_id}
           groupName={target.item.name}
-          label={prices?.price_label ?? label}
+          label={prices ? priceLabelOfAnswer(prices, label) : label}
           current={prices?.current ?? null}
           history={prices?.history ?? []}
           onClose={closeTarget}

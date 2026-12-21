@@ -141,8 +141,9 @@ export function confirmDebtsBody(block: IssuedBlock | null): { confirmDebts?: Co
 }
 
 /** The button names the outcome and is the person's agreement: «Сохранить и подтвердить долг» (an action that is already «Подтвердить …» says «Подтвердить пропуск и долг», no double word; the plain label while there is no debt); the sum stands in the block above it, once. */
-export function labelWithDebt(plain: string, block: IssuedBlock | null, base = plain): string {
-  return block ? `${base} и ${/^Подтвердить(\s|$)/.test(base) ? "" : "подтвердить "}долг` : plain;
+export function labelWithDebt(plain: string, block: IssuedBlock | null, base = plain, confirms = false): string {
+  if (!block) return plain;
+  return confirms ? `${base} и долг` : `${base} и подтвердить долг`;
 }
 
 /**

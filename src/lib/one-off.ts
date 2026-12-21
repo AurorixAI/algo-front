@@ -537,6 +537,20 @@ export function decisionNoSheetText(month: string | null | undefined, decision: 
     : `Зарплата ${name}ещё не сохранена: урок в неё не войдёт.`;
 }
 
+/**
+ * The whole text of the window of a decision in a month with no saved sheet: the sentence, and - for the OWNER, when the estimate names a sum - the sum inside it («… при сохранении (≈ 38 000 сум).»); the other
+ * estimate lines («Ставка преподавателя не задана …») follow the sentence.  One whole phrase per case: the sentence is not cut and glued again by its words.
+ */
+export function decisionNoSheetLine(month: string | null | undefined, item: Pick<OneOffDecisionItem, "moneyEstimate">, decision: OneOffDecision, payLines: ReadonlyArray<string>, today?: string): string {
+  // `payLines` are the lines of `decisionPayLines` (empty when the sheet names its own sum): the estimate goes inside the sentence only when it IS the one line there is
+  const amount = decision === "pay" && payLines.length === 1 ? item.moneyEstimate?.amount : null;
+  if (typeof amount === "number") {
+    const name = month && /^\d{4}-\d{2}$/.test(month) ? `за ${monthLabel(month, today ?? formatBusinessDate())} ` : "";
+    return `Зарплата ${name}ещё не сохранена: урок войдёт в неё при сохранении (≈ ${formatMoney(amount)}).`;
+  }
+  return [decisionNoSheetText(month, decision, today), ...payLines].join(" ");
+}
+
 /** The same for taking back a decision «Включить в зарплату» when the month has no saved sheet yet. */
 export const DECISION_UNDO_NO_SHEET_TEXT = "Зарплата за этот месяц ещё не сохранена: урок выйдет из расчёта.";
 

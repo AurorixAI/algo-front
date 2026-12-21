@@ -33,6 +33,7 @@ import {
   type PayrollMark,
 } from "./payroll";
 import { CHIP_TONE_CLASS, type ChipTone } from "./chip-tone";
+import type { SheetFact, SheetFactKind } from "./payroll";
 
 const num = (value: unknown): number => {
   const parsed = Number(value);
@@ -327,14 +328,21 @@ export function sheetPrintTotals(input: { payout: Partial<PayoutState> | null | 
 }
 
 /** The facts that describe the SAVED sheet (not the rate in force): what was counted, what is without pay, what waits for a decision. */
-const SAVED_FACT = /^(засчитано|без оплаты|не решено)/;
+const SAVED_KINDS: ReadonlySet<SheetFactKind> = new Set<SheetFactKind>(["counted", "unpaid", "undecided"]);
+/** A part that comes as a ready Russian string (no kind): the kind is read off its first words.  The screen always passes the kinds (`sheetFacts`); this is for the Russian strings of a caller that has only text. */
+const SAVED_FACT_RU = /^(засчитано|без оплаты|не решено)/;
+function savedFactOf(fact: SheetFact | string): { text: string; saved: boolean } {
+  if (typeof fact !== "string") return { text: fact.text, saved: SAVED_KINDS.has(fact.kind) };
+  return { text: fact, saved: SAVED_FACT_RU.test(fact) };
+}
 
 /**
  * The line of facts of an OPEN month's card (walk of 05.11, 4б): the big number is what is accrued now, and the counts under it belong to the SAVED sheet - so they stand in its brackets:
  * «Сохранено 03.11: 45 000 сум — засчитано 3 посещения · Ставка: Группа 50%».  The rate is the one in force, it stays outside.
  */
-export function splitSavedFacts(facts: ReadonlyArray<string>): { counted: string[]; rest: string[] } {
-  return { counted: facts.filter((fact) => SAVED_FACT.test(fact)), rest: facts.filter((fact) => !SAVED_FACT.test(fact)) };
+export function splitSavedFacts(facts: ReadonlyArray<SheetFact | string>): { counted: string[]; rest: string[] } {
+  const parts = facts.map(savedFactOf);
+  return { counted: parts.filter((part) => part.saved).map((part) => part.text), rest: parts.filter((part) => !part.saved).map((part) => part.text) };
 }
 
 /**
@@ -350,7 +358,7 @@ export function savedChangeLine(input: { payout: Partial<PayoutState> | null | u
   return `Сохранено${day ? ` ${day}` : ""}: ${formatMoney(state.saved_total)}`;
 }
 
-export function savedFactsLine(saved: string, facts: ReadonlyArray<string>): string {
+export function savedFactsLine(saved: string, facts: ReadonlyArray<SheetFact | string>): string {
   const { counted, rest } = splitSavedFacts(facts);
   // R2-2в: a dash, not a bracket - a count may carry a bracket of its own («не решено 3 посещения (в сумму не входят)»), and a bracket inside a bracket reads badly
   return [counted.length > 0 ? `${saved} — ${counted.join(", ")}` : saved, ...rest].join(" · ");

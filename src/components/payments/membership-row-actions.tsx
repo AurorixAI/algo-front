@@ -68,7 +68,7 @@ export function MembershipRowActions({ row, studentName, periodMode, archived = 
         row={open === "refund" ? row : null}
         studentName={studentName}
         onClose={close}
-        onDone={(result) => { onRowChange(result.row, "refund"); const note = studentToast([`Возвращено ${formatMoney(result.refund.amount)}`]); onNotify(refundDoneText(result.refund.receipt_no), note.tone, note.details, paymentsBasePath ? { label: "Квитанция", href: refundReceiptHref(paymentsBasePath, result.refund.id) } : undefined); }}
+        onDone={(result) => { onRowChange(result.row, "refund"); const note = studentToast([`Возвращено ${formatMoney(result.refund.amount)}`]); onNotify(refundDoneText(result.refund.receipt_no, result.refund.receipt_label), note.tone, note.details, paymentsBasePath ? { label: "Квитанция", href: refundReceiptHref(paymentsBasePath, result.refund.id) } : undefined); }}
         onDuplicate={() => { onNotify("Этот возврат уже внесён", "success"); void usePaymentsSummary.getState().refresh(true); }}
       />
       <IndividualPriceDialog

@@ -24,7 +24,7 @@ export function useRefundFlow({ onRowChange, onNotify, onDuplicate, paymentsBase
       row={row}
       studentName={row?.student_name ?? ""}
       onClose={() => setRow(null)}
-      onDone={(result) => { onRowChange(result.row); const note = studentToast([`Возвращено ${formatMoney(result.refund.amount)}`]); onNotify(refundDoneText(result.refund.receipt_no), note.tone, note.details, { label: "Квитанция", href: refundReceiptHref(paymentsBasePath, result.refund.id) }); }}
+      onDone={(result) => { onRowChange(result.row); const note = studentToast([`Возвращено ${formatMoney(result.refund.amount)}`]); onNotify(refundDoneText(result.refund.receipt_no, result.refund.receipt_label), note.tone, note.details, { label: "Квитанция", href: refundReceiptHref(paymentsBasePath, result.refund.id) }); }}
       onDuplicate={() => { onNotify("Этот возврат уже внесён", "success"); void usePaymentsSummary.getState().refresh(true); onDuplicate?.(); }}
     />
   );

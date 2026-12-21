@@ -11,6 +11,7 @@ import { dayAndDateLabel } from "./ops-errors";
 import { lessonLine, shortWhen, shortWhenAt } from "./substitutions";
 import type { AuditEntryItem, PersonRef, SubstitutionItem, SubstitutionListRow, WaitingCancellationItem } from "./substitution-types";
 import { isAuditRow, isRequestRow, isWaitingRow } from "./list-rows";
+import { WAITING_REASON_STORED } from "./server-texts";
 
 // ── the row of «Ждут решения» ─────────────────────────────────────────────────────────────
 
@@ -20,12 +21,18 @@ export function waitingChipText(days: number): string {
   return n === 0 ? "сообщено сегодня" : `ждёт ${n} ${pluralRu(n, "день", "дня", "дней")}`;
 }
 
+/** What the person reads before the words of the cancelling teacher; the record in the database says «Урока не было» in Russian (`WAITING_REASON_STORED`, compared with it, never shown). */
 export const WAITING_REASON_PREFIX = "Урока не было";
+
+/** True when the reason of the record is empty or only the bare «Урока не было» the server writes: there are no words of the teacher to show. */
+function noWordsOfTeacher(reason: string): boolean {
+  return !reason || reason.toLowerCase() === WAITING_REASON_STORED.toLowerCase();
+}
 
 /** The words of the cancelling person in a row, AS HE WROTE THEM (no letter is changed: «М23», names and short forms stay): «Урока не было: Отключили свет» (an empty reason or the bare «Урока не было» is said once). */
 export function waitingReasonText(item: Pick<WaitingCancellationItem, "reason">): string {
   const reason = (item.reason ?? "").trim();
-  if (!reason || reason.toLowerCase() === WAITING_REASON_PREFIX.toLowerCase()) return WAITING_REASON_PREFIX;
+  if (noWordsOfTeacher(reason)) return WAITING_REASON_PREFIX;
   return `${WAITING_REASON_PREFIX}: ${reason}`;
 }
 
@@ -88,7 +95,7 @@ export function waitingDialogSubtitle(item: Pick<WaitingTarget, "group" | "lesso
 export function waitingDialogHead(item: Pick<WaitingTarget, "cancelledBy" | "cancelledAt" | "reason" | "reportedBy">): string {
   const when = item.cancelledAt ? shortWhenAt(item.cancelledAt) : "";
   const reason = (item.reason ?? "").trim();
-  const said = reason && reason.toLowerCase() !== WAITING_REASON_PREFIX.toLowerCase() ? `: «${reason}»` : "";
+  const said = !noWordsOfTeacher(reason) ? `: «${reason}»` : "";
   return [item.reportedBy || item.cancelledBy?.name || "", when].filter(Boolean).join(", ") + said;
 }
 
@@ -193,8 +200,7 @@ export function waitingDecidedToast(outcome: WaitingOutcome): string {
   return outcome === "centre" ? "Отмена подтверждена: по вине центра" : outcome === "holiday" ? "Отмена подтверждена: праздник, выходной" : "Урок возвращён на отметку";
 }
 
-/** The reason that «Урок был» writes into the journal of the lesson (the restore needs one; the window does not ask the owner for it). */
-export const WAITING_HELD_REASON = "Урок был: отмена не подтверждена";
+export { WAITING_HELD_REASON } from "./server-texts";
 
 // ── «Решает владелец» (a role without the money right) ───────────────────────────────────────
 

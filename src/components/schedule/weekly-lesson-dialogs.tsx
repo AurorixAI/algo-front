@@ -15,7 +15,7 @@ import { validFromError } from "@/lib/schedule-slots";
 import { warningTexts } from "@/lib/ops-errors";
 import { laterChangeNote, removalNote, createOneOff, createWeeklyLessons, oneOffRequest, endSeriesNotes, examsToConfirm, laterRevisionNotes, mergeNotices, refusalText, reviseWeeklyLessons, type ExamsToConfirm } from "@/lib/weekly-lessons";
 import {
-  DAYS, DAY_REQUIRED_TEXT, NO_TEACHER_SCHEDULE_HINT, canVaryTimes, dayList, dayShort, dayTimeProblem, dayTimesOf, isTimeRequiredText, nextBusinessDate, overlappingLesson, pastDayPlan,
+  DAYS, DAY_REQUIRED_TEXT, NO_TEACHER_SCHEDULE_HINT, canVaryTimes, dayList, dayShort, dayTimeProblem, dayTimesOf, timeIsMissing, nextBusinessDate, overlappingLesson, pastDayPlan,
   reconcileDayTimes, timeRangeProblem, weeklyResultText, revisionPatch, sharedRevisionPatch, CHANGED_WORDS, type DayTimes, type WeeklyLesson,
 } from "@/lib/lesson-slot-form";
 import { LessonScopeFields, LessonSlotFields, ShiftedDayNote, SLOT_FIELD_CLASS, WeekdayChips, type LessonScope, type SlotFormValue } from "@/components/schedule/lesson-slot-fields";
@@ -27,6 +27,7 @@ import { NewLessonsFields, type NewLessonsRow } from "@/components/schedule/new-
 import { choiceWords, SAFE_SERIES_CHOICE, type SeriesChoice } from "@/lib/series-decisions";
 import { useWeeklyProbe } from "@/lib/use-weekly-probe";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
+import { automaticChangeReason, changedFieldNames } from "@/lib/server-texts";
 
 const DATE_REQUIRED_TEXT = "Выберите дату";
 const ONE_OFF_NO_TEACHER_TEXT = "У группы нет преподавателя: разовый урок добавить нельзя. Выберите преподавателя в карточке группы.";
@@ -134,8 +135,8 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
   const dateDay = scope === "one_off" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? isoDateDayOfWeek(date) : 0;
   const times = scope === "recurring" ? dayTimesOf(days, value, byDay ? dayTimes : null) : [{ day: dateDay, ...value }];
   const timeProblems = (times.length ? times : [{ day: 0, ...value }])
-    .map((time) => ({ day: time.day, text: dayTimeProblem(time.day, time, byDay) }))
-    .filter((item): item is { day: number; text: string } => item.text !== null);
+    .map((time) => ({ day: time.day, text: dayTimeProblem(time.day, time, byDay), missing: timeIsMissing(time) }))
+    .filter((item): item is { day: number; text: string; missing: boolean } => item.text !== null);
   const timeProblem = timeProblems[0]?.text ?? null;
   // a clash inside the group: every chosen weekday (with the time of that day) for a weekly lesson, the weekday of the date for a one-off one
   const overlaps = times
@@ -156,7 +157,7 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
   // a make-up is made from today to 60 days ahead (the rule of a move); an additional lesson has no such limit
   const dateMax = scope === "one_off" && choice.purpose === "makeup" ? addIsoDays(today, MAKEUP_DAYS) : undefined;
   // a missing time is said at its field after the first try to save: the button stays on, it is not a reason of its own
-  const timeProblemsShown = timeProblems.filter((item) => !isTimeRequiredText(item.text));
+  const timeProblemsShown = timeProblems.filter((item) => !item.missing);
   const blocking = timeProblem || pastOneOff || dateProblem || overlaps.length > 0;
   const blockingButton = timeProblemsShown.length > 0 || pastOneOff || dateProblem || overlaps.length > 0;
 
@@ -302,10 +303,6 @@ export function AddLessonDialog({ open, group, teacherAssigned, role, siblings, 
 /** The weekly lesson as it stands on a date (a revision already scheduled counts); null when it cannot be told. */
 export type ResolveWeeklyLesson = (date: string) => Promise<WeeklyLesson | null>;
 
-const CHANGED_FIELD_NAME: Record<string, string> = {
-  dayOfWeek: "день недели", startTime: "время занятия", endTime: "время занятия", room: "аудиторию", format: "формат проведения", topic: "тему занятия", color: "цветовую метку",
-};
-
 /**
  * «Изменить постоянное расписание»: a new time / day / room from a FUTURE date.  The lessons before that date keep their time and
  * their attendance (the server versions the schedule; it never rewrites a past lesson).  The form starts from the lesson as it stands
@@ -402,11 +399,11 @@ function EditWeeklyLessonForm({ lesson, siblings, onClose, onSaved, onProgress, 
   const timeProblem = timeRangeProblem(value.startTime, value.endTime);
   // The server refuses an update without a real difference: compare with the lesson as it stands on the date of the change.
   const changed = day !== null ? revisionPatch(baseline, formOf(day, value)) : {};
-  const changedNames = Array.from(new Set(Object.keys(changed).map((key) => CHANGED_FIELD_NAME[key]).filter(Boolean)));
+  const changedNames = changedFieldNames(Object.keys(changed));
   const hasChanges = changedNames.length > 0;
   // W1 F12 (S25): an emptied room / topic is REMOVED from this date on - said while it is true, not as a permanent hint
   const removedNote = removalNote(changed, effectiveFrom);
-  const automaticReason = hasChanges ? `Изменены: ${changedNames.join(", ")}` : "Изменено постоянное расписание";
+  const automaticReason = automaticChangeReason(changedNames);   // the text for the SERVER: Russian in both builds (lib/server-texts)
 
   // the other weekly lessons of THIS group: the same time / room / format / topic can go to them too (never the day)
   const shared = sharedRevisionPatch(changed, value);

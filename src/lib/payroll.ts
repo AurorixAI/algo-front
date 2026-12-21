@@ -1505,19 +1505,28 @@ export function visitsText(count: number, forms: PluralForms = ["посещен�
   return `${count} ${pluralRu(count, forms)}`;
 }
 
-/** The one line under the total: rate · counted · unpaid (accrued).  Parts with nothing to say are left out. */
-export function sheetFactsParts(sheet: Pick<PayrollSheet, "lines" | "percents" | "counted_total" | "unpaid_total"> & { pay_basis?: PayBasis } & { undecided_total?: number; warnings?: Pick<PayrollSheetWarnings, "unpaid_students"> }, accrued: number, now?: RatesNow | null): string[] {
-  const parts: string[] = [];
+/** What a part of the line of facts IS (the screen splits the line by this kind, never by the words of the part - they differ by the language of the build). */
+export type SheetFactKind = "rate" | "counted" | "unpaid" | "undecided";
+export interface SheetFact { kind: SheetFactKind; text: string }
+
+/** The one line under the total: rate · counted · unpaid (accrued), every part with its kind.  Parts with nothing to say are left out. */
+export function sheetFacts(sheet: Pick<PayrollSheet, "lines" | "percents" | "counted_total" | "unpaid_total"> & { pay_basis?: PayBasis } & { undecided_total?: number; warnings?: Pick<PayrollSheetWarnings, "unpaid_students"> }, accrued: number, now?: RatesNow | null): SheetFact[] {
+  const parts: SheetFact[] = [];
   const rate = sheetRateLine(sheet, now);
-  if (rate) parts.push(rate);
-  parts.push(`засчитано ${visitsText(sheet.counted_total)}`);
+  if (rate) parts.push({ kind: "rate", text: rate });
+  parts.push({ kind: "counted", text: `засчитано ${visitsText(sheet.counted_total)}` });
   if (sheet.unpaid_total > 0 && !isHeld(sheet)) {
     const students = sheet.warnings?.unpaid_students;
     const who = students ? ` у ${students} ${pluralRu(students, ["ученика", "учеников", "учеников"])}` : "";
-    parts.push(`без оплаты ${visitsText(sheet.unpaid_total)}${who}${accrued > 0 ? ` (начислено ${accrued})` : ""}`);
+    parts.push({ kind: "unpaid", text: `без оплаты ${visitsText(sheet.unpaid_total)}${who}${accrued > 0 ? ` (начислено ${accrued})` : ""}` });
   }
   // re-audit С1: the additional lessons that wait for a decision are the block «Что нужно сделать» (with their number and «Решить»), not a tail of the line of facts
   return parts;
+}
+
+/** The texts of the facts, in the order of the line. */
+export function sheetFactsParts(sheet: Parameters<typeof sheetFacts>[0], accrued: number, now?: RatesNow | null): string[] {
+  return sheetFacts(sheet, accrued, now).map((fact) => fact.text);
 }
 
 /** #154 (the month of a teacher): «Не решено: 2 урока» - held additional lessons that wait for «Оплатить / Не оплачивать». */

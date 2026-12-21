@@ -246,7 +246,7 @@ export function ArchiveDialogBody({
   // the lessons without a mark are told by the amber block below (not by a red stop) - the stop only keeps the button off
   const balanceStop = view.stops.find((stop) => stop.code === "OPEN_BALANCES");
   const otherStops = view.stops.filter((stop) => stop.code !== "ACTIVE_STUDENTS" && stop.code !== "MISSED_LESSONS" && stop.code !== "OPEN_BALANCES");
-  const consequence = splitMissedConsequence(view.cancelConsequence);
+  const consequence = splitMissedConsequence(view.cancelConsequence, view.cancelConsequenceOurs);
   return (
     <div className="space-y-4 pb-1">
       {studentStop && (

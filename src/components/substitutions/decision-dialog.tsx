@@ -260,7 +260,7 @@ function DecisionDialogInner({
       footerClassName={MODAL_ACTIONS_FOOTER_CLASS}
       footer={stale
         ? <ModalActions primary="Закрыть" onPrimary={onClose} />
-        : <ModalActions primary={submitLabel} onPrimary={() => void submit()} tone={kind === "cancel" ? "danger" : "primary"} disabled={busy || (touched && blocked)} busy={busy} onCancel={onClose} />}
+        : <ModalActions primary={submitLabel} onPrimary={() => void submit()} tone={kind === "cancel" ? "danger" : "primary"} undoes={kind === "cancel"} disabled={busy || (touched && blocked)} busy={busy} onCancel={onClose} />}
     >
       {stale ? (
         <StaleBody message={stale.message} item={stale.item ?? item} />

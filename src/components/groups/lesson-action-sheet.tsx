@@ -312,6 +312,7 @@ export function LessonActionSheet({
         : refused ? <ModalActions primary={null} onCancel={close} cancelLabel="Закрыть" />
         : (
           <ModalActions
+            undoes={mode === "cancel"}
             primary={mode === "cancel" ? SCHEDULE_ACTION_LABEL.cancel : mode === "kind" ? labelWithDebt(CHANGE_KIND_BUTTON, issued, "Сохранить") : mode === "restore" ? labelWithDebt(SCHEDULE_ACTION_LABEL.restore, issued) : SCHEDULE_ACTION_LABEL.reschedule}
             tone={mode === "cancel" ? "danger" : "primary"}
             onPrimary={() => void submit()}

@@ -202,13 +202,6 @@ export default function AdminDiagnosticsPage() {
     );
   }
 
-  const filterKey = (label: string) => {
-    if (label === "Всего") return "all";
-    if (label === "Ожидают старта") return "awaiting_start";
-    if (label === "Проходят") return "in_progress";
-    return "completed";
-  };
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -231,20 +224,20 @@ export default function AdminDiagnosticsPage() {
       {/* Stats cards */}
       <div data-testid="diagnostic-kpi-grid" className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         {[
-          { label: "Всего", value: counts.all, icon: Brain, color: "text-blue-500", bg: "bg-blue-500/10", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(59,130,246,0.3)]", chartGlow: "bg-blue-500", chart: [40, 70, 45, 90, 65, 85] },
-          { label: "Ожидают старта", value: counts.awaiting_start, icon: Clock, color: "text-amber-500", bg: "bg-amber-500/10", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(245,158,11,0.3)]", chartGlow: "bg-amber-500", chart: [20, 40, 35, 60, 80, 100] },
-          { label: "Проходят", value: counts.in_progress, icon: Sparkles, color: "text-purple-500", bg: "bg-purple-500/10", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(168,85,247,0.3)]", chartGlow: "bg-purple-500", chart: [60, 50, 40, 30, 20, 10] },
-          { label: "Ждут распределения", value: counts.completed, icon: Check, color: "text-emerald-500", bg: "bg-emerald-500/10", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(16,185,129,0.3)]", chartGlow: "bg-emerald-500", chart: [30, 50, 80, 60, 90, 100] },
+          { key: "all", label: "Всего", value: counts.all, icon: Brain, color: "text-blue-500", bg: "bg-blue-500/10", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(59,130,246,0.3)]", chartGlow: "bg-blue-500", chart: [40, 70, 45, 90, 65, 85] },
+          { key: "awaiting_start", label: "Ожидают старта", value: counts.awaiting_start, icon: Clock, color: "text-amber-500", bg: "bg-amber-500/10", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(245,158,11,0.3)]", chartGlow: "bg-amber-500", chart: [20, 40, 35, 60, 80, 100] },
+          { key: "in_progress", label: "Проходят", value: counts.in_progress, icon: Sparkles, color: "text-purple-500", bg: "bg-purple-500/10", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(168,85,247,0.3)]", chartGlow: "bg-purple-500", chart: [60, 50, 40, 30, 20, 10] },
+          { key: "completed", label: "Ждут распределения", value: counts.completed, icon: Check, color: "text-emerald-500", bg: "bg-emerald-500/10", glow: "group-hover:shadow-[0_0_30px_-5px_rgba(16,185,129,0.3)]", chartGlow: "bg-emerald-500", chart: [30, 50, 80, 60, 90, 100] },
         ].map((stat) => (
           <button
             key={stat.label}
             onClick={() => {
-              setFilter(filterKey(stat.label));
+              setFilter(stat.key);
               setAssignedOnly(false);
             }}
             data-testid="diagnostic-kpi-card"
             className={`relative overflow-hidden text-left p-3 sm:p-5 rounded-2xl sm:rounded-[2rem] transition-all duration-300 ease-out group ${stat.glow} border border-slate-200 sm:border-transparent ${
-              filter === filterKey(stat.label) && !assignedOnly
+              filter === stat.key && !assignedOnly
                 ? "bg-white ring-1 ring-slate-200/50 shadow-sm"
                 : "bg-white shadow-sm sm:bg-white/60 sm:shadow-none sm:hover:bg-white"
             }`}
@@ -259,7 +252,7 @@ export default function AdminDiagnosticsPage() {
                 <div className={`hidden sm:flex w-10 h-10 rounded-xl items-center justify-center ${stat.bg} group-hover:scale-110 transition-transform duration-300`}>
                   <stat.icon className={`w-5 h-5 ${stat.color}`} />
                 </div>
-                <span data-testid="diagnostic-kpi-label" className={`line-clamp-2 text-xs font-semibold leading-tight ${filter === filterKey(stat.label) && !assignedOnly ? "text-primary-700" : "text-slate-500"}`}>
+                <span data-testid="diagnostic-kpi-label" className={`line-clamp-2 text-xs font-semibold leading-tight ${filter === stat.key && !assignedOnly ? "text-primary-700" : "text-slate-500"}`}>
                   {stat.label}
                 </span>
               </div>

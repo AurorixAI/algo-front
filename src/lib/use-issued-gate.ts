@@ -15,7 +15,7 @@ export function useIssuedGate(resetKey: string | null, answer: unknown, external
   body: { confirmDebts?: ConfirmDebt[] };
   /** a 409 with a block: true when it was one (the window shows the new list), false for any other failure */
   take: (cause: unknown) => boolean;
-  label: (plain: string, base?: string) => string;
+  label: (plain: string, base?: string, confirms?: boolean) => string;
 } {
   const [fresh, setFresh] = useState<{ block: IssuedBlock; message: string } | null>(null);
   useEffect(() => { setFresh(null); }, [resetKey]);
@@ -27,7 +27,7 @@ export function useIssuedGate(resetKey: string | null, answer: unknown, external
     return changed !== null;
   }, []);
   const unreadable = shown === null && issued === null && issuedUnreadableOfAnswer(answer);
-  return { issued, changedMessage: shown?.message || null, unreadable, body: confirmDebtsBody(issued), take, label: (plain, base) => labelWithDebt(plain, issued, base) };
+  return { issued, changedMessage: shown?.message || null, unreadable, body: confirmDebtsBody(issued), take, label: (plain, base, confirms) => labelWithDebt(plain, issued, base, confirms) };
 }
 
 /** «и подтвердить долг»: the label of the main button when the change leaves a debt (the person agrees by pressing it); the plain label otherwise. */

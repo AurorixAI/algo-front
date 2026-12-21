@@ -2476,13 +2476,6 @@
   "status": "edited"
  },
  {
-  "ru": "Выписка_{0}_{1}.xlsx",
-  "keep": true,
-  "where": "возврат",
-  "status": "approved",
-  "ctx": "src/lib/payments-ledger.ts"
- },
- {
   "ru": "Выплачено",
   "uz": "Toʻlab berildi",
   "where": "поле label",
@@ -4180,20 +4173,6 @@
   "uz": "Oylik saqlandi, oy yopildi",
   "where": "константа CLOSE_MONTH_DONE",
   "status": "edited"
- },
- {
-  "ru": "Зарплата_{0}.xlsx",
-  "keep": true,
-  "where": "возврат",
-  "status": "approved",
-  "ctx": "src/lib/payroll.ts"
- },
- {
-  "ru": "Зарплата_{0}_{1}.xlsx",
-  "keep": true,
-  "where": "возврат",
-  "status": "approved",
-  "ctx": "src/lib/payroll.ts"
  },
  {
   "ru": "Засчитан",

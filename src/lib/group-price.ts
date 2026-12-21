@@ -20,6 +20,7 @@ import {
 } from "./payments";
 import { addIsoDays, formatDayMonthRu, formatUtcNaiveAsBusinessDateTime, monthYearLabelRu } from "./business-time";
 import type { PriceImpactMoney } from "./payments-logica";
+import { SYSTEM_PRICE_REASON } from "./server-texts";
 
 // ── Shapes of the API ───────────────────────────────────────────────────────
 
@@ -269,9 +270,18 @@ export interface EnrolPriceOverride {
 export const PRICE_LABEL_CALENDAR = "Цена в месяц";
 export const PRICE_LABEL_LESSONS = "Цена пакета";
 
-/** The label of a package centre: «Цена пакета» as the front says it, or the older wording of the server (it names a package too) - one wording on screen (F20). */
+/**
+ * The label of a package centre: the front's own label (`priceLabelOf("lessons")` - the same text in either build) or the older Russian wording of the server (it names a package too) - one wording on screen (F20).
+ * The decision never rests on the words of a server label: a caller that holds the answer of the server takes `priceLabelOfAnswer` (the mode, `period_mode`).
+ */
 export function isLessonsPriceLabel(label: string | null | undefined): boolean {
-  return typeof label === "string" && /пакет/i.test(label);
+  return typeof label === "string" && (label === PRICE_LABEL_LESSONS || /пакет/i.test(label));
+}
+
+/** The label that goes into `formatPrice` & co. from an answer of the server: by its `period_mode`; only an answer without the mode falls back to the label it carries. */
+export function priceLabelOfAnswer(answer: { period_mode?: PeriodMode | null; price_label?: string | null } | null | undefined, fallback: string = PRICE_LABEL_CALENDAR): string {
+  if (answer?.period_mode) return priceLabelOf(answer.period_mode);
+  return answer?.price_label ?? fallback;
 }
 
 /** What the sum means in the centre: «Цена в месяц» for calendar periods, «Цена пакета» for lesson packages. */
@@ -354,8 +364,7 @@ export function membershipPriceView(price: PriceInfo | null | undefined, label: 
   return { kind: "group", title: "Цена группы", value, note: null, text: `Цена группы: ${value}` };
 }
 
-/** The reason the migration wrote for the prices students had before the group price existed (it is not a human's reason). */
-export const SYSTEM_PRICE_REASON = "Цена до введения цены группы";
+export { SYSTEM_PRICE_REASON };
 export const SYSTEM_PRICE_REASON_TOOLTIP = "Перенесена из прежней цены ученика";
 
 /**

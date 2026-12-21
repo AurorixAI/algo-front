@@ -7,7 +7,7 @@ import { Modal } from "@/components/ui/modal";
 import { capitalizeFirst } from "@/lib/business-time";
 import {
   DECISIONS_GROUP_HINT, DECISIONS_GROUP_HINT_VIEW, DECISIONS_GROUP_TITLE, DECISIONS_LOAD_ERROR_TEXT, DECISION_MONTH_CLOSED_TEXT, DECISION_PAY_LABEL, DECISION_SKIP_LABEL,
-  decisionAskedLine, decisionLessonLine, decisionNoSheetText, decisionFacts, decisionPayLines, decisionQuestion, decisionToastText, decisionWhoLine, decisionsViewLine, isAlreadyDecided, isMoneyRightRefusal, oneOffRefusalText,
+  decisionAskedLine, decisionLessonLine, decisionNoSheetLine, decisionFacts, decisionPayLines, decisionQuestion, decisionToastText, decisionWhoLine, decisionsViewLine, isAlreadyDecided, isMoneyRightRefusal, oneOffRefusalText,
   previewNamesSheetSum, shortDay,
   type OneOffDecision, type OneOffDecisionItem,
 } from "@/lib/one-off";
@@ -179,7 +179,7 @@ export function OneOffDecisionsBlock({ items, waiting = [], waitingTotal = waiti
   // a month with no saved sheet: the block says what happens instead of «деньги не изменятся» (and, for the owner, about how much)
   const effects = preview.status === "ready" ? preview.effects : null;
   const payLines = dialog ? decisionPayLines(dialog.item, dialog.decision, preview.status === "ready" && !previewNamesSheetSum(effects)) : [];
-  const noSheetText = dialog ? [decisionNoSheetText(dialog.item.payrollSheet?.month ?? dialog.item.lessonDate.slice(0, 7), dialog.decision), ...payLines].join(" ").replace(/\.\s+Преподавателю ≈ ([^.]+)$/, " (≈ $1).") : undefined;
+  const noSheetText = dialog ? decisionNoSheetLine(dialog.item.payrollSheet?.month ?? dialog.item.lessonDate.slice(0, 7), dialog.item, dialog.decision, payLines) : undefined;
   const pick = (item: OneOffDecisionItem, decision: OneOffDecision) => { setProblem(null); setDialog({ item, decision }); };
   return (
     <section aria-label={DECISIONS_GROUP_TITLE} data-testid="one-off-decisions" className="overflow-hidden rounded-2xl border border-slate-200 bg-white">

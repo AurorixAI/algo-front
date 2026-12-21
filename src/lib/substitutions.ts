@@ -144,9 +144,14 @@ export function lessonMinutes(startTime: string, endTime: string): number {
 
 /** «Урок уже начался» while it runs, «Урок прошёл» once its end has passed. */
 export function startedLabel(item: Pick<SubstitutionItem, "minutesToStart" | "lesson">): string {
+  return lessonIsOver(item) ? "Урок прошёл" : "Урок уже начался";
+}
+
+/** The lesson of the request has ended (its length is known and has passed since the start); false while it runs. The rows decide by this, never by the words of `startedLabel`. */
+export function lessonIsOver(item: Pick<SubstitutionItem, "minutesToStart" | "lesson">): boolean {
   const passedFor = -Math.trunc(Number(item.minutesToStart));
   const length = lessonMinutes(item.lesson.startTime, item.lesson.endTime);
-  return length > 0 && passedFor >= length ? "Урок прошёл" : "Урок уже начался";
+  return length > 0 && passedFor >= length;
 }
 
 /** A request the lesson of which has started: the administrator can only name who taught, cancel or reject. */
@@ -204,7 +209,7 @@ export function longDateLabel(iso: string | null | undefined): string {
 export function deadlineOf(item: Pick<SubstitutionItem, "status" | "overdue" | "minutesToStart" | "lesson">): Deadline | null {
   if (item.status !== "pending") return null;
   if (item.overdue) {
-    if (startedLabel(item) === "Урок уже начался") return { text: "Урок уже начался", tone: "now" };
+    if (!lessonIsOver(item)) return { text: "Урок уже начался", tone: "now" };
     const closes = shortDateLabel(closeDateOf(item.lesson.date));
     return { text: closes ? `урок прошёл · закроется ${closes}` : "урок прошёл", tone: "past" };
   }

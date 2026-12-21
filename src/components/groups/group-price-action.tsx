@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { orgApi } from "@/lib/api";
-import { priceLabelOf, type GroupPrices, type GroupPriceResult } from "@/lib/group-price";
+import { priceLabelOf, priceLabelOfAnswer, type GroupPrices, type GroupPriceResult } from "@/lib/group-price";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { usePaymentsSummary } from "@/lib/payments-summary";
 import { GroupPriceDialog } from "./group-price-dialog";
@@ -47,7 +47,7 @@ export function GroupPriceAction({ open, groupId, groupName, onClose, onSaved, o
       open
       groupId={groupId}
       groupName={groupName}
-      label={prices.price_label ?? priceLabelOf(periodMode)}
+      label={priceLabelOfAnswer(prices, priceLabelOf(periodMode))}
       current={prices.current ?? null}
       history={prices.history ?? []}
       onClose={onClose}

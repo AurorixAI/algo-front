@@ -48,7 +48,7 @@ import { useWeeklyProbe } from "@/lib/use-weekly-probe";
 import { NewLessonsFields } from "@/components/schedule/new-lessons-block";
 import { SAFE_SERIES_CHOICE } from "@/lib/series-decisions";
 import { EditWeeklyLessonDialog, EndWeeklyLessonDialog } from "@/components/schedule/weekly-lesson-dialogs";
-import { COLOR_CLASSES, nextBusinessDate, DAY_REQUIRED_TEXT, canVaryTimes, dayShort, dayTimeProblem, dayTimesOf, isTimeRequiredText, overlappingLesson, pastDayPlan, reconcileDayTimes, weeklyResultText, type DayTimes } from "@/lib/lesson-slot-form";
+import { COLOR_CLASSES, nextBusinessDate, DAY_REQUIRED_TEXT, canVaryTimes, dayShort, dayTimeProblem, dayTimesOf, timeIsMissing, overlappingLesson, pastDayPlan, reconcileDayTimes, weeklyResultText, type DayTimes } from "@/lib/lesson-slot-form";
 import { Button } from "@/components/ui/button";
 import { ModalActions } from "@/components/ui/modal-actions";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
@@ -409,8 +409,8 @@ export default function TeacherSchedulePage() {
   // a day that ends before it starts (the same words as the owner's form)
   const addTimeProblems = useMemo(
     () => (addTimes.length ? addTimes : [{ day: 0, startTime: newStartTime, endTime: newEndTime }])
-      .map((time) => ({ day: time.day, text: dayTimeProblem(time.day, time, addByDay) }))
-      .filter((item): item is { day: number; text: string } => item.text !== null),
+      .map((time) => ({ day: time.day, text: dayTimeProblem(time.day, time, addByDay), missing: timeIsMissing(time) }))
+      .filter((item): item is { day: number; text: string; missing: boolean } => item.text !== null),
     [addByDay, addTimes, newEndTime, newStartTime],
   );
 
@@ -437,7 +437,7 @@ export default function TeacherSchedulePage() {
   }), [addTimes, newLessonDate, newLessonScope, newValidFrom, todayDayOfWeek]);
   const addTimeProblem = addTimeProblems[0]?.text ?? null;
   // a MISSING time is said at its field after the first try to save (the button stays on); a wrong time blocks at once
-  const addTimeBlocking = isTimeRequiredText(addTimeProblem) ? null : addTimeProblem;
+  const addTimeBlocking = addTimeProblems[0]?.missing ? null : addTimeProblem;
   const addPastTimeConflict = addTimeBlocking ?? addPastPlan.pastOneOff;
   const addShifted = addPastTimeConflict ? null : addPastPlan.shifted;
   // LEDGER-FREEZE В (кадр A3): the probe of the weekly lesson - when the new lessons fall into a month that is running, the server sends the block and the teacher sees ONE quiet line under the form (no choice: the owner decides).

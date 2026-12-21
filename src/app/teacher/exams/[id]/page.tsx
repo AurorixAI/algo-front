@@ -2411,6 +2411,7 @@ export default function ExamHubPage() {
         footer={showDeliveryCancellation ? (
           <ModalActions
             primary={isPrintDelivery ? "Аннулировать комплект" : "Отменить экзамен"}
+            undoes={!isPrintDelivery}
             tone="danger"
             onPrimary={handleCancelDelivery}
             busy={actionLoading}

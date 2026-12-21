@@ -102,7 +102,7 @@ export function ExcuseDecisionDialog({
       footer={(
         // UX pack №11 / rule 3: the main button names the action («Подтвердить пропуск», «Отклонить 3 пропуска»); a decision can be reset - blue; off - with the line «почему»
         <ConfirmFooter
-          primary={gate.label(decisionLabel)}
+          primary={gate.label(decisionLabel, undefined, decision === "confirmed")}
           onPrimary={() => void submit()}
           busy={busy}
           disabled={!canSubmit}

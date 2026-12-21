@@ -31,6 +31,7 @@ import {
   pastDateWarning,
   priceDateRange,
   priceLabelOf,
+  priceLabelOfAnswer,
   priceNotInForceText,
   priceMenuActions,
   plannedPriceOf,
@@ -222,7 +223,7 @@ export function IndividualPriceDialog({ open, row, studentName, periodMode, onCl
               <ul className="space-y-0.5">
                 {history.history.map((item) => (
                   <li key={item.id} className={item.is_current ? "font-medium text-slate-800" : ""}>
-                    {overrideRowText(item, history.price_label)}
+                    {overrideRowText(item, priceLabelOfAnswer(history))}
                     {item.is_future && <span className="ml-1.5 text-amber-700">· ожидает даты</span>}
                     {item.created_by_name && <span className="text-slate-500"> · {item.created_by_name}</span>}
                     {(item.changes ?? []).map((change, index) => (
