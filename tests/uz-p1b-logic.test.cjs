@@ -199,13 +199,13 @@ test("А10: the label of the button that agrees to the debt: the caller says whe
 });
 
 // ── А11 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-test("А11: «Аванс N» is said once when a state or its sub-line carries the term «аванс» / «avans»; the sum alone does not hide it", () => {
+test("А11: «Аванс N» is said once when a state or its sub-line carries the term «аванс» / «oldindan toʻl…»; the sum alone does not hide it", () => {
   const NB = "\u00a0";
   for (const lang of ["ru", "uz"]) {
     const L = load(lang)("lib/payments-ledger.ts");
-    const named = lang === "ru" ? `Аванс 21${NB}000${NB}сум` : `Avans 21${NB}000${NB}soʻm`;
+    const named = lang === "ru" ? `Аванс 21${NB}000${NB}сум` : `Oldindan toʻlov 21${NB}000${NB}soʻm`;
     assert.equal(L.statementAdvanceLine({ advance: 21000, state: "paid", state_text: named }), null, `${lang}: the state names the advance`);
-    assert.equal(L.statementAdvanceLine({ advance: 600000, state: "paid", state_text: "Оплачено до 31.12", state_sub: lang === "ru" ? "аванс 600 000 сум" : "avans 600 000 soʻm" }), null, `${lang}: the sub-line names it`);
+    assert.equal(L.statementAdvanceLine({ advance: 600000, state: "paid", state_text: "Оплачено до 31.12", state_sub: lang === "ru" ? "аванс 600 000 сум" : "oldindan toʻlangan 600 000 soʻm" }), null, `${lang}: the sub-line names it`);
     const forward = L.statementAdvanceLine({ advance: 98000, state: "paid", state_text: lang === "ru" ? "Оплачено до 31.12" : "31.12 gacha toʻlangan", state_sub: lang === "ru" ? "вперёд оплачено 98 000 сум" : "oldindan 98 000 soʻm toʻlangan" });
     assert.ok(forward && plain(forward).includes("98 000"), `${lang}: the sum in a sub-line without the term does not hide the line: ${forward}`);
     assert.equal(L.statementAdvanceLine({ advance: 0, state_text: "x" }), null);
