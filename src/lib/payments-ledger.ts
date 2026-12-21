@@ -7,7 +7,7 @@
  */
 import { formatUtcNaiveAsBusinessDateTime } from "./business-time";
 import { MONTHS_GENITIVE, MONTHS_NOMINATIVE } from "./ru-calendar";
-import { formatMoneyInput, groupDigits, moneyUnitTail, NBSP } from "./money-format";
+import { formatMoneyInput, moneyUnitTail } from "./money-format";
 import {
   formatDateRu,
   formatMoney,
@@ -743,17 +743,9 @@ export function statementStates(summary: StatementSummary | null | undefined): S
  */
 export function statementAdvanceLine(summary: StatementSummary | null | undefined): string | null {
   if (!summary || sum(summary.advance) <= 0) return null;
-  // «already named»: the state of the advance (`tone: "advance"`) carries the very SUM of the advance in its words (the sum and the unit are the same in either language, the words around it are not read)
-  const advance = sum(summary.advance);
-  if (statementStates(summary).some((state) => state.tone === "advance" && (namesSum(state.text, advance) || namesSum(state.sub ?? "", advance)))) return null;
-  return `Аванс ${formatMoney(advance)}`;
-}
-
-/** Does the text say this sum («21 000»: the digits grouped as everywhere, not a part of a longer number)? */
-function namesSum(text: string, amount: number): boolean {
-  const digits = groupDigits(String(Math.abs(Math.round(amount))));
-  const flat = text.replace(/[\s\u00a0\u202f]/g, NBSP);
-  return new RegExp(`(^|[^\\d])${digits}($|[^\\d])`).test(flat);
+  // «already named»: a state whose words start with the term «Аванс» / «Avans», or a sub-line that holds the word (the old rule, in both languages; a field of the server for it is asked: uz-p1b report)
+  if (statementStates(summary).some((state) => /^(?:Аванс|Avans)(?=[\s\u00a0\u202f]|$)/i.test(state.text) || /(^|[\s\u00a0\u202f])(?:аванс|avans)/i.test(state.sub ?? ""))) return null;
+  return `Аванс ${formatMoney(sum(summary.advance))}`;
 }
 
 /** The identity of the statement: стоимость − оплачено − перенесено − прощено + возвращено + перенесено в другие = долг − аванс. */
