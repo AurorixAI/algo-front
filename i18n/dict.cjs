@@ -1,7 +1,7 @@
 "use strict";
 // The Uzbek dictionary: i18n/uz/<section>.json, each a list of
 //   { ru, uz, ctx?, where?, status: "draft" | "edited" | "approved", keep?: true }
-// `ctx` is a file path (src/...): the entry is used only there (the same Russian word meaning something else elsewhere).
+// `ctx` is a file path (src/...) or `src/file#where` (the `where` of messages.json): the entry is used only there (the same Russian word meaning something else elsewhere).
 // `keep: true` — data that is not translated (it goes to the server as is).
 const fs = require("fs");
 const path = require("path");
@@ -25,10 +25,11 @@ function loadDictionary(dir = DIR) {
     if (!byRu.has(e.ru)) byRu.set(e.ru, []);
     byRu.get(e.ru).push(e);
   }
-  const lookup = (ru, file) => {
+  // ctx: "src/file.tsx#where" (exact place) beats "src/file.tsx" beats no ctx.
+  const lookup = (ru, file, where) => {
     const list = byRu.get(ru);
     if (!list) return null;
-    return list.find((e) => e.ctx === file) || list.find((e) => !e.ctx) || null;
+    return list.find((e) => where && e.ctx === `${file}#${where}`) || list.find((e) => e.ctx === file) || list.find((e) => !e.ctx) || null;
   };
   return { entries, files, lookup };
 }

@@ -69,3 +69,31 @@ test("jsx expression with a plain string is part of the text", () => {
   const { messages } = scan("src/x.tsx", `const e = <p>Итого{" "}{"сумма"}</p>;`);
   assert.equal(messages[0].ru, "Итого сумма");
 });
+
+test("a Cyrillic identifier (a key) is a blocker of its own kind", () => {
+  const r = scan("src/x.ts", `const M = { январь: "январе" };`);
+  assert.deepEqual(r.blockers.map((b) => b.kind), ["ключ (идентификатор)"]);
+  assert.equal(r.messages.length, 1);
+});
+
+test("a left-out file has no messages and no blockers", () => {
+  const r = scan("src/lib/answer-match.ts", `const a = "нет корней"; const b = /корней/;`);
+  assert.deepEqual([r.messages.length, r.blockers.length, r.items.length], [0, 0, 0]);
+});
+
+test("the dictionary: ctx with a place beats ctx with a file beats none", () => {
+  const { loadDictionary } = require("../i18n/dict.cjs");
+  const os = require("os"); const fs = require("fs"); const path = require("path");
+  const dir = fs.mkdtempSync(path.join(__dirname, "..", "i18n", ".t-"));
+  try {
+    fs.writeFileSync(path.join(dir, "a.json"), JSON.stringify([
+      { ru: "Да", uz: "Ha", status: "draft" },
+      { ru: "Да", uz: "Ha-file", ctx: "src/a.ts", status: "draft" },
+      { ru: "Да", uz: "Ha-place", ctx: "src/a.ts#поле x", status: "draft" },
+    ]));
+    const d = loadDictionary(dir);
+    assert.equal(d.lookup("Да", "src/b.ts", "возврат").uz, "Ha");
+    assert.equal(d.lookup("Да", "src/a.ts", "возврат").uz, "Ha-file");
+    assert.equal(d.lookup("Да", "src/a.ts", "поле x").uz, "Ha-place");
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

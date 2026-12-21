@@ -1,0 +1,10 @@
+{
+  "exclude": [
+    { "file": "src/lib/answer-match.ts", "reason": "Сопоставление ответа ученика с ключом задачи: ввод человека и текст банка (банк не переводится, UZ_LANGUAGE п. 9)." },
+    { "file": "src/lib/math-display.ts", "reason": "Разбор русского текста задач банка для формул (банк не переводится, UZ_LANGUAGE п. 9)." }
+  ],
+  "requiredKeep": [
+    { "ru": "не знаю", "ctx": "src/lib/diagnostic-not-checked.ts#константа SKIP_ANSWER", "reason": "Протокол: уходит на сервер как данные." },
+    { "ru": "Экзамен {0} класс", "ctx": "src/app/teacher/exams/new/page.tsx", "reason": "Название экзамена по умолчанию уходит на сервер и в печать; до П7 не переводится." }
+  ]
+}

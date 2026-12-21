@@ -1,13 +1,13 @@
 {
  "summary": {
-  "occurrences": 7679,
-  "unique": 5531,
-  "uniqueBySection": 6305,
+  "occurrences": 7671,
+  "unique": 5524,
+  "uniqueBySection": 6298,
   "byKind": {
    "attr": 620,
    "jsx": 1653,
    "plural": 106,
-   "string": 4121,
+   "string": 4113,
    "template": 1179
   },
   "bySection": {
@@ -45,11 +45,12 @@
    "components-tasks": 17,
    "components-teacher": 159,
    "components-ui": 69,
-   "lib": 3304
+   "lib": 3296
   },
   "blockersByKind": {
+   "ключ (идентификатор)": 24,
    "метод строки": 13,
-   "регулярка": 86,
+   "регулярка": 71,
    "склейка": 13,
    "сравнение": 20,
    "тип": 6
@@ -78268,16 +78269,9 @@
    ],
    "section": "lib",
    "where": [
-    "список",
     "условие"
    ],
    "at": [
-    {
-     "file": "src/lib/answer-match.ts",
-     "line": 121,
-     "kind": "string",
-     "where": "список"
-    },
     {
      "file": "src/lib/name-case.ts",
      "line": 19,
@@ -79153,24 +79147,6 @@
      "slots": [
       "groupName"
      ]
-    }
-   ]
-  },
-  {
-   "ru": "б",
-   "kinds": [
-    "string"
-   ],
-   "section": "lib",
-   "where": [
-    "список"
-   ],
-   "at": [
-    {
-     "file": "src/lib/answer-match.ts",
-     "line": 121,
-     "kind": "string",
-     "where": "список"
     }
    ]
   },
@@ -80112,24 +80088,6 @@
       "was",
       "now"
      ]
-    }
-   ]
-  },
-  {
-   "ru": "в",
-   "kinds": [
-    "string"
-   ],
-   "section": "lib",
-   "where": [
-    "список"
-   ],
-   "at": [
-    {
-     "file": "src/lib/answer-match.ts",
-     "line": 121,
-     "kind": "string",
-     "where": "список"
     }
    ]
   },
@@ -81264,24 +81222,6 @@
      "line": 102,
      "kind": "string",
      "where": "константа CONFLICT_EXPLAIN"
-    }
-   ]
-  },
-  {
-   "ru": "Введённый ответ ученика:",
-   "kinds": [
-    "string"
-   ],
-   "section": "lib",
-   "where": [
-    "константа ENTERED_ANSWER_LABEL"
-   ],
-   "at": [
-    {
-     "file": "src/lib/answer-match.ts",
-     "line": 170,
-     "kind": "string",
-     "where": "константа ENTERED_ANSWER_LABEL"
     }
    ]
   },
@@ -84046,24 +83986,6 @@
    ]
   },
   {
-   "ru": "Выбранный ответ ученика (вариант из прежней версии задания):",
-   "kinds": [
-    "string"
-   ],
-   "section": "lib",
-   "where": [
-    "константа CHOSEN_LEGACY_OPTION_LABEL"
-   ],
-   "at": [
-    {
-     "file": "src/lib/answer-match.ts",
-     "line": 169,
-     "kind": "string",
-     "where": "константа CHOSEN_LEGACY_OPTION_LABEL"
-    }
-   ]
-  },
-  {
    "ru": "Выбрать",
    "kinds": [
     "string"
@@ -84671,24 +84593,6 @@
    ]
   },
   {
-   "ru": "г",
-   "kinds": [
-    "string"
-   ],
-   "section": "lib",
-   "where": [
-    "список"
-   ],
-   "at": [
-    {
-     "file": "src/lib/answer-match.ts",
-     "line": 121,
-     "kind": "string",
-     "where": "список"
-    }
-   ]
-  },
-  {
    "ru": "Готов к назначению",
    "kinds": [
     "string"
@@ -85187,24 +85091,6 @@
      "line": 227,
      "kind": "string",
      "where": "возврат"
-    }
-   ]
-  },
-  {
-   "ru": "д",
-   "kinds": [
-    "string"
-   ],
-   "section": "lib",
-   "where": [
-    "список"
-   ],
-   "at": [
-    {
-     "file": "src/lib/answer-match.ts",
-     "line": 121,
-     "kind": "string",
-     "where": "список"
     }
    ]
   },
@@ -87955,24 +87841,6 @@
      "line": 1156,
      "kind": "string",
      "where": "условие"
-    }
-   ]
-  },
-  {
-   "ru": "е",
-   "kinds": [
-    "string"
-   ],
-   "section": "lib",
-   "where": [
-    "список"
-   ],
-   "at": [
-    {
-     "file": "src/lib/answer-match.ts",
-     "line": 121,
-     "kind": "string",
-     "where": "список"
     }
    ]
   },

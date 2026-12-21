@@ -9,8 +9,28 @@
  * A «blocker» is a Cyrillic text the build cannot translate in place: a regex, a comparison, a concatenation,
  * a string method's argument, a type, a key. They are listed in `handled.json` with a decision.
  */
+const fs = require("fs");
 const path = require("path");
 const ts = require("typescript");
+
+let OPTS = null;
+/** i18n/config.json (files left out of the Uzbek build) and i18n/handled.json (decisions on the blockers). */
+function options() {
+  if (!OPTS) {
+    const read = (name, fallback) => {
+      try { return JSON.parse(fs.readFileSync(path.join(__dirname, name), "utf8")); } catch (e) { return fallback; }
+    };
+    const config = read("config.json", { exclude: [], requiredKeep: [] });
+    const handled = read("handled.json", []);
+    OPTS = {
+      config,
+      handled,
+      exclude: new Set(config.exclude.map((e) => e.file)),
+      translate: new Set(handled.filter((h) => h.decision === "translate").map((h) => `${h.file}|${h.kind}|${h.ru}`)),
+    };
+  }
+  return OPTS;
+}
 
 const CYR = /[\u0400-\u04FF]/;
 const STRING_METHODS = new Set([
@@ -142,6 +162,9 @@ function tagWhere(tag) {
  * Every message has: kind, ru, line, where, plus what the loader needs (range, slots).
  */
 function scan(file, text) {
+  const opts = options();
+  const relName = file.replace(/\\/g, "/");
+  if (opts.exclude.has(relName)) return { messages: [], blockers: [], items: [] };
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, /\.tsx$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const items = [];
   const blockers = [];
@@ -153,6 +176,8 @@ function scan(file, text) {
     blockers.push({ file: rel, line: lineOf(sf, start), kind, ru, code: snippet(start) });
   };
   const bad = (ru) => /\{\d+\}/.test(ru);
+  // A comparison with our OWN label is translated together with the label (decision "translate" in handled.json).
+  const blocked = (kind, ru) => (kind && opts.translate.has(`${rel}|${kind}|${ru}`) ? null : kind);
 
   function visit(node) {
     // --- plural call with literal forms
@@ -236,9 +261,9 @@ function scan(file, text) {
     if (ts.isTemplateExpression(node)) {
       const statics = [node.head.text, ...node.templateSpans.map((s) => s.literal.text)];
       if (statics.some((s) => CYR.test(s))) {
-        const bk = blockerKind(node);
         let ru = statics[0];
         node.templateSpans.forEach((span, i) => { ru += `{${i}}` + statics[i + 1]; });
+        const bk = blocked(blockerKind(node), ru);
         if (bk) addBlocker(bk, ru, node);
         else if (statics.some(bad)) addBlocker("скобки", ru, node);
         else {
@@ -254,7 +279,7 @@ function scan(file, text) {
     // --- plain strings
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       if (CYR.test(node.text)) {
-        const bk = blockerKind(node);
+        const bk = blocked(blockerKind(node), node.text);
         if (bk) addBlocker(bk, node.text, node);
         else if (bad(node.text)) addBlocker("скобки", node.text, node);
         else {
@@ -264,6 +289,7 @@ function scan(file, text) {
       return;
     }
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return;
+    if (ts.isIdentifier(node) && CYR.test(node.text)) { addBlocker("ключ (идентификатор)", node.text, node); return; }
     ts.forEachChild(node, visit);
   }
   visit(sf);
@@ -312,7 +338,7 @@ function escTemplate(t) {
 
 /**
  * Rewrite one file for the Uzbek build.
- * lookup(ru, file, kind) -> {uz, keep} | null.  `mark` wraps a missing translation in ⟦ ⟧.
+ * lookup(ru, file, where) -> {uz, keep} | null.  `mark` wraps a missing translation in ⟦ ⟧.
  */
 function transform(file, text, lookup, mark) {
   const { items } = scan(file, text);
@@ -345,7 +371,7 @@ function transform(file, text, lookup, mark) {
   }
 
   function translated(it) {
-    const hit = lookup(it.ru, file, it.kind);
+    const hit = lookup(it.ru, file, it.where);
     if (hit && hit.keep) return { uz: it.ru, keep: true };
     if (hit && hit.uz) { replaced += 1; return { uz: hit.uz }; }
     missing += 1;
@@ -403,4 +429,4 @@ function transform(file, text, lookup, mark) {
   return { code, replaced, missing };
 }
 
-module.exports = { CYR, scan, transform, sectionOf, pieces, sameSlots, placeholderList, APOS, cleanJsxText };
+module.exports = { options, CYR, scan, transform, sectionOf, pieces, sameSlots, placeholderList, APOS, cleanJsxText };

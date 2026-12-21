@@ -13,14 +13,16 @@ const nextConfig = {
   ...(uz
     ? {
         env: { NEXT_PUBLIC_ALGO_LANG: 'uz' },
-        // Own build id, so /_next/static/ of the two builds never mix.
-        generateBuildId: async () => `uz-${Date.now().toString(36)}`,
         webpack(config) {
           config.module.rules.unshift({
             test: /\.tsx?$/,
             include: [path.join(__dirname, 'src')],
             enforce: 'pre',
-            use: [{ loader: path.join(__dirname, 'i18n/loader.cjs') }],
+            use: [{
+              loader: path.join(__dirname, 'i18n/loader.cjs'),
+              // UZ_MARK=0: a message with no Uzbek text stays Russian instead of ⟦…⟧; UZ_STRICT=1: it fails the build.
+              options: { mark: process.env.UZ_MARK !== '0', strict: process.env.UZ_STRICT === '1' },
+            }],
           })
           return config
         },
