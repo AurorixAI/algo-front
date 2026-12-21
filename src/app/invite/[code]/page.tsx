@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { PublicBackground } from "@/components/ui/public-background";
-import { LanguageSwitch } from "@/components/ui/language-switch";
+import { LanguageSwitch } from "@/components/layout/language-switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {

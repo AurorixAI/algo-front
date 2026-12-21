@@ -44,7 +44,7 @@ import { SUPPORT_LABEL, SUPPORT_MY_LABEL, bindClientErrorsTo } from "@/lib/suppo
 import { resetClientState } from "@/lib/reset-client-state";
 import { LOGOUT_UNCONFIRMED_TEXT, SESSION_NOTICE_KEY } from "@/lib/session-sync";
 import { SUPPORT_UNREAD_POLL_MS, useSupportUnread } from "@/lib/support-unread";
-import { LanguageSwitch } from "@/components/ui/language-switch";
+import { LanguageSwitch } from "@/components/layout/language-switch";
 
 /** The longest the menu waits for the server to answer the sign-out before it opens the sign-in page anyway. */
 const LOGOUT_WAIT_MS = 4000;

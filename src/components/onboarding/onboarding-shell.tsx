@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PublicBackground } from "@/components/ui/public-background";
-import { LanguageSwitch } from "@/components/ui/language-switch";
+import { LanguageSwitch } from "@/components/layout/language-switch";
 
 export function BrandMark({ size = "md" }: { size?: "md" | "lg" }) {
   return (

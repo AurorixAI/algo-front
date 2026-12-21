@@ -10,7 +10,7 @@ import { isNavActive, moreBadgeTotal } from "@/lib/bottom-nav";
 import { navBadgeText } from "@/lib/nav-badge";
 import { SUPPORT_LABEL, SUPPORT_MY_LABEL } from "@/lib/support";
 import { useDialogKeys, useScrollLock } from "@/components/ui/modal";
-import { LanguageSwitch } from "@/components/ui/language-switch";
+import { LanguageSwitch } from "@/components/layout/language-switch";
 
 export interface BottomNavItem {
   href: string;

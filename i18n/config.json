@@ -22,7 +22,7 @@
     },
     {
       "ru": "Русский",
-      "ctx": "src/components/ui/language-switch.tsx",
+      "ctx": "src/components/layout/language-switch.tsx",
       "reason": "Название языка пишется на нём самом."
     }
   ]

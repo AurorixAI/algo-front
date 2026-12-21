@@ -15,9 +15,23 @@
  },
  {
   "ru": "Русский",
-  "ctx": "src/components/ui/language-switch.tsx",
+  "ctx": "src/components/layout/language-switch.tsx",
   "keep": true,
   "status": "approved",
   "where": "название языка на нём самом"
+ },
+ {
+  "ru": "за период $1",
+  "ctx": "src/lib/payments-income-v2.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "замена в разборе готовой фразы сервера; в узбекской сборке разбор не срабатывает"
+ },
+ {
+  "ru": "Если урок был",
+  "ctx": "src/lib/group-archive.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "замена в разборе готовой фразы сервера; в узбекской сборке разбор не срабатывает"
  }
 ]

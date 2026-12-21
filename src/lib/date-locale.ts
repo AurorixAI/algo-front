@@ -1,46 +1,35 @@
 /**
- * The ONE place that turns an instant into the words of a date for a person (UZ_SPEC §7, §10 п. 9).
- * Russian: `Intl.DateTimeFormat("ru-RU")` as before, byte for byte.
- * Uzbek: our own tables, no `Intl` for words: «15-dekabr, dushanba», «2026-yil 15-dekabr», «15.12.2026», «13:55».
- * The names come from `ru-calendar.ts` (the same arrays, translated at build time).
+ * The words of a date in Uzbek (UZ_SPEC §7, §10 п. 9): our own tables, no `Intl` at all.
+ * «15-dekabr, dushanba», «2026-yil 15-dekabr», «15.12.2026», «13:55».  The Russian build never calls this: it keeps
+ * `Intl.DateTimeFormat("ru-RU")` in `business-time.ts`, byte for byte.  The names are the messages of `ru-calendar.ts`
+ * (the same arrays, translated at build time).  The business zone has no daylight saving, so a fixed offset is exact.
  */
-import { LANG } from "./lang";
 import { MONTHS_NOMINATIVE, MONTHS_SHORT_DATE, WEEKDAYS_LONG, WEEKDAYS_SHORT } from "./ru-calendar";
 
-const NUMERIC_PARTS = ["year", "month", "day", "hour", "minute"] as const;
-const EN_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-export function formatDateIntl(instant: Date, timeZone: string, options: Intl.DateTimeFormatOptions): string {
-  if (LANG !== "uz") return new Intl.DateTimeFormat("ru-RU", { timeZone, ...options }).format(instant);
-  return formatUz(instant, timeZone, options);
-}
-
-function formatUz(instant: Date, timeZone: string, options: Intl.DateTimeFormatOptions): string {
-  // Numbers only: the words are ours.
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short",
-  }).formatToParts(instant);
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
-  const n = Object.fromEntries(NUMERIC_PARTS.map((key) => [key, Number(get(key))])) as Record<(typeof NUMERIC_PARTS)[number], number>;
-  const weekday = Math.max(0, EN_WEEKDAYS.indexOf(get("weekday")));
+/** `offsetMinutes`: the zone's distance from UTC (the business zone: 300; a calendar day at UTC noon: 0). */
+export function formatDateUz(instant: Date, offsetMinutes: number, options: Intl.DateTimeFormatOptions): string {
+  const local = new Date(instant.getTime() + offsetMinutes * 60_000);
+  const year = local.getUTCFullYear();
+  const month = local.getUTCMonth() + 1;
+  const dayNumber = local.getUTCDate();
+  const weekday = local.getUTCDay();
   const two = (value: number) => String(value).padStart(2, "0");
 
-  const day = options.day === "2-digit" ? two(n.day) : String(n.day);
-  const textual = options.month === "long" || options.month === "short";
+  const day = options.day === "2-digit" ? two(dayNumber) : String(dayNumber);
   const chunks: string[] = [];
   let date = "";
-  if (textual) {
-    const name = (options.month === "short" ? MONTHS_SHORT_DATE : MONTHS_NOMINATIVE)[n.month - 1];
+  if (options.month === "long" || options.month === "short") {
+    const name = (options.month === "short" ? MONTHS_SHORT_DATE : MONTHS_NOMINATIVE)[month - 1];
     date = options.day ? `${day}-${name}` : name;
-    if (options.year) date = `${n.year}-yil ${date}`;
+    if (options.year) date = `${year}-yil ${date}`;
   } else if (options.month || options.day) {
-    date = [options.day ? day : "", options.month ? (options.month === "2-digit" ? two(n.month) : String(n.month)) : ""].filter(Boolean).join(".");
-    if (options.year) date += `.${n.year}`;
+    date = [options.day ? day : "", options.month ? (options.month === "2-digit" ? two(month) : String(month)) : ""].filter(Boolean).join(".");
+    if (options.year) date += `.${year}`;
   } else if (options.year) {
-    date = String(n.year);
+    date = String(year);
   }
   if (date) chunks.push(date);
   if (options.weekday) chunks.push((options.weekday === "long" ? WEEKDAYS_LONG : WEEKDAYS_SHORT)[weekday]);
-  if (options.hour || options.minute) chunks.push(`${two(n.hour)}:${two(n.minute)}`);
+  if (options.hour || options.minute) chunks.push(`${two(local.getUTCHours())}:${two(local.getUTCMinutes())}`);
   return chunks.join(", ");
 }

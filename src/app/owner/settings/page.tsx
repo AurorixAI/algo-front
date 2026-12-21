@@ -1,7 +1,7 @@
 "use client";
 
 import { Select } from "@/components/ui/select";
-import { LanguageSwitch } from "@/components/ui/language-switch";
+import { LanguageSwitch } from "@/components/layout/language-switch";
 import { UZ_ENABLED } from "@/lib/lang";
 import { normalizeLang } from "@/lib/lang-switch";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -674,7 +674,9 @@ function OwnerSettingsContent() {
   };
 
   // Forms
-  const [orgForm, setOrgForm] = useState({ name: "", city: "", phone: "", default_language: "ru" });
+  const [orgForm, setOrgForm] = useState({ name: "", city: "", phone: "" });
+  // UZ P1: the language of the centre for new staff and students (`organizations.settings.default_language`); sent only with the language choice on.
+  const [orgLanguage, setOrgLanguage] = useState<string>("ru");
   const [profileForm, setProfileForm] = useState({ first_name: "", last_name: "", language: "ru" });
   const [passwordForm, setPasswordForm] = useState({ old_password: "", new_password: "", confirm: "" });
 
@@ -704,11 +706,12 @@ function OwnerSettingsContent() {
   const profileBase = useRef<typeof profileForm | null>(null);
   useEffect(() => {
     if (!org) return;
-    const next = { name: org.name || "", city: org.city || "", phone: org.phone || "", default_language: normalizeLang(org.default_language) };
+    const next = { name: org.name || "", city: org.city || "", phone: org.phone || "" };
     const base = orgBase.current;
     orgBase.current = next;
     setOrgForm((draft) => reconcileDraft(draft, base, next));
   }, [org]);
+  useEffect(() => { if (org) setOrgLanguage(normalizeLang(org.default_language)); }, [org]);
   useEffect(() => {
     if (!user) return;
     const next = { first_name: user.first_name || "", last_name: user.last_name || "", language: user.language || "ru" };
@@ -721,8 +724,7 @@ function OwnerSettingsContent() {
     setSavingOrg(true);
     try {
       // The language of the centre is sent only with the language choice on (UZ_ENABLED); before that the body is what it always was.
-      const { default_language: _defaultLanguage, ...orgFields } = orgForm;
-      const updated = await orgApi.update(UZ_ENABLED ? orgForm : orgFields);
+      const updated = await orgApi.update(UZ_ENABLED ? { ...orgForm, default_language: orgLanguage } : orgForm);
       useAuthStore.setState((state) => ({
         org: { ...state.org, ...(updated ?? orgForm) },
       }));
@@ -834,7 +836,7 @@ function OwnerSettingsContent() {
               {UZ_ENABLED && (
                 <div>
                   <p id="owner-settings-yazyk-tsentra" className={labelClasses}>Язык для новых сотрудников и учеников</p>
-                  <LanguageSwitch variant="field" labelledBy="owner-settings-yazyk-tsentra" value={normalizeLang(orgForm.default_language)} onChange={(default_language) => setOrgForm((prev) => ({ ...prev, default_language }))} testId="org-language" />
+                  <LanguageSwitch variant="field" labelledBy="owner-settings-yazyk-tsentra" value={normalizeLang(orgLanguage)} onChange={setOrgLanguage} testId="org-language" />
                   <p className="mt-2 text-xs text-slate-500">Приглашения и ссылки для учеников открываются на этом языке. Каждый может сменить язык себе.</p>
                 </div>
               )}

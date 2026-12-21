@@ -31,7 +31,7 @@
    "components-exam": 67,
    "components-groups": 620,
    "components-import": 78,
-   "components-layout": 54,
+   "components-layout": 57,
    "components-money": 68,
    "components-onboarding": 55,
    "components-payments": 677,
@@ -44,7 +44,7 @@
    "components-support": 40,
    "components-tasks": 17,
    "components-teacher": 159,
-   "components-ui": 73,
+   "components-ui": 70,
    "lib": 3312
   },
   "blockersByKind": {
@@ -9786,7 +9786,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 896,
+     "line": 898,
      "kind": "attr",
      "where": "атрибут title"
     }
@@ -9858,7 +9858,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 853,
+     "line": 855,
      "kind": "attr",
      "where": "атрибут description"
     }
@@ -9962,7 +9962,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 814,
+     "line": 816,
      "kind": "jsx",
      "where": "подпись"
     }
@@ -10160,7 +10160,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 897,
+     "line": 899,
      "kind": "attr",
      "where": "атрибут description"
     }
@@ -10242,7 +10242,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 861,
+     "line": 863,
      "kind": "jsx",
      "where": "подпись"
     }
@@ -10371,7 +10371,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 820,
+     "line": 822,
      "kind": "attr",
      "where": "атрибут placeholder"
     }
@@ -10389,7 +10389,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 803,
+     "line": 805,
      "kind": "jsx",
      "where": "подпись"
     }
@@ -10425,7 +10425,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 809,
+     "line": 811,
      "kind": "attr",
      "where": "атрибут placeholder"
     }
@@ -10466,7 +10466,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 781,
+     "line": 783,
      "kind": "jsx",
      "where": "заголовок"
     }
@@ -10649,13 +10649,13 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 732,
+     "line": 734,
      "kind": "string",
      "where": "условие"
     },
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 748,
+     "line": 750,
      "kind": "string",
      "where": "условие"
     }
@@ -10751,7 +10751,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 756,
+     "line": 758,
      "kind": "string",
      "where": "поле text"
     }
@@ -10769,7 +10769,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 919,
+     "line": 921,
      "kind": "jsx",
      "where": "подпись"
     }
@@ -10805,7 +10805,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 902,
+     "line": 904,
      "kind": "attr",
      "where": "атрибут saveText"
     }
@@ -10823,7 +10823,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 796,
+     "line": 798,
      "kind": "attr",
      "where": "атрибут description"
     }
@@ -10895,7 +10895,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 795,
+     "line": 797,
      "kind": "attr",
      "where": "атрибут title"
     }
@@ -10979,7 +10979,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 772,
+     "line": 774,
      "kind": "string",
      "where": "условие"
     }
@@ -11039,7 +11039,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 768,
+     "line": 770,
      "kind": "string",
      "where": "поле text"
     }
@@ -11057,7 +11057,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 930,
+     "line": 932,
      "kind": "jsx",
      "where": "подпись"
     }
@@ -11299,7 +11299,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 838,
+     "line": 840,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -11374,7 +11374,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 852,
+     "line": 854,
      "kind": "attr",
      "where": "атрибут title"
     }
@@ -11457,7 +11457,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 886,
+     "line": 888,
      "kind": "string",
      "where": "поле label"
     }
@@ -11737,7 +11737,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 907,
+     "line": 909,
      "kind": "jsx",
      "where": "подпись"
     }
@@ -11755,7 +11755,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 824,
+     "line": 826,
      "kind": "jsx",
      "where": "подпись"
     }
@@ -11848,7 +11848,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 782,
+     "line": 784,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -11884,7 +11884,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 870,
+     "line": 872,
      "kind": "jsx",
      "where": "подпись"
     }
@@ -11902,7 +11902,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 836,
+     "line": 838,
      "kind": "jsx",
      "where": "текст <p>"
     }
@@ -11920,7 +11920,7 @@
    "at": [
     {
      "file": "src/app/owner/settings/page.tsx",
-     "line": 881,
+     "line": 883,
      "kind": "jsx",
      "where": "подпись"
     }
@@ -42354,6 +42354,24 @@
    ]
   },
   {
+   "ru": "Не удалось сменить язык. Попробуйте ещё раз.",
+   "kinds": [
+    "string"
+   ],
+   "section": "components-layout",
+   "where": [
+    "константа REFUSAL"
+   ],
+   "at": [
+    {
+     "file": "src/components/layout/language-switch.tsx",
+     "line": 13,
+     "kind": "string",
+     "where": "константа REFUSAL"
+    }
+   ]
+  },
+  {
    "ru": "Оплаты",
    "kinds": [
     "string"
@@ -42540,6 +42558,24 @@
    ]
   },
   {
+   "ru": "Русский",
+   "kinds": [
+    "string"
+   ],
+   "section": "components-layout",
+   "where": [
+    "поле ru"
+   ],
+   "at": [
+    {
+     "file": "src/components/layout/language-switch.tsx",
+     "line": 10,
+     "kind": "string",
+     "where": "поле ru"
+    }
+   ]
+  },
+  {
    "ru": "Свернуть сайдбар",
    "kinds": [
     "jsx"
@@ -42707,6 +42743,24 @@
      "line": 183,
      "kind": "string",
      "where": "поле label"
+    }
+   ]
+  },
+  {
+   "ru": "Язык",
+   "kinds": [
+    "jsx"
+   ],
+   "section": "components-layout",
+   "where": [
+    "текст <p>"
+   ],
+   "at": [
+    {
+     "file": "src/components/layout/language-switch.tsx",
+     "line": 96,
+     "kind": "jsx",
+     "where": "текст <p>"
     }
    ]
   },
@@ -73263,24 +73317,6 @@
    ]
   },
   {
-   "ru": "Не удалось сменить язык. Попробуйте ещё раз.",
-   "kinds": [
-    "string"
-   ],
-   "section": "components-ui",
-   "where": [
-    "константа REFUSAL"
-   ],
-   "at": [
-    {
-     "file": "src/components/ui/language-switch.tsx",
-     "line": 13,
-     "kind": "string",
-     "where": "константа REFUSAL"
-    }
-   ]
-  },
-  {
    "ru": "Нет вариантов",
    "kinds": [
     "jsx"
@@ -73573,24 +73609,6 @@
    ]
   },
   {
-   "ru": "Русский",
-   "kinds": [
-    "string"
-   ],
-   "section": "components-ui",
-   "where": [
-    "поле ru"
-   ],
-   "at": [
-    {
-     "file": "src/components/ui/language-switch.tsx",
-     "line": 10,
-     "kind": "string",
-     "where": "поле ru"
-    }
-   ]
-  },
-  {
    "ru": "Сбросить фильтр",
    "kinds": [
     "attr"
@@ -73856,24 +73874,6 @@
      "slots": [
       "typeof column.header === \"string\" ? column.header : column.key"
      ]
-    }
-   ]
-  },
-  {
-   "ru": "Язык",
-   "kinds": [
-    "jsx"
-   ],
-   "section": "components-ui",
-   "where": [
-    "текст <p>"
-   ],
-   "at": [
-    {
-     "file": "src/components/ui/language-switch.tsx",
-     "line": 96,
-     "kind": "jsx",
-     "where": "текст <p>"
     }
    ]
   },
@@ -76907,7 +76907,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 345,
+     "line": 368,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -77572,7 +77572,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 346,
+     "line": 369,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -77603,7 +77603,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 347,
+     "line": 370,
      "kind": "template",
      "where": "возврат",
      "slots": [
@@ -87106,7 +87106,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 324,
+     "line": 347,
      "kind": "string",
      "where": "возврат"
     }
@@ -87124,7 +87124,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 323,
+     "line": 346,
      "kind": "string",
      "where": "возврат"
     }
@@ -87142,7 +87142,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 326,
+     "line": 349,
      "kind": "string",
      "where": "возврат"
     }
@@ -87160,7 +87160,7 @@
    "at": [
     {
      "file": "src/lib/business-time.ts",
-     "line": 325,
+     "line": 348,
      "kind": "string",
      "where": "возврат"
     }
