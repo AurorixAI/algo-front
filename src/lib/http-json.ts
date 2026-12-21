@@ -9,6 +9,7 @@
 
 import { hasServerMessageHeader, isOurText, parseErrorBody } from "./error-body";
 import { retryText } from "./portable/demo-form";
+import { LANG } from "./lang";
 
 export interface HttpErrorInit {
   status: number;
@@ -135,7 +136,7 @@ export function createJsonClient(config: JsonClientConfig) {
   return async function request<T>(path: string, options: JsonRequestOptions = {}): Promise<T> {
     const doFetch = config.fetchImpl ?? fetch;
     const method = options.method ?? "GET";
-    const headers: Record<string, string> = { Accept: "application/json", ...(options.headers ?? {}) };
+    const headers: Record<string, string> = { Accept: "application/json", "X-Lang": LANG, ...(options.headers ?? {}) };
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
     let response: Response;
     try {

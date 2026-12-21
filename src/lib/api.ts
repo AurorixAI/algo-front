@@ -176,6 +176,7 @@ import type {
   SaveAttendanceResult,
 } from "./ops-b-types";
 import { normalizePeriods, type PayrollPeriods, type ReopenResult } from "./closed-period";
+import { LANG } from "./lang";
 
 /**
  * #105 audit trail of the money: `changes` of the items of `GET /org/groups/{id}/prices` (GroupPriceChange) and of
@@ -291,7 +292,7 @@ async function api<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
   const { method = "GET", body, noAuth = false, signal, noRepeat = false } = options;
 
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    "Content-Type": "application/json", "X-Lang": LANG,
     ...(options.headers ?? {}),
   };
 
@@ -451,7 +452,7 @@ async function requestRefresh(): Promise<RefreshOutcome> {
     // Refresh via httpOnly cookie (sent automatically with credentials: include)
     const resp = await fetch(`${AUTH_API_V1}/auth/refresh`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Lang": LANG },
       credentials: "include",
       body: JSON.stringify({}),
       signal: timeout.signal,
@@ -491,7 +492,7 @@ function endDeadSession(): Promise<void> {
       try {
         await fetch(`${AUTH_API_V1}/auth/logout`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-Lang": LANG },
           credentials: "include",
           cache: "no-store",
           signal: timeout.signal,
@@ -566,7 +567,7 @@ async function examApi<T>(endpoint: string, audience: ApiAudience, options: ApiO
   const { method = "GET", body, sessionToken, signal } = options;
 
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    "Content-Type": "application/json", "X-Lang": LANG,
   };
   if (sessionToken) {
     headers["X-Exam-Session-Token"] = sessionToken;
@@ -668,7 +669,7 @@ async function diagServiceApi<T>(endpoint: string, audience: ApiAudience, option
   const { method = "GET", body, inviteCode, signal } = options;
 
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    "Content-Type": "application/json", "X-Lang": LANG,
   };
   if (inviteCode) {
     headers["X-Diagnostic-Invite-Code"] = inviteCode;
@@ -717,6 +718,8 @@ export interface OrgInfo {
   email: string | null;
   status: string;
   created_at: string | null;
+  /** UZ P1: the language of the centre for new staff and students, `organizations.settings.default_language` (`ru` | `uz`).  Absent from a server that does not know it yet. */
+  default_language?: string | null;
 }
 
 /** The body of a sign-in: who signed in. The tokens are in the httpOnly cookies and nowhere else (K2-1, A2). */
@@ -1530,7 +1533,7 @@ export const orgApi = {
       diagnosed_count?: number;
       student_count?: number;
     }>("/auth/org/groups-overview"),
-  update: (data: { name?: string; city?: string; phone?: string }) =>
+  update: (data: { name?: string; city?: string; phone?: string; default_language?: string }) =>
     api<OrgInfo>("/auth/org", { method: "PUT", body: data }),
 
   // Invitations

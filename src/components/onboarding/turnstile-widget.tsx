@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LANG } from "@/lib/lang";
 
 /**
  * The Cloudflare Turnstile widget, loaded the way the landing does it (K2-2, B; LESSONS 62): ``render=explicit`` and the ``onload`` callback that Cloudflare
@@ -86,7 +87,7 @@ export function TurnstileWidget({ onToken, reset, action }: { onToken: (token: s
           action,
           theme: "light",
           size: "flexible",
-          language: "ru",
+          language: LANG,
           "response-field": false,
           callback: (token: string) => {
             if (!disposed) {
