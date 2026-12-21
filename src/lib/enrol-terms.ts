@@ -2,7 +2,7 @@
  * The «Условия» line of the windows of enrolment: «Оплата с 19 ноября, по цене группы» - arranged from the fields the person set and the server's day (`pay-from-default`).  The rule of the day and the price
  * stays on the server; this file only says it in words and decides when a typed sum is an individual price at all.  Pure.
  */
-import { MONTHS_GENITIVE } from "./ru-calendar";
+import { MONTHS_GENITIVE, dayMonthLabel, withYearLabel } from "./ru-calendar";
 import { formatMoney, formatMoneyInput } from "./money-format";
 import { checkEnrolOverride, isLessonsPriceLabel, reasonProblem, type EnrolOverrideValues, type EnrolPriceOverride, type FormCheck } from "./group-price";
 import { DRY_RUN_REASON } from "./dry-run";
@@ -11,10 +11,9 @@ import { DRY_RUN_REASON } from "./dry-run";
 export function dayMonthWords(iso: string | null | undefined, todayIso?: string | null): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? "");
   if (!match) return "";
-  const month = MONTHS_GENITIVE[Number(match[2]) - 1];
-  if (!month) return "";
-  const year = todayIso && /^\d{4}/.test(todayIso) && todayIso.slice(0, 4) !== match[1] ? ` ${match[1]}` : "";
-  return `${Number(match[3])} ${month}${year}`;
+  if (!MONTHS_GENITIVE[Number(match[2]) - 1]) return "";
+  const text = dayMonthLabel(Number(match[3]), Number(match[2]));
+  return todayIso && /^\d{4}/.test(todayIso) && todayIso.slice(0, 4) !== match[1] ? withYearLabel(text, match[1]) : text;
 }
 
 /**

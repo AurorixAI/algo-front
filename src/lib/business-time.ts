@@ -2,6 +2,8 @@
  * Calendar decisions for lessons must use the organisation's business clock,
  * not the browser's timezone. The API uses the same Asia/Tashkent timezone.
  */
+import { formatDateIntl } from "./date-locale";
+
 export const BUSINESS_TIME_ZONE = "Asia/Tashkent";
 /**
  * Offset of BUSINESS_TIME_ZONE from UTC, in minutes.  Tashkent has no daylight saving, so a wall time maps to one
@@ -52,10 +54,7 @@ export function formatBusinessDateLabel(
   options: Intl.DateTimeFormatOptions,
   value = new Date(),
 ): string {
-  return new Intl.DateTimeFormat("ru-RU", {
-    timeZone: BUSINESS_TIME_ZONE,
-    ...options,
-  }).format(value);
+  return formatDateIntl(value, BUSINESS_TIME_ZONE, options);
 }
 
 /** Formats an already-known ISO calendar date without allowing browser TZ drift. */
@@ -65,10 +64,7 @@ export function formatIsoDateLabel(
 ): string {
   const day = calendarDayStart(isoDate);
   if (!day) return "";                                     // an empty / wrong date is empty, never a RangeError of Intl
-  return new Intl.DateTimeFormat("ru-RU", {
-    timeZone: "UTC",
-    ...options,
-  }).format(day);
+  return formatDateIntl(day, "UTC", options);
 }
 
 /**
@@ -142,10 +138,7 @@ export function formatUtcNaiveAsBusinessDate(
 ): string {
   const instant = parseUtcNaive(value);
   if (instant) {
-    return new Intl.DateTimeFormat("ru-RU", {
-      timeZone: BUSINESS_TIME_ZONE,
-      ...(options ?? { day: "2-digit", month: "2-digit", year: "numeric" }),
-    }).format(instant);
+    return formatDateIntl(instant, BUSINESS_TIME_ZONE, options ?? { day: "2-digit", month: "2-digit", year: "numeric" });
   }
   const iso = utcNaiveToBusinessIsoDate(value);
   if (!iso) return "";
@@ -180,12 +173,7 @@ export function formatBusinessDateTime(instant: Date): string {
 export function formatUtcNaiveAsBusinessTime(value: string | null | undefined): string {
   const instant = parseUtcNaive(value);
   if (!instant) return "";
-  return new Intl.DateTimeFormat("ru-RU", {
-    timeZone: BUSINESS_TIME_ZONE,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(instant);
+  return formatDateIntl(instant, BUSINESS_TIME_ZONE, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 }
 
 /**
@@ -199,10 +187,7 @@ export function formatUtcNaiveAsBusinessDayTime(
 ): string {
   const instant = parseUtcNaive(value);
   if (!instant) return "";
-  return new Intl.DateTimeFormat("ru-RU", {
-    timeZone: BUSINESS_TIME_ZONE,
-    ...(options ?? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
-  }).format(instant);
+  return formatDateIntl(instant, BUSINESS_TIME_ZONE, options ?? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 }
 
 /**

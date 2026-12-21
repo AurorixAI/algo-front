@@ -2,7 +2,7 @@
  * "Уроки без отметки": pure helpers for the administrators' list (no React, no Date drift).
  * The server decides what is open; this file only orders, words and links it.
  */
-import { MONTHS_SHORT_DATE } from "./ru-calendar";
+import { dayMonthLabel } from "./ru-calendar";
 import type { OpenActionsByMonth, OpenActionsMonth, OpenAttendanceAction } from "@/lib/api";
 import { formatDateRu, formatIsoDateLabel, formatWeekdayDate } from "./business-time";
 import { pluralRu } from "./plural";
@@ -20,7 +20,7 @@ export function formatLessonDateShort(isoDate: string | null | undefined): strin
   if (!match) return "";
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
   const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-  return `${WEEKDAYS_SHORT[weekday]}, ${day} ${MONTHS_SHORT_DATE[month - 1]}`;
+  return `${WEEKDAYS_SHORT[weekday]}, ${dayMonthLabel(day, month, "short")}`;
 }
 
 /** Oldest lesson first (re-audit Н6: the months go oldest first, so do the rows inside them; the oldest is the most overdue); within a day by the start, then by group name. */
