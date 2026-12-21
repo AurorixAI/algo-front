@@ -1,0 +1,968 @@
+[
+ {
+  "file": "src/app/admin/diagnostics/[id]/report/page.tsx",
+  "line": 1718,
+  "kind": "регулярка",
+  "ru": "/(?:[\\.\\s,;–—-]*)?(?:Рекомендуем(?:ое|ый)?\\s+(?:количество\\s+часов|время|объем)|Время\\s+на\\s+отработку|Примерное\\s+время)\\s*:\\s*\\d+\\s*(?:часов|часа|час|ч)?\\.?$/i",
+  "code": "/(?:[\\.\\s,;–—-]*)?(?:Рекомендуем(?:ое|ый)?\\s+(?:количество\\s+часов|время|объем)|Время\\s+на\\s+отработку|Примерное\\s+время)\\s*:\\s*\\d+\\s*(?:час"
+ },
+ {
+  "file": "src/app/admin/diagnostics/page.tsx",
+  "line": 206,
+  "kind": "сравнение",
+  "ru": "Всего",
+  "code": "if (label === \"Всего\") return \"all\";"
+ },
+ {
+  "file": "src/app/admin/diagnostics/page.tsx",
+  "line": 207,
+  "kind": "сравнение",
+  "ru": "Ожидают старта",
+  "code": "if (label === \"Ожидают старта\") return \"awaiting_start\";"
+ },
+ {
+  "file": "src/app/admin/diagnostics/page.tsx",
+  "line": 208,
+  "kind": "сравнение",
+  "ru": "Проходят",
+  "code": "if (label === \"Проходят\") return \"in_progress\";"
+ },
+ {
+  "file": "src/app/owner/dashboard/page.tsx",
+  "line": 147,
+  "kind": "сравнение",
+  "ru": "Средний уровень (θ)",
+  "code": "].filter((card) => !(overviewHidden && card.label === \"Средний уровень (θ)\"));"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/draft/page.tsx",
+  "line": 379,
+  "kind": "склейка",
+  "ru": "Не удалось привязать группу: ",
+  "code": "showToast(\"Не удалось привязать группу: \" + (err.message || \"\"), \"error\");"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/draft/page.tsx",
+  "line": 404,
+  "kind": "склейка",
+  "ru": "Не удалось создать копию экзамена: ",
+  "code": "showToast(\"Не удалось создать копию экзамена: \" + (err?.message || \"Повторите попытку.\"), \"error\");"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/draft/page.tsx",
+  "line": 413,
+  "kind": "склейка",
+  "ru": "Не удалось изменить закрепление: ",
+  "code": "showToast(\"Не удалось изменить закрепление: \" + (err?.message || \"Повторите попытку.\"), \"error\");"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/page.tsx",
+  "line": 584,
+  "kind": "склейка",
+  "ru": "Не удалось привязать к группе: ",
+  "code": "showToast(\"Не удалось привязать к группе: \" + (err.message || \"\"), \"error\");"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/page.tsx",
+  "line": 595,
+  "kind": "склейка",
+  "ru": "Не удалось скопировать экзамен: ",
+  "code": "showToast(\"Не удалось скопировать экзамен: \" + (err.message || \"\"), \"error\");"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/page.tsx",
+  "line": 639,
+  "kind": "склейка",
+  "ru": "Не удалось восстановить экзамен: ",
+  "code": "showToast(\"Не удалось восстановить экзамен: \" + (err.message || \"\"), \"error\");"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/page.tsx",
+  "line": 712,
+  "kind": "склейка",
+  "ru": "Ошибка при запуске экзамена: ",
+  "code": "showToast(\"Ошибка при запуске экзамена: \" + (err.message || \"\"), \"error\");"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/page.tsx",
+  "line": 749,
+  "kind": "склейка",
+  "ru": "Ошибка при удалении ученика: ",
+  "code": "showToast(\"Ошибка при удалении ученика: \" + (err.message || \"\"), \"error\");"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/page.tsx",
+  "line": 1188,
+  "kind": "метод строки",
+  "ru": "Назад в группу",
+  "code": "<span className=\"sm:hidden\">{backLabel.startsWith(\"Назад в группу\") ? \"Группа\" : \"Экзамены\"}</span>"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/report/page.tsx",
+  "line": 170,
+  "kind": "регулярка",
+  "ru": "/Резюме/i",
+  "code": "if (/^##\\s*1\\./i.test(trimmed) || /Резюме/i.test(trimmed)) {"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/report/page.tsx",
+  "line": 172,
+  "kind": "регулярка",
+  "ru": "/Сильные стороны/i",
+  "code": "} else if (/^##\\s*2\\./i.test(trimmed) || /Сильные стороны/i.test(trimmed)) {"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/report/page.tsx",
+  "line": 181,
+  "kind": "регулярка",
+  "ru": "/Критические пробелы|пробелы/i",
+  "code": "} else if (/^##\\s*3\\./i.test(trimmed) || /Критические пробелы|пробелы/i.test(trimmed)) {"
+ },
+ {
+  "file": "src/app/teacher/exams/page.tsx",
+  "line": 647,
+  "kind": "склейка",
+  "ru": "Не удалось создать копию экзамена: ",
+  "code": "showToast(\"Не удалось создать копию экзамена: \" + (err?.message || \"Повторите попытку.\"), \"error\");"
+ },
+ {
+  "file": "src/app/teacher/schedule/page.tsx",
+  "line": 1719,
+  "kind": "сравнение",
+  "ru": "Перенесён",
+  "code": "<p className={`mt-0.5 text-xs ${row.label === \"Перенесён\" || row.label === \"Отменён\" ? \"text-slate-500 line-through\" : \"text-slate-500\"}`}>{"
+ },
+ {
+  "file": "src/app/teacher/schedule/page.tsx",
+  "line": 1719,
+  "kind": "сравнение",
+  "ru": "Отменён",
+  "code": "<p className={`mt-0.5 text-xs ${row.label === \"Перенесён\" || row.label === \"Отменён\" ? \"text-slate-500 line-through\" : \"text-slate-500\"}`}>{"
+ },
+ {
+  "file": "src/components/groups/assign-group-modal.tsx",
+  "line": 232,
+  "kind": "метод строки",
+  "ru": "{0} класс",
+  "code": "const matchesGrade = String(g.class_level).includes(q) || `${g.class_level} класс`.toLowerCase().includes(q);"
+ },
+ {
+  "file": "src/components/groups/group-attendance-journal.tsx",
+  "line": 971,
+  "kind": "регулярка",
+  "ru": "/причин/i",
+  "code": "/причин/i.test(message) && /ув|уважит/i.test(message)"
+ },
+ {
+  "file": "src/components/groups/group-attendance-journal.tsx",
+  "line": 971,
+  "kind": "регулярка",
+  "ru": "/ув|уважит/i",
+  "code": "/причин/i.test(message) && /ув|уважит/i.test(message)"
+ },
+ {
+  "file": "src/components/groups/group-detail-view.tsx",
+  "line": 281,
+  "kind": "регулярка",
+  "ru": "/Нет доступа/i",
+  "code": "onRetry={/Нет доступа/i.test(loadError || \"\") ? undefined : () => void load()}"
+ },
+ {
+  "file": "src/components/groups/group-price-dialog.tsx",
+  "line": 191,
+  "kind": "сравнение",
+  "ru": "Укажите сумму",
+  "code": "const problem = check.error && (amount !== \"\" || check.error !== \"Укажите сумму\") ? check.error : null;"
+ },
+ {
+  "file": "src/components/money/issued-debt-block.tsx",
+  "line": 71,
+  "kind": "регулярка",
+  "ru": "/^нет доступа к оплатам\\.?$/i",
+  "code": "const bare = !verbatim && /^нет доступа к оплатам\\.?$/i.test(message.trim());"
+ },
+ {
+  "file": "src/components/payments/income-journal.tsx",
+  "line": 148,
+  "kind": "сравнение",
+  "ru": "Ученик",
+  "code": "{fact.label === \"Ученик\" ? <Link href={hrefs.student} className=\"hover:text-primary-700 hover:underline\">{fact.value}</Link>"
+ },
+ {
+  "file": "src/components/payments/income-journal.tsx",
+  "line": 149,
+  "kind": "сравнение",
+  "ru": "Группа",
+  "code": ": fact.label === \"Группа\" && row.group_id ? <Link href={groupHref(basesOfPayments(paymentsBase).groups, row.group_id, \"payments\")} data-test"
+ },
+ {
+  "file": "src/components/payroll/payroll-month-page.tsx",
+  "line": 698,
+  "kind": "регулярка",
+  "ru": "/[\\s\\u00a0]*сум$/",
+  "code": "const plainSum = (value: number): string => formatMoney(value).replace(/[\\s\\u00a0]*сум$/, \"\");"
+ },
+ {
+  "file": "src/components/payroll/sheet-summary.tsx",
+  "line": 91,
+  "kind": "сравнение",
+  "ru": "К выплате",
+  "code": "<p className=\"text-sm text-slate-500\" data-testid=\"payroll-total-label\">{period?.tone === \"reopened\" && headline.label === \"К выплате\" ? \"К "
+ },
+ {
+  "file": "src/components/settings/regime-change-dialog.tsx",
+  "line": 157,
+  "kind": "метод строки",
+  "ru": "устарел",
+  "code": "{refused && !(error ?? \"\").includes(\"устарел\") && <p className=\"text-sm font-medium text-slate-700\" data-testid=\"regime-stale-line\">{STALE_L"
+ },
+ {
+  "file": "src/components/substitutions/one-off-decisions.tsx",
+  "line": 182,
+  "kind": "регулярка",
+  "ru": "/\\.\\s+Преподавателю ≈ ([^.]+)$/",
+  "code": "const noSheetText = dialog ? [decisionNoSheetText(dialog.item.payrollSheet?.month ?? dialog.item.lessonDate.slice(0, 7), dialog.decision), ."
+ },
+ {
+  "file": "src/components/substitutions/substitutions-page.tsx",
+  "line": 515,
+  "kind": "сравнение",
+  "ru": "Причина",
+  "code": "labels={(pendingTab ? [\"Урок\", \"Преподаватель\", \"Причина\", \"Срок\", \"\", \"\"] : [\"Урок\", \"Кто → кто\", \"Причина\", \"Итог\", \"Когда\", \"\"]).filter(("
+ },
+ {
+  "file": "src/components/teacher/my-payroll-groups.tsx",
+  "line": 90,
+  "kind": "регулярка",
+  "ru": "/\\s*сум$/",
+  "code": "const withoutUnit = (text: string): string => text.replace(/\\s*сум$/, \"\");"
+ },
+ {
+  "file": "src/components/teacher/my-payroll-profile.tsx",
+  "line": 236,
+  "kind": "регулярка",
+  "ru": "/ сум$/",
+  "code": "<span className=\"whitespace-nowrap text-right font-semibold tabular-nums\">{formatMoney(payout.amount).replace(/ сум$/, \"\")}</span>"
+ },
+ {
+  "file": "src/components/ui/math-renderer.tsx",
+  "line": 208,
+  "kind": "регулярка",
+  "ru": "/[А-Яа-яЁё]/",
+  "code": "if (!/[А-Яа-яЁё]/.test(latex)) return latex;"
+ },
+ {
+  "file": "src/components/ui/math-renderer.tsx",
+  "line": 211,
+  "kind": "регулярка",
+  "ru": "/[А-Яа-яЁё][А-Яа-яЁё\\s.,;:!?()«»\"'\\-−]*/g",
+  "code": "chunk.replace(/[А-Яа-яЁё][А-Яа-яЁё\\s.,;:!?()«»\"'\\-−]*/g, (run) => `\\\\text{${run}}`);"
+ },
+ {
+  "file": "src/components/ui/math-renderer.tsx",
+  "line": 469,
+  "kind": "регулярка",
+  "ru": "/^(?:мкм|мм|см|дм|км|м|мг|кг|г|ц|т|мл|л|с|сек|мин|ч|%|°|руб(?:\\.|л[а-яё]*)?|коп\\.?|шт\\.?|Гц|Н|Дж|Вт|Ом|рад|град[а-яё]*|м\\/с|км\\/ч)(?![A-Za-zА-Яа-яЁё])/u",
+  "code": "/^(?:мкм|мм|см|дм|км|м|мг|кг|г|ц|т|мл|л|с|сек|мин|ч|%|°|руб(?:\\.|л[а-яё]*)?|коп\\.?|шт\\.?|Гц|Н|Дж|Вт|Ом|рад|град[а-яё]*|м\\/с|км\\/ч)(?![A-Za-z"
+ },
+ {
+  "file": "src/components/ui/modal-actions.tsx",
+  "line": 9,
+  "kind": "регулярка",
+  "ru": "/^Отменить/",
+  "code": "return /^Отменить/.test(primaryLabel) ? \"Не отменять\" : \"Отмена\";"
+ },
+ {
+  "file": "src/components/ui/modal.tsx",
+  "line": 113,
+  "kind": "сравнение",
+  "ru": "Закрыть",
+  "code": "|| (initial === \"first\" ? Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)).find((el) => el.getAttribute(\"aria-label\") !== \"Закрыт"
+ },
+ {
+  "file": "src/lib/answer-match.ts",
+  "line": 34,
+  "kind": "регулярка",
+  "ru": "/нет\\s*(?:действительных\\s*)?(?:корней|решений)|(?:корней|решений)\\s*нет/gi",
+  "code": "s = s.replace(/нет\\s*(?:действительных\\s*)?(?:корней|решений)|(?:корней|решений)\\s*нет/gi, \"emptyset\");"
+ },
+ {
+  "file": "src/lib/answer-match.ts",
+  "line": 80,
+  "kind": "регулярка",
+  "ru": "/область\\s+определения\\s+функци[ияй]/gi",
+  "code": "s = s.replace(/область\\s+определения\\s+функци[ияй]/gi, \"\");"
+ },
+ {
+  "file": "src/lib/answer-match.ts",
+  "line": 81,
+  "kind": "регулярка",
+  "ru": "/множество\\s+значений\\s+функци[ияй]/gi",
+  "code": "s = s.replace(/множество\\s+значений\\s+функци[ияй]/gi, \"\");"
+ },
+ {
+  "file": "src/lib/answer-match.ts",
+  "line": 82,
+  "kind": "регулярка",
+  "ru": "/функци[ияй]/gi",
+  "code": "s = s.replace(/функци[ияй]/gi, \"\");"
+ },
+ {
+  "file": "src/lib/answer-match.ts",
+  "line": 83,
+  "kind": "регулярка",
+  "ru": "/\\bдля\\b/gi",
+  "code": "s = s.replace(/\\bдля\\b/gi, \"\");"
+ },
+ {
+  "file": "src/lib/answer-match.ts",
+  "line": 84,
+  "kind": "регулярка",
+  "ru": "/\\bпри\\b/gi",
+  "code": "s = s.replace(/\\bпри\\b/gi, \"\");"
+ },
+ {
+  "file": "src/lib/answer-match.ts",
+  "line": 85,
+  "kind": "регулярка",
+  "ru": "/\\bгде\\b/gi",
+  "code": "s = s.replace(/\\bгде\\b/gi, \"\");"
+ },
+ {
+  "file": "src/lib/attendance-ops.ts",
+  "line": 178,
+  "kind": "регулярка",
+  "ru": "/^Никто не пришёл\\.?\\s*/i",
+  "code": "const said = (serverText ?? \"\").trim().replace(/^Никто не пришёл\\.?\\s*/i, \"\").replace(/^./, (c) => c.toUpperCase());"
+ },
+ {
+  "file": "src/lib/attendance-ops.ts",
+  "line": 185,
+  "kind": "регулярка",
+  "ru": "/Урока не было/",
+  "code": "message: /Урока не было/.test(money) ? money : `${money}\\n\\n${NOBODY_CAME_OTHER_ROAD}`,"
+ },
+ {
+  "file": "src/lib/enrol-bar.ts",
+  "line": 91,
+  "kind": "регулярка",
+  "ru": "/^(.+?): [\\d\\s]+\\s?сум(?: \\(за [^)]*\\))?(.*)$/",
+  "code": "const SENTENCE = /^(.+?): [\\d\\s]+\\s?сум(?: \\(за [^)]*\\))?(.*)$/;"
+ },
+ {
+  "file": "src/lib/enrol-terms.ts",
+  "line": 28,
+  "kind": "регулярка",
+  "ru": "/^Оплата\\s/",
+  "code": "const cut = /^Оплата\\s/.test(full) ? /\\s[—–]\\s|:\\s/.exec(full) : null;"
+ },
+ {
+  "file": "src/lib/error-body.ts",
+  "line": 54,
+  "kind": "регулярка",
+  "ru": "/[а-яё]/i",
+  "code": "const CYRILLIC = /[а-яё]/i;"
+ },
+ {
+  "file": "src/lib/group-archive.ts",
+  "line": 63,
+  "kind": "регулярка",
+  "ru": "/^Если отменить (?:эти уроки|их|этот урок|его) при архивации,\\s*/i",
+  "code": "const lead = (value: string) => value.replace(/^Если отменить (?:эти уроки|их|этот урок|его) при архивации,\\s*/i, \"\").replace(/^./, (c) => c"
+ },
+ {
+  "file": "src/lib/group-archive.ts",
+  "line": 64,
+  "kind": "регулярка",
+  "ru": "/^(.*?)[\\s.]*(Если уроки? были?\\s+—\\s+сначала отметьте посещаемость)\\.?$/i",
+  "code": "const match = /^(.*?)[\\s.]*(Если уроки? были?\\s+—\\s+сначала отметьте посещаемость)\\.?$/i.exec(whole);"
+ },
+ {
+  "file": "src/lib/group-archive.ts",
+  "line": 66,
+  "kind": "регулярка",
+  "ru": "/^Если уроки были/i",
+  "code": "return { effect: closed(lead(match[1].trim())), advice: closed(match[2].replace(/^Если уроки были/i, \"Если урок был\")) };"
+ },
+ {
+  "file": "src/lib/group-archive.ts",
+  "line": 66,
+  "kind": "метод строки",
+  "ru": "Если урок был",
+  "code": "return { effect: closed(lead(match[1].trim())), advice: closed(match[2].replace(/^Если уроки были/i, \"Если урок был\")) };"
+ },
+ {
+  "file": "src/lib/group-lesson-type.ts",
+  "line": 128,
+  "kind": "регулярка",
+  "ru": "/\\s*г\\.?$/",
+  "code": "const month = /^\\d{4}-\\d{2}$/.test(sheet.month) ? monthYearLabelRu(sheet.month).replace(/\\s*г\\.?$/, \"\") : sheet.month;"
+ },
+ {
+  "file": "src/lib/group-payments.ts",
+  "line": 138,
+  "kind": "сравнение",
+  "ru": "Цена пакета",
+  "code": "const what = scheduled.amount === null || scheduled.amount === undefined ? \"цена группы\" : scheduled.amount === 0 ? \"бесплатно\" : formatMone"
+ },
+ {
+  "file": "src/lib/group-price.ts",
+  "line": 274,
+  "kind": "регулярка",
+  "ru": "/пакет/i",
+  "code": "return typeof label === \"string\" && /пакет/i.test(label);"
+ },
+ {
+  "file": "src/lib/group-price.ts",
+  "line": 740,
+  "kind": "регулярка",
+  "ru": "/\\s*г\\.?$/",
+  "code": "const month = /^\\d{4}-\\d{2}$/.test(sheet.month) ? monthYearLabelRu(sheet.month).replace(/\\s*г\\.?$/, \"\") : sheet.month;"
+ },
+ {
+  "file": "src/lib/issued-debt.ts",
+  "line": 145,
+  "kind": "регулярка",
+  "ru": "/^Подтвердить(\\s|$)/",
+  "code": "return block ? `${base} и ${/^Подтвердить(\\s|$)/.test(base) ? \"\" : \"подтвердить \"}долг` : plain;"
+ },
+ {
+  "file": "src/lib/lesson-rules.ts",
+  "line": 89,
+  "kind": "метод строки",
+  "ru": " в ",
+  "code": "const when = item.cancelledAt ? shortWhen(item.cancelledAt).replace(\" \", \" в \") : \"\";"
+ },
+ {
+  "file": "src/lib/lesson-slot-form.ts",
+  "line": 90,
+  "kind": "регулярка",
+  "ru": "/Укажите время (начала|окончания)$/",
+  "code": "export const isTimeRequiredText = (text: string | null | undefined): boolean => Boolean(text) && /Укажите время (начала|окончания)$/.test(te"
+ },
+ {
+  "file": "src/lib/lesson-slot-form.ts",
+  "line": 335,
+  "kind": "регулярка",
+  "ru": "/^(?:кабинет|каб)(?:\\.\\s*|\\s+)(\\S.*)$/iu",
+  "code": "const ROOM_WORD = /^(?:кабинет|каб)(?:\\.\\s*|\\s+)(\\S.*)$/iu;"
+ },
+ {
+  "file": "src/lib/math-display.ts",
+  "line": 2,
+  "kind": "регулярка",
+  "ru": "/[а-яА-ЯёЁ]/",
+  "code": "const CYRILLIC_RE = /[а-яА-ЯёЁ]/;"
+ },
+ {
+  "file": "src/lib/math-display.ts",
+  "line": 63,
+  "kind": "регулярка",
+  "ru": "/(\\$[^$]+\\$)([а-яА-ЯёЁ])/g",
+  "code": ".replace(/(\\$[^$]+\\$)([а-яА-ЯёЁ])/g, \"$1 $2\")"
+ },
+ {
+  "file": "src/lib/math-display.ts",
+  "line": 64,
+  "kind": "регулярка",
+  "ru": "/([а-яА-ЯёЁ])(\\$[^$]+\\$)/g",
+  "code": ".replace(/([а-яА-ЯёЁ])(\\$[^$]+\\$)/g, \"$1 $2\")"
+ },
+ {
+  "file": "src/lib/math-display.ts",
+  "line": 103,
+  "kind": "регулярка",
+  "ru": "/^(.+?)\\s+([а-яА-ЯёЁ].*)$/",
+  "code": "const mathCyrillic = seg.match(/^(.+?)\\s+([а-яА-ЯёЁ].*)$/);"
+ },
+ {
+  "file": "src/lib/math-display.ts",
+  "line": 119,
+  "kind": "регулярка",
+  "ru": "/^((?:Решите(?:\\s+систему)?(?:\\s+уравнени[а-я]*)?|Найдите|Вычислите|Упростите|Сократите|Определите|Сравните|Докажите|Представьте|Укажите|Известно|Постройте)[^:]*:\\s*)(.*)/i",
+  "code": "const prefixMatch = s.match(/^((?:Решите(?:\\s+систему)?(?:\\s+уравнени[а-я]*)?|Найдите|Вычислите|Упростите|Сократите|Определите|Сравните|Дока"
+ },
+ {
+  "file": "src/lib/math-display.ts",
+  "line": 134,
+  "kind": "регулярка",
+  "ru": "/(\\s+—\\s+|\\s+\\b(?:неверно|функция|следовательно|получаем|так как|равна|уравнение|решением|при|стремится|модуль|дроби|определено|является)\\b)/i",
+  "code": "const parts = s.split(/(\\s+—\\s+|\\s+\\b(?:неверно|функция|следовательно|получаем|так как|равна|уравнение|решением|при|стремится|модуль|дроби|о"
+ },
+ {
+  "file": "src/lib/math-display.ts",
+  "line": 140,
+  "kind": "регулярка",
+  "ru": "/[а-яА-ЯёЁ—]/",
+  "code": "if (/[а-яА-ЯёЁ—]/.test(pStr)) {"
+ },
+ {
+  "file": "src/lib/math-display.ts",
+  "line": 160,
+  "kind": "регулярка",
+  "ru": "/([а-яА-ЯёЁ]+)/",
+  "code": "const parts = s.split(/([а-яА-ЯёЁ]+)/);"
+ },
+ {
+  "file": "src/lib/math-speech.ts",
+  "line": 149,
+  "kind": "склейка",
+  "ru": "вектор {0}",
+  "code": "if (arg) { out += `вектор ${convert(arg.raw).trim()}`; i = arg.next; }"
+ },
+ {
+  "file": "src/lib/math-speech.ts",
+  "line": 172,
+  "kind": "склейка",
+  "ru": " в квадрате ",
+  "code": "if (power === \"2\") out += \" в квадрате \";"
+ },
+ {
+  "file": "src/lib/math-speech.ts",
+  "line": 173,
+  "kind": "склейка",
+  "ru": " в кубе ",
+  "code": "else if (power === \"3\") out += \" в кубе \";"
+ },
+ {
+  "file": "src/lib/math-speech.ts",
+  "line": 175,
+  "kind": "склейка",
+  "ru": " в степени {0} ",
+  "code": "else out += ` в степени ${bracket(power)} `;"
+ },
+ {
+  "file": "src/lib/money-effects.ts",
+  "line": 123,
+  "kind": "регулярка",
+  "ru": "/\\s*г\\.?$/",
+  "code": "return monthTitle(month).toLowerCase().replace(/\\s*г\\.?$/, \"\");"
+ },
+ {
+  "file": "src/lib/money-effects.ts",
+  "line": 242,
+  "kind": "регулярка",
+  "ru": "/[\\s\\u00a0]*сум$/",
+  "code": "const bare = (value: number): string => formatMoney(value).replace(/[\\s\\u00a0]*сум$/, \"\");"
+ },
+ {
+  "file": "src/lib/money-format.ts",
+  "line": 37,
+  "kind": "регулярка",
+  "ru": "/(\\d)[ \\u202f](?=сум)/g",
+  "code": ".replace(/(\\d)[ \\u202f](?=сум)/g, `$1${NBSP}`)"
+ },
+ {
+  "file": "src/lib/money-format.ts",
+  "line": 39,
+  "kind": "регулярка",
+  "ru": "/([А-ЯЁ][а-яё]+) (?=[А-ЯЁ]\\.)/g",
+  "code": ".replace(/([А-ЯЁ][а-яё]+) (?=[А-ЯЁ]\\.)/g, `$1${NBSP}`)"
+ },
+ {
+  "file": "src/lib/my-payroll-profile.ts",
+  "line": 263,
+  "kind": "регулярка",
+  "ru": "/\\s*сум$/",
+  "code": "return `${unit.label} — от ${format(unit.min).replace(/\\s*сум$/, \"\")} до ${format(unit.max)}`;"
+ },
+ {
+  "file": "src/lib/my-payroll-profile.ts",
+  "line": 294,
+  "kind": "регулярка",
+  "ru": "/^Предварительно:\\s*/",
+  "code": "const text = profile.text.replace(/^Предварительно:\\s*/, \"\");"
+ },
+ {
+  "file": "src/lib/name-case.ts",
+  "line": 6,
+  "kind": "регулярка",
+  "ru": "/(ов|ев|ёв|ин|ын)$/i",
+  "code": "const MASCULINE = /(ов|ев|ёв|ин|ын)$/i;"
+ },
+ {
+  "file": "src/lib/name-case.ts",
+  "line": 7,
+  "kind": "регулярка",
+  "ru": "/(ова|ева|ёва|ина|ына)$/i",
+  "code": "export const FEMININE = /(ова|ева|ёва|ина|ына)$/i;"
+ },
+ {
+  "file": "src/lib/one-off.ts",
+  "line": 547,
+  "kind": "регулярка",
+  "ru": "/^в зарплату/",
+  "code": "return money === \"paid\" ? `Исключить урок из ${teacherPayPhrase(teacherName).replace(/^в зарплату/, \"зарплаты\")}?` : \"Отменить решение «Не в"
+ },
+ {
+  "file": "src/lib/one-off.ts",
+  "line": 547,
+  "kind": "метод строки",
+  "ru": "зарплаты",
+  "code": "return money === \"paid\" ? `Исключить урок из ${teacherPayPhrase(teacherName).replace(/^в зарплату/, \"зарплаты\")}?` : \"Отменить решение «Не в"
+ },
+ {
+  "file": "src/lib/one-off.ts",
+  "line": 570,
+  "kind": "регулярка",
+  "ru": "/^в зарплату/",
+  "code": "const head = `Урок исключён из ${teacherPayPhrase(teacherName).replace(/^в зарплату/, \"зарплаты\")}`;"
+ },
+ {
+  "file": "src/lib/one-off.ts",
+  "line": 570,
+  "kind": "метод строки",
+  "ru": "зарплаты",
+  "code": "const head = `Урок исключён из ${teacherPayPhrase(teacherName).replace(/^в зарплату/, \"зарплаты\")}`;"
+ },
+ {
+  "file": "src/lib/open-lessons.ts",
+  "line": 97,
+  "kind": "регулярка",
+  "ru": "/\\s*г\\.$/",
+  "code": "const day = since ? formatIsoDateLabel(since, { day: \"numeric\", month: \"long\", year: \"numeric\" }).replace(/\\s*г\\.$/, \"\") : \"\";"
+ },
+ {
+  "file": "src/lib/pay-from.ts",
+  "line": 194,
+  "kind": "регулярка",
+  "ru": "/^Оплата\\s/",
+  "code": "if (typeof id === \"string\" && text && !/^Оплата\\s/.test(text)) out.set(id, text);"
+ },
+ {
+  "file": "src/lib/payment-plan.ts",
+  "line": 66,
+  "kind": "регулярка",
+  "ru": "/[\\s\\u00a0]сум$/",
+  "code": "const digits = (value: number) => formatMoney(value).replace(/[\\s\\u00a0]сум$/, \"\");"
+ },
+ {
+  "file": "src/lib/payment-plan.ts",
+  "line": 155,
+  "kind": "сравнение",
+  "ru": "Укажите сумму",
+  "code": "if (problem === \"Укажите сумму\") return \"Введите сумму\";"
+ },
+ {
+  "file": "src/lib/payments-decisions.ts",
+  "line": 123,
+  "kind": "регулярка",
+  "ru": "/\\s*сум$/",
+  "code": "return row.new_amount !== null && row.new_amount !== row.amount ? `${formatMoney(row.amount).replace(/\\s*сум$/, \"\")} → ${formatMoney(row.new"
+ },
+ {
+  "file": "src/lib/payments-decisions.ts",
+  "line": 129,
+  "kind": "регулярка",
+  "ru": "/\\s*сум$/",
+  "code": "return `${formatMoney(row.debt_before).replace(/\\s*сум$/, \"\")} → ${formatMoney(row.debt_after)}`;"
+ },
+ {
+  "file": "src/lib/payments-income-v2.ts",
+  "line": 508,
+  "kind": "метод строки",
+  "ru": " к {0}",
+  "code": "if (name && sentence.endsWith(` к ${name}`)) return `${sentence.slice(0, sentence.length - name.length)}${hint}`;"
+ },
+ {
+  "file": "src/lib/payments-income-v2.ts",
+  "line": 525,
+  "kind": "сравнение",
+  "ru": "вчера",
+  "code": "if (name === \"вчера\") return \"Вчера оплат не было\";"
+ },
+ {
+  "file": "src/lib/payments-income-v2.ts",
+  "line": 526,
+  "kind": "сравнение",
+  "ru": "прошлая неделя",
+  "code": "if (name === \"прошлая неделя\") return \"На прошлой неделе оплат не было\";"
+ },
+ {
+  "file": "src/lib/payments-income-v2.ts",
+  "line": 527,
+  "kind": "регулярка",
+  "ru": "/^([а-яё]+)(?: (\\d{4}))?$/i",
+  "code": "const month = /^([а-яё]+)(?: (\\d{4}))?$/i.exec(name);"
+ },
+ {
+  "file": "src/lib/payments-income-v2.ts",
+  "line": 760,
+  "kind": "регулярка",
+  "ru": "/^[А-ЯЁ][а-яё]+ \\d{4}/",
+  "code": "return /^[А-ЯЁ][а-яё]+ \\d{4}/.test(value) ? lowerFirst(value) : value;"
+ },
+ {
+  "file": "src/lib/payments-income-v2.ts",
+  "line": 1138,
+  "kind": "регулярка",
+  "ru": "/\\s*г\\.$/",
+  "code": "if (period.kind === \"month\") return `${capitalizeFirst(monthYearLabelRu(period.from.slice(0, 7))).replace(/\\s*г\\.$/, \"\")} · по группам`;"
+ },
+ {
+  "file": "src/lib/payments-income-v2.ts",
+  "line": 1407,
+  "kind": "регулярка",
+  "ru": "/^за (\\d{1,2}\\.\\d{2}\\s*[–-]\\s*\\d{1,2}\\.\\d{2})/",
+  "code": "out = out.replace(/^за (\\d{1,2}\\.\\d{2}\\s*[–-]\\s*\\d{1,2}\\.\\d{2})/, \"за период $1\");"
+ },
+ {
+  "file": "src/lib/payments-income-v2.ts",
+  "line": 1407,
+  "kind": "метод строки",
+  "ru": "за период $1",
+  "code": "out = out.replace(/^за (\\d{1,2}\\.\\d{2}\\s*[–-]\\s*\\d{1,2}\\.\\d{2})/, \"за период $1\");"
+ },
+ {
+  "file": "src/lib/payments-income-v2.ts",
+  "line": 1671,
+  "kind": "регулярка",
+  "ru": "/^([а-яё]+)(?: (\\d{4}))?(?: г\\.)?$/i",
+  "code": "const month = /^([а-яё]+)(?: (\\d{4}))?(?: г\\.)?$/i.exec(name);"
+ },
+ {
+  "file": "src/lib/payments-ledger.ts",
+  "line": 614,
+  "kind": "регулярка",
+  "ru": "/ сум$/",
+  "code": "const digits = formatMoney(Math.abs(effect)).replace(/ сум$/, \"\");"
+ },
+ {
+  "file": "src/lib/payments-ledger.ts",
+  "line": 746,
+  "kind": "регулярка",
+  "ru": "/^Аванс(?=[\\s\\u00a0\\u202f]|$)/",
+  "code": "if (statementStates(summary).some((state) => /^Аванс(?=[\\s\\u00a0\\u202f]|$)/.test(state.text) || /(^|[\\s\\u00a0\\u202f])аванс/i.test(state.sub "
+ },
+ {
+  "file": "src/lib/payments-ledger.ts",
+  "line": 746,
+  "kind": "регулярка",
+  "ru": "/(^|[\\s\\u00a0\\u202f])аванс/i",
+  "code": "if (statementStates(summary).some((state) => /^Аванс(?=[\\s\\u00a0\\u202f]|$)/.test(state.text) || /(^|[\\s\\u00a0\\u202f])аванс/i.test(state.sub "
+ },
+ {
+  "file": "src/lib/payments-ledger.ts",
+  "line": 1027,
+  "kind": "регулярка",
+  "ru": "/ сум$/",
+  "code": "return formatMoney(value).replace(/ сум$/, \"\");"
+ },
+ {
+  "file": "src/lib/payments-logica.ts",
+  "line": 331,
+  "kind": "регулярка",
+  "ru": "/укажите причину/i",
+  "code": "return fieldBelow && !/укажите причину/i.test(message) ? `${message}. Укажите причину ниже.` : message;"
+ },
+ {
+  "file": "src/lib/payroll-help.ts",
+  "line": 57,
+  "kind": "сравнение",
+  "ru": "Цена пакета",
+  "code": "return centreLabel === \"Цена пакета\" ? centreLabel : \"Цена в месяц\";"
+ },
+ {
+  "file": "src/lib/payroll-logica.ts",
+  "line": 330,
+  "kind": "регулярка",
+  "ru": "/^(засчитано|без оплаты|не решено)/",
+  "code": "const SAVED_FACT = /^(засчитано|без оплаты|не решено)/;"
+ },
+ {
+  "file": "src/lib/payroll-rule.ts",
+  "line": 72,
+  "kind": "регулярка",
+  "ru": "/(\\d) (?=[а-яёА-ЯЁ%])/g",
+  "code": "return tidyMoneyText(value).replace(/ ([—–])/g, `${NBSP}$1`).replace(/(\\d) (?=[а-яёА-ЯЁ%])/g, `$1${NBSP}`) as T;"
+ },
+ {
+  "file": "src/lib/payroll.ts",
+  "line": 207,
+  "kind": "регулярка",
+  "ru": "/\\s*г\\.$/",
+  "code": "return monthTitle(month).replace(/\\s*г\\.$/, \"\");"
+ },
+ {
+  "file": "src/lib/paytails-contract.ts",
+  "line": 44,
+  "kind": "сравнение",
+  "ru": "Прощено",
+  "code": "return text ? [{ text, basisText: clean(entry?.basis_text), isForgiven: entry?.kind === \"forgiven\" || (entry?.kind === undefined && clean(en"
+ },
+ {
+  "file": "src/lib/report-refresh.ts",
+  "line": 41,
+  "kind": "регулярка",
+  "ru": "/\\d+\\s*(мин|сек)|минут/i",
+  "code": "if (wait === null || /\\d+\\s*(мин|сек)|минут/i.test(message)) return message;"
+ },
+ {
+  "file": "src/lib/schedule-card-actions.ts",
+  "line": 297,
+  "kind": "регулярка",
+  "ru": "/^Перенесён на [^:]*\\d{2}:\\d{2}(?:–\\d{2}:\\d{2})?:\\s*([\\s\\S]+)$/",
+  "code": "const match = /^Перенесён на [^:]*\\d{2}:\\d{2}(?:–\\d{2}:\\d{2})?:\\s*([\\s\\S]+)$/.exec((text ?? \"\").trim());"
+ },
+ {
+  "file": "src/lib/schedule-card-actions.ts",
+  "line": 309,
+  "kind": "регулярка",
+  "ru": "/^Перенесён на /",
+  "code": "reason: reason && !/^Перенесён на /.test(reason) ? reason : null,"
+ },
+ {
+  "file": "src/lib/send-attempt.ts",
+  "line": 38,
+  "kind": "тип",
+  "ru": "оплата",
+  "code": "what: { noun: \"оплата\" | \"выплата\"; accusative: \"оплату\" | \"выплату\"; where: string },"
+ },
+ {
+  "file": "src/lib/send-attempt.ts",
+  "line": 38,
+  "kind": "тип",
+  "ru": "выплата",
+  "code": "what: { noun: \"оплата\" | \"выплата\"; accusative: \"оплату\" | \"выплату\"; where: string },"
+ },
+ {
+  "file": "src/lib/send-attempt.ts",
+  "line": 38,
+  "kind": "тип",
+  "ru": "оплату",
+  "code": "what: { noun: \"оплата\" | \"выплата\"; accusative: \"оплату\" | \"выплату\"; where: string },"
+ },
+ {
+  "file": "src/lib/send-attempt.ts",
+  "line": 38,
+  "kind": "тип",
+  "ru": "выплату",
+  "code": "what: { noun: \"оплата\" | \"выплата\"; accusative: \"оплату\" | \"выплату\"; where: string },"
+ },
+ {
+  "file": "src/lib/store.ts",
+  "line": 25,
+  "kind": "регулярка",
+  "ru": "/[а-яё]/i",
+  "code": "return typeof message === \"string\" && (fromServer || /[а-яё]/i.test(message)) ? message.trim() : ACCESS_CLOSED_TEXT;"
+ },
+ {
+  "file": "src/lib/student-archive.ts",
+  "line": 329,
+  "kind": "метод строки",
+  "ru": "уже в архиве",
+  "code": "return kind === \"archive\" ? text.includes(\"уже в архиве\") : text.includes(\"не в архиве\");"
+ },
+ {
+  "file": "src/lib/student-archive.ts",
+  "line": 329,
+  "kind": "метод строки",
+  "ru": "не в архиве",
+  "code": "return kind === \"archive\" ? text.includes(\"уже в архиве\") : text.includes(\"не в архиве\");"
+ },
+ {
+  "file": "src/lib/substitution-outcome.ts",
+  "line": 111,
+  "kind": "тип",
+  "ru": "владелец",
+  "code": "export function managerRoleWord(role: string | null | undefined): \"владелец\" | \"администратор\" | null {"
+ },
+ {
+  "file": "src/lib/substitution-outcome.ts",
+  "line": 111,
+  "kind": "тип",
+  "ru": "администратор",
+  "code": "export function managerRoleWord(role: string | null | undefined): \"владелец\" | \"администратор\" | null {"
+ },
+ {
+  "file": "src/lib/substitution-outcome.ts",
+  "line": 171,
+  "kind": "регулярка",
+  "ru": "/^Заменяющий\\s/",
+  "code": "const label = byCode ?? (/^Заменяющий\\s/.test(text) ? SYSTEM_REASON_LEFT : /^Выходной\\s/.test(text) ? SYSTEM_REASON_DAY_OFF : SYSTEM_REASON_"
+ },
+ {
+  "file": "src/lib/substitution-outcome.ts",
+  "line": 171,
+  "kind": "регулярка",
+  "ru": "/^Выходной\\s/",
+  "code": "const label = byCode ?? (/^Заменяющий\\s/.test(text) ? SYSTEM_REASON_LEFT : /^Выходной\\s/.test(text) ? SYSTEM_REASON_DAY_OFF : SYSTEM_REASON_"
+ },
+ {
+  "file": "src/lib/substitutions.ts",
+  "line": 207,
+  "kind": "сравнение",
+  "ru": "Урок уже начался",
+  "code": "if (startedLabel(item) === \"Урок уже начался\") return { text: \"Урок уже начался\", tone: \"now\" };"
+ },
+ {
+  "file": "src/lib/substitutions.ts",
+  "line": 906,
+  "kind": "метод строки",
+  "ru": "Замена назначена: {0}",
+  "code": "case \"substitute\": return `Замена назначена: ${result.teacherName ?? out.item.decision?.substitute?.name ?? \"\"}`.trim();"
+ },
+ {
+  "file": "src/lib/substitutions.ts",
+  "line": 987,
+  "kind": "метод строки",
+  "ru": "Замена назначена: {0}",
+  "code": "const head = result.isSubstitution ? `Замена назначена: ${result.teacherName ?? \"\"}`.trim() : leads ? `Ведёт: ${result.teacherName}` : \"Преп"
+ },
+ {
+  "file": "src/lib/support.ts",
+  "line": 197,
+  "kind": "регулярка",
+  "ru": "/слишком большое/i",
+  "code": "if (status === 415) return /слишком большое/i.test(message) ? \"слишком большое изображение\" : \"формат не подходит (нужен JPEG или PNG)\";"
+ },
+ {
+  "file": "src/lib/support.ts",
+  "line": 198,
+  "kind": "регулярка",
+  "ru": "/не больше 3/",
+  "code": "if (status === 409) return /не больше 3/.test(message) ? \"уже приложено 3 снимка\" : \"обращение закрыто\";"
+ },
+ {
+  "file": "src/lib/support.ts",
+  "line": 200,
+  "kind": "регулярка",
+  "ru": "/Не удалось подключиться/",
+  "code": "if (status === 0 || /Не удалось подключиться/.test(message)) return \"нет связи\";"
+ },
+ {
+  "file": "src/lib/transfer-effects.ts",
+  "line": 182,
+  "kind": "регулярка",
+  "ru": "/\\u00a0сум$/",
+  "code": "const digitsOnly = (value: number): string => formatMoney(value).replace(/\\u00a0сум$/, \"\");"
+ },
+ {
+  "file": "src/lib/use-teacher-lesson-panel.ts",
+  "line": 483,
+  "kind": "регулярка",
+  "ru": "/причин/i",
+  "code": "if (/причин/i.test(message) && /ув|уважит/i.test(message)) {"
+ },
+ {
+  "file": "src/lib/use-teacher-lesson-panel.ts",
+  "line": 483,
+  "kind": "регулярка",
+  "ru": "/ув|уважит/i",
+  "code": "if (/причин/i.test(message) && /ув|уважит/i.test(message)) {"
+ },
+ {
+  "file": "src/lib/weekly-lessons.ts",
+  "line": 188,
+  "kind": "регулярка",
+  "ru": "/хотя бы одно изменение/",
+  "code": "const NO_DIFFERENCE = /хотя бы одно изменение/;"
+ },
+ {
+  "file": "src/lib/weekly-lessons.ts",
+  "line": 276,
+  "kind": "сравнение",
+  "ru": "Кабинет",
+  "code": "const text = what.length === 2 ? \"Кабинет и тема будут убраны\" : what[0] === \"Кабинет\" ? \"Кабинет будет убран\" : \"Тема будет убрана\";"
+ }
+]
