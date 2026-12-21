@@ -1,0 +1,308 @@
+[
+ {
+  "ru": " из «{0}»",
+  "uz": " «{0}» guruhidan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} идёт пакет",
+  "uz": "{0} paket davom etadi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: нажмите «Повторить»",
+  "uz": "{0}: «Qayta urinish» tugmasini bosing",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: показать",
+  "uz": "{0}: koʻrsatish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: уже выплачено {1} · {2}",
+  "uz": "{0}: allaqachon toʻlab berilgan {1} · {2}",
+  "where": "текст <li>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Переоткрыть месяц",
+  "uz": "{0}Oyni qayta ochish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Проверяем зарплату…",
+  "uz": "{0}Oylik tekshirilmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Без смены",
+  "uz": "Oʻzgarmasa",
+  "where": "условие, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Без смены:",
+  "uz": "Oʻzgarmasa:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Было",
+  "uz": "Oldin",
+  "where": "текст <dt>, текст <span>, условие, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа",
+  "uz": "Guruh",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Деньги учеников не изменятся",
+  "uz": "Oʻquvchilarning hisob-kitobi oʻzgarmaydi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть",
+  "uz": "Yopish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменится на",
+  "uz": "Oʻzgarish",
+  "where": "текст <dt>",
+  "status": "edited"
+ },
+ {
+  "ru": "Месяц закрыт",
+  "uz": "Oy yopilgan",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не сохранилось. Повторите",
+  "uz": "Saqlanmadi. Qayta urinib koʻring",
+  "where": "константа START_DAY_NOT_SAVED_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить",
+  "uz": "Saqlab boʻlmadi",
+  "where": "вызов lessonsStartRefusalOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось узнать, записалось ли",
+  "uz": "Saqlangan-saqlanmagani nomaʼlum",
+  "where": "константа START_DAY_UNKNOWN_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть ведомость",
+  "uz": "Qaydnomani ochish",
+  "where": "константа OPEN_SHEET_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмена",
+  "uz": "Bekor qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать {0}",
+  "uz": "Koʻrsatish: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать {0}, {1}",
+  "uz": "Koʻrsatish: {0}, {1}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать {0}, не по общему правилу",
+  "uz": "Koʻrsatish: {0}, umumiy qoidadan tashqari",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать учеников · {0}",
+  "uz": "Oʻquvchilarni koʻrsatish · {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "После смены",
+  "uz": "Oʻzgargach",
+  "where": "список, текст <Caption>",
+  "status": "edited"
+ },
+ {
+  "ru": "После смены:",
+  "uz": "Oʻzgargach:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель",
+  "uz": "Oʻqituvchi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина",
+  "uz": "Sabab",
+  "where": "выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверяем, записалось ли…",
+  "uz": "Saqlangan-saqlanmagani tekshirilmoqda…",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Продолжить с {0}",
+  "uz": "{0} bilan davom etish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Разница",
+  "uz": "Farq",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас",
+  "uz": "Hozir",
+  "where": "константа NOW_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Скрыть учеников",
+  "uz": "Oʻquvchilarni yashirish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранено",
+  "uz": "Saqlandi",
+  "where": "константа START_DAY_SAVED_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить",
+  "uz": "Saqlash",
+  "where": "вызов label",
+  "status": "edited"
+ },
+ {
+  "ru": "Станет",
+  "uz": "Boʻladi",
+  "where": "текст <dt>, текст <span>, список, текст <Caption>",
+  "status": "edited"
+ },
+ {
+  "ru": "Считаем последствия",
+  "uz": "Oqibatlar hisoblanmoqda",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "У кого изменятся деньги",
+  "uz": "Kimning hisob-kitobi oʻzgaradi",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Уже выплачено",
+  "uz": "Allaqachon toʻlab berilgan",
+  "where": "текст <dt>",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите дату",
+  "uz": "Sanani kiriting",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите причину — не короче {0} символов",
+  "uz": "Sababni kiriting — kamida {0} ta belgi",
+  "where": "константа REASON_SHORT_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик",
+  "uz": "Oʻquvchi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики",
+  "uz": "Oʻquvchilar",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики группы {0}",
+  "uz": "Guruh oʻquvchilari: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена урока та же",
+  "uz": "Dars narxi oʻzgarmaydi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "было",
+  "uz": "oldin",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "и ещё {0}",
+  "uz": "va yana {0} ta",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "необязательно",
+  "uz": "majburiy emas",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "обязательно",
+  "uz": "majburiy",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "станет",
+  "uz": "boʻladi",
+  "where": "текст <span>",
+  "status": "edited"
+ }
+]

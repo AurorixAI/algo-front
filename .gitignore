@@ -34,3 +34,7 @@ e2e/.state/
 e2e/test-results/
 e2e/playwright-report/
 .next-*/
+
+# i18n: written by `npm run i18n:extract`, for the translator only
+/i18n/messages.json
+/i18n/blockers.json

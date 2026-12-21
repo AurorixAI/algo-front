@@ -3,54 +3,54 @@
   "ru": "Введите пароль",
   "uz": "Parolni kiriting",
   "where": "атрибут placeholder",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Войдите в свой аккаунт",
   "uz": "Hisobingizga kiring",
   "where": "текст <p>",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Войти",
   "uz": "Kirish",
   "where": "кнопка",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Ещё нет доступа? Центр подключается по заявке — {0}",
-  "uz": "Hali hisobingiz yoʻqmi? Markaz ariza orqali ulanadi — {0}",
+  "uz": "Hali kirish huquqingiz yoʻqmi? Markaz ariza asosida ulanadi — {0}",
   "where": "текст <p>",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Забыли пароль?",
   "uz": "Parolni unutdingizmi?",
   "where": "ссылка",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Запомнить меня",
-  "uz": "Eslab qolish",
+  "uz": "Meni eslab qoling",
   "where": "текст <span>",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Запросить демо",
   "uz": "Demo soʻrash",
   "where": "ссылка",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Пароль",
   "uz": "Parol",
   "where": "атрибут label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Почта",
   "uz": "Elektron pochta",
   "where": "атрибут label",
-  "status": "draft"
+  "status": "edited"
  }
 ]

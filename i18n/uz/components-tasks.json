@@ -1,0 +1,86 @@
+[
+ {
+  "ru": "{0}Увеличить чертёж",
+  "uz": "{0}Chizmani kattalashtirish",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка чертежа...",
+  "uz": "Chizma yuklanmoqda...",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть (Esc)",
+  "uz": "Yopish (Esc)",
+  "where": "атрибут title, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Иллюстрация к условию задачи",
+  "uz": "Masala shartiga rasm",
+  "where": "атрибут alt",
+  "status": "edited"
+ },
+ {
+  "ru": "Нажмите, чтобы открыть полноразмерный чертёж",
+  "uz": "Chizmani toʻliq oʻlchamda ochish uchun bosing",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить изображение",
+  "uz": "Rasmni yuklab boʻlmadi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть полноразмерный чертёж",
+  "uz": "Chizmani toʻliq oʻlchamda ochish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть полноразмерный чертёж к этой задаче",
+  "uz": "Shu masalaning chizmasini toʻliq oʻlchamda ochish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Рисунок {0}",
+  "uz": "{0}-rasm",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Сбросить масштаб (100%)",
+  "uz": "Masshtabni tiklash (100%)",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Увеличить (+)",
+  "uz": "Kattalashtirish (+)",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Уменьшить (-)",
+  "uz": "Kichraytirish (-)",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Чертежи:",
+  "uz": "Chizmalar:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Чертёж к задаче",
+  "uz": "Masala chizmasi",
+  "where": "выражение, текст <span>",
+  "status": "edited"
+ }
+]

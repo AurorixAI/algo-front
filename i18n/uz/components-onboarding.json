@@ -1,0 +1,290 @@
+[
+ {
+  "ru": " — выполнено",
+  "uz": " — bajarilgan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": " — не выполнено",
+  "uz": " — bajarilmagan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "ALGO — на главную",
+  "uz": "ALGO — bosh sahifaga",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Ко входу",
+  "uz": "{0} Kirishga",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Адрес подтверждён",
+  "uz": "Manzil tasdiqlandi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Ваш логин: {0}",
+  "uz": "Loginingiz: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ваш центр подключён к ALGO: {0}. ",
+  "uz": "Markazingiz ALGO tizimiga ulangan: {0}.  ",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": "Владелец центра {0} указал этот адрес как вашу новую почту для входа.",
+  "uz": "Markaz egasi {0} tizimga kirish uchun yangi elektron pochtangiz sifatida shu manzilni koʻrsatdi.",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": "Войти {0}",
+  "uz": "Kirish {0}",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Восстановление доступа",
+  "uz": "Kirishni tiklash",
+  "where": "атрибут caption",
+  "status": "edited"
+ },
+ {
+  "ru": "Время проверки истекло. Пройдите её ещё раз.",
+  "uz": "Tekshiruv vaqti tugadi. Undan yana bir marta oʻting.",
+  "where": "поле expired",
+  "status": "edited"
+ },
+ {
+  "ru": "Вспомнили? Вернуться ко входу",
+  "uz": "Esladingizmi? Kirishga qaytish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Дождитесь проверки над кнопкой и повторите",
+  "uz": "Tugma ustidagi tekshiruv tugashini kuting va qayta urinib koʻring",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Доступ закрыт",
+  "uz": "Kirish yopiq",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Доступ приостановлен",
+  "uz": "Kirish toʻxtatilgan",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Забыли пароль",
+  "uz": "Parolni unutdim",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Забыли пароль?",
+  "uz": "Parolni unutdingizmi?",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Задайте новый пароль — и вы сразу войдёте в кабинет.",
+  "uz": "Yangi parol oʻrnating — va darhol kabinetga kirasiz.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Задайте пароль — и вы сразу войдёте в кабинет.",
+  "uz": "Parol oʻrnating — va darhol kabinetga kirasiz.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Задать пароль",
+  "uz": "Parol oʻrnatish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Задать пароль и войти",
+  "uz": "Parolni oʻrnatib, kirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Запросить новую ссылку",
+  "uz": "Yangi havola soʻrash",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Здравствуйте!",
+  "uz": "Assalomu alaykum!",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Здравствуйте, {0}!",
+  "uz": "Assalomu alaykum, {0}!",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ко входу",
+  "uz": "Kirishga",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Не получилось проверить ссылку",
+  "uz": "Havolani tekshirib boʻlmadi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось задать пароль. Повторите попытку.",
+  "uz": "Parolni oʻrnatib boʻlmadi. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Новая почта для входа: {0}",
+  "uz": "Kirish uchun yangi elektron pochta: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Отправить ссылку",
+  "uz": "Havolani yuborish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Пароль",
+  "uz": "Parol",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Пароль задан",
+  "uz": "Parol oʻrnatildi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Пароль задан. Открываем кабинет…",
+  "uz": "Parol oʻrnatildi. Kabinet ochilmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Пароль останется прежним. Все текущие входы будут закрыты — войдите заново с новой почтой.",
+  "uz": "Parol avvalgidek qoladi. Barcha joriy seanslar yopiladi — yangi elektron pochta bilan qaytadan kiring.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторите пароль",
+  "uz": "Parolni takrorlang",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить проверку",
+  "uz": "Qayta tekshirish",
+  "where": "поле retry",
+  "status": "edited"
+ },
+ {
+  "ru": "Подготавливаем проверку…",
+  "uz": "Tekshiruv tayyorlanmoqda…",
+  "where": "поле loading",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердить адрес",
+  "uz": "Manzilni tasdiqlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Почта",
+  "uz": "Elektron pochta",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверка недоступна. Проверьте соединение и повторите.",
+  "uz": "Tekshiruv ishlamayapti. Ulanishni tekshirib, qayta urinib koʻring.",
+  "where": "поле failed",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверка перед отправкой",
+  "uz": "Yuborishdan oldingi tekshiruv",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверьте почту",
+  "uz": "Elektron pochtangizni tekshiring",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверяем ссылку…",
+  "uz": "Havola tekshirilmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Теперь войдите с вашей почтой и новым паролем.",
+  "uz": "Endi elektron pochtangiz va yangi parol bilan kiring.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Теперь входите с новой почтой и прежним паролем.",
+  "uz": "Endi yangi elektron pochta va avvalgi parol bilan kiring.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Требования к паролю",
+  "uz": "Parolga qoʻyiladigan talablar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите почту, с которой вы входите, — пришлём ссылку для нового пароля.",
+  "uz": "Kirish uchun foydalanadigan elektron pochtangizni kiriting — yangi parol uchun havola yuboramiz.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Этот адрес указан как ваша новая почта для входа.",
+  "uz": "Bu manzil tizimga kirish uchun yangi elektron pochtangiz sifatida koʻrsatilgan.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ }
+]

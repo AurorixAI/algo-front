@@ -1,0 +1,3057 @@
+[
+ {
+  "ru": " · Макс. {0} учеников",
+  "uz": " · Maks. {0} ta oʻquvchi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": " · другой класс",
+  "uz": " · boshqa sinf",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": " · ушёл {0}",
+  "uz": " · ketgan: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": " в «{0}»",
+  "uz": " «{0}» guruhiga",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": " в другую группу",
+  "uz": " boshqa guruhga",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": " в его заголовке",
+  "uz": " sarlavhadagi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": " в эту группу",
+  "uz": " shu guruhga",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": " и ещё {0}",
+  "uz": " va yana {0} ta",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": " из «{0}»",
+  "uz": " «{0}» guruhidan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": " сейчас в «{0}»",
+  "uz": " hozir shu guruhda: «{0}»",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "(необязательно)",
+  "uz": "(majburiy emas)",
+  "where": "атрибут optionalHint, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": ". Попробуйте «Все классы»",
+  "uz": ". «Barcha sinflar» filtrini sinab koʻring",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "ID ученика",
+  "uz": "Oʻquvchi ID",
+  "where": "поле header, поле cardLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} {1} {2} как были",
+  "uz": "{0} {1} avvalgidek {2}",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} · урок {1}",
+  "uz": "{0} · dars {1}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Добавить экзамен",
+  "uz": "{0} Imtihon qoʻshish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Загружаем преподавателей…",
+  "uz": "{0} Oʻqituvchilar yuklanmoqda…",
+  "where": "текст <div>, текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Пока урок открыт, отметку можно поставить или изменить.",
+  "uz": "{0} Dars ochiq ekan, belgini qoʻyish yoki oʻzgartirish mumkin.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Показаны последние успешно загруженные данные.",
+  "uz": "{0} Oxirgi yuklangan maʼlumotlar koʻrsatilmoqda.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Проверяем время…",
+  "uz": "{0} Vaqt tekshirilmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Проверяем группу…",
+  "uz": "{0} Guruh tekshirilmoqda…",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Проверяем экзамены группы…",
+  "uz": "{0} Guruh imtihonlari tekshirilmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Создать первый экзамен",
+  "uz": "{0} Birinchi imtihonni yaratish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} в «{1}»",
+  "uz": "{0}: «{1}» guruhiga",
+  "where": "условие",
+  "status": "edited",
+  "ctx": "src/components/groups/add-student-drawer.tsx"
+ },
+ {
+  "ru": "{0} зад · {1} вар",
+  "uz": "{0} masala · {1} var",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} заданий · {1}",
+  "uz": "{0} ta masala · {1}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} из {1}",
+  "uz": "{0} / {1}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} класс",
+  "uz": "{0}-sinf",
+  "where": "выражение, текст <span>, выражение в разметке, поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} класс · ",
+  "uz": "{0}-sinf · ",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} чел.",
+  "uz": "{0} kishi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} — на странице «Оплаты»",
+  "uz": "{0} — «Toʻlovlar» sahifasida",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}% заполненность",
+  "uz": "{0}% toʻlgan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}, {1} — нет занятий{2}",
+  "uz": "{0}, {1} — darslar yoʻq{2}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: причина изменена",
+  "uz": "{0}: sabab oʻzgartirildi",
+  "where": "текст <strong>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}{1} / {2} учеников",
+  "uz": "{0}{1} / {2} ta oʻquvchi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Без цены{1}",
+  "uz": "{0}Narxi yoʻq{1}",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Вернуть из архива",
+  "uz": "{0}Arxivdan qaytarish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Выбрать",
+  "uz": "{0}Tanlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Группы",
+  "uz": "{0}Guruhlar",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Добавить в расписание",
+  "uz": "{0}Jadvalga qoʻshish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Журнал открыт в режиме просмотра. Корректировки завершённых уроков выполняются только через контролируемую административную процедуру.",
+  "uz": "{0}Jurnal faqat koʻrish uchun ochilgan. Yakunlangan darslar alohida maʼmuriy tartibda tuzatiladi.",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загружаем…",
+  "uz": "{0}Yuklanmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузка посещаемости…",
+  "uz": "{0}Davomat yuklanmoqda…",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузка расписания…",
+  "uz": "{0}Jadval yuklanmoqda…",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузка…",
+  "uz": "{0}Yuklanmoqda…",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Лимит не может быть меньше {1} учеников",
+  "uz": "{0}Limit {1} ta oʻquvchidan kam boʻlishi mumkin emas",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Новая группа",
+  "uz": "{0}Yangi guruh",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Обновить",
+  "uz": "{0}Yangilash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Отклонить",
+  "uz": "{0}Rad etish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Отмена",
+  "uz": "{0}Bekor qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Повторить",
+  "uz": "{0}Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Подтвердить",
+  "uz": "{0}Tasdiqlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Сбросить отметку",
+  "uz": "{0}Belgini olib tashlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Сбросить поиск",
+  "uz": "{0}Qidiruvni tozalash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Сбросить решение",
+  "uz": "{0}Qarorni bekor qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Создать группу",
+  "uz": "{0}Guruh yaratish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Считаем последствия…",
+  "uz": "{0}Oqibatlar hisoblanmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Цена 0 — занятия бесплатные.",
+  "uz": "{0}Narx 0 — darslar bepul.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Аванс",
+  "uz": "Oldindan toʻlov",
+  "where": "поле advance, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Активна",
+  "uz": "Faol",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Активные",
+  "uz": "Faol",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Архив",
+  "uz": "Arxiv",
+  "where": "выражение в разметке, текст <span>, поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Без класса",
+  "uz": "Sinfsiz",
+  "where": "вызов classLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Без преподавателя",
+  "uz": "Oʻqituvchisiz",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Без указания класса",
+  "uz": "Sinf koʻrsatilmagan",
+  "where": "атрибут placeholder, поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Будущее занятие по утверждённому расписанию",
+  "uz": "Tasdiqlangan jadval boʻyicha kelgusi dars",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Было: {0}",
+  "uz": "Avval: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "В архиве",
+  "uz": "Arxivda",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "В группе нет учеников",
+  "uz": "Guruhda oʻquvchilar yoʻq",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "В группе пока нет учеников",
+  "uz": "Guruhda hozircha oʻquvchilar yoʻq",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "В организации пока не создано ни одной учебной группы.",
+  "uz": "Markazda hali birorta ham oʻquv guruhi yaratilmagan.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "В расписании этой группы на сегодня нет уроков.",
+  "uz": "Bu guruh jadvalida bugun darslar yoʻq.",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "В центре нет других преподавателей.",
+  "uz": "Markazda boshqa oʻqituvchilar yoʻq.",
+  "where": "текст <li>",
+  "status": "edited"
+ },
+ {
+  "ru": "В центре нет преподавателей.",
+  "uz": "Markazda oʻqituvchilar yoʻq.",
+  "where": "текст <li>",
+  "status": "edited"
+ },
+ {
+  "ru": "Введите минимум 2 символа",
+  "uz": "Kamida 2 ta belgi kiriting",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ведёт этот урок сейчас",
+  "uz": "Hozir shu darsga biriktirilgan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуть группу из архива",
+  "uz": "Guruhni arxivdan qaytarish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуть дату по умолчанию {0}",
+  "uz": "Standart sanani qaytarish {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Внести",
+  "uz": "Kiritish",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Время урока прошло, но он не был начат",
+  "uz": "Dars vaqti oʻtdi, ammo u boshlanmagan",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Все классы",
+  "uz": "Barcha sinflar",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Всего учеников",
+  "uz": "Jami oʻquvchilar",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы ведёте в этой группе отдельные уроки вместо её преподавателя",
+  "uz": "Siz bu guruhda ayrim darslarni uning oʻqituvchisi oʻrniga oʻtkazasiz",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите группу",
+  "uz": "Guruhni tanlang",
+  "where": "условие, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите другую дату или время",
+  "uz": "Boshqa sana yoki vaqtni tanlang",
+  "where": "условие, вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите преподавателя",
+  "uz": "Oʻqituvchini tanlang",
+  "where": "поле label, атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите преподавателя или оставьте группу без преподавателя.",
+  "uz": "Oʻqituvchini tanlang yoki guruhni oʻqituvchisiz qoldiring.",
+  "where": "атрибут why",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите учеников",
+  "uz": "Oʻquvchilarni tanlang",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите, кто провёл урок.",
+  "uz": "Darsni kim oʻtkazganini tanlang.",
+  "where": "атрибут why",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрать готовый шаблон из ваших экзаменов",
+  "uz": "Imtihonlaringizdan tayyor shablonni tanlash",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрать из библиотеки",
+  "uz": "Kutubxonadan tanlash",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрать отметку",
+  "uz": "Belgini tanlash",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Выписка",
+  "uz": "Koʻchirma",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Готово",
+  "uz": "Tayyor",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Групп пока нет",
+  "uz": "Hozircha guruhlar yoʻq",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа",
+  "uz": "Guruh",
+  "where": "атрибут aria-label, условие, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа «{0}»",
+  "uz": "«{0}» guruhi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа «{0}» создана",
+  "uz": "«{0}» guruhi yaratildi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа будет закреплена за вами сразу после создания.",
+  "uz": "Guruh yaratilgach, darhol sizga biriktiriladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа в архиве. Закрыто пропущенных уроков: {0}",
+  "uz": "Guruh arxivda. Oʻtkazib yuborilgan darslar yopildi: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа возвращена из архива",
+  "uz": "Guruh arxivdan qaytarildi",
+  "where": "вызов onRestored",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа или преподаватель",
+  "uz": "Guruh yoki oʻqituvchi",
+  "where": "атрибут placeholder, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа не найдена",
+  "uz": "Guruh topilmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа обновлена",
+  "uz": "Guruh yangilandi",
+  "where": "выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа обновлена, тип занятий изменён",
+  "uz": "Guruh yangilandi, dars turi oʻzgartirildi",
+  "where": "вызов saveFields",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа перемещена в архив",
+  "uz": "Guruh arxivga koʻchirildi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа пока недоступна. Повторите попытку.",
+  "uz": "Guruhni hozircha ochib boʻlmayapti. Qayta urinib koʻring.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа уже активна",
+  "uz": "Guruh allaqachon faol",
+  "where": "вызов onRestored",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа уже в архиве",
+  "uz": "Guruh allaqachon arxivda",
+  "where": "вызов onArchived",
+  "status": "edited"
+ },
+ {
+  "ru": "Группы",
+  "uz": "Guruhlar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Группы не найдены",
+  "uz": "Guruhlar topilmadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Да, занималась",
+  "uz": "Ha, boʻlgan",
+  "where": "вызов tile",
+  "status": "edited"
+ },
+ {
+  "ru": "Данные группы могут быть неактуальны",
+  "uz": "Guruh maʼlumotlari eskirgan boʻlishi mumkin",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Дата зачисления",
+  "uz": "Qoʻshilgan sana",
+  "where": "поле header, поле cardLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия",
+  "uz": "Amallar",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия по оплате: {0}",
+  "uz": "Toʻlov amallari: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия с уроком",
+  "uz": "Dars amallari",
+  "where": "атрибут title, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия с уроком {0}",
+  "uz": "{0} kungi dars amallari",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия: {0}",
+  "uz": "Amallar: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Действует с",
+  "uz": "Qaysi kundan amal qiladi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Диагностировано",
+  "uz": "Diagnostikadan oʻtgan",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Для уважительного пропуска нужна причина. Нажмите на отметку «Уважительная» у ученика и введите причину.",
+  "uz": "Dars uzrli qoldirilgan boʻlsa, sababini yozish kerak. Oʻquvchining «Uzrli» belgisini bosing va sababni kiriting.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Для этой группы ещё не созданы контрольные или диагностические работы.",
+  "uz": "Bu guruh uchun nazorat yoki diagnostika ishlari hali yaratilmagan.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "До этого дня остаётся прежняя цена. Отмена останется в истории.",
+  "uz": "Shu kungacha avvalgi narx qoladi. Bekor qilish tarixda saqlanadi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Добавить экзамен",
+  "uz": "Imtihon qoʻshish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Добавьте учеников во вкладке «Ученики», чтобы вести журнал.",
+  "uz": "Jurnalni yuritish uchun «Oʻquvchilar» yorligʻida oʻquvchilarni qoʻshing.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Добавьте учеников с помощью кнопки выше",
+  "uz": "Yuqoridagi tugma yordamida oʻquvchilarni qoʻshing",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Долг",
+  "uz": "Qarz",
+  "where": "поле debt",
+  "status": "edited"
+ },
+ {
+  "ru": "Дополнительная информация о группе, расписании или целях обучения...",
+  "uz": "Guruh, jadval yoki oʻqish maqsadlari haqida qoʻshimcha maʼlumot...",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Дополнительная информация о группе...",
+  "uz": "Guruh haqida qoʻshimcha maʼlumot...",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Дополнительный урок · {0}",
+  "uz": "Qoʻshimcha dars · {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Других учеников без группы нет",
+  "uz": "Guruhsiz boshqa oʻquvchilar yoʻq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Других учеников по этому поиску нет",
+  "uz": "Bu qidiruv boʻyicha boshqa oʻquvchilar yoʻq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ещё {0} {1} не прошли диагностику",
+  "uz": "Yana {0} {1} diagnostikadan oʻtmagan",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ещё ученики",
+  "uz": "Yana oʻquvchilar",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Журнал показывает только занятия из утверждённого расписания группы.",
+  "uz": "Jurnalda faqat guruhning tasdiqlangan jadvalidagi darslar koʻrsatiladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Журнал посещаемости",
+  "uz": "Davomat jurnali",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Завершён",
+  "uz": "Yakunlangan",
+  "where": "поле label, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Завершённые",
+  "uz": "Yakunlanganlar",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Завершённый урок защищён от случайного изменения",
+  "uz": "Yakunlangan dars tasodifiy oʻzgarishdan himoyalangan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Завершённый урок: чтобы изменить отметки, выберите «⋯ → {0}» в заголовке столбца",
+  "uz": "Yakunlangan dars: belgilarni oʻzgartirish uchun ustun sarlavhasida «⋯ → {0}» bandini tanlang",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка доступных групп...",
+  "uz": "Mavjud guruhlar yuklanmoqda...",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Задать цену",
+  "uz": "Narx belgilash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Задать цену группы",
+  "uz": "Guruh narxini belgilash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть",
+  "uz": "Yopish",
+  "where": "выражение в разметке, атрибут cancelLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть сообщение",
+  "uz": "Xabarni yopish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть сообщение об ошибке",
+  "uz": "Xatolik xabarini yopish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Занятие на сегодня завершено",
+  "uz": "Bugungi dars yakunlandi",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Занятие ожидает начала",
+  "uz": "Dars boshlanishini kutmoqda",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Занятия прекращены с выбранной даты",
+  "uz": "Darslar tanlangan sanadan boshlab toʻxtatildi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Записан",
+  "uz": "Qoʻshilgan",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Запланирован",
+  "uz": "Rejalashtirilgan",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Запланированная цена отменена",
+  "uz": "Rejalashtirilgan narx bekor qilindi",
+  "where": "вызов onNotify",
+  "status": "edited"
+ },
+ {
+  "ru": "Запланированы",
+  "uz": "Rejalashtirilgan",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Заполните данные для создания",
+  "uz": "Yaratish uchun maʼlumotlarni toʻldiring",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Запустите диагностику для учеников группы",
+  "uz": "Guruh oʻquvchilari uchun diagnostikani ishga tushiring",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Зачисление…",
+  "uz": "Qoʻshilmoqda…",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Зачислить",
+  "uz": "Qoʻshish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Зачисляем…",
+  "uz": "Qoʻshilmoqda…",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Зачисляется обычным порядком",
+  "uz": "Oddiy tartibda qoʻshiladi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Идёт урок",
+  "uz": "Dars davom etmoqda",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Идёт экзамен",
+  "uz": "Imtihon davom etmoqda",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Из библиотеки",
+  "uz": "Kutubxonadan",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Из чего сумма",
+  "uz": "Summa nimadan iborat",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменение названия, преподавателя и лимитов мест",
+  "uz": "Nomi, oʻqituvchi va oʻrinlar limitini oʻzgartirish",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменения ({0})",
+  "uz": "Oʻzgarishlar ({0})",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Измените хотя бы одну отметку",
+  "uz": "Kamida bitta belgini oʻzgartiring",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить",
+  "uz": "Oʻzgartirish",
+  "where": "выражение в разметке, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Имя или ID ученика",
+  "uz": "Oʻquvchi ismi yoki ID",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Исправление попадёт в журнал изменений с вашим именем и причиной",
+  "uz": "Tuzatish, ismingiz va sababi oʻzgarishlar jurnaliga yoziladi",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Исправление урока",
+  "uz": "Darsni tuzatish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Исправление урока {0}",
+  "uz": "{0} kungi darsni tuzatish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Исправление урока {0}. Меняйте отметки в подсвеченном столбце, затем нажмите «Сохранить исправление»{1}.",
+  "uz": "{0} kungi darsni tuzatish. Belgilarni ajratib koʻrsatilgan ustunda oʻzgartiring, soʻng{1} «Tuzatishni saqlash» tugmasini bosing.",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "История переведённых учеников",
+  "uz": "Oʻtkazilgan oʻquvchilar tarixi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "История типа занятий",
+  "uz": "Dars turi tarixi",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "История цены",
+  "uz": "Narx tarixi",
+  "where": "атрибут title, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "К группам",
+  "uz": "Guruhlarga",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "К моим группам",
+  "uz": "Guruhlarimga",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "К оплате",
+  "uz": "Toʻlanishi kerak",
+  "where": "поле due",
+  "status": "edited"
+ },
+ {
+  "ru": "К текущей неделе",
+  "uz": "Joriy haftaga",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Кабинет (необязательно)",
+  "uz": "Xona (majburiy emas)",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Класс",
+  "uz": "Sinf",
+  "where": "подпись, поле header, поле cardLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Класс группы",
+  "uz": "Guruh sinfi",
+  "where": "атрибут ariaLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Класс обучения",
+  "uz": "Sinf",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Кнопка включится, когда будет посчитано, что изменится",
+  "uz": "Nima oʻzgarishi hisoblangach, tugma yoqiladi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Кнопка включится, когда будут показаны последствия",
+  "uz": "Oqibatlar koʻrsatilgach, tugma yoqiladi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Кнопка включится, когда будут показаны последствия.",
+  "uz": "Oqibatlar koʻrsatilgach, tugma yoqiladi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Комплект готов",
+  "uz": "Toʻplam tayyor",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Лобби",
+  "uz": "Kutish zali",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Макс. учеников",
+  "uz": "Eng koʻp oʻquvchi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Максимум учеников",
+  "uz": "Maksimal oʻquvchilar soni",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Месяц",
+  "uz": "Oy",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Нажмите, чтобы скопировать ID ученика",
+  "uz": "Oʻquvchi ID raqamini nusxalash uchun bosing",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Назад",
+  "uz": "Orqaga",
+  "where": "атрибут cancelLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Название группы",
+  "uz": "Guruh nomi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Название группы {0}",
+  "uz": "Guruh nomi {0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Назначить для группы «{0}»",
+  "uz": "«{0}» guruhiga tayinlash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: 5А, Алгебра-профи",
+  "uz": "Masalan: 5A, Algebra-pro",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: группа закрыта",
+  "uz": "Masalan: guruh yopildi",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: заболел, написал в Telegram",
+  "uz": "Masalan: kasal boʻlib qoldi, Telegramda yozdi",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: новый учебный год",
+  "uz": "Masalan: yangi oʻquv yili",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: преподаватель заболел",
+  "uz": "Masalan: oʻqituvchi kasal boʻlib qoldi",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: преподаватель ошибся при отметке, ученик был на уроке",
+  "uz": "Masalan: oʻqituvchi belgilashda adashgan, oʻquvchi darsda boʻlgan",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Начало",
+  "uz": "Boshlanishi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Начало занятий",
+  "uz": "Darslar boshlanishi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Начало занятий группы не указано: сумма к возврату может измениться",
+  "uz": "Guruhda darslar qachon boshlangani koʻrsatilmagan: qaytariladigan summa oʻzgarishi mumkin",
+  "where": "константа LESSONS_START_REFUND_WARNING",
+  "status": "edited"
+ },
+ {
+  "ru": "Начало занятий не изменилось",
+  "uz": "Darslar boshlanishi oʻzgarmadi",
+  "where": "атрибут noopText",
+  "status": "edited"
+ },
+ {
+  "ru": "Не завершён",
+  "uz": "Yakunlanmagan",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Не записан",
+  "uz": "Qoʻshilmagan",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Не отменять",
+  "uz": "Bekor qilmaslik",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не отмечен",
+  "uz": "Belgilanmagan",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Не состоялся",
+  "uz": "Boʻlmadi",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось архивировать группу. Данные не изменены.",
+  "uz": "Guruhni arxivlab boʻlmadi. Maʼlumotlar oʻzgarmadi.",
+  "where": "вызов errorMessageOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось вернуть группу из архива. Данные не изменены.",
+  "uz": "Guruhni arxivdan qaytarib boʻlmadi. Maʼlumotlar oʻzgarmadi.",
+  "where": "вызов substitutionErrorText",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось вернуть урок. Данные не изменены.",
+  "uz": "Darsni qaytarib boʻlmadi. Maʼlumotlar oʻzgarmadi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось выполнить действие",
+  "uz": "Amalni bajarib boʻlmadi",
+  "where": "вызов lessonFailure",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось выполнить действие. Данные не изменены.",
+  "uz": "Amalni bajarib boʻlmadi. Maʼlumotlar oʻzgarmadi.",
+  "where": "вызов lessonFailure",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось завершить урок",
+  "uz": "Darsni yakunlab boʻlmadi",
+  "where": "вызов lessonFailure",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить группу",
+  "uz": "Guruhni yuklab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить группы",
+  "uz": "Guruhlarni yuklab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить журнал",
+  "uz": "Jurnalni yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить названия групп",
+  "uz": "Guruh nomlarini yuklab boʻlmadi",
+  "where": "атрибут text",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить оплату",
+  "uz": "Toʻlovni yuklab boʻlmadi",
+  "where": "атрибут text",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить постоянное расписание. Повторите попытку.",
+  "uz": "Doimiy jadvalni yuklab boʻlmadi. Qayta urinib koʻring.",
+  "where": "вызов setSeriesError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить преподавателей. Повторите попытку.",
+  "uz": "Oʻqituvchilarni yuklab boʻlmadi. Qayta urinib koʻring.",
+  "where": "вызов errorMessageOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить расписание",
+  "uz": "Dars jadvalini yuklab boʻlmadi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить расписание группы",
+  "uz": "Guruh jadvalini yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить расписание группы. Повторите попытку.",
+  "uz": "Guruh jadvalini yuklab boʻlmadi. Qayta urinib koʻring.",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить список учеников",
+  "uz": "Oʻquvchilar roʻyxatini yuklab boʻlmadi",
+  "where": "атрибут text",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить тип занятий",
+  "uz": "Dars turini yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить цену группы",
+  "uz": "Guruh narxini yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить экзамены группы",
+  "uz": "Guruh imtihonlarini yuklab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось зачислить ученика в группу",
+  "uz": "Oʻquvchini guruhga qoʻshib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось изменить причину. Данные не изменены.",
+  "uz": "Sababni oʻzgartirib boʻlmadi. Maʼlumotlar oʻzgarmadi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось определить отметки урока. Обновите страницу и повторите.",
+  "uz": "Dars belgilarini aniqlab boʻlmadi. Sahifani yangilang va qayta urinib koʻring.",
+  "where": "ошибка",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отменить решение. Данные не изменены.",
+  "uz": "Qarorni bekor qilib boʻlmadi. Maʼlumotlar oʻzgarmadi.",
+  "where": "вызов oneOffRefusalText",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отменить урок. Данные не изменены.",
+  "uz": "Darsni bekor qilib boʻlmadi. Maʼlumotlar oʻzgarmadi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отменить цену",
+  "uz": "Narxni bekor qilib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось перевести ученика в группу",
+  "uz": "Oʻquvchini guruhga oʻtkazib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось посчитать, сколько начислится сразу",
+  "uz": "Darhol qancha hisoblanishini hisoblab boʻlmadi",
+  "where": "условие, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось посчитать, что изменится",
+  "uz": "Nima oʻzgarishini hisoblab boʻlmadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить время",
+  "uz": "Vaqtni tekshirib boʻlmadi",
+  "where": "вызов lessonMoveErrorText, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить группу. Повторите попытку.",
+  "uz": "Guruhni tekshirib boʻlmadi. Qayta urinib koʻring.",
+  "where": "вызов errorMessageOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить экзамены группы. Повторите попытку.",
+  "uz": "Guruh imtihonlarini tekshirib boʻlmadi. Qayta urinib koʻring.",
+  "where": "поле message",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить исправление. Данные не изменены.",
+  "uz": "Tuzatishni saqlab boʻlmadi. Maʼlumotlar oʻzgarmadi.",
+  "where": "вызов lessonFailure",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить отметки. Данные не изменены.",
+  "uz": "Belgilarni saqlab boʻlmadi. Maʼlumotlar oʻzgarmadi.",
+  "where": "вызов lessonFailure",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить отметку",
+  "uz": "Belgini saqlab boʻlmadi",
+  "where": "вызов lessonFailure, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить решение",
+  "uz": "Qarorni saqlab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить тип занятий",
+  "uz": "Dars turini saqlab boʻlmadi",
+  "where": "вызов logicaError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить цену",
+  "uz": "Narxni saqlab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось убрать ученика",
+  "uz": "Oʻquvchini chiqarib boʻlmadi",
+  "where": "вызов logicaError",
+  "status": "edited"
+ },
+ {
+  "ru": "Неделя",
+  "uz": "Hafta",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Нельзя отмечать посещаемость будущего урока",
+  "uz": "Kelajakdagi dars davomatini belgilab boʻlmaydi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет",
+  "uz": "Yoʻq",
+  "where": "вызов tile",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет активных групп",
+  "uz": "Faol guruhlar yoʻq",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет групп для {0} класса",
+  "uz": "{0}-sinf uchun guruhlar yoʻq",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет групп по запросу «{0}»",
+  "uz": "«{0}» boʻyicha guruh topilmadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет группы для перевода",
+  "uz": "Oʻtkazish uchun guruh yoʻq",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет данных диагностики",
+  "uz": "Diagnostika maʼlumotlari yoʻq",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет доступных шаблонов",
+  "uz": "Mavjud shablonlar yoʻq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет других групп",
+  "uz": "Boshqa guruhlar yoʻq",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет занятий",
+  "uz": "Darslar yoʻq",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет занятий в выбранном периоде",
+  "uz": "Tanlangan davrda darslar yoʻq",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет назначенных экзаменов",
+  "uz": "Tayinlangan imtihonlar yoʻq",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет учеников без группы. Найдите ученика по имени или ID, чтобы перевести или добавить его в эту группу.",
+  "uz": "Guruhsiz oʻquvchilar yoʻq. Oʻquvchini shu guruhga oʻtkazish yoki qoʻshish uchun uni ism yoki ID boʻyicha toping.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет экзаменов, соответствующих выбранному статусу или поисковому запросу.",
+  "uz": "Tanlangan holat yoki qidiruv soʻrovi boʻyicha imtihonlar yoʻq.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Никто не будет записан",
+  "uz": "Hech kim qoʻshilmaydi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ничего не найдено{0}",
+  "uz": "Hech narsa topilmadi{0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Новая группа",
+  "uz": "Yangi guruh",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Новая дата",
+  "uz": "Yangi sana",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Новое время урока уже прошло",
+  "uz": "Darsning yangi vaqti allaqachon oʻtib ketgan",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Новый",
+  "uz": "Yangi",
+  "where": "текст <Hint>",
+  "status": "edited"
+ },
+ {
+  "ru": "Новый тип занятий",
+  "uz": "Yangi dars turi",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Обозначения в журнале",
+  "uz": "Jurnaldagi belgilar",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Общие цена и дата на него не действуют — остаются прежние",
+  "uz": "Umumiy narx va sana unga taʼsir qilmaydi — avvalgilari qoladi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ожидание",
+  "uz": "Kutilmoqda",
+  "where": "текст <StatusChip>, поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Окончание",
+  "uz": "Tugashi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Описание",
+  "uz": "Tavsif",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Описание группы",
+  "uz": "Guruh tavsifi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплата",
+  "uz": "Toʻlov",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплата с",
+  "uz": "Toʻlov boshlanishi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплаты учеников группы",
+  "uz": "Guruh oʻquvchilarining toʻlovlari",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Особое",
+  "uz": "Alohida",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "От 10 до 500 символов.",
+  "uz": "10 tadan 500 tagacha belgi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "От 3 до 300 символов. Администратор подтвердит или отклонит пропуск.",
+  "uz": "3 tadan 300 tagacha belgi. Administrator uzrli sababni tasdiqlaydi yoki rad etadi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ответить",
+  "uz": "Javob berish",
+  "where": "кнопка, константа LESSONS_START_REFUND_LINK",
+  "status": "edited"
+ },
+ {
+  "ru": "Ответьте, занималась ли группа",
+  "uz": "Javob bering: guruhda darslar boʻlganmi?",
+  "where": "константа LESSONS_START_ASK_REQUIRED",
+  "status": "edited"
+ },
+ {
+  "ru": "Отклонил(а)",
+  "uz": "Rad etgan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть группу {0}",
+  "uz": "Guruhni ochish: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть журнал",
+  "uz": "Jurnalni ochish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть профиль ученика",
+  "uz": "Oʻquvchi profilini ochish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть урок замены: {0}",
+  "uz": "Almashtirish darsini ochish: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмена",
+  "uz": "Bekor qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить",
+  "uz": "Bekor qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить запланированную цену?",
+  "uz": "Rejalashtirilgan narx bekor qilinsinmi?",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить цену",
+  "uz": "Narxni bekor qilish",
+  "where": "вызов label",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменён выходным",
+  "uz": "Dam olish kuni sababli bekor qilingan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменён выходным «{0}»",
+  "uz": "«{0}» dam olish kuni sababli bekor qilingan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменённые",
+  "uz": "Bekor qilinganlar",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменённые цены",
+  "uz": "Bekor qilingan narxlar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменённый урок нельзя отмечать",
+  "uz": "Bekor qilingan darsni belgilab boʻlmaydi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Отметил(а): {0}",
+  "uz": "Belgilagan: {0}",
+  "where": "вызов push",
+  "status": "edited"
+ },
+ {
+  "ru": "Отметки сохранены по фактическим занятиям. Пока урок открыт, переведённого ученика из его состава можно отметить так же, как остальных.",
+  "uz": "Belgilar amalda oʻtgan darslar boʻyicha saqlangan. Dars ochiq ekan, boshqa guruhga oʻtkazilgan oʻquvchini ham qolganlar kabi belgilash mumkin.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Отметки: {0}",
+  "uz": "Belgilar: {0}",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Очистить поиск",
+  "uz": "Qidiruvni tozalash",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка добавления учеников",
+  "uz": "Oʻquvchilarni qoʻshishda xatolik",
+  "where": "вызов logicaError",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка создания группы",
+  "uz": "Guruhni yaratishda xatolik",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка сохранения",
+  "uz": "Saqlashda xatolik",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка:",
+  "uz": "Xatolik:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Переведён",
+  "uz": "Oʻtkazilgan",
+  "where": "текст <Hint>",
+  "status": "edited"
+ },
+ {
+  "ru": "Переведён{0}{1}",
+  "uz": "Oʻtkazilgan:{0}{1}",
+  "where": "возврат",
+  "status": "edited"
+ },
+ {
+  "ru": "Перевести",
+  "uz": "Oʻtkazish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Переводим…",
+  "uz": "Oʻtkazilmoqda…",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Перевод…",
+  "uz": "Oʻtkazilmoqda…",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Перенесён",
+  "uz": "Koʻchirilgan",
+  "where": "текст <div>, поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Перерасчёт по этому уроку появится или исчезнет сам; оплаты и выписку менять не нужно.",
+  "uz": "Bu dars boʻyicha qayta hisob-kitob oʻzi paydo boʻladi yoki yoʻqoladi; toʻlovlar va koʻchirmani oʻzgartirish shart emas.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "По периодам",
+  "uz": "Davrlar boʻyicha",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "По умолчанию {0}",
+  "uz": "Standart: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "По ученикам",
+  "uz": "Oʻquvchilar boʻyicha",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердил(а)",
+  "uz": "Tasdiqlagan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск по имени или ID",
+  "uz": "Ism yoki ID boʻyicha qidirish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск по имени или ID…",
+  "uz": "Ism yoki ID boʻyicha qidirish…",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск по названию или преподавателю",
+  "uz": "Nomi yoki oʻqituvchi boʻyicha qidirish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск по названию или преподавателю...",
+  "uz": "Nomi yoki oʻqituvchi boʻyicha qidirish...",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск по названию...",
+  "uz": "Nomi boʻyicha qidirish...",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск по экзаменам...",
+  "uz": "Imtihonlar boʻyicha qidirish...",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск ученика по имени или ID",
+  "uz": "Oʻquvchini ism yoki ID boʻyicha qidirish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Показаны первые {0} из {1}. Уточните поиск, чтобы найти остальных.",
+  "uz": "{1} tadan dastlabki {0} tasi koʻrsatilgan. Qolganlarini topish uchun qidiruvni aniqlashtiring.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Понятно",
+  "uz": "Tushunarli",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Попробуйте изменить поиск.",
+  "uz": "Qidiruvni oʻzgartirib koʻring.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Постоянный урок не найден: возможно, он уже прекращён. Обновите расписание.",
+  "uz": "Doimiy dars topilmadi: ehtimol, u allaqachon toʻxtatilgan. Jadvalni yangilang.",
+  "where": "вызов setSeriesError",
+  "status": "edited"
+ },
+ {
+  "ru": "Почему меняете (останется в журнале)",
+  "uz": "Nima uchun oʻzgartiryapsiz (jurnalda qoladi)",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Почему своя цена",
+  "uz": "Nima uchun alohida narx",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Предыдущая неделя",
+  "uz": "Oldingi hafta",
+  "where": "выражение в разметке, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Предыдущий месяц",
+  "uz": "Oldingi oy",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель",
+  "uz": "Oʻqituvchi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель ведёт занятие; посещаемость может обновляться до его завершения.",
+  "uz": "Oʻqituvchi darsni oʻtkazmoqda; dars tugaguncha davomat yangilanib turishi mumkin.",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель ведёт урок и отмечает посещаемость",
+  "uz": "Oʻqituvchi darsni oʻtkazmoqda va davomatni belgilamoqda",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель группы",
+  "uz": "Guruh oʻqituvchisi",
+  "where": "подпись, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель не назначен",
+  "uz": "Oʻqituvchi tayinlanmagan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель урока",
+  "uz": "Dars oʻqituvchisi",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель: {0}",
+  "uz": "Oʻqituvchi: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель: вы",
+  "uz": "Oʻqituvchi: siz",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Примечание {0}",
+  "uz": "Izoh {0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Примечание: {0}",
+  "uz": "Izoh: {0}",
+  "where": "вызов push",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина",
+  "uz": "Sabab",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина (необязательно)",
+  "uz": "Sabab (majburiy emas)",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина исправления",
+  "uz": "Tuzatish sababi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина отмены",
+  "uz": "Bekor qilish sababi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина отмены изменена",
+  "uz": "Bekor qilish sababi oʻzgartirildi",
+  "where": "вызов onChanged",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина переноса",
+  "uz": "Koʻchirish sababi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина уважительного пропуска",
+  "uz": "Dars qoldirishning uzrli sababi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина: {0}",
+  "uz": "Sabab: {0}",
+  "where": "список, текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Проблемные навыки",
+  "uz": "Muammoli koʻnikmalar",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Прогресс диагностики",
+  "uz": "Diagnostika jarayoni",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Пропуск отклонён",
+  "uz": "Uzrli sabab rad etildi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Пропуск подтверждён",
+  "uz": "Uzrli sabab tasdiqlandi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Разделы группы",
+  "uz": "Guruh boʻlimlari",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Расписание группы",
+  "uz": "Guruh jadvali",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Расписание группы не меняется: переносится только этот урок, на любую дату. Ученики и преподаватель увидят новое время.",
+  "uz": "Guruh jadvali oʻzgarmaydi: faqat shu dars istalgan sanaga koʻchiriladi. Oʻquvchilar va oʻqituvchi yangi vaqtni koʻradi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Расписание изменено с {0}",
+  "uz": "Jadval oʻzgartirildi, amal qilish sanasi: {0}",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Распределение по уровням",
+  "uz": "Darajalar boʻyicha taqsimot",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Редактирование группы",
+  "uz": "Guruhni tahrirlash",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Режим просмотра",
+  "uz": "Koʻrish rejimi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение по уважительной причине:",
+  "uz": "Uzrli sabab boʻyicha qaror:",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение сброшено",
+  "uz": "Qaror bekor qilindi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение уже отправляется",
+  "uz": "Qaror allaqachon yuborilmoqda",
+  "where": "возврат",
+  "status": "edited"
+ },
+ {
+  "ru": "С этим уроком ничего сделать нельзя.",
+  "uz": "Bu dars bilan hech narsa qilib boʻlmaydi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сбросить поиск",
+  "uz": "Qidiruvni tozalash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Свернуть",
+  "uz": "Yigʻish",
+  "where": "условие, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сегодня",
+  "uz": "Bugun",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сегодня занятий нет",
+  "uz": "Bugun darslar yoʻq",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Сегодня запланировано занятий: {0}",
+  "uz": "Bugun rejalashtirilgan darslar: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас в группе: {0} учеников · мин. {1}",
+  "uz": "Hozir guruhda: {0} ta oʻquvchi · min. {1}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас идёт урок",
+  "uz": "Hozir dars davom etmoqda",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас: {0} сум. ",
+  "uz": "Hozir: {0} soʻm. ",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас: бесплатно. ",
+  "uz": "Hozir: bepul. ",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Скопировать ссылку для учеников",
+  "uz": "Oʻquvchilar uchun havolani nusxalash",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующая неделя",
+  "uz": "Keyingi hafta",
+  "where": "выражение в разметке, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующий месяц",
+  "uz": "Keyingi oy",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сначала начните урок в расписании или на панели «Сегодня»",
+  "uz": "Avval darsni jadvalda yoki «Bugun» panelida boshlang",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Собрать экзамен с нуля, группа уже привязана",
+  "uz": "Imtihonni noldan tuzish, guruh allaqachon biriktirilgan",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Создайте учебную группу и добавьте в неё учеников для совместного обучения.",
+  "uz": "Oʻquv guruhini yarating va birgalikda oʻqitish uchun unga oʻquvchilarni qoʻshing.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Создание…",
+  "uz": "Yaratilmoqda…",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Создать группу",
+  "uz": "Guruh yaratish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Создать новый",
+  "uz": "Yangisini yaratish",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Создать экзамен в библиотеке",
+  "uz": "Kutubxonada imtihon yaratish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Состав группы{0}",
+  "uz": "Guruh tarkibi{0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Состояние группы изменилось. Проверьте список ниже.",
+  "uz": "Guruh holati oʻzgardi. Quyidagi roʻyxatni tekshiring.",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранение…",
+  "uz": "Saqlanmoqda…",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить",
+  "uz": "Saqlash",
+  "where": "атрибут primary, вызов labelWithDebt",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить изменения",
+  "uz": "Oʻzgarishlarni saqlash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить исправление",
+  "uz": "Tuzatishni saqlash",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить исправление{0}",
+  "uz": "Tuzatishni saqlash{0}",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить тип занятий",
+  "uz": "Dars turini saqlash",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить цену{0}",
+  "uz": "Narxni saqlash{0}",
+  "where": "вызов label",
+  "status": "edited"
+ },
+ {
+  "ru": "Список групп может быть неактуален",
+  "uz": "Guruhlar roʻyxati eskirgan boʻlishi mumkin",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Список долгов изменился",
+  "uz": "Qarzlar roʻyxati oʻzgardi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Средний θ",
+  "uz": "Oʻrtacha θ",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сумма",
+  "uz": "Summa",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сумма появится, когда у группы будет цена",
+  "uz": "Guruhga narx belgilanganda summa paydo boʻladi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Считаем…",
+  "uz": "Hisoblanmoqda…",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Считать уроки с",
+  "uz": "Darslarni shu sanadan hisoblash",
+  "where": "атрибут dateLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Такая цена с этой даты уже сохранена",
+  "uz": "Bunday narx shu sanadan boshlab allaqachon saqlangan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Такая цена с этой даты уже сохранена — менять нечего.",
+  "uz": "Bunday narx shu sanadan boshlab allaqachon saqlangan — oʻzgartiradigan narsa yoʻq.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Такой тип с этого дня уже действует — менять нечего.",
+  "uz": "Bunday tur shu sanadan boshlab allaqachon amal qiladi — oʻzgartiradigan narsa yoʻq.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Такой тип с этого дня уже действует.",
+  "uz": "Bunday tur shu sanadan boshlab allaqachon amal qiladi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Текущие",
+  "uz": "Joriy",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Телефон",
+  "uz": "Telefon",
+  "where": "поле header, поле cardLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Тип занятий",
+  "uz": "Dars turi",
+  "where": "подпись, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Тип занятий изменён",
+  "uz": "Dars turi oʻzgartirildi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "У группы нет цены",
+  "uz": "Guruhda narx yoʻq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "У преподавателя уже есть урок в это время",
+  "uz": "Oʻqituvchining shu vaqtda darsi allaqachon bor",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Убрать из группы",
+  "uz": "Guruhdan chiqarish",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Убрать ученика из группы?",
+  "uz": "Oʻquvchi guruhdan chiqarilsinmi?",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Убрать: {0}",
+  "uz": "Olib tashlash: {0}",
+  "where": "выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "Уважительная · изменить причину",
+  "uz": "Uzrli · sababni oʻzgartirish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Уважительный пропуск",
+  "uz": "Uzrli qoldirilgan dars",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите время как 15:00: начало и окончание",
+  "uz": "Boshlanish va tugash vaqtini 15:00 koʻrinishida kiriting",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите новую дату и время: начало и окончание, конец позже начала",
+  "uz": "Yangi sana va vaqtni kiriting. Tugash vaqti boshlanish vaqtidan keyin boʻlishi kerak",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите новую дату урока",
+  "uz": "Darsning yangi sanasini kiriting",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите сумму",
+  "uz": "Summani kiriting",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Управление учебными группами и составом учеников",
+  "uz": "Oʻquv guruhlari va oʻquvchilar tarkibini boshqarish",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок",
+  "uz": "Dars",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок {0} завершён",
+  "uz": "{0} kungi dars yakunlandi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок {0} исправлен",
+  "uz": "{0} kungi dars tuzatildi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок {0}, {1}: подробности",
+  "uz": "Dars {0}, {1}: batafsil",
+  "where": "поле \"aria-label\"",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок в прошлом: посещаемость ещё не зафиксирована полностью",
+  "uz": "Dars oʻtib ketgan: davomat hali toʻliq qayd etilmagan",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок возвращён",
+  "uz": "Dars qaytarildi",
+  "where": "вызов onChanged",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок завершён, посещаемость зафиксирована",
+  "uz": "Dars yakunlangan, davomat qayd etilgan",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок завершён: отметки защищены от случайного изменения",
+  "uz": "Dars yakunlangan: belgilar tasodifiy oʻzgarishdan himoyalangan",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок начат, но посещаемость ещё не закрыта",
+  "uz": "Dars boshlangan, ammo davomat hali yakunlanmagan",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок начат: отметки можно вносить",
+  "uz": "Dars boshlangan: belgilarni kiritish mumkin",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок ожидает начала по расписанию",
+  "uz": "Dars jadval boʻyicha boshlanishini kutmoqda",
+  "where": "поле description, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок отменён",
+  "uz": "Dars bekor qilindi",
+  "where": "вызов onChanged",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок перенесён",
+  "uz": "Dars koʻchirildi",
+  "where": "вызов onChanged",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок перенесён на другой день",
+  "uz": "Dars boshqa kunga koʻchirilgan",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок прошёл, но посещаемость не была зафиксирована",
+  "uz": "Dars oʻtgan, ammo davomat qayd etilmagan",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок сегодня по расписанию",
+  "uz": "Jadval boʻyicha bugun dars bor",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Урока не было — посещаемость недоступна",
+  "uz": "Dars boʻlmadi — davomat belgilanmaydi",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Урока не было: посещаемость недоступна",
+  "uz": "Dars boʻlmadi: davomat belgilanmaydi",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Уроки без отметки",
+  "uz": "Davomat belgilanmagan darslar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Условия",
+  "uz": "Shartlar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Условия по умолчанию",
+  "uz": "Standart shartlar",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик",
+  "uz": "Oʻquvchi",
+  "where": "условие, выражение в разметке, заголовок колонки, текст <span>, поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик ({0})",
+  "uz": "Oʻquvchi ({0})",
+  "where": "заголовок колонки",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик ещё не состоял в группе",
+  "uz": "Oʻquvchi hali guruhda boʻlmagan",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик ещё не состоял в группе на дату этого занятия",
+  "uz": "Oʻquvchi bu dars sanasida hali guruhda boʻlmagan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик зачислен после диагностики. Метка исчезнет после ознакомления преподавателя с отчётом.",
+  "uz": "Oʻquvchi diagnostikadan keyin qoʻshilgan. Oʻqituvchi hisobot bilan tanishgach, belgi yoʻqoladi.",
+  "where": "атрибут text",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик переведён{0}{1}.",
+  "uz": "Oʻquvchi oʻtkazildi:{0}{1}.",
+  "where": "константа transferDescription",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик уже состоит в выбранной группе. Выберите другую группу.",
+  "uz": "Oʻquvchi tanlangan guruhda allaqachon bor. Boshqa guruhni tanlang.",
+  "where": "вызов setAssignmentError",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик уже состоит в единственной доступной активной группе.",
+  "uz": "Oʻquvchi yagona mavjud faol guruhda allaqachon bor.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик уже состоит в этой группе.",
+  "uz": "Oʻquvchi bu guruhda allaqachon bor.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик уже состоит в этой группе. Перевод не выполнен.",
+  "uz": "Oʻquvchi bu guruhda allaqachon bor. Oʻtkazish bajarilmadi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики",
+  "uz": "Oʻquvchilar",
+  "where": "условие, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики {0} класса",
+  "uz": "{0}-sinf oʻquvchilari",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики в группу не возвращаются, уроки за время в архиве не создаются.",
+  "uz": "Oʻquvchilar guruhga qaytmaydi, arxivda boʻlgan vaqt uchun darslar yaratilmaydi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики из других групп",
+  "uz": "Boshqa guruhlardagi oʻquvchilar",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Фактический статус занятий, включая переносы и отмены.",
+  "uz": "Darslarning haqiqiy holati, koʻchirish va bekor qilishlar bilan.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Фактический статус и посещаемость сохранены в журнале группы.",
+  "uz": "Haqiqiy holat va davomat guruh jurnalida saqlangan.",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "Фильтр учеников",
+  "uz": "Oʻquvchilar filtri",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена группы",
+  "uz": "Guruh narxi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена группы задана",
+  "uz": "Guruh narxi belgilandi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена группы изменена",
+  "uz": "Guruh narxi oʻzgartirildi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена группы не задана",
+  "uz": "Guruh narxi belgilanmagan",
+  "where": "вызов priceNotInForceText",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена группы — {0}",
+  "uz": "Guruh narxi — {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена не задана",
+  "uz": "Narx belgilanmagan",
+  "where": "константа CARD_PRICE_NOT_SET",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена этой группы ещё не задавалась.",
+  "uz": "Bu guruh narxi hali belgilanmagan.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Цену нельзя отменить",
+  "uz": "Narxni bekor qilib boʻlmaydi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Что изменится",
+  "uz": "Nima oʻzgaradi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Шаблоны не найдены",
+  "uz": "Shablonlar topilmadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамены группы",
+  "uz": "Guruh imtihonlari",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамены группы могут быть неактуальны",
+  "uz": "Guruh imtihonlari eskirgan boʻlishi mumkin",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамены не найдены",
+  "uz": "Imtihonlar topilmadi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамены, назначенные для «{0}»",
+  "uz": "«{0}» uchun tayinlangan imtihonlar",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "без группы",
+  "uz": "guruhsiz",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "в «{0}»",
+  "uz": "«{0}» guruhi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "возвращены",
+  "uz": "qaytarildi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "возвращён",
+  "uz": "qaytarildi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "все классы",
+  "uz": "barcha sinflar",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "дату выбрали вы",
+  "uz": "sanani oʻzingiz tanlagansiz",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "действует",
+  "uz": "amal qiladi",
+  "where": "поле text",
+  "status": "edited"
+ },
+ {
+  "ru": "другой группе",
+  "uz": "boshqa guruh",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "другой группы",
+  "uz": "boshqa guruh",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "ещё {0}",
+  "uz": "yana {0}",
+  "where": "текст <Hint>",
+  "status": "edited"
+ },
+ {
+  "ru": "задать",
+  "uz": "belgilash",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "зачисляется обычным порядком",
+  "uz": "oddiy tartibda qoʻshiladi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "и ещё {0}",
+  "uz": "va yana {0} ta",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "и ещё {0} {1}",
+  "uz": "yana {0} {1}",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "индивидуальная",
+  "uz": "individual",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "на {0}",
+  "uz": "Yangi vaqti: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "например, 9-А Математика (Профиль)",
+  "uz": "masalan, 9-A Matematika (Profil)",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "не будет записан",
+  "uz": "qoʻshilmaydi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "нет отметки",
+  "uz": "belgi yoʻq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "ожидает даты",
+  "uz": "rejalashtirilgan",
+  "where": "поле text",
+  "status": "edited"
+ },
+ {
+  "ru": "по вине центра",
+  "uz": "markaz aybi bilan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "показать",
+  "uz": "koʻrsatish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "праздник, выходной",
+  "uz": "bayram, dam olish kuni",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "сейчас в",
+  "uz": "hozir shu guruhda:",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "скрыть",
+  "uz": "yashirish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "считаем…",
+  "uz": "hisoblanmoqda…",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "уже в этой группе",
+  "uz": "bu guruhda allaqachon bor",
+  "where": "поле reason",
+  "status": "edited"
+ },
+ {
+  "ru": "уже занимается в",
+  "uz": "allaqachon shu guruhda:",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "ученик",
+  "uz": "ta oʻquvchi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "ученик|ученика|учеников",
+  "uz": "ta oʻquvchi",
+  "where": "число и слово",
+  "status": "edited"
+ },
+ {
+  "ru": "учеников",
+  "uz": "ta oʻquvchi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "цена группы не задана",
+  "uz": "guruh narxi belgilanmagan",
+  "where": "вызов priceNotInForceText",
+  "status": "edited"
+ },
+ {
+  "ru": "цена не задана",
+  "uz": "narx belgilanmagan",
+  "where": "вызов priceNotInForceText",
+  "status": "edited"
+ }
+]

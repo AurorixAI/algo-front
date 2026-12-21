@@ -1,0 +1,608 @@
+[
+ {
+  "ru": " (до {0})",
+  "uz": " (muddati: {0})",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": " (сохранена)",
+  "uz": " (saqlangan)",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} из {1}",
+  "uz": "{0} / {1}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} пропуск",
+  "uz": "{0}: uzrli sabab",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}. Вы можете прикладывать справки и смотреть решения.",
+  "uz": "{0}. Siz maʼlumotnomalar biriktirishingiz va qarorlarni koʻrishingiz mumkin.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузка…",
+  "uz": "{0}Yuklanmoqda…",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Назад",
+  "uz": "{0}Orqaga",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Подтвердить",
+  "uz": "{0}Tasdiqlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}загрузка…",
+  "uz": "{0}yuklanmoqda…",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ваша отметка",
+  "uz": "Sizning belgingiz",
+  "where": "заголовок колонки",
+  "status": "edited"
+ },
+ {
+  "ru": "Вперёд{0}",
+  "uz": "Oldinga{0}",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Все уроки закрыты",
+  "uz": "Barcha darslar yopilgan",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Всего: {0}",
+  "uz": "Jami: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа",
+  "uz": "Guruh",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия",
+  "uz": "Amallar",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия: {0}",
+  "uz": "Amallar: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия: {0}, {1}",
+  "uz": "Amallar: {0}, {1}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Журнал",
+  "uz": "Jurnal",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Журнал по всем группам: что требует действий администратора",
+  "uz": "Barcha guruhlar jurnali: administrator eʼtiborini talab qiladigan ishlar",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка уроков",
+  "uz": "Darslar yuklanmoqda",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка…",
+  "uz": "Yuklanmoqda…",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Здесь будут пропуски, которые вы отклонили за выбранный месяц.",
+  "uz": "Tanlangan oy uchun siz rad etgan qoldirilgan darslar shu yerda boʻladi.",
+  "where": "поле rejected",
+  "status": "edited"
+ },
+ {
+  "ru": "Здесь будут пропуски, которые вы подтвердили за выбранный месяц.",
+  "uz": "Tanlangan oy uchun siz tasdiqlagan qoldirilgan darslar shu yerda boʻladi.",
+  "where": "поле confirmed",
+  "status": "edited"
+ },
+ {
+  "ru": "Максимум файлов: {0}",
+  "uz": "Fayllar soni koʻpi bilan: {0}",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Напишите примечание.",
+  "uz": "Izoh yozing.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: заболел, написал в Telegram",
+  "uz": "Masalan: kasal boʻlib qoldi, Telegramda yozdi",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: преподаватель заболел, урок не проводился",
+  "uz": "Masalan: oʻqituvchi kasal boʻlib qoldi, dars oʻtkazilmadi",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить список",
+  "uz": "Roʻyxatni yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить уроки",
+  "uz": "Darslarni yuklab boʻlmadi",
+  "where": "условие, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить файл",
+  "uz": "Faylni yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось обработать фото. Приложите JPEG, PNG или PDF.",
+  "uz": "Rasmni qayta ishlab boʻlmadi. JPEG, PNG yoki PDF biriktiring.",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось открыть файл",
+  "uz": "Faylni ochib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сбросить решение",
+  "uz": "Qarorni bekor qilib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить решение",
+  "uz": "Qarorni saqlab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить. Данные не изменены.",
+  "uz": "Saqlab boʻlmadi. Maʼlumotlar oʻzgarmadi.",
+  "where": "вызов substitutionErrorText",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось удалить файл",
+  "uz": "Faylni oʻchirib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет пропусков, ожидающих решения",
+  "uz": "Qaror kutayotgan qoldirilgan darslar yoʻq",
+  "where": "поле pending",
+  "status": "edited"
+ },
+ {
+  "ru": "Ожидают ({0})",
+  "uz": "Kutmoqda ({0})",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Отклонено",
+  "uz": "Rad etilgan",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Отклонить",
+  "uz": "Rad etish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Отклонить…",
+  "uz": "Rad etish…",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Отклонённых пропусков нет",
+  "uz": "Rad etilgan qoldirilgan darslar yoʻq",
+  "where": "поле rejected",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть в новой вкладке",
+  "uz": "Yangi oynada ochish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть карточку ученика",
+  "uz": "Oʻquvchi kartochkasini ochish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть справку",
+  "uz": "Maʼlumotnomani ochish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Отметить: урока не было",
+  "uz": "Belgilash: dars boʻlmadi",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердить",
+  "uz": "Tasdiqlash",
+  "where": "условие, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердить с примечанием…",
+  "uz": "Izoh bilan tasdiqlash…",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердить: {0}",
+  "uz": "Tasdiqlash: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтверждено",
+  "uz": "Tasdiqlangan",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтверждённых пропусков нет",
+  "uz": "Tasdiqlangan qoldirilgan darslar yoʻq",
+  "where": "поле confirmed",
+  "status": "edited"
+ },
+ {
+  "ru": "Показаны самые давние {0} из {1}: остальные появятся, когда эти будут обработаны.",
+  "uz": "Jami {1} tadan eng eski {0} tasi koʻrsatilgan: bular koʻrib chiqilgach, qolganlari paydo boʻladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать полностью",
+  "uz": "Toʻliq koʻrsatish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Посещаемость",
+  "uz": "Davomat",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Предыдущая страница",
+  "uz": "Oldingi sahifa",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Предыдущий месяц",
+  "uz": "Oldingi oy",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Прикрепить справку",
+  "uz": "Maʼlumotnoma biriktirish",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Примечание",
+  "uz": "Izoh",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина",
+  "uz": "Sabab",
+  "where": "атрибут label, поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина (обязательно)",
+  "uz": "Sabab (majburiy)",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина отказа (необязательно)",
+  "uz": "Rad etish sababi (majburiy emas)",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина уважительного пропуска, не короче {0} символов",
+  "uz": "Dars qoldirishning uzrli sababi, kamida {0} belgi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина{0}",
+  "uz": "Sabab{0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Пропуск отклонён",
+  "uz": "Uzrli sabab rad etildi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Пропуск подтверждён",
+  "uz": "Uzrli sabab tasdiqlandi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Пропуски",
+  "uz": "Qoldirilgan darslar",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Пропуски, которые преподаватели отметят уважительными, появятся здесь для решения.",
+  "uz": "Oʻqituvchilar uzrli deb belgilagan qoldirilgan darslar qaror qabul qilish uchun shu yerda chiqadi.",
+  "where": "поле pending",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение",
+  "uz": "Qaror",
+  "where": "поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение сброшено: пропуск снова ожидает",
+  "uz": "Qaror bekor qilindi: qoldirilgan dars yana qaror kutmoqda",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение уже отправляется",
+  "uz": "Qaror allaqachon yuborilmoqda",
+  "where": "возврат",
+  "status": "edited"
+ },
+ {
+  "ru": "Сбросить решение",
+  "uz": "Qarorni bekor qilish",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Сбросить решение и подтвердить долг",
+  "uz": "Qarorni bekor qilib, qarzni tasdiqlash",
+  "where": "поле confirmLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Свернуть",
+  "uz": "Yigʻish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас в журнале",
+  "uz": "Hozir jurnalda",
+  "where": "заголовок колонки",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующая страница",
+  "uz": "Keyingi sahifa",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующий месяц",
+  "uz": "Keyingi oy",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Список долгов изменился",
+  "uz": "Qarzlar roʻyxati oʻzgardi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Справка",
+  "uz": "Maʼlumotnoma",
+  "where": "выражение в разметке, атрибут title, атрибут alt",
+  "status": "edited"
+ },
+ {
+  "ru": "Справка приложена",
+  "uz": "Maʼlumotnoma biriktirildi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Срок",
+  "uz": "Muddat",
+  "where": "поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Статус",
+  "uz": "Holat",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Считаем последствия",
+  "uz": "Oqibatlar hisoblanmoqda",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить",
+  "uz": "Oʻchirish",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить файл",
+  "uz": "Faylni oʻchirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить файл справки?",
+  "uz": "Maʼlumotnoma fayli oʻchirilsinmi?",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок",
+  "uz": "Dars",
+  "where": "атрибут label, поле header, список",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок {0} будет отмечен как не состоявшийся",
+  "uz": "Dars: {0} — oʻtkazilmagan deb belgilanadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Урока не было",
+  "uz": "Dars boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Уроки без отметки",
+  "uz": "Davomat belgilanmagan darslar",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Уроки, по которым не отмечена посещаемость или журнал не завершён, появятся здесь.",
+  "uz": "Davomat belgilanmagan yoki jurnal tugallanmagan darslar shu yerda paydo boʻladi.",
+  "where": "атрибут hint",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик",
+  "uz": "Oʻquvchi",
+  "where": "заголовок колонки, выражение в разметке, атрибут label, поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Файл будет удалён без возможности восстановления.",
+  "uz": "Fayl butunlay oʻchiriladi, uni tiklab boʻlmaydi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Файл не подходит",
+  "uz": "Fayl mos kelmaydi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Файл удалён",
+  "uz": "Fayl oʻchirildi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Что в колонке «{0}»",
+  "uz": "«{0}» ustunida nima bor",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Что изменится",
+  "uz": "Nima oʻzgaradi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен ещё не закончен",
+  "uz": "Imtihon hali tugamagan",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "группа в архиве",
+  "uz": "guruh arxivda",
+  "where": "текст <Tag>",
+  "status": "edited"
+ },
+ {
+  "ru": "и ещё {0}",
+  "uz": "va yana {0} ta",
+  "where": "текст <li>",
+  "status": "edited"
+ },
+ {
+  "ru": "не отмечен",
+  "uz": "belgilanmagan",
+  "where": "возврат",
+  "status": "edited"
+ }
+]

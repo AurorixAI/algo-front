@@ -1,0 +1,224 @@
+[
+ {
+  "ru": "Ваш ответ",
+  "uz": "Javobingiz",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы",
+  "uz": "Siz",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы · {0}",
+  "uz": "Siz · {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Готово",
+  "uz": "Tayyor",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка обращений",
+  "uz": "Murojaatlar yuklanmoqda",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка обращения",
+  "uz": "Murojaat yuklanmoqda",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Команда ALGO",
+  "uz": "ALGO jamoasi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Написать в поддержку",
+  "uz": "Yordam xizmatiga yozish",
+  "where": "атрибут title, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Напишите ответ",
+  "uz": "Javob yozing",
+  "where": "вызов setReplyError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить обращения.",
+  "uz": "Murojaatlarni yuklab boʻlmadi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось открыть обращение.",
+  "uz": "Murojaatni ochib boʻlmadi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отправить. Повторите попытку.",
+  "uz": "Yuborib boʻlmadi. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось приложить снимок.",
+  "uz": "Skrinshotni biriktirib boʻlmadi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Обращение",
+  "uz": "Murojaat",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Обращение принято. Откройте его в «{0}» и приложите снова.",
+  "uz": "Murojaat qabul qilindi. Uni «{0}» boʻlimida ochib, skrinshotni qaytadan biriktiring.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Обращение №{0}",
+  "uz": "№{0} murojaat",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Обращение №{0}: {1}",
+  "uz": "№{0} murojaat: {1}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Один снимок не загрузился:",
+  "uz": "Bitta skrinshot yuklanmadi:",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ответ",
+  "uz": "Javob",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ответ, чтобы открыть обращение снова",
+  "uz": "Murojaatni qayta ochish uchun javob bering",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ответ: {0}",
+  "uz": "Javob: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ответить",
+  "uz": "Javob berish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ответьте на вопрос команды",
+  "uz": "Jamoa savoliga javob bering",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть «{0}»",
+  "uz": "Ochish: «{0}»",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть снова",
+  "uz": "Qayta ochish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отправить",
+  "uz": "Yuborish",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Отправлено: {0}",
+  "uz": "Yuborilgan: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Приложить снимок",
+  "uz": "Skrinshot biriktirish",
+  "where": "атрибут aria-label, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Приложить снимок экрана",
+  "uz": "Ekran skrinshotini biriktirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Слишком длинно — максимум {0} символов",
+  "uz": "Juda uzun — koʻpi bilan {0} belgi",
+  "where": "вызов setReplyError",
+  "status": "edited"
+ },
+ {
+  "ru": "Снимков не загрузилось: {0}.",
+  "uz": "Yuklanmagan skrinshotlar: {0}.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Снимок",
+  "uz": "Skrinshot",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Снимок {0}",
+  "uz": "Skrinshot {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Снимок экрана",
+  "uz": "Ekran skrinshoti",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Убрать снимок {0}",
+  "uz": "Skrinshotni olib tashlash: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Что осталось нерешённым",
+  "uz": "Nima hal qilinmay qoldi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Что случилось",
+  "uz": "Nima boʻldi",
+  "where": "атрибут label",
+  "status": "edited"
+ }
+]

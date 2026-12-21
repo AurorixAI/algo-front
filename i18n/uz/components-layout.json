@@ -3,216 +3,223 @@
   "ru": "Администратор",
   "uz": "Administrator",
   "where": "условие",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Владелец",
   "uz": "Markaz egasi",
   "where": "условие",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Выйти из системы",
   "uz": "Tizimdan chiqish",
   "where": "текст <span>",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Выходим…",
   "uz": "Chiqilmoqda…",
   "where": "текст <div>",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Группы",
   "uz": "Guruhlar",
   "where": "поле label, поле shortLabel",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Дашборд",
   "uz": "Bosh sahifa",
   "where": "поле label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Диагностика",
   "uz": "Diagnostika",
   "where": "поле label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Должники",
   "uz": "Qarzdorlar",
   "where": "поле badgeLabel",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Есть ответ: {0}",
   "uz": "Javob bor: {0}",
   "where": "выражение в разметке",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Ещё",
   "uz": "Yana",
   "where": "условие, текст <span>, атрибут aria-label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Ещё, требуют действий: {0}",
   "uz": "Yana, eʼtibor talab qiladi: {0}",
   "where": "условие",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Закрыть",
   "uz": "Yopish",
   "where": "атрибут aria-label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Замены",
   "uz": "Almashtirishlar",
   "where": "поле label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Зарплата",
   "uz": "Oylik",
   "where": "поле label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Мои группы",
   "uz": "Guruhlarim",
   "where": "поле label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Моя зарплата",
   "uz": "Oyligim",
   "where": "поле label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Навигация",
   "uz": "Menyu",
   "where": "текст <span>",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Настройки",
   "uz": "Sozlamalar",
   "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сменить язык. Попробуйте ещё раз.",
+  "uz": "Tilni almashtirib boʻlmadi. Qayta urinib koʻring.",
+  "where": "константа REFUSAL",
   "status": "draft"
  },
  {
   "ru": "Оплаты",
   "uz": "Toʻlovlar",
   "where": "поле label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Основное меню",
   "uz": "Asosiy menyu",
   "where": "атрибут aria-label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Панель",
   "uz": "Panel",
   "where": "поле shortLabel",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Панель управления",
   "uz": "Boshqaruv paneli",
   "where": "поле label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Посещаемость",
   "uz": "Davomat",
   "where": "поле label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Посещения",
-  "uz": "Qatnashuvlar",
+  "uz": "Davomat",
   "where": "поле shortLabel",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "После подключения",
   "uz": "Ulangandan soʻng",
   "where": "текст <span>",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Преподаватель",
   "uz": "Oʻqituvchi",
   "where": "условие",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Расписание",
   "uz": "Dars jadvali",
   "where": "поле label",
-  "status": "draft"
+  "status": "edited"
+ },
+ {
+  "ru": "Русский",
+  "keep": true,
+  "where": "поле ru",
+  "status": "approved",
+  "ctx": "src/components/layout/language-switch.tsx"
  },
  {
   "ru": "Свернуть сайдбар",
   "uz": "Menyuni yigʻish",
   "where": "текст <span>",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Создать экзамен",
   "uz": "Imtihon yaratish",
   "where": "выражение в разметке, текст <span>, поле label",
-  "status": "draft"
+  "status": "edited"
  },
  {
   "ru": "Сотрудники",
   "uz": "Xodimlar",
   "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Требуют действий",
+  "uz": "Eʼtibor talab qiladi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики",
+  "uz": "Oʻquvchilar",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамены",
+  "uz": "Imtihonlar",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Язык",
+  "uz": "Til",
+  "where": "текст <p>",
   "status": "draft"
  },
  {
   "ru": "требуют действий",
   "uz": "eʼtibor talab qiladi",
   "where": "условие",
-  "status": "draft"
- },
- {
-  "ru": "Требуют действий",
-  "uz": "Eʼtibor talab qiladi",
-  "where": "условие",
-  "status": "draft"
- },
- {
-  "ru": "Ученики",
-  "uz": "Oʻquvchilar",
-  "where": "поле label",
-  "status": "draft"
- },
- {
-  "ru": "Экзамены",
-  "uz": "Imtihonlar",
-  "where": "поле label",
-  "status": "draft"
- },
- {
-  "ru": "Язык",
-  "uz": "Til",
-  "where": "подпись выбора языка в меню",
-  "status": "draft"
- },
- {
-  "ru": "Не удалось сменить язык. Попробуйте ещё раз.",
-  "uz": "Tilni oʻzgartirib boʻlmadi. Qayta urinib koʻring.",
-  "where": "отказ при смене языка",
-  "status": "draft"
+  "status": "edited"
  }
 ]

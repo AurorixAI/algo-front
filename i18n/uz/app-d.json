@@ -1,0 +1,242 @@
+[
+ {
+  "ru": "{0} класс",
+  "uz": "{0}-sinf",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} класс{1}",
+  "uz": "{0}-sinf{1}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}На главную",
+  "uz": "{0}Bosh sahifaga",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Адаптивный тест",
+  "uz": "Adaptiv test",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вопрос {0}",
+  "uz": "{0}-savol",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Время не ограничено",
+  "uz": "Vaqt cheklanmagan",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Время: {0}",
+  "uz": "Vaqt: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы остановились на вопросе {0} из {1}",
+  "uz": "Siz {1} ta savoldan {0}-savolda toʻxtagansiz",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Да, это я",
+  "uz": "Ha, bu men",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Диагностика",
+  "uz": "Diagnostika",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Диагностика ALGO",
+  "uz": "ALGO diagnostikasi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка задания...",
+  "uz": "Masala yuklanmoqda...",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Задания подбираются под твои ответы: чем точнее мы понимаем уровень, тем раньше тест завершится",
+  "uz": "Masalalar javoblaringizga qarab tanlanadi: darajangizni qanchalik aniq bilsak, test shunchalik erta tugaydi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Затраченное время",
+  "uz": "Sarflangan vaqt",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Код диагностики: {0}",
+  "uz": "Diagnostika kodi: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Код: {0}",
+  "uz": "Kod: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Математическое тестирование",
+  "uz": "Matematika boʻyicha test",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Много входов одновременно — подождите несколько секунд",
+  "uz": "Kirishlar juda koʻp — bir necha soniya kuting",
+  "where": "константа ENTRY_BUSY_MESSAGE",
+  "status": "edited"
+ },
+ {
+  "ru": "Начать диагностику",
+  "uz": "Diagnostikani boshlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось восстановить текущий вопрос.",
+  "uz": "Joriy savolni tiklab boʻlmadi.",
+  "where": "ошибка",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось начать диагностику",
+  "uz": "Diagnostikani boshlab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось определить ученика. Убедитесь что вы открыли ссылку из QR-кода.",
+  "uz": "Oʻquvchini aniqlab boʻlmadi. Havolani QR-koddan ochganingizga ishonch hosil qiling.",
+  "where": "ошибка",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось открыть диагностику. Проверьте связь и повторите.",
+  "uz": "Diagnostikani ochib boʻlmadi. Aloqani tekshirib, qayta urinib koʻring.",
+  "where": "константа INVITE_CHECK_TIMEOUT_MESSAGE",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось подтвердить. Попробуйте ещё раз.",
+  "uz": "Tasdiqlab boʻlmadi. Yana bir bor urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить состояние диагностики. Проверьте подключение и повторите проверку.",
+  "uz": "Diagnostika holatini tekshirib boʻlmadi. Ulanishni tekshirib, qayta tekshiring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось продолжить",
+  "uz": "Davom ettirib boʻlmadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Незавершённая диагностика",
+  "uz": "Tugallanmagan diagnostika",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Ответ сохранён. Продолжайте диагностику с текущего вопроса.",
+  "uz": "Javob saqlandi. Diagnostikani joriy savoldan davom ettiring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ответы сохранены — результаты увидит преподаватель.",
+  "uz": "Javoblar saqlandi — natijalarni oʻqituvchi koʻradi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Отправка ответа не подтверждена. Текущий вопрос восстановлен — попробуйте отправить ответ ещё раз.",
+  "uz": "Javob yuborilgani tasdiqlanmadi. Joriy savol tiklandi — javobni yana bir bor yuborib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить проверку состояния",
+  "uz": "Holatni qayta tekshirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Привет, {0}!",
+  "uz": "Salom, {0}!",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Прогресс",
+  "uz": "Bajarildi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Продолжить с вопроса {0}",
+  "uz": "{0}-savoldan davom etish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Произошла непредвиденная ошибка",
+  "uz": "Kutilmagan xatolik yuz berdi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Результат нужен, чтобы составить твой план занятий",
+  "uz": "Natija sizga darslar rejasini tuzish uchun kerak",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Решай спокойно: можно сделать паузу и продолжить по той же ссылке",
+  "uz": "Shoshilmay yeching: tanaffus qilib, shu havola orqali davom ettirishingiz mumkin",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Тест завершён",
+  "uz": "Test yakunlandi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Тестирование",
+  "uz": "Test",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Это не школьная оценка",
+  "uz": "Bu maktab bahosi emas",
+  "where": "текст <p>",
+  "status": "edited"
+ }
+]

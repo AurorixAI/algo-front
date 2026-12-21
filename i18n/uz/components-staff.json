@@ -1,0 +1,206 @@
+[
+ {
+  "ru": "{0} Проверяем группы и уроки…",
+  "uz": "{0} Guruhlar va darslar tekshirilmoqda…",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Ближайший урок: {1} {2}",
+  "uz": "{0}Eng yaqin dars: {1} {2}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "· {0} уч.",
+  "uz": "· {0} ta oʻquvchi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "· в архиве",
+  "uz": "· arxivda",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Без имени",
+  "uz": "Ismi koʻrsatilmagan",
+  "where": "вызов staffDisplayName",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите преподавателя",
+  "uz": "Oʻqituvchini tanlang",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите преподавателя центра",
+  "uz": "Markaz oʻqituvchisini tanlang",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Готово",
+  "uz": "Tayyor",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Группы переданы, но завершить не удалось. Повторите.",
+  "uz": "Guruhlar topshirildi, ammo yakunlab boʻlmadi. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Данные изменились. Проверьте группы и повторите.",
+  "uz": "Maʼlumotlar oʻzgardi. Guruhlarni tekshirib, qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия: {0}",
+  "uz": "Amallar: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить роль",
+  "uz": "Rolni oʻzgartirish",
+  "where": "условие, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить роль «{0}»?",
+  "uz": "«{0}» roli oʻzgartirilsinmi?",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Например, ivan@school.com",
+  "uz": "Masalan, ivan@school.com",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось выполнить. Данные не изменены.",
+  "uz": "Bajarib boʻlmadi. Maʼlumotlar oʻzgarmadi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось изменить почту. Повторите попытку.",
+  "uz": "Elektron pochtani oʻzgartirib boʻlmadi. Qayta urinib koʻring.",
+  "where": "вызов errorMessageOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отправить ссылку. Повторите попытку.",
+  "uz": "Havolani yuborib boʻlmadi. Qayta urinib koʻring.",
+  "where": "вызов errorMessageOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить, что связано с сотрудником. Повторите попытку.",
+  "uz": "Xodim bilan nima bogʻliqligini tekshirib boʻlmadi. Qayta urinib koʻring.",
+  "where": "вызов errorMessageOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Новая почта",
+  "uz": "Yangi elektron pochta",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть зарплату за {0}",
+  "uz": "{0} uchun oylikni ochish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отправить подтверждение",
+  "uz": "Tasdiqlashni yuborish",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Отправить ссылку",
+  "uz": "Havolani yuborish",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Передать всем",
+  "uz": "Barcha guruhlar uchun",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Передать и изменить роль",
+  "uz": "Topshirish va rolni oʻzgartirish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Передать и удалить",
+  "uz": "Topshirish va oʻchirish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердите, что группа останется без преподавателя.",
+  "uz": "Guruh oʻqituvchisiz qolishini tasdiqlang.",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель группы «{0}»",
+  "uz": "«{0}» guruhi oʻqituvchisi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Роль изменена: {0}",
+  "uz": "Rol oʻzgartirildi: {0}",
+  "where": "вызов onDone",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас: {0}",
+  "uz": "Hozir: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сотрудник удалён",
+  "uz": "Xodim oʻchirildi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "У преподавателя уже есть урок в это время. Выберите другого.",
+  "uz": "Oʻqituvchining shu vaqtda darsi bor. Boshqasini tanlang.",
+  "where": "вызов errorMessageOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить",
+  "uz": "Oʻchirish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить сотрудника",
+  "uz": "Xodimni oʻchirish",
+  "where": "условие",
+  "status": "edited"
+ }
+]

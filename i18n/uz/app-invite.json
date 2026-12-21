@@ -1,0 +1,92 @@
+[
+ {
+  "ru": "Администратор",
+  "uz": "Administrator",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Вас пригласили в организацию",
+  "uz": "Sizni markazga taklif qilishdi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Имя",
+  "uz": "Ism",
+  "where": "атрибут label, атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Новый пароль",
+  "uz": "Yangi parol",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Пароли не совпадают",
+  "uz": "Parollar mos kelmadi",
+  "where": "вызов setLocalError",
+  "status": "edited"
+ },
+ {
+  "ru": "Пароль",
+  "uz": "Parol",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Перейти ко входу",
+  "uz": "Kirishga oʻtish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторите пароль",
+  "uz": "Parolni takrorlang",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердите пароль",
+  "uz": "Parolni tasdiqlang",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель",
+  "uz": "Oʻqituvchi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Приглашение выдано на {0}",
+  "uz": "Taklif yuborilgan manzil: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Принять приглашение",
+  "uz": "Taklifni qabul qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Роль: {0}",
+  "uz": "Rol: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Создайте аккаунт",
+  "uz": "Hisob yarating",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Фамилия",
+  "uz": "Familiya",
+  "where": "атрибут label, атрибут placeholder",
+  "status": "edited"
+ }
+]
