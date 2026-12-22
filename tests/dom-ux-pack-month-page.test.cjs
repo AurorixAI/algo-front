@@ -160,6 +160,12 @@ test("F4: on a phone «Скачать Excel», «Рассчитать всех»
   const menu = geometry[2];
   assert.ok(menu.name.startsWith("Ещё") && menu.w >= 40 && menu.h >= 40, JSON.stringify(menu));
   assert.ok(geometry.every((item) => item.right <= 375), JSON.stringify(geometry));
+  const lines = await page.evaluate(() => [...document.querySelectorAll('[data-testid="payroll-month-actions"] button')].slice(0, 2).map((el) => {
+    const range = document.createRange(); range.selectNodeContents(el);
+    const icon = el.querySelector("svg");
+    return { rows: new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size, over: el.scrollWidth - el.clientWidth, icon: icon ? icon.getBoundingClientRect().width : 0 };
+  }));
+  assert.ok(lines.every((item) => item.rows === 1 && item.over <= 0 && item.icon === 0), `each label in one line, no crushed icon: ${JSON.stringify(lines)}`);
   await page.close();
 });
 

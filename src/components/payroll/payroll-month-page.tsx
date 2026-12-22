@@ -462,7 +462,7 @@ function PayrollMonthContent() {
               title={savedCount === 0 ? "Сначала сохраните зарплату хотя бы одного преподавателя" : undefined}
               variant="secondary" size="md" className="min-w-0 flex-1 whitespace-normal text-center leading-tight sm:flex-none sm:whitespace-nowrap"
             >
-              {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download aria-hidden="true" className="hidden h-4 w-4 sm:block" />}
               Скачать Excel
             </Button>
             <Button
@@ -473,7 +473,7 @@ function PayrollMonthContent() {
               title={allSaved ? ALL_SAVED_TEXT : undefined}
               variant="primary" size="md" className="min-w-0 flex-1 whitespace-normal text-center leading-tight sm:flex-none sm:whitespace-nowrap"
             >
-              {calculating === "all" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calculator className="h-4 w-4" />}
+              {calculating === "all" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calculator aria-hidden="true" className="hidden h-4 w-4 sm:block" />}
               Рассчитать всех
             </Button>
             {overview && <PayrollPageMenu divisor={overview.divisor} held={isHeld(overview)} />}
