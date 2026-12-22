@@ -4,7 +4,7 @@ const path = require("node:path");
 const { bundle, root } = require("./dom-bundle.cjs");
 const { chromium } = require(path.join(root, "node_modules", "@playwright", "test"));
 
-const { WORLD_TODAY, shiftDate } = require("./fixed-clock.cjs");   // shiftDate: the same shifted running Date as in the node process, sent to the page
+const { WORLD_TODAY, realClockOf, shiftDate } = require("./fixed-clock.cjs");   // shiftDate: the same shifted running Date as in the node process, sent to the page
 
 const ORIGIN = "http://localhost:8000";
 const cache = new Map();
@@ -23,6 +23,7 @@ async function launch() { return chromium.launch({ env: browserEnv() }); }
  */
 async function openPage(browser, entry, answer = () => null, { width = 1280, height = 900, initScript = null, today = null } = {}) {
   const page = await browser.newPage({ viewport: { width, height } });
+  realClockOf(page);
   // `today` (ISO day): the clock of the page stands at noon of that business day (Tashkent) - the screen reads «today» from it; the timers keep running
   if (today) await page.clock.setFixedTime(new Date(`${today}T07:00:00Z`));
   // no `today` of the test: the page lives in the world day of the tests (fixed-clock.cjs) but its clock RUNS (a dialog that ignores its first moments, a deadline, a debounce measure real time):
