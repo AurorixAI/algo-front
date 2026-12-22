@@ -95,9 +95,11 @@ jobs:
       - name: Build
         run: npm run build
 
-      # UZ P1 (UZ_SPEC §7): the dictionary guard (untranslated sections are warnings, not errors) and the Uzbek build of the same sources.
+      # UZ P1 (UZ_SPEC §7): the dictionary guard (strict: a Russian phrase with no Uzbek one stops the release) and the Uzbek build of the same sources.
       # Its own dist directory: the Russian `.next` of the steps below stays untouched.
       - name: Страж словаря
+        env:
+          UZ_STRICT: "1"
         run: npm run i18n:check
 
       - name: Узбекская сборка
