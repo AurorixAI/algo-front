@@ -451,7 +451,7 @@
  },
  {
   "ru": "Вернуть дату по умолчанию {0}",
-  "uz": "Standart sanani qaytarish {0}",
+  "uz": "Standart sanani qaytarish: {0}",
   "where": "выражение в разметке",
   "status": "edited"
  },
@@ -2370,10 +2370,16 @@
   "status": "edited"
  },
  {
-  "ru": "Сохранить цену{0}",
-  "uz": "Narxni saqlash{0}",
-  "where": "вызов label",
-  "status": "edited"
+  "ru": "Сохранить цену",
+  "uz": "Narxni saqlash",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "Сохранить цену {0}",
+  "uz": "Narxni saqlash: {0}",
+  "where": "условие",
+  "status": "draft"
  },
  {
   "ru": "Список групп может быть неактуален",

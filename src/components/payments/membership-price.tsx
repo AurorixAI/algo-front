@@ -458,7 +458,7 @@ export function AssignOverrideDialog({
       busy={busy}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${formCheck.request?.amount ? ` ${formatMoney(formCheck.request.amount)}` : ""}`)} submitFor="membership-price-form" busy={busy} disabled={priceButtonShut(whatIf, blocked, gate.unreadable) || (unusualText !== null && !confirmed && !whatIf.blocked)} why={null} whyId="membership-price-why" onCancel={onClose} testId="membership-price-save" />}
+      footer={<ConfirmFooter primary={gate.label(formCheck.request?.amount ? `Сохранить цену ${formatMoney(formCheck.request.amount)}` : "Сохранить цену")} submitFor="membership-price-form" busy={busy} disabled={priceButtonShut(whatIf, blocked, gate.unreadable) || (unusualText !== null && !confirmed && !whatIf.blocked)} why={null} whyId="membership-price-why" onCancel={onClose} testId="membership-price-save" />}
     >
       <form id="membership-price-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-3.5 pb-2" noValidate>
         <p data-testid="assign-others-pay" className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
