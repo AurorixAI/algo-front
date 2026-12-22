@@ -50,6 +50,9 @@ echo "docker $*" >> "$FAKE_STATE/calls.log"
 verb=""
 for a in "$@"; do case "$a" in config) verb=config ;; build) verb=build ;; up) verb=up ;; esac; done
 case "$1" in
+  container)   # `docker container inspect --format ... NAME`: a container that does not exist (the first release of a service) answers with an error
+    for n in $FAKE_NO_PREVIOUS; do [ "${@: -1}" = "$n" ] && { echo "Error: No such container: $n" >&2; exit 1; }; done
+    echo "sha256:previousimage" ;;
   inspect) echo "sha256:previousimage" ;;
   image)
     case "$2" in
@@ -59,8 +62,15 @@ case "$1" in
     esac ;;
   compose)
     case "$verb" in
-      config) [ "$FAKE_CONFIG_FAIL" = 1 ] && { echo "variable is not set" >&2; exit 1; }; cat "$FAKE_STATE/config.json" ;;
-      build) [ "$FAKE_BUILD_FAIL" = 1 ] && { echo "build failed" >&2; exit 1; }; ;;
+      config)
+        [ "$FAKE_CONFIG_FAIL" = 1 ] && { echo "variable is not set" >&2; exit 1; }
+        case " $* " in
+          *" --services "*) python3 -c 'import json,sys; print("\n".join(json.load(open(sys.argv[1]))["services"]))' "$FAKE_STATE/config.json" ;;
+          *) cat "$FAKE_STATE/config.json" ;;
+        esac ;;
+      build)
+        [ "$FAKE_BUILD_FAIL" = 1 ] && { echo "build failed" >&2; exit 1; }
+        for n in $FAKE_BUILD_FAIL_FOR; do [ "${@: -1}" = "$n" ] && { echo "build of $n failed" >&2; exit 1; }; done ;;
       up) ;;
     esac ;;
   exec) ;;
@@ -103,6 +113,10 @@ class Server:
         (self.state / "config.json").write_text(json.dumps({"services": {SERVICE: {"build": section}}}))
         return section
 
+    def write_services(self, names):
+        """the compose file of the server describes these services (each with the same build section but its own ALGO_LANG)."""
+        (self.state / "config.json").write_text(json.dumps({"services": {n: {"build": dict(self.build_section, args={"ALGO_LANG": n})} for n in names}}))
+
     def fingerprint(self, **build):
         sys.path.insert(0, str(HERE))
         import release_image
@@ -117,27 +131,30 @@ class Server:
                   "io.algolab.build.fingerprint": fp or self.fingerprint(), SERVICE_MARK: service}
         return {"Id": iid, "Created": "2026-11-01T10:00:00Z", "Config": {"Labels": labels}}
 
-    def run(self, **env):
+    def run(self, services=(SERVICE,), **env):
         base = dict(os.environ, HOME=str(self.home), PATH=f"{self.bin}:{os.environ['PATH']}", FAKE_STATE=str(self.state), FAKE_SHA=SHA,
-                    FAKE_DIRTY="", FAKE_IMAGE_LS_FAIL="0", FAKE_CONFIG_FAIL="0", FAKE_BUILD_FAIL="0")
+                    FAKE_DIRTY="", FAKE_IMAGE_LS_FAIL="0", FAKE_CONFIG_FAIL="0", FAKE_BUILD_FAIL="0", FAKE_BUILD_FAIL_FOR="", FAKE_NO_PREVIOUS="")
         base.update(env)
-        args = [SRCDIR, "algo-infrastructure/compose/docker-compose.staging.yml", PROJECT, ".env.staging", "algo-staging-svc", SHA, "main", "1-1",
-                "2026-11-01T10:00:00Z", SERVICE]
+        args = [SRCDIR, "algo-infrastructure/compose/docker-compose.staging.yml", PROJECT, ".env.staging", " ".join("algo-staging-" + n for n in services), SHA, "main", "1-1",
+                "2026-11-01T10:00:00Z", " ".join(services)]
         (self.home / "algo" / ".env.staging").write_text("")
         return subprocess.run(["bash", "-s", "--", *args], input=step_body(), text=True, capture_output=True, env=base, timeout=60)
 
     def calls(self):
         return (self.state / "calls.log").read_text().splitlines() if (self.state / "calls.log").exists() else []
 
-    def release_dir(self):
-        (path,) = (self.home / "algo" / "releases").iterdir()
+    def release_dir(self, service=SERVICE):
+        (path,) = (self.home / "algo" / "releases").glob("git-%s-%s-1-1" % (service, SHA))
         return path
 
-    def record(self):
-        return json.loads((self.release_dir() / "release-record.json").read_text())
+    def record(self, service=SERVICE):
+        return json.loads((self.release_dir(service) / "release-record.json").read_text())
 
     def override(self):
         return json.loads((self.release_dir() / "source.compose.json").read_text())["services"][SERVICE]["build"]
+
+    def deployed(self, first=SERVICE):
+        return (self.release_dir(first) / "deployed-services.txt").read_text().split()
 
 
 def compose_calls(calls, verb):
@@ -252,6 +269,96 @@ class ReuseTests(unittest.TestCase):
             self.assertEqual(s.run().returncode, 0)
             (up,) = compose_calls(s.calls(), "up")
             self.assertIn("up -d --no-build --no-deps " + SERVICE, up)
+
+
+UZ = "frontend-uz"
+FRONT = "frontend"
+
+
+class TwoContainers(unittest.TestCase):
+    """UZ-INFRA: stage has `frontend` and `frontend-uz`; the script builds BOTH first, then starts both; the first release of a service has no previous container."""
+
+    def two(self, **env):
+        s = Server(self)
+        s.write_services([FRONT, UZ])
+        return s, s.run(services=(FRONT, UZ), **env)
+
+    def test_both_images_are_built_before_either_is_started_and_each_service_has_its_own_record(self):
+        s, done = self.two()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        calls = s.calls()
+        builds = [i for i, c in enumerate(calls) if c.startswith("docker compose ") and re.search(r" build( |$)", c)]
+        ups = [i for i, c in enumerate(calls) if c.startswith("docker compose ") and re.search(r" up( |$)", c)]
+        self.assertEqual((len(builds), len(ups)), (2, 2))
+        self.assertLess(max(builds), min(ups))                                                   # every build is done before the first start
+        self.assertTrue(calls[builds[0]].endswith(" build " + FRONT) and calls[builds[1]].endswith(" build " + UZ), calls[builds[0]])
+        self.assertTrue(calls[ups[0]].endswith(" --no-deps " + FRONT) and calls[ups[1]].endswith(" --no-deps " + UZ))
+        for service in (FRONT, UZ):
+            rec = s.record(service)
+            self.assertEqual((rec["service"], rec["source_sha"], rec["image_source"]), (service, SHA, "built"))
+            self.assertEqual(rec["rollback_tag"], "algolab-rollback-%s-%s:%s-1-1" % (PROJECT, service, SHA[:12]))
+            labels = json.loads((s.release_dir(service) / "source.compose.json").read_text())["services"][service]["build"]["labels"]
+            self.assertEqual(labels[SERVICE_MARK], service)
+        self.assertNotEqual(s.record(FRONT)["build_fingerprint"], s.record(UZ)["build_fingerprint"])    # the build argument ALGO_LANG is part of the fingerprint
+        self.assertEqual(len([c for c in calls if c == "docker exec algo-staging-nginx nginx -t"]), 1)
+        self.assertEqual(s.deployed(FRONT), [FRONT, UZ])
+        s.record(FRONT)
+
+    def test_a_failed_build_of_the_second_service_starts_nothing(self):
+        s, done = self.two(FAKE_BUILD_FAIL_FOR=UZ)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(compose_calls(s.calls(), "up"), [])                                     # not even the Russian screens
+        self.assertFalse([c for c in s.calls() if "nginx" in c])
+        self.assertEqual(len(compose_calls(s.calls(), "build")), 2)
+
+    def test_a_failed_build_of_the_first_service_does_not_even_try_the_second(self):
+        s, done = self.two(FAKE_BUILD_FAIL_FOR=FRONT)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(compose_calls(s.calls(), "up"), [])
+        self.assertEqual(len(compose_calls(s.calls(), "build")), 1)
+
+    def test_the_first_release_has_no_previous_image_no_rollback_label_and_a_null_in_the_record(self):
+        s, done = self.two(FAKE_NO_PREVIOUS="algo-staging-" + UZ)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Прежнего образа у algo-staging-%s нет" % UZ, done.stdout)
+        rec = s.record(UZ)
+        self.assertEqual((rec["previous_image_id"], rec["rollback_tag"]), (None, None))
+        self.assertFalse([c for c in s.calls() if c.startswith("docker image tag") and "rollback-%s-%s" % (PROJECT, UZ) in c])
+        old = s.record(FRONT)                                                                    # the Russian one still has its rollback label
+        self.assertEqual((old["previous_image_id"], old["rollback_tag"]), ("sha256:previousimage", "algolab-rollback-%s-%s:%s-1-1" % (PROJECT, FRONT, SHA[:12])))
+        self.assertIn("docker image tag sha256:previousimage algolab-rollback-%s-%s:%s-1-1" % (PROJECT, FRONT, SHA[:12]), s.calls())
+
+    def test_a_compose_file_that_does_not_know_the_uzbek_service_still_releases_the_russian_one_and_says_so(self):
+        s = Server(self)
+        s.write_services([FRONT])
+        done = s.run(services=(FRONT, UZ))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Сервис %s не описан" % UZ, done.stdout)
+        (up,) = compose_calls(s.calls(), "up")
+        self.assertTrue(up.endswith(" --no-deps " + FRONT))
+        self.assertEqual(len(compose_calls(s.calls(), "build")), 1)
+        self.assertEqual(s.deployed(FRONT), [FRONT])
+        self.assertFalse((s.home / "algo" / "releases" / ("git-%s-%s-1-1" % (UZ, SHA))).exists())
+
+    def test_the_first_service_is_never_skipped_even_if_the_file_does_not_list_it(self):
+        s = Server(self)
+        s.write_services([UZ])
+        done = s.run(services=(FRONT, UZ))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(s.deployed(FRONT), [FRONT, UZ])                                               # the required service is not decided by the list: its build speaks for itself
+
+    def test_main_deploys_the_russian_service_alone(self):
+        s = Server(self)
+        s.write_services([FRONT, UZ])
+        done = s.run(services=(FRONT,))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual([c.split()[-1] for c in compose_calls(s.calls(), "up")], [FRONT])
+        self.assertEqual(s.deployed(FRONT), [FRONT])
+
+    def test_an_unreadable_service_list_skips_nothing(self):
+        s, done = self.two(FAKE_CONFIG_FAIL="1")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(s.deployed(FRONT), [FRONT, UZ])
 
 
 if __name__ == "__main__":
