@@ -293,6 +293,11 @@ export function OpeningsExcelDialog({
               <p className="text-sm font-semibold text-slate-900" data-testid="openings-excel-file-line">{excelFileLine(report.file)}</p>
               {missingLine && <p className="mt-0.5 text-sm text-slate-500" data-testid="openings-excel-missing">{missingLine}</p>}
             </div>
+            {report.file.notes.length > 0 && (
+              <ul role="status" data-testid="openings-excel-notes" className="space-y-1 rounded-xl bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+                {report.file.notes.map((note) => <li key={`${note.code}-${note.message}`} data-testid="openings-excel-note" data-code={note.code} className="flex items-start gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{note.message}</li>)}
+              </ul>
+            )}
             {review && (
               <p className="rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-800" data-testid="openings-excel-effect">{review.effect}</p>
             )}

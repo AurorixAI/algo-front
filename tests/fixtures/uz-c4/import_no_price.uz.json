@@ -1,0 +1,78 @@
+{
+ "ok": true,
+ "counts": {
+  "teachers_new": 0,
+  "teachers_existing": 0,
+  "groups_new": 0,
+  "groups_existing": 0,
+  "students_new": 4,
+  "students_existing": 0,
+  "openings": 0,
+  "students_total": 4,
+  "students_failed": 0,
+  "students_enrolled": 4,
+  "students_unchanged": 0,
+  "students_skipped": 0,
+  "students_pending": 0
+ },
+ "issues": [
+  {
+   "sheet": "Guruhlar",
+   "row": 0,
+   "field": "Nomi",
+   "level": "warning",
+   "message": "6-Г: guruh narxi belgilanmagan — narx belgilanmaguncha toʻlov hisoblanmaydi",
+   "code": "GROUP_NO_PRICE",
+   "group": "6-Г",
+   "tail_text": "narx belgilanmaguncha toʻlov hisoblanmaydi"
+  },
+  {
+   "sheet": "Guruhlar",
+   "row": 0,
+   "field": "Nomi",
+   "level": "warning",
+   "message": "7-Б: guruh narxi belgilanmagan — narx belgilanmaguncha toʻlov hisoblanmaydi",
+   "code": "GROUP_NO_PRICE",
+   "group": "7-Б",
+   "tail_text": "narx belgilanmaguncha toʻlov hisoblanmaydi"
+  }
+ ],
+ "teachers_preview": [],
+ "groups_preview": [],
+ "students_preview": [
+  {
+   "name": "Нов000 Ученик",
+   "class_level": 7,
+   "phone": null,
+   "group": "7-Б",
+   "action": "create"
+  },
+  {
+   "name": "Нов001 Ученик",
+   "class_level": 7,
+   "phone": null,
+   "group": "7-Б",
+   "action": "create"
+  },
+  {
+   "name": "Ков000 Ученик",
+   "class_level": 7,
+   "phone": null,
+   "group": "6-Г",
+   "action": "create"
+  },
+  {
+   "name": "Ков001 Ученик",
+   "class_level": 7,
+   "phone": null,
+   "group": "6-Г",
+   "action": "create"
+  }
+ ],
+ "plan_token": "b5e162f0bd00469629d4a109ded089f5b8b7bb1d41a43c27e7ea5adb6f786c1b",
+ "review": [],
+ "situations": [],
+ "skipped": [],
+ "dropped_rows": [],
+ "import_running": false
+}

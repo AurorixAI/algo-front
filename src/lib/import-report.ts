@@ -135,8 +135,8 @@ export function importWarningLines(issues: ImportIssueB[]): ImportWarningLine[] 
   const byText = new Map<string, ImportWarningLine>();
   const noPrice = new Map<string, { names: Set<string>; line: ImportWarningLine }>();
   for (const issue of issues) {
-    // S-Z 4: «{группа}: у группы нет цены — …» of many groups is ONE line with the names inside (the tail is the server's words); a message that cannot be read stays a line of its own
-    const lost = issue.row <= 0 && issue.code === GROUP_NO_PRICE_CODE ? noPriceParts(issue.message) : null;
+    // S-Z 4: «{группа}: у группы нет цены — …» of many groups is ONE line with the names inside (the tail is the server's words); UZ-С4: the group and the tail are FIELDS of the issue (`group`, `tail_text`), the sentence is not read; an issue without them stays a line of its own
+    const lost = issue.row <= 0 && issue.code === GROUP_NO_PRICE_CODE ? noPriceParts(issue) : null;
     if (lost) {
       const known = noPrice.get(lost.tail);
       if (known) { known.names.add(lost.name); continue; }
@@ -161,12 +161,11 @@ export function importWarningLines(issues: ImportIssueB[]): ImportWarningLine[] 
 }
 
 const GROUP_NO_PRICE_CODE = "GROUP_NO_PRICE";
-/** The ONE place where the front reads a message of the server: the server sends the group only inside the sentence («{группа}: у группы нет цены — …», no field of its own); a message of another shape is not read (null). */
-const NO_PRICE_MARKER = ": у группы нет цены — ";
-function noPriceParts(message: string): { name: string; tail: string } | null {
-  const at = message.indexOf(NO_PRICE_MARKER);
-  const tail = at > 0 ? message.slice(at + NO_PRICE_MARKER.length).trim() : "";
-  return tail ? { name: message.slice(0, at).trim(), tail } : null;
+/** The group and the words after the dash of a `GROUP_NO_PRICE` issue: its fields (UZ-С4), nothing is cut out of the sentence; null when the answer has no such fields. */
+function noPriceParts(issue: Pick<ImportIssueB, "group" | "tail_text">): { name: string; tail: string } | null {
+  const name = (issue.group ?? "").trim();
+  const tail = (issue.tail_text ?? "").trim();
+  return name && tail ? { name, tail } : null;
 }
 
 /** The words of one line of warnings. */
