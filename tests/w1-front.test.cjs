@@ -273,7 +273,7 @@ test("F6: the later revisions are named after the save and before it; «Прим
   assert.equal(typeof W.weeklyLaterChange, "undefined", "R3 5/7: the 11-week schedule heuristic is gone");
   assert.equal(typeof W.laterChangeDate, "undefined");
   assert.equal(W.isNoChanges(coded("NO_CHANGES", "Укажите хотя бы одно изменение постоянного расписания")), true);
-  assert.equal(W.isNoChanges(new Error("Укажите хотя бы одно изменение постоянного расписания")), true, "an older server: the sentence");
+  assert.equal(W.isNoChanges(new Error("Укажите хотя бы одно изменение постоянного расписания")), false, "UZ-С5: the screen reads the code, never the words of the sentence");
   assert.equal(W.isNoChanges(coded("TEACHER_BUSY")), false);
   const dialogs = read("src/components/schedule/weekly-lesson-dialogs.tsx");
   assert.match(dialogs, /laterRevisionNotes\(revised\)/);

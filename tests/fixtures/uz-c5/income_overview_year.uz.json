@@ -1,0 +1,247 @@
+{
+ "as_of": "2026-10-21",
+ "period": {
+  "kind": "custom",
+  "from": "2026-01-01",
+  "to": "2026-12-31",
+  "label": "01.01–31.12 davri",
+  "days": 365,
+  "in_progress": true
+ },
+ "previous_period": {
+  "kind": "custom",
+  "from": "2025-01-01",
+  "to": "2025-10-21",
+  "label": "01.01–21.10 davri",
+  "days": 294,
+  "in_progress": false
+ },
+ "previous_label": "1-yan. – 21-okt.",
+ "previous_hint": "oldingi davrga nisbatan",
+ "current": {
+  "received": 4950000,
+  "payments_count": 11,
+  "refunded": 100000,
+  "refunded_from_received": 100000,
+  "transferred": 0,
+  "to_past_debt": 1000000,
+  "to_current": 3400000,
+  "to_forward": 0,
+  "to_advance": 450000,
+  "written_off": 100000,
+  "net_received": 4850000
+ },
+ "previous": {
+  "received": 0,
+  "payments_count": 0,
+  "refunded": 0,
+  "refunded_from_received": 0,
+  "transferred": 0,
+  "to_past_debt": 0,
+  "to_current": 0,
+  "to_forward": 0,
+  "to_advance": 0,
+  "written_off": 0,
+  "net_received": 0
+ },
+ "delta_amount": 4950000,
+ "delta_pct": null,
+ "delta_direction": null,
+ "delta_text": null,
+ "summary_text": "01.01–31.12 davrida 4 950 000 soʻm tushdi.",
+ "refunded_total": 100000,
+ "refunded_from_earlier": 0,
+ "refunded_text": "Davr uchun jami qaytarilgan: 100 000 soʻm",
+ "by_method": [
+  {
+   "method": "cash",
+   "label": "Naqd",
+   "amount": 1750000,
+   "count": 6
+  },
+  {
+   "method": "click",
+   "label": "Click",
+   "amount": 1250000,
+   "count": 1
+  },
+  {
+   "method": "card",
+   "label": "Karta",
+   "amount": 1050000,
+   "count": 3
+  },
+  {
+   "method": "bank_transfer",
+   "label": "Oʻtkazma",
+   "amount": 900000,
+   "count": 1
+  }
+ ],
+ "strip": [
+  {
+   "kind": "old_debt",
+   "label": "eski qarzlarga",
+   "amount": 1000000
+  },
+  {
+   "kind": "current",
+   "label": "joriy davr uchun",
+   "amount": 3400000
+  },
+  {
+   "kind": "forward",
+   "label": "oldindan (kelgusi davrlar uchun)",
+   "amount": 0
+  },
+  {
+   "kind": "advance",
+   "label": "hali sarflanmagan (oldindan toʻlov)",
+   "amount": 450000
+  },
+  {
+   "kind": "refunded",
+   "label": "shu pullardan qaytarilgan",
+   "amount": 100000
+  },
+  {
+   "kind": "transferred",
+   "label": "pul boshqa guruhga oʻtdi",
+   "amount": 0
+  }
+ ],
+ "series": [
+  {
+   "bucket": "2026-01",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-02",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-03",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-04",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-05",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-06",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-07",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-08",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-09",
+   "received": 1500000,
+   "count": 4
+  },
+  {
+   "bucket": "2026-10",
+   "received": 3450000,
+   "count": 7
+  },
+  {
+   "bucket": "2026-11",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-12",
+   "received": 0,
+   "count": 0
+  }
+ ],
+ "series_by": "month",
+ "cash": null,
+ "collection": null,
+ "position": {
+  "debt_total": 500000,
+  "due_total": 0,
+  "debtors": 3,
+  "due_students": 0,
+  "advance_total": 450000,
+  "memberships_with_debt": 3,
+  "memberships_with_advance": 2,
+  "debt_text": "Qarz 500 000 soʻm",
+  "due_text": null,
+  "students_with_advance": 2
+ },
+ "checks": [
+  {
+   "code": "received_eq_strip",
+   "left": 4950000,
+   "right": 4950000,
+   "diff": 0
+  },
+  {
+   "code": "refunded_eq_rows",
+   "left": 100000,
+   "right": 100000,
+   "diff": 0
+  },
+  {
+   "code": "received_eq_methods",
+   "left": 4950000,
+   "right": 4950000,
+   "diff": 0
+  },
+  {
+   "code": "received_eq_series",
+   "left": 4950000,
+   "right": 4950000,
+   "diff": 0
+  },
+  {
+   "code": "received_eq_journal",
+   "left": 4950000,
+   "right": 4950000,
+   "diff": 0
+  },
+  {
+   "code": "strip_old_debt_eq_journal",
+   "left": 1000000,
+   "right": 1000000,
+   "diff": 0
+  },
+  {
+   "code": "strip_current_eq_journal",
+   "left": 3400000,
+   "right": 3400000,
+   "diff": 0
+  },
+  {
+   "code": "strip_advance_eq_journal",
+   "left": 450000,
+   "right": 450000,
+   "diff": 0
+  },
+  {
+   "code": "strip_refunded_eq_journal",
+   "left": 100000,
+   "right": 100000,
+   "diff": 0
+  }
+ ],
+ "ok": true
+}

@@ -105,7 +105,7 @@ test("an empty period: the journal is ONE quiet line (no search, no Excel); with
   assert.ok(!text(quiet).includes("оплат не было"), "the sentence and the card say it; the journal does not repeat it");
   const narrowed = html(React.createElement(J.JournalSection, { ...base, empty: { kind: "day", focusLabel: null, narrowed: true } }));
   assert.ok(narrowed.includes("<input") && narrowed.includes("Скачать Excel") && narrowed.includes("По этому запросу оплат не нашлось"));
-  const bar = text(React.createElement(J.JournalSection, { ...base, focusLabel: "7 октября", empty: { kind: "month", focusLabel: "7 октября", narrowed: false } }));
+  const bar = text(React.createElement(J.JournalSection, { ...base, focusLabel: "7 октября", empty: { kind: "month", focusLabel: "7 октября", focusRange: { from: "2026-10-07", to: "2026-10-07" }, narrowed: false } }));
   assert.ok(bar.includes("7 октября") && bar.includes("В этот день оплат не было"));
   assert.equal(V.journalIsQuiet(empty, { narrowed: false, focusLabel: null }), true);
   assert.equal(V.journalIsQuiet(data, { narrowed: false, focusLabel: null }), false);

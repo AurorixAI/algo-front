@@ -1,0 +1,38 @@
+{
+ "title": "Появится долг 300 000 сум",
+ "titleHead": "Появится долг 300 000 сум",
+ "titleCause": null,
+ "lines": [
+  {
+   "membershipId": "fec44ec1-bbe1-4c97-b502-1299ada1ea27",
+   "sourceMembershipId": "fec44ec1-bbe1-4c97-b502-1299ada1ea27",
+   "outflowId": "872fcda8-9230-4d30-87b4-40e97854eb4c",
+   "studentId": "44bec0c1-0d4c-4872-8252-5bdcf32c6347",
+   "kind": "refund",
+   "kindText": "возврат",
+   "date": "2026-11-12",
+   "amount": 300000,
+   "debt": 300000,
+   "now": 300000,
+   "later": 0,
+   "laterFrom": null,
+   "periodText": null,
+   "groupName": "5А",
+   "debtGroupName": "5А",
+   "reasonText": "Возврат 12.11 больше, чем положено после изменения",
+   "name": "Ученик Аля"
+  }
+ ],
+ "debts": [
+  {
+   "membershipId": "fec44ec1-bbe1-4c97-b502-1299ada1ea27",
+   "debt": 300000
+  }
+ ],
+ "total": 300000,
+ "students": 1,
+ "now": 300000,
+ "later": 0,
+ "laterFrom": null,
+ "text": "Появится долг 300 000 сум"
+}

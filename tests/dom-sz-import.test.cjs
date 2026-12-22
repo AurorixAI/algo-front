@@ -4,6 +4,8 @@
 //  5. «Проверьте совпадения» over the first question group is gone (the dialog is titled, the group is bold), the area keeps its name for the reader.
 // The REAL ImportModal in a real DOM; the server is played from the REAL samples (the stand writes no words of its own).  Frames: SZ_SHOTS=<folder> (name: case-width).
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const test = require("node:test");
 const { setup } = require("./helpers/money2-w2.cjs");
 const { openPage } = require("./helpers/dom-page.cjs");
@@ -78,7 +80,10 @@ for (const width of [1280, 375]) {
 
 // ── S-Z 4: the same warning of many groups
 const NO_PRICE_TAIL = "у группы нет цены — оплата не считается, пока цена не задана";
-const noPrice = (name) => ({ code: "GROUP_NO_PRICE", field: "Название", level: "warning", message: `${name}: ${NO_PRICE_TAIL}`, row: 0, sheet: "Группы" });
+// the warning is the REAL one of the server (tests/fixtures/uz-c4/import_no_price.ru.json, written by tests/test_uz_c4_import_pg.py): the code, the group and the tail are its own fields; only the NAME of the group is ours
+const REAL_NO_PRICE = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "uz-c4", "import_no_price.ru.json"), "utf8")).issues[0];
+assert.ok(REAL_NO_PRICE.code === "GROUP_NO_PRICE" && REAL_NO_PRICE.group && REAL_NO_PRICE.tail_text === NO_PRICE_TAIL.replace("у группы нет цены — ", ""), "the real answer has the code, the group and the tail");
+const noPrice = (name) => ({ ...REAL_NO_PRICE, group: name, message: `${name}: ${NO_PRICE_TAIL}` });
 const withWarnings = (issues) => { const s = Q.load("preview_s1_repeat"); s.issues = issues; return s; };
 const warningLines = (page) => page.evaluate(() => [...document.querySelectorAll('[data-testid="import-warnings"] li')].filter((li) => !li.closest("details")).map((li) => { const own = li.cloneNode(true); own.querySelectorAll("details").forEach((d) => d.remove()); return own.textContent.replace(/\s+/g, " ").trim(); }));
 
@@ -112,7 +117,7 @@ for (const width of [1280, 375]) {
     run = await open(Q.server(withWarnings(Array.from({ length: 21 }, (_, i) => noPrice(`Г${i + 1}`)))), { width });
     assert.deepEqual(await warningLines(run.page), ["У 21 группы нет цены — оплата не считается, пока цена не задана"]);
     await run.page.close();
-    const odd = { ...noPrice("x"), message: "Цена группы не задана" };
+    const odd = (({ group, tail_text, ...rest }) => ({ ...rest, message: "Цена группы не задана" }))(noPrice("x"));          // an answer WITHOUT the group and the tail fields: it stays as it came, the screen reads no name out of a sentence
     run = await open(Q.server(withWarnings([noPrice("7-Б"), odd, noPrice("8-В")])), { width });
     assert.deepEqual(await warningLines(run.page), ["У 2 групп нет цены — оплата не считается, пока цена не задана", "Цена группы не задана"], "the line whose name is not read stays as it came, nothing is invented; the two that are read are one");
     await run.page.close();

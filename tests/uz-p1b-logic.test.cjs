@@ -241,7 +241,7 @@ test("А13/В5: the number of the paper in the toast of a refund is «В-n» in 
 });
 
 // ── А14 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-test("А14: the line of a forgiveness in the recalculation block is told by `kind`, in both builds; the word of the label is the path of an older server", () => {
+test("А14: the line of a forgiveness in the recalculation block is told by `kind`, in both builds; the word of the label decides nothing (UZ-С5)", () => {
   for (const lang of ["ru", "uz"]) {
     const C = load(lang)("lib/paytails-contract.ts");
     const answer = { recalc: { lines: [{ label: "Kechirildi", text: "A → B", kind: "forgiven" }, { label: "Noyabr", text: "C → D" }], more: 0 } };
@@ -249,7 +249,7 @@ test("А14: the line of a forgiveness in the recalculation block is told by `kin
     assert.deepEqual(block.lines.map((line) => line.isForgiven), [true, false], lang);
     assert.equal(C.recalcOf({ recalc: { lines: [{ label: "Прощено", text: "x", kind: "charge" }] } }).lines[0].isForgiven, false, `${lang}: kind beats the word`);
   }
-  assert.equal(load("ru")("lib/paytails-contract.ts").recalcOf({ recalc: { lines: [{ label: "Прощено", text: "x" }] } }).lines[0].isForgiven, true, "an older server");
+  assert.equal(load("ru")("lib/paytails-contract.ts").recalcOf({ recalc: { lines: [{ label: "Прощено", text: "x" }] } }).lines[0].isForgiven, false, "UZ-С5: no kind - not a forgiveness by the word of the label; the line is shown whole");
 });
 
 // ── А15 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────

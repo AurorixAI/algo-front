@@ -17,11 +17,11 @@ const S = lib("substitutions.ts");
 
 const recalc = (line) => ({ recalc: { lines: [line], more: 0 } });
 
-test("paytails-contract.ts:44 isForgiven: `kind` decides; without it the label «Прощено» as before", () => {
+test("paytails-contract.ts:44 isForgiven: `kind` decides; without it the label «Прощено» decides nothing (UZ-С5: no fallback on the words)", () => {
   const forgiven = (line) => P.recalcOf(recalc(line)).lines[0].isForgiven;
   assert.equal(forgiven({ label: "Прощено", text: "Прощено: 600 000 → 415 000 сум", kind: "forgiven" }), true);
   assert.equal(forgiven({ label: "Kechirildi", text: "Kechirildi: 600 000 → 415 000 so'm", kind: "forgiven" }), true);   // another text, same kind
-  assert.equal(forgiven({ label: "Прощено", text: "Прощено: 600 000 → 415 000 сум" }), true);                            // old server
+  assert.equal(forgiven({ label: "Прощено", text: "Прощено: 600 000 → 415 000 сум" }), false);                           // no kind: the words are not read (the server always sends the kind); the line is shown whole
   assert.equal(forgiven({ label: "Начислено", text: "Начислено: 1 → 2 сум" }), false);
   assert.equal(forgiven({ label: "Kechirildi", text: "x" }), false);                                                     // no kind, no Russian label: not forgiven
   assert.equal(forgiven({ label: "Прощено", text: "x", kind: "other" }), false);                                         // a kind the screen does not know: the label does not decide

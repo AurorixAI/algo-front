@@ -1,0 +1,143 @@
+{
+ "group_id": "74d687b5-e9c3-4a2d-958a-7d820274438c",
+ "added": 2,
+ "skipped": 0,
+ "skipped_details": [],
+ "results": [
+  {
+   "student_id": "b6a3b54e-5eb7-4d6b-973d-978fa02fe63b",
+   "status": "added"
+  },
+  {
+   "student_id": "d24dabea-51e3-4a18-85df-7715f486259f",
+   "status": "added"
+  }
+ ],
+ "warnings": [],
+ "dry_run": true,
+ "students": [
+  {
+   "student_id": "b6a3b54e-5eb7-4d6b-973d-978fa02fe63b",
+   "billing": {
+    "pay_from": "2026-11-26",
+    "explicit": false,
+    "default_pay_from": "2026-11-26",
+    "first_lesson": "2026-11-26",
+    "text": "Oʻquvchi shu davrda guruhga qaytgan: noyabr uchun allaqachon hisoblangan, ikkinchi marta hisoblanmaydi.",
+    "day_reason": null,
+    "immediate": {
+     "amount": 100000,
+     "debt_amount": 100000,
+     "due_amount": 0,
+     "due_until": null,
+     "term_was": "2026-11-07",
+     "lessons": 0,
+     "text": "Qoʻshilishi bilan qarz: 100 000 soʻm · muddati 07.11 edi",
+     "lines": [
+      "Qoʻshilishi bilan qarz: 100 000 soʻm · muddati 07.11 edi"
+     ],
+     "captions": [
+      "Qoʻshilishi bilan qarz · muddati 07.11 edi"
+     ],
+     "parts": [
+      {
+       "label": "noyabr",
+       "period_start": "2026-11-01",
+       "from": null,
+       "amount": 100000,
+       "lessons": 0,
+       "lessons_in_period": 12,
+       "whole": false,
+       "name": "debt",
+       "due_until": null
+      }
+     ]
+    },
+    "upcoming": {
+     "from": "2026-12-01",
+     "amount": 600000,
+     "lessons_text": null,
+     "due_until": "2026-12-05",
+     "text": "01.12 dan boshlab hisoblanadi: 600 000 soʻm",
+     "sub": "05.12 gacha toʻlash kerak",
+     "terms_note": null
+    }
+   },
+   "individual_price_ends": false,
+   "closing_prices": [],
+   "past_balances": [
+    {
+     "group_id": "74d687b5-e9c3-4a2d-958a-7d820274438c",
+     "group_name": "Общий",
+     "membership_id": "8dd88d30-1c0a-4b2f-a0f9-87c4f14ee2d3",
+     "left_on": "2026-11-25",
+     "kind": "debt",
+     "same_group": true,
+     "text": "Bu guruhda avval ham boʻlgan, ketgan: 25.11.2026 — qarz 450 000 soʻm qolgan",
+     "amount": 450000
+    }
+   ],
+   "leave_undo": {
+    "undone": false,
+    "restored": [],
+    "text": "Oʻquvchi bugun guruhdan chiqarilgan, lekin shundan keyin unga 50 000 soʻm qarz kechirildi — shuning uchun chiqarish bekor qilinmaydi: oʻquvchi odatdagidek qoʻshiladi, avvalgi individual narx va pauzalar qaytmaydi",
+    "forgiveness_cancelled": null
+   },
+   "effects": null,
+   "recalc": null,
+   "others": []
+  },
+  {
+   "student_id": "d24dabea-51e3-4a18-85df-7715f486259f",
+   "billing": {
+    "pay_from": "2026-11-26",
+    "explicit": false,
+    "default_pay_from": "2026-11-26",
+    "first_lesson": "2026-11-26",
+    "text": "Toʻlov boshlanishi: 26.11.2026 — guruhning eng yaqin darsidan",
+    "day_reason": "guruhning eng yaqin darsidan",
+    "immediate": null,
+    "upcoming": {
+     "from": "2026-11-26",
+     "amount": 100000,
+     "lessons_text": "noyabr oyida 2 ta dars (jami 12 ta)",
+     "due_until": "2026-11-30",
+     "text": "26.11 dan boshlab hisoblanadi: 100 000 soʻm",
+     "sub": "30.11 gacha toʻlash kerak",
+     "terms_note": null
+    }
+   },
+   "individual_price_ends": false,
+   "closing_prices": [],
+   "past_balances": [],
+   "leave_undo": null,
+   "effects": null,
+   "recalc": null,
+   "others": []
+  }
+ ],
+ "immediate_total": {
+  "amount": 100000,
+  "debt_amount": 100000,
+  "due_amount": 0,
+  "due_until": null,
+  "lessons": 0,
+  "students": 1,
+  "text": "Qoʻshilishi bilan jami qarz: 100 000 soʻm",
+  "lines": [
+   "Qoʻshilishi bilan jami qarz: 100 000 soʻm"
+  ],
+  "captions": [
+   "Qoʻshilishi bilan jami qarz"
+  ]
+ },
+ "upcoming_total": {
+  "from": "2026-11-26",
+  "amount": 700000,
+  "lessons_text": null,
+  "due_until": "2026-11-30",
+  "text": "26.11 dan boshlab hisoblanadi: 700 000 soʻm",
+  "sub": "30.11 gacha toʻlash kerak",
+  "terms_note": null
+ }
+}

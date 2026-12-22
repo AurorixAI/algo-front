@@ -1,243 +1,233 @@
 [
  {
-  "file": "src/app/admin/exams/[id]/page.tsx",
-  "line": "if (isFinalized && [\"in_progress\", \"waiting\"].includes(status)) return \"Не завершил\";",
-  "reason": "статус и путь возврата самого экрана, не фраза сервера"
+  "file": "src/app/admin/diagnostics/[id]/report/page.tsx",
+  "line": "{(item.full_description || \"\")",
+  "reason": "отчёт ИИ (markdown с русскими заголовками и тире): вне пакета, не фраза сервера"
  },
  {
-  "file": "src/app/admin/exams/[id]/page.tsx",
-  "line": "const backLabel = returnTo?.startsWith(\"/admin/groups/\") ? \"К группе\" : \"К экзаменам организации\";",
-  "reason": "статус и путь возврата самого экрана, не фраза сервера"
+  "file": "src/app/admin/diagnostics/[id]/report/page.tsx",
+  "line": "/(?:[\\.\\s,;–—-]*)?(?:Рекомендуем(?:ое|ый)?\\s+(?:количество\\s+часов|время|объем)|Время\\s+на\\s+отработку|Примерное\\s+время)\\s*:\\s*\\d+\\s*(?:часов|часа|час|ч)?\\.?$/i,",
+  "reason": "отчёт ИИ (markdown с русскими заголовками и тире): вне пакета, не фраза сервера"
  },
  {
-  "file": "src/app/admin/exams/[id]/page.tsx",
-  "line": "{tab === \"lobby\" && <div className=\"space-y-5\"><section className=\"flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-",
-  "reason": "статус и путь возврата самого экрана, не фраза сервера"
+  "file": "src/app/owner/dashboard/page.tsx",
+  "line": "].filter((card) => !(overviewHidden && card.label === \"Средний уровень (θ)\"));",
+  "reason": "своя подпись экрана: ей же экран и называет эту строку (обе стороны сравнения в одном файле), не фраза сервера"
  },
  {
   "file": "src/app/teacher/exams/[id]/report/page.tsx",
   "line": "if (/^##\\s*1\\./i.test(trimmed) || /Резюме/i.test(trimmed)) {",
-  "reason": "отчёт ИИ (markdown с заголовками «Резюме»…): вне пакета, не фраза сервера"
+  "reason": "отчёт ИИ (markdown с русскими заголовками и тире): вне пакета, не фраза сервера"
  },
  {
   "file": "src/app/teacher/exams/[id]/report/page.tsx",
   "line": "} else if (/^##\\s*2\\./i.test(trimmed) || /Сильные стороны/i.test(trimmed)) {",
-  "reason": "отчёт ИИ (markdown с заголовками «Резюме»…): вне пакета, не фраза сервера"
- },
- {
-  "file": "src/app/teacher/exams/[id]/report/page.tsx",
-  "line": "topic: l.replace(/^[•\\-]\\s*/, \"\").split(\"—\")[0]?.trim() || \"Освоенная тема\",",
-  "reason": "отчёт ИИ (markdown с заголовками «Резюме»…): вне пакета, не фраза сервера"
+  "reason": "отчёт ИИ (markdown с русскими заголовками и тире): вне пакета, не фраза сервера"
  },
  {
   "file": "src/app/teacher/exams/[id]/report/page.tsx",
   "line": "} else if (/^##\\s*3\\./i.test(trimmed) || /Критические пробелы|пробелы/i.test(trimmed)) {",
-  "reason": "отчёт ИИ (markdown с заголовками «Резюме»…): вне пакета, не фраза сервера"
+  "reason": "отчёт ИИ (markdown с русскими заголовками и тире): вне пакета, не фраза сервера"
  },
  {
-  "file": "src/app/teacher/exams/[id]/report/page.tsx",
-  "line": "topic: l.replace(/^[•\\-]\\s*/, \"\").split(\"—\")[0]?.trim() || \"Проблемная тема\",",
-  "reason": "отчёт ИИ (markdown с заголовками «Резюме»…): вне пакета, не фраза сервера"
+  "file": "src/app/teacher/schedule/page.tsx",
+  "line": "<p className={`mt-0.5 text-xs ${row.label === \"Перенесён\" || row.label === \"Отменён\" ? \"text-slate-500 line-through\" : \"text-slate-500\"}`}>{timeRange(row.lesson.startTime",
+  "reason": "подпись состояния строки расписания, которую выставляет сам экран (`label` из функции экрана), не фраза сервера"
  },
  {
-  "file": "src/components/groups/assign-group-modal.tsx",
-  "line": "const matchesGrade = String(g.class_level).includes(q) || `${g.class_level} класс`.toLowerCase().includes(q);",
-  "reason": "поиск группы по тому, что набрал человек (класс), не фраза сервера"
+  "file": "src/components/groups/group-price-dialog.tsx",
+  "line": "const problem = check.error && (amount !== \"\" || check.error !== \"Укажите сумму\") ? check.error : null;",
+  "reason": "текст проверки, который сам экран только что вернул (`Укажите сумму` из group-price.ts): сравнение со своей подписью, не фраза сервера"
  },
  {
-  "file": "src/components/groups/group-attendance-journal.tsx",
-  "line": "? (teacherLockFor(lesson, key, lessonStatus) ?? (actionsFor(lesson, key, lessonStatus).includes(\"correct\") ? `Завершённый урок: чтобы изменить отметки, выберите «⋯ → ${CO",
-  "reason": "список действий (коды) экрана: includes(\"correct\") по массиву кодов, кириллица только в подписи результата"
+  "file": "src/components/payments/income-journal.tsx",
+  "line": "{fact.label === \"Ученик\" ? <Link href={hrefs.student} className=\"hover:text-primary-700 hover:underline\">{fact.value}</Link>",
+  "reason": "своя подпись экрана: ей же экран и называет эту строку (обе стороны сравнения в одном файле), не фраза сервера"
  },
  {
-  "file": "src/components/groups/lesson-action-sheet.tsx",
-  "line": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(newDate)) { setError(\"Укажите новую дату урока\"); return; }",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
+  "file": "src/components/payments/income-journal.tsx",
+  "line": ": fact.label === \"Группа\" && row.group_id ? <Link href={groupHref(basesOfPayments(paymentsBase).groups, row.group_id, \"payments\")} data-testid=\"drawer-group-link\" classNa",
+  "reason": "своя подпись экрана: ей же экран и называет эту строку (обе стороны сравнения в одном файле), не фраза сервера"
  },
  {
-  "file": "src/components/payroll/payroll-sheet-page.tsx",
-  "line": "<p className=\"mt-1 hidden text-xs text-slate-500 print:block\">Сформировано {formatBusinessDate().split(\"-\").reverse().join(\".\")}</p>",
-  "reason": "дата в печатной подписи: split по «-» ISO-даты, не фраза сервера"
+  "file": "src/components/payroll/sheet-summary.tsx",
+  "line": "<p className=\"text-sm text-slate-500\" data-testid=\"payroll-total-label\">{period?.tone === \"reopened\" && headline.label === \"К выплате\" ? \"К выплате (сохранено)\" : headlin",
+  "reason": "заголовок карточки зарплаты собирает сам экран (`headline.label`), сравнение с его же словом"
+ },
+ {
+  "file": "src/components/substitutions/substitutions-page.tsx",
+  "line": "labels={(pendingTab ? [\"Урок\", \"Преподаватель\", \"Причина\", \"Срок\", \"\", \"\"] : [\"Урок\", \"Кто → кто\", \"Причина\", \"Итог\", \"Когда\", \"\"]).filter((label) => showReason || label ",
+  "reason": "подписи колонок таблицы — собственные слова экрана, а не данные"
  },
  {
   "file": "src/components/ui/math-renderer.tsx",
   "line": "if (!/[А-Яа-яЁё]/.test(latex)) return latex;",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/components/ui/math-renderer.tsx",
   "line": "chunk.replace(/[А-Яа-яЁё][А-Яа-яЁё\\s.,;:!?()«»\"'\\-−]*/g, (run) => `\\\\text{${run}}`);",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
+ },
+ {
+  "file": "src/components/ui/math-renderer.tsx",
+  "line": "/^(?:мкм|мм|см|дм|км|м|мг|кг|г|ц|т|мл|л|с|сек|мин|ч|%|°|руб(?:\\.|л[а-яё]*)?|коп\\.?|шт\\.?|Гц|Н|Дж|Вт|Ом|рад|град[а-яё]*|м\\/с|км\\/ч)(?![A-Za-zА-Яа-яЁё])/u;",
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
+ },
+ {
+  "file": "src/components/ui/modal.tsx",
+  "line": "|| (initial === \"first\" ? Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)).find((el) => el.getAttribute(\"aria-label\") !== \"Закрыть\" && shown(el)) : undefined)",
+  "reason": "своя подпись экрана: aria-label кнопки «Закрыть» этого же окна; сравнение с ним в том же файле"
  },
  {
   "file": "src/lib/answer-match.ts",
   "line": "s = s.replace(/нет\\s*(?:действительных\\s*)?(?:корней|решений)|(?:корней|решений)\\s*нет/gi, \"emptyset\");",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/answer-match.ts",
   "line": "s = s.replace(/область\\s+определения\\s+функци[ияй]/gi, \"\");",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/answer-match.ts",
   "line": "s = s.replace(/множество\\s+значений\\s+функци[ияй]/gi, \"\");",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/answer-match.ts",
   "line": "s = s.replace(/функци[ияй]/gi, \"\");",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/answer-match.ts",
   "line": "s = s.replace(/\\bдля\\b/gi, \"\");",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/answer-match.ts",
   "line": "s = s.replace(/\\bпри\\b/gi, \"\");",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/answer-match.ts",
   "line": "s = s.replace(/\\bгде\\b/gi, \"\");",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/enrol-bar.ts",
   "line": "if (/\\d/.test(part.label) && (part.whole || !part.lessons_in_period)) return `${lessons} · весь период ${part.label.trim()}`;",
-  "reason": "цифра в подписи части периода сервера: язык не важен (\\d)"
+  "reason": "подпись периода от сервера: название месяца или даты «ДД.ММ–ДД.ММ» (`immediate_label` сервера, названия месяцев без цифр в обоих языках); цифра отличает даты от месяца, слова сервера не читаются"
  },
  {
-  "file": "src/lib/forgot-password.ts",
-  "line": "if (!EMAIL_SHAPE.test(email) || email.length > 255) return \"Проверьте почту: нужен адрес вида name@school.uz\";",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
+  "file": "src/lib/error-body.ts",
+  "line": "const CYRILLIC = /[а-яё]/i;",
+  "reason": "ответ БЕЗ отметки `ours` (старый сервер, чужой сервис): решает алфавит; с отметкой решает отметка сервера (UZ P0); так задумано, остаток старого пути"
  },
  {
   "file": "src/lib/group-lesson-type.ts",
   "line": "const month = /^\\d{4}-\\d{2}$/.test(sheet.month) ? monthYearLabelRu(sheet.month).replace(/\\s*г\\.?$/, \"\") : sheet.month;",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
+  "reason": "название месяца, которое сам экран собрал функцией месяца, срезается «г.»: подпись экрана, не фраза сервера"
+ },
+ {
+  "file": "src/lib/group-payments.ts",
+  "line": "const what = scheduled.amount === null || scheduled.amount === undefined ? \"цена группы\" : scheduled.amount === 0 ? \"бесплатно\" : formatMoney(scheduled.amount) + (label =",
+  "reason": "подпись цены («Цена пакета») выбирается из режима центра самим экраном (`priceLabelOf`), сравнение со своей подписью"
  },
  {
   "file": "src/lib/group-price.ts",
   "line": "const month = /^\\d{4}-\\d{2}$/.test(sheet.month) ? monthYearLabelRu(sheet.month).replace(/\\s*г\\.?$/, \"\") : sheet.month;",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
- },
- {
-  "file": "src/lib/lesson-reconcile.ts",
-  "line": "const planned = input.plannedName.endsWith(\".\") ? input.plannedName : `${input.plannedName}.`;          // a short name («Каримова К.») has its full stop already",
-  "reason": "точка в конце фразы: язык не важен"
- },
- {
-  "file": "src/lib/lesson-return.ts",
-  "line": "if (code === \"ATTENDANCE_CONFLICT\") return `${(message || \"Отметки урока уже изменили. Обновите страницу\").replace(/[.\\s]+$/, \"\")}. Мы прочитали урок заново: проверьте по",
-  "reason": "точка в конце фразы: язык не важен"
+  "reason": "название месяца, которое сам экран собрал функцией месяца, срезается «г.»: подпись экрана, не фраза сервера"
  },
  {
   "file": "src/lib/lesson-slot-form.ts",
-  "line": "return /^\\p{L}/u.test(text) ? text : `каб. ${text}`;",
-  "reason": "подпись кабинета от человека, не фраза сервера"
+  "line": "const ROOM_WORD = /^(?:кабинет|каб)(?:\\.\\s*|\\s+)(\\S.*)$/iu;",
+  "reason": "слово «кабинет» в тексте, который ВВЁЛ человек (поле кабинета): читается русский ввод, узбекский читает ROOM_WORD_UZ"
  },
  {
-  "file": "src/lib/lesson-teacher.ts",
-  "line": "return name ? `Этот урок ведёт ${name}${name.endsWith(\".\") ? \"\" : \".\"}` : \"Этот урок ведёт другой преподаватель.\";",
-  "reason": "точка в конце фразы: язык не важен"
+  "file": "src/lib/math-display.ts",
+  "line": "const CYRILLIC_RE = /[а-яА-ЯёЁ]/;",
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
+ },
+ {
+  "file": "src/lib/math-display.ts",
+  "line": "return s",
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/math-display.ts",
   "line": ".replace(/(\\$[^$]+\\$)([а-яА-ЯёЁ])/g, \"$1 $2\")",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/math-display.ts",
   "line": ".replace(/([а-яА-ЯёЁ])(\\$[^$]+\\$)/g, \"$1 $2\")",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/math-display.ts",
   "line": "const mathCyrillic = seg.match(/^(.+?)\\s+([а-яА-ЯёЁ].*)$/);",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/math-display.ts",
   "line": "const prefixMatch = s.match(/^((?:Решите(?:\\s+систему)?(?:\\s+уравнени[а-я]*)?|Найдите|Вычислите|Упростите|Сократите|Определите|Сравните|Докажите|Представьте|Укажите|Извес",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/math-display.ts",
   "line": "const parts = s.split(/(\\s+—\\s+|\\s+\\b(?:неверно|функция|следовательно|получаем|так как|равна|уравнение|решением|при|стремится|модуль|дроби|определено|является)\\b)/i);",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/math-display.ts",
   "line": "if (/[а-яА-ЯёЁ—]/.test(pStr)) {",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/math-display.ts",
   "line": "const parts = s.split(/([а-яА-ЯёЁ]+)/);",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "reason": "формулы и условия задач банка (русский текст внутри LaTeX и ответов): вне пакета, не фраза сервера"
  },
  {
   "file": "src/lib/money-effects.ts",
   "line": "return monthTitle(month).toLowerCase().replace(/\\s*г\\.?$/, \"\");",
-  "reason": "срезает «г.» у русской подписи месяца, которую строит сам экран (вне пакета: месяц «г.»)"
+  "reason": "название месяца, которое сам экран собрал функцией месяца, срезается «г.»: подпись экрана, не фраза сервера"
+ },
+ {
+  "file": "src/lib/money-format.ts",
+  "line": "const tidy = text",
+  "reason": "оформление: «Фамилия И.» склеивается неразрывным пробелом; ветку не выбирает"
  },
  {
   "file": "src/lib/money-format.ts",
   "line": ".replace(/([А-ЯЁ][а-яё]+) (?=[А-ЯЁ]\\.)/g, `$1${NBSP}`)",
-  "reason": "неразрывный пробел перед кириллицей: оформление, смысл не меняется"
+  "reason": "оформление: «Фамилия И.» склеивается неразрывным пробелом; ветку не выбирает"
  },
  {
   "file": "src/lib/name-case.ts",
-  "line": "if (FEMININE.test(surname)) return `${surname.slice(0, -1)}ой${rest}`;",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "line": "const MASCULINE = /(ов|ев|ёв|ин|ын)$/i;",
+  "reason": "падеж фамилии из данных (имя человека, не фраза сервера): окончания русских фамилий"
  },
  {
   "file": "src/lib/name-case.ts",
-  "line": "if (MASCULINE.test(surname)) return `${surname}${grammarCase === \"genitive\" ? \"а\" : \"ым\"}${rest}`;",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
- },
- {
-  "file": "src/lib/one-off.ts",
-  "line": "const name = month && /^\\d{4}-\\d{2}$/.test(month) ? `за ${monthLabel(month, today ?? formatBusinessDate())} ` : \"\";",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
- },
- {
-  "file": "src/lib/one-off.ts",
-  "line": "const name = month && /^\\d{4}-\\d{2}$/.test(month) ? `за ${monthLabel(month, today ?? formatBusinessDate())} ` : \"\";",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
+  "line": "export const FEMININE = /(ова|ева|ёва|ина|ына)$/i;",
+  "reason": "падеж фамилии из данных (имя человека, не фраза сервера): окончания русских фамилий"
  },
  {
   "file": "src/lib/open-lessons.ts",
   "line": "const day = since ? formatIsoDateLabel(since, { day: \"numeric\", month: \"long\", year: \"numeric\" }).replace(/\\s*г\\.$/, \"\") : \"\";",
-  "reason": "срезает «г.» у русской подписи месяца, которую строит сам экран (вне пакета: месяц «г.»)"
- },
- {
-  "file": "src/lib/openings.ts",
-  "line": "if (!/^\\d+$/.test(lessonsText) || Number(lessonsText) > LESSONS_LEFT_MAX) return `Осталось уроков: число от 0 до ${LESSONS_LEFT_MAX}`;",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
- },
- {
-  "file": "src/lib/ops-errors.ts",
-  "line": "if (name) return `Преподаватель урока уже изменён: ${name}${name.endsWith(\".\") ? \"\" : \".\"} Обновите страницу`;",
-  "reason": "точка в конце фразы: язык не важен"
+  "reason": "название месяца, которое сам экран собрал функцией месяца, срезается «г.»: подпись экрана, не фраза сервера"
  },
  {
   "file": "src/lib/pay-from.ts",
   "line": "const wholeWord = (part: ImmediatePart): string => (/\\d/.test(part.label) ? \"весь период\" : \"весь месяц\");",
-  "reason": "цифра в подписи части периода сервера: язык не важен (\\d)"
+  "reason": "подпись периода от сервера: название месяца или даты «ДД.ММ–ДД.ММ» (`immediate_label` сервера, названия месяцев без цифр в обоих языках); цифра отличает даты от месяца, слова сервера не читаются"
  },
  {
-  "file": "src/lib/payf.ts",
-  "line": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(form.dateFrom)) return \"Укажите дату\";",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
- },
- {
-  "file": "src/lib/payf.ts",
-  "line": "if (form.dateTo && !/^\\d{4}-\\d{2}-\\d{2}$/.test(form.dateTo)) return \"Укажите дату окончания\";",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
+  "file": "src/lib/payment-plan.ts",
+  "line": "if (problem === \"Укажите сумму\") return \"Введите сумму\";",
+  "reason": "текст проверки, который сам экран только что вернул (`Укажите сумму` из group-price.ts): сравнение со своей подписью, не фраза сервера"
  },
  {
   "file": "src/lib/payments-income-v2.ts",
@@ -246,132 +236,77 @@
  },
  {
   "file": "src/lib/payments-income-v2.ts",
+  "line": "if (name === \"вчера\") return \"Вчера оплат не было\";",
+  "reason": "подписи периодов «вчера» / «прошлая неделя» делает сам экран (быстрые кнопки периода), не ответ сервера"
+ },
+ {
+  "file": "src/lib/payments-income-v2.ts",
+  "line": "if (name === \"прошлая неделя\") return \"На прошлой неделе оплат не было\";",
+  "reason": "подписи периодов «вчера» / «прошлая неделя» делает сам экран (быстрые кнопки периода), не ответ сервера"
+ },
+ {
+  "file": "src/lib/payments-income-v2.ts",
   "line": "return /^[А-ЯЁ][а-яё]+ \\d{4}/.test(value) ? lowerFirst(value) : value;",
-  "reason": "разбор подписи периода/месяца самого экрана (метка из ответа сервера: регистр и «г.»), не решение по фразе; узбекская метка не совпадает с образцом — остаётся как есть (тест)"
+  "reason": "подпись периода, собранная самим экраном (регистр первой буквы месяца): не решение по фразе сервера; узбекская метка не совпадает с образцом и остаётся как есть (тест)"
  },
  {
   "file": "src/lib/payments-income-v2.ts",
   "line": "if (period.kind === \"month\") return `${capitalizeFirst(monthYearLabelRu(period.from.slice(0, 7))).replace(/\\s*г\\.$/, \"\")} · по группам`;",
-  "reason": "разбор подписи периода/месяца самого экрана (метка из ответа сервера: регистр и «г.»), не решение по фразе; узбекская метка не совпадает с образцом — остаётся как есть (тест)"
+  "reason": "название месяца, которое сам экран собрал функцией месяца, срезается «г.»: подпись экрана, не фраза сервера"
  },
  {
   "file": "src/lib/payments-income-v2.ts",
   "line": "out = out.replace(/^за (\\d{1,2}\\.\\d{2}\\s*[–-]\\s*\\d{1,2}\\.\\d{2})/, \"за период $1\");",
-  "reason": "строки «Куда пошли деньги» от нынешнего сервера уже с единицей, в узбекском ветка не срабатывает (проверено тестом); совместимость со старым сервером только для русского"
- },
- {
-  "file": "src/lib/payments-income-v2.ts",
-  "line": "out = out.replace(/(—|-)\\s*(\\d[\\d\\s\\u00a0\\u202f]*)$/, (_all, dash: string, amount: string) => `${dash} ${amount.trim()} сум`);",
-  "reason": "строки «Куда пошли деньги» от нынешнего сервера уже с единицей, в узбекском ветка не срабатывает (проверено тестом); совместимость со старым сервером только для русского"
+  "reason": "строки «Куда пошли деньги» от нынешнего сервера уже с единицей, в узбекском ветка не срабатывает (проверено тестом); подстраховка только для русского ответа старого вида"
  },
  {
   "file": "src/lib/payments-income-v2.ts",
   "line": "if (names.length === 1) return /^\\d/.test(names[0]) ? `за период ${names[0]}` : `за ${names[0]}`;",
-  "reason": "подпись периода из названий: ветка по цифре в названии (язык не важен), не фраза сервера"
+  "reason": "название периода собрано этой же функцией экрана из дат (`allocationPeriodName`): месяц словом или «ДД.ММ–ДД.ММ»; ветка по цифре в собственной подписи, не по фразе сервера"
  },
  {
   "file": "src/lib/payments-income-v2.ts",
   "line": "const month = /^(\\p{L}+)(?: (\\d{4}))?(?: г\\.)?$/iu.exec(name);",
-  "reason": "разбор подписи периода/месяца самого экрана (метка из ответа сервера: регистр и «г.»), не решение по фразе; узбекская метка не совпадает с образцом — остаётся как есть (тест)"
- },
- {
-  "file": "src/lib/payments-income-v2.ts",
-  "line": "if (/^\\d/.test(name)) return \"В этот день оплат не было\";",
-  "reason": "разбор подписи периода/месяца самого экрана (метка из ответа сервера: регистр и «г.»), не решение по фразе; узбекская метка не совпадает с образцом — остаётся как есть (тест)"
+  "reason": "имя месяца в подписи столбика: узнаётся русский месяц, чтобы склонить («в октябре»); узбекский столбик решается по ширине диапазона (UZ-С5), не по этой строке"
  },
  {
   "file": "src/lib/payments-ledger.ts",
   "line": "if (statementStates(summary).some((state) => /^(?:Аванс|[Oo]ldindan\\s+toʻlov)(?=[\\s\\u00a0\\u202f]|$)/.test(state.text) || /(^|[\\s\\u00a0\\u202f])(?:аванс|oldindan\\s+toʻlov(?",
-  "reason": "ОСТАТОК: читает слово состояния выписки сервера на двух языках (аванс / oldindan toʻlov); нужен код состояния, не входит в 15 мест — ведущему"
+  "reason": "ОСТАТОК (Opus UZ-С4, находка 9): состояние строки узнаётся по первым словам фразы сервера, русским и узбекским («Аванс», «oldindan toʻlov»); нужен код состояния от сервера — записано в журнал, не ломает язык, пока слова в списке"
  },
  {
-  "file": "src/lib/payments-ledger.ts",
-  "line": "return `${part} ${part % 10 === 1 && part % 100 !== 11 ? \"урок\" : [2, 3, 4].includes(part % 10) && ![12, 13, 14].includes(part % 100) ? \"урока\" : \"уроков\"} из ${segment.l",
-  "reason": "склонение русского слова «урок» по числу: наш текст, не фраза сервера"
- },
- {
-  "file": "src/lib/payments.ts",
-  "line": "return day && /^\\d{4}-\\d{2}-\\d{2}/.test(day) ? `На паузе до ${formatDayMonthRu(day)}` : \"На паузе\";",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
- },
- {
-  "file": "src/lib/payroll-logica.ts",
-  "line": "const message = (error?.message || \"Не удалось выполнить действие\").replace(/[.\\s]+$/, \"\");",
-  "reason": "точка в конце фразы: язык не важен"
+  "file": "src/lib/payroll-help.ts",
+  "line": "return centreLabel === \"Цена пакета\" ? centreLabel : \"Цена в месяц\";",
+  "reason": "подпись цены («Цена пакета») выбирается из режима центра самим экраном (`priceLabelOf`), сравнение со своей подписью"
  },
  {
   "file": "src/lib/payroll-rule.ts",
   "line": "return tidyMoneyText(value).replace(/ ([—–])/g, `${NBSP}$1`).replace(/(\\d) (?=[а-яёА-ЯЁ%])/g, `$1${NBSP}`) as T;",
-  "reason": "неразрывный пробел перед кириллицей: оформление, смысл не меняется"
+  "reason": "оформление: неразрывные пробелы перед тире и перед единицей; ветку не выбирает"
  },
  {
   "file": "src/lib/payroll.ts",
   "line": "return monthTitle(month).replace(/\\s*г\\.$/, \"\");",
-  "reason": "срезает «г.» у русской подписи месяца, которую строит сам экран (вне пакета: месяц «г.»)"
- },
- {
-  "file": "src/lib/payroll.ts",
-  "line": "const name = (teacherName ?? \"\").replace(/[\\\\/:*?\"<>|\\u0000-\\u001f]+/g, \" \").trim().replace(/\\s+/g, \"_\") || \"преподаватель\";",
-  "reason": "имя файла из имени преподавателя: данные человека"
+  "reason": "название месяца, которое сам экран собрал функцией месяца, срезается «г.»: подпись экрана, не фраза сервера"
  },
  {
   "file": "src/lib/report-refresh.ts",
   "line": "if (wait === null || isReportRefusal(e) || /\\d+\\s*(мин|сек)|минут/i.test(message)) return message;",
-  "reason": "ОСТАТОК: не кодированный 503 с Retry-After (сервис экзаменов не меняется): слова времени читаются; кодированные REPORT_* решены по коду"
+  "reason": "ОСТАТОК (Opus UZ-С4, находка 9): сообщение сервиса экзаменов с числом минут / секунд; сервис вне пакета и не меняется, нужен код ожидания от него — записано в журнал"
  },
  {
-  "file": "src/lib/schedule-slots.ts",
-  "line": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return \"Укажите дату начала\";",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
+  "file": "src/lib/server-texts.ts",
+  "line": "export const DAY_OFF_REASON = /^Выходной \\(([\\s\\S]*)\\)$/;",
+  "reason": "ХРАНИМАЯ русская фраза из базы (причина, записанная сервером раньше): экран узнаёт её по форме, чтобы показать словами экрана; узбекский текст сервера сюда не приходит (хранится русский)"
  },
  {
-  "file": "src/lib/staff-lifecycle.ts",
-  "line": "if (!EMAIL_PATTERN.test(email)) return \"Проверьте почту: адрес записан неверно.\";",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
- },
- {
-  "file": "src/lib/substitutions.ts",
-  "line": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(to)) return \"Укажите даты «С» и «По»\";",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
- },
- {
-  "file": "src/lib/substitutions.ts",
-  "line": "return context.role === \"teacher\" ? `${own.replace(/\\.$/, \"\")}. Обратитесь к администратору` : own;",
-  "reason": "точка в конце фразы: язык не важен"
- },
- {
-  "file": "src/lib/substitutions.ts",
-  "line": "return name ? `Этот урок ведёт ${name}${name.endsWith(\".\") ? \"\" : \".\"}` : server;",
-  "reason": "точка в конце фразы: язык не важен"
- },
- {
-  "file": "src/lib/substitutions.ts",
-  "line": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(form.newDate)) return \"Укажите новую дату и время урока\";",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
- },
- {
-  "file": "src/lib/substitutions.ts",
-  "line": "if (!/^\\d{1,2}:\\d{2}$/.test(form.startTime) || !/^\\d{1,2}:\\d{2}$/.test(form.endTime)) return \"Укажите новую дату и время урока\";",
-  "reason": "проверка формы введённого человеком значения (дата, почта, число), не фраза сервера"
- },
- {
-  "file": "src/lib/substitutions.ts",
-  "line": "return result.requestClosed ? `${head}${head.endsWith(\".\") ? \"\" : \".\"} Запрос преподавателя закрыт.` : head;",
-  "reason": "точка в конце фразы: язык не важен"
- },
- {
-  "file": "src/lib/support.ts",
-  "line": "if (!file.type.startsWith(\"image/\")) return \"Приложите снимок экрана: JPEG или PNG\";",
-  "reason": "тип выбранного файла (MIME), не фраза сервера"
- },
- {
-  "file": "src/lib/task-display.ts",
-  "line": "if (!errorType || errorType.startsWith(\"ai_\")) return \"Типичная ошибка\";",
-  "reason": "банк задач и ввод человека / разбор имён людей: вне пакета (UZ_LANGUAGE п. 9), текст сервера не читается"
+  "file": "src/lib/server-texts.ts",
+  "line": "export const MOVED_REASON = /^Перенесён на (\\d\\d\\.\\d\\d), (\\d\\d:\\d\\d)–(\\d\\d:\\d\\d): ([\\s\\S]*)$/;",
+  "reason": "ХРАНИМАЯ русская фраза из базы (причина, записанная сервером раньше): экран узнаёт её по форме, чтобы показать словами экрана; узбекский текст сервера сюда не приходит (хранится русский)"
  },
  {
   "file": "src/lib/weekly-lessons.ts",
-  "line": "default: return scheduleErrorText(failure, \"не удалось добавить\").replace(/\\.$/, \"\");",
-  "reason": "точка в конце фразы: язык не важен"
+  "line": "const text = what.length === 2 ? \"Кабинет и тема будут убраны\" : what[0] === \"Кабинет\" ? \"Кабинет будет убран\" : \"Тема будет убрана\";",
+  "reason": "перечень полей, названия которых собрал сам экран (`Кабинет`, `Тема`), не фраза сервера"
  }
 ]

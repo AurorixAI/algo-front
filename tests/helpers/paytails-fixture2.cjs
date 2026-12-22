@@ -5,7 +5,7 @@ const { money, F } = P3;
 
 /** `recalc` of the server is ALWAYS `{lines, more}` (`more` 0: all shown). */
 const recalcBlock = (lines, more = 0) => ({ lines, more });
-const RECALC_NOV = { label: "Ноябрь", before: 600000, after: 415000, basis_text: "пересчёт по день ухода · 9 уроков из 13", text: "Ноябрь: 600 000 → 415 000 сум" };
+const RECALC_NOV = { label: "Ноябрь", kind: "charge", before: 600000, after: 415000, basis_text: "пересчёт по день ухода · 9 уроков из 13", text: "Ноябрь: 600 000 → 415 000 сум" };
 
 /** Frame 6: Лола (a debt) leaves «Математика 7»: the month 600 000 → 415 000, a debt 415 000 stays. */
 const LEAVE_DEBT = (over = {}) => ({
@@ -31,7 +31,7 @@ const LEAVE_DUE = (over = {}) => ({
   ...over,
 });
 /** Two periods + the tail + the line of the forgiveness that falls with them (it goes above the two, after «и ещё N периодов»). */
-const RECALC_CUT = { lines: [RECALC_NOV, { label: "Декабрь", before: null, after: null, basis_text: null, text: `Декабрь не начнётся: ${money(300000)} останутся авансом` }, { label: "Прощено", before: 600000, after: 415000, basis_text: null, text: `Прощено: 600 000 → ${money(415000)}` }], more: 2 };
+const RECALC_CUT = { lines: [RECALC_NOV, { label: "Декабрь", kind: "ahead", before: null, after: null, basis_text: null, text: `Декабрь не начнётся: ${money(300000)} останутся авансом` }, { label: "Прощено", kind: "forgiven", before: 600000, after: 415000, basis_text: null, text: `Прощено: 600 000 → ${money(415000)}` }], more: 2 };
 
 const LEAVE_RESULT_DEBT = { message: "ok", settled: [], effects: { kind: "leave", moves: [], texts: [], ends: [], stays: [{ code: "debt", amount: 415000, text: `Долг ${money(415000)} остался за учеником` }] }, recalc: recalcBlock([{ ...RECALC_NOV }]) };
 const STALE_409 = { status: 409, json: { detail: { code: "BALANCE_CHANGED", message: "Сумма изменилась, откройте окно заново", fresh: [] } } };

@@ -280,7 +280,7 @@ test("375, touch: ONE tap on «⋯» of a roster row opens the menu", async () =
 
 // item 4 (server fix MONEY2_FIX_STAGE6): coming back into the SAME group - the row of its debt + «К оплате до 24.11: 187 000 сум (за 5 уроков)»: the lessons and the sum are the server's fields, the bar arranges them
 test("return to the same group: the debt row of the group and the sum of the server reach the screen without being rebuilt from numbers", async () => {
-  const immediate = { amount: 187000, lessons: 5, text: "К оплате до 24.11: 187 000 сум (за 5 уроков)", lines: ["К оплате до 24.11: 187 000 сум (за 5 уроков)"], parts: [{ label: "ноябрь", from: "2026-11-04", amount: 187000, lessons: 5, lessons_in_period: 12, whole: false }] };
+  const immediate = { amount: 187000, lessons: 5, text: "К оплате до 24.11: 187 000 сум (за 5 уроков)", lines: ["К оплате до 24.11: 187 000 сум (за 5 уроков)"], captions: ["К оплате до 24.11"], parts: [{ label: "ноябрь", from: "2026-11-04", amount: 187000, lessons: 5, lessons_in_period: 12, whole: false }] };
   const server = F.baseServer((request) => {
     if (request.method === "GET" && request.path === "/auth/org/groups/gt/pay-from-default") return { json: { today: "2026-11-06", first_lesson: "2026-11-09", default_pay_from: "2026-11-09", text: "Оплата с 09.11.2026 — ближайшее занятие группы", day_reason: "ближайшее занятие группы" } };
     if (request.method === "POST" && request.path === "/auth/org/groups/gt/students/st1") {
