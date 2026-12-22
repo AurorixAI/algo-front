@@ -319,7 +319,7 @@ export function AssignGroupModal({
       const failure = logicaError(e);
       setAssignmentStale(isStaleRefusal(e));
       if (isReasonRequired(failure) && openingOn) setOpeningNeedsReason(true);
-      const fieldError = payFromErrorText(failure) || (isReasonRequired(failure) && openingOn ? reasonRefusalText(failure.message, true) : null);
+      const fieldError = payFromErrorText(failure) || (isReasonRequired(failure) && openingOn ? reasonRefusalText(failure.message, true, failure.reasonAsked) : null);
       if (fieldError) setTermsSignal((n) => n + 1);
       setAssignmentError(fieldError || failure.message || (isAdd ? "Не удалось зачислить ученика в группу" : isTransfer ? "Не удалось перевести ученика в группу" : "Не удалось зачислить ученика в группу"));
     } finally {

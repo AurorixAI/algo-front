@@ -114,7 +114,7 @@ import { useMoneyPreview } from "@/lib/use-money-preview";
 import { RETURN_LESSON_LABEL, RETURN_TO_REVIEW_LABEL, returnDoneText, returnLessonSubtitle, returnReviewDoneText } from "@/lib/lesson-return";
 import { RECONCILE_DONE_TEXT } from "@/lib/lesson-reconcile";
 import { BACKDATED_LABEL, backdatedHintLines, correctionChipLabel, correctionHintLines } from "@/lib/attendance-corrections";
-import { nobodyCameQuestion } from "@/lib/attendance-ops";
+import { isExcuseReasonRequired, nobodyCameQuestion } from "@/lib/attendance-ops";
 import { COLUMN_ACTION_HINT, headerChipPlan, headerMarkGroups, returnReviewHint } from "@/lib/journal-chips";
 import { ConfirmFooter } from "@/components/money/dialog-footer";
 import { LessonReturnDialog, ReturnToReviewDialog, type ReturnLessonTarget } from "@/components/groups/lesson-return-dialogs";
@@ -969,7 +969,7 @@ export function GroupAttendanceJournal({
         const message = error instanceof Error ? error.message : "";
         reportFailure(
           error,
-          /причин/i.test(message) && /ув|уважит/i.test(message)
+          isExcuseReasonRequired(error)
             ? "Для уважительного пропуска нужна причина. Нажмите на отметку «Уважительная» у ученика и введите причину."
             : failure.kind !== "other" ? failure.text : message || "Не удалось сохранить отметку",
         );
@@ -1279,7 +1279,7 @@ export function GroupAttendanceJournal({
       } catch (error) {
         const failure = lessonFailure(error, "finish", "Не удалось завершить урок");
         if (failure.kind === "live_exam") { asked = failure.exams; return false; }
-        if (failure.kind === "nobody_came") { nobodyCame = failure.text; return false; }
+        if (failure.kind === "nobody_came") { nobodyCame = failure.question ?? ""; return false; }
         if (failure.kind === "conflict") {
           // O7: somebody saved the lesson first - my marks go to the dialog; «Оставить мои» repeats the finish
           conflicted = {

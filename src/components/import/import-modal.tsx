@@ -234,8 +234,8 @@ export function ImportModal({ open, onClose, onImported }: ImportModalProps) {
 
   const handleDownloadTemplate = async () => {
     try {
-      const blob = await orgApi.downloadImportTemplate();
-      saveBlobAs(blob, "algo_import_template.xlsx");
+      const { blob, filename } = await orgApi.downloadImportTemplate();
+      saveBlobAs(blob, filename);          // the name of the server: it is in the language of the person (UZ-С4)
     } catch (e: any) {
       setError(e.message || "Не удалось скачать шаблон");
     }

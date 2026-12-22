@@ -122,6 +122,8 @@ export interface LogicaError {
   /** ALGO-70: `PERIOD_CLOSED` - the person may reopen the month (the money right) and the sheet that closed it (`sheetId`): the notice links to it. */
   canReopen: boolean;
   sheetId: string | null;
+  /** UZ-С4: `REASON_REQUIRED` whose words ALREADY ask for the reason («… укажите причину изменения остатка»): the server says so (`reasonAsked`), the screen never reads the words. */
+  reasonAsked: boolean;
 }
 
 /** The refusal of a LOGIC-A call in one shape: the code, the server's words and the lists some codes carry. */
@@ -141,6 +143,7 @@ export function logicaError(error: unknown, fallback = "Не удалось вы
     canCorrect: detail?.can_correct === true,
     canReopen: detail?.can_reopen === true,
     sheetId: typeof detail?.sheetId === "string" && detail.sheetId ? detail.sheetId : null,
+    reasonAsked: detail?.reasonAsked === true,
   };
 }
 
@@ -325,10 +328,10 @@ export function isReasonRequired(error: { code?: string | null } | null | undefi
 
 /**
  * The line of a refusal `REASON_REQUIRED` of a write (spec 85): the server's words as they are.  A window whose line stands ABOVE the field of the reason (`fieldBelow`) may add «Укажите причину ниже.», but never
- * when the words already ask for the reason ("укажите причину изменения остатка") - the request is not made twice.  A window whose line is UNDER the field says the server's words only.
+ * when the words already ask for the reason (`asked` = `reasonAsked` of the server: UZ-С4, the words are not read) - the request is not made twice.  A window whose line is UNDER the field says the server's words only.
  */
-export function reasonRefusalText(message: string, fieldBelow: boolean): string {
-  return fieldBelow && !/укажите причину/i.test(message) ? `${message}. Укажите причину ниже.` : message;
+export function reasonRefusalText(message: string, fieldBelow: boolean, asked: boolean): string {
+  return fieldBelow && !asked ? `${message}. Укажите причину ниже.` : message;
 }
 
 /** `OpeningPut`: all three empty = the live one is voided (the server needs the reason when money was taken). */

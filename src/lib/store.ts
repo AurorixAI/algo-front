@@ -21,8 +21,8 @@ export function accessProblemOf(error: unknown): string | null {
   const fromServer = (error as { fromServer?: unknown } | null | undefined)?.fromServer === true;
   if (status !== 403) return null;
   // K2-2 R3 (13): the server's own text is shown as it is; anything else (a proxy's «Forbidden», an empty body) becomes the standard sentence.
-  // UZ P0: «its own» = the server marked it (`fromServer`: the header); an error without the mark is judged as before, by Cyrillic.
-  return typeof message === "string" && (fromServer || /[а-яё]/i.test(message)) ? message.trim() : ACCESS_CLOSED_TEXT;
+  // «its own» = the server marked it (`fromServer`: the header `X-Algo-Message` of the auth service) - UZ-С4: the alphabet of the text decides nothing (an Uzbek text is Latin and is ours too).
+  return typeof message === "string" && message.trim() && fromServer ? message.trim() : ACCESS_CLOSED_TEXT;
 }
 
 interface AuthState {

@@ -38,7 +38,9 @@ export function reportRefusalNotice(error: unknown): string {
   const e = (error ?? {}) as ReportErrorLike;
   const message = typeof e.message === "string" && e.message.trim() ? e.message.trim() : "Не удалось обновить отчёт. Попробуйте позже.";
   const wait = typeof e.retryAfter === "number" && Number.isFinite(e.retryAfter) && e.retryAfter > 0 ? e.retryAfter : null;
-  if (wait === null || /\d+\s*(мин|сек)|минут/i.test(message)) return message;
+  // UZ-С4: the two coded refusals say the time themselves (`REPORT_COOLDOWN`: «примерно через N мин», `REPORT_IN_PROGRESS`: «около минуты» - exam-service/api/router.py), by their CODE, in any language;
+  // any other answer (a busy 503 with `Retry-After`) is still judged by the words (LEFT: the exam service sends no code for it and is not changed here - see the closed list of `uz-c4-guard.test.cjs`)
+  if (wait === null || isReportRefusal(e) || /\d+\s*(мин|сек)|минут/i.test(message)) return message;
   return `${message} Повторите через ${waitText(wait)}`;
 }
 

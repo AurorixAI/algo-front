@@ -537,9 +537,10 @@ export function GroupScheduleOverview({ groupId, groupName = null, viewerRole = 
         const startTime = lesson ? lesson.startTime || lesson.start_time || "—" : "";
         const base = viewerRole === "admin" ? "/admin" : "/owner";
         const reasonText = lesson ? attendance?.cancellationReasons?.[key] : undefined;
+        const movedReason = lesson ? attendance?.movedReasons?.[key] : undefined;
         const movedFromLine = lesson ? movedFromText(lesson.movedFrom) : null;
         const addedBy = lesson ? addedByLine(lesson) : null;
-        const notes = [...(addedBy ? [addedBy] : []), ...(movedFromLine ? [movedFromLine] : []), ...(lesson ? sheetNotes({ moved, movedToText: outcome?.movedTo ? movedToLabel(outcome.movedTo) : null, reason: reasonText, cancelled: lessonState === "cancelled" }) : [])];
+        const notes = [...(addedBy ? [addedBy] : []), ...(movedFromLine ? [movedFromLine] : []), ...(lesson ? sheetNotes({ moved, movedToText: outcome?.movedTo ? movedToLabel(outcome.movedTo) : null, reason: reasonText, movedReason, cancelled: lessonState === "cancelled" }) : [])];
         const room = lesson ? roomLine(lesson) : null;
         // the room never breaks in the middle («каб. 12»): a non-breaking space; the state is a badge of its own
         const subtitle = lesson && presentation

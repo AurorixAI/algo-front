@@ -293,26 +293,20 @@ export function teacherLine(
   return `Ведёт: ${name}`;
 }
 
-/** The server writes the reason of a move as «Перенесён на 29.10, 16:00–17:30: Личные обстоятельства»: the reason alone. */
-export function movedReasonOf(text: string | null | undefined): string | null {
-  const match = /^Перенесён на [^:]*\d{2}:\d{2}(?:–\d{2}:\d{2})?:\s*([\s\S]+)$/.exec((text ?? "").trim());
-  return match ? match[1].trim() || null : null;
-}
-
 /**
  * What is said of a lesson moved away - ONE text for the panel of the teacher and the sheet of the administrator (owner decision 04.11):
- * «Урок перенесён на чт, 29.10, 16:00» (without a place: «Урок перенесён») and the reason alone (the server writes «Перенесён на 29.10, 16:00–17:30: Личные обстоятельства»).
+ * «Урок перенесён на чт, 29.10, 16:00» (without a place: «Урок перенесён») and the reason alone.  The reason alone is `movedReason` of the server (UZ-С4: the server cuts it from its own
+ * wrapper «Перенесён на 29.10, 16:00–17:30: Личные обстоятельства»; the screen never cuts it by the words); an answer without it shows the stored text as it is.
  */
-export function movedAwayLines(input: { movedToText?: string | null; reason: string | null | undefined }): { title: string; reason: string | null } {
-  const reason = movedReasonOf(input.reason) ?? ((input.reason ?? "").trim() || null);
+export function movedAwayLines(input: { movedToText?: string | null; reason: string | null | undefined; movedReason?: string | null }): { title: string; reason: string | null } {
   return {
     title: input.movedToText ? `Урок перенесён на ${input.movedToText}` : "Урок перенесён",
-    reason: reason && !/^Перенесён на /.test(reason) ? reason : null,
+    reason: (input.movedReason ?? "").trim() || (input.reason ?? "").trim() || null,
   };
 }
 
 /** The lines of the sheet of a cancelled / moved lesson: where it went and the reason in full; [] for an ordinary lesson. */
-export function sheetNotes(input: { moved: boolean; movedToText?: string | null; reason: string | null | undefined; cancelled: boolean }): string[] {
+export function sheetNotes(input: { moved: boolean; movedToText?: string | null; reason: string | null | undefined; movedReason?: string | null; cancelled: boolean }): string[] {
   const lines: string[] = [];
   if (input.moved) {
     const moved = movedAwayLines(input);

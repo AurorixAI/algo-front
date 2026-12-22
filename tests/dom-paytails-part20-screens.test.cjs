@@ -23,7 +23,7 @@ const dialogText = async (page) => plain(await page.locator('[role="dialog"]').i
 const RETURN_WORLD = "2026-11-26";
 function returnServer(answer) {
   return F.baseServer((request) => {
-    if (request.method === "GET" && request.path === "/auth/org/groups/gt/pay-from-default") return { json: { today: RETURN_WORLD, first_lesson: RETURN_WORLD, default_pay_from: RETURN_WORLD, text: "Оплата с 26.11.2026 — сегодня у группы занятие" } };
+    if (request.method === "GET" && request.path === "/auth/org/groups/gt/pay-from-default") return { json: { today: RETURN_WORLD, first_lesson: RETURN_WORLD, default_pay_from: RETURN_WORLD, text: "Оплата с 26.11.2026 — сегодня у группы занятие", day_reason: "сегодня у группы занятие" } };
     if (request.method === "POST" && request.path === "/auth/org/groups/gt/students/st1") return { json: { ...answer, dry_run: dry(request), status: "added" } };
     return null;
   }, F.SHORT);

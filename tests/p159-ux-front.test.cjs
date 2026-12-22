@@ -209,20 +209,23 @@ const GONE_TEXT = "Заменяющий Жуков Ж. больше не раб�
 const DAY_OFF_TEXT = "Выходной «Праздник» отменён: урок вернулся. Нужно новое решение.";
 const seen = (html) => text(html.replace(/<span id="[^"]*" class="sr-only">[^<]*<\/span>/g, ""));     // what the eye sees: the hidden copy for a screen reader is not part of it
 
-test("U2: every sentence the server writes into a reopened record has its plate; an unknown one gets «Нужно решение»", () => {
-  const sys = (comment, over = {}) => req({ origin: "system", trigger: null, reasonCode: "other", comment, ...over });
+// UZ-С4 (LESSONS 352): the plate comes from the CODE of the server (`outcomeCode`), the sentence is only shown: the same sentence with no code, or with another code, is another plate
+const CODE_OF = new Map([[LEFT_TEXT, "substitute_left"], [GONE_TEXT, "substitute_left"], [DAY_OFF_TEXT, "day_off_voided"]]);
+test("U2: every sentence the server writes into a reopened record has its plate by its code; an unknown one gets «Нужно решение»", () => {
+  const sys = (comment, over = {}) => req({ origin: "system", trigger: null, reasonCode: "other", comment, outcomeCode: CODE_OF.get(comment) ?? "other", ...over });
   assert.deepEqual(OUT.systemReasonOf(sys(LEFT_TEXT)), { label: "Замена выбыла", text: LEFT_TEXT });
   assert.equal(OUT.systemReasonOf(sys(GONE_TEXT)).label, "Замена выбыла", "removed from the centre: the same plate");
   assert.equal(OUT.systemReasonOf(sys(DAY_OFF_TEXT)).label, "Выходной отменён");
   assert.equal(OUT.systemReasonOf(sys("Что-то новое от сервера")).label, "Нужно решение", "an unknown sentence: the plain words, the sentence is the tooltip");
   assert.deepEqual(OUT.systemReasonOf(sys(null)), { label: "Нужно решение", text: "" });
+  assert.equal(OUT.systemReasonOf(sys(LEFT_TEXT, { outcomeCode: null })).label, "Нужно решение", "no code: the sentence is NOT read (a Russian sentence and an Uzbek one are the same to the screen)");
   assert.equal(OUT.systemReasonOf(sys(LEFT_TEXT, { trigger: "manager_assign" })), null, "a record decided at once (a move, an assignment) has no reason");
   assert.equal(OUT.systemReasonOf(req({ comment: "Температура" })), null, "a request of a teacher has the reason of a teacher");
 });
 
 test("U2: in the column «Причина» of ANY row - a plate and, if needed, a mark; no sentence of the system, no comment, no «Предложил» line", () => {
   const cell = (item) => renderToStaticMarkup(React.createElement(cells.ReasonCell, { item, withComment: true }));
-  const sys = (comment) => req({ origin: "system", trigger: null, reasonCode: "other", comment });
+  const sys = (comment) => req({ origin: "system", trigger: null, reasonCode: "other", comment, outcomeCode: CODE_OF.get(comment) ?? "other" });
   for (const [comment, plate] of [[LEFT_TEXT, "Замена выбыла"], [GONE_TEXT, "Замена выбыла"], [DAY_OFF_TEXT, "Выходной отменён"]]) {
     const html = cell(sys(comment));
     assert.equal(seen(html), `|${plate}|`, comment);

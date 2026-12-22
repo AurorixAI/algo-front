@@ -83,7 +83,7 @@ export function StudentRestoreModal({ open, studentId, studentName, archivedGrou
       onRestored(outcome);
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "Не удалось вернуть ученика из архива";
-      if ((cause as { status?: number } | null)?.status === 409 && isStaleArchiveConflict("restore", message)) onStale(message);
+      if ((cause as { status?: number } | null)?.status === 409 && isStaleArchiveConflict("restore", cause)) onStale(message);
       else setError(message);
     } finally {
       setBusy(false);

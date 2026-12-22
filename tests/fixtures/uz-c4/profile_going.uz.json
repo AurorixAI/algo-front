@@ -1,0 +1,317 @@
+{
+ "month": "2026-11",
+ "title": "2026-yil noyabr",
+ "state": "going",
+ "preliminary": true,
+ "text": "Dastlabki hisob: oylik saqlanguncha summa oʻzgarishi mumkin",
+ "summary_line": "Oylik saqlanguncha summa oʻzgarishi mumkin",
+ "pay_basis": "held",
+ "rule_text": "Hisobga dars kuni guruh roʻyxatida boʻlgan barcha oʻquvchilar kiradi. Markaz tasdiqlagan uzrli sabab bilan qoldirilgan darslar kirmaydi.",
+ "total": 1175000,
+ "no_total_reason": null,
+ "lessons_held": 11,
+ "lessons_in_pay": 11,
+ "not_counted_count": 4,
+ "paid": null,
+ "balance": null,
+ "advance_taken": null,
+ "note": "Summa oʻzgarishi mumkin: 1 ta darsda davomat belgilanmagan, 1 ta bekor qilingan dars markaz tasdigʻini kutmoqda, 1 ta qoldirilgan dars qaror kutmoqda.",
+ "groups": [
+  {
+   "group_id": "f0a69c10-b159-5e91-9635-f438fc9087cd",
+   "name": "Математика 7",
+   "kind": "group",
+   "kind_label": "Guruh",
+   "substitution": false,
+   "lessons_count": 6,
+   "attended": 50,
+   "roster": 54,
+   "total": 975000,
+   "unit": {
+    "label": "Darsdagi har bir oʻquvchi uchun",
+    "min": 18750,
+    "max": 18750,
+    "hint": "Oʻquvchining bir oylik narxi ÷ 12 ta dars × sizning foizingiz"
+   },
+   "lessons": [
+    {
+     "date": "2026-11-04",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-wed",
+     "one_off": false,
+     "present": 9,
+     "roster": 9,
+     "counted": 9,
+     "extra": [],
+     "amount": 168750,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-06",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-fri",
+     "one_off": false,
+     "present": 8,
+     "roster": 9,
+     "counted": 9,
+     "extra": [
+      {
+       "kind": "unexcused",
+       "count": 1
+      }
+     ],
+     "amount": 168750,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-09",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-mon",
+     "one_off": false,
+     "present": 7,
+     "roster": 9,
+     "counted": 8,
+     "extra": [
+      {
+       "kind": "excuse_pending",
+       "count": 1
+      }
+     ],
+     "amount": 150000,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-11",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-wed",
+     "one_off": false,
+     "present": 9,
+     "roster": 9,
+     "counted": 9,
+     "extra": [],
+     "amount": 168750,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-13",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-fri",
+     "one_off": false,
+     "present": 9,
+     "roster": 9,
+     "counted": 9,
+     "extra": [],
+     "amount": 168750,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-18",
+     "start": "17:00",
+     "end": "18:00",
+     "lesson_id": "lesson-wed",
+     "one_off": false,
+     "present": 8,
+     "roster": 9,
+     "counted": 8,
+     "extra": [],
+     "amount": 150000,
+     "can_remark": true,
+     "remark_blocked_text": null
+    }
+   ]
+  },
+  {
+   "group_id": "3696270a-3d80-5548-8b0b-b6122fb03eb3",
+   "name": "Азизов",
+   "kind": "individual",
+   "kind_label": "Individual",
+   "substitution": false,
+   "lessons_count": 4,
+   "attended": 3,
+   "roster": 4,
+   "total": 100000,
+   "unit": {
+    "label": "Har bir dars uchun",
+    "min": 25000,
+    "max": 25000,
+    "hint": "Oʻquvchining bir oylik narxi ÷ 12 ta dars × sizning foizingiz"
+   },
+   "lessons": [
+    {
+     "date": "2026-11-05",
+     "start": "16:00",
+     "end": "17:00",
+     "lesson_id": "lesson-thu",
+     "one_off": false,
+     "present": 1,
+     "roster": 1,
+     "counted": 1,
+     "extra": [],
+     "amount": 25000,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-12",
+     "start": "16:00",
+     "end": "17:00",
+     "lesson_id": "lesson-thu",
+     "one_off": false,
+     "present": 0,
+     "roster": 1,
+     "counted": 1,
+     "extra": [
+      {
+       "kind": "unexcused",
+       "count": 1
+      }
+     ],
+     "amount": 25000,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-19",
+     "start": "16:00",
+     "end": "17:00",
+     "lesson_id": "lesson-thu",
+     "one_off": false,
+     "present": 1,
+     "roster": 1,
+     "counted": 1,
+     "extra": [],
+     "amount": 25000,
+     "can_remark": true,
+     "remark_blocked_text": null
+    },
+    {
+     "date": "2026-11-24",
+     "start": "15:00",
+     "end": "16:00",
+     "lesson_id": "one-off-58d0e112a23c4010",
+     "one_off": true,
+     "present": 1,
+     "roster": 1,
+     "counted": 1,
+     "extra": [],
+     "amount": 25000,
+     "can_remark": true,
+     "remark_blocked_text": null
+    }
+   ]
+  },
+  {
+   "group_id": "98ae7202-d2a5-5fb0-a0cd-ef186138e006",
+   "name": "Физика 9",
+   "kind": "group",
+   "kind_label": "Guruh",
+   "substitution": true,
+   "lessons_count": 1,
+   "attended": 5,
+   "roster": 5,
+   "total": 100000,
+   "unit": {
+    "label": "Darsdagi har bir oʻquvchi uchun",
+    "min": 20000,
+    "max": 20000,
+    "hint": "Oʻquvchining bir oylik narxi ÷ 12 ta dars × sizning foizingiz"
+   },
+   "lessons": [
+    {
+     "date": "2026-11-10",
+     "start": "12:00",
+     "end": "13:00",
+     "lesson_id": "lesson-tue",
+     "one_off": false,
+     "present": 5,
+     "roster": 5,
+     "counted": 5,
+     "extra": [],
+     "amount": 100000,
+     "can_remark": true,
+     "remark_blocked_text": null
+    }
+   ]
+  }
+ ],
+ "not_counted": [
+  {
+   "date": "2026-11-16",
+   "start": "17:00",
+   "end": "18:00",
+   "lesson_id": "lesson-mon",
+   "group_id": "f0a69c10-b159-5e91-9635-f438fc9087cd",
+   "group_name": "Математика 7",
+   "kind": "group",
+   "kind_label": "Guruh",
+   "reason_code": "replaced",
+   "reason_text": "Darsni oʻtkazdi: Ли С.",
+   "next_text": "dars uning oyligiga kiradi",
+   "can_mark": false,
+   "can_remark": true,
+   "remark_blocked_text": null
+  },
+  {
+   "date": "2026-11-20",
+   "start": "17:00",
+   "end": "18:00",
+   "lesson_id": "lesson-fri",
+   "group_id": "f0a69c10-b159-5e91-9635-f438fc9087cd",
+   "group_name": "Математика 7",
+   "kind": "group",
+   "kind_label": "Guruh",
+   "reason_code": "unmarked",
+   "reason_text": "Davomat belgilanmagan",
+   "next_text": null,
+   "can_mark": true,
+   "can_remark": true,
+   "remark_blocked_text": null
+  },
+  {
+   "date": "2026-11-23",
+   "start": "17:00",
+   "end": "18:00",
+   "lesson_id": "lesson-mon",
+   "group_id": "f0a69c10-b159-5e91-9635-f438fc9087cd",
+   "group_name": "Математика 7",
+   "kind": "group",
+   "kind_label": "Guruh",
+   "reason_code": "cancel_pending",
+   "reason_text": "Bekor qilingan: Отключили свет",
+   "next_text": "markaz tasdigʻini kutmoqda",
+   "can_mark": false,
+   "can_remark": false,
+   "remark_blocked_text": "Bu dars markaz qarorini kutmoqda — javob shu yerda paydo boʻladi."
+  },
+  {
+   "date": "2026-11-25",
+   "start": "17:00",
+   "end": "18:00",
+   "lesson_id": "lesson-wed",
+   "group_id": "f0a69c10-b159-5e91-9635-f438fc9087cd",
+   "group_name": "Математика 7",
+   "kind": "group",
+   "kind_label": "Guruh",
+   "reason_code": "moved",
+   "reason_text": "Koʻchirilgan: 27.11",
+   "next_text": null,
+   "can_mark": false,
+   "can_remark": true,
+   "remark_blocked_text": null
+  }
+ ],
+ "payouts": [],
+ "waitingOwner": null,
+ "remarks": [],
+ "remarks_left_today": 10
+}

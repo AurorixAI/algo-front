@@ -120,6 +120,8 @@ export interface LessonPanelSnapshot {
   /** The marks are saved in the journal (a cancelled lesson has none). */
   isSaved: boolean;
   cancellationReason: string | null;
+  /** UZ-С4: the reason of a move alone (the server cuts it from its own wrapper); null when the lesson was not moved. */
+  movedReason: string | null;
   teacherInfo: LessonTeacherInfo | null;
   requestMark: SubstitutionRequestMark | null;
   savedExcuses: Record<string, { reason: string }>;
@@ -152,6 +154,7 @@ export function buildLessonSnapshot(input: {
     marks: status === "cancelled" ? {} : baseRecords,
     isSaved,
     cancellationReason: journal?.cancellationReasons?.[key] || null,
+    movedReason: journal?.movedReasons?.[key] || null,
     teacherInfo: journal?.lessonTeachers?.[key] ?? null,
     requestMark: journal?.substitutionRequests?.[key] ?? null,
     savedExcuses: Object.fromEntries(

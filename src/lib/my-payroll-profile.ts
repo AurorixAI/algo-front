@@ -106,6 +106,8 @@ export interface MyPayrollProfile {
   preliminary: boolean;
   /** The words of the server about the state («Предварительно: …», «Сумма появится, когда владелец задаст ставку», «Учёт в центре ещё не вёлся»). */
   text: string | null;
+  /** UZ-С4: the line under the numbers of a month that is not saved - the server sends it ready (the text without the lead «Предварительно:», which the chip says); the screen never cuts the text. */
+  summaryLine: string | null;
   payBasis: string;
   ruleText: string;
   total: number | null;
@@ -215,7 +217,7 @@ export function normalizeProfile(raw: unknown): MyPayrollProfile | null {
   const reason = plain(item.no_total_reason);
   const notCounted = Array.isArray(item.not_counted) ? item.not_counted.flatMap((entry) => notCountedOf(entry) ?? []) : null;
   return {
-    month, title: plain(item.title) ?? monthHeading(month), state, preliminary: item.preliminary === true, text: words(item.text),
+    month, title: plain(item.title) ?? monthHeading(month), state, preliminary: item.preliminary === true, text: words(item.text), summaryLine: words(item.summary_line),
     payBasis: plain(item.pay_basis) ?? "", ruleText: words(item.rule_text) ?? "", total: wholeOrNull(item.total), noTotalReason: reason === "no_rate" || reason === "not_saved" ? reason : null,
     lessonsHeld: count(item.lessons_held), lessonsInPay: wholeOrNull(item.lessons_in_pay), notCountedCount: count(item.not_counted_count),
     paid: wholeOrNull(item.paid), balance: wholeOrNull(item.balance), advanceTaken: wholeOrNull(item.advance_taken), note: words(item.note),
@@ -287,12 +289,10 @@ export function profileChip(profile: Pick<MyPayrollProfile, "state" | "prelimina
 }
 
 /** The line under the numbers of a month that is not saved: the server's `note` (with the numbers of what can change); without it the state's own words, minus the chip's word. */
-export function summaryLine(profile: Pick<MyPayrollProfile, "state" | "note" | "text">): string | null {
+export function summaryLine(profile: Pick<MyPayrollProfile, "state" | "note" | "text" | "summaryLine">): string | null {
   if (profile.state === "saved") return null;
   if (profile.note) return profile.note;
-  if (!profile.text) return null;
-  const text = profile.text.replace(/^Предварительно:\s*/, "");
-  return text.charAt(0).toLocaleUpperCase("ru-RU") + text.slice(1);
+  return profile.summaryLine || profile.text || null;          // UZ-С4: the line of the server; its own text only when an answer has no line
 }
 
 /** What stands in place of the groups: a month with no lesson, no row of «Не вошли», no payout - and no sum (a saved sheet with money and no lines still shows its sum). */

@@ -381,7 +381,7 @@ for (const win of PLAN_WINDOWS) {
     });
 
     test(`Y3 отмена плана цены ${win.label} (${width}) РОЛЬ БЕЗ ПРАВА: слова отказа сервера без сумм, кнопка выключена, строки «… так же» нет, записи нет`, async () => {
-      for (const failure of [S.NEEDS_RIGHT(), { status: 403, json: { detail: "Нет доступа к оплатам" } }]) {
+      for (const failure of [S.NEEDS_RIGHT(), { status: 403, json: { detail: { code: "MONEY_ACCESS_DENIED", message: "Нет доступа к оплатам" } } }]) {
         const run = await open("sy.entry.tsx", win.name, planServer(win, { probe: () => failure, save: () => failure }), { width, user: ADMIN_NO_RIGHT });
         await run.page.waitForSelector('[data-testid="issued-refusal"]');
         const words = plain(await run.page.textContent('[data-testid="issued-refusal"]'));

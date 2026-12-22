@@ -1,0 +1,10 @@
+{
+ "detail": {
+  "code": "REASON_REQUIRED",
+  "message": "Oʻquvchilarda toʻlovlar allaqachon bor: qoldiq oʻzgarishi sababini koʻrsating (3 dan 500 gacha belgi)",
+  "membership_ids": [
+   "36bf35db-ba62-4710-9f07-b5e0a69c33e8"
+  ],
+  "reasonAsked": true
+ }
+}

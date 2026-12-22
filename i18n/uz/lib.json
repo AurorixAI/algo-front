@@ -246,13 +246,6 @@
   "status": "edited"
  },
  {
-  "ru": ": у группы нет цены — ",
-  "keep": true,
-  "where": "константа NO_PRICE_MARKER",
-  "status": "approved",
-  "ctx": "src/lib/import-report.ts"
- },
- {
   "ru": "; ожидают учеников: {0}",
   "uz": "; kutayotgan oʻquvchilar: {0}",
   "where": "условие",
@@ -9772,12 +9765,6 @@
   "ru": "Расчёт не отвечает. Проверьте связь и повторите.",
   "uz": "Hisob-kitob javob bermayapti. Aloqani tekshirib, qayta urinib koʻring.",
   "where": "константа EFFECTS_TIMEOUT_TEXT, вызов onFailed",
-  "status": "edited"
- },
- {
-  "ru": "Расчёт ниже устарел",
-  "uz": "Quyidagi hisob-kitob eskirgan",
-  "where": "константа STALE_LINE",
   "status": "edited"
  },
  {

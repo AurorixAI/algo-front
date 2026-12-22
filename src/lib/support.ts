@@ -193,9 +193,10 @@ export function bindClientErrorsTo(userId: string | null | undefined): void {
 export function lostReason(error: unknown): string {
   const status = typeof (error as { status?: unknown })?.status === "number" ? (error as { status: number }).status : undefined;
   const message = error instanceof Error ? error.message : "";
+  const code = (error as { code?: unknown } | null | undefined)?.code;          // UZ-С4: the codes of the server (`file_pixels`, `too_many_files`); its words are not read
   if (status === 413) return "больше 2 МБ";
-  if (status === 415) return /слишком большое/i.test(message) ? "слишком большое изображение" : "формат не подходит (нужен JPEG или PNG)";
-  if (status === 409) return /не больше 3/.test(message) ? "уже приложено 3 снимка" : "обращение закрыто";
+  if (status === 415) return code === "file_pixels" ? "слишком большое изображение" : "формат не подходит (нужен JPEG или PNG)";
+  if (status === 409) return code === "too_many_files" ? "уже приложено 3 снимка" : "обращение закрыто";
   if (status === 429) return "слишком много запросов — повторите позже";
   if (status === 0) return "нет связи";   // our own sentence of a lost connection is an `ApiError` of status 0 (api.ts)
   if (status === undefined && message) return message.replace(/[.\s]+$/, "").replace(/^./, (c) => c.toLowerCase());

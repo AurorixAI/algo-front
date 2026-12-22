@@ -1,4 +1,4 @@
-import { debtCell, ISSUED_UNREADABLE_TEXT, splitIssuedTitle, type IssuedBlock, type IssuedLine } from "@/lib/issued-debt";
+import { debtCell, ISSUED_UNREADABLE_TEXT, MONEY_BARE_TEXT, splitIssuedTitle, type IssuedBlock, type IssuedLine } from "@/lib/issued-debt";
 import { formatDayMonthRu, holdDateRanges } from "@/lib/business-time";
 import { Notice } from "@/components/ui/notice";
 import { MONEY_DENIED_HINT, MONEY_DENIED_TITLE } from "@/lib/payments";
@@ -71,7 +71,7 @@ export function IssuedDebtSection({ block, changedMessage, unreadable = false, s
 
 /** The refusal of a role without the money right: the sentence the server gave, amber, no sums; the action of the window stays off (the window decides that). */
 export function IssuedRefusal({ message, verbatim = false }: { message: string; /** The window prints the words of the server as they came (the pause window: the refusal is about THIS action, the screen does not replace it with the words of the card). */ verbatim?: boolean }) {
-  // the bare 403 «Нет доступа к оплатам» does not say who decides: it is replaced by the words of the card «Оплаты вам недоступны» (`MoneyAccessDenied`: what is closed and who opens it); a sentence of the server with a code of its own stays
-  const bare = !verbatim && /^нет доступа к оплатам\.?$/i.test(message.trim());
+  // the bare 403 (the code `MONEY_ACCESS_DENIED`; `refusalWords` hands it over as OUR constant, UZ-С4) does not say who decides: it is replaced by the words of the card «Оплаты вам недоступны» (`MoneyAccessDenied`: what is closed and who opens it); a sentence of the server with a code of its own stays
+  const bare = !verbatim && message === MONEY_BARE_TEXT;
   return <Notice variant="warning" compact testId="issued-refusal">{bare ? `${MONEY_DENIED_TITLE} ${MONEY_DENIED_HINT}` : message}</Notice>;
 }

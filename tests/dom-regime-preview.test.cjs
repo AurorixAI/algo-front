@@ -599,13 +599,13 @@ test("R8a / R8b (п.9, п.17): the calculation runs - a skeleton as tall as the 
   }
 });
 
-test("R8c (п.10): the saving is refused - the server's words under the heading and OUTSIDE the scroll (a rectangle test), «Расчёт ниже устарел» over the muted calculation that cannot be focused, the main button is «Пересчитать» and asks again", async () => {
+test("R8c (п.10): the saving is refused - the server's words under the heading and OUTSIDE the scroll (a rectangle test), no second line «Расчёт ниже устарел» (UZ-С4: the words of the server for this code always say it), the muted calculation cannot be focused, the main button is «Пересчитать» and asks again", async () => {
   for (const [width, height] of WIDTHS) {
-    const { page, calls } = await open(F.big(), { width, height, error: "Настройки оплат уже изменил другой пользователь", errorCode: "REGIME_PREVIEW_STALE" });
+    const { page, calls } = await open(F.big(), { width, height, error: "Расчёт устарел — пересчитайте.", errorCode: "REGIME_PREVIEW_STALE" });
     const err = page.locator('[data-testid="regime-save-error"]');
     assert.equal(await err.getAttribute("role"), "alert");
     assert.equal(await err.isVisible(), true, "visible without a press or a scroll");
-    assert.match(plain(await err.textContent()), /Не сохранено.*Настройки оплат уже изменил другой пользователь/);
+    assert.match(plain(await err.textContent()), /Не сохранено.*Расчёт устарел — пересчитайте\./);
     assert.equal(await err.evaluate((e) => Boolean(e.closest('[data-modal-part="notice"]')) && !e.closest('[data-modal-part="body"]')), true, "the refusal is in the notice row of the window, outside the scrolling body");
     const dialog = await box(page, '[role="dialog"]');
     const at = await box(page, '[data-testid="regime-save-error"]');
@@ -616,9 +616,8 @@ test("R8c (п.10): the saving is refused - the server's words under the heading 
     const after = await box(page, '[data-testid="regime-save-error"]');
     assert.ok(Math.abs(after.top - at.top) < 1 && after.bottom <= dialog.bottom, "the refusal stays in view whatever the body scrolls to");
     await page.locator('[data-modal-part="body"]').evaluate((el) => { el.scrollTop = 0; });
-    // «Расчёт ниже устарел» stands over the calculation; the muted part is not reachable
-    assert.equal(await text(page, '[data-testid="regime-stale-line"]'), "Расчёт ниже устарел");
-    assert.equal(await page.evaluate(() => document.querySelector('[data-testid="regime-stale-line"]').getBoundingClientRect().bottom <= document.querySelector('[data-testid="regime-outcome"]').getBoundingClientRect().top + 1), true);
+    // the notice says it (the words of the server for this code); no second line over the calculation; the muted part is not reachable
+    assert.equal(await page.locator('[data-testid="regime-stale-line"]').count(), 0, "the notice already says it: the line does not say it twice");
     assert.equal(await page.locator('[data-testid="regime-outcome"]').getAttribute("data-stale"), "true");
     assert.equal(await page.locator('[data-testid="regime-outcome"]').evaluate((e) => e.inert), true, "the muted calculation is inert");
     for (let i = 0; i < 10; i += 1) {

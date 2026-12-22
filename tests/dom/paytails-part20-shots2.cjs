@@ -26,7 +26,7 @@ const dry = (r) => /dry_run=true/.test(r.query);
 setWorld("2026-11-25");
 
 const returnServer = (answer) => F.baseServer((r) => {
-  if (r.method === "GET" && r.path === "/auth/org/groups/gt/pay-from-default") return { json: { today: "2026-11-26", first_lesson: "2026-11-26", default_pay_from: "2026-11-26", text: "Оплата с 26.11.2026 — сегодня у группы занятие" } };
+  if (r.method === "GET" && r.path === "/auth/org/groups/gt/pay-from-default") return { json: { today: "2026-11-26", first_lesson: "2026-11-26", default_pay_from: "2026-11-26", text: "Оплата с 26.11.2026 — сегодня у группы занятие", day_reason: "сегодня у группы занятие" } };
   if (r.method === "POST" && r.path === "/auth/org/groups/gt/students/st1") return { json: { ...answer, dry_run: dry(r), status: "added" } };
   return null;
 }, F.SHORT);

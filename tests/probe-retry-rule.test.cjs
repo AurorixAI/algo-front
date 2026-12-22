@@ -49,10 +49,15 @@ test("effectsWhyOff: «нажмите Повторить» only where the button
 
 test("reasonRefusalText: «Укажите причину ниже.» only for a line ABOVE the field and never twice", () => {
   const words = "У ученика уже есть оплаты: укажите причину изменения остатка (от 3 до 500 символов)";
-  assert.equal(PL.reasonRefusalText(words, true), words, "the words already ask for the reason");
-  assert.equal(PL.reasonRefusalText(words, false), words);
-  assert.equal(PL.reasonRefusalText("Причина нужна", true), "Причина нужна. Укажите причину ниже.");
-  assert.equal(PL.reasonRefusalText("Причина нужна", false), "Причина нужна", "a line under the field says the server's words only");
+  // UZ-С4: the server says in the answer whether its words ASK for the reason (`reasonAsked`); the words are not read
+  const asked = PL.logicaError({ status: 422, code: "REASON_REQUIRED", detail: { code: "REASON_REQUIRED", message: words, reasonAsked: true } }).reasonAsked;
+  const notAsked = PL.logicaError({ status: 422, code: "REASON_REQUIRED", detail: { code: "REASON_REQUIRED", message: "Причина нужна" } }).reasonAsked;
+  assert.equal([asked, notAsked].join(), "true,false");
+  assert.equal(PL.reasonRefusalText(words, true, asked), words, "the words already ask for the reason");
+  assert.equal(PL.reasonRefusalText(words, false, asked), words);
+  assert.equal(PL.reasonRefusalText("Причина нужна", true, notAsked), "Причина нужна. Укажите причину ниже.");
+  assert.equal(PL.reasonRefusalText("Причина нужна", false, notAsked), "Причина нужна", "a line under the field says the server's words only");
+  assert.equal(PL.reasonRefusalText("Qoldiq oʻzgarishi sababini koʻrsating", true, true), "Qoldiq oʻzgarishi sababini koʻrsating", "the same answer in Uzbek: the request is not made twice either");
 });
 
 function walk(dir, found = []) {

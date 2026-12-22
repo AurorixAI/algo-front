@@ -1,0 +1,7 @@
+{
+ "detail": {
+  "code": "NOBODY_CAME",
+  "message": "Hech kim kelmadi. Yakunlasangiz, dars oʻtkazilgan hisoblanadi: u oʻquvchilarga hisobga olinadi (paketli oʻquvchilarda paketdan 1 ta dars yechiladi) va oʻqituvchining oyligiga kiradi. Agar dars boʻlmagan boʻlsa, «Dars boʻlmadi» tugmasini bosing",
+  "question": "Yakunlasangiz, dars oʻtkazilgan hisoblanadi: u oʻquvchilarga hisobga olinadi (paketli oʻquvchilarda paketdan 1 ta dars yechiladi) va oʻqituvchining oyligiga kiradi. Agar dars boʻlmagan boʻlsa, «Dars boʻlmadi» tugmasini bosing"
+ }
+}

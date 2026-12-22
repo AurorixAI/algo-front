@@ -1,0 +1,424 @@
+{
+ "as_of": "2026-10-21",
+ "period": {
+  "kind": "month",
+  "from": "2026-10-01",
+  "to": "2026-10-31",
+  "label": "oktabr",
+  "days": 31,
+  "in_progress": true
+ },
+ "previous_period": {
+  "kind": "month",
+  "from": "2026-09-01",
+  "to": "2026-09-21",
+  "label": "1–21-sentabr",
+  "days": 21,
+  "in_progress": false
+ },
+ "previous_label": "sentabrning xuddi shu kunlari",
+ "previous_hint": "1–21-sentabr",
+ "current": {
+  "received": 3450000,
+  "payments_count": 7,
+  "refunded": 100000,
+  "refunded_from_received": 100000,
+  "transferred": 0,
+  "to_past_debt": 1000000,
+  "to_current": 1900000,
+  "to_forward": 0,
+  "to_advance": 450000,
+  "written_off": 100000,
+  "net_received": 3350000
+ },
+ "previous": {
+  "received": 1500000,
+  "payments_count": 4,
+  "refunded": 0,
+  "refunded_from_received": 0,
+  "transferred": 0,
+  "to_past_debt": 0,
+  "to_current": 1500000,
+  "to_forward": 0,
+  "to_advance": 0,
+  "written_off": 0,
+  "net_received": 1500000
+ },
+ "delta_amount": 1950000,
+ "delta_pct": 130,
+ "delta_direction": "up",
+ "delta_text": "1–21-sentabrga nisbatan 130%",
+ "summary_text": "Oktabrda (21-sanagacha) 3 450 000 soʻm tushdi — sentabrning xuddi shu kunlaridagidan 130% koʻp. Oy oʻqish haqining 76% yigʻildi.",
+ "refunded_total": 100000,
+ "refunded_from_earlier": 0,
+ "refunded_text": "Davr uchun jami qaytarilgan: 100 000 soʻm",
+ "by_method": [
+  {
+   "method": "click",
+   "label": "Click",
+   "amount": 1250000,
+   "count": 1
+  },
+  {
+   "method": "cash",
+   "label": "Naqd",
+   "amount": 950000,
+   "count": 4
+  },
+  {
+   "method": "bank_transfer",
+   "label": "Oʻtkazma",
+   "amount": 900000,
+   "count": 1
+  },
+  {
+   "method": "card",
+   "label": "Karta",
+   "amount": 350000,
+   "count": 1
+  }
+ ],
+ "strip": [
+  {
+   "kind": "old_debt",
+   "label": "eski qarzlarga",
+   "amount": 1000000
+  },
+  {
+   "kind": "current",
+   "label": "joriy davr uchun",
+   "amount": 1900000
+  },
+  {
+   "kind": "forward",
+   "label": "oldindan (kelgusi davrlar uchun)",
+   "amount": 0
+  },
+  {
+   "kind": "advance",
+   "label": "hali sarflanmagan (oldindan toʻlov)",
+   "amount": 450000
+  },
+  {
+   "kind": "refunded",
+   "label": "shu pullardan qaytarilgan",
+   "amount": 100000
+  },
+  {
+   "kind": "transferred",
+   "label": "pul boshqa guruhga oʻtdi",
+   "amount": 0
+  }
+ ],
+ "series": [
+  {
+   "bucket": "2026-10-01",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-02",
+   "received": 900000,
+   "count": 1
+  },
+  {
+   "bucket": "2026-10-03",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-04",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-05",
+   "received": 500000,
+   "count": 1
+  },
+  {
+   "bucket": "2026-10-06",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-07",
+   "received": 1250000,
+   "count": 1
+  },
+  {
+   "bucket": "2026-10-08",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-09",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-10",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-11",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-12",
+   "received": 200000,
+   "count": 1
+  },
+  {
+   "bucket": "2026-10-13",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-14",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-15",
+   "received": 350000,
+   "count": 1
+  },
+  {
+   "bucket": "2026-10-16",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-17",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-18",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-19",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-20",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-21",
+   "received": 250000,
+   "count": 2
+  },
+  {
+   "bucket": "2026-10-22",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-23",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-24",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-25",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-26",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-27",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-28",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-29",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-30",
+   "received": 0,
+   "count": 0
+  },
+  {
+   "bucket": "2026-10-31",
+   "received": 0,
+   "count": 0
+  }
+ ],
+ "series_by": "day",
+ "cash": null,
+ "collection": {
+  "month": "2026-10",
+  "month_label": "2026-yil oktabr",
+  "from": "2026-10-01",
+  "to": "2026-10-31",
+  "text": "Toʻlangan: 1 900 000 / 2 500 000 soʻm (76%)",
+  "total": {
+   "group_id": null,
+   "group_name": null,
+   "teacher_id": null,
+   "teacher_name": null,
+   "charged": 2500000,
+   "paid": 1900000,
+   "forgiven": 100000,
+   "debt": 500000,
+   "due": 0,
+   "students": 6,
+   "debtors": 3,
+   "due_students": 0,
+   "debt_text": "Qarz 500 000 soʻm",
+   "due_text": null,
+   "pct": 76
+  },
+  "groups": [
+   {
+    "group_id": "fb4aa18f-ecf9-4aaa-810a-2a3105a6e2a6",
+    "group_name": "Математика 9А",
+    "teacher_id": "7cb4de63-d7b9-48c1-82ad-298deb9315cb",
+    "teacher_name": "Пётр Иванов",
+    "charged": 1500000,
+    "paid": 1100000,
+    "forgiven": 100000,
+    "debt": 300000,
+    "due": 0,
+    "students": 3,
+    "debtors": 1,
+    "due_students": 0,
+    "debt_text": "Qarz 300 000 soʻm",
+    "due_text": null,
+    "pct": 73
+   },
+   {
+    "group_id": "c7ff134e-bb3c-4964-a642-e642393aa152",
+    "group_name": "Английский 7Б",
+    "teacher_id": "4643787c-e656-4347-a8d0-b2661c26f1fc",
+    "teacher_name": "Мария Ким",
+    "charged": 600000,
+    "paid": 450000,
+    "forgiven": 0,
+    "debt": 150000,
+    "due": 0,
+    "students": 2,
+    "debtors": 1,
+    "due_students": 0,
+    "debt_text": "Qarz 150 000 soʻm",
+    "due_text": null,
+    "pct": 75
+   },
+   {
+    "group_id": "2edd671d-8332-4b1e-a214-8a887edeaa12",
+    "group_name": "Физика 10В",
+    "teacher_id": "7cb4de63-d7b9-48c1-82ad-298deb9315cb",
+    "teacher_name": "Пётр Иванов",
+    "charged": 400000,
+    "paid": 350000,
+    "forgiven": 0,
+    "debt": 50000,
+    "due": 0,
+    "students": 1,
+    "debtors": 1,
+    "due_students": 0,
+    "debt_text": "Qarz 50 000 soʻm",
+    "due_text": null,
+    "pct": 87
+   }
+  ]
+ },
+ "position": {
+  "debt_total": 500000,
+  "due_total": 0,
+  "debtors": 3,
+  "due_students": 0,
+  "advance_total": 450000,
+  "memberships_with_debt": 3,
+  "memberships_with_advance": 2,
+  "debt_text": "Qarz 500 000 soʻm",
+  "due_text": null,
+  "students_with_advance": 2
+ },
+ "checks": [
+  {
+   "code": "received_eq_strip",
+   "left": 3450000,
+   "right": 3450000,
+   "diff": 0
+  },
+  {
+   "code": "refunded_eq_rows",
+   "left": 100000,
+   "right": 100000,
+   "diff": 0
+  },
+  {
+   "code": "received_eq_methods",
+   "left": 3450000,
+   "right": 3450000,
+   "diff": 0
+  },
+  {
+   "code": "received_eq_series",
+   "left": 3450000,
+   "right": 3450000,
+   "diff": 0
+  },
+  {
+   "code": "received_eq_journal",
+   "left": 3450000,
+   "right": 3450000,
+   "diff": 0
+  },
+  {
+   "code": "collection_total_eq_groups",
+   "left": 2500000,
+   "right": 2500000,
+   "diff": 0
+  },
+  {
+   "code": "strip_old_debt_eq_journal",
+   "left": 1000000,
+   "right": 1000000,
+   "diff": 0
+  },
+  {
+   "code": "strip_current_eq_journal",
+   "left": 1900000,
+   "right": 1900000,
+   "diff": 0
+  },
+  {
+   "code": "strip_advance_eq_journal",
+   "left": 450000,
+   "right": 450000,
+   "diff": 0
+  },
+  {
+   "code": "strip_refunded_eq_journal",
+   "left": 100000,
+   "right": 100000,
+   "diff": 0
+  }
+ ],
+ "ok": true
+}

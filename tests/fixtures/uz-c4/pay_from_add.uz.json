@@ -1,0 +1,17 @@
+{
+ "pay_from": "2026-11-06",
+ "explicit": false,
+ "default_pay_from": "2026-11-06",
+ "first_lesson": "2026-11-06",
+ "text": "Toʻlov boshlanishi: 06.11.2026 — guruhning eng yaqin darsidan",
+ "day_reason": "guruhning eng yaqin darsidan",
+ "upcoming": {
+  "from": "2026-11-06",
+  "amount": null,
+  "lessons_text": null,
+  "due_until": null,
+  "text": null,
+  "sub": null,
+  "terms_note": null
+ }
+}

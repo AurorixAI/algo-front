@@ -1,0 +1,355 @@
+{
+ "groupId": "f9e08652-d620-5301-8ec1-0c276982d9a9",
+ "month": null,
+ "lessons": [
+  {
+   "id": "lesson-l1",
+   "instanceKey": "2026-10-12_lesson-l1",
+   "date": "2026-10-12",
+   "topic": "Занятие",
+   "status": "completed",
+   "startTime": "10:00",
+   "endTime": "11:30",
+   "room": null,
+   "format": "offline",
+   "isRescheduled": false,
+   "originalStartTime": null,
+   "originalEndTime": null,
+   "originalRoom": null,
+   "rescheduleReason": null,
+   "purpose": null,
+   "purposeLabel": null,
+   "madeUpFor": null,
+   "madeUpBy": null,
+   "money": null,
+   "moneyLabel": null,
+   "canActSelf": true,
+   "monthClosed": false,
+   "windowDays": 7,
+   "waiting": false,
+   "reportedBy": null,
+   "reportedByRole": null,
+   "canWithdraw": null
+  },
+  {
+   "id": "lesson-l2",
+   "instanceKey": "2026-10-14_lesson-l2",
+   "date": "2026-10-14",
+   "topic": "Занятие",
+   "status": "completed",
+   "startTime": "16:00",
+   "endTime": "17:30",
+   "room": null,
+   "format": "offline",
+   "isRescheduled": false,
+   "originalStartTime": null,
+   "originalEndTime": null,
+   "originalRoom": null,
+   "rescheduleReason": null,
+   "purpose": null,
+   "purposeLabel": null,
+   "madeUpFor": null,
+   "madeUpBy": null,
+   "money": null,
+   "moneyLabel": null,
+   "canActSelf": true,
+   "monthClosed": false,
+   "windowDays": 7,
+   "waiting": false,
+   "reportedBy": null,
+   "reportedByRole": null,
+   "canWithdraw": null
+  },
+  {
+   "id": "lesson-l1",
+   "instanceKey": "2026-10-19_lesson-l1",
+   "date": "2026-10-19",
+   "topic": "Занятие",
+   "status": "completed",
+   "startTime": "10:00",
+   "endTime": "11:30",
+   "room": null,
+   "format": "offline",
+   "isRescheduled": false,
+   "originalStartTime": null,
+   "originalEndTime": null,
+   "originalRoom": null,
+   "rescheduleReason": null,
+   "purpose": null,
+   "purposeLabel": null,
+   "madeUpFor": null,
+   "madeUpBy": null,
+   "money": null,
+   "moneyLabel": null,
+   "canActSelf": true,
+   "monthClosed": false,
+   "windowDays": 7,
+   "waiting": false,
+   "reportedBy": null,
+   "reportedByRole": null,
+   "canWithdraw": null
+  },
+  {
+   "id": "lesson-l2",
+   "instanceKey": "2026-10-21_lesson-l2",
+   "date": "2026-10-21",
+   "startTime": "16:00",
+   "endTime": "17:30",
+   "topic": "Математика",
+   "room": null,
+   "format": "offline",
+   "status": "scheduled",
+   "isRescheduled": false,
+   "originalStartTime": null,
+   "originalEndTime": null,
+   "originalRoom": null,
+   "rescheduleReason": null,
+   "purpose": null,
+   "purposeLabel": null,
+   "madeUpFor": null,
+   "madeUpBy": null,
+   "money": null,
+   "moneyLabel": null,
+   "canActSelf": true,
+   "monthClosed": false,
+   "windowDays": 7,
+   "waiting": false,
+   "reportedBy": null,
+   "reportedByRole": null,
+   "canWithdraw": null
+  },
+  {
+   "id": "lesson-l1",
+   "instanceKey": "2026-10-26_lesson-l1",
+   "date": "2026-10-26",
+   "startTime": "10:00",
+   "endTime": "11:30",
+   "topic": "Математика",
+   "room": null,
+   "format": "offline",
+   "status": "scheduled",
+   "isRescheduled": false,
+   "originalStartTime": null,
+   "originalEndTime": null,
+   "originalRoom": null,
+   "rescheduleReason": null,
+   "purpose": null,
+   "purposeLabel": null,
+   "madeUpFor": null,
+   "madeUpBy": null,
+   "money": null,
+   "moneyLabel": null,
+   "canActSelf": true,
+   "monthClosed": false,
+   "windowDays": 7,
+   "waiting": false,
+   "reportedBy": null,
+   "reportedByRole": null,
+   "canWithdraw": null
+  },
+  {
+   "id": "lesson-l2",
+   "instanceKey": "2026-10-28_lesson-l2",
+   "date": "2026-10-28",
+   "topic": "Математика",
+   "status": "cancelled",
+   "startTime": "16:00",
+   "endTime": "17:30",
+   "room": null,
+   "format": "offline",
+   "isRescheduled": false,
+   "originalStartTime": null,
+   "originalEndTime": null,
+   "originalRoom": null,
+   "rescheduleReason": null,
+   "purpose": null,
+   "purposeLabel": null,
+   "madeUpFor": null,
+   "madeUpBy": null,
+   "money": null,
+   "moneyLabel": null,
+   "canActSelf": true,
+   "monthClosed": false,
+   "windowDays": 7,
+   "waiting": false,
+   "reportedBy": null,
+   "reportedByRole": null,
+   "canWithdraw": null,
+   "substitutionOutcome": {
+    "kind": "rescheduled",
+    "movedTo": {
+     "date": "2026-10-29",
+     "startTime": "16:00",
+     "endTime": "17:30"
+    }
+   }
+  },
+  {
+   "id": "one-off-3905cda2ff77430b",
+   "instanceKey": "2026-10-29_one-off-3905cda2ff77430b",
+   "date": "2026-10-29",
+   "startTime": "16:00",
+   "endTime": "17:30",
+   "topic": "Математика",
+   "room": null,
+   "format": "offline",
+   "status": "scheduled",
+   "isRescheduled": false,
+   "originalStartTime": null,
+   "originalEndTime": null,
+   "originalRoom": null,
+   "rescheduleReason": null,
+   "movedFrom": {
+    "lessonId": "lesson-l2",
+    "date": "2026-10-28",
+    "startTime": "16:00",
+    "endTime": "17:30"
+   },
+   "createdBy": {
+    "id": "b410620d-d05a-59f9-8616-48f0c0e9e97f",
+    "name": "Каримова Н.",
+    "role": "admin"
+   },
+   "purpose": "moved",
+   "purposeLabel": null,
+   "madeUpFor": null,
+   "madeUpBy": null,
+   "money": null,
+   "moneyLabel": null,
+   "canActSelf": true,
+   "monthClosed": false,
+   "windowDays": 7,
+   "waiting": false,
+   "reportedBy": null,
+   "reportedByRole": null,
+   "canWithdraw": null
+  }
+ ],
+ "records": {
+  "2026-10-12_lesson-l1": {
+   "4ae371d4-f3a0-5e85-bbd1-b5b90dd46c4c": "present",
+   "7dfff5c3-ed27-52bf-9b05-a4339dc9a1af": "present",
+   "a4abbcc9-3f4b-5799-95ef-9a5216b83af8": "present"
+  },
+  "2026-10-14_lesson-l2": {
+   "4ae371d4-f3a0-5e85-bbd1-b5b90dd46c4c": "present",
+   "7dfff5c3-ed27-52bf-9b05-a4339dc9a1af": "present",
+   "a4abbcc9-3f4b-5799-95ef-9a5216b83af8": "present"
+  },
+  "2026-10-19_lesson-l1": {
+   "4ae371d4-f3a0-5e85-bbd1-b5b90dd46c4c": "present",
+   "7dfff5c3-ed27-52bf-9b05-a4339dc9a1af": "present",
+   "a4abbcc9-3f4b-5799-95ef-9a5216b83af8": "present"
+  },
+  "2026-10-28_lesson-l2": {}
+ },
+ "statuses": {
+  "2026-10-12_lesson-l1": "completed",
+  "2026-10-14_lesson-l2": "completed",
+  "2026-10-19_lesson-l1": "completed",
+  "2026-10-28_lesson-l2": "cancelled"
+ },
+ "cancellationReasons": {
+  "2026-10-28_lesson-l2": "Перенесён на 29.10, 16:00–17:30: Перенос по просьбе центра"
+ },
+ "movedReasons": {
+  "2026-10-28_lesson-l2": "Перенос по просьбе центра"
+ },
+ "cancellationKinds": {},
+ "cancellationDayOffs": {},
+ "rosterStudentIds": {
+  "2026-10-12_lesson-l1": [
+   "4ae371d4-f3a0-5e85-bbd1-b5b90dd46c4c",
+   "7dfff5c3-ed27-52bf-9b05-a4339dc9a1af",
+   "a4abbcc9-3f4b-5799-95ef-9a5216b83af8"
+  ],
+  "2026-10-14_lesson-l2": [
+   "4ae371d4-f3a0-5e85-bbd1-b5b90dd46c4c",
+   "7dfff5c3-ed27-52bf-9b05-a4339dc9a1af",
+   "a4abbcc9-3f4b-5799-95ef-9a5216b83af8"
+  ],
+  "2026-10-19_lesson-l1": [
+   "4ae371d4-f3a0-5e85-bbd1-b5b90dd46c4c",
+   "7dfff5c3-ed27-52bf-9b05-a4339dc9a1af",
+   "a4abbcc9-3f4b-5799-95ef-9a5216b83af8"
+  ],
+  "2026-10-28_lesson-l2": [
+   "4ae371d4-f3a0-5e85-bbd1-b5b90dd46c4c",
+   "7dfff5c3-ed27-52bf-9b05-a4339dc9a1af",
+   "a4abbcc9-3f4b-5799-95ef-9a5216b83af8"
+  ]
+ },
+ "historicalStudents": [],
+ "membershipEvents": [],
+ "diagnosticReportNotices": [],
+ "excuses": {},
+ "corrections": {},
+ "backdated": {},
+ "rosterLateStudents": {},
+ "versions": {
+  "2026-10-12_lesson-l1": 1,
+  "2026-10-14_lesson-l2": 1,
+  "2026-10-19_lesson-l1": 1,
+  "2026-10-28_lesson-l2": 1
+ },
+ "lessonTeachers": {
+  "2026-10-12_lesson-l1": {
+   "teacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "teacherName": "Иванов И.",
+   "isSubstitution": false,
+   "defaultTeacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "defaultTeacherName": "Иванов И."
+  },
+  "2026-10-14_lesson-l2": {
+   "teacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "teacherName": "Иванов И.",
+   "isSubstitution": false,
+   "defaultTeacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "defaultTeacherName": "Иванов И."
+  },
+  "2026-10-19_lesson-l1": {
+   "teacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "teacherName": "Иванов И.",
+   "isSubstitution": false,
+   "defaultTeacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "defaultTeacherName": "Иванов И."
+  },
+  "2026-10-21_lesson-l2": {
+   "teacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "teacherName": "Иванов И.",
+   "isSubstitution": false,
+   "defaultTeacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "defaultTeacherName": "Иванов И."
+  },
+  "2026-10-26_lesson-l1": {
+   "teacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "teacherName": "Иванов И.",
+   "isSubstitution": false,
+   "defaultTeacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "defaultTeacherName": "Иванов И."
+  },
+  "2026-10-28_lesson-l2": {
+   "teacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "teacherName": "Иванов И.",
+   "isSubstitution": false,
+   "defaultTeacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "defaultTeacherName": "Иванов И."
+  },
+  "2026-10-29_one-off-3905cda2ff77430b": {
+   "teacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "teacherName": "Иванов И.",
+   "isSubstitution": false,
+   "defaultTeacherId": "d47a03fa-329b-594d-93a1-e76f7321b632",
+   "defaultTeacherName": "Иванов И."
+  }
+ },
+ "substitutionRequests": {
+  "2026-10-28_lesson-l2": {
+   "id": "747cdd8a-fd36-4623-91b8-4a196f452136",
+   "status": "rescheduled",
+   "reasonCode": "other",
+   "teacherName": "Иванов И."
+  }
+ },
+ "lessonRoster": null
+}

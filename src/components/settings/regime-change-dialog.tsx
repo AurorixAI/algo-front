@@ -6,7 +6,7 @@ import { orgApi } from "@/lib/api";
 import { EFFECTS_FAILED_TEXT, EFFECTS_LOADING_TEXT, EFFECTS_RETRY_LABEL } from "@/lib/money-effects";
 import { probeFailureOf, type ProbeFailure } from "@/lib/probe-failure";
 import { accountingStartImpactLines } from "@/lib/payments";
-import { REGIME_CANCEL_COPY, REGIME_HINT_LINE, REGIME_NEUTRAL_TITLE, REGIME_STALE_CODE, REGIME_WINDOW, STALE_LINE, normalizeRegimeImpact, regimeChangeKind, type RegimeImpact } from "@/lib/regime-preview";
+import { REGIME_CANCEL_COPY, REGIME_HINT_LINE, REGIME_NEUTRAL_TITLE, REGIME_STALE_CODE, REGIME_WINDOW, normalizeRegimeImpact, regimeChangeKind, type RegimeImpact } from "@/lib/regime-preview";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { CONFIRM_FOOTER_CLASS, ConfirmFooter } from "@/components/money/dialog-footer";
 import { RegimeOutcome } from "@/components/money/regime-outcome";
@@ -154,7 +154,6 @@ export function RegimeChangeDialog({ open, changes, body, newIsPackage = false, 
           </div>
         ) : (
           <>
-            {refused && !(error ?? "").includes("устарел") && <p className="text-sm font-medium text-slate-700" data-testid="regime-stale-line">{STALE_LINE}</p>}
             <RegimeOutcome impact={loaded.impact} stale={refused} newIsPackage={newIsPackage} />
             {loaded.start.length > 0 && (
               <ul className="space-y-0.5 border-t border-slate-200 pt-2 text-sm text-slate-700" data-testid="regime-start-impact">

@@ -29,7 +29,7 @@ test("paytails-contract.ts:44 isForgiven: `kind` decides; without it the label �
 
 const record = (extra) => ({ origin: "system", trigger: null, comment: "Заменяющий Петров Б. больше не ведёт уроки.", ...extra });
 
-test("substitution-outcome.ts:169 systemReasonOf: `outcomeCode` decides; without it the start of the comment as before", () => {
+test("substitution-outcome.ts systemReasonOf: `outcomeCode` decides, and only it (UZ-С4: no reading of the comment)", () => {
   assert.equal(O.systemReasonOf(record({ outcomeCode: "substitute_left" })).label, O.SYSTEM_REASON_LEFT);
   assert.equal(O.systemReasonOf(record({ outcomeCode: "day_off_voided" })).label, O.SYSTEM_REASON_DAY_OFF);
   assert.equal(O.systemReasonOf(record({ outcomeCode: "other" })).label, O.SYSTEM_REASON_OTHER);
@@ -38,9 +38,9 @@ test("substitution-outcome.ts:169 systemReasonOf: `outcomeCode` decides; without
   assert.equal(O.systemReasonOf(record({ outcomeCode: "day_off_voided", comment: "Dam olish kuni bekor qilindi." })).label, O.SYSTEM_REASON_DAY_OFF);
   // the code wins over a text that says another thing
   assert.equal(O.systemReasonOf(record({ outcomeCode: "other" })).label, O.SYSTEM_REASON_OTHER);
-  // old server / null: the start of the sentence
-  assert.equal(O.systemReasonOf(record({})).label, O.SYSTEM_REASON_LEFT);
-  assert.equal(O.systemReasonOf(record({ outcomeCode: null, comment: "Выходной «Праздник» отменён." })).label, O.SYSTEM_REASON_DAY_OFF);
+  // no code (no event is known): the plain words, whatever the sentence says and in whatever language
+  assert.equal(O.systemReasonOf(record({})).label, O.SYSTEM_REASON_OTHER);
+  assert.equal(O.systemReasonOf(record({ outcomeCode: null, comment: "Выходной «Праздник» отменён." })).label, O.SYSTEM_REASON_OTHER);
   assert.equal(O.systemReasonOf(record({ outcomeCode: null, comment: "Almashtiruvchi endi dars bermaydi." })).label, O.SYSTEM_REASON_OTHER);
   // a request of a teacher and a record with a trigger stay null
   assert.equal(O.systemReasonOf({ origin: "teacher", trigger: null, comment: "x", outcomeCode: "substitute_left" }), null);

@@ -275,25 +275,29 @@ test("nobody came: 409 NOBODY_CAME is its own kind of refusal; the question says
   const failure = OPS.lessonFailure({ status: 409, code: "NOBODY_CAME", message: "Никто не пришёл. Если завершить, урок будет считаться проведённым и оплачен преподавателю. Если урока не было, нажмите «Урока не было»" }, "finish", "x");
   assert.equal(failure.kind, "nobody_came");
   assert.match(failure.text, /оплачен преподавателю|войдёт в зарплату/);
+  assert.equal(failure.question, null, "an answer without the field `question`: nothing is cut out of the words");
+  // UZ-С4: the server sends the QUESTION apart (the message without its title); the screen shows it and never cuts the message by its Russian beginning
+  const asked = OPS.lessonFailure({ status: 409, code: "NOBODY_CAME", message: "Никто не пришёл. Слова сервера.", detail: { code: "NOBODY_CAME", message: "Никто не пришёл. Слова сервера.", question: "Слова сервера." } }, "finish", "x");
+  assert.equal(asked.question, "Слова сервера.");
   assert.equal(OPS.isNobodyCame, undefined, "dead code is gone: the kind of the failure is `nobody_came`");
   // UX pack №21: the title says «Никто не пришёл?», the text does not repeat it: the sentence of the SERVER about the money (when it came) + the other road
-  assert.equal(OPS.nobodyCameQuestion("Никто не пришёл. Если завершить, урок будет считаться проведённым и войдёт в зарплату преподавателя").message, "Если завершить, урок будет считаться проведённым и войдёт в зарплату преподавателя.\n\n" + OPS.NOBODY_CAME_OTHER_ROAD);
-  assert.equal(OPS.nobodyCameQuestion("Никто не пришёл. Слова сервера.").message, "Слова сервера.\n\n" + OPS.NOBODY_CAME_OTHER_ROAD);
+  assert.equal(OPS.nobodyCameQuestion("Если завершить, урок будет считаться проведённым и войдёт в зарплату преподавателя. Если урока не было, нажмите «Урока не было»").message, "Если завершить, урок будет считаться проведённым и войдёт в зарплату преподавателя. Если урока не было, нажмите «Урока не было».");
+  assert.equal(OPS.nobodyCameQuestion("Слова сервера.").message, "Слова сервера.", "the question of the server names the other road itself: it is not added to it (the words are not read)");
   assert.equal(OPS.nobodyCameQuestion("  ").message, OPS.NOBODY_CAME_FALLBACK_QUESTION + "\n\n" + OPS.NOBODY_CAME_OTHER_ROAD);
   assert.equal(OPS.nobodyCameQuestion().message, OPS.NOBODY_CAME_FALLBACK_QUESTION + "\n\n" + OPS.NOBODY_CAME_OTHER_ROAD);
-  assert.equal(OPS.nobodyCameQuestion("Никто не пришёл. Урок войдёт в зарплату. Если урока не было, нажмите «Урока не было»").message, "Урок войдёт в зарплату. Если урока не было, нажмите «Урока не было».", "the server already names the other road - it is not said twice");
+  assert.equal(OPS.nobodyCameQuestion("Урок войдёт в зарплату. Если урока не было, нажмите «Урока не было»").message, "Урок войдёт в зарплату. Если урока не было, нажмите «Урока не было».", "the server already names the other road - it is not said twice");
   const q = OPS.nobodyCameQuestion();
   assert.equal(q.title, "Никто не пришёл?");
   assert.doesNotMatch(q.message, /^Никто не пришёл/, "the text does not repeat the title");
   assert.equal(q.confirmLabel, "Завершить урок");
   assert.equal(q.cancelLabel, "Отмена");
   const journal = read("src/components/groups/group-attendance-journal.tsx");
-  assert.match(journal, /if \(failure\.kind === "nobody_came"\) \{ nobodyCame = failure\.text; return false; \}/);
+  assert.match(journal, /if \(failure\.kind === "nobody_came"\) \{ nobodyCame = failure\.question \?\? ""; return false; \}/);
   // R3 #8: the FIRST request already says `confirmNobodyCame: false`; only the second one, after the yes, says true
   assert.match(journal, /status: "completed",[\s\S]{0,400}?\n\s*confirmNobodyCame,/);
   assert.match(journal, /if \(nobodyCame !== null\) \{\s*if \(!\(await askConfirm\(nobodyCameQuestion\(nobodyCame, \{[^}]*\}\)\)\)\) return "stopped";\s*return finishLesson\(lesson, acknowledgeLiveExam, true\);/);
   const panel = read("src/lib/use-teacher-lesson-panel.ts");
-  assert.match(panel, /if \(failure\.kind === "nobody_came"\) askNobody = failure\.text;/);
+  assert.match(panel, /if \(failure\.kind === "nobody_came"\) askNobody = failure\.question \?\? "";/);
   assert.match(panel, /if \(askNobody !== null && \(await askConfirm\(nobodyCameQuestion\(askNobody, \{[^}]*\}\)\)\)\) await handleFinishLesson\(acknowledgeLiveExam, marks, true\);/);
   assert.match(panel, /\n\s*confirmNobodyCame,\s*\/\/ R3 #8/, "the first request carries the flag too (false)");
   assert.equal((panel.match(/handleFinishLesson\(acknowledgeLiveExam, marks, true\)/g) || []).length, 1, "true goes only with the second try");

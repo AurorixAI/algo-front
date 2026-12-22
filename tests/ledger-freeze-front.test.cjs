@@ -28,7 +28,8 @@ const ADMIN_NO_RIGHT = { role: "admin", org_role: "admin", payments_access: fals
 const isDry = (request) => /dry_run/.test(request.query);
 const noise = (errors) => errors.filter((text) => !/404|403|409|422|500|503|Failed to load resource/.test(text));
 const REASON = "Возврат 21.11 больше, чем положено после изменения";
-const FORBIDDEN = { status: 403, json: { detail: "Нет доступа к оплатам" } };
+// the REAL answer of the server (UZ-С4: the bare 403 of a role without the money right carries its code)
+const FORBIDDEN = { status: 403, json: { detail: { code: "MONEY_ACCESS_DENIED", message: "Нет доступа к оплатам" } } };
 /** The bare 403 is worded by the existing card of the screen (`MoneyAccessDenied`: what is closed and who opens it). */
 const NO_RIGHT_WORDS = "Раздел «Оплаты» вам недоступен. Доступ включает владелец центра.";
 
@@ -93,11 +94,15 @@ test("Б1 (pure): the codes of the check are the conflict with a fresh block (bo
   }
   assert.equal(I.conflictBlockOf({ status: 409, code: "ISSUED_DEBTS_CHANGED", message: "m", detail: { code: "ISSUED_DEBTS_CHANGED" } }), null, "no block - nothing to show");
   assert.equal(I.conflictBlockOf({ status: 409, code: "BALANCE_CHANGED", message: "m", detail: { issued: block } }), null, "another 409 is not ours");
-  assert.equal(I.isIssuedNeedsRight({ status: 403, message: "Нет доступа к оплатам" }), true);
+  assert.equal(I.isIssuedNeedsRight({ status: 403, message: "Нет доступа к оплатам" }), true, "a 403 with no code: as before (the other money refusals of the route)");
+  assert.equal(I.isIssuedNeedsRight({ status: 403, code: "MONEY_ACCESS_DENIED", message: "Нет доступа к оплатам" }), true);
   assert.equal(I.isIssuedNeedsRight({ status: 409, code: "ISSUED_NEEDS_MONEY_RIGHT" }), true);
   assert.equal(I.isIssuedNeedsRight({ status: 409, code: "RECALC_ISSUED_NEEDS_MONEY_RIGHT" }), true);
   assert.equal(I.isIssuedNeedsRight({ status: 500 }), false);
   assert.equal(I.refusalWords({ status: 403, message: "Нет доступа к оплатам", detail: "Нет доступа к оплатам" }), "Нет доступа к оплатам");
+  // UZ-С4: the bare refusal is known by its CODE; in any language it is OUR words (the same text), so the card replaces it
+  for (const message of ["Нет доступа к оплатам", "Toʻlovlarga kirish huquqi yoʻq"]) assert.equal(I.refusalWords({ status: 403, code: "MONEY_ACCESS_DENIED", message, detail: { code: "MONEY_ACCESS_DENIED", message } }), I.MONEY_BARE_TEXT);
+  assert.equal(I.refusalWords({ status: 403, code: "ISSUED_NEEDS_MONEY_RIGHT", message: "Слова сервера", detail: { message: "Слова сервера" } }), "Слова сервера", "a refusal with a code of its own stays in the server's words");
   assert.equal(I.labelWithDebt("Сохранить", I.issuedOf(block)), "Сохранить и подтвердить долг");
   assert.equal(I.labelWithDebt("Сохранить", null), "Сохранить");
   assert.deepEqual(I.confirmDebtsBody(I.issuedOf(block)), { confirmDebts: [{ membershipId: "m1", debt: 40000 }] });

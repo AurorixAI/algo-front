@@ -33,7 +33,7 @@ const variants = {
   savedNoPay: () => Object.assign(variants.saved(), { paid: null, balance: null, payouts: [] }),
   /** The month ended and was not saved: the server's `note` starts with the state's words (spec С4). */
   endedUnsaved: () => Object.assign(example(), {
-    state: "ended_unsaved", text: "Зарплата за месяц ещё не сохранена",
+    state: "ended_unsaved", text: "Зарплата за месяц ещё не сохранена", summary_line: "Зарплата за месяц ещё не сохранена",
     note: "Зарплата за месяц ещё не сохранена. Сумма может измениться: 1 урок без отметки, 1 отменённый урок ждёт подтверждения центра, 1 пропуск ждёт решения.",
   }),
   /** The month goes on, ONE group (a single individual group, one lesson today): open at once, no block «Не вошли». */
@@ -67,9 +67,9 @@ const variants = {
   /** A month with no lessons at all. */
   noLessons: () => Object.assign(example(), { total: 0, lessons_held: 0, lessons_in_pay: 0, not_counted_count: 0, note: null, groups: [], not_counted: [], payouts: [] }),
   /** The owner has not set a rate: no sum, the server's words. */
-  noRate: () => Object.assign(example(), { total: null, no_total_reason: "no_rate", lessons_in_pay: null, not_counted_count: 0, note: null, groups: [], not_counted: null, payouts: [], text: "Сумма появится, когда владелец задаст ставку", preliminary: true }),
+  noRate: () => Object.assign(example(), { total: null, no_total_reason: "no_rate", lessons_in_pay: null, not_counted_count: 0, note: null, groups: [], not_counted: null, payouts: [], text: "Сумма появится, когда владелец задаст ставку", summary_line: "Сумма появится, когда владелец задаст ставку", preliminary: true }),
   /** The centre did not account yet. */
-  beforeAccounting: () => Object.assign(example(), { month: "2026-09", title: "Сентябрь 2026", state: "before_accounting", preliminary: false, text: "Учёт в центре ещё не вёлся", total: null, lessons_held: 0, lessons_in_pay: null, not_counted_count: 0, note: null, groups: [], not_counted: null, payouts: [] }),
+  beforeAccounting: () => Object.assign(example(), { month: "2026-09", title: "Сентябрь 2026", state: "before_accounting", preliminary: false, text: "Учёт в центре ещё не вёлся", summary_line: "Учёт в центре ещё не вёлся", total: null, lessons_held: 0, lessons_in_pay: null, not_counted_count: 0, note: null, groups: [], not_counted: null, payouts: [] }),
   /** An old month: the block «Не вошли» is not built (`not_counted: null`). */
   notCountedNull: () => Object.assign(example(), { not_counted: null, not_counted_count: 0 }),
   /** The window of the mark is closed (mock P2: 12 days have passed): no link, the server says who marks.  In the REAL answer the window is open (`can_mark: true`, `next_text: null`) - that is the mock P2о. */
@@ -77,7 +77,7 @@ const variants = {
   /** The server knows a reason the screen does not: the code is not shown, the screen does not break. */
   unknownExtra: () => { const profile = example(); lessonOf(profile, 0, "2026-11-06").extra.push({ kind: "a_future_reason", count: 2 }); return profile; },
   /** The month ended and was not saved, the sum is not counted: the server's words, no numbers (the reason `not_saved`). */
-  notSaved: () => Object.assign(example(), { state: "ended_unsaved", total: null, no_total_reason: "not_saved", lessons_in_pay: null, not_counted_count: 0, note: null, groups: [], not_counted: null, payouts: [], text: "Зарплата за месяц ещё не сохранена" }),
+  notSaved: () => Object.assign(example(), { state: "ended_unsaved", total: null, no_total_reason: "not_saved", lessons_in_pay: null, not_counted_count: 0, note: null, groups: [], not_counted: null, payouts: [], text: "Зарплата за месяц ещё не сохранена", summary_line: "Зарплата за месяц ещё не сохранена" }),
   /**
    * `kind` / `kind_label` in `not_counted[]` (the server's С-1): two rows of «Не вошли» of an individual group - one says its kind («Азизов» -> «Индивидуально: Азизов»), one has the kind inside its own name
    * («Математика 7 · индивидуально» is told as it is).  The rows of the real example have no such fields (the answer before С-1): their names are as they are.
@@ -95,7 +95,7 @@ const variants = {
 
 const monthLine = (extra) => ({
   month: "2026-11", month_label: "Ноябрь 2026", pay_basis: "held", pay_basis_words: "за все проведённые уроки", state: "ended_unsaved", preliminary: true, lessons_held: 11, lessons_in_pay: 11,
-  total: 1175000, no_total_reason: null, paid: 0, balance: null, carry_in: 0, text: "Зарплата за месяц ещё не сохранена", updated_at: null, ...extra,
+  total: 1175000, no_total_reason: null, paid: 0, balance: null, carry_in: 0, text: "Зарплата за месяц ещё не сохранена", summary_line: "Зарплата за месяц ещё не сохранена", updated_at: null, ...extra,
 });
 
 /** The list of mock P1: December goes on (25 000, one lesson), November ended unsaved, October is saved and paid. */
