@@ -184,10 +184,9 @@ export function weeklyResolver(groupId: string, lessonId: string): (date: string
   };
 }
 
-/** The server's refusal of a revision that changes nothing (`revise_recurring_lesson`): 400 `NO_CHANGES` (an older server: the same sentence without a code). */
-const NO_DIFFERENCE = /хотя бы одно изменение/;
+/** The server's refusal of a revision that changes nothing (`revise_recurring_lesson`): 400 `NO_CHANGES`; the screen reads the CODE only, never the words (UZ-С5, LESSONS 352). */
 export function isNoChanges(failure: unknown): boolean {
-  return opsErrorCode(failure) === "NO_CHANGES" || (failure instanceof Error && NO_DIFFERENCE.test(failure.message));
+  return opsErrorCode(failure) === "NO_CHANGES";
 }
 
 // ── W1 F6 (S8): a revision already scheduled LATER takes the same change ────────────────────────────────────────────────────────
