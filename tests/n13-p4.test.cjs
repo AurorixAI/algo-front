@@ -445,6 +445,7 @@ test("UX pack №11: the window of ONE excuse draws the block «Что изме�
   const dialog = read("src/components/attendance/excuse-decision-dialog.tsx");
   assert.match(dialog, /serverBlock=\{Boolean\(single\)\}/);
   assert.match(dialog, /primary=\{gate\.label\(decisionLabel\)\}/);          // LEDGER-FREEZE Б1: «… и подтвердить долг» when the dry run says there is a debt
-  assert.match(dialog, /const decisionLabel = count > 1 \? `\$\{verb\} \$\{count\} \$\{excusesWord\(count\)\}` : `\$\{verb\} пропуск`;/);
+  // the label is the whole phrase of `excuseDecisionLabel` (no verb is put into a template): the table decision × 1/3/21 and the debt is in uz-p1d-restore.test.cjs
+  assert.match(dialog, /const decisionLabel = excuseDecisionLabel\(decision, count\);/);
   assert.doesNotMatch(dialog, /<div className="pb-2" \/>/, "no empty block");
 });

@@ -5,7 +5,7 @@ import { REVIEW_NOTE_MAX } from "@/lib/attendance-excuses";
 import {
   canSubmitExcuseDecision,
   excuseDecisionCopy,
-  excusesWord,
+  excuseDecisionLabel,
   excuseNoteToSend,
   type ExcuseDecision,
   type ExcuseDecisionSubject,
@@ -79,8 +79,7 @@ export function ExcuseDecisionDialog({
   const moneyReady = !single || (effectsAllowConfirm(preview) && !gate.unreadable);
   const canSubmit = canSubmitExcuseDecision(noteMode, note, busy) && moneyReady;
   const count = target?.items.length ?? 1;
-  const verb = decision === "confirmed" ? "Подтвердить" : "Отклонить";
-  const decisionLabel = count > 1 ? `${verb} ${count} ${excusesWord(count)}` : `${verb} пропуск`;
+  const decisionLabel = excuseDecisionLabel(decision, count);
 
   const submit = async () => {
     if (!target || sending.current || !canSubmit) return;

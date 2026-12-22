@@ -34,7 +34,7 @@ import { BulkOutcomePanel, type BulkOutcomeRow } from "./bulk-outcome-panel";
 import { EnrolTerms } from "./enrol-terms";
 import { BarDetails, BarMoreButton } from "./enrol-bar-details";
 import { EnrolExceptions, EnrolNoteRows, EnrolRefusedAllRow, EnrolRefusedRow, ExceptionRow, type EnrolNote } from "./enrol-exceptions";
-import { bulkSources, inGroupsLabel, MANY_GROUPS_TRANSFER_HINT } from "@/lib/transfer-source";
+import { bulkSources, inGroupsLabel, MANY_GROUPS_TRANSFER_HINT, studentGroupTag } from "@/lib/transfer-source";
 import { bulkHeadline, bulkOutcomeOf, probeRefusalsOf, sameRefusalForAll } from "@/lib/bulk-outcome";
 import { enrolBarOf, enrolButtonLabel, forecastBarWords, type EnrolBarRow } from "@/lib/enrol-bar";
 import { bulkMoneyLines, forecastBarOf, upcomingEntriesOf, upcomingMessageOf, upcomingTotalOf } from "@/lib/paytails-contract";
@@ -713,7 +713,7 @@ export function AddStudentDrawer({
               {restRows.map((s, index) => {
                 const current = studentGroupId(s);
                 const elsewhere = current && current !== groupId;
-                const status = inGroupsLabel(s.groups_count) || (elsewhere ? `в «${groupNames[current as string] || "другой группе"}»` : "без группы");
+                const status = inGroupsLabel(s.groups_count) || studentGroupTag(Boolean(elsewhere), groupNames[current as string]);
                 const detail = namesakeDetail(s, everyone);
                 return (
                   <li key={s.id} className={`border-t border-slate-100 first:border-t-0 ${!listOpen && index >= LIST_PREVIEW ? "max-sm:hidden" : ""}`}>

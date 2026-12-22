@@ -10,11 +10,12 @@ const { loadDictionary } = require("../../i18n/dict.cjs");
 const root = path.join(__dirname, "..", "..");
 const dictionary = loadDictionary();
 let lang = "ru";
+let lookup = dictionary.lookup;
 
 require.extensions[".ts"] = require.extensions[".tsx"] = (mod, filename) => {
   let code = fs.readFileSync(filename, "utf8");
   const rel = path.relative(root, filename).split(path.sep).join("/");
-  if (lang === "uz" && rel.startsWith("src/")) code = transform(rel, code, dictionary.lookup, true).code;
+  if (lang === "uz" && rel.startsWith("src/")) code = transform(rel, code, lookup, true).code;
   const out = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
   mod._compile(out, filename);
 };
@@ -23,8 +24,10 @@ Module._resolveFilename = function (request, ...rest) {
   return resolveFilename.call(this, request.startsWith("@/") ? path.join(root, "src", request.slice(2)) : request, ...rest);
 };
 
-function load(next) {
+/** `extra`: pairs { "русский текст": "o'zbekcha" } a test puts over the real dictionary (a phrase the dictionary does not have yet). */
+function load(next, extra = null) {
   lang = next;
+  lookup = extra ? (ru, file, where) => (Object.prototype.hasOwnProperty.call(extra, ru) ? { uz: extra[ru], keep: false } : dictionary.lookup(ru, file, where)) : dictionary.lookup;
   process.env.NEXT_PUBLIC_ALGO_LANG = next;
   for (const key of Object.keys(require.cache)) if (key.startsWith(path.join(root, "src") + path.sep)) delete require.cache[key];
   return (file) => require(path.join(root, "src", file));
