@@ -24,7 +24,7 @@ import { useToast } from "@/components/ui/toast";
 import { copyText } from "@/lib/use-copy";
 import { COPY_FAILED_TEXT } from "@/lib/exam-link";
 import { useCentreLanguage } from "@/lib/centre-language";
-import { diagnosticLink as diagnosticLinkOf } from "@/lib/student-diagnostic";
+import { diagnosticLink as diagnosticLinkOf, diagnosticLinkDisplay } from "@/lib/student-diagnostic";
 import { formatUzPhone, isValidUzPhone } from "@/lib/phone";
 import { RadioCard } from "@/components/ui/radio-card";
 import { Notice } from "@/components/ui/notice";
@@ -297,8 +297,8 @@ export default function NewStudentPage() {
                         Ссылка для прохождения
                       </p>
                       <div className="flex flex-col sm:flex-row gap-2.5">
-                        <div className="flex-1 px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-mono text-slate-700 truncate select-all shadow-card flex items-center">
-                          {diagnosticLink}
+                        <div className="flex-1 px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-mono text-slate-700 truncate select-all shadow-card">
+                          {diagnosticCode ? diagnosticLinkDisplay(window.location.host, diagnosticCode) : ""}
                         </div>
                         <Button
                           variant="secondary"

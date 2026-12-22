@@ -78,3 +78,13 @@ test("the language of the centre: from the sign-in, renewed by /auth/me; the set
   assert.match(page, /setOrgLanguage\(knownLang\(org\.default_language\)\)/);
   assert.match(page, /UZ_ENABLED && orgLanguage \? \{ \.\.\.orgForm, default_language: orgLanguage \} : orgForm/);
 });
+
+test("a diagnostic link is SHOWN short (the code is readable on a phone, no parameter) and copied in full", () => {
+  const d = lib("student-diagnostic.ts");
+  assert.equal(d.diagnosticLinkDisplay("app.algolab.me", "K7M2QX"), "app.algolab.me/d/K7M2QX");
+  assert.equal(d.diagnosticLink("https://app.algolab.me", "K7M2QX", "uz"), "https://app.algolab.me/d/K7M2QX?lang_default=uz");
+  const page = read("src/app/admin/students/new/page.tsx");
+  assert.match(page, /diagnosticLinkDisplay\(window\.location\.host, diagnosticCode\)/);
+  assert.match(page, /copyText\(diagnosticLink\)/);
+  assert.match(read("src/components/students/student-diagnostic-dialog.tsx"), /diagnosticLinkDisplay\(window\.location\.host, code\)/);
+});

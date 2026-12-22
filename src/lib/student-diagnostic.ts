@@ -25,6 +25,11 @@ export function diagnosticLink(origin: string, code: string, centreLang?: unknow
   return withCentreLanguage(`${origin.replace(/\/+$/, "")}/d/${code}`, centreLang);
 }
 
+/** The link as the person reads it («app.algolab.me/d/K7M2QX»): no scheme, no language of the centre, so the code is seen on a phone; the copied and shared link is the full one. */
+export function diagnosticLinkDisplay(host: string, code: string): string {
+  return `${host}/d/${code}`;
+}
+
 /** An invite that can still be sent to the student (waiting for him or ready to start): its link is worth copying. */
 export function isShareableInvite(status: string): boolean {
   return status === "pending" || status === "confirmed";
