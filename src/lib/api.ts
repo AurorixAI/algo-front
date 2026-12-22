@@ -2403,7 +2403,9 @@ export interface ImportCommitResult {
  * fetch with one token refresh on 401, like api(): after a successful refresh
  * the same request is repeated once; a second 401 sends the user to the login.
  */
-async function fetchAuthed(url: string, init: RequestInit): Promise<Response> {
+async function fetchAuthed(url: string, options: RequestInit): Promise<Response> {
+  // the language of the person goes with EVERY request: a file (a template, an export) and a refusal of an upload are texts of the server too (П5)
+  const init: RequestInit = { ...options, headers: { "X-Lang": LANG, ...(options.headers as Record<string, string> | undefined) } };
   let res = await fetchOrThrow(url, init);
   if (res.status !== 401) return res;
   const refresh = await tryRefreshToken();
