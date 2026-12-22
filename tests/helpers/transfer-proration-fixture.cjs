@@ -17,7 +17,7 @@ const SEGMENT = {
 };
 const CHARGE_SUB = `за 9 уроков из 13 · цена периода 700${NB}000`;
 const IN_SUB = `оплачено 700${NB}000 · за 9 уроков из 13 начислено 485${NB}000 · перешло 215${NB}000`;
-const NO_PAY_SUB = `оплаты не было · за 9 уроков из 13 начислено 485${NB}000 · долг остаётся в этой группе`;
+const NO_PAY_SUB = `оплаты не было · за 9 уроков из 13 начислено 485${NB}000 · долг остаётся в прежней группе`;
 
 const membership = (id, group, active, name = "Каримов Фарход") => ({ membership_id: id, student_id: "s1", student_name: name, display_id: "N13-004", group_id: `g-${id}`, group_name: group, teacher_name: "Камол Эргашев", is_active: active });
 const chargeRow = (over = {}) => ({
