@@ -1159,7 +1159,7 @@
  },
  {
   "ru": "«Без остатка» вместе с «Оплачено до» или долгом: оставьте что-то одно",
-  "uz": "«Qoldiqsiz» «Qaysi kungacha toʻlangan» yoki qarz bilan birga: bittasini qoldiring",
+  "uz": "«Qoldiq yoʻq» ham, «Qaysi kungacha toʻlangan» yoki qarz ham koʻrsatilgan: bittasini qoldiring",
   "where": "поле ROW_CONFLICT",
   "status": "edited"
  },
