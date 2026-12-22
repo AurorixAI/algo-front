@@ -269,15 +269,23 @@ test("А15: the sentence about the one-off decision keeps the estimate inside it
   assert.equal(plain(O.decisionNoSheetLine("2026-11", { moneyEstimate: { amount: 38000 } }, "pay", ["Преподавателю ≈ 38 000 сум"], "2026-12-15")), "Зарплата за ноябрь ещё не сохранена: урок войдёт в неё при сохранении (≈ 38 000 сум).");
 });
 
-test("А15: the fallback of the archive window says its two parts itself; a sentence of the server is still split by its shape", () => {
+test("А15: the archive window says what the cancellation does to money in its own two parts, whatever the sentence of the server is", () => {
   for (const lang of ["ru", "uz"]) {
     const A = load(lang)("lib/group-archive.ts");
-    const ours = A.splitMissedConsequence(A.MISSED_CANCEL_CONSEQUENCE, true);
-    assert.equal(ours.effect, A.MISSED_CANCEL_PARTS.effect, lang);
-    assert.equal(ours.advice, A.MISSED_CANCEL_PARTS.advice, lang);
+    const { ArchiveDialogBody } = load(lang)("components/groups/group-archive-dialog.tsx");
+    const draw = (cancelConsequence) => {
+      const impact = { groupId: "g", groupName: "7-А", status: "active", canArchive: false, blockers: [{ code: "MISSED_LESSONS", count: 1, cancelConsequence, lessons: [{ lessonId: "l", lessonDate: "2026-10-19" }] }] };
+      return renderToStaticMarkup(React.createElement(ArchiveDialogBody, {
+        impact, view: A.archiveDialogView(impact, false), loadError: null, cancelMissed: false, reason: "", reasonProblem: null, busy: false, error: null,
+        onRetry() {}, onCancelMissed() {}, onReason() {}, onTransfer() {}, onArchiveStudent() {},
+      }));
+    };
+    const markup = draw("Если отменить эти уроки при архивации, ученикам перерасчёта не будет. Если уроки были — сначала отметьте посещаемость");
+    assert.ok(markup.includes(A.MISSED_CANCEL_PARTS.effect) && markup.includes(A.MISSED_CANCEL_PARTS.advice), lang);
+    assert.equal(markup.includes("Если отменить эти уроки"), false, lang);
+    assert.equal(draw(undefined), markup, `${lang}: an answer without the sentence draws the same window`);
+    if (lang === "uz") assert.doesNotMatch(markup.replace("7-А", ""), /[А-Яа-яЁё]/);
   }
-  const A = load("ru")("lib/group-archive.ts");
-  assert.deepEqual(A.splitMissedConsequence(A.MISSED_CANCEL_CONSEQUENCE), A.splitMissedConsequence(A.MISSED_CANCEL_CONSEQUENCE, true), "the Russian text is the same by either road");
 });
 
 test("А15: our own lost connection is told by the status 0", () => {

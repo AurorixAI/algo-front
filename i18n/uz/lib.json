@@ -3321,12 +3321,6 @@
   "status": "edited"
  },
  {
-  "ru": "Если отменить эти уроки при архивации, ученикам перерасчёта не будет, а в зарплату преподавателей они не войдут. Если уроки были — сначала отметьте посещаемость",
-  "uz": "Agar bu darslar arxivlashda bekor qilinsa, oʻquvchilarga qayta hisob-kitob boʻlmaydi va ular oʻqituvchilarning oyligiga kirmaydi. Agar darslar boʻlgan boʻlsa — avval davomatni belgilang",
-  "where": "константа MISSED_CANCEL_CONSEQUENCE",
-  "status": "edited"
- },
- {
   "ru": "Если письмо не дойдёт — в «Приглашениях» появится пометка и кнопка «Отправить ещё раз»",
   "uz": "Agar xat yetib bormasa — «Takliflar»da belgi va «Yana yuborish» tugmasi paydo boʻladi",
   "where": "список",
@@ -3349,13 +3343,6 @@
   "uz": "Agar bunday pochta roʻyxatdan oʻtgan boʻlsa, unga havola yubordik. «Spam» papkasini va manzil kirishdagi bilan bir xil ekanini tekshiring.",
   "where": "константа FORGOT_NEUTRAL_TEXT",
   "status": "edited"
- },
- {
-  "ru": "Если урок был",
-  "keep": true,
-  "where": "вызов replace",
-  "status": "approved",
-  "ctx": "src/lib/group-archive.ts"
  },
  {
   "ru": "Если урок был — сначала отметьте посещаемость.",

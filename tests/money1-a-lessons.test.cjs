@@ -363,10 +363,7 @@ test("the archive (C2, the server's fixture): the missed lessons are LISTED and 
   const impact = fixture("logB", "c2_archive_blocked").body.detail;
   const view = ARC.archiveDialogView({ ...impact, groupId: "g", groupName: "7-А", status: "active", canArchive: false }, false);
   assert.deepEqual(view.missedLessons, ["пн, 19 октября · 10:00–11:30 · Петров П."]);
-  assert.equal(view.cancelConsequence, "Если отменить эти уроки при архивации, ученикам перерасчёта не будет, а в зарплату преподавателей они не войдут. Если уроки были — сначала отметьте посещаемость");
   assert.equal(view.canSubmit, false);
-  const ticked = ARC.archiveDialogView({ ...impact, groupId: "g", groupName: "7-А", status: "active", canArchive: false }, true);
-  assert.equal(ticked.cancelConsequence, view.cancelConsequence, "also after the tick: the confirmation carries it");
   const { ArchiveDialogBody } = component("groups/group-archive-dialog.tsx");
   const draw = (cancelMissed) => html(React.createElement(ArchiveDialogBody, {
     impact: { ...impact, groupId: "g", groupName: "7-А", status: "active", canArchive: false }, view: ARC.archiveDialogView({ ...impact, groupId: "g", groupName: "7-А", status: "active", canArchive: false }, cancelMissed),
@@ -387,7 +384,7 @@ test("the archive (C2, the server's fixture): the missed lessons are LISTED and 
   assert.equal(lines[8], "и ещё 3");
   assert.equal(ARC.missedLessonLine({ lessonDate: "2026-10-05" }), "пн, 5 октября");
   const clean = ARC.archiveDialogView({ groupId: "g", groupName: "x", status: "active", canArchive: true, blockers: [] }, false);
-  assert.deepEqual([clean.missedLessons, clean.cancelConsequence], [[], null]);
+  assert.deepEqual([clean.missedLessons, clean.offersCancelMissed], [[], false]);
 });
 
 // ── the pause ──────────────────────────────────────────────────────────────────────────────────────────
