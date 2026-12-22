@@ -365,7 +365,7 @@ function IncomePageContent({ paymentsHref, studentProfileBasePath }: { paymentsH
                 onToggleVoided={() => { setShowVoided((on) => !on); setPage(1); }}
                 withReplaced={withReplaced}
                 onToggleReplaced={() => setWithReplaced((on) => !on)}
-                empty={{ kind: period.kind, focusLabel: focus?.label ?? null, narrowed, year: today.slice(0, 4) }}
+                empty={{ kind: period.kind, focusLabel: focus?.label ?? null, focusRange: focus ? { from: focus.from, to: focus.to } : null, narrowed, year: today.slice(0, 4) }}
                 onResetNarrowing={() => { setSearch(""); setDebouncedSearch(""); setCreatedBy(""); setKind(""); setPage(1); setFilters(NO_FILTERS); }}
                 onPage={setPage}
                 onExport={() => void download()}
