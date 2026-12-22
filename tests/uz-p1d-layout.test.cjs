@@ -47,3 +47,10 @@ for (const width of [375, 1280]) {
     await page.close();
   });
 }
+
+test("the table of the prices of groups: the grid of a row has one track per cell (group, price, scheduled, individual, actions) and the last one follows its content", () => {
+  const src = fs.readFileSync(path.join(root, "src/components/payments/group-prices-page.tsx"), "utf8");
+  const cols = /const GRID_COLS = "xl:grid-cols-\[([^\]]+)\]"/.exec(src)[1];
+  assert.equal(cols.split(/_(?![^(]*\))/).length, 5, cols);
+  assert.match(cols, /minmax\(212px,max-content\)$/);
+});

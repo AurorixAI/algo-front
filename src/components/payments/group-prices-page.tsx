@@ -36,7 +36,7 @@ import { MoneyAccessDenied } from "@/components/payments/money-access-denied";
 import { Button } from "@/components/ui/button";
 
 /** Wide layout (xl): group · price · scheduled · individual prices · actions.  Below it the rows are cards. */
-const GRID_COLS = "xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(212px,max-content)]";
+const GRID_COLS = "xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(212px,max-content)]";
 const GRID = `xl:grid ${GRID_COLS} xl:items-center xl:gap-x-3`;
 
 type Target = { item: GroupPriceListItem; mode: "edit" | "history" };
