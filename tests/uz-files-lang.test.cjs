@@ -48,6 +48,13 @@ test("a text the database keeps in Russian (the topic «Занятие», «Ур
     assert.ok(!/[А-Яа-яЁё]/.test(uz.shownStored(text)), `${text} -> ${uz.shownStored(text)}`);
   }
   for (const own of ["Преподаватель заболел", "", "Занятие 5: дроби"]) { assert.equal(ru.shownStored(own), own); assert.equal(uz.shownStored(own), own); }
+  // the reasons in the history of an exam: the words of ours change, the date, the time and what a person typed do not
+  for (const [stored, shown] of [
+    ["Урок завершён", "Dars yakunlandi"], ["Группа архивирована", "Guruh arxivlangan"], ["Изменено постоянное расписание", "Doimiy jadval oʻzgartirildi"],
+    ["Изменены: день недели, аудиторию", "Oʻzgartirilgan: hafta kuni, xona"], ["Выходной (Хайит (1-й день))", "Dam olish kuni (Хайит (1-й день))"],
+    ["Перенесён на 05.11, 10:00–11:30: зал занят: ремонт", "05.11 sanasiga koʻchirildi, 10:00–11:30: зал занят: ремонт"],
+  ]) { assert.equal(ru.shownStored(stored), stored); assert.equal(uz.shownStored(stored), shown); }
+  for (const own of ["Изменены: планы школы", "Выходной день у ребёнка", "Перенесён на завтра"]) { assert.equal(ru.shownStored(own), own); assert.equal(uz.shownStored(own), own); }
   // the text that goes TO the server stays Russian in both builds
   assert.equal(load("uz")("lib/server-texts.ts").TOPIC_STORED, "Занятие");
   assert.equal(load("uz")("lib/schedule-card-actions.ts").lessonTitle({ topic: "Занятие" }, "7A"), uz.shownStored("Занятие"));

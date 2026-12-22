@@ -16250,5 +16250,29 @@
   "uz": "✓ toʻlangan",
   "where": "константа SPLIT_PAID_MANY",
   "status": "edited"
+ },
+ {
+  "ru": "Группа архивирована",
+  "uz": "Guruh arxivlangan",
+  "where": "сохранённая причина на экране",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок завершён",
+  "uz": "Dars yakunlandi",
+  "where": "сохранённая причина на экране",
+  "status": "edited"
+ },
+ {
+  "ru": "Выходной ({0})",
+  "uz": "Dam olish kuni ({0})",
+  "where": "сохранённая причина на экране",
+  "status": "edited"
+ },
+ {
+  "ru": "Перенесён на {0}, {1}–{2}: {3}",
+  "uz": "{0} sanasiga koʻchirildi, {1}–{2}: {3}",
+  "where": "сохранённая причина на экране",
+  "status": "edited"
  }
 ]

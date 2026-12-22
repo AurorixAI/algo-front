@@ -23,7 +23,7 @@ export const WAITING_REASON_STORED = "Урока не было";
 export const TOPIC_STORED = "Занятие";
 
 /** The reason of a change of the weekly schedule that nobody typed: written automatically by the names of the fields that were changed. */
-const CHANGED_FIELD_NAME: Record<string, string> = {
+export const CHANGED_FIELD_NAME: Readonly<Record<string, string>> = {
   dayOfWeek: "день недели", startTime: "время занятия", endTime: "время занятия", room: "аудиторию", format: "формат проведения", topic: "тему занятия", color: "цветовую метку",
 };
 
@@ -34,5 +34,13 @@ export function changedFieldNames(keys: ReadonlyArray<string>): string[] {
 
 /** «Изменены: день недели, аудиторию» / «Изменено постоянное расписание» - the stored reason of a change nobody explained. */
 export function automaticChangeReason(names: ReadonlyArray<string>): string {
-  return names.length > 0 ? `Изменены: ${names.join(", ")}` : "Изменено постоянное расписание";
+  return names.length > 0 ? `${CHANGED_PREFIX}${names.join(", ")}` : SCHEDULE_CHANGED_REASON;
 }
+export const CHANGED_PREFIX = "Изменены: ";
+export const SCHEDULE_CHANGED_REASON = "Изменено постоянное расписание";
+
+/** The reasons that the servers write into the history of an exam (`exam_lifecycle_events.reason`) when a lesson ends, a group goes to the archive, a day off is set or a lesson is moved. */
+export const LESSON_FINISHED_REASON = "Урок завершён";
+export const GROUP_ARCHIVED_REASON = "Группа архивирована";
+export const DAY_OFF_REASON = /^Выходной \(([\s\S]*)\)$/;
+export const MOVED_REASON = /^Перенесён на (\d\d\.\d\d), (\d\d:\d\d)–(\d\d:\d\d): ([\s\S]*)$/;

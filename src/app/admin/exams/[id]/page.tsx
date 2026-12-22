@@ -17,6 +17,7 @@ import { examsApi, type AdminExamView } from "@/lib/api";
 import { businessDateWithOffset, formatBusinessCalendarDate, formatIsoDateLabel, formatUtcNaiveAsBusinessDayTime } from "@/lib/business-time";
 import { examHasLobby, examListState, isNoLobbyConflict, lobbyExamLabel } from "@/lib/exam-lobby";
 import { useTodayLessonStatuses } from "@/lib/use-exam-lessons";
+import { shownStored } from "@/lib/shown-stored";
 import { formatErrorType, pickAnswerDisplayText, pickDistractorExplanation } from "@/lib/task-display";
 import { cn } from "@/lib/utils";
 
@@ -153,7 +154,7 @@ export default function AdminExamViewPage() {
   const cancellation = latestEvent(exam, ["lesson_cancelled"]);
   const reschedule = latestEvent(exam, ["lesson_rescheduled", "exam_rescheduled"]);
   const scheduleLabel = cancellation
-    ? `Урок отменён ${asDate(cancellation.lesson_date)}${cancellation.reason ? ` · ${cancellation.reason}` : ""}`
+    ? `Урок отменён ${asDate(cancellation.lesson_date)}${cancellation.reason ? ` · ${shownStored(cancellation.reason)}` : ""}`
     : reschedule ? `Занятие перенесено · ${asDate(reschedule.lesson_date)}`
       : exam.scheduled_lesson_date ? `Занятие: ${asDate(exam.scheduled_lesson_date)}` : "Занятие пока не выбрано";
   const tabs = [
