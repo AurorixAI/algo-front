@@ -18,6 +18,7 @@ import { useTodayLessonStatuses } from "@/lib/use-exam-lessons";
 import { Modal, useScrollLock } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 import { COPY_FAILED_TEXT, examLinkHere } from "@/lib/exam-link";
+import { useCentreLanguage } from "@/lib/centre-language";
 import { copyText } from "@/lib/use-copy";
 import { groupExamLinks, groupExamsAccess } from "@/lib/group-exams";
 import { groupWorkspacePaths, withoutJournalLink, type GroupWorkspace } from "@/lib/group-workspace";
@@ -44,6 +45,7 @@ function ExamRow({ href, className, children }: { href: string | null; className
  * the way to add an exam to the group.  The exam list and the library arrive with the tab itself, so the page of the group does not wait for the exam service.
  */
 export function GroupExamsTab({ group, workspace }: { group: GroupDetail; workspace: GroupWorkspace }) {
+  const centreLang = useCentreLanguage();      // UZ-C3 fix B: the link for a student carries the language of the centre
   const groupId = group.id;
   const { showToast, toastNode } = useToast();
   const router = useRouter();
@@ -423,7 +425,7 @@ export function GroupExamsTab({ group, workspace }: { group: GroupDetail; worksp
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        void copyText(examLinkHere(ex.access_code!)).then((ok) => {
+                        void copyText(examLinkHere(ex.access_code!, centreLang)).then((ok) => {
                           if (!ok) { showToast(COPY_FAILED_TEXT, "error"); return; }
                           setCopiedId(ex.exam_id);
                           setTimeout(() => setCopiedId(null), 2000);

@@ -7,6 +7,7 @@ import QRCode from "qrcode.react";
 import { orgApi } from "@/lib/api";
 import { inviteCodeNote } from "@/lib/diagnostic-invite";
 import { DIAGNOSTIC_KIND_LABEL, diagnosticLink, shareUrls, type DiagnosticKind } from "@/lib/student-diagnostic";
+import { useCentreLanguage } from "@/lib/centre-language";
 import { useCopy } from "@/lib/use-copy";
 import { Modal } from "@/components/ui/modal";
 import { ModalActions } from "@/components/ui/modal-actions";
@@ -36,8 +37,9 @@ export function StudentDiagnosticDialog({ open, studentId, studentName, classLev
   const [code, setCode] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const { copied, copy } = useCopy();
+  const centreLang = useCentreLanguage();      // UZ-C3 fix B: the link for a student carries the language of the centre
 
-  const link = code && typeof window !== "undefined" ? diagnosticLink(window.location.origin, code) : "";
+  const link = code && typeof window !== "undefined" ? diagnosticLink(window.location.origin, code, centreLang) : "";
   const share = shareUrls(link);
   const levels = CLASS_LEVELS.includes(classLevel) ? CLASS_LEVELS : [...CLASS_LEVELS, classLevel].sort((a, b) => a - b);
 

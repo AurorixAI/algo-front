@@ -163,7 +163,13 @@ export const useAuthStore = create<AuthState>()(
             set(signedOut);
             return "ended";
           }
-          set({ user, isAuthenticated: true, accessProblem: null });
+          // the language of the centre may have been changed by the owner since this person signed in: it comes with every `/auth/me` (an older server sends nothing: the stored one stays)
+          set((state) => ({
+            user,
+            isAuthenticated: true,
+            accessProblem: null,
+            org: state.org && user.org_default_language !== undefined ? { ...state.org, default_language: user.org_default_language } : state.org,
+          }));
           return "ok";
         } catch (err) {
           // A hiccup says nothing about the session: keep the stored sign-in and let the caller retry.

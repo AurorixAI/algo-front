@@ -3,6 +3,7 @@
  * 22.10) and the link of a waiting one.  Pure: no React, so node:test loads it.  The server already creates it
  * (`POST /auth/org/diagnostics {student_id, class_level, diagnostic_type}`, the second step of «Новый ученик»).
  */
+import { withCentreLanguage } from "./lang-switch";
 
 export type DiagnosticKind = "initial" | "recheck" | "pre_exam";
 
@@ -19,9 +20,9 @@ export function defaultDiagnosticKind(diagnostics: ReadonlyArray<{ status: strin
   return diagnostics.some((item) => item.status === "completed") ? "recheck" : "initial";
 }
 
-/** The link the student opens: `/d/<code>` on this site. */
-export function diagnosticLink(origin: string, code: string): string {
-  return `${origin.replace(/\/+$/, "")}/d/${code}`;
+/** The link the student opens: `/d/<code>` on this site; an Uzbek centre adds `?lang_default=uz` (the common rule: `withCentreLanguage`). */
+export function diagnosticLink(origin: string, code: string, centreLang?: unknown): string {
+  return withCentreLanguage(`${origin.replace(/\/+$/, "")}/d/${code}`, centreLang);
 }
 
 /** An invite that can still be sent to the student (waiting for him or ready to start): its link is worth copying. */

@@ -700,6 +700,8 @@ export interface AuthUser {
   default_org_id: string | null;
   org_role: string | null;
   org_name: string | null;
+  /** The language of the person's centre (`ru` | `uz`), `null`: not chosen.  Absent from an older server.  `refreshProfile` copies it into `org.default_language`. */
+  org_default_language?: string | null;
   language: string;
   is_active: boolean;
   is_verified: boolean;

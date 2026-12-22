@@ -166,6 +166,7 @@ import { ModalActions } from "@/components/ui/modal-actions";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
 import { useToast } from "@/components/ui/toast";
 import { COPY_FAILED_TEXT, examLinkHere, examLinkDisplay } from "@/lib/exam-link";
+import { useCentreLanguage } from "@/lib/centre-language";
 import { copyText } from "@/lib/use-copy";
 
 // ============================================================================
@@ -174,6 +175,7 @@ import { copyText } from "@/lib/use-copy";
 
 export default function ExamDraftPage() {
   const { showToast, toastNode } = useToast();
+  const centreLang = useCentreLanguage();      // UZ-C3 fix B: the link for a student carries the language of the centre
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -506,7 +508,7 @@ export default function ExamDraftPage() {
     }
   };
 
-  const getExamUrl = examLinkHere;
+  const getExamUrl = (code: string) => examLinkHere(code, centreLang);
 
   const getExamDisplayUrl = examLinkDisplay;
 
