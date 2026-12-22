@@ -132,8 +132,8 @@
   "status": "edited"
  },
  {
-  "ru": "{0} {1} · {2} заданий · {3} мин{4}",
-  "uz": "{0} {1} · {2} ta masala · {3} daq{4}",
+  "ru": "{0} · {1} заданий · {2} мин{3}",
+  "uz": "{0} · {1} ta masala · {2} daq{3}",
   "where": "текст <p>",
   "status": "draft"
  },
@@ -799,13 +799,13 @@
  },
  {
   "ru": "Аннулировать комплект",
-  "uz": "Toʻplamni bekor qilish",
+  "uz": "Toʻplamni yaroqsiz qilish",
   "where": "выражение в разметке",
   "status": "edited"
  },
  {
   "ru": "Аннулировать печатный комплект",
-  "uz": "Bosma toʻplamni bekor qilish",
+  "uz": "Bosma toʻplamni yaroqsiz qilish",
   "where": "условие",
   "status": "edited"
  },
@@ -1921,7 +1921,7 @@
  },
  {
   "ru": "Комплект будет аннулирован. Чтобы провести этот экзамен в другой день, создайте его копию и назначьте на новое занятие.",
-  "uz": "Toʻplam bekor qilinadi. Bu imtihonni boshqa kuni oʻtkazish uchun uning nusxasini yarating va yangi darsga tayinlang.",
+  "uz": "Toʻplam yaroqsiz qilinadi. Bu imtihonni boshqa kuni oʻtkazish uchun uning nusxasini yarating va yangi darsga tayinlang.",
   "where": "выражение в разметке",
   "status": "edited"
  },
@@ -2143,7 +2143,7 @@
  },
  {
   "ru": "Назначенное занятие уже прошло. Печатный комплект нельзя переназначить: сначала аннулируйте его, затем создайте копию экзамена для нового урока.",
-  "uz": "Tayinlangan dars allaqachon oʻtgan. Bosma toʻplamni qayta tayinlab boʻlmaydi: avval uni bekor qiling, soʻng yangi dars uchun imtihon nusxasini yarating.",
+  "uz": "Tayinlangan dars allaqachon oʻtgan. Bosma toʻplamni qayta tayinlab boʻlmaydi: avval uni yaroqsiz qiling, soʻng yangi dars uchun imtihon nusxasini yarating.",
   "where": "выражение в разметке",
   "status": "edited"
  },
@@ -2353,7 +2353,7 @@
  },
  {
   "ru": "Не удалось сбросить ограничения входа. Повторите попытку.",
-  "uz": "Kirish cheklovlarini bekor qilib boʻlmadi. Qayta urinib koʻring.",
+  "uz": "Kirish cheklovlarini tozalab boʻlmadi. Qayta urinib koʻring.",
   "where": "условие",
   "status": "edited"
  },
@@ -2436,10 +2436,10 @@
   "status": "edited"
  },
  {
-  "ru": "Нет доступных групп. Создайте группу в разделе «Школа».",
-  "uz": "Mavjud guruhlar yoʻq. Guruhni «Maktab» boʻlimida yarating.",
+  "ru": "Нет доступных групп. Создайте группу в разделе «Мои группы».",
+  "uz": "Guruhlar yoʻq. «Guruhlarim» boʻlimida guruh yarating.",
   "where": "текст <div>",
-  "status": "edited"
+  "status": "draft"
  },
  {
   "ru": "Нет занятий",
@@ -2882,7 +2882,7 @@
  },
  {
   "ru": "Печатный комплект аннулирован",
-  "uz": "Bosma toʻplam bekor qilindi",
+  "uz": "Bosma toʻplam yaroqsiz qilindi",
   "where": "условие",
   "status": "edited"
  },
@@ -4253,18 +4253,6 @@
   "uz": "var.",
   "where": "текст <span>",
   "status": "edited"
- },
- {
-  "ru": "вариант|варианта|вариантов",
-  "uz": "ta variant",
-  "where": "число и слово",
-  "status": "edited"
- },
- {
-  "ru": "вариант|вариантов|вариантов",
-  "uz": "ta variant",
-  "where": "число и слово",
-  "status": "draft"
  },
  {
   "ru": "выбранная группа",

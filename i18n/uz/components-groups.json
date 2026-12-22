@@ -313,7 +313,7 @@
  },
  {
   "ru": "{0}Сбросить решение",
-  "uz": "{0}Qarorni bekor qilish",
+  "uz": "{0}Qarorni olib tashlash",
   "where": "кнопка",
   "status": "edited"
  },
@@ -2850,18 +2850,6 @@
   "status": "edited"
  },
  {
-  "ru": "без группы",
-  "uz": "guruhsiz",
-  "where": "условие",
-  "status": "edited"
- },
- {
-  "ru": "в «{0}»",
-  "uz": "«{0}» guruhida",
-  "where": "условие",
-  "status": "edited"
- },
- {
   "ru": "возвращены",
   "uz": "qaytarildi",
   "where": "условие",
@@ -2889,12 +2877,6 @@
   "ru": "действует",
   "uz": "amal qiladi",
   "where": "поле text",
-  "status": "edited"
- },
- {
-  "ru": "другой группе",
-  "uz": "boshqa guruh",
-  "where": "условие",
   "status": "edited"
  },
  {

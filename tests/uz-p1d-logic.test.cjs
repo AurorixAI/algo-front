@@ -104,6 +104,7 @@ test("В4: the term of a student advance is the noun «oldindan toʻlov»; «old
   assert.equal(L.statementAdvanceLine({ ...advance, state_text: "Oldindan toʻlov 98 000 soʻm" }), null, "a state that starts with the term");
   assert.notEqual(L.statementAdvanceLine({ ...advance, state_text: "Oldindan toʻlangan: 98 000 soʻm" }), null, "a state that starts with «oldindan toʻlangan»");
   assert.notEqual(L.statementAdvanceLine({ ...advance, state_sub: "oldindan toʻlovlar" }), null, "a longer word is another word");
+  assert.notEqual(load("ru")("lib/payments-ledger.ts").statementAdvanceLine({ ...advance, state_text: "аванс 98 000 сум" }), null, "the Russian rule of the state is as it was before Uzbek: with the capital letter only");
 });
 
 // ── В5 ───────────────────────────────────────────────────────────────────────────────────────────────────────────

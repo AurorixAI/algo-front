@@ -18,12 +18,6 @@
   "status": "edited"
  },
  {
-  "ru": "{0} пропуск",
-  "uz": "{0}: uzrli sabab",
-  "where": "условие",
-  "status": "edited"
- },
- {
   "ru": "{0}. Вы можете прикладывать справки и смотреть решения.",
   "uz": "{0}. Siz maʼlumotnomalar biriktirishingiz va qarorlarni koʻrishingiz mumkin.",
   "where": "текст <p>",
@@ -193,7 +187,7 @@
  },
  {
   "ru": "Не удалось сбросить решение",
-  "uz": "Qarorni bekor qilib boʻlmadi",
+  "uz": "Qarorni olib tashlab boʻlmadi",
   "where": "условие",
   "status": "edited"
  },
@@ -231,12 +225,6 @@
   "ru": "Отклонено",
   "uz": "Rad etilgan",
   "where": "поле label",
-  "status": "edited"
- },
- {
-  "ru": "Отклонить",
-  "uz": "Rad etish",
-  "where": "условие",
   "status": "edited"
  },
  {
@@ -284,7 +272,7 @@
  {
   "ru": "Подтвердить",
   "uz": "Tasdiqlash",
-  "where": "условие, кнопка",
+  "where": "кнопка",
   "status": "edited"
  },
  {
@@ -427,13 +415,13 @@
  },
  {
   "ru": "Сбросить решение",
-  "uz": "Qarorni bekor qilish",
+  "uz": "Qarorni olib tashlash",
   "where": "поле label",
   "status": "edited"
  },
  {
   "ru": "Сбросить решение и подтвердить долг",
-  "uz": "Qarorni bekor qilib, qarzni tasdiqlash",
+  "uz": "Qarorni olib tashlash va qarzni tasdiqlash",
   "where": "поле confirmLabel",
   "status": "edited"
  },

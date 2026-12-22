@@ -617,7 +617,7 @@
  },
  {
   "ru": "{0} закрыт: владелец сохранит новую сумму.",
-  "uz": "{0} yopilgan: markaz egasi yangi summani saqlaydi.",
+  "uz": "{0} oyi yopilgan: markaz egasi yangi summani saqlaydi.",
   "where": "условие",
   "status": "edited"
  },
@@ -636,12 +636,6 @@
  {
   "ru": "{0} закрыт: сохраните новые суммы, чтобы они вошли в выплату.",
   "uz": "{0} oyi yopilgan: yangi summalar toʻlab beriladigan summaga kirishi uchun ularni saqlang.",
-  "where": "условие",
-  "status": "draft"
- },
- {
-  "ru": "{0} закрыты: владелец сохранит новую сумму.",
-  "uz": "{0} oylari yopilgan: markaz egasi yangi summani saqlaydi.",
   "where": "условие",
   "status": "draft"
  },
@@ -822,7 +816,7 @@
  },
  {
   "ru": "{0} у {1} закрыт.",
-  "uz": "{0} oyi yopilgan. Oʻqituvchi: {1}.",
+  "uz": "{0} oyi yopilgan. Oʻqituvchi: {1}",
   "where": "условие",
   "status": "draft"
  },
@@ -2178,12 +2172,6 @@
   "ru": "Возвращено — аванс, возвращённый ученику (кнопка «Вернуть аванс»)",
   "uz": "Qaytarildi — oʻquvchiga qaytarilgan oldindan toʻlov («Oldindan toʻlovni qaytarish» tugmasi)",
   "where": "поле refunded",
-  "status": "edited"
- },
- {
-  "ru": "Возвращён",
-  "uz": "Qaytarildi",
-  "where": "константа RETURNED_LABEL",
   "status": "edited"
  },
  {
@@ -4151,19 +4139,19 @@
  },
  {
   "ru": "Зарплата за {0} вырастет:",
-  "uz": "{0} uchun oylik oshadi:",
+  "uz": "Oylik oshadi ({0}):",
   "where": "условие",
   "status": "draft"
  },
  {
   "ru": "Зарплата за {0} выросла:",
-  "uz": "{0} uchun oylik oshdi:",
+  "uz": "Oylik oshdi ({0}):",
   "where": "условие",
   "status": "draft"
  },
  {
   "ru": "Зарплата за {0} изменилась:",
-  "uz": "{0} uchun oylik oʻzgardi:",
+  "uz": "Oylik oʻzgardi ({0}):",
   "where": "условие",
   "status": "draft"
  },
@@ -4175,7 +4163,7 @@
  },
  {
   "ru": "Зарплата за {0} изменится:",
-  "uz": "{0} uchun oylik oʻzgaradi:",
+  "uz": "Oylik oʻzgaradi ({0}):",
   "where": "условие",
   "status": "draft"
  },
@@ -4187,13 +4175,13 @@
  },
  {
   "ru": "Зарплата за {0} уменьшилась:",
-  "uz": "{0} uchun oylik kamaydi:",
+  "uz": "Oylik kamaydi ({0}):",
   "where": "условие",
   "status": "draft"
  },
  {
   "ru": "Зарплата за {0} уменьшится:",
-  "uz": "{0} uchun oylik kamayadi:",
+  "uz": "Oylik kamayadi ({0}):",
   "where": "условие",
   "status": "draft"
  },
@@ -4265,7 +4253,7 @@
  },
  {
   "ru": "Зарплата преподавателя за {0}",
-  "uz": "{0} uchun oʻqituvchi oyligi",
+  "uz": "Oʻqituvchi oyligi ({0})",
   "where": "условие",
   "status": "draft"
  },
@@ -4511,13 +4499,13 @@
  },
  {
   "ru": "Изменилась зарплата за {0} — {1}",
-  "uz": "{0} uchun oylik oʻzgardi — {1}",
+  "uz": "Oylik oʻzgardi ({0}) — {1}",
   "where": "условие",
   "status": "draft"
  },
  {
   "ru": "Изменилась зарплата преподавателя за {0} · суммы видит владелец",
-  "uz": "{0} uchun oʻqituvchi oyligi oʻzgardi · summalarni markaz egasi koʻradi",
+  "uz": "Oʻqituvchi oyligi oʻzgardi ({0}) · summalarni markaz egasi koʻradi",
   "where": "условие",
   "status": "draft"
  },
@@ -4541,13 +4529,13 @@
  },
  {
   "ru": "Изменится зарплата за {0} — {1}",
-  "uz": "{0} uchun oylik oʻzgaradi — {1}",
+  "uz": "Oylik oʻzgaradi ({0}) — {1}",
   "where": "условие",
   "status": "draft"
  },
  {
   "ru": "Изменится зарплата преподавателя за {0} · суммы видит владелец",
-  "uz": "{0} uchun oʻqituvchi oyligi oʻzgaradi · summalarni markaz egasi koʻradi",
+  "uz": "Oʻqituvchi oyligi oʻzgaradi ({0}) · summalarni markaz egasi koʻradi",
   "where": "условие",
   "status": "draft"
  },
@@ -9976,13 +9964,13 @@
  },
  {
   "ru": "С {0} делитель {1} (сейчас {2}). Старые месяцы не меняются.",
-  "uz": "{0}dan boshlab boʻluvchi — {1} (hozir {2}). Eski oylar oʻzgarmaydi.",
+  "uz": "Boʻluvchi {0}dan boshlab — {1} (hozir {2}). Eski oylar oʻzgarmaydi.",
   "where": "условие",
   "status": "draft"
  },
  {
   "ru": "С {0} делитель {1}, как сейчас.",
-  "uz": "{0}dan boshlab boʻluvchi — {1}, hozirgidek.",
+  "uz": "Boʻluvchi {0}dan boshlab — {1}, hozirgidek.",
   "where": "условие",
   "status": "draft"
  },
@@ -10060,13 +10048,13 @@
  },
  {
   "ru": "Сбросить решение",
-  "uz": "Qarorni bekor qilish",
+  "uz": "Qarorni olib tashlash",
   "where": "поле confirmLabel",
   "status": "edited"
  },
  {
   "ru": "Сбросить решение по пропуску?",
-  "uz": "Uzrli sabab qarorini bekor qilasizmi?",
+  "uz": "Uzrli sabab boʻyicha qaror olib tashlansinmi?",
   "where": "поле title",
   "status": "edited"
  },
@@ -11104,13 +11092,6 @@
   "status": "edited"
  },
  {
-  "ru": "У",
-  "uz": "Oʻzgarmaydi:",
-  "where": "список",
-  "status": "edited",
-  "ctx": "src/lib/regime-preview.ts"
- },
- {
   "ru": "У 1 ученика новый способ уже действует — его строка ниже считается от следующего периода",
   "uz": "1 ta oʻquvchida yangi usul allaqachon amalda — uning quyidagi qatori keyingi davrdan hisoblanadi",
   "where": "условие",
@@ -11169,6 +11150,12 @@
   "uz": "Yangi usul allaqachon amalda: {0} — ularning quyidagi qatorlari har birining keyingi davridan hisoblanadi",
   "where": "условие",
   "status": "edited"
+ },
+ {
+  "ru": "У {0} суммы и дни начисления те же",
+  "uz": "{0} uchun summalar va hisoblash kunlari oʻzgarmaydi",
+  "where": "выражение",
+  "status": "draft"
  },
  {
   "ru": "У {0} уже есть урок «{1}» {2} {3}–{4}. Выберите другого преподавателя.",
@@ -13242,6 +13229,12 @@
   "status": "edited"
  },
  {
+  "ru": "без группы",
+  "uz": "guruhsiz",
+  "where": "возврат",
+  "status": "edited"
+ },
+ {
   "ru": "без запроса",
   "uz": "soʻrovsiz",
   "where": "константа NO_REQUEST_BADGE",
@@ -13400,6 +13393,12 @@
   "status": "draft"
  },
  {
+  "ru": "в «другой группе»",
+  "uz": "boshqa guruhda",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
   "ru": "в аванс",
   "uz": "oldindan toʻlovga",
   "where": "поле label, поле notice",
@@ -13432,18 +13431,6 @@
  {
   "ru": "в зарплате · {0}",
   "uz": "oylikda · {0}",
-  "where": "условие",
-  "status": "edited"
- },
- {
-  "ru": "в зарплату {0}",
-  "uz": "{0} oyligiga",
-  "where": "условие",
-  "status": "edited"
- },
- {
-  "ru": "в зарплату преподавателя",
-  "uz": "oʻqituvchi oyligiga",
   "where": "условие",
   "status": "edited"
  },
@@ -13481,6 +13468,12 @@
   "ru": "в ячейке формула без значения: сохраните файл как значения",
   "uz": "katakda qiymatsiz formula: faylni qiymatlar sifatida saqlang",
   "where": "поле FORMULA",
+  "status": "edited"
+ },
+ {
+  "ru": "вариант|варианта|вариантов",
+  "uz": "ta variant",
+  "where": "число и слово",
   "status": "edited"
  },
  {
@@ -14173,18 +14166,6 @@
   "uz": "soʻrov allaqachon berilgan",
   "where": "поле ALREADY_REQUESTED",
   "status": "edited"
- },
- {
-  "ru": "зарплаты {0}",
-  "uz": "{0} oyligidan",
-  "where": "условие",
-  "status": "draft"
- },
- {
-  "ru": "зарплаты преподавателя",
-  "uz": "oʻqituvchi oyligidan",
-  "where": "условие",
-  "status": "draft"
  },
  {
   "ru": "засчитан",
@@ -15692,12 +15673,6 @@
   "ru": "сумма долга: целое число от 1 до 10 000 000 000 сум",
   "uz": "qarz summasi: 1 dan 10 000 000 000 soʻmgacha butun son",
   "where": "поле AMOUNT_RANGE",
-  "status": "edited"
- },
- {
-  "ru": "суммы и дни начисления те же",
-  "uz": "— summalar va hisoblash kunlari oʻsha-oʻsha",
-  "where": "список",
   "status": "edited"
  },
  {

@@ -428,7 +428,7 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
           {/* a phone (< 640): ONE compact summary in two lines + the advance as a small third (frame 20); the first screen keeps the tabs and two rows */}
           <section aria-label="Долг, к оплате и аванс учеников" data-testid="payments-position-compact" className={`rounded-2xl border border-slate-200 bg-white px-4 py-1 sm:hidden ${summaryStale ? "opacity-60" : ""}`}>
             {cards.filter((card) => card.key !== "advance").map((card) => (
-              <div key={card.key} className="relative grid min-h-10 grid-cols-[auto_1fr_auto] items-center gap-x-3 border-b border-slate-100 py-1.5 last:border-b-0">
+              <div key={card.key} className="relative grid min-h-10 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 border-b border-slate-100 py-1.5 last:border-b-0">
                 {/* the whole row leads to its tab (a stretched link); the term of the centre stands under the label of «К оплате», above the link */}
                 <Link href={cardHref(card.key)} data-testid={`position-${card.key}-compact`} aria-label={`${card.label} ${card.amount}${card.students ? `, ${card.students}` : ""}`} className="absolute inset-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" />
                 <span className="text-sm text-slate-500">
@@ -436,7 +436,7 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
                   {card.key === "due" && term && <span className="relative z-10 block text-xs leading-4" data-testid="pay-due-term-compact">{termNode("inline-flex min-h-6 items-center")}</span>}
                 </span>
                 <span className={`min-w-0 text-right text-lg font-bold tabular-nums ${AMOUNT_TONE[card.tone]}`}>{card.amount}</span>
-                <span className="w-6 shrink-0 text-right text-sm tabular-nums text-slate-500">{card.students ?? ""}</span>
+                <span className="min-w-6 text-right text-sm tabular-nums text-slate-500">{card.students ?? ""}</span>
               </div>
             ))}
             {advanceCard && (
