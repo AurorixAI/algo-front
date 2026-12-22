@@ -150,3 +150,40 @@ test("М5: the dead code of the review is gone (nothing calls it)", () => {
   assert.equal(load("ru")("lib/attendance-corrections.ts").RETURNED_LABEL, undefined);
   assert.equal(load("ru")("lib/payroll.ts").rateSinceText, undefined);
 });
+
+// ── 14: the small texts that read wrongly in Uzbek only ───────────────────────────────────────────────────────────
+test("14: the tail of the notice of the journal of payments is joined by « · » in Uzbek; Russian is as before", () => {
+  const uz = load("uz")("lib/payments-income-v2.ts");
+  assert.equal(uz.filterNoticeText({ count: 5, day: "15-oktabr", method: "Naqd", kind: "old_debt" }), "Koʻrsatilgan: 5 ta toʻlov · 15-oktabr · Naqd · eski qarzlarga");
+  assert.equal(uz.filterNoticeText({ count: 0, method: "Naqd" }), "Toʻlovlar yoʻq · Naqd");
+  assert.equal(uz.filterNoticeText({ count: 2 }), "Koʻrsatilgan: 2 ta toʻlov", "no tail, no separator");
+  const ru = load("ru")("lib/payments-income-v2.ts");
+  assert.equal(ru.filterNoticeText({ count: 5, day: "15 октября", method: "Наличные", kind: "old_debt" }), "Показаны 5 оплат за 15 октября способом Наличные на старые долги");
+  assert.equal(ru.filterNoticeText({ count: 1, kind: "advance" }), "Показана 1 оплата в аванс");
+  assert.equal(ru.filterNoticeText({ count: 0, method: "Наличные" }), "Оплат нет способом Наличные");
+});
+
+test("14: a row of the Excel is «5-qator» in Uzbek (the number first, one phrase), «строка 5» with a no-break space in Russian", () => {
+  assert.equal(load("ru")("components/import/import-matches.tsx").rowWords(5), "строка\u00a05");
+  assert.equal(load("uz", { "{0} строка": "{0}-qator" })("components/import/import-matches.tsx").rowWords(5), "5-qator");
+});
+
+test("14: the group of a student the name of which is unknown: «boshqa guruhda» without quotes (one phrase)", () => {
+  const T = load("uz", { "в «другой группе»": "boshqa guruhda" })("lib/transfer-source.ts");
+  assert.equal(T.studentGroupTag(true, undefined), "boshqa guruhda");
+});
+
+// ── 10 and 16 ───────────────────────────────────────────────────────────────────────────────────────────────────
+test("10: the variants of an exam agree with the count («2 варианта»)", () => {
+  const P = load("ru")("lib/plural.ts");
+  for (const [n, text] of [[1, "1 вариант"], [2, "2 варианта"], [4, "4 варианта"], [5, "5 вариантов"], [11, "11 вариантов"], [21, "21 вариант"], [22, "22 варианта"]]) assert.equal(P.variantsLabel(n), text);
+});
+
+test("16: the empty list of groups of the exam sends a teacher to «Мои группы» (the section that exists), not to «Школа»", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const page = fs.readFileSync(path.join(__dirname, "..", "src/app/teacher/exams/[id]/draft/page.tsx"), "utf8");
+  assert.ok(page.includes("Нет доступных групп. Создайте группу в разделе «Мои группы»."));
+  assert.ok(!page.includes("«Школа»"));
+  assert.ok(fs.readFileSync(path.join(__dirname, "..", "src/components/layout/sidebar.tsx"), "utf8").includes('label: "Мои группы"'), "the section of the teacher has this name");
+});

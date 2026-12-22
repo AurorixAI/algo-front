@@ -160,6 +160,7 @@ const diffColors: Record<string, string> = {
 import { MathRenderer } from "@/components/ui/math-renderer";
 import { pickAnswerDisplayText, pickTaskDisplayText, pickDistractorExplanation } from "@/lib/task-display";
 import { pluralRu } from "@/lib/payments";
+import { variantsLabel } from "@/lib/plural";
 import { Modal, useScrollLock } from "@/components/ui/modal";
 import { ModalActions } from "@/components/ui/modal-actions";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
@@ -577,8 +578,6 @@ export default function ExamDraftPage() {
   // ─── Published result ───
 
   if (publishResult) {
-    const formatVariants = (n: number) => `${n} ${pluralRu(n, "вариант", "варианта", "вариантов")}`;
-
     return (
       <div className="min-h-[calc(100vh-100px)] flex items-center justify-center py-2 sm:py-4 px-4">
         <motion.div
@@ -644,7 +643,7 @@ export default function ExamDraftPage() {
               <div className="p-2 bg-slate-50/80 border border-slate-100 rounded-xl">
                 <div className="text-xs font-semibold text-slate-500 mb-0.5">Варианты</div>
                 <p className="text-base font-extrabold text-slate-900 leading-tight">{draft.variants_count}</p>
-                <p className="text-[10px] text-slate-500 leading-none">{formatVariants(draft.variants_count).split(" ")[1]}</p>
+                <p className="text-[10px] text-slate-500 leading-none">{variantsLabel(draft.variants_count).split(" ")[1]}</p>
               </div>
               <div className="p-2 bg-slate-50/80 border border-slate-100 rounded-xl">
                 <div className="text-xs font-semibold text-slate-500 mb-0.5">Задания</div>
@@ -726,7 +725,7 @@ export default function ExamDraftPage() {
               )}
             </div>
             <p className="text-sm text-slate-500 mt-0.5">
-              {draft.variants_count} {pluralRu(draft.variants_count, "вариант", "вариантов", "вариантов")} · {totalTasks}{" "}
+              {variantsLabel(draft.variants_count)} · {totalTasks}{" "}
               заданий · {draft.total_time_minutes} мин
               {draft.delivery_mode !== "print" && <> · порог {examPassThreshold(draft)}%</>}
             </p>
@@ -1322,7 +1321,7 @@ export default function ExamDraftPage() {
 
           {groups.length === 0 ? (
             <div className="p-4 text-center text-sm text-slate-500 bg-slate-50 rounded-xl border border-slate-200 mb-4">
-              Нет доступных групп. Создайте группу в разделе «Школа».
+              Нет доступных групп. Создайте группу в разделе «Мои группы».
             </div>
           ) : (
             <div className="space-y-2 max-h-60 overflow-y-auto mb-6 pr-1 overscroll-contain">

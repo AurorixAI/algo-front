@@ -10,6 +10,7 @@
  */
 import { MONTHS_GENITIVE, MONTHS_NOMINATIVE, MONTHS_SHORT_TITLE, dayMonthLabel, monthPrepositional, withYearLabel } from "./ru-calendar";
 import { formatDateRu, formatMoney, isIsoDate, pluralRu } from "./payments";
+import { LANG } from "./lang";
 import { monthEnd, monthStart } from "./payments-income";
 import { METHODS, sum } from "./payments-ledger";
 import { addIsoDays, capitalizeFirst, daysBetweenInclusive, formatDayMonthRu, formatUtcNaiveAsBusinessDate, monthYearLabelRu, shiftDateByMonth, utcNaiveToBusinessIsoDate } from "./business-time";
@@ -757,6 +758,20 @@ export function dayPhrase(label: string): string {
 }
 
 /**
+ * The tail of the notice after the count.  Russian: the clauses with their prepositions («за 15 октября способом Наличные на старые долги»), a space apart.  Uzbek has the particles after the
+ * word, so the tail is the bare facts joined with « · »: «· 15-oktabr · Naqd · eski qarzlarga».
+ */
+function filterNoticeTail(clauses: string[], input: FilterState): string {
+  if (clauses.length === 0) return "";
+  if (LANG !== "uz") return ` ${clauses.join(" ")}`;
+  const facts: string[] = [];
+  if (input.day) facts.push(dayPhrase(input.day));
+  if (input.method) facts.push(input.method);
+  if (input.kind) facts.push(KIND_WORDS[input.kind].notice);
+  return ` · ${facts.join(" · ")}`;
+}
+
+/**
  * The inline notice near the clicked widget: «Показаны 5 оплат за 15 октября» (+ «способом Наличные», «на старые долги»), the count from the
  * journal's answer.  The verb agrees with the number: «Показана 1 оплата», «Показаны 2 оплаты», «Показаны 5 оплат», «Показана 21 оплата».
  * `count` null = the answer is on its way.
@@ -767,7 +782,7 @@ export function filterNoticeText(input: FilterState & { count: number | null }):
   if (input.day) clauses.push(`за ${dayPhrase(input.day)}`);
   if (input.method) clauses.push(`способом ${input.method}`);
   if (input.kind) clauses.push(KIND_WORDS[input.kind].notice);
-  const tail = clauses.length > 0 ? ` ${clauses.join(" ")}` : "";
+  const tail = filterNoticeTail(clauses, input);
   const n = Math.max(0, Math.round(sum(input.count)));
   if (n === 0) return `Оплат нет${tail}`;
   const one = n % 10 === 1 && n % 100 !== 11;
