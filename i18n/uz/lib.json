@@ -1165,19 +1165,19 @@
  },
  {
   "ru": "«Долг на дату» — не позже {0}: долг после начала учёта считается сам",
-  "uz": "«Sanadagi qarz»: eng kech sana — {0}; hisob boshlangandan keyingi qarz oʻzi hisoblanadi",
+  "uz": "«Qarz sanasi»: eng kech sana — {0}; hisob boshlangandan keyingi qarz oʻzi hisoblanadi",
   "where": "условие",
   "status": "edited"
  },
  {
   "ru": "«Долг на дату» — не позже {0}: долг после этого дня считается сам",
-  "uz": "«Sanadagi qarz» — {0} dan keyin boʻlmasin: shu kundan keyingi qarz oʻzi hisoblanadi",
+  "uz": "«Qarz sanasi» — {0} dan keyin boʻlmasin: shu kundan keyingi qarz oʻzi hisoblanadi",
   "where": "возврат",
   "status": "edited"
  },
  {
   "ru": "«Долг на дату» — не позже дня зачисления ({0})",
-  "uz": "«Sanadagi qarz»: eng kech sana — guruhga qabul qilingan kun ({0})",
+  "uz": "«Qarz sanasi»: eng kech sana — guruhga qabul qilingan kun ({0})",
   "where": "условие",
   "status": "edited"
  },
@@ -3136,7 +3136,7 @@
  },
  {
   "ru": "Долг на дату",
-  "uz": "Sanadagi qarz",
+  "uz": "Qarz sanasi",
   "where": "константа OPENING_DEBT_ON_LABEL",
   "status": "edited"
  },
@@ -5423,7 +5423,7 @@
  },
  {
   "ru": "На вкладке «Ученики» — необязательные колонки «Оплачено до (дата)», «Долг, сум», «Долг на дату»: оплата и долг на начало учёта.",
-  "uz": "«Oʻquvchilar» varagʻida ixtiyoriy ustunlar bor: «Qaysi kungacha toʻlangan (sana)», «Qarz, soʻm», «Sanadagi qarz» — hisob boshlanishidagi toʻlov va qarz.",
+  "uz": "«Oʻquvchilar» varagʻida ixtiyoriy ustunlar bor: «Qaysi kungacha toʻlangan (sana)», «Qarz, soʻm», «Qarz sanasi» — hisob boshlanishidagi toʻlov va qarz.",
   "where": "константа IMPORT_OPENING_COLUMNS_HINT",
   "status": "edited"
  },
@@ -13682,7 +13682,7 @@
  },
  {
   "ru": "дата не подходит: «Оплачено до» — не раньше дня перед началом учёта, «Долг на дату» — не позже него",
-  "uz": "sana mos emas: «Qaysi kungacha toʻlangan» — hisob boshlanishidan bir kun oldindan erta boʻlmasin, «Sanadagi qarz» — undan kech boʻlmasin",
+  "uz": "sana mos emas: «Qaysi kungacha toʻlangan» — hisob boshlanishidan bir kun oldindan erta boʻlmasin, «Qarz sanasi» — undan kech boʻlmasin",
   "where": "поле OPENING_RANGE",
   "status": "edited"
  },
