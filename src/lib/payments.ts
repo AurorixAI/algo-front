@@ -356,9 +356,9 @@ export function refundReceiptTitle(label: string | null | undefined): string {
 }
 
 /** The toast after a refund: «Аванс возвращён · В-12» (the number is the paper the person can print next). */
-export function refundDoneText(receiptNo: number | null | undefined, receiptLabel?: string | null): string {
-  // the number of the paper is the SERVER's string («В-12» / «V-12»); an answer without it (an older server) is the number with the Russian letter
-  const label = receiptLabel?.trim() || (receiptNo ? `В-${receiptNo}` : null);
+export function refundDoneText(receiptNo: number | null | undefined): string {
+  // the number of the paper is «В-n» in both languages (the same on the printed receipt)
+  const label = receiptNo ? `В-${receiptNo}` : null;
   return label ? `Аванс возвращён · ${label}` : "Аванс возвращён";
 }
 
@@ -719,8 +719,6 @@ export interface RefundOut {
   void_reason: string | null;
   /** Money-1 V6: the number of the receipt of the refund («В-n»); null for a refund older than the numbers. */
   receipt_no?: number | null;
-  /** The number of the paper as the server writes it («В-12»); absent in an older answer. */
-  receipt_label?: string | null;
 }
 
 export interface RefundCreate {

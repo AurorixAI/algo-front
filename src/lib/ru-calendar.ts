@@ -51,7 +51,7 @@ export const MONTHS_SHORT_TITLE = ["янв", "фев", "мар", "апр", "ма
 export function monthLabel(month: string, today: string, capitalized = false): string {
   const [year, number] = month.split("-");
   const name = MONTHS_NOMINATIVE[Number(number) - 1] ?? month;
-  const text = year && year !== today.slice(0, 4) ? `${name} ${year}` : name;
+  const text = year && year !== today.slice(0, 4) ? withYearLabel(name, year) : name;
   return capitalized ? text.charAt(0).toLocaleUpperCase("ru-RU") + text.slice(1) : text;
 }
 

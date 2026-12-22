@@ -267,7 +267,6 @@ export function paidLine(line: MoneyPayrollEffect): string | null {
   return `${paid} — это на ${sum(-left)} больше новой суммы: выплачено вперёд`;
 }
 
-/** The payout of a teacher for the table: the same rule as `paidLine` (an open or reopened month, something paid, the fresh total known). */
 /** «Зарплата Эргашева К. за ноябрь» / «Зарплата преподавателя Эргашев Камол за ноябрь» / «Зарплата преподавателя за ноябрь»: one whole phrase per case. */
 function tableTitle(teacherName: string | null | undefined, month: string): string {
   const genitive = genitiveShortName(teacherName);
@@ -275,6 +274,7 @@ function tableTitle(teacherName: string | null | undefined, month: string): stri
   return teacherName ? `Зарплата преподавателя ${teacherName} за ${month}` : `Зарплата преподавателя за ${month}`;
 }
 
+/** The payout of a teacher for the table: the same rule as `paidLine` (an open or reopened month, something paid, the fresh total known). */
 export function paidOf(line: MoneyPayrollEffect): EffectPaid | null {
   if (line.state === "closed" || line.paid === null || line.paid <= 0 || line.freshAfter === null) return null;
   const left = line.balanceAfter ?? line.freshAfter - line.paid;
@@ -301,7 +301,7 @@ function payrollGroups(payroll: ReadonlyArray<MoneyPayrollEffect>, done: boolean
     const names = closedMonths.map((group, index) => monthLabel(group.month, today, index === 0)).join(" и ");
     const monthsMany = closedMonths.length > 1;
     const note = closedMonths.length === 0 ? undefined
-      : monthsMany ? (several ? `${names} закрыты: владелец сохранит новые суммы.` : `${names} закрыты: владелец сохранит новую сумму.`)
+      : monthsMany ? `${names} закрыты: владелец сохранит новые суммы.`   // several months are several sums: the singular cannot happen here
       : (several ? `${names} закрыт: владелец сохранит новые суммы.` : `${names} закрыт: владелец сохранит новую сумму.`);
     // ONE teacher the window knows by name (a decision about his lesson): «Изменится зарплата Эргашева К. за ноябрь · суммы видит владелец» (owner 06.11)
     if (teacherName && groups.length === 1 && groups[0].moved.length === 1) {

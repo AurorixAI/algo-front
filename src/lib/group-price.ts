@@ -21,6 +21,7 @@ import {
 import { addIsoDays, formatDayMonthRu, formatUtcNaiveAsBusinessDateTime, monthYearLabelRu } from "./business-time";
 import type { PriceImpactMoney } from "./payments-logica";
 import { SYSTEM_PRICE_REASON } from "./server-texts";
+import { LANG } from "./lang";
 
 // ── Shapes of the API ───────────────────────────────────────────────────────
 
@@ -852,6 +853,12 @@ export function overrideChangeLine(
   return lead ? `${lead}: ${line}` : line;
 }
 
+/** The tail of a cancelled scheduled price in Uzbek: « (500 000, 01.11.2026 sanasidan)», « (01.11.2026 sanasidan)», « (500 000)», nothing when there is neither. */
+function uzCancelledTail(sum: string, since: string): string {
+  const parts = [sum, since].filter((part) => part !== "");
+  return parts.length > 0 ? ` (${parts.join(", ")})` : "";
+}
+
 /**
  * «20.10.2026 11:05 · Ахмедов отменил запланированную цену 500 000 с 01.11.2026» (a note / reason after a dot); an unknown
  * writer: «… · Запланированная цена 500 000 с 01.11.2026 отменена».
@@ -864,9 +871,11 @@ function cancelledLine(
 ): string {
   const when = c.at ? formatAt(c.at) : "";
   const actor = (c.actor_name ?? "").trim();
-  const sum = c.amount === null ? "" : ` ${c.amount === 0 ? FREE_WORD : formatMoneyInput(c.amount)}`;
-  const since = c.valid_from ? ` ${sinceText(c.valid_from)}` : "";
-  const text = actor ? what.byActor(actor, `${sum}${since}`) : what.byNobody(`${sum}${since}`);
+  const sum = c.amount === null ? "" : c.amount === 0 ? FREE_WORD : formatMoneyInput(c.amount);
+  const since = c.valid_from ? sinceText(c.valid_from) : "";
+  // Russian: «… цену 500 000 с 01.11.2026»; Uzbek: «… narx (500 000, 01.11.2026 sanasidan) bekor qilindi» - the tail is words after the noun, so it goes into brackets (its own function per language)
+  const rest = LANG === "uz" ? uzCancelledTail(sum, since) : `${sum ? ` ${sum}` : ""}${since ? ` ${since}` : ""}`;
+  const text = actor ? what.byActor(actor, rest) : what.byNobody(rest);
   return withTail(when ? `${when} · ${text}` : text, tail);
 }
 

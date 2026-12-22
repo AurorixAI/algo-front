@@ -12,8 +12,8 @@ export const FEMININE = /(ова|ева|ёва|ина|ына)$/i;
  * -ова/-ева/-ина surnames are declined; any other surname is returned as null, so the caller words the sentence without a case.
  */
 export function declineShortName(name: string | null | undefined, grammarCase: NameCase): string | null {
-  if (LANG === "uz") return null;   // Uzbek puts the ending on the word, not a case on a name: the sentence is worded without a case
   const text = (name ?? "").trim();
+  if (LANG === "uz") return text || null;   // Uzbek puts the ending on the word, not a case on a name: the name goes into the phrase as it is; null only when there is no name
   const match = /^(\S+)(\s.+)?$/.exec(text);
   if (!match) return null;
   const [, surname, rest = ""] = match;

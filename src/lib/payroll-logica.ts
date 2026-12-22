@@ -8,7 +8,7 @@
  */
 import { formatBusinessDate, formatIsoDateLabel, formatUtcNaiveAsBusinessDateTime, utcNaiveToBusinessIsoDate } from "./business-time";
 import { CLOSE_MONTH_LABEL } from "./closed-period";
-import { MONTHS_GENITIVE } from "./ru-calendar";
+import { MONTHS_GENITIVE, withYearLabel } from "./ru-calendar";
 import { formatMoneyInput, formatSignedMoney } from "./money-format";
 import {
   formatDateRu,
@@ -327,8 +327,8 @@ export function sheetPrintTotals(input: { payout: Partial<PayoutState> | null | 
   return { label: "Итог ведомости", value: state.saved_total, accruedLine: `Начислено${on}: ${formatMoney(state.fresh_total)}${state.basis === "fresh" ? " (месяц идёт)" : " (данные изменились после сохранения)"}` };
 }
 
-/** The facts that describe the SAVED sheet (not the rate in force): what was counted, what is without pay, what waits for a decision. */
-const SAVED_KINDS: ReadonlySet<SheetFactKind> = new Set<SheetFactKind>(["counted", "unpaid", "undecided"]);
+/** The facts that describe the SAVED sheet (not the rate in force): what was counted and what is without pay. */
+const SAVED_KINDS: ReadonlySet<SheetFactKind> = new Set<SheetFactKind>(["counted", "unpaid"]);
 /** A part that comes as a ready Russian string (no kind): the kind is read off its first words.  The screen always passes the kinds (`sheetFacts`); this is for the Russian strings of a caller that has only text. */
 const SAVED_FACT_RU = /^(засчитано|без оплаты|не решено)/;
 function savedFactOf(fact: SheetFact | string): { text: string; saved: boolean } {
@@ -636,7 +636,7 @@ export function divisorHistoryRows(history: DivisorRow[] | null | undefined): Ar
 /** «октября 2026» after «с»: the title of the month in the genitive («С октября 2026»). */
 export function monthWordGenitive(month: string): string {
   const index = Number(month.slice(5, 7)) - 1;
-  return `${MONTHS_GENITIVE[index] ?? month} ${month.slice(0, 4)}`;
+  return withYearLabel(MONTHS_GENITIVE[index] ?? month, month.slice(0, 4));
 }
 
 /** The divisor in force in a month by the history (12 without one): what the settings say next to «Сейчас». */

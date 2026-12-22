@@ -76,7 +76,7 @@ for (const width of [375, 1280]) {
   });
 }
 
-test("375: the screen of an error has the switch, clear of the card; the results screen has it too", async () => {
+test("375: the screen of an error has the switch, clear of the card", async () => {
   const { page } = await openPage(browser, "exam-page.entry.tsx", () => null, { width: 375, height: 667 });
   await page.evaluate(() => window.mountExam("nope"));
   await page.waitForFunction(SHOWN, "Ошибка", WAIT);

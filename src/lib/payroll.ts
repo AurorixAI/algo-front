@@ -1508,7 +1508,7 @@ export function visitsText(count: number, forms: PluralForms = ["посещен�
 }
 
 /** What a part of the line of facts IS (the screen splits the line by this kind, never by the words of the part - they differ by the language of the build). */
-export type SheetFactKind = "rate" | "counted" | "unpaid" | "undecided";
+export type SheetFactKind = "rate" | "counted" | "unpaid";
 export interface SheetFact { kind: SheetFactKind; text: string }
 
 /** The one line under the total: rate · counted · unpaid (accrued), every part with its kind.  Parts with nothing to say are left out. */
@@ -1770,11 +1770,6 @@ export function isRateFromStart(validFrom: string | null | undefined): boolean {
 /** «01.11.2026» -> «ноября» (the month a rate starts in, in the genitive: «с ноября 45%»). */
 function monthGenitive(validFrom: string): string {
   return formatIsoDateLabel(`${validFrom.slice(0, 7)}-01`, { day: "numeric", month: "long" }).replace(/^\d+\s+/, "");
-}
-
-/** «с ноября» / «с самого начала»: where a rate starts, in a line of text. */
-export function rateSinceText(validFrom: string): string {
-  return isRateFromStart(validFrom) ? "с самого начала" : `с ${monthGenitive(validFrom)}`;
 }
 
 /**

@@ -423,18 +423,6 @@ export function decisionWhoLine(item: Pick<OneOffDecisionItem, "teacher" | "stud
 }
 
 
-/** «в зарплату Эргашева К.» when the surname declines reliably, else «в зарплату преподавателя» (UX pack: no guessing of a case). */
-export function teacherPayPhrase(teacherName: string | null | undefined): string {
-  const genitive = genitiveShortName(teacherName);
-  return genitive ? `в зарплату ${genitive}` : "в зарплату преподавателя";
-}
-
-/** The same, for «Исключить урок из …»: «зарплаты Эргашева К.» / «зарплаты преподавателя». */
-export function teacherPayPhraseFrom(teacherName: string | null | undefined): string {
-  const genitive = genitiveShortName(teacherName);
-  return genitive ? `зарплаты ${genitive}` : "зарплаты преподавателя";
-}
-
 /** The filter of the page «Замены» (a group, a teacher) and its search (a group or a teacher) applied to a row of money. */
 export function decisionMatches(item: Pick<OneOffDecisionItem, "groupId" | "groupName" | "teacher">, query: { groupId?: string; teacherId?: string; search?: string }): boolean {
   if (query.groupId && item.groupId !== query.groupId) return false;

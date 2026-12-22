@@ -205,8 +205,8 @@ test("А11: «Аванс N» is said once when a state or its sub-line carries t
     const L = load(lang)("lib/payments-ledger.ts");
     const named = lang === "ru" ? `Аванс 21${NB}000${NB}сум` : `Oldindan toʻlov 21${NB}000${NB}soʻm`;
     assert.equal(L.statementAdvanceLine({ advance: 21000, state: "paid", state_text: named }), null, `${lang}: the state names the advance`);
-    assert.equal(L.statementAdvanceLine({ advance: 600000, state: "paid", state_text: "Оплачено до 31.12", state_sub: lang === "ru" ? "аванс 600 000 сум" : "oldindan toʻlangan 600 000 soʻm" }), null, `${lang}: the sub-line names it`);
-    const forward = L.statementAdvanceLine({ advance: 98000, state: "paid", state_text: lang === "ru" ? "Оплачено до 31.12" : "31.12 gacha toʻlangan", state_sub: lang === "ru" ? "вперёд оплачено 98 000 сум" : "oldindan 98 000 soʻm toʻlangan" });
+    assert.equal(L.statementAdvanceLine({ advance: 600000, state: "paid", state_text: "Оплачено до 31.12", state_sub: lang === "ru" ? "аванс 600 000 сум" : "oldindan toʻlov 600 000 soʻm" }), null, `${lang}: the sub-line names it`);
+    const forward = L.statementAdvanceLine({ advance: 98000, state: "paid", state_text: lang === "ru" ? "Оплачено до 31.12" : "31.12 gacha toʻlangan", state_sub: lang === "ru" ? "вперёд оплачено 98 000 сум" : "oldindan toʻlangan: 98 000 soʻm" });
     assert.ok(forward && plain(forward).includes("98 000"), `${lang}: the sum in a sub-line without the term does not hide the line: ${forward}`);
     assert.equal(L.statementAdvanceLine({ advance: 0, state_text: "x" }), null);
     assert.notEqual(L.statementAdvanceLine({ advance: 21000, state_text: "Авансовый платёж" }), null, "a word that only looks alike does not count");
@@ -227,16 +227,16 @@ test("А12: the items of a 422 list are chosen by the server's mark `ours: true`
 });
 
 // ── А13 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-test("А13: the number of the paper in the toast of a refund is the server's string; the Russian letter is only for an answer without it", () => {
+test("А13/В5: the number of the paper in the toast of a refund is «В-n» in both languages (as on the printed receipt); the server's `receipt_label` is not read", () => {
   for (const lang of ["ru", "uz"]) {
     const P = load(lang)("lib/payments.ts");
-    const said = P.refundDoneText(12, "V-12").replace(/[⟦⟧]/g, "");     // a message the dictionary has no Uzbek for yet is shown in ⟦ ⟧
-    assert.ok(said.endsWith(" · V-12"), `${lang}: ${said}`);
-    assert.ok(!said.includes("В-"), lang);
-    assert.ok(P.refundDoneText(null, null).length > 0 && !P.refundDoneText(null, null).includes("·"), lang);
+    const said = P.refundDoneText(12, "V-12").replace(/[⟦⟧]/g, "");     // an extra argument (the old second one) changes nothing
+    assert.ok(said.endsWith(" · В-12"), `${lang}: ${said}`);
+    assert.ok(!said.includes("V-12"), lang);
+    assert.ok(!P.refundDoneText(12).includes("⟦"), `${lang}: the dictionary has the phrase`);
+    assert.ok(P.refundDoneText(null).length > 0 && !P.refundDoneText(null).includes("·"), lang);
   }
   assert.equal(load("ru")("lib/payments.ts").refundDoneText(12), "Аванс возвращён · В-12");
-  assert.equal(load("ru")("lib/payments.ts").refundDoneText(12, "В-12"), "Аванс возвращён · В-12");
   assert.equal(load("ru")("lib/payments.ts").refundDoneText(null), "Аванс возвращён");
 });
 

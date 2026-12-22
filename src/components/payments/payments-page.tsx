@@ -642,7 +642,7 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
         row={refundRow}
         studentName={refundRow?.student_name ?? ""}
         onClose={() => setRefundRow(null)}
-        onDone={(result) => { const note = studentToast([`Возвращено ${formatMoney(result.refund.amount)}`]); showToast(refundDoneText(result.refund.receipt_no, result.refund.receipt_label), note.tone, note.details, { label: "Квитанция", href: refundReceiptHref(paymentsBase, result.refund.id) }); afterChange(refundDoneText(result.refund.receipt_no, result.refund.receipt_label)); }}
+        onDone={(result) => { const note = studentToast([`Возвращено ${formatMoney(result.refund.amount)}`]); showToast(refundDoneText(result.refund.receipt_no), note.tone, note.details, { label: "Квитанция", href: refundReceiptHref(paymentsBase, result.refund.id) }); afterChange(refundDoneText(result.refund.receipt_no)); }}
         onDuplicate={() => { showToast("Этот возврат уже внесён", "success"); afterChange("Этот возврат уже внесён"); }}
       />
 

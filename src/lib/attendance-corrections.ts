@@ -10,7 +10,6 @@ import type { AttendanceBackdatedInfo, AttendanceCorrectionInfo, AttendanceHisto
 export const NO_MARK_TEXT = "нет отметки";
 export const BACKDATED_LABEL = "Оформлен задним числом";
 export const CORRECTED_LABEL = "Исправлено";
-export const RETURNED_LABEL = "Возвращён";
 export const RETURNED_TO_NOT_HELD_LABEL = "Возвращён в «не проведён»";
 
 /** «Не был» / «Был» / «нет отметки» - the words of the cells. */

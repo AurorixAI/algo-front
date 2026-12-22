@@ -743,8 +743,8 @@ export function statementStates(summary: StatementSummary | null | undefined): S
  */
 export function statementAdvanceLine(summary: StatementSummary | null | undefined): string | null {
   if (!summary || sum(summary.advance) <= 0) return null;
-  // «already named»: a state whose words start with the term «Аванс» / «Oldindan toʻl…», or a sub-line that holds the word (the old rule, in both languages; a field of the server for it is asked: uz-p1b report)
-  if (statementStates(summary).some((state) => /^(?:Аванс(?=[\s\u00a0\u202f]|$)|Oldindan\s+toʻl)/i.test(state.text) || /(^|[\s\u00a0\u202f])(?:аванс|oldindan\s+toʻl)/i.test(state.sub ?? ""))) return null;
+  // «already named»: a state whose words start with the term «Аванс» / «Oldindan toʻlov» (exactly the noun: «oldindan toʻlangan» is «вперёд оплачено», not the term), or a sub-line that holds the word (the old rule, in both languages; a field of the server for it is asked: uz-p1b report)
+  if (statementStates(summary).some((state) => /^(?:Аванс|Oldindan\s+toʻlov)(?=[\s\u00a0\u202f]|$)/i.test(state.text) || /(^|[\s\u00a0\u202f])(?:аванс|oldindan\s+toʻlov(?![a-zʻ]))/i.test(state.sub ?? ""))) return null;
   return `Аванс ${formatMoney(sum(summary.advance))}`;
 }
 

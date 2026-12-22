@@ -138,6 +138,7 @@ export default function ExamPage() {
   // Phase & error
   const [phase, setPhase] = useState<Phase>("loading");
   const [error, setError] = useState<string>("");
+  const [errorClosed, setErrorClosed] = useState(false);   // the error is «the exam is closed», known by a status of the server, not by the words
   const [groupWarning, setGroupWarning] = useState<string | null>(null);
   // The warning is «too many attempts» (429): the form stays open and the banner says so, not «access restricted».
   const [rateLimited, setRateLimited] = useState(false);
@@ -243,6 +244,7 @@ export default function ExamPage() {
       setExamInfo(normalizeExamInfo(info));
       if (info.status !== "active" && info.status !== "lobby") {
         setError("Этот экзамен уже закрыт или недоступен");
+        setErrorClosed(true);
         setPhase("error");
         return;
       }
@@ -317,6 +319,7 @@ export default function ExamPage() {
       }
       if (statusRes.status === "closed") {
         setError(statusRes.message || "Экзамен завершён преподавателем до начала вашей попытки.");
+        setErrorClosed(true);
         setPhase("error");
         return "stop";
       }
@@ -696,7 +699,8 @@ export default function ExamPage() {
 
   // Error / Closed screen
   if (phase === "error") {
-    const isClosed = ["закрыт", "истекло", "завершён"].some((marker) =>
+    // closed is decided by the status of the exam (the server's field); the words of the message are the fallback for an error that has no status (a text of the server)
+    const isClosed = errorClosed || ["закрыт", "истекло", "завершён"].some((marker) =>
       error.toLowerCase().includes(marker)
     );
     return (
@@ -1271,8 +1275,8 @@ export default function ExamPage() {
 
         {/* ═══════════════ RESULTS ═══════════════ */}
         {phase === "results" && result && (
-          <div className={cn("flex-1 flex items-center justify-center p-4", UZ_ENABLED && "pt-16")}>
-            <LanguageSwitch variant="page" testId="exam-language-switch" />
+          <div className="flex-1 flex items-center justify-center p-4">
+            {/* no switch of the language here: the page is loaded again by the change, the result is not kept, and the attempt cannot be given twice */}
             <div
               className="w-full max-w-lg animate-slide-up"
             >

@@ -85,21 +85,24 @@ export function readCookie(cookieString: string, name: string): string | undefin
 
 export const PAGE_DRAFT_KEY = "algo_page_draft";
 type DraftStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+/** How long the kept fields live: the reload takes seconds; a draft that was left (the tab closed) is not given back to somebody else minutes later. */
+export const PAGE_DRAFT_LIFETIME_MS = 2 * 60 * 1000;
 
 /** Keeps the typed fields for the time of the reload: only this page's path, only text, only until it is read once. */
-export function stashPageDraft(storage: DraftStorage | null | undefined, pathname: string, fields: Record<string, string>): void {
-  try { storage?.setItem(PAGE_DRAFT_KEY, JSON.stringify({ pathname, fields })); } catch { /* private mode: the fields are simply empty after the reload */ }
+export function stashPageDraft(storage: DraftStorage | null | undefined, pathname: string, fields: Record<string, string>, now: number = Date.now()): void {
+  try { storage?.setItem(PAGE_DRAFT_KEY, JSON.stringify({ pathname, fields, at: now })); } catch { /* private mode: the fields are simply empty after the reload */ }
 }
 
-/** Reads the kept fields ONCE and erases them; fields of another page (another path) are erased and not given. */
-export function takePageDraft(storage: DraftStorage | null | undefined, pathname: string): Record<string, string> | null {
+/** Reads the kept fields ONCE and erases them; fields of another page (another path) or older than two minutes are erased and not given. */
+export function takePageDraft(storage: DraftStorage | null | undefined, pathname: string, now: number = Date.now()): Record<string, string> | null {
   if (!storage) return null;
   try {
     const raw = storage.getItem(PAGE_DRAFT_KEY);
     storage.removeItem(PAGE_DRAFT_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { pathname?: unknown; fields?: unknown };
+    const parsed = JSON.parse(raw) as { pathname?: unknown; fields?: unknown; at?: unknown };
     if (parsed.pathname !== pathname || !parsed.fields || typeof parsed.fields !== "object") return null;
+    if (typeof parsed.at !== "number" || now - parsed.at > PAGE_DRAFT_LIFETIME_MS || now < parsed.at) return null;
     const out: Record<string, string> = {};
     for (const [key, value] of Object.entries(parsed.fields as Record<string, unknown>)) if (typeof value === "string") out[key] = value;
     return out;
