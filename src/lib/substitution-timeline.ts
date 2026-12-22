@@ -6,6 +6,7 @@
  */
 import { CLOSED_REASON_TEXT, movedToLabel, reasonLabelOf, suggestedLine } from "./substitutions";
 import { authorLine, eventMoment, type ActionKind, type Audience } from "./substitution-outcome";
+import { shownStored } from "./shown-stored";
 import type { ClosedReasonCode, SubstitutionDetailOut, SubstitutionEvent, SubstitutionItem } from "./substitution-types";
 
 export interface TimelineRow {
@@ -96,7 +97,7 @@ interface Line { title: string; details?: string[]; openRequestId?: string | nul
 
 function lineOf(event: SubstitutionEvent, record: SubstitutionItem, current: SubstitutionItem, records: Map<string, SubstitutionItem>): Line | null {
   const snapshot = event.snapshot ?? {};
-  const reason = text(snapshot.reason);
+  const reason = shownStored(text(snapshot.reason));
   switch (event.action) {
     case "requested": {
       // the action itself is the first line of a record made without a request: there is no «запрос» to show

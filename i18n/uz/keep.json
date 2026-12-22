@@ -124,5 +124,12 @@
   "keep": true,
   "status": "approved",
   "where": "автоматическая причина изменения расписания: уходит на сервер и хранится по-русски"
+ },
+ {
+  "ru": "Занятие",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "тема урока без темы: приходит из базы и уходит обратно, показ — shown-stored.ts"
  }
 ]

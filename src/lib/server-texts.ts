@@ -19,6 +19,9 @@ export const SYSTEM_PRICE_REASON = "Цена до введения цены гр
 /** What the database holds as the reason of a teacher's «Урока не было» without words of his own: compared with the reason of the record. */
 export const WAITING_REASON_STORED = "Урока не было";
 
+/** What the server puts as the topic of a lesson that has none; the screen sends the topic back when a lesson is saved, so the server never translates it. */
+export const TOPIC_STORED = "Занятие";
+
 /** The reason of a change of the weekly schedule that nobody typed: written automatically by the names of the fields that were changed. */
 const CHANGED_FIELD_NAME: Record<string, string> = {
   dayOfWeek: "день недели", startTime: "время занятия", endTime: "время занятия", room: "аудиторию", format: "формат проведения", topic: "тему занятия", color: "цветовую метку",
