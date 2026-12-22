@@ -110,9 +110,9 @@ export function GroupCard({ group, href, index = 0, substituteLabel }: GroupCard
       )}
 
       <div className="relative z-10 mt-auto">
-        <div className="flex items-center justify-between text-xs text-slate-500 mb-2 font-medium">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs font-medium text-slate-500">
           <span className="flex items-center gap-1.5">
-            <Users className="w-4 h-4 text-slate-400" />
+            <Users className="h-4 w-4 shrink-0 text-slate-400" />
             {group.student_count || 0} / {group.max_students || "∞"} учеников
           </span>
           <span className="text-slate-500">{fillPct}% заполненность</span>
