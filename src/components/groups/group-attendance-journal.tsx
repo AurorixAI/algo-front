@@ -1789,7 +1789,7 @@ export function GroupAttendanceJournal({
                       <td className={`sticky left-0 z-10 w-[148px] max-w-[148px] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-slate-200 after:content-[''] px-3 py-3 sm:w-auto sm:max-w-none sm:px-5 ${stickyCellClassName}`}>
                         {studentProfileHref ? (
                           <Link href={studentProfileHref} title="Открыть профиль ученика" className="flex items-center gap-3 rounded-lg outline-none transition-colors hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-100 text-xs font-bold text-primary-700">
+                            <span aria-hidden="true" className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-100 text-xs font-bold text-primary-700 sm:flex">
                               {fullName[0]}
                             </span>
                             <div className="min-w-0">
@@ -1809,7 +1809,7 @@ export function GroupAttendanceJournal({
                           </Link>
                         ) : (
                         <div className="flex items-center gap-3">
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-100 text-xs font-bold text-primary-700">
+                          <span aria-hidden="true" className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-100 text-xs font-bold text-primary-700 sm:flex">
                             {fullName[0]}
                           </span>
                           <div className="min-w-0">

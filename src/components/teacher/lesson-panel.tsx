@@ -41,6 +41,7 @@ import { WITHDRAW_CANCELLATION_LABEL, withdrawButtonLabel } from "@/lib/use-with
 import { journalHref } from "@/lib/open-lessons";
 import { pluralRu } from "@/lib/payments";
 import { DAYS } from "@/lib/schedule-time";
+import { shownStored } from "@/lib/shown-stored";
 import type { AttendanceStatus } from "@/lib/api";
 import type { TeacherLessonPanel, TeacherPanelLesson } from "@/lib/use-teacher-lesson-panel";
 import { Button } from "@/components/ui/button";
@@ -189,7 +190,7 @@ export function TeacherLessonPanelView<L extends TeacherPanelLesson>({ panel, us
                       {formatIsoDateLabel(missedLessonAction.lessonDate, { weekday: "long", day: "numeric", month: "long" })} · {missedLessonAction.startTime} — {missedLessonAction.endTime}
                     </p>
                     {missedLessonAction.topic && (
-                      <p className="mt-2 text-sm text-slate-700">{missedLessonAction.topic}</p>
+                      <p className="mt-2 text-sm text-slate-700">{shownStored(missedLessonAction.topic)}</p>
                     )}
                   </div>
                   <p className="text-sm leading-6 text-slate-600">
@@ -338,7 +339,7 @@ export function TeacherLessonPanelView<L extends TeacherPanelLesson>({ panel, us
                 {activeLesson.topic && (
                   <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 mb-5">
                     <p className="text-xs font-semibold text-slate-500">Тема урока</p>
-                    <p className="text-sm font-medium text-slate-800 mt-1">{activeLesson.topic}</p>
+                    <p className="text-sm font-medium text-slate-800 mt-1">{shownStored(activeLesson.topic)}</p>
                   </div>
                 )}
 

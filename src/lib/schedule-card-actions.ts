@@ -8,6 +8,7 @@ import { GROUP_ARCHIVED_SCHEDULE_TEXT, dayAndDateLabel, opsErrorCode, opsErrorDe
 import { examDraftCancelText, examDraftMoveText, examRunningText, movedFromLabel, substitutionErrorText } from "./substitutions";
 import type { ExamBinding, MoveCheckOut } from "./substitution-types";
 import type { TeacherBusyDetail } from "./ops-b-types";
+import { shownStored } from "./shown-stored";
 
 /** What the owner / administrator can do with one lesson of the group's week schedule, from the lesson sheet (the card itself has no buttons). */
 export type ScheduleCardAction =
@@ -251,7 +252,7 @@ export function assignActionLabel(input: { past: boolean; lacksTeacher: boolean;
 
 /** The title of a lesson: its topic, else the name of the group (never the bare word «Занятие»). */
 export function lessonTitle(lesson: { topic?: string | null }, groupName: string | null | undefined): string {
-  return (lesson.topic ?? "").trim() || (groupName ?? "").trim() || "Урок";
+  return shownStored((lesson.topic ?? "").trim()) || (groupName ?? "").trim() || "Урок";
 }
 
 /** W1 S26: «Добавил: Каримов Р., преподаватель» on a one-off lesson (the sheet of the owner / administrator); null for a lesson of the weekly schedule. */

@@ -22,7 +22,7 @@ import {
   archiveBody,
   archiveWhy,
   missedCancelOption,
-  splitMissedConsequence,
+  MISSED_CANCEL_PARTS,
   archiveDialogView,
   archiveReasonError,
   archiveRefusalImpact,
@@ -246,7 +246,6 @@ export function ArchiveDialogBody({
   // the lessons without a mark are told by the amber block below (not by a red stop) - the stop only keeps the button off
   const balanceStop = view.stops.find((stop) => stop.code === "OPEN_BALANCES");
   const otherStops = view.stops.filter((stop) => stop.code !== "ACTIVE_STUDENTS" && stop.code !== "MISSED_LESSONS" && stop.code !== "OPEN_BALANCES");
-  const consequence = splitMissedConsequence(view.cancelConsequence, view.cancelConsequenceOurs);
   return (
     <div className="space-y-4 pb-1">
       {studentStop && (
@@ -294,7 +293,7 @@ export function ArchiveDialogBody({
               {view.missedLessons.map((line) => <li key={line}>{line}</li>)}
             </ul>
           )}
-          {consequence.advice && <p data-testid="archive-missed-advice" className="pl-6 text-sm text-amber-900">{consequence.advice}</p>}
+          <p data-testid="archive-missed-advice" className="pl-6 text-sm text-amber-900">{MISSED_CANCEL_PARTS.advice}</p>
           {journalHref && (
             <div className="pl-6">
               <Link href={journalHref} onClick={onJournal} data-testid="archive-open-journal" className="inline-flex min-h-[40px] items-center rounded-xl border border-amber-300 bg-white px-3.5 text-sm font-semibold text-amber-900 hover:bg-amber-100">Открыть журнал</Link>
@@ -313,7 +312,7 @@ export function ArchiveDialogBody({
           />
           <span className="min-w-0 font-medium text-slate-800">
             {missedCancelOption(view.missedCount)}
-            {consequence.effect && <span data-testid="archive-missed-consequence" className="mt-0.5 block text-xs font-normal text-slate-700">{consequence.effect}</span>}
+            <span data-testid="archive-missed-consequence" className="mt-0.5 block text-xs font-normal text-slate-700">{MISSED_CANCEL_PARTS.effect}</span>
           </span>
         </label>
       )}

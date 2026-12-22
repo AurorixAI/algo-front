@@ -24,12 +24,11 @@ test("digit groups, «сум» and a surname with its initial get non-breaking s
   assert.equal(F.tidyMoneyText(F.tidyMoneyText("640 000 сум")), `640${NB}000${NB}сум`, "idempotent");
 });
 
-test("the places where the server's text enters use it: errors, the block of effects, the sentences of a transfer, the consequence of an archive, the toast", () => {
+test("the places where the server's text enters use it: errors, the block of effects, the sentences of a transfer, the toast", () => {
   const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
   assert.match(read("src/lib/error-body.ts"), /tidyMoneyText\(parsed\.message\)/);
   assert.match(read("src/lib/money-effects.ts"), /text: tidyMoneyText\(str\(source\.text\)\)/);
   assert.match(read("src/lib/dry-run.ts"), /tidyMoneyText\(message\)/);
-  assert.match(read("src/lib/group-archive.ts"), /cancelConsequence: missed \? tidyMoneyText\(/);
   assert.match(read("src/components/ui/toast.tsx"), /text: tidyMoneyText\(text\)/);
   assert.match(read("src/components/ui/confirm-host.tsx"), /tidyMoneyText\(shown\.message\)/);
 });

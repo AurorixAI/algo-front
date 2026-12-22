@@ -40,3 +40,15 @@ test("an upload keeps the boundary of the browser: no Content-Type is set by han
   assert.equal(new Headers(init.headers).get("content-type"), null);
   assert.ok(init.body instanceof FormData);
 });
+
+test("a text the database keeps in Russian (the topic «Занятие», «Урока не было», «Урок был…») is shown in the language of the reader; the words of a person go through", () => {
+  const ru = load("ru")("lib/shown-stored.ts"), uz = load("uz")("lib/shown-stored.ts");
+  for (const text of ["Занятие", "Урока не было", "Урок был: отмена не подтверждена"]) {
+    assert.equal(ru.shownStored(text), text);
+    assert.ok(!/[А-Яа-яЁё]/.test(uz.shownStored(text)), `${text} -> ${uz.shownStored(text)}`);
+  }
+  for (const own of ["Преподаватель заболел", "", "Занятие 5: дроби"]) { assert.equal(ru.shownStored(own), own); assert.equal(uz.shownStored(own), own); }
+  // the text that goes TO the server stays Russian in both builds
+  assert.equal(load("uz")("lib/server-texts.ts").TOPIC_STORED, "Занятие");
+  assert.equal(load("uz")("lib/schedule-card-actions.ts").lessonTitle({ topic: "Занятие" }, "7A"), uz.shownStored("Занятие"));
+});
