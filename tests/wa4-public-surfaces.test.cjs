@@ -229,8 +229,10 @@ test("force refresh answered 409 REPORT_COOLDOWN / REPORT_IN_PROGRESS keeps the 
     assert.equal(out.report, previous, "the previous report is not wiped");
     assert.equal(out.notice, err.message, "the server's sentence, which already names the wait");
   }
-  // a Retry-After the sentence does not mention is added
-  const bare = Object.assign(new Error("Отчёт сейчас недоступен."), { status: 409, code: "REPORT_COOLDOWN", retryAfter: 120 });
+  // a Retry-After the sentence does not mention is added - for an answer WITHOUT one of the two codes (UZ-С4: the coded sentences always name the wait, in any language)
+  const bare = Object.assign(new Error("Отчёт сейчас недоступен."), { status: 503, retryAfter: 120 });
+  const codedUz = Object.assign(new Error("Hisobot yaqinda yangilangan. Taxminan 8 daqiqadan keyin."), { status: 409, code: "REPORT_COOLDOWN", retryAfter: 480 });
+  assert.equal((await loadExamReport({ force: true, examStatus: "closed", previous, getReport: async () => 1, generateReport: async () => { throw codedUz; } })).notice, codedUz.message, "the wait is not said twice in Uzbek");
   const out = await loadExamReport({ force: true, examStatus: "closed", previous, getReport: async () => 1, generateReport: async () => { throw bare; } });
   assert.equal(out.notice, "Отчёт сейчас недоступен. Повторите через 2 мин.");
   // any other failure of a refresh (500, network) also keeps the report
