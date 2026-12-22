@@ -38,5 +38,5 @@ test("the diagnostics tiles compare no label (the other replaced comparisons are
   const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
   assert.doesNotMatch(read("src/app/admin/diagnostics/page.tsx"), /label === "/);
   const keptRu = handled.filter((entry) => entry.decision === "keep" && /Урока не было|Урок уже начался/.test(entry.ru));
-  assert.deepEqual(keptRu.map((entry) => entry.file), ["src/lib/attendance-ops.ts"], "only the server's sentence about the other road stays a read text");
+  assert.deepEqual(keptRu.map((entry) => entry.file), [], "UZ-С4: the last read sentence (the other road of «Никто не пришёл») is a field of the answer now");
 });

@@ -84,9 +84,9 @@ test("13.6 the texts come from the server: no copy of the server's sentences and
   assert.deepEqual(R.importReasonGroups([{ sheet: "Ученики", row: 2, code: "ALREADY_IN_GROUP", kind: "info", reason: "r", message: "m", student: "У", group: "Г" }]), []);
   assert.equal(R.importReasonGroups([{ sheet: "Ученики", row: 2, code: "ALREADY_IN_GROUP", kind: "refused", reason: "r", message: "m", student: "У", group: "Г" }]).length, 1);
   assert.doesNotMatch(source, /isInformational/, "no helper that only the tests call");
-  // S-Z 4: the ONLY reading of a message is the group name before «: у группы нет цены — » (the server has no field for it); no second place may read a message
-  assert.equal((source.match(/\.indexOf\(/g) ?? []).length, 1, "one read of a message: the marker of GROUP_NO_PRICE");
-  assert.match(source, /NO_PRICE_MARKER = ": у группы нет цены — "/);
+  // UZ-С4: no message is read at all: the group and the tail of GROUP_NO_PRICE are fields of the issue
+  assert.doesNotMatch(source, /\.indexOf\(|NO_PRICE_MARKER/, "no read of a message: GROUP_NO_PRICE has its fields");
+  assert.match(source, /issue\.group[\s\S]{0,80}issue\.tail_text/);
   // the types of the contract 12.11
   const types = read("src/lib/ops-b-types.ts");
   for (const field of [/students_total: number/, /students_failed: number/, /kind: ImportSkippedKind/, /reason: string/]) assert.match(types, field, String(field));

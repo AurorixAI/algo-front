@@ -150,7 +150,7 @@ test("#157 row: «Кто → кто» left, the badge is quiet, the reason is a 
   assert.match(withMark, /aria-label="Есть комментарий"/);
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(cells.ReasonCell, { item: item({ comment: null }), withComment: true })), /Есть комментарий/, "no comment, no mark");
   assert.equal(renderToStaticMarkup(React.createElement(cells.ReasonCell, { item: direct })), "", "a record without a request has no reason");
-  const reopened = item({ origin: "system", trigger: null, comment: "Заменяющий Жуков Ж. больше не ведёт уроки. Нужно новое решение." });
+  const reopened = item({ origin: "system", trigger: null, outcomeCode: "substitute_left", comment: "Заменяющий Жуков Ж. больше не ведёт уроки. Нужно новое решение." });
   assert.equal(text(renderToStaticMarkup(React.createElement(cells.PeopleCell, { item: reopened }))), "|Иванов А.|открыт заново|→ |Петров Б.|");
   // #159 U2: the explanation of the system is NOT a line of the row: a plate and a mark; the sentence is the tooltip (and a line of the panel: LESSONS 46)
   const reopenedCell = renderToStaticMarkup(React.createElement(cells.ReasonCell, { item: reopened, withComment: true }));
