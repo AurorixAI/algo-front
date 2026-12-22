@@ -23,7 +23,7 @@ export function TestHeader({ mode, timer, onClose, timerDanger = false }: TestHe
         <h1 className="font-bold text-xl tracking-tight text-slate-900">ALGO</h1>
         <div className="h-4 w-px bg-slate-300 mx-1 hidden md:block" />
         <span className="text-xs font-medium text-slate-500 uppercase tracking-widest hidden md:inline">
-          {mode === "exam" ? "Exam Mode" : "Diagnostic Mode"}
+          {mode === "exam" ? "Экзамен" : "Диагностика"}
         </span>
       </div>
 

@@ -96,6 +96,12 @@
   "status": "edited"
  },
  {
+  "ru": "Диагностика",
+  "uz": "Diagnostika",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
   "ru": "Дробь (например: 3/4)",
   "uz": "Kasr (masalan: 3/4)",
   "where": "условие",
@@ -314,6 +320,12 @@
  {
   "ru": "Что в колонке «{0}»",
   "uz": "«{0}» ustunida nima bor",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен",
+  "uz": "Imtihon",
   "where": "выражение в разметке",
   "status": "edited"
  },

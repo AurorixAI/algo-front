@@ -28,6 +28,7 @@ test("Russian build: dates are what Intl ru-RU gives", () => {
   assert.equal(bt.formatIsoDateLabel("2026-12-15", { day: "2-digit", month: "2-digit", year: "numeric" }), "15.12.2026");
   assert.equal(cal.dayMonthLabel(5, 12), "5 декабря");
   assert.equal(cal.withYearLabel("5 декабря", 2026), "5 декабря 2026");
+  assert.equal(cal.monthTitle(12, 2026), "Декабрь 2026");
 });
 
 test("Uzbek build: «15-dekabr, dushanba», «2026-yil 15-dekabr», numbers as in Russian, time as in Russian", () => {
@@ -40,6 +41,7 @@ test("Uzbek build: «15-dekabr, dushanba», «2026-yil 15-dekabr», numbers as i
   assert.equal(bt.formatUtcNaiveAsBusinessDayTime("2026-10-15T08:55:00", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), "15-окт, 13:55" /* «окт» is not in the stand-in dictionary, so it stays as written */);
   assert.equal(cal.dayMonthLabel(5, 12), "5-dekabr");
   assert.equal(cal.withYearLabel("5-dekabr", 2026), "2026-yil 5-dekabr");
+  assert.equal(cal.monthTitle(12, 2026), "2026-yil dekabr");       // the title of the calendar is written as the switchers of months write it
 });
 
 test("a name is declined in the Russian build and given as it is in the Uzbek one (null only when there is no name)", () => {
@@ -52,4 +54,26 @@ test("a name is declined in the Russian build and given as it is in the Uzbek on
   assert.equal(caseOf().genitiveShortName("  "), null);
   assert.equal(caseOf().genitiveShortName(null), null);
   assert.ok(ru);
+});
+
+test("the title of a calendar, of the journal and of the excuses is one function: no screen puts the month and the year together by itself", () => {
+  const files = ["src/components/ui/date-input.tsx", "src/lib/journal-period.ts", "src/lib/attendance-excuses.ts"];
+  for (const file of files) {
+    const code = fs.readFileSync(path.join(root, file), "utf8");
+    assert.match(code, /monthTitle\(/, file);
+    assert.doesNotMatch(code, /MONTHS_NOMINATIVE_CAP/, file);
+  }
+});
+
+test("the reason of a request is in the words of the screen by its code; the words of the server only for a code the screen does not know", () => {
+  load("ru");
+  const { reasonShort } = require(path.join(root, "src/lib/substitution-outcome.ts"));
+  assert.equal(reasonShort({ origin: "teacher", reasonCode: "personal", reasonLabel: "слова сервера" }), "Личное");
+  assert.equal(reasonShort({ origin: "teacher", reasonCode: "new_code", reasonLabel: "слова сервера" }), "слова сервера");
+});
+
+test("an unknown address has a page of ours (Next shows its own one in English without it)", () => {
+  const code = fs.readFileSync(path.join(root, "src/app/not-found.tsx"), "utf8");
+  assert.match(code, /Страница не найдена/);
+  assert.match(code, /href="\/"/);
 });

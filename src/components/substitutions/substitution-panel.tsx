@@ -37,7 +37,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 export function PanelFacts({ item }: { item: SubstitutionItem }) {
   const substitute = (item.decision?.substitute?.name ?? "").trim();
   const moved = item.status === "rescheduled" && item.decision?.movedTo ? movedToLabel(item.decision.movedTo) : null;
-  const reason = item.origin === "system" ? "" : [item.reasonLabel || reasonLabelOf(item.reasonCode), (item.comment ?? "").trim() ? `«${(item.comment ?? "").trim()}»` : ""].filter(Boolean).join(" — ");
+  const reason = item.origin === "system" ? "" : [reasonLabelOf(item.reasonCode) || item.reasonLabel, (item.comment ?? "").trim() ? `«${(item.comment ?? "").trim()}»` : ""].filter(Boolean).join(" — ");
   const note = item.status === "substituted" ? (item.decision?.note ?? "").trim() : "";
   const words = reason ? "" : teacherWordsOf(item) ?? "";
   return (

@@ -399,7 +399,7 @@ function PaymentsSettingsSection({ draft, onNotify }: { draft: PaymentSettingsDr
           </div>
           <p className="text-xs text-slate-500">
             {BILLING_DAY_SHORT_HINT}
-            <HelpToggle label={HELP_LABEL}>{FIXED_DAY_HINT} Число от 1 до 28, чтобы период не зависел от длины месяца.</HelpToggle>
+            <HelpToggle label={HELP_LABEL}>{FIXED_DAY_HINT}. Число от 1 до 28, чтобы период не зависел от длины месяца.</HelpToggle>
           </p>
         </div>
       )}

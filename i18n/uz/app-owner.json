@@ -24,12 +24,6 @@
   "status": "edited"
  },
  {
-  "ru": "{0} Число от 1 до 28, чтобы период не зависел от длины месяца.",
-  "uz": "{0} 1–28 oraligʻidagi son — davr oyning uzunligiga bogʻliq boʻlmasligi uchun.",
-  "where": "текст <HelpToggle>",
-  "status": "edited"
- },
- {
   "ru": "{0} возвращён в команду",
   "uz": "{0} jamoaga qaytarildi",
   "where": "вызов showToast",
@@ -40,6 +34,12 @@
   "uz": "{0} qolganda",
   "where": "текст <span>",
   "status": "edited"
+ },
+ {
+  "ru": "{0}. Число от 1 до 28, чтобы период не зависел от длины месяца.",
+  "uz": "{0}. Kun 1 dan 28 gacha tanlanadi — davr oyning uzunligiga bogʻliq boʻlmasligi uchun.",
+  "where": "текст <HelpToggle>",
+  "status": "draft"
  },
  {
   "ru": "Администратор",
@@ -614,13 +614,13 @@
  },
  {
   "ru": "Сменить роль",
-  "uz": "Rolni almashtirish",
+  "uz": "Rolni oʻzgartirish",
   "where": "поле label, кнопка",
   "status": "edited"
  },
  {
   "ru": "Сменить роль: {0}",
-  "uz": "Rolni almashtirish: {0}",
+  "uz": "Rolni oʻzgartirish: {0}",
   "where": "выражение в разметке",
   "status": "edited"
  },

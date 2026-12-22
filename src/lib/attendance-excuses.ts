@@ -3,7 +3,7 @@
  * No React (only the pure business-time helpers), so node:test can load this file directly.
  */
 
-import { MONTHS_NOMINATIVE_CAP } from "./ru-calendar";
+import { monthTitle } from "./ru-calendar";
 import { EXCUSE_REVIEW_LABEL, MARK_CELL_LABEL } from "./attendance-marks";
 import { addIsoDays, daysBetweenInclusive, formatBusinessDateTime } from "./business-time";
 import { reasonProblemFor } from "./reason-rules";
@@ -395,5 +395,5 @@ export function monthOf(isoDate: string): string {
 export function monthLabelRu(month: string): string {
   const match = /^(\d{4})-(\d{2})$/.exec(month);
   if (!match) return month;
-  return `${MONTHS_NOMINATIVE_CAP[Number(match[2]) - 1] ?? match[2]} ${match[1]}`;
+  return monthTitle(Number(match[2]), match[1]);
 }

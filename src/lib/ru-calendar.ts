@@ -68,3 +68,8 @@ export function dayMonthLabel(day: number | string, month: number, form: "long" 
 export function withYearLabel(text: string, year: number | string): string {
   return LANG === "uz" ? `${year}-yil ${text}` : `${text} ${year}`;
 }
+
+/** The title of a calendar, a journal, a month switcher: «Декабрь 2026», in Uzbek «2026-yil dekabr». */
+export function monthTitle(month: number, year: number | string): string {
+  return withYearLabel((LANG === "uz" ? MONTHS_NOMINATIVE : MONTHS_NOMINATIVE_CAP)[month - 1] ?? String(month), year);
+}

@@ -151,7 +151,7 @@ export function originBadge(item: Pick<SubstitutionItem, "origin" | "trigger">):
 /** The reason as a short label - for a request of a teacher only («Болезнь», «Личное», «Другое»); a record without a request has no reason. */
 export function reasonShort(item: Pick<SubstitutionItem, "origin" | "reasonCode" | "reasonLabel">): string | null {
   if (item.origin === "system") return null;
-  return (item.reasonLabel || reasonLabelOf(item.reasonCode)) || null;
+  return (reasonLabelOf(item.reasonCode) || item.reasonLabel) || null;
 }
 
 /**

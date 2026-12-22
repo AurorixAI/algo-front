@@ -1,4 +1,4 @@
-import { MONTHS_GENITIVE, MONTHS_NOMINATIVE_CAP, dayMonthLabel, withYearLabel } from "./ru-calendar";
+import { MONTHS_GENITIVE, dayMonthLabel, monthTitle, withYearLabel } from "./ru-calendar";
 import { addIsoDays, isoDateDayOfWeek, shiftMonthKey } from "./business-time";
 
 /**
@@ -45,7 +45,7 @@ export function journalPeriod(anchor: string, mode: JournalViewMode): JournalPer
     const { year, month } = parts(anchor);
     const first = journalMonthAnchor(year, month);
     const nextFirst = `${shiftMonthKey(first.slice(0, 7), 1)}-01`;
-    return { start: first, end: addIsoDays(nextFirst, -1), label: `${MONTHS_NOMINATIVE_CAP[month - 1]} ${year}` };
+    return { start: first, end: addIsoDays(nextFirst, -1), label: monthTitle(month, year) };
   }
   const monday = addIsoDays(anchor, -(isoDateDayOfWeek(anchor) - 1));
   const sunday = addIsoDays(monday, 6);
