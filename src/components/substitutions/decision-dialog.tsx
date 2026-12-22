@@ -260,7 +260,7 @@ function DecisionDialogInner({
       footerClassName={MODAL_ACTIONS_FOOTER_CLASS}
       footer={stale
         ? <ModalActions primary="Закрыть" onPrimary={onClose} />
-        : <ModalActions primary={submitLabel} onPrimary={() => void submit()} tone={kind === "cancel" ? "danger" : "primary"} disabled={busy || (touched && blocked)} busy={busy} onCancel={onClose} />}
+        : <ModalActions primary={submitLabel} onPrimary={() => void submit()} tone={kind === "cancel" ? "danger" : "primary"} undoes={kind === "cancel"} disabled={busy || (touched && blocked)} busy={busy} onCancel={onClose} />}
     >
       {stale ? (
         <StaleBody message={stale.message} item={stale.item ?? item} />
@@ -357,7 +357,7 @@ export function DecisionBody({
   const suggested = suggestedLine(item);
   const lines = check ? moveCheckLines(check, item.group.name) : null;
   const examTitle = binding?.state === "ok" ? (binding.title ?? "").trim() : "";
-  const reasonText = systemReasonOf(item)?.label ?? (item.reasonLabel || reasonLabelOf(item.reasonCode));
+  const reasonText = systemReasonOf(item)?.label ?? (reasonLabelOf(item.reasonCode) || item.reasonLabel);
   return (
     <div className="space-y-5 pb-1">
       <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3">

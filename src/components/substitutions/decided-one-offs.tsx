@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { HelpHint } from "@/components/ui/help-hint";
+import { DotLine } from "@/components/ui/dot-line";
 import { orgApi } from "@/lib/api";
 import { formatBusinessDate, formatDateRu, shiftMonthKey } from "@/lib/business-time";
 import { formatDateTimeRu } from "@/lib/attendance-excuses";
@@ -100,7 +101,7 @@ export function DecidedRow({ item, onUndo, onReopened }: { item: DecidedOneOffIt
   return (
     <li data-testid="decided-row" className="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-start md:justify-between md:gap-4">
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-slate-900">{decisionLessonLine(item)}</p>
+        <p className="text-sm font-semibold text-slate-900"><DotLine text={decisionLessonLine(item)} /></p>
         <p className="mt-0.5 text-xs text-slate-600">{decisionWhoLine(item)}</p>
         <p className="mt-0.5 text-xs text-slate-500" data-testid="decided-by">
           <span className={`font-semibold ${item.money === "paid" ? "text-emerald-700" : "text-slate-700"}`}>{decidedMoneyText(item.money)}</span>

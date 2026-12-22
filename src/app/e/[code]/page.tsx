@@ -50,6 +50,9 @@ import { browserWaitingPollEnv, startWaitingRoomPoll } from "@/lib/exam-waiting-
 import { canRetryNow, rateLimitDeadline, rateLimitFallbackText, rateLimitText, secondsLeft, waitLabel } from "@/lib/exam-rate-limit";
 import { createAutoSubmit, type AutoSubmit, type SubmitOutcome } from "@/lib/exam-auto-submit";
 import { useNowUntil } from "@/lib/use-countdown";
+import { LanguageSwitch } from "@/components/layout/language-switch";
+import { UZ_ENABLED } from "@/lib/lang";
+import { stashPageDraft, takePageDraft } from "@/lib/lang-switch";
 import { MathRenderer } from "@/components/ui/math-renderer";
 import { pickOptionDisplayProjection, pickTaskDisplayProjection } from "@/lib/task-display";
 import { createAdvanceOnce } from "@/lib/option-tap";
@@ -135,6 +138,7 @@ export default function ExamPage() {
   // Phase & error
   const [phase, setPhase] = useState<Phase>("loading");
   const [error, setError] = useState<string>("");
+  const [errorClosed, setErrorClosed] = useState(false);   // the error is «the exam is closed», known by a status of the server, not by the words
   const [groupWarning, setGroupWarning] = useState<string | null>(null);
   // The warning is «too many attempts» (429): the form stays open and the banner says so, not «access restricted».
   const [rateLimited, setRateLimited] = useState(false);
@@ -163,6 +167,14 @@ export default function ExamPage() {
   useScrollLock(showStartConfirm && !!examInfo);
   const [studentName, setStudentName] = useState("");
   const [studentId, setStudentId] = useState("");
+  // the language was changed on this page: the two fields typed before the reload come back once (UZ_SPEC §10, the page of a link has no login to keep them)
+  useEffect(() => {
+    const draft = takePageDraft(window.sessionStorage, window.location.pathname);
+    if (!draft) return;
+    if (draft.studentName) setStudentName(draft.studentName);
+    if (draft.studentId) setStudentId(draft.studentId);
+  }, []);
+  const stashFields = () => stashPageDraft(window.sessionStorage, window.location.pathname, { studentName, studentId });
   const [confirmedStudent, setConfirmedStudent] = useState<ConfirmedStudent | null>(null);
 
   // Exam session
@@ -232,6 +244,7 @@ export default function ExamPage() {
       setExamInfo(normalizeExamInfo(info));
       if (info.status !== "active" && info.status !== "lobby") {
         setError("Этот экзамен уже закрыт или недоступен");
+        setErrorClosed(true);
         setPhase("error");
         return;
       }
@@ -306,6 +319,7 @@ export default function ExamPage() {
       }
       if (statusRes.status === "closed") {
         setError(statusRes.message || "Экзамен завершён преподавателем до начала вашей попытки.");
+        setErrorClosed(true);
         setPhase("error");
         return "stop";
       }
@@ -675,7 +689,8 @@ export default function ExamPage() {
     return (
       <div className="h-screen w-full overflow-hidden relative bg-background-light">
         <PublicBackground />
-        <div className="relative z-10 h-full flex items-center justify-center p-4">
+        <LanguageSwitch variant="page" testId="exam-language-switch" />
+        <div className={cn("relative z-10 h-full flex items-center justify-center p-4", UZ_ENABLED && "pt-16")}>
           <RateLimitCard deadline={loadLimit?.deadline ?? null} fallback={loadLimit?.fallback ?? null} onRetry={retryLoad} />
         </div>
       </div>
@@ -684,13 +699,15 @@ export default function ExamPage() {
 
   // Error / Closed screen
   if (phase === "error") {
-    const isClosed = ["закрыт", "истекло", "завершён"].some((marker) =>
+    // closed is decided by the status of the exam (the server's field); the words of the message are the fallback for an error that has no status (a text of the server)
+    const isClosed = errorClosed || ["закрыт", "истекло", "завершён"].some((marker) =>
       error.toLowerCase().includes(marker)
     );
     return (
       <div className="h-screen w-full overflow-hidden relative bg-background-light">
         <PublicBackground />
-        <div className="relative z-10 h-full flex items-center justify-center p-4">
+        <LanguageSwitch variant="page" testId="exam-language-switch" />
+        <div className={cn("relative z-10 h-full flex items-center justify-center p-4", UZ_ENABLED && "pt-16")}>
           <div className="w-full max-w-md animate-slide-up">
             <GlassCard variant="panel" className="p-8 md:p-12 text-center" glow>
               <div
@@ -723,7 +740,8 @@ export default function ExamPage() {
 
         {/* ═══════════════ LOBBY ═══════════════ */}
         {(phase === "lobby" || phase === "starting") && examInfo && (
-          <div className="flex-1 flex items-center justify-center p-4 py-8">
+          <div className={cn("flex-1 flex items-center justify-center p-4 py-8", UZ_ENABLED && "pt-16")}>
+            {phase === "lobby" && <LanguageSwitch variant="page" testId="exam-language-switch" beforeSwitch={stashFields} />}
             <div
               className="w-full max-w-md animate-slide-up"
             >
@@ -1258,6 +1276,7 @@ export default function ExamPage() {
         {/* ═══════════════ RESULTS ═══════════════ */}
         {phase === "results" && result && (
           <div className="flex-1 flex items-center justify-center p-4">
+            {/* no switch of the language here: the page is loaded again by the change, the result is not kept, and the attempt cannot be given twice */}
             <div
               className="w-full max-w-lg animate-slide-up"
             >

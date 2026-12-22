@@ -127,7 +127,7 @@ export function BulkDialog({
       busy={busy}
       size="md"
       footerClassName={MODAL_ACTIONS_FOOTER_CLASS}
-      footer={<ModalActions primary={SUBMIT[kind]} onPrimary={() => void submit()} tone={kind === "cancel" ? "danger" : "primary"} disabled={busy || (touched && Boolean(problem))} busy={busy} onCancel={onClose} />}
+      footer={<ModalActions primary={SUBMIT[kind]} onPrimary={() => void submit()} tone={kind === "cancel" ? "danger" : "primary"} undoes={kind === "cancel"} disabled={busy || (touched && Boolean(problem))} busy={busy} onCancel={onClose} />}
     >
       <div className="space-y-4 pb-1">
         {kind === "substitute" && (

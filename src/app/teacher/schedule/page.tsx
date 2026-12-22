@@ -48,7 +48,7 @@ import { useWeeklyProbe } from "@/lib/use-weekly-probe";
 import { NewLessonsFields } from "@/components/schedule/new-lessons-block";
 import { SAFE_SERIES_CHOICE } from "@/lib/series-decisions";
 import { EditWeeklyLessonDialog, EndWeeklyLessonDialog } from "@/components/schedule/weekly-lesson-dialogs";
-import { COLOR_CLASSES, nextBusinessDate, DAY_REQUIRED_TEXT, canVaryTimes, dayShort, dayTimeProblem, dayTimesOf, isTimeRequiredText, overlappingLesson, pastDayPlan, reconcileDayTimes, weeklyResultText, type DayTimes } from "@/lib/lesson-slot-form";
+import { COLOR_CLASSES, nextBusinessDate, DAY_REQUIRED_TEXT, canVaryTimes, dayShort, dayTimeProblem, dayTimesOf, timeIsMissing, overlappingLesson, pastDayPlan, reconcileDayTimes, weeklyResultText, type DayTimes } from "@/lib/lesson-slot-form";
 import { Button } from "@/components/ui/button";
 import { ModalActions } from "@/components/ui/modal-actions";
 import { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
@@ -409,8 +409,8 @@ export default function TeacherSchedulePage() {
   // a day that ends before it starts (the same words as the owner's form)
   const addTimeProblems = useMemo(
     () => (addTimes.length ? addTimes : [{ day: 0, startTime: newStartTime, endTime: newEndTime }])
-      .map((time) => ({ day: time.day, text: dayTimeProblem(time.day, time, addByDay) }))
-      .filter((item): item is { day: number; text: string } => item.text !== null),
+      .map((time) => ({ day: time.day, text: dayTimeProblem(time.day, time, addByDay), missing: timeIsMissing(time) }))
+      .filter((item): item is { day: number; text: string; missing: boolean } => item.text !== null),
     [addByDay, addTimes, newEndTime, newStartTime],
   );
 
@@ -437,7 +437,7 @@ export default function TeacherSchedulePage() {
   }), [addTimes, newLessonDate, newLessonScope, newValidFrom, todayDayOfWeek]);
   const addTimeProblem = addTimeProblems[0]?.text ?? null;
   // a MISSING time is said at its field after the first try to save (the button stays on); a wrong time blocks at once
-  const addTimeBlocking = isTimeRequiredText(addTimeProblem) ? null : addTimeProblem;
+  const addTimeBlocking = addTimeProblems[0]?.missing ? null : addTimeProblem;
   const addPastTimeConflict = addTimeBlocking ?? addPastPlan.pastOneOff;
   const addShifted = addPastTimeConflict ? null : addPastPlan.shifted;
   // LEDGER-FREEZE В (кадр A3): the probe of the weekly lesson - when the new lessons fall into a month that is running, the server sends the block and the teacher sees ONE quiet line under the form (no choice: the owner decides).
@@ -1548,11 +1548,11 @@ export default function TeacherSchedulePage() {
                           <Clock className="w-3.5 h-3.5 text-primary-600" />
                           {l.isRescheduled && l.originalStartTime ? (
                             <>
-                              <span className="line-through text-slate-500">{timeRange(l.originalStartTime, l.originalEndTime)}</span>
-                              <span>→ {timeRange(l.startTime, l.endTime)}</span>
+                              <span className="whitespace-nowrap line-through text-slate-500">{timeRange(l.originalStartTime, l.originalEndTime)}</span>
+                              <span className="whitespace-nowrap">→ {timeRange(l.startTime, l.endTime)}</span>
                             </>
                           ) : (
-                            <>{timeRange(l.startTime, l.endTime)}</>
+                            <span className="whitespace-nowrap">{timeRange(l.startTime, l.endTime)}</span>
                           )}
                         </span>
 
@@ -1711,8 +1711,8 @@ export default function TeacherSchedulePage() {
                   className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 text-left transition-colors hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                 >
                   {/* ЭФ10: on a phone the row is two lines - the date, the time and the status, and under them the WHOLE name of the group (it wraps, nothing cuts it); from `sm` - four columns as before */}
-                  <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[116px_minmax(0,1fr)_132px]" data-testid="week-plan-row">
-                    <div className="min-w-0">
+                  <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[116px_minmax(0,1fr)_132px]" data-testid="week-plan-row">
+                    <div className="min-w-0 whitespace-nowrap">
                       <p className="text-xs font-bold text-slate-800">
                         {capitalizeFirst(formatIsoDateLabel(row.lesson.occurrenceDate, { weekday: "long", day: "numeric", month: "short" }))}
                       </p>
@@ -1724,7 +1724,7 @@ export default function TeacherSchedulePage() {
                         {[`${row.lesson.classLevel} класс`, placeText(row.lesson)].filter(Boolean).join(" · ")}
                       </p>
                     </div>
-                    <span className={`inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3 text-xs font-medium sm:col-start-3 sm:row-start-1 sm:w-[132px] ${statusClass}`} data-testid="week-plan-row-status">
+                    <span className={`inline-flex min-h-8 min-w-0 items-center justify-center justify-self-end rounded-full border px-3 py-1 text-center text-xs font-medium leading-tight max-sm:whitespace-normal sm:col-start-3 sm:row-start-1 sm:w-[132px] sm:whitespace-nowrap ${statusClass}`} data-testid="week-plan-row-status">
                       {row.label}
                     </span>
                   </div>
@@ -1858,7 +1858,9 @@ export default function TeacherSchedulePage() {
                 </p>
                 {addConflict && !addPastTimeConflict && (
                   <p className="mt-0.5">
-                    {addByDay ? `${dayShort(addConflict.dayOfWeek)}: в` : "В"} это время уже назначен урок группы «{addConflict.groupName}» ({addConflict.startTime} — {addConflict.endTime}).
+                    {addByDay
+                      ? <>{dayShort(addConflict.dayOfWeek)}: в это время уже назначен урок группы «{addConflict.groupName}» ({addConflict.startTime} — {addConflict.endTime}).</>
+                      : <>В это время уже назначен урок группы «{addConflict.groupName}» ({addConflict.startTime} — {addConflict.endTime}).</>}
                   </p>
                 )}
               </div>

@@ -1,0 +1,386 @@
+[
+ {
+  "ru": " · перенесённое занятие",
+  "uz": " · koʻchirilgan dars",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} будет удалён без возможности восстановления.",
+  "uz": "{0} butunlay oʻchiriladi, uni qayta tiklab boʻlmaydi.",
+  "where": "поле lead",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} уйдёт из рабочего списка, но ничего не будет потеряно.",
+  "uz": "{0} asosiy roʻyxatdan chiqadi, ammo hech narsa yoʻqolmaydi.",
+  "where": "поле lead",
+  "status": "edited"
+ },
+ {
+  "ru": "Ближайшее по расписанию",
+  "uz": "Jadvaldagi eng yaqin darslar",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "В Hub экзамена{0}",
+  "uz": "Imtihon sahifasiga{0}",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "В ближайшие 42 дня у этой группы нет подходящих занятий. Завершённые, отменённые и уже прошедшие занятия не показываются.",
+  "uz": "Kelgusi 42 kun ichida bu guruhda mos darslar yoʻq. Yakunlangan, bekor qilingan va oʻtib ketgan darslar koʻrsatilmaydi.",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Введите название экзамена.",
+  "uz": "Imtihon nomini kiriting.",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Введите целое число от 1 до 100.",
+  "uz": "1 dan 100 gacha butun son kiriting.",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуть экзамен можно в любой момент из раздела «Архив».",
+  "uz": "Imtihonni istalgan vaqtda «Arxiv» boʻlimidan qaytarish mumkin.",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите группу и конкретное ближайшее занятие. После подтверждения откроется лобби и будет создан код для учеников.",
+  "uz": "Guruhni va yaqin darslardan birini tanlang. Tasdiqlangandan soʻng kutish zali ochiladi va oʻquvchilar uchun kod yaratiladi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите группу и конкретное занятие. После подтверждения будет зафиксирован печатный комплект: бланки для учеников и закрытый ключ для преподавателя.",
+  "uz": "Guruh va darsni tanlang. Tasdiqlangandan soʻng bosma toʻplam oʻzgarmas holda saqlanadi: oʻquvchilar uchun blanklar va oʻqituvchi uchun javoblar.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите класс",
+  "uz": "Sinfni tanlang",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите новое конкретное занятие. Старый код доступа будет закрыт, а для нового урока система создаст новый код. Задания и варианты сохранятся без изменений.",
+  "uz": "Boshqa darsni tanlang. Eski kirish kodi yopiladi, yangi dars uchun tizim yangi kod yaratadi. Masalalar va variantlar oʻzgarishsiz qoladi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбранное занятие больше недоступно — выберите другое",
+  "uz": "Tanlangan dars endi mavjud emas — boshqasini tanlang",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа",
+  "uz": "Guruh",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Для группы {0}",
+  "uz": "Guruh: {0}",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": "Если у экзамена есть результаты учеников, удалить его не получится: результаты не стираются.",
+  "uz": "Imtihonda oʻquvchilar natijalari boʻlsa, uni oʻchirib boʻlmaydi: natijalar oʻchirilmaydi.",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Загружаем ближайшие занятия…",
+  "uz": "Yaqin darslar yuklanmoqda…",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Задания варианта и печатный комплект пропадут, вернуть их будет нельзя.",
+  "uz": "Variant masalalari va bosma toʻplam yoʻqoladi, ularni qaytarib boʻlmaydi.",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть",
+  "uz": "Yopish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Занятие",
+  "uz": "Dars",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Занятие: {0}",
+  "uz": "Dars: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить название",
+  "uz": "Nomini oʻzgartirish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Кабинет не указан",
+  "uz": "Xona koʻrsatilmagan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Код доступа для учеников:",
+  "uz": "Oʻquvchilar uchun kirish kodi:",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Название меняется только у черновика. После запуска или подготовки печатного комплекта создайте копию.",
+  "uz": "Nomni faqat qoralamada oʻzgartirish mumkin. Imtihon boshlangan yoki bosma toʻplam tayyorlangan boʻlsa, nusxa yarating.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Название не должно быть длиннее 300 символов.",
+  "uz": "Nom 300 belgidan uzun boʻlmasligi kerak.",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Название экзамена",
+  "uz": "Imtihon nomi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Назначаем…",
+  "uz": "Tayinlanmoqda…",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Назначение на занятие",
+  "uz": "Darsga tayinlash",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Назначить и открыть лобби",
+  "uz": "Tayinlash va kutish zalini ochish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Назначить экзамен на занятие",
+  "uz": "Imtihonni darsga tayinlash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось выполнить действие. Повторите попытку.",
+  "uz": "Amalni bajarib boʻlmadi. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить ближайшие занятия",
+  "uz": "Yaqin darslarni yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось изменить название. Повторите попытку.",
+  "uz": "Nomni oʻzgartirib boʻlmadi. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось изменить порог. Повторите попытку.",
+  "uz": "Oʻtish chegarasini oʻzgartirib boʻlmadi. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось назначить экзамен на занятие",
+  "uz": "Imtihonni darsga tayinlab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить статус занятий",
+  "uz": "Darslar holatini tekshirib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить статус занятий: {0}",
+  "uz": "Darslar holatini tekshirib boʻlmadi: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет нужного урока? {0}",
+  "uz": "Kerakli dars yoʻqmi? {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Онлайн",
+  "uz": "Onlayn",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Перенести в архив",
+  "uz": "Arxivga oʻtkazish",
+  "where": "поле action",
+  "status": "edited"
+ },
+ {
+  "ru": "Перенести экзамен",
+  "uz": "Imtihonni koʻchirish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Перенести экзамен в архив?",
+  "uz": "Imtihonni arxivga oʻtkazmoqchimisiz?",
+  "where": "поле heading",
+  "status": "edited"
+ },
+ {
+  "ru": "Перенос проведения",
+  "uz": "Imtihonni koʻchirish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Переносим…",
+  "uz": "Koʻchirilmoqda…",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Подготавливаем…",
+  "uz": "Tayyorlanmoqda…",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Подготовить печатный комплект",
+  "uz": "Bosma toʻplamni tayyorlash",
+  "where": "выражение в разметке, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Подготовить черновик без урока",
+  "uz": "Darssiz qoralama tayyorlash",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Подготовка печатного комплекта",
+  "uz": "Bosma toʻplam tayyorlash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Проходной порог",
+  "uz": "Oʻtish chegarasi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Проходной порог, %",
+  "uz": "Oʻtish chegarasi, %",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Результаты учеников и история экзамена сохранятся.",
+  "uz": "Oʻquvchilar natijalari va imtihon tarixi saqlanadi.",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Скопировать ссылку",
+  "uz": "Havolani nusxalash",
+  "where": "атрибут title, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Сначала выберите группу.",
+  "uz": "Avval guruhni tanlang.",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить",
+  "uz": "Saqlash",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить навсегда",
+  "uz": "Butunlay oʻchirish",
+  "where": "поле action",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить экзамен навсегда?",
+  "uz": "Imtihonni butunlay oʻchirmoqchimisiz?",
+  "where": "поле heading",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить экзамен совсем можно только из архива и только если у него нет результатов учеников.",
+  "uz": "Imtihonni butunlay oʻchirish faqat arxivdan va unda oʻquvchilar natijalari boʻlmaganda mumkin.",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Черновик экзамена",
+  "uz": "Imtihon qoralamasi",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Чтобы просто убрать экзамен из списка, оставьте его в архиве — оттуда его можно восстановить.",
+  "uz": "Imtihonni roʻyxatdan shunchaki olib tashlash uchun uni arxivda qoldiring — u yerdan tiklash mumkin.",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен назначен!",
+  "uz": "Imtihon tayinlandi!",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Этот экзамен",
+  "uz": "Bu imtihon",
+  "where": "условие",
+  "status": "edited"
+ }
+]

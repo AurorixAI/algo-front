@@ -151,7 +151,7 @@ export function originBadge(item: Pick<SubstitutionItem, "origin" | "trigger">):
 /** The reason as a short label - for a request of a teacher only («Болезнь», «Личное», «Другое»); a record without a request has no reason. */
 export function reasonShort(item: Pick<SubstitutionItem, "origin" | "reasonCode" | "reasonLabel">): string | null {
   if (item.origin === "system") return null;
-  return (item.reasonLabel || reasonLabelOf(item.reasonCode)) || null;
+  return (reasonLabelOf(item.reasonCode) || item.reasonLabel) || null;
 }
 
 /**
@@ -163,10 +163,12 @@ export function reasonShort(item: Pick<SubstitutionItem, "origin" | "reasonCode"
 export const SYSTEM_REASON_LEFT = "Замена выбыла";
 export const SYSTEM_REASON_DAY_OFF = "Выходной отменён";
 export const SYSTEM_REASON_OTHER = "Нужно решение";
-export function systemReasonOf(item: Pick<SubstitutionItem, "origin" | "trigger" | "comment">): { label: string; text: string } | null {
+export function systemReasonOf(item: Pick<SubstitutionItem, "origin" | "trigger" | "comment"> & { outcomeCode?: string | null }): { label: string; text: string } | null {
   if (item.origin !== "system" || item.trigger) return null;
   const text = (item.comment ?? "").trim();
-  const label = /^Заменяющий\s/.test(text) ? SYSTEM_REASON_LEFT : /^Выходной\s/.test(text) ? SYSTEM_REASON_DAY_OFF : SYSTEM_REASON_OTHER;
+  // UZ P0: the server's code decides; a record without it (an old server, or `null`) is read by the start of the sentence as before
+  const byCode = item.outcomeCode === "substitute_left" ? SYSTEM_REASON_LEFT : item.outcomeCode === "day_off_voided" ? SYSTEM_REASON_DAY_OFF : item.outcomeCode === "other" ? SYSTEM_REASON_OTHER : null;
+  const label = byCode ?? (/^Заменяющий\s/.test(text) ? SYSTEM_REASON_LEFT : /^Выходной\s/.test(text) ? SYSTEM_REASON_DAY_OFF : SYSTEM_REASON_OTHER);
   return { label, text };
 }
 

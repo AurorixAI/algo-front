@@ -14,6 +14,7 @@ import {
   priceCellText,
   priceColumnLabel,
   priceLabelOf,
+  priceLabelOfAnswer,
   rowWithPrices,
   scheduledAsHistoryItem,
   scheduledCellText,
@@ -35,7 +36,7 @@ import { MoneyAccessDenied } from "@/components/payments/money-access-denied";
 import { Button } from "@/components/ui/button";
 
 /** Wide layout (xl): group · price · scheduled · individual prices · actions.  Below it the rows are cards. */
-const GRID_COLS = "xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)_212px]";
+const GRID_COLS = "xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(212px,max-content)]";
 const GRID = `xl:grid ${GRID_COLS} xl:items-center xl:gap-x-3`;
 
 type Target = { item: GroupPriceListItem; mode: "edit" | "history" };
@@ -146,7 +147,7 @@ function GroupPricesContent({ paymentsHref, groupsBasePath }: { paymentsHref: st
   };
 
   const items = data?.items ?? [];
-  const label = data?.price_label ?? priceLabelOf("calendar");
+  const label = priceLabelOfAnswer(data, priceLabelOf("calendar"));
   const shown = useMemo(() => filterGroupPrices(items, search), [items, search]);
   const searchable = items.length >= GROUP_PRICES_SEARCH_FROM;
 
@@ -228,7 +229,7 @@ function GroupPricesContent({ paymentsHref, groupsBasePath }: { paymentsHref: st
           open
           groupId={target.item.group_id}
           groupName={target.item.name}
-          label={prices?.price_label ?? label}
+          label={prices ? priceLabelOfAnswer(prices, label) : label}
           current={prices?.current ?? null}
           history={prices?.history ?? []}
           onClose={closeTarget}
@@ -333,10 +334,14 @@ function PriceRow({
           type="button"
           onClick={onEdit}
           disabled={busy}
-          variant="secondary" size="sm" className="flex-1 xl:w-[7.5rem] xl:flex-none"
+          variant="secondary" size="sm" className="flex-1 whitespace-nowrap xl:min-w-[7.5rem] xl:flex-none"
         >
           {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-          {item.current ? "Изменить цену" : "Задать цену"}
+          {/* both captions stand in ONE cell: the button is as wide as the longer one (in any language), so the buttons of the column are of one width */}
+          <span className="grid">
+            <span aria-hidden="true" className="invisible [grid-area:1/1]">{item.current ? "Задать цену" : "Изменить цену"}</span>
+            <span className="[grid-area:1/1]">{item.current ? "Изменить цену" : "Задать цену"}</span>
+          </span>
         </Button>
         {/* IA audit F3: the history is an icon, not a «⋯» with one item */}
         <button

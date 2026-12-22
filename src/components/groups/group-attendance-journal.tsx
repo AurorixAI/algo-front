@@ -365,7 +365,8 @@ function formatMembershipEvent(event: MembershipEvent): string {
   const date = event.joined_at
     ? formatUtcNaiveAsBusinessDate(event.joined_at, { day: "numeric", month: "short" })
     : null;
-  return `Переведён${event.source_group_name ? ` из «${event.source_group_name}»` : " в эту группу"}${date ? ` · ${date}` : ""}`;
+  const moved = event.source_group_name ? `Переведён из «${event.source_group_name}»` : "Переведён в эту группу";
+  return date ? `${moved} · ${date}` : moved;
 }
 
 function lessonStatusPresentation(status: string, lessonDate: string, today: string, cancelKind: string | null = null, lesson: Pick<Lesson, "reportedBy" | "reportedByRole" | "endTime"> | null = null) {

@@ -20,6 +20,8 @@ import {
 } from "./payments";
 import { addIsoDays, formatDayMonthRu, formatUtcNaiveAsBusinessDateTime, monthYearLabelRu } from "./business-time";
 import type { PriceImpactMoney } from "./payments-logica";
+import { SYSTEM_PRICE_REASON } from "./server-texts";
+import { LANG } from "./lang";
 
 // ── Shapes of the API ───────────────────────────────────────────────────────
 
@@ -269,9 +271,23 @@ export interface EnrolPriceOverride {
 export const PRICE_LABEL_CALENDAR = "Цена в месяц";
 export const PRICE_LABEL_LESSONS = "Цена пакета";
 
-/** The label of a package centre: «Цена пакета» as the front says it, or the older wording of the server (it names a package too) - one wording on screen (F20). */
+/**
+ * The label of a package centre: the front's own label (`priceLabelOf("lessons")` - the same text in either build) or the older Russian wording of the server (it names a package too) - one wording on screen (F20).
+ * The decision never rests on the words of a server label: a caller that holds the answer of the server takes `priceLabelOfAnswer` (the mode, `period_mode`).
+ */
 export function isLessonsPriceLabel(label: string | null | undefined): boolean {
-  return typeof label === "string" && /пакет/i.test(label);
+  return typeof label === "string" && (label === PRICE_LABEL_LESSONS || /пакет/i.test(label));
+}
+
+/** The label that goes into `formatPrice` & co. from an answer of the server: by its `period_mode`; only an answer without the mode falls back to the label it carries. */
+export function priceLabelOfAnswer(answer: { period_mode?: PeriodMode | null; price_label?: string | null } | null | undefined, fallback: string = PRICE_LABEL_CALENDAR): string {
+  if (answer?.period_mode) return priceLabelOf(answer.period_mode);
+  return answer?.price_label ?? fallback;
+}
+
+/** The label of the field of an individual price: «Индивидуальная цена в месяц» / «Индивидуальная цена пакета» - a whole phrase per mode, not the label with its first letter changed. */
+export function individualPriceLabelOf(label: string): string {
+  return isLessonsPriceLabel(label) ? "Индивидуальная цена пакета" : "Индивидуальная цена в месяц";
 }
 
 /** What the sum means in the centre: «Цена в месяц» for calendar periods, «Цена пакета» for lesson packages. */
@@ -354,8 +370,7 @@ export function membershipPriceView(price: PriceInfo | null | undefined, label: 
   return { kind: "group", title: "Цена группы", value, note: null, text: `Цена группы: ${value}` };
 }
 
-/** The reason the migration wrote for the prices students had before the group price existed (it is not a human's reason). */
-export const SYSTEM_PRICE_REASON = "Цена до введения цены группы";
+export { SYSTEM_PRICE_REASON };
 export const SYSTEM_PRICE_REASON_TOOLTIP = "Перенесена из прежней цены ученика";
 
 /**
@@ -724,13 +739,13 @@ function studentsWord(count: number): string {
 export function impactStudentsText(impact: Pick<PriceImpact, "students_following" | "students_with_override">, options: { overridesListed?: boolean } = {}): string {
   const following = Math.max(0, impact.students_following | 0);
   const exceptions = Math.max(0, impact.students_with_override | 0);
-  const verb = following % 10 === 1 && following % 100 !== 11 ? "получит" : "получат";
+  const one = following % 10 === 1 && following % 100 !== 11;
   const head = following > 0
-    ? `Цену ${verb} ${following} ${studentsWord(following)}`
+    ? (one ? `Цену получит ${following} ${studentsWord(following)}` : `Цену получат ${following} ${studentsWord(following)}`)
     : "В группе пока нет учеников, которые получат эту цену";
   // the individual prices are listed (and explained) under the table: said once
   if (exceptions === 0 || options.overridesListed) return head;
-  return `${head}; у ${exceptions} — индивидуальная цена, ${exceptions === 1 ? "её" : "их"} не затронет`;
+  return exceptions === 1 ? `${head}; у ${exceptions} — индивидуальная цена, её не затронет` : `${head}; у ${exceptions} — индивидуальная цена, их не затронет`;
 }
 
 const STALE_LIST_LIMIT = 6;
@@ -838,34 +853,42 @@ export function overrideChangeLine(
   return lead ? `${lead}: ${line}` : line;
 }
 
+/** The tail of a cancelled scheduled price in Uzbek: « (500 000, 01.11.2026 sanasidan)», « (01.11.2026 sanasidan)», « (500 000)», nothing when there is neither. */
+function uzCancelledTail(sum: string, since: string): string {
+  const parts = [sum, since].filter((part) => part !== "");
+  return parts.length > 0 ? ` (${parts.join(", ")})` : "";
+}
+
 /**
  * «20.10.2026 11:05 · Ахмедов отменил запланированную цену 500 000 с 01.11.2026» (a note / reason after a dot); an unknown
  * writer: «… · Запланированная цена 500 000 с 01.11.2026 отменена».
  */
 function cancelledLine(
-  what: { accusative: string; nominative: string; done: string },
+  what: { byActor: (actor: string, rest: string) => string; byNobody: (rest: string) => string },
   c: { at: string | null; actor_name: string | null; amount: number | null; valid_from: string | null },
   tail: string | null,
   formatAt: (value: string | null | undefined) => string,
 ): string {
   const when = c.at ? formatAt(c.at) : "";
   const actor = (c.actor_name ?? "").trim();
-  const sum = c.amount === null ? "" : ` ${c.amount === 0 ? FREE_WORD : formatMoneyInput(c.amount)}`;
-  const since = c.valid_from ? ` ${sinceText(c.valid_from)}` : "";
-  const text = actor ? `${actor} отменил ${what.accusative}${sum}${since}` : `${what.nominative}${sum}${since} ${what.done}`;
+  const sum = c.amount === null ? "" : c.amount === 0 ? FREE_WORD : formatMoneyInput(c.amount);
+  const since = c.valid_from ? sinceText(c.valid_from) : "";
+  // Russian: «… цену 500 000 с 01.11.2026»; Uzbek: «… narx (500 000, 01.11.2026 sanasidan) bekor qilindi» - the tail is words after the noun, so it goes into brackets (its own function per language)
+  const rest = LANG === "uz" ? uzCancelledTail(sum, since) : `${sum ? ` ${sum}` : ""}${since ? ` ${since}` : ""}`;
+  const text = actor ? what.byActor(actor, rest) : what.byNobody(rest);
   return withTail(when ? `${when} · ${text}` : text, tail);
 }
 
 /** A cancelled scheduled group price in words. */
 export function groupCancelledLine(c: GroupPriceCancelled, formatAt: (value: string | null | undefined) => string = formatUtcNaiveAsBusinessDateTime): string {
-  return cancelledLine({ accusative: "запланированную цену", nominative: "Запланированная цена", done: "отменена" }, c, c.note, formatAt);
+  return cancelledLine({ byActor: (actor, rest) => `${actor} отменил запланированную цену${rest}`, byNobody: (rest) => `Запланированная цена${rest} отменена` }, c, c.note, formatAt);
 }
 
 /** A cancelled scheduled individual price in words; a scheduled «цена группы» (no sum) was a scheduled return. */
 export function overrideCancelledLine(c: PriceOverrideCancelled, formatAt: (value: string | null | undefined) => string = formatUtcNaiveAsBusinessDateTime): string {
   const what = c.amount === null
-    ? { accusative: "запланированный возврат цены группы", nominative: "Запланированный возврат цены группы", done: "отменён" }
-    : { accusative: "запланированную индивидуальную цену", nominative: "Запланированная индивидуальная цена", done: "отменена" };
+    ? { byActor: (actor: string, rest: string) => `${actor} отменил запланированный возврат цены группы${rest}`, byNobody: (rest: string) => `Запланированный возврат цены группы${rest} отменён` }
+    : { byActor: (actor: string, rest: string) => `${actor} отменил запланированную индивидуальную цену${rest}`, byNobody: (rest: string) => `Запланированная индивидуальная цена${rest} отменена` };
   return cancelledLine(what, c, c.reason, formatAt);
 }
 

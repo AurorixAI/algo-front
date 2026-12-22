@@ -35,12 +35,19 @@ test("the old words of money are not on any screen of src (outside the comments)
   assert.deepEqual(found, []);
 });
 
+// «сум» is the unit only as a WHOLE word: «5} сум», «5 сум.»; «} суммы» («у N учеников суммы …») is the word «sums», not a unit
+const BREAKING_SUM = /[0-9}] сум(?![А-Яа-яЁё])|<[a-z]+[^>]*> сум</;
+test("the rule «number, space, сум» catches the unit as a whole word and lets «суммы» pass", () => {
+  for (const bad of ["`${n} сум`", "`5 сум`", "`${total} сум.`", "<b>5</b> сум<", "x ${a} сум"]) assert.ok(BREAKING_SUM.test(bad) || /> сум</.test(bad), `must fall: ${bad}`);
+  for (const good of ["`У ${studentsOf(n)} суммы и дни начисления те же`", "`${n} суммы`", "`${n}\u00a0сум`", "суммы"]) assert.ok(!BREAKING_SUM.test(good), `must pass: ${good}`);
+});
+
 test("between a number and «сум» there is a NON-BREAKING space in every sentence and every card of src (a sum never breaks before its unit)", () => {
   const found = [];
   for (const file of files(root)) {
     const code = withoutComments(fs.readFileSync(file, "utf8"));
     code.split("\n").forEach((line, index) => {
-      if (/[0-9}] сум|<[a-z]+[^>]*> сум</.test(line) || /> сум</.test(line)) found.push(`${path.relative(root, file)}:${index + 1}: ${line.trim().slice(0, 100)}`);
+      if (BREAKING_SUM.test(line) || /> сум</.test(line)) found.push(`${path.relative(root, file)}:${index + 1}: ${line.trim().slice(0, 100)}`);
     });
   }
   assert.deepEqual(found, [], "write the unit as a no-break space (U+00A0) or build the sum with formatMoney");

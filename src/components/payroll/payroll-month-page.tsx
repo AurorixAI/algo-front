@@ -7,7 +7,7 @@ import { AlertCircle, AlertTriangle, Calculator, ChevronLeft, ChevronRight, Down
 import { orgApi } from "@/lib/api";
 import { formatBusinessDate, shiftMonthKey } from "@/lib/business-time";
 import { formatMoney } from "@/lib/payments";
-import { tidyMoneyText } from "@/lib/money-format";
+import { tidyMoneyText, moneyUnitTail } from "@/lib/money-format";
 import {
   EMPTY_EDITS,
   EMPTY_SHEET_REASON,
@@ -454,13 +454,13 @@ function PayrollMonthContent() {
             </Button>
           </nav>
 
-          <div className="flex w-full items-center gap-2 sm:w-auto sm:flex-wrap" data-testid="payroll-month-actions">
+          <div className="flex w-full items-stretch gap-2 sm:w-auto sm:flex-wrap sm:items-center" data-testid="payroll-month-actions">
             <Button
               type="button"
               onClick={() => void downloadMonth()}
               disabled={savedCount === 0 || exporting}
               title={savedCount === 0 ? "Сначала сохраните зарплату хотя бы одного преподавателя" : undefined}
-              variant="secondary" size="md" className="min-w-0 flex-1 sm:flex-none"
+              variant="secondary" size="md" className="min-w-0 flex-1 whitespace-normal text-center leading-tight sm:flex-none sm:whitespace-nowrap"
             >
               {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
               Скачать Excel
@@ -471,7 +471,7 @@ function PayrollMonthContent() {
               disabled={!overview || teachers.length === 0 || busy || !gate.ready}
               aria-describedby={gate.text && !allSaved ? "payroll-calculate-hint" : undefined}
               title={allSaved ? ALL_SAVED_TEXT : undefined}
-              variant="primary" size="md" className="min-w-0 flex-1 sm:flex-none"
+              variant="primary" size="md" className="min-w-0 flex-1 whitespace-normal text-center leading-tight sm:flex-none sm:whitespace-nowrap"
             >
               {calculating === "all" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calculator className="h-4 w-4" />}
               Рассчитать всех
@@ -695,7 +695,7 @@ function PreviewBody({
 }
 
 /** «75 834» - a sum without the unit: the header of the column says «сум» at 1280; a card says it itself. */
-const plainSum = (value: number): string => formatMoney(value).replace(/[\s\u00a0]*сум$/, "");
+const plainSum = (value: number): string => formatMoney(value).replace(moneyUnitTail("[\\s\\u00a0]*"), "");
 
 /** «Сум» after a number in a card (the table says it in the header of the column). */
 function Unit() {

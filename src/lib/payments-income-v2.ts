@@ -8,8 +8,9 @@
  * (rounded so they add up to 100) and the height of a bar.  Contract: tests/fixtures/income2 (the frozen income2_contract.json).
  * No React and no network here, so node:test loads this file.
  */
-import { MONTHS_GENITIVE, MONTHS_NOMINATIVE, MONTHS_SHORT_TITLE } from "./ru-calendar";
+import { MONTHS_GENITIVE, MONTHS_NOMINATIVE, MONTHS_SHORT_TITLE, dayMonthLabel, monthPrepositional, withYearLabel } from "./ru-calendar";
 import { formatDateRu, formatMoney, isIsoDate, pluralRu } from "./payments";
+import { LANG } from "./lang";
 import { monthEnd, monthStart } from "./payments-income";
 import { METHODS, sum } from "./payments-ledger";
 import { addIsoDays, capitalizeFirst, daysBetweenInclusive, formatDayMonthRu, formatUtcNaiveAsBusinessDate, monthYearLabelRu, shiftDateByMonth, utcNaiveToBusinessIsoDate } from "./business-time";
@@ -375,7 +376,8 @@ export function validatePeriod(period: Period): string | null {
 /** «21 октября» (+ « 2025» when the year is not the year of `today`). */
 export function dayLabel(iso: string, today: string): string {
   const [year, month, day] = iso.split("-").map(Number);
-  return `${day} ${MONTHS_GENITIVE[month - 1]}${iso.slice(0, 4) === today.slice(0, 4) ? "" : ` ${year}`}`;
+  const text = dayMonthLabel(day, month);
+  return iso.slice(0, 4) === today.slice(0, 4) ? text : withYearLabel(text, year);
 }
 
 /** The title between the arrows: «Октябрь 2026 г.».  A custom range is the chip `rangeChipText`. */
@@ -510,11 +512,6 @@ export function foldPreviousHint(sentence: string, overview: Pick<IncomeOverview
   return sentence;
 }
 
-const MONTH_PREPOSITIONAL: Record<string, string> = {
-  январь: "январе", февраль: "феврале", март: "марте", апрель: "апреле", май: "мае", июнь: "июне",
-  июль: "июле", август: "августе", сентябрь: "сентябре", октябрь: "октябре", ноябрь: "ноябре", декабрь: "декабре",
-};
-
 /**
  * «Вчера оплат не было» / «На прошлой неделе оплат не было» / «В августе оплат не было» / «В декабре 2025 оплат не было»;
  * any other label («5–11 окт.», «1–21 сент.») is not declined: «5–11 окт.: оплат не было».
@@ -524,8 +521,8 @@ export function noPaymentsBefore(label: string): string {
   if (!name) return "";
   if (name === "вчера") return "Вчера оплат не было";
   if (name === "прошлая неделя") return "На прошлой неделе оплат не было";
-  const month = /^([а-яё]+)(?: (\d{4}))?$/i.exec(name);
-  if (month && MONTH_PREPOSITIONAL[month[1].toLowerCase()]) return `В ${MONTH_PREPOSITIONAL[month[1].toLowerCase()]}${month[2] ? ` ${month[2]}` : ""} оплат не было`;
+  const month = /^(\p{L}+)(?: (\d{4}))?$/iu.exec(name);
+  if (month && monthPrepositional(month[1])) return `В ${monthPrepositional(month[1])}${month[2] ? ` ${month[2]}` : ""} оплат не было`;
   return `${capitalizeFirst(name)}: оплат не было`;
 }
 
@@ -761,6 +758,20 @@ export function dayPhrase(label: string): string {
 }
 
 /**
+ * The tail of the notice after the count.  Russian: the clauses with their prepositions («за 15 октября способом Наличные на старые долги»), a space apart.  Uzbek has the particles after the
+ * word, so the tail is the bare facts joined with « · »: «· 15-oktabr · Naqd · eski qarzlarga».
+ */
+function filterNoticeTail(clauses: string[], input: FilterState): string {
+  if (clauses.length === 0) return "";
+  if (LANG !== "uz") return ` ${clauses.join(" ")}`;
+  const facts: string[] = [];
+  if (input.day) facts.push(dayPhrase(input.day));
+  if (input.method) facts.push(input.method);
+  if (input.kind) facts.push(KIND_WORDS[input.kind].notice);
+  return ` · ${facts.join(" · ")}`;
+}
+
+/**
  * The inline notice near the clicked widget: «Показаны 5 оплат за 15 октября» (+ «способом Наличные», «на старые долги»), the count from the
  * journal's answer.  The verb agrees with the number: «Показана 1 оплата», «Показаны 2 оплаты», «Показаны 5 оплат», «Показана 21 оплата».
  * `count` null = the answer is on its way.
@@ -771,11 +782,11 @@ export function filterNoticeText(input: FilterState & { count: number | null }):
   if (input.day) clauses.push(`за ${dayPhrase(input.day)}`);
   if (input.method) clauses.push(`способом ${input.method}`);
   if (input.kind) clauses.push(KIND_WORDS[input.kind].notice);
-  const tail = clauses.length > 0 ? ` ${clauses.join(" ")}` : "";
+  const tail = filterNoticeTail(clauses, input);
   const n = Math.max(0, Math.round(sum(input.count)));
   if (n === 0) return `Оплат нет${tail}`;
   const one = n % 10 === 1 && n % 100 !== 11;
-  return `${one ? "Показана" : "Показаны"} ${n} ${pluralRu(n, "оплата", "оплаты", "оплат")}${tail}`;
+  return one ? `Показана ${n} ${pluralRu(n, "оплата", "оплаты", "оплат")}${tail}` : `Показаны ${n} ${pluralRu(n, "оплата", "оплаты", "оплат")}${tail}`;
 }
 
 export interface FilterChip { key: "day" | "method" | "kind"; label: string; clearLabel: string }
@@ -1668,8 +1679,8 @@ export interface EmptyContext {
  */
 export function focusEmptyText(label: string, kind: PeriodKind, year?: string): string {
   const name = label.trim();
-  const month = /^([а-яё]+)(?: (\d{4}))?(?: г\.)?$/i.exec(name);
-  const declined = month ? MONTH_PREPOSITIONAL[month[1].toLowerCase()] : undefined;
+  const month = /^(\p{L}+)(?: (\d{4}))?(?: г\.)?$/iu.exec(name);
+  const declined = month ? monthPrepositional(month[1]) : undefined;
   if (month && declined) return `В ${declined}${month[2] && month[2] !== year ? ` ${month[2]}` : ""} оплат не было`;
   if (/^\d/.test(name)) return "В этот день оплат не было";
   return `${periodWords(kind)} оплат не было`;

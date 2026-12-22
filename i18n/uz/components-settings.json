@@ -1,0 +1,158 @@
+[
+ {
+  "ru": "{0}Сохранять без расчёта нельзя — настройки не изменены",
+  "uz": "{0}Hisoblamasdan saqlab boʻlmaydi — sozlamalar oʻzgarmadi",
+  "where": "текст <Notice>",
+  "status": "edited"
+ },
+ {
+  "ru": "Долг и аванс ни у кого не изменятся",
+  "uz": "Hech kimning qarzi va oldindan toʻlovi oʻzgarmaydi",
+  "where": "константа NO_DEBT_LINE",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка",
+  "uz": "Yuklanmoqda",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменение могло сохраниться — обновите страницу",
+  "uz": "Oʻzgarish saqlangan boʻlishi mumkin — sahifani yangilang",
+  "where": "константа REGIME_OUTCOME_UNKNOWN",
+  "status": "edited"
+ },
+ {
+  "ru": "Не сохранено",
+  "uz": "Saqlanmadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить правила уроков.{0}",
+  "uz": "Dars qoidalarini yuklab boʻlmadi.{0}",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось обновить",
+  "uz": "Yangilab boʻlmadi",
+  "where": "константа REGIME_REFRESH_FAILED",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось посчитать",
+  "uz": "Hisoblab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить срок",
+  "uz": "Muddatni tekshirib boʻlmadi",
+  "where": "вызов probeFailureOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить. Данные не изменены.",
+  "uz": "Saqlab boʻlmadi. Maʼlumotlar oʻzgarmadi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Обновить",
+  "uz": "Yangilash",
+  "where": "константа REGIME_REFRESH_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплаты",
+  "uz": "Toʻlovlar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Пересчитать",
+  "uz": "Qayta hisoblash",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Подробнее",
+  "uz": "Batafsil",
+  "where": "атрибут label, текст <summary>",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать",
+  "uz": "Koʻrsatish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "После сохранения: {0}",
+  "uz": "Saqlangandan keyin: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Почта",
+  "uz": "Elektron pochta",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Скрыть",
+  "uz": "Yashirish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранение...",
+  "uz": "Saqlanmoqda...",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранено",
+  "uz": "Saqlandi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить",
+  "uz": "Saqlash",
+  "where": "выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "Срок: от {0} до {1} {2}",
+  "uz": "Muddat: {0}–{1} {2}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Уроков без оплаты: от {0} до {1}",
+  "uz": "Toʻlanmagan darslar soni: {0}–{1}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "и ещё {0}",
+  "uz": "va yana {0} ta",
+  "where": "текст <li>",
+  "status": "edited"
+ },
+ {
+  "ru": "урока",
+  "uz": "ta dars",
+  "where": "выражение в разметке",
+  "status": "edited"
+ }
+]

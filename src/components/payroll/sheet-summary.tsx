@@ -5,7 +5,7 @@ import { formatMoney } from "@/lib/payments";
 import { formatBusinessDate } from "@/lib/business-time";
 import {
   NOTE_MAX_LENGTH,
-  sheetFactsParts,
+  sheetFacts,
   type RatesNow,
   type PayrollDiff,
   type PayrollMonthWarnings,
@@ -70,7 +70,8 @@ export function SheetSummaryCard({
   note?: string;
   onNote?: (text: string) => void;
 }) {
-  const facts = sheetFactsParts(sheet, accrued, ratesNow);
+  const factItems = sheetFacts(sheet, accrued, ratesNow);
+  const facts = factItems.map((fact) => fact.text);
   // D-2 (walk of 05.11): an open month is paid by what is accrued now - the big number is that, the saved one opens the line of facts with the counts in its brackets (they describe the saved sheet)
   const headline = sheetHeadline({ total, dirty: status.tone === "dirty", payout: sheet.payout, updatedAt: sheet.updated_at });
   const changed = status.tone === "changed";
@@ -93,7 +94,7 @@ export function SheetSummaryCard({
           {/* rule 113: the big number is of NOW, the table is the saved version - ONE line says both, here */}
           {headline.saved && versionLine && <p className="mt-2 max-w-xl text-sm leading-5 text-slate-700 print:hidden" data-testid="sheet-version-line">{versionLine}</p>}
           {/* a changed sheet: the line holds the rate only - the counts of the SAVED sheet are under «Что изменилось ▸» (UX pack №3) */}
-          <p className="mt-2 text-sm text-slate-600" data-testid="payroll-facts">{[headline.saved ? splitSavedFacts(facts).rest.join(" · ") : facts.join(" · "), writtenOffText(sheetWrittenOffLessons(sheet))].filter(Boolean).join(" · ")}</p>
+          <p className="mt-2 text-sm text-slate-600" data-testid="payroll-facts">{[headline.saved ? splitSavedFacts(factItems).rest.join(" · ") : facts.join(" · "), writtenOffText(sheetWrittenOffLessons(sheet))].filter(Boolean).join(" · ")}</p>
           {sheet.note && <p className="mt-1.5 break-words text-sm text-slate-600">Примечание: {sheet.note}</p>}
         </div>
         {/* UX pack №3 / №19: the PRINT of a changed sheet is a document with ONE total (the saved one) and one line about the accrual of today */}
@@ -179,14 +180,14 @@ export function SheetSummaryCard({
         </div>
       )}
 
-      {headline.saved && splitSavedFacts(facts).counted.length > 0 && (
+      {headline.saved && splitSavedFacts(factItems).counted.length > 0 && (
         <details data-testid="sheet-changes" className="mt-3 text-sm text-slate-700 print:hidden">
           <summary className="cursor-pointer select-none font-semibold text-slate-800">Что изменилось</summary>
-          <p className="mt-1 text-slate-600" data-testid="sheet-saved-facts">Сохранённая версия: {splitSavedFacts(facts).counted.join(", ")}</p>
+          <p className="mt-1 text-slate-600" data-testid="sheet-saved-facts">Сохранённая версия: {splitSavedFacts(factItems).counted.join(", ")}</p>
           {changed && diff && <DiffDetails diff={diff} held={isHeld(sheet)} />}
         </details>
       )}
-      {changed && diff && !(headline.saved && splitSavedFacts(facts).counted.length > 0) && <DiffDetails diff={diff} held={isHeld(sheet)} />}
+      {changed && diff && !(headline.saved && splitSavedFacts(factItems).counted.length > 0) && <DiffDetails diff={diff} held={isHeld(sheet)} />}
     </section>
   );
 }

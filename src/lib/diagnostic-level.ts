@@ -1,3 +1,4 @@
+import { pluralRu } from "./plural";
 /**
  * Single dictionary for a student's diagnostic level.
  *
@@ -212,8 +213,7 @@ export function formatSolved(solved?: number | null, total?: number | null): str
 export function formatSolvedMixed(solved?: number | null, total?: number | null): string | null {
   const c = validCounts(solved, total);
   if (!c) return null;
-  const noun = c.total % 10 === 1 && c.total % 100 !== 11 ? "задания" : "заданий";
-  return `Решено ${c.solved} из ${c.total} ${noun} разной трудности`;
+  return `Решено ${c.solved} из ${c.total} ${pluralRu(c.total, "задания", "заданий", "заданий")} разной трудности`;
 }
 
 /** Shape of the diagnostic report's `level` object (report_json.level). */

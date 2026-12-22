@@ -1,0 +1,32 @@
+[
+ {
+  "ru": "ALGO - Диагностическая платформа",
+  "uz": "ALGO - Diagnostika platformasi",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Адаптивная диагностика и обучение математике на основе IRT",
+  "uz": "IRT asosida matematikadan adaptiv diagnostika va oʻqitish",
+  "where": "поле description",
+  "status": "edited"
+ },
+ {
+  "ru": "На главную",
+  "uz": "Bosh sahifaga",
+  "where": "ссылка",
+  "status": "draft"
+ },
+ {
+  "ru": "Проверьте адрес или вернитесь на главную страницу.",
+  "uz": "Manzilni tekshiring yoki bosh sahifaga qayting.",
+  "where": "атрибут hint",
+  "status": "draft"
+ },
+ {
+  "ru": "Страница не найдена",
+  "uz": "Sahifa topilmadi",
+  "where": "атрибут title",
+  "status": "draft"
+ }
+]

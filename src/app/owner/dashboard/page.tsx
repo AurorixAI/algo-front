@@ -231,13 +231,14 @@ export default function OwnerDashboard() {
                   </div>
                 </>
               );
-              const frame = "group relative block overflow-hidden rounded-card border border-slate-200 bg-slate-50 p-5 transition-colors hover:bg-slate-100";
+              const frame = "group relative block h-full overflow-hidden rounded-card border border-slate-200 bg-slate-50 p-5 transition-colors hover:bg-slate-100";
               return (
                 <motion.div
                   key={card.label}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 + i * 0.05 }}
+                  className="h-full"
                 >
                   {card.href ? (
                     <Link href={card.href} data-testid="dashboard-kpi-link" className={`${frame} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500`}>{body}</Link>

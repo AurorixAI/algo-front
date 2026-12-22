@@ -435,7 +435,9 @@ export function AssignGroupModal({
           {studentGrade ? <><span data-testid="assign-grade">{studentGrade} класс</span>{((isTransfer && !source.needed) || (isAdd && currentGroupLabel)) ? "\u00a0· " : ""}</> : null}
           {((isTransfer && !source.needed) || (isAdd && currentGroupLabel)) && (
             <span data-testid="assign-current-caption">
-              {isAdd ? "уже занимается в" : "сейчас в"} «<span className="[overflow-wrap:anywhere]">{currentGroupLabel ? groupNameShown(currentGroupLabel) : "…"}</span>»
+              {isAdd
+                ? <>уже занимается в «<span className="[overflow-wrap:anywhere]">{currentGroupLabel ? groupNameShown(currentGroupLabel) : "…"}</span>»</>
+                : <>сейчас в «<span className="[overflow-wrap:anywhere]">{currentGroupLabel ? groupNameShown(currentGroupLabel) : "…"}</span>»</>}
             </span>
           )}
         </span>

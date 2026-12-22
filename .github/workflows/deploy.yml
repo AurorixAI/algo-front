@@ -5,6 +5,10 @@ name: Deploy
 #
 # Deploy only runs if the test job passes (tests-ok).
 #
+# UZ P1: stage has TWO containers of the screens built from the same sources: `frontend` (ru) and `frontend-uz` (ALGO_LANG=uz). develop deploys both,
+# main only `frontend` (until П8). Both images are built first, then both are started: a failed second build starts nothing. If the compose file on the
+# server does not know `frontend-uz` yet (infrastructure not released), the Russian screens are deployed as before and one clear line says so.
+#
 # CI speed pack #140:
 #  A. The same sha goes through this workflow twice (develop, then main). When the sha
 #     arriving on main has already passed the tests in a run on develop, the job `gate`
@@ -32,6 +36,7 @@ env:
   COMPOSE_SERVICE: frontend
   PROD_CONTAINER: algo-staging-frontend
   PREVIEW_CONTAINER: algo-preview-frontend
+  PREVIEW_CONTAINER_UZ: algo-preview-frontend-uz
 
 jobs:
   gate:
@@ -88,6 +93,20 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Build
+        run: npm run build
+
+      # UZ P1 (UZ_SPEC §7): the dictionary guard (strict: a Russian phrase with no Uzbek one stops the release) and the Uzbek build of the same sources.
+      # Its own dist directory: the Russian `.next` of the steps below stays untouched.
+      - name: Страж словаря
+        env:
+          UZ_STRICT: "1"
+        run: npm run i18n:check
+
+      - name: Узбекская сборка
+        env:
+          ALGO_LANG: uz
+          NEXT_PUBLIC_ALGO_LANG: uz
+          NEXT_DIST_DIR: .next-uz
         run: npm run build
 
       - name: Install pinned browser QA tools
@@ -194,6 +213,9 @@ jobs:
               echo "envfile=.env.preview"
               echo "srcdir=preview-src/$REPO_DIR"
               echo "container=$PREVIEW_CONTAINER"
+              echo "container_uz=$PREVIEW_CONTAINER_UZ"
+              echo "services=$COMPOSE_SERVICE frontend-uz"
+              echo "containers=$PREVIEW_CONTAINER $PREVIEW_CONTAINER_UZ"
               echo "site=https://stage.algolab.me"
             } >> "$GITHUB_OUTPUT"
           else
@@ -203,6 +225,8 @@ jobs:
               echo "envfile=.env.staging"
               echo "srcdir=$REPO_DIR"
               echo "container=$PROD_CONTAINER"
+              echo "services=$COMPOSE_SERVICE"
+              echo "containers=$PROD_CONTAINER"
               echo "site=https://app.algolab.me"
             } >> "$GITHUB_OUTPUT"
           fi
@@ -213,12 +237,14 @@ jobs:
           ssh -i ~/.ssh/deploy_key "$SERVER_USER@$SERVER_HOST" bash -s -- \
             "${{ steps.t.outputs.srcdir }}" "${{ steps.t.outputs.compose }}" \
             "${{ steps.t.outputs.project }}" "${{ steps.t.outputs.envfile }}" \
-            "${{ steps.t.outputs.container }}" "${{ github.sha }}" \
+            "${{ steps.t.outputs.containers }}" "${{ github.sha }}" \
             "${{ github.ref_name }}" "${{ github.run_id }}-${{ github.run_attempt }}" \
-            "$RELEASED_AT" "$COMPOSE_SERVICE" <<'REMOTE'
+            "$RELEASED_AT" "${{ steps.t.outputs.services }}" <<'REMOTE'
           set -euo pipefail
-          srcdir=$1; compose=$2; project=$3; envfile=$4; container=$5
-          sha=$6; ref=$7; run_id=$8; released_at=$9; service=${10}
+          srcdir=$1; compose=$2; project=$3; envfile=$4; containers_arg=$5
+          sha=$6; ref=$7; run_id=$8; released_at=$9; services_arg=${10}
+          read -r -a containers <<< "$containers_arg"
+          read -r -a services <<< "$services_arg"
           root="$HOME/algo"
           cd "$root/$srcdir"
           if [ -n "$(git status --porcelain --untracked-files=all)" ]; then
@@ -230,24 +256,43 @@ jobs:
           git merge-base --is-ancestor "$sha" FETCH_HEAD
           git checkout --detach --quiet "$sha"
           test "$(git rev-parse HEAD)" = "$sha"
-          release_dir="$root/releases/git-$service-$sha-$run_id"
-          # A new context contains only committed files. Ignored env/cache files
-          # from the server checkout never enter COPY . . or the build context.
-          test ! -e "$release_dir"
-          mkdir -p "$release_dir/source"
-          git archive --format=tar "$sha" > "$release_dir/source.tar"
-          archive_sha=$(sha256sum "$release_dir/source.tar" | cut -d ' ' -f 1)
-          tar -xf "$release_dir/source.tar" -C "$release_dir/source"
-          previous_image=$(docker inspect --format '{{.Image}}' "$container")
-          rollback_tag="algolab-rollback-$project-$service:${sha:0:12}-$run_id"
-          docker image tag "$previous_image" "$rollback_tag"
-          # What the build of THIS stack is made of besides the source (dockerfile, target, build args resolved from its env-file): the image that
-          # stage built for this revision is the right one for production only if this fingerprint is the same (release_image.py).
           release_tool="$root/$srcdir/.github/scripts/release_image.py"
-          fingerprint=$(cd "$root" && docker compose -f "$compose" -p "$project" --env-file "$envfile" config --format json \
-            | python3 "$release_tool" fingerprint --service "$service") || fingerprint=""
-          python3 - "$release_dir" "$service" "$sha" "$ref" "$archive_sha" \
-            "$previous_image" "$rollback_tag" "$released_at" "$fingerprint" <<'PY_RELEASE'
+          # The services that this compose file describes. The first one (`frontend`) is required; an OPTIONAL one (`frontend-uz`) that the file on the
+          # server does not know yet is skipped with a clear line (the infrastructure is released separately), and the Russian screens go out as before.
+          # If the list cannot be read, nothing is skipped: the build of an unknown service then fails, loudly.
+          known=$(cd "$root" && docker compose -f "$compose" -p "$project" --env-file "$envfile" config --services 2>/dev/null) || known=""
+          export RELEASE_SHA="$sha" RELEASE_REF="$ref" RELEASED_AT="$released_at"
+          deployed=()
+          # Phase 1: prepare and BUILD every service (nothing is started yet: a failed build of any of them stops the script here, with `up` not run).
+          for idx in "${!services[@]}"; do
+            service=${services[$idx]}; container=${containers[$idx]}
+            if [ "$idx" -gt 0 ] && [ -n "$known" ] && ! printf '%s\n' "$known" | grep -qx "$service"; then
+              echo "Сервис $service не описан в $compose на сервере (инфраструктура ещё не выложена): пропущен; выкладываются только: ${services[*]:0:$idx}"
+              continue
+            fi
+            release_dir="$root/releases/git-$service-$sha-$run_id"
+            # A new context contains only committed files. Ignored env/cache files
+            # from the server checkout never enter COPY . . or the build context.
+            test ! -e "$release_dir"
+            mkdir -p "$release_dir/source"
+            git archive --format=tar "$sha" > "$release_dir/source.tar"
+            archive_sha=$(sha256sum "$release_dir/source.tar" | cut -d ' ' -f 1)
+            tar -xf "$release_dir/source.tar" -C "$release_dir/source"
+            # The very first release of a service has no previous container: no rollback label then, and the record says `null`.
+            previous_image=$(docker container inspect --format '{{.Image}}' "$container" 2>/dev/null) || previous_image=""
+            rollback_tag=""
+            if [ -n "$previous_image" ]; then
+              rollback_tag="algolab-rollback-$project-$service:${sha:0:12}-$run_id"
+              docker image tag "$previous_image" "$rollback_tag"
+            else
+              echo "Прежнего образа у $container нет (первая выкладка $service): метка отката не ставится"
+            fi
+            # What the build of THIS stack is made of besides the source (dockerfile, target, build args resolved from its env-file): the image that
+            # stage built for this revision is the right one for production only if this fingerprint is the same (release_image.py).
+            fingerprint=$(cd "$root" && docker compose -f "$compose" -p "$project" --env-file "$envfile" config --format json \
+              | python3 "$release_tool" fingerprint --service "$service") || fingerprint=""
+            python3 - "$release_dir" "$service" "$sha" "$ref" "$archive_sha" \
+              "$previous_image" "$rollback_tag" "$released_at" "$fingerprint" <<'PY_RELEASE'
           import json, pathlib, sys
           release, service, sha, ref, archive, previous, rollback, at, fingerprint = sys.argv[1:]
           path = pathlib.Path(release)
@@ -260,88 +305,122 @@ jobs:
           (path / "source.compose.json").write_text(json.dumps({"services": {service: {"build": build}}}))
           (path / "release-record.json").write_text(json.dumps({
               "service": service, "source_sha": sha, "source_ref": ref,
-              "source_archive_sha256": archive, "previous_image_id": previous,
-              "rollback_tag": rollback, "released_at": at, "build_fingerprint": fingerprint,
+              "source_archive_sha256": archive, "previous_image_id": previous or None,
+              "rollback_tag": rollback or None, "released_at": at, "build_fingerprint": fingerprint,
           }, indent=2) + "\n")
           PY_RELEASE
-          cd "$root"
-          export RELEASE_SHA="$sha" RELEASE_REF="$ref" RELEASED_AT="$released_at"
-          compose_files=(-f "$compose" -f "$release_dir/source.compose.json")
-          reuse_id=""
-          if [ -n "$fingerprint" ]; then
-            reuse_id=$(python3 "$release_tool" find --sha "$sha" --fingerprint "$fingerprint" \
-              --archive "$archive_sha" --service "$service") || reuse_id=""
-          fi
-          if [ -n "$reuse_id" ]; then
-            reuse_tag="algolab-reuse-$project-$service:${sha:0:12}-${fingerprint:0:12}"
-            docker image tag "$reuse_id" "$reuse_tag"
-            # LESSONS 92 (03.11): the compose image of the stack follows the reused image too, otherwise a manual recreate
-            # (`compose up --no-build --force-recreate`) silently starts the OLD image that `latest` still points at.
-            docker image tag "$reuse_id" "$project-$service:latest"
-            python3 - "$release_dir" "$service" "$reuse_tag" <<'PY_REUSE'
+            cd "$root"
+            compose_files=(-f "$compose" -f "$release_dir/source.compose.json")
+            reuse_id=""
+            if [ -n "$fingerprint" ]; then
+              reuse_id=$(python3 "$release_tool" find --sha "$sha" --fingerprint "$fingerprint" \
+                --archive "$archive_sha" --service "$service") || reuse_id=""
+            fi
+            if [ -n "$reuse_id" ]; then
+              reuse_tag="algolab-reuse-$project-$service:${sha:0:12}-${fingerprint:0:12}"
+              docker image tag "$reuse_id" "$reuse_tag"
+              # LESSONS 92 (03.11): the compose image of the stack follows the reused image too, otherwise a manual recreate
+              # (`compose up --no-build --force-recreate`) silently starts the OLD image that `latest` still points at.
+              docker image tag "$reuse_id" "$project-$service:latest"
+              python3 - "$release_dir" "$service" "$reuse_tag" <<'PY_REUSE'
           import json, pathlib, sys
           release, service, tag = sys.argv[1:]
           (pathlib.Path(release) / "reuse.compose.json").write_text(json.dumps({"services": {service: {"image": tag}}}))
           PY_REUSE
-            compose_files+=(-f "$release_dir/reuse.compose.json")
-            python3 "$release_tool" note --file "$release_dir/release-record.json" image_source=reused "reused_image_id=$reuse_id" || true
-            echo "Образ переиспользован: $reuse_id (ревизия $sha, отпечаток сборки ${fingerprint:0:12}) -> $reuse_tag; сборка пропущена"
-          else
-            python3 "$release_tool" note --file "$release_dir/release-record.json" image_source=built || true
-            echo "Образа этой ревизии с таким отпечатком сборки на сервере нет - собираю (отпечаток ${fingerprint:0:12})"
-            docker compose "${compose_files[@]}" -p "$project" --env-file "$envfile" build "$service"
-          fi
-          docker compose "${compose_files[@]}" -p "$project" --env-file "$envfile" \
-            up -d --no-build --no-deps "$service"
-          # Only this application changes; DB/Redis/dependencies stay running.
+              compose_files+=(-f "$release_dir/reuse.compose.json")
+              python3 "$release_tool" note --file "$release_dir/release-record.json" image_source=reused "reused_image_id=$reuse_id" || true
+              echo "Образ переиспользован: $reuse_id ($service, ревизия $sha, отпечаток сборки ${fingerprint:0:12}) -> $reuse_tag; сборка пропущена"
+            else
+              python3 "$release_tool" note --file "$release_dir/release-record.json" image_source=built || true
+              echo "Образа этой ревизии с таким отпечатком сборки на сервере нет - собираю $service (отпечаток ${fingerprint:0:12})"
+              docker compose "${compose_files[@]}" -p "$project" --env-file "$envfile" build "$service"
+            fi
+            deployed+=("$service")
+            cd "$root/$srcdir"
+          done
+          cd "$root"
+          # Phase 2: every image exists - start them. Only these applications change; DB/Redis/dependencies stay running.
+          for service in "${deployed[@]}"; do
+            release_dir="$root/releases/git-$service-$sha-$run_id"
+            compose_files=(-f "$compose" -f "$release_dir/source.compose.json")
+            [ ! -f "$release_dir/reuse.compose.json" ] || compose_files+=(-f "$release_dir/reuse.compose.json")
+            docker compose "${compose_files[@]}" -p "$project" --env-file "$envfile" \
+              up -d --no-build --no-deps "$service"
+          done
           docker exec algo-staging-nginx nginx -t
           docker exec algo-staging-nginx nginx -s reload
+          # The list of what really went out (the next steps verify exactly these).
+          printf '%s\n' "${deployed[*]}" > "$root/releases/git-${services[0]}-$sha-$run_id/deployed-services.txt"
           # Keep the tagged previous image for rollback; dangling images are
           # pruned only after the release is verified (see Verify deployed revision).
           REMOTE
 
+      - name: Which services were deployed
+        id: d
+        run: |
+          list="$(ssh -i ~/.ssh/deploy_key "$SERVER_USER@$SERVER_HOST" \
+            "cat ~/algo/releases/git-$COMPOSE_SERVICE-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}/deployed-services.txt")"
+          echo "deployed: $list"
+          containers=""; uz=false
+          for service in $list; do
+            case "$service" in
+              "$COMPOSE_SERVICE") containers="$containers ${{ steps.t.outputs.container }}" ;;
+              frontend-uz) containers="$containers ${{ steps.t.outputs.container_uz }}"; uz=true ;;
+              *) echo "unexpected service in the list: $service" >&2; exit 1 ;;
+            esac
+          done
+          {
+            echo "containers=${containers# }"
+            echo "uz=$uz"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Verify container is healthy
         run: |
           ssh -i ~/.ssh/deploy_key "$SERVER_USER@$SERVER_HOST" "
-            C=${{ steps.t.outputs.container }}
-            for i in \$(seq 1 24); do
-              # A container with no healthcheck makes '{{.State.Health.Status}}'
-              # print an empty line AND exit 1, so the '|| echo' fallback yields
-              # a leading newline and never matches. Guard on .State.Health.
-              STATUS=\$(docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' \$C 2>/dev/null || echo missing)
-              RUNNING=\$(docker inspect --format='{{.State.Running}}' \$C 2>/dev/null || echo false)
-              if [ \"\$RUNNING\" != true ]; then
-                echo \"\$C is not running\" >&2
+            for C in ${{ steps.d.outputs.containers }}; do
+              state=waiting
+              for i in \$(seq 1 24); do
+                # A container with no healthcheck makes '{{.State.Health.Status}}'
+                # print an empty line AND exit 1, so the '|| echo' fallback yields
+                # a leading newline and never matches. Guard on .State.Health.
+                STATUS=\$(docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' \$C 2>/dev/null || echo missing)
+                RUNNING=\$(docker inspect --format='{{.State.Running}}' \$C 2>/dev/null || echo false)
+                if [ \"\$RUNNING\" != true ]; then
+                  echo \"\$C is not running\" >&2
+                  exit 1
+                fi
+                case \$STATUS in
+                  healthy) echo \"\$C is healthy\"; state=ok; break ;;
+                  none)    echo \"\$C is running (no healthcheck defined)\"; state=ok; break ;;
+                esac
+                sleep 5
+              done
+              if [ \$state != ok ]; then
+                echo \"\$C did not become healthy in time\" >&2
+                docker logs \$C --tail 80
                 exit 1
               fi
-              case \$STATUS in
-                healthy) echo \"\$C is healthy\"; exit 0 ;;
-                none)    [ \"\$RUNNING\" = true ] && { echo \"\$C is running (no healthcheck defined)\"; exit 0; } ;;
-              esac
-              sleep 5
             done
-            echo \"\$C did not become healthy in time\" >&2
-            docker logs \$C --tail 80
-            exit 1
           "
 
       - name: Verify deployed revision
         run: |
           ssh -i ~/.ssh/deploy_key "$SERVER_USER@$SERVER_HOST" "
             set -euo pipefail
-            C=${{ steps.t.outputs.container }}
-            DEPLOYED_SHA=\$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' \$C | sed -n 's/^RELEASE_SHA=//p')
-            if [ \"\$DEPLOYED_SHA\" != \"${{ github.sha }}\" ]; then
-              echo \"Expected ${{ github.sha }}, container reports \$DEPLOYED_SHA\" >&2
-              exit 1
-            fi
-            IMAGE_ID=\$(docker inspect --format '{{.Image}}' \"\$C\")
-            IMAGE_REVISION=\$(docker image inspect --format '{{index .Config.Labels \"org.opencontainers.image.revision\"}}' \"\$IMAGE_ID\")
-            if [ \"\$IMAGE_REVISION\" != \"${{ github.sha }}\" ]; then
-              echo \"Expected image revision ${{ github.sha }}, running image reports \$IMAGE_REVISION\" >&2
-              exit 1
-            fi
-            echo \"\$C runs verified image \$IMAGE_ID at release \$DEPLOYED_SHA\"
+            for C in ${{ steps.d.outputs.containers }}; do
+              DEPLOYED_SHA=\$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' \$C | sed -n 's/^RELEASE_SHA=//p')
+              if [ \"\$DEPLOYED_SHA\" != \"${{ github.sha }}\" ]; then
+                echo \"Expected ${{ github.sha }}, container \$C reports \$DEPLOYED_SHA\" >&2
+                exit 1
+              fi
+              IMAGE_ID=\$(docker inspect --format '{{.Image}}' \"\$C\")
+              IMAGE_REVISION=\$(docker image inspect --format '{{index .Config.Labels \"org.opencontainers.image.revision\"}}' \"\$IMAGE_ID\")
+              if [ \"\$IMAGE_REVISION\" != \"${{ github.sha }}\" ]; then
+                echo \"Expected image revision ${{ github.sha }}, running image of \$C reports \$IMAGE_REVISION\" >&2
+                exit 1
+              fi
+              echo \"\$C runs verified image \$IMAGE_ID at release \$DEPLOYED_SHA\"
+            done
             # Release verified: drop dangling images only. Tagged rollback images
             # are still referenced by a tag, so `image prune -f` never removes them.
             docker image prune -f >/dev/null 2>&1 || true
@@ -372,12 +451,45 @@ jobs:
             "cat ~/algo/releases/git-$COMPOSE_SERVICE-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}/release-record.json" \
             > release-record.json
 
+      # The Uzbek screens (stage only): the same manifest and release record, each service has its own.
+      - name: Export deployed release manifest (Uzbek screens)
+        if: ${{ steps.d.outputs.uz == 'true' }}
+        run: |
+          METADATA="$(ssh -i ~/.ssh/deploy_key "$SERVER_USER@$SERVER_HOST" "docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' ${{ steps.t.outputs.container_uz }} | sed -n -e '/^RELEASE_SHA=/p' -e '/^RELEASE_REF=/p' -e '/^RELEASED_AT=/p'")"
+          IMAGE_ID="$(ssh -i ~/.ssh/deploy_key "$SERVER_USER@$SERVER_HOST" "docker inspect --format '{{.Image}}' ${{ steps.t.outputs.container_uz }}")"
+          DEPLOYED_SHA="$(printf '%s\n' "$METADATA" | sed -n 's/^RELEASE_SHA=//p')"
+          DEPLOYED_REF="$(printf '%s\n' "$METADATA" | sed -n 's/^RELEASE_REF=//p')"
+          DEPLOYED_AT="$(printf '%s\n' "$METADATA" | sed -n 's/^RELEASED_AT=//p')"
+          test "$DEPLOYED_SHA" = "${{ github.sha }}"
+          printf '%s\n' \
+            "service=frontend-uz" \
+            "source_sha=${{ github.sha }}" \
+            "source_ref=${{ github.ref_name }}" \
+            "container=${{ steps.t.outputs.container_uz }}" \
+            "image_id=$IMAGE_ID" \
+            "release_sha=$DEPLOYED_SHA" \
+            "release_ref=$DEPLOYED_REF" \
+            "released_at=$DEPLOYED_AT" > release-manifest-frontend-uz.txt
+          sed 's/^/- /' release-manifest-frontend-uz.txt >> "$GITHUB_STEP_SUMMARY"
+          ssh -i ~/.ssh/deploy_key "$SERVER_USER@$SERVER_HOST" \
+            "cat ~/algo/releases/git-frontend-uz-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}/release-record.json" \
+            > release-record-frontend-uz.json
+
       - uses: actions/upload-artifact@v4
         with:
           name: release-manifest-${{ github.sha }}
           path: |
             release-manifest.txt
             release-record.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ steps.d.outputs.uz == 'true' }}
+        with:
+          name: release-manifest-uz-${{ github.sha }}
+          path: |
+            release-manifest-frontend-uz.txt
+            release-record-frontend-uz.json
           if-no-files-found: error
 
       - name: Verify site responds
@@ -421,3 +533,28 @@ jobs:
             exit 1
           fi
           echo "$SITE/login -> 200"
+
+      # UZ P1: stage only (develop). Without the cookie the site answers in Russian, with `algo_lang=uz` in Uzbek and with the SAME revision.
+      # Skipped when the Uzbek container was not deployed (the compose file of the server did not know it yet: the build step said so).
+      - name: Verify the language of the screens (stage)
+        if: ${{ github.ref_name == 'develop' && steps.d.outputs.uz == 'true' }}
+        env:
+          SITE: ${{ steps.t.outputs.site }}
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -u
+          ask() {
+            curl -s --max-time 10 ${1:+-H "Cookie: $1"} "$SITE/api/version" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("lang",""), d.get("release_sha",""))' 2>/dev/null || true
+          }
+          ok=0
+          for attempt in $(seq 1 12); do
+            ru=$(ask "")
+            uz=$(ask "algo_lang=uz")
+            if [ "$ru" = "ru $EXPECTED_SHA" ] && [ "$uz" = "uz $EXPECTED_SHA" ]; then ok=1; break; fi
+            sleep 5
+          done
+          if [ "$ok" != 1 ]; then
+            echo "$SITE/api/version: без куки «${ru:-<нет ответа>}», с algo_lang=uz «${uz:-<нет ответа>}»; ожидали «ru ${EXPECTED_SHA}» и «uz ${EXPECTED_SHA}»" >&2
+            exit 1
+          fi
+          echo "$SITE/api/version: без куки ru, с algo_lang=uz uz, ревизия ${EXPECTED_SHA}"

@@ -35,9 +35,9 @@ export const CHIP_SIZE_CLASS: Record<ChipSize, string> = {
 };
 
 /** `border` + palette + size + shape: the ONE class string of a chip (the `<Chip>` component and any plain element that cannot be one). */
-export function chipClass(input: { tone?: ChipTone; size?: ChipSize; pill?: boolean } = {}): string {
-  const { tone = "neutral", size = "md", pill = false } = input;
-  return `inline-block max-w-full whitespace-nowrap ${pill ? "rounded-full" : "rounded-tag"} border ${CHIP_TONE_CLASS[tone]} ${CHIP_SIZE_CLASS[size]}`;
+export function chipClass(input: { tone?: ChipTone; size?: ChipSize; pill?: boolean; wrap?: boolean } = {}): string {
+  const { tone = "neutral", size = "md", pill = false, wrap = false } = input;
+  return `inline-block max-w-full ${wrap ? "whitespace-normal [overflow-wrap:anywhere] text-left" : "whitespace-nowrap"} ${pill ? "rounded-full" : "rounded-tag"} border ${CHIP_TONE_CLASS[tone]} ${CHIP_SIZE_CLASS[size]}`;
 }
 
 /**

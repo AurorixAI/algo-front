@@ -35,8 +35,8 @@ export function DebtAgeSheet({ baskets, total, active, onChange }: { baskets: Re
           {options.map((option) => (
             <label key={option.key || "all"} data-testid={`debt-age-option-${option.key || "all"}`} className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-slate-100 py-2 last:border-b-0 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500/40">
               <Radio name="debt-age" checked={active === option.key} onChange={() => { onChange(option.key); setOpen(false); }} />
-              <span className="min-w-0 flex-1 text-sm font-semibold text-slate-900">{option.label}</span>
-              <span className="shrink-0 text-sm tabular-nums text-slate-500">{option.hint}</span>
+              <span className="flex-1 whitespace-nowrap text-sm font-semibold text-slate-900">{option.label}</span>
+              <span className="min-w-0 text-right text-sm tabular-nums text-slate-500">{option.hint}</span>
             </label>
           ))}
         </div>

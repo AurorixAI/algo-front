@@ -58,6 +58,7 @@ export function UndoDecisionDialog({
       footer={(
         <ConfirmFooter
           primary={UNDO_DECISION_BUTTON}
+          undoes
           onPrimary={() => void submit()}
           testId="undo-decision-submit"
           disabled={!ready}

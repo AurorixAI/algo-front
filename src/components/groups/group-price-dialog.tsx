@@ -241,7 +241,7 @@ export function GroupPriceDialog({ open, groupId, groupName, label, current, his
       busy={saving}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${check.request ? ` ${formatMoney(check.request.amount)}` : ""}`)} submitFor="group-price-form" busy={saving} disabled={!canSave} why={noop ? "Такая цена с этой даты уже сохранена" : unusualText !== null && !confirmed && !blockedNow ? null : reasonProblem ? reasonProblem : ready || blockedNow || checkError || noRightNow ? null : "Кнопка включится, когда будут показаны последствия"} whyId="group-price-why" onCancel={onClose} testId="group-price-save" />}
+      footer={<ConfirmFooter primary={gate.label(check.request ? `Сохранить цену ${formatMoney(check.request.amount)}` : "Сохранить цену")} submitFor="group-price-form" busy={saving} disabled={!canSave} why={noop ? "Такая цена с этой даты уже сохранена" : unusualText !== null && !confirmed && !blockedNow ? null : reasonProblem ? reasonProblem : ready || blockedNow || checkError || noRightNow ? null : "Кнопка включится, когда будут показаны последствия"} whyId="group-price-why" onCancel={onClose} testId="group-price-save" />}
     >
       <form id="group-price-form" onSubmit={(event) => { event.preventDefault(); void save(); }} className="space-y-3.5 pb-2" noValidate>
         <div>

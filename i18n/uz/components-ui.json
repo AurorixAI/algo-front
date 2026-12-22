@@ -1,0 +1,344 @@
+[
+ {
+  "ru": "Больше",
+  "uz": "Oshirish",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Ваш ответ",
+  "uz": "Javobingiz",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Введите время в формате чч:мм, например 15:00",
+  "uz": "Vaqtni ss:dd formatida kiriting, masalan: 15:00",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Введите дату в формате дд.мм.гггг",
+  "uz": "Sanani kk.oo.yyyy formatida kiriting",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Введите ответ",
+  "uz": "Javobni kiriting",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Все ученики",
+  "uz": "Barcha oʻquvchilar",
+  "where": "выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите...",
+  "uz": "Tanlang...",
+  "where": "выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбор времени",
+  "uz": "Vaqtni tanlash",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбранные",
+  "uz": "Tanlanganlar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрать время",
+  "uz": "Vaqtni tanlash",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Выражение (например: 2x + 3)",
+  "uz": "Ifoda (masalan: 2x + 3)",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Группы",
+  "uz": "Guruhlar",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Группы преподавателя {0}",
+  "uz": "Oʻqituvchi guruhlari: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Группы: {0}",
+  "uz": "Guruhlar: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Да",
+  "uz": "Ha",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия",
+  "uz": "Amallar",
+  "where": "текст <span>, выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "Диагностика",
+  "uz": "Diagnostika",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Дробь (например: 3/4)",
+  "uz": "Kasr (masalan: 3/4)",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Загружаем…",
+  "uz": "Yuklanmoqda…",
+  "where": "выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть",
+  "uz": "Yopish",
+  "where": "условие, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Календарь",
+  "uz": "Taqvim",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Меньше",
+  "uz": "Kamaytirish",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Минуты",
+  "uz": "Daqiqalar",
+  "where": "текст <span>, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не отменять",
+  "uz": "Bekor qilmaslik",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не позже {0}",
+  "uz": "Eng kech sana: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не раньше {0}",
+  "uz": "Eng erta sana: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить данные",
+  "uz": "Maʼlumotlarni yuklab boʻlmadi",
+  "where": "выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет вариантов",
+  "uz": "Variantlar yoʻq",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Обновляем…",
+  "uz": "Yangilanmoqda…",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть календарь",
+  "uz": "Taqvimni ochish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмена",
+  "uz": "Bekor qilish",
+  "where": "выражение в разметке, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Отправить ответ",
+  "uz": "Javobni yuborish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Очистить",
+  "uz": "Tozalash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "выражение в разметке, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Подробнее",
+  "uz": "Batafsil",
+  "where": "выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "Пояснение",
+  "uz": "Tushuntirish",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Предыдущий год",
+  "uz": "Oldingi yil",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Предыдущий месяц",
+  "uz": "Oldingi oy",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватели",
+  "uz": "Oʻqituvchilar",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверьте соединение с интернетом и повторите попытку.",
+  "uz": "Internet aloqasini tekshirib, qayta urinib koʻring.",
+  "where": "выражение, возврат",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение уравнения",
+  "uz": "Tenglama yechimi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сбросить фильтр",
+  "uz": "Filtrni tozalash",
+  "where": "атрибут aria-label, атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Свернуть",
+  "uz": "Yigʻish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Сегодня",
+  "uz": "Bugun",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующий год",
+  "uz": "Keyingi yil",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующий месяц",
+  "uz": "Keyingi oy",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Сортировать: {0}",
+  "uz": "Saralash: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите время",
+  "uz": "Vaqtni kiriting",
+  "where": "выражение, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите дату",
+  "uz": "Sanani kiriting",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Фильтр",
+  "uz": "Filtr",
+  "where": "вызов staffDisplayName, вызов filterLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Фильтр по преподавателю и группе",
+  "uz": "Oʻqituvchi va guruh boʻyicha filtr",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Часы",
+  "uz": "Soatlar",
+  "where": "текст <span>, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Число (например: 42, -3.5)",
+  "uz": "Son (masalan: 42, -3.5)",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Что в колонке «{0}»",
+  "uz": "«{0}» ustunida nima bor",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен",
+  "uz": "Imtihon",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "дд.мм.гггг",
+  "uz": "kk.oo.yyyy",
+  "where": "выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "ещё {0}",
+  "uz": "yana {0}",
+  "where": "кнопка",
+  "status": "edited"
+ }
+]

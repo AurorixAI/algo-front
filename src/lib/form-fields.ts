@@ -7,7 +7,7 @@
  * locale; a time is «ЧЧ:ММ» (24 h).  The user may type them with or without the separators and with a short year.
  */
 
-import { MONTHS_GENITIVE, MONTHS_NOMINATIVE_CAP } from "./ru-calendar";
+import { MONTHS_NOMINATIVE_CAP, dayMonthLabel, withYearLabel } from "./ru-calendar";
 import { addIsoDays } from "./business-time";
 
 // ── Dates ────────────────────────────────────────────────────────────────────────────────────────────
@@ -225,7 +225,7 @@ export function clampIso(iso: string, min?: string | null, max?: string | null):
 /** «22 октября 2026» (the accessible name of a day). */
 export function longDateLabel(iso: string): string {
   const parts = parseIso(iso);
-  return parts ? `${parts.day} ${MONTHS_GENITIVE[parts.month - 1]} ${parts.year}` : iso;
+  return parts ? withYearLabel(dayMonthLabel(parts.day, parts.month), parts.year) : iso;
 }
 
 export type CalendarKey = "ArrowLeft" | "ArrowRight" | "ArrowUp" | "ArrowDown" | "Home" | "End" | "PageUp" | "PageDown";

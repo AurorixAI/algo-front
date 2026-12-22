@@ -106,7 +106,8 @@ export function openLessonsQuestion(gate: OpenLessonsGate): ConfirmRequest | nul
   const shown = gate.items.slice(0, OPEN_LESSONS_LIST_LIMIT).map((item) => openLessonQuestionItem(item));
   const rest = gate.count - shown.length;
   const rows: ConfirmItem[] = rest > 0 && shown.length > 0 ? [...shown, { text: `и ещё ${rest}` }] : shown;
-  const head = `${gate.count} ${pluralRu(gate.count, "урок без отметки не попадёт", "урока без отметки не попадут", "уроков без отметки не попадут")} в зарплату${rows.length > 0 ? ":" : "."}`;
+  const counted = `${gate.count} ${pluralRu(gate.count, "урок без отметки не попадёт", "урока без отметки не попадут", "уроков без отметки не попадут")}`;
+  const head = rows.length > 0 ? `${counted} в зарплату:` : `${counted} в зарплату.`;
   const confirmed = gate.alreadyConfirmed ?? 0;
   const href = openLessonJournalHref(gate.items[0]);
   return {

@@ -1,0 +1,848 @@
+[
+ {
+  "ru": " · выбрано {0}",
+  "uz": " · tanlandi: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} · новые уроки по расписанию{1}{2}",
+  "uz": "{0} · jadvaldagi yangi darslar{1}{2}",
+  "where": "возврат",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Загружаем преподавателей…",
+  "uz": "{0} Oʻqituvchilar yuklanmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Загружаем…",
+  "uz": "{0} Yuklanmoqda…",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Загрузка…",
+  "uz": "{0} Yuklanmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Проверяем время…",
+  "uz": "{0} Vaqt tekshirilmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Проверяем уроки, которые ждут решения…",
+  "uz": "{0} Qaror kutayotgan darslar tekshirilmoqda…",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} из {1}",
+  "uz": "{0} / {1}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Выбрать все · {1}",
+  "uz": "{0}Hammasini tanlash · {1}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузка…",
+  "uz": "{0}Yuklanmoqda…",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Отозвать",
+  "uz": "{0}Qaytarib olish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Администратор подберёт замену",
+  "uz": "Administrator almashtiruvchi tanlaydi",
+  "where": "поле hint",
+  "status": "edited"
+ },
+ {
+  "ru": "В этот период у вас нет уроков.",
+  "uz": "Bu davrda sizda darslar yoʻq.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вам назначены замены: {0}",
+  "uz": "Sizga {0} ta almashtirish tayinlandi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуть урок",
+  "uz": "Darsni qaytarish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Все группы и преподаватели",
+  "uz": "Barcha guruhlar va oʻqituvchilar",
+  "where": "атрибут allLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Всего: {0}",
+  "uz": "Jami: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите преподавателя",
+  "uz": "Oʻqituvchini tanlang",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите уроки, которые не сможете провести",
+  "uz": "Oʻtkaza olmaydigan darslaringizni tanlang",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите хотя бы один урок",
+  "uz": "Kamida bitta darsni tanlang",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрано: {0}",
+  "uz": "Tanlandi: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрать: {0}, {1}",
+  "uz": "Tanlash: {0}, {1}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа или преподаватель",
+  "uz": "Guruh yoki oʻqituvchi",
+  "where": "текст <span>, выражение в разметке, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа ›",
+  "uz": "Guruh ›",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Дополнительные действия с уроком",
+  "uz": "Dars boʻyicha qoʻshimcha amallar",
+  "where": "атрибут aria-label, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Другие мои уроки{0}",
+  "uz": "Boshqa darslarim{0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Другой преподаватель проведёт урок",
+  "uz": "Darsni boshqa oʻqituvchi oʻtadi",
+  "where": "поле substitute",
+  "status": "edited"
+ },
+ {
+  "ru": "Есть комментарий",
+  "uz": "Izoh bor",
+  "where": "константа COMMENT_HINT",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка",
+  "uz": "Yuklanmoqda",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть",
+  "uz": "Yopish",
+  "where": "атрибут primary, атрибут cancelLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Замена",
+  "uz": "Almashtirish",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Замены",
+  "uz": "Almashtirishlar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Заменяющий",
+  "uz": "Almashtiruvchi",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Занятость проверяется для каждого урока отдельно: если преподаватель занят, этот урок останется в списке.",
+  "uz": "Bandlik har bir dars uchun alohida tekshiriladi: oʻqituvchi band boʻlsa, bu dars roʻyxatda qoladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Записей о событиях нет.",
+  "uz": "Voqealar haqida yozuvlar yoʻq.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Запрос ещё ждёт решения.",
+  "uz": "Soʻrov hali qaror kutmoqda.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Запрос не найден",
+  "uz": "Soʻrov topilmadi",
+  "where": "вызов current",
+  "status": "edited"
+ },
+ {
+  "ru": "Запрос отозван",
+  "uz": "Soʻrov qaytarib olindi",
+  "where": "поле text",
+  "status": "edited"
+ },
+ {
+  "ru": "Итог",
+  "uz": "Natija",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Кабинет (необязательно){0}",
+  "uz": "Xona (majburiy emas){0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Когда",
+  "uz": "Qachon",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Когда преподаватель попросит замену, запрос появится здесь.",
+  "uz": "Oʻqituvchi almashtirish soʻraganda, soʻrov shu yerda paydo boʻladi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Комментарий",
+  "uz": "Izoh",
+  "where": "выражение в разметке, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Комментарий (необязательно)",
+  "uz": "Izoh (majburiy emas)",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Комментарий (обязательно)",
+  "uz": "Izoh (majburiy)",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Кто не может",
+  "uz": "Kim oʻta olmaydi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Кто → кто",
+  "uz": "Kimdan → kimga",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Массовые действия",
+  "uz": "Ommaviy amallar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Месяц",
+  "uz": "Oy",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "На любую дату и время",
+  "uz": "Istalgan sana va vaqtga",
+  "where": "поле hint",
+  "status": "edited"
+ },
+ {
+  "ru": "Назад",
+  "uz": "Orqaga",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Назначить замену",
+  "uz": "Almashtiruvchi tayinlash",
+  "where": "поле substitute, условие, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: больничный до 30.10",
+  "uz": "Masalan: 30.10 gacha kasallik varaqasidaman",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Начало{0}",
+  "uz": "Boshlanishi{0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Не выбирать",
+  "uz": "Tanlamaslik",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить историю",
+  "uz": "Tarixni yuklab boʻlmadi",
+  "where": "константа PANEL_LOAD_ERROR",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить преподавателей. Повторите попытку.",
+  "uz": "Oʻqituvchilarni yuklab boʻlmadi. Qayta urinib koʻring.",
+  "where": "вызов substitutionErrorText",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить список коллег",
+  "uz": "Hamkasblar roʻyxatini yuklab boʻlmadi",
+  "where": "атрибут text",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить уроки. Повторите попытку.",
+  "uz": "Darslarni yuklab boʻlmadi. Qayta urinib koʻring.",
+  "where": "вызов substitutionErrorText",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось открыть страницу {0}. Показана страница {1}.",
+  "uz": "{0}-sahifani ochib boʻlmadi. {1}-sahifa koʻrsatilmoqda.",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отправить запрос. Повторите попытку.",
+  "uz": "Soʻrovni yuborib boʻlmadi. Qayta urinib koʻring.",
+  "where": "вызов substitutionErrorText",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось посчитать последствия",
+  "uz": "Oqibatlarni hisoblab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось посчитать последствия возврата. Закройте запись и откройте её снова.",
+  "uz": "Qaytarish oqibatlarini hisoblab boʻlmadi. Yozuvni yopib, qayta oching.",
+  "where": "константа RETURN_PREVIEW_ERROR",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось посчитать последствия. Повторите попытку.",
+  "uz": "Oqibatlarni hisoblab boʻlmadi. Qayta urinib koʻring.",
+  "where": "константа PREVIEW_ERROR",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить экзамены группы. Повторите попытку.",
+  "uz": "Guruh imtihonlarini tekshirib boʻlmadi. Qayta urinib koʻring.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить решение. Данные не изменены — повторите попытку.",
+  "uz": "Qarorni saqlab boʻlmadi. Maʼlumotlar oʻzgarmadi — qayta urinib koʻring.",
+  "where": "вызов oneOffRefusalText, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Новая дата и время",
+  "uz": "Yangi sana va vaqt",
+  "where": "поле reschedule",
+  "status": "edited"
+ },
+ {
+  "ru": "Новая дата{0}",
+  "uz": "Yangi sana{0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Новое время",
+  "uz": "Yangi vaqt",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Обновить",
+  "uz": "Yangilash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Окончание{0}",
+  "uz": "Tugashi{0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Онлайн",
+  "uz": "Onlayn",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Отклонить",
+  "uz": "Rad etish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отклонить запрос",
+  "uz": "Soʻrovni rad etish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Отклонить запросы",
+  "uz": "Soʻrovlarni rad etish",
+  "where": "поле reject",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть запрос",
+  "uz": "Soʻrovni ochish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть урок",
+  "uz": "Darsni ochish",
+  "where": "ссылка, атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть урок: {0}",
+  "uz": "Darsni ochish: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть ›",
+  "uz": "Ochish ›",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмена недоступна.",
+  "uz": "Bekor qilish mumkin emas.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмена уже решена",
+  "uz": "Bekor qilish haqida qaror allaqachon qabul qilingan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить разовый урок",
+  "uz": "Bir martalik darsni bekor qilish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить урок",
+  "uz": "Darsni bekor qilish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить уроки",
+  "uz": "Darslarni bekor qilish",
+  "where": "поле cancel, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмену уже решил другой человек.",
+  "uz": "Bekor qilishni boshqa odam allaqachon hal qilgan.",
+  "where": "константа DECIDED_FALLBACK",
+  "status": "edited"
+ },
+ {
+  "ru": "Отозвать запрос на замену: {0}",
+  "uz": "Almashtirish soʻrovini qaytarib olish: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отозвать отмену урока: {0}",
+  "uz": "Bekor qilish soʻrovini qaytarib olish: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Офлайн",
+  "uz": "Oflayn",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Перенести урок",
+  "uz": "Darsni koʻchirish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "По{0}",
+  "uz": "Tugash sanasi{0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Подробнее",
+  "uz": "Batafsil",
+  "where": "атрибут title, константа PANEL_TITLE",
+  "status": "edited"
+ },
+ {
+  "ru": "Подробнее: {0}",
+  "uz": "Batafsil: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердил {0} {1}",
+  "uz": "Tasdiqladi: {0}, {1}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердить",
+  "uz": "Tasdiqlash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск",
+  "uz": "Qidirish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать",
+  "uz": "Koʻrsatish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать все ({0})",
+  "uz": "Hammasini koʻrsatish ({0})",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать уроки",
+  "uz": "Darslarni koʻrsatish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Предложить коллегу (необязательно)",
+  "uz": "Hamkasbni taklif qilish (majburiy emas)",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Предыдущая страница",
+  "uz": "Oldingi sahifa",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Предыдущий месяц",
+  "uz": "Oldingi oy",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель",
+  "uz": "Oʻqituvchi",
+  "where": "текст <dt>, выражение в разметке, список",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель ›",
+  "uz": "Oʻqituvchi ›",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина",
+  "uz": "Sabab",
+  "where": "текст <dt>, атрибут aria-label, текст <legend>, атрибут ariaLabel, атрибут label, список, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина (обязательно)",
+  "uz": "Sabab (majburiy)",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверяем связанный экзамен…",
+  "uz": "Bogʻlangan imtihon tekshirilmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Разовый урок будет отменён. Причина сохранится в истории.",
+  "uz": "Bir martalik dars bekor qilinadi. Sabab tarixda saqlanadi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение",
+  "uz": "Qaror",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение по зарплате принимает владелец или администратор с доступом к деньгам",
+  "uz": "Oylik boʻyicha qarorni markaz egasi yoki toʻlovlarga ruxsati bor administrator qabul qiladi",
+  "where": "вызов oneOffRefusalText",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение принято",
+  "uz": "Qaror qabul qilindi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение уже принято",
+  "uz": "Qaror allaqachon qabul qilingan",
+  "where": "вызов oneOffRefusalText",
+  "status": "edited"
+ },
+ {
+  "ru": "Решено: {0}",
+  "uz": "Hal qilindi: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Решить",
+  "uz": "Hal qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Решить по новым урокам могут владелец и администратор с доступом к деньгам",
+  "uz": "Yangi darslar boʻyicha qarorni markaz egasi yoki toʻlovlarga ruxsati bor administrator qabul qiladi",
+  "where": "вызов oneOffRefusalText",
+  "status": "edited"
+ },
+ {
+  "ru": "Решить: {0}",
+  "uz": "Hal qilish: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Решить: {0}, {1}",
+  "uz": "Hal qilish: {0}, {1}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "С{0}",
+  "uz": "Boshlanish sanasi{0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Сбросить фильтр: {0}",
+  "uz": "Filtrni tozalash: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Свернуть",
+  "uz": "Yigʻish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас:",
+  "uz": "Hozir:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Скрыть",
+  "uz": "Yashirish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующая страница",
+  "uz": "Keyingi sahifa",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующий месяц",
+  "uz": "Keyingi oy",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Снять выбор",
+  "uz": "Tanlovni bekor qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Сотрудник",
+  "uz": "Xodim",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранение...",
+  "uz": "Saqlanmoqda...",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Срок",
+  "uz": "Muddat",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Срок:",
+  "uz": "Muddat:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Срочные",
+  "uz": "Shoshilinch",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Считаем последствия",
+  "uz": "Oqibatlar hisoblanmoqda",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Только срочные",
+  "uz": "Faqat shoshilinch",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Уже было решено так же.",
+  "uz": "Allaqachon shunday hal qilingan.",
+  "where": "константа DECIDED_THE_SAME",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок",
+  "uz": "Dars",
+  "where": "список, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок будет отмечен как не состоявшийся. Причина сохранится в истории урока.",
+  "uz": "Dars oʻtkazilmagan deb belgilanadi. Sabab dars tarixida saqlanadi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок остаётся за преподавателем",
+  "uz": "Dars oʻqituvchida qoladi",
+  "where": "поле reject",
+  "status": "edited"
+ },
+ {
+  "ru": "Урока не будет",
+  "uz": "Dars boʻlmaydi",
+  "where": "поле cancel",
+  "status": "edited"
+ },
+ {
+  "ru": "Урока не было",
+  "uz": "Dars boʻlmadi",
+  "where": "выражение в разметке, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Фильтр",
+  "uz": "Filtr",
+  "where": "вызов staffDisplayName, вызов filterLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Формат{0}",
+  "uz": "Format{0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен «{0}» вернётся в черновик, а код доступа будет закрыт.",
+  "uz": "«{0}» imtihoni qoralamaga qaytadi, kirish kodi esa yopiladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ }
+]

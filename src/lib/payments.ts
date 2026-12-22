@@ -357,7 +357,9 @@ export function refundReceiptTitle(label: string | null | undefined): string {
 
 /** The toast after a refund: «Аванс возвращён · В-12» (the number is the paper the person can print next). */
 export function refundDoneText(receiptNo: number | null | undefined): string {
-  return receiptNo ? `Аванс возвращён · В-${receiptNo}` : "Аванс возвращён";
+  // the number of the paper is «В-n» in both languages (the same on the printed receipt)
+  const label = receiptNo ? `В-${receiptNo}` : null;
+  return label ? `Аванс возвращён · ${label}` : "Аванс возвращён";
 }
 
 export interface MembershipPaymentRow {

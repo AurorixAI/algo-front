@@ -44,6 +44,8 @@ import { useRouter } from "next/navigation";
 import { MathRenderer } from "@/components/ui/math-renderer";
 import { pickOptionDisplayProjection, pickTaskDisplayProjection } from "@/lib/task-display";
 import { TaskFigureDrawer } from "@/components/tasks/TaskFigureDrawer";
+import { LanguageSwitch } from "@/components/layout/language-switch";
+import { UZ_ENABLED } from "@/lib/lang";
 
 /** How long the first check of the invite may take before the student gets the error screen with «retry» (the repeats of a busy server are inside it). */
 const INVITE_CHECK_LIMIT_MS = 30_000;
@@ -52,6 +54,8 @@ const ENTRY_BUSY_MESSAGE = "Много входов одновременно —
 const INVITE_CHECK_TIMEOUT_MESSAGE = "Не удалось открыть диагностику. Проверьте связь и повторите.";
 
 type Phase = "loading" | "confirm" | "welcome" | "resume" | "testing" | "results" | "error";
+/** The screens where the language may be changed: before the test (confirm, welcome, resume), after it (results) and the error. */
+const LANGUAGE_CHOICE_PHASES: Phase[] = ["confirm", "welcome", "resume", "results", "error"];
 
 /** Format elapsed time */
 function formatTime(ms: number): string {
@@ -426,8 +430,10 @@ export default function DiagnosticPage({ params }: { params: { code: string } })
   return (
     <div className="min-h-screen w-full relative bg-background-light text-slate-800 font-sans flex flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <PublicBackground />
+      {/* the language is chosen before the test and after it - never while the tasks are solved (the reload would lose the page); there are no typed fields on these screens */}
+      {LANGUAGE_CHOICE_PHASES.includes(phase) && <LanguageSwitch variant="page" testId="diagnostic-language-switch" />}
 
-      <main className="relative z-10 w-full flex-1 flex flex-col">
+      <main className={`relative z-10 w-full flex-1 flex flex-col${UZ_ENABLED && LANGUAGE_CHOICE_PHASES.includes(phase) ? " pt-14" : ""}`}>
 
         {/* ══════════════════════ LOADING ══════════════════════ */}
         {phase === "loading" && (

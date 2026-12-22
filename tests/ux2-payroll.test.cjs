@@ -153,8 +153,6 @@ test("a rate that starts in 2020-01 reads «с самого начала» every
   assert.equal(R.isRateFromStart("2020-01"), true);
   assert.equal(R.isRateFromStart("2020-02-01"), false);
   assert.equal(R.isRateFromStart(null), false);
-  assert.equal(R.rateSinceText("2020-01-01"), "с самого начала");
-  assert.equal(R.rateSinceText("2026-11-01"), "с ноября");
   assert.deepEqual(R.rateHistoryView({ lesson_type: "group", percent: "50", valid_from: "2020-01-01", set_by_name: "Владелец", set_at: "2026-10-02T05:00:00" }),
     { title: "Группа 50%", detail: "с самого начала · Владелец · 02.10.2026" });
   assert.doesNotMatch(R.rateHistoryView({ lesson_type: "group", percent: "50", valid_from: "2020-01-01" }).detail, /2020|января/);

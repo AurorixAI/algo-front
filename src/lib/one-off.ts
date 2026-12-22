@@ -412,8 +412,8 @@ export function decisionLessonLine(item: Pick<OneOffDecisionItem, "groupName" | 
 /** «пришёл 1 из 10» / «пришли 2 из 3»: the verb agrees with the number that follows it (21 - «пришёл», 12 - «пришли»). */
 export function presentLine(present: number, total: number): string {
   const n = Math.max(0, Math.trunc(Number(present) || 0));
-  const verb = n % 10 === 1 && n % 100 !== 11 ? "пришёл" : "пришли";
-  return `${verb} ${n} из ${Math.max(0, Math.trunc(Number(total) || 0))}`;
+  const of = Math.max(0, Math.trunc(Number(total) || 0));
+  return n % 10 === 1 && n % 100 !== 11 ? `пришёл ${n} из ${of}` : `пришли ${n} из ${of}`;
 }
 
 /** «провёл Рахимов Т. · пришли 2 из 3» - who held the lesson and how many students came (a sentence of its own starts with a capital: the window does it). */
@@ -422,12 +422,6 @@ export function decisionWhoLine(item: Pick<OneOffDecisionItem, "teacher" | "stud
   return `${who} · ${presentLine(item.studentsPresent, item.studentsTotal)}`;
 }
 
-
-/** «в зарплату Эргашева К.» when the surname declines reliably, else «в зарплату преподавателя» (UX pack: no guessing of a case). */
-export function teacherPayPhrase(teacherName: string | null | undefined): string {
-  const genitive = genitiveShortName(teacherName);
-  return genitive ? `в зарплату ${genitive}` : "в зарплату преподавателя";
-}
 
 /** The filter of the page «Замены» (a group, a teacher) and its search (a group or a teacher) applied to a row of money. */
 export function decisionMatches(item: Pick<OneOffDecisionItem, "groupId" | "groupName" | "teacher">, query: { groupId?: string; teacherId?: string; search?: string }): boolean {
@@ -531,6 +525,20 @@ export function decisionNoSheetText(month: string | null | undefined, decision: 
     : `Зарплата ${name}ещё не сохранена: урок в неё не войдёт.`;
 }
 
+/**
+ * The whole text of the window of a decision in a month with no saved sheet: the sentence, and - for the OWNER, when the estimate names a sum - the sum inside it («… при сохранении (≈ 38 000 сум).»); the other
+ * estimate lines («Ставка преподавателя не задана …») follow the sentence.  One whole phrase per case: the sentence is not cut and glued again by its words.
+ */
+export function decisionNoSheetLine(month: string | null | undefined, item: Pick<OneOffDecisionItem, "moneyEstimate">, decision: OneOffDecision, payLines: ReadonlyArray<string>, today?: string): string {
+  // `payLines` are the lines of `decisionPayLines` (empty when the sheet names its own sum): the estimate goes inside the sentence only when it IS the one line there is
+  const amount = decision === "pay" && payLines.length === 1 ? item.moneyEstimate?.amount : null;
+  if (typeof amount === "number") {
+    const name = month && /^\d{4}-\d{2}$/.test(month) ? `за ${monthLabel(month, today ?? formatBusinessDate())} ` : "";
+    return `Зарплата ${name}ещё не сохранена: урок войдёт в неё при сохранении (≈ ${formatMoney(amount)}).`;
+  }
+  return [decisionNoSheetText(month, decision, today), ...payLines].join(" ");
+}
+
 /** The same for taking back a decision «Включить в зарплату» when the month has no saved sheet yet. */
 export const DECISION_UNDO_NO_SHEET_TEXT = "Зарплата за этот месяц ещё не сохранена: урок выйдет из расчёта.";
 
@@ -544,7 +552,9 @@ export const UNDO_DECISION_LABEL = "Отменить решение";
 export const UNDO_DECISION_BUTTON = "Отменить решение";
 /** UX pack №1: the window of taking back a decision - «Исключить урок из зарплаты?» for an included lesson, «Отменить решение «Не включать»?» for a lesson that was left out. */
 export function undoDecisionTitle(money: OneOffMoney | null | undefined, teacherName?: string | null): string {
-  return money === "paid" ? `Исключить урок из ${teacherPayPhrase(teacherName).replace(/^в зарплату/, "зарплаты")}?` : "Отменить решение «Не включать»?";
+  if (money !== "paid") return "Отменить решение «Не включать»?";
+  const genitive = genitiveShortName(teacherName);
+  return genitive ? `Исключить урок из зарплаты ${genitive}?` : "Исключить урок из зарплаты преподавателя?";
 }
 export const UNDO_DECISION_NOTE = "Урок снова будет ждать решения «Включить в зарплату / Не включать» в «Заменах». Решить можно будет заново.";
 export const UNDO_DECISION_TOAST = "Решение отменено: урок снова ждёт решения";
@@ -559,22 +569,26 @@ export const DECISIONS_LOAD_ERROR_TEXT = "Не удалось загрузить
  * `changedBy`); an administrator, or a month with no saved sheet, gets the phrase without a sum.  The next step (a closed month: «сохраните новую сумму») lives on the sheet and in the list, not in the toast.
  */
 export function decisionToastText(decision: OneOffDecision, teacherName: string | null | undefined, changedBy?: number | null): string {
-  const where = teacherPayPhrase(teacherName);
-  const head = decision === "pay" ? `Урок включён ${where}` : `Урок не включён ${where}`;
+  const genitive = genitiveShortName(teacherName);
+  const head = decision === "pay"
+    ? (genitive ? `Урок включён в зарплату ${genitive}` : "Урок включён в зарплату преподавателя")
+    : (genitive ? `Урок не включён в зарплату ${genitive}` : "Урок не включён в зарплату преподавателя");
   return typeof changedBy === "number" && changedBy !== 0 ? `${head}: ${formatSignedMoney(changedBy)}` : head;
 }
 
 /** The toast after taking a decision back: an included lesson leaves the pay («Урок исключён из зарплаты Эргашева К.: −45 000 сум»), a skipped one just waits again. */
 export function undoToastText(money: OneOffMoney | null | undefined, teacherName: string | null | undefined, changedBy?: number | null): string {
   if (money !== "paid") return UNDO_DECISION_TOAST;
-  const head = `Урок исключён из ${teacherPayPhrase(teacherName).replace(/^в зарплату/, "зарплаты")}`;
+  const genitive = genitiveShortName(teacherName);
+  const head = genitive ? `Урок исключён из зарплаты ${genitive}` : "Урок исключён из зарплаты преподавателя";
   return typeof changedBy === "number" && changedBy !== 0 ? `${head}: ${formatSignedMoney(changedBy)}` : head;
 }
 
 /** The question of the window of a decision (UX pack №1): «Включить урок в зарплату Эргашева К.?» / «Не включать урок в зарплату Эргашева К.?». */
 export function decisionQuestion(item: Pick<OneOffDecisionItem, "teacher">, decision: OneOffDecision = "pay"): string {
-  const where = teacherPayPhrase(item.teacher?.name);
-  return decision === "pay" ? `Включить урок ${where}?` : `Не включать урок ${where}?`;
+  const genitive = genitiveShortName(item.teacher?.name);
+  if (decision === "pay") return genitive ? `Включить урок в зарплату ${genitive}?` : "Включить урок в зарплату преподавателя?";
+  return genitive ? `Не включать урок в зарплату ${genitive}?` : "Не включать урок в зарплату преподавателя?";
 }
 
 /**

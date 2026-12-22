@@ -1,0 +1,812 @@
+[
+ {
+  "ru": " · отменён",
+  "uz": " · bekor qilingan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "(необязательно)",
+  "uz": "(majburiy emas)",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "(обязательно)",
+  "uz": "(majburiy)",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} ({1} класс)",
+  "uz": "{0} ({1}-sinf)",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} — добавлено",
+  "uz": "{0} — qoʻshildi",
+  "where": "поле text",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} — записано: {1}",
+  "uz": "{0} — saqlandi: {1}",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}. Урок сохранится в расписании группы уже сейчас.",
+  "uz": "{0}. Dars guruh jadvalida hoziroq saqlanadi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: начало",
+  "uz": "{0}: boshlanishi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: окончание",
+  "uz": "{0}: tugashi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: пересечение по времени: в это время уже назначен урок группы «{1}» ({2} — {3}).",
+  "uz": "{0}: vaqt toʻqnashuvi: shu vaqtda «{1}» guruhining darsi bor ({2} — {3}).",
+  "where": "текст <>",
+  "status": "draft"
+ },
+ {
+  "ru": "{0}: после изменения пересечение по времени с уроком группы «{1}» ({2} — {3}).",
+  "uz": "{0}: oʻzgargandan keyin vaqti «{1}» guruhi darsi bilan toʻqnashadi ({2} — {3}).",
+  "where": "текст <Problem>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузка…",
+  "uz": "{0}Yuklanmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Проверяем уроки…",
+  "uz": "{0}Darslar tekshirilmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Разное время по дням",
+  "uz": "{0}Kunlar boʻyicha turli vaqt",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Будут отменены",
+  "uz": "Bekor qilinadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернутся в расписание · {0}",
+  "uz": "Jadvalga qaytadi · {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуть экзамены в черновики",
+  "uz": "Imtihonlarni qoralamaga qaytarish",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернётся в черновик",
+  "uz": "Qoralamaga qaytadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Время по дням",
+  "uz": "Kunlar boʻyicha vaqt",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите будущую дату прекращения занятий.",
+  "uz": "Darslar toʻxtatiladigan kelajakdagi sanani tanlang.",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите будущую дату, чтобы проверить последствия.",
+  "uz": "Oqibatlarni tekshirish uchun kelajakdagi sanani tanlang.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите дату",
+  "uz": "Sanani tanlang",
+  "where": "константа DATE_REQUIRED_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите дни — покажем, какие уроки отменятся.",
+  "uz": "Kunlarni tanlang — qaysi darslar bekor qilinishini koʻrsatamiz.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите другой день, чтобы перенести урок на него.",
+  "uz": "Darsni koʻchirish uchun boshqa kunni tanlang.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите другой день: экзамены проверим после этого.",
+  "uz": "Boshqa kunni tanlang: imtihonlarni shundan keyin tekshiramiz.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите, что это за урок",
+  "uz": "Bu qanday dars ekanini tanlang",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выходной день центра",
+  "uz": "Markazning dam olish kuni",
+  "where": "константа DAY_OFF_TITLE",
+  "status": "edited"
+ },
+ {
+  "ru": "Выходных пока нет.",
+  "uz": "Hozircha dam olish kunlari yoʻq.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа",
+  "uz": "Guruh",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Дата занятия",
+  "uz": "Dars sanasi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Действует с",
+  "uz": "Qaysi kundan amal qiladi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Действующие",
+  "uz": "Amaldagilar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Действующих выходных нет.",
+  "uz": "Amaldagi dam olish kunlari yoʻq.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "День недели",
+  "uz": "Hafta kuni",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Дни недели",
+  "uz": "Hafta kunlari",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Добавить",
+  "uz": "Qoʻshish",
+  "where": "вызов label",
+  "status": "edited"
+ },
+ {
+  "ru": "Добавить в расписание",
+  "uz": "Jadvalga qoʻshish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Еженедельный урок",
+  "uz": "Haftalik dars",
+  "where": "вызов kind",
+  "status": "edited"
+ },
+ {
+  "ru": "Если оставить поле пустым, система автоматически зафиксирует изменённые параметры.",
+  "uz": "Maydon boʻsh qolsa, tizim oʻzgargan parametrlarni avtomatik qayd etadi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Есть экзамены, которые уже нельзя безопасно вернуть в черновики.",
+  "uz": "Qoralamaga xavfsiz qaytarib boʻlmaydigan imtihonlar bor.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ждут решения — станут праздником · {0}",
+  "uz": "Qaror kutmoqda — sababi bayramga oʻzgaradi · {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть",
+  "uz": "Yopish",
+  "where": "атрибут cancelLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Занятие появится только на выбранную дату и не изменит следующие недели.",
+  "uz": "Dars faqat tanlangan sanada paydo boʻladi va keyingi haftalarni oʻzgartirmaydi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменения действуют с",
+  "uz": "Oʻzgarishlar amal qilish sanasi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Измените хотя бы один параметр расписания.",
+  "uz": "Jadvalning kamida bitta parametrini oʻzgartiring.",
+  "where": "вызов setError, текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить постоянное расписание",
+  "uz": "Doimiy dars jadvalini oʻzgartirish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить расписание",
+  "uz": "Dars jadvalini oʻzgartirish",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменённые время, кабинет, формат и тема пойдут и в выбранные уроки с той же даты. День у них не меняется.",
+  "uz": "Oʻzgargan vaqt, xona, format va mavzu tanlangan darslarga ham shu sanadan boshlab qoʻllanadi. Ularning kuni oʻzgarmaydi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "К урокам, которые сдвинутся, привязаны экзамены. Они вернутся в черновики — назначьте их заново.",
+  "uz": "Koʻchadigan darslarga imtihonlar bogʻlangan. Ular qoralamaga qaytadi — qaytadan tayinlang.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Как добавить занятие",
+  "uz": "Darsni qanday qoʻshish",
+  "where": "текст <legend>",
+  "status": "edited"
+ },
+ {
+  "ru": "Назад",
+  "uz": "Orqaga",
+  "where": "атрибут cancelLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Назначить выходной",
+  "uz": "Dam olish kunini belgilash",
+  "where": "атрибут primary, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Найдено: {0}. {1}",
+  "uz": "Topildi: {0}. {1}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: Квадратные уравнения",
+  "uz": "Masalan: Kvadrat tenglamalar",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: Хайит, Навруз",
+  "uz": "Masalan: Hayit, Navroʻz",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: группа закончила курс",
+  "uz": "Masalan: guruh kursni tugatdi",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: постоянная смена аудитории",
+  "uz": "Masalan: xona doimiy almashtirildi",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Начало",
+  "uz": "Boshlanishi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Не будут отменены · {0}",
+  "uz": "Bekor qilinmaydi · {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не отменены:",
+  "uz": "Bekor qilinmagan:",
+  "where": "вызов setNoticeLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось добавить урок. Расписание не изменено — повторите попытку.",
+  "uz": "Darsni qoʻshib boʻlmadi. Dars jadvali oʻzgarmadi — qayta urinib koʻring.",
+  "where": "вызов refusalText",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить выходные",
+  "uz": "Dam olish kunlarini yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось изменить постоянное расписание. Данные не изменены — повторите попытку.",
+  "uz": "Doimiy dars jadvalini oʻzgartirib boʻlmadi. Maʼlumotlar oʻzgarmadi — qayta urinib koʻring.",
+  "where": "вызов refusalText",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось назначить выходной. Проверьте уроки и повторите.",
+  "uz": "Dam olish kunini belgilab boʻlmadi. Darslarni tekshirib, qayta urinib koʻring.",
+  "where": "вызов substitutionErrorText",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отменить выходной",
+  "uz": "Dam olish kunini bekor qilib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось прекратить регулярные занятия. Расписание не изменено.",
+  "uz": "Muntazam darslarni toʻxtatib boʻlmadi. Jadval oʻzgarmadi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить связанные экзамены. Для безопасности прекращение сейчас недоступно.",
+  "uz": "Bogʻlangan imtihonlarni tekshirib boʻlmadi. Xavfsizlik uchun hozir toʻxtatib boʻlmaydi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить уроки",
+  "uz": "Darslarni tekshirib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось продолжить",
+  "uz": "Davom ettirib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нельзя добавить занятие на прошедшую дату",
+  "uz": "Oʻtgan sanaga dars qoʻshib boʻlmaydi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Новые уроки в идущем месяце",
+  "uz": "Joriy oydagi yangi darslar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Нужно проверить",
+  "uz": "Tekshirish kerak",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Окончание",
+  "uz": "Tugashi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Онлайн",
+  "uz": "Onlayn",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть в „Заменах“",
+  "uz": "„Almashtirishlar“ boʻlimida ochish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить выходной",
+  "uz": "Dam olish kunini bekor qilish",
+  "where": "атрибут title, вызов label, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить выходной: {0}, {1}",
+  "uz": "Dam olish kunini bekor qilish: {0}, {1}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменённые ({0})",
+  "uz": "Bekor qilinganlar ({0})",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отметьте, чтобы сохранить изменение.",
+  "uz": "Oʻzgarishni saqlash uchun belgilang.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Первый день",
+  "uz": "Birinchi kun",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Пересечение по времени: в это время уже назначен урок группы «{0}» ({1} — {2}).",
+  "uz": "Vaqt toʻqnashuvi: shu vaqtda «{0}» guruhining darsi bor ({1} — {2}).",
+  "where": "текст <>",
+  "status": "draft"
+ },
+ {
+  "ru": "Печатный",
+  "uz": "Bosma",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторяется каждую неделю",
+  "uz": "Har hafta takrorlanadi",
+  "where": "вызов kind",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердите, что затронутые экзамены будут возвращены в черновики.",
+  "uz": "Taʼsirlangan imtihonlar qoralamaga qaytarilishini tasdiqlang.",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердите, что экзамены вернутся в черновики.",
+  "uz": "Imtihonlar qoralamaga qaytishini tasdiqlang.",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтверждаю возврат затронутых экзаменов в черновики.",
+  "uz": "Taʼsirlangan imtihonlar qoralamaga qaytarilishini tasdiqlayman.",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать все {0}",
+  "uz": "Barcha {0} tasini koʻrsatish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "После подтверждения они вернутся в черновики, а доступы и печатные комплекты будут закрыты.",
+  "uz": "Tasdiqlangandan keyin ular qoralamaga qaytadi, kirish huquqlari va bosma toʻplamlar yopiladi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Последний день (если несколько)",
+  "uz": "Oxirgi kun (bir necha kun boʻlsa)",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Поставить {0}",
+  "uz": "Tanlash: {0}",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Постоянное расписание можно менять только начиная с будущей даты.",
+  "uz": "Doimiy jadvalni faqat kelajakdagi sanadan boshlab oʻzgartirish mumkin.",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Праздник или день, когда центр не работает: уроки всех групп отменяются сразу.",
+  "uz": "Bayram yoki markaz ishlamaydigan kun: barcha guruhlarning darslari darhol bekor qilinadi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Прекратить занятия",
+  "uz": "Darslarni toʻxtatish",
+  "where": "атрибут title, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Прекратить с даты{0}{1}",
+  "uz": "Toʻxtatish sanasi{0}{1}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Прекращаем…",
+  "uz": "Toʻxtatilmoqda…",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Применить также к другим дням группы",
+  "uz": "Guruhning boshqa kunlariga ham qoʻllash",
+  "where": "текст <legend>",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина {0}",
+  "uz": "Sabab {0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина изменения {0}",
+  "uz": "Oʻzgartirish sababi {0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина{0}",
+  "uz": "Sabab{0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверка будущих экзаменов",
+  "uz": "Kelgusi imtihonlarni tekshirish",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверяем привязанные экзамены…",
+  "uz": "Bogʻlangan imtihonlar tekshirilmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверяем уроки…",
+  "uz": "Darslar tekshirilmoqda…",
+  "where": "атрибут why, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверяем, какие уроки отменятся…",
+  "uz": "Qaysi darslar bekor qilinishi tekshirilmoqda…",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Продолжаем…",
+  "uz": "Davom ettirilmoqda…",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Продолжить",
+  "uz": "Davom etish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Прошедшие ({0})",
+  "uz": "Oʻtganlar ({0})",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Прошедшие уроки, посещаемость и журнал останутся без изменений. С выбранной даты этот урок больше не будет появляться в расписании.",
+  "uz": "Oʻtgan darslar, davomat va jurnal oʻzgarishsiz qoladi. Tanlangan sanadan boshlab bu dars jadvalda paydo boʻlmaydi.",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Разовое занятие",
+  "uz": "Bir martalik dars",
+  "where": "вызов kind",
+  "status": "edited"
+ },
+ {
+  "ru": "Регулярное занятие",
+  "uz": "Muntazam dars",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Свернуть",
+  "uz": "Yigʻish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Связанных будущих экзаменов нет. Расписание можно безопасно прекратить.",
+  "uz": "Bogʻlangan kelgusi imtihonlar yoʻq. Jadvalni xavfsiz toʻxtatish mumkin.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сегодня",
+  "uz": "Bugun",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сервис экзаменов не ответил: часть уроков не отменена.{0}",
+  "uz": "Imtihon xizmati javob bermadi: baʼzi darslar bekor qilinmadi.{0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сначала завершите или разберите экзамены, которые уже нельзя вернуть в черновик.",
+  "uz": "Avval qoralamaga qaytarib boʻlmaydigan imtihonlarni yakunlang yoki koʻrib chiqing.",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить урок",
+  "uz": "Darsni saqlash",
+  "where": "вызов label",
+  "status": "edited"
+ },
+ {
+  "ru": "Текущее и прошлые занятия не меняются. Новые правила начнут действовать с выбранной даты.",
+  "uz": "Joriy va oʻtgan darslar oʻzgarmaydi. Yangi qoidalar tanlangan sanadan boshlab amal qiladi.",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Тема занятия (необязательно)",
+  "uz": "Dars mavzusi (majburiy emas)",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Только на одну дату",
+  "uz": "Faqat bitta sana uchun",
+  "where": "вызов kind",
+  "status": "edited"
+ },
+ {
+  "ru": "У группы нет преподавателя: разовый урок добавить нельзя. Выберите преподавателя в карточке группы.",
+  "uz": "Guruhda oʻqituvchi yoʻq: bir martalik dars qoʻshib boʻlmaydi. Guruh kartochkasida oʻqituvchini tanlang.",
+  "where": "константа ONE_OFF_NO_TEACHER_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Уже отменено раньше: {0}",
+  "uz": "Avvalroq bekor qilingan: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите понятную причину прекращения регулярных занятий (от 3 до 500 символов).",
+  "uz": "Muntazam darslarni toʻxtatish sababini tushunarli yozing (3 tadan 500 tagacha belgi).",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите причину — не менее {0} символов",
+  "uz": "Sababni kiriting — kamida {0} belgi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите, с какой даты действуют изменения",
+  "uz": "Oʻzgarishlar qaysi sanadan amal qilishini kiriting",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок будет повторяться в эти дни каждую неделю.",
+  "uz": "Dars shu kunlarda har hafta takrorlanadi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок группы «{0}»",
+  "uz": "«{0}» guruhi darsi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок добавлен в расписание группы",
+  "uz": "Dars guruh jadvaliga qoʻshildi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Уроки до этой даты сохраняют прежнее время и посещаемость.",
+  "uz": "Shu sanagacha boʻlgan darslar avvalgi vaqt va davomatni saqlab qoladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Уроки добавлены в расписание группы: {0}",
+  "uz": "Darslar guruh jadvaliga qoʻshildi: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Уроки этих дней отменятся у всех групп центра.",
+  "uz": "Shu kunlardagi darslar markazning barcha guruhlarida bekor qilinadi.",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Формат",
+  "uz": "Format",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Цветовая метка",
+  "uz": "Rang belgisi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "укажите время начала",
+  "uz": "boshlanish vaqtini kiriting",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "укажите время начала и окончания",
+  "uz": "boshlanish va tugash vaqtini kiriting",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "укажите время окончания",
+  "uz": "tugash vaqtini kiriting",
+  "where": "условие",
+  "status": "edited"
+ }
+]

@@ -2,6 +2,9 @@
  * Calendar decisions for lessons must use the organisation's business clock,
  * not the browser's timezone. The API uses the same Asia/Tashkent timezone.
  */
+import { LANG } from "./lang";
+import { formatDateUz } from "./date-locale";
+
 export const BUSINESS_TIME_ZONE = "Asia/Tashkent";
 /**
  * Offset of BUSINESS_TIME_ZONE from UTC, in minutes.  Tashkent has no daylight saving, so a wall time maps to one
@@ -52,6 +55,7 @@ export function formatBusinessDateLabel(
   options: Intl.DateTimeFormatOptions,
   value = new Date(),
 ): string {
+  if (LANG === "uz") return formatDateUz(value, BUSINESS_UTC_OFFSET_MINUTES, options);
   return new Intl.DateTimeFormat("ru-RU", {
     timeZone: BUSINESS_TIME_ZONE,
     ...options,
@@ -65,6 +69,7 @@ export function formatIsoDateLabel(
 ): string {
   const day = calendarDayStart(isoDate);
   if (!day) return "";                                     // an empty / wrong date is empty, never a RangeError of Intl
+  if (LANG === "uz") return formatDateUz(day, 0, options);
   return new Intl.DateTimeFormat("ru-RU", {
     timeZone: "UTC",
     ...options,
@@ -142,6 +147,7 @@ export function formatUtcNaiveAsBusinessDate(
 ): string {
   const instant = parseUtcNaive(value);
   if (instant) {
+    if (LANG === "uz") return formatDateUz(instant, BUSINESS_UTC_OFFSET_MINUTES, options ?? { day: "2-digit", month: "2-digit", year: "numeric" });
     return new Intl.DateTimeFormat("ru-RU", {
       timeZone: BUSINESS_TIME_ZONE,
       ...(options ?? { day: "2-digit", month: "2-digit", year: "numeric" }),
@@ -180,6 +186,7 @@ export function formatBusinessDateTime(instant: Date): string {
 export function formatUtcNaiveAsBusinessTime(value: string | null | undefined): string {
   const instant = parseUtcNaive(value);
   if (!instant) return "";
+  if (LANG === "uz") return formatDateUz(instant, BUSINESS_UTC_OFFSET_MINUTES, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   return new Intl.DateTimeFormat("ru-RU", {
     timeZone: BUSINESS_TIME_ZONE,
     hour: "2-digit",
@@ -199,6 +206,7 @@ export function formatUtcNaiveAsBusinessDayTime(
 ): string {
   const instant = parseUtcNaive(value);
   if (!instant) return "";
+  if (LANG === "uz") return formatDateUz(instant, BUSINESS_UTC_OFFSET_MINUTES, options ?? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   return new Intl.DateTimeFormat("ru-RU", {
     timeZone: BUSINESS_TIME_ZONE,
     ...(options ?? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),

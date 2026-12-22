@@ -155,7 +155,7 @@ export function importWarningLines(issues: ImportIssueB[]): ImportWarningLine[] 
   for (const [tail, { names, line }] of noPrice) {
     if (names.size < 2) continue;
     line.names = [...names].sort((a, b) => a.localeCompare(b, "ru", { numeric: true }));
-    line.text = `У ${names.size} ${names.size % 10 === 1 && names.size % 100 !== 11 ? "группы" : "групп"} нет цены — ${tail}`;
+    line.text = names.size % 10 === 1 && names.size % 100 !== 11 ? `У ${names.size} группы нет цены — ${tail}` : `У ${names.size} групп нет цены — ${tail}`;
   }
   return lines;
 }

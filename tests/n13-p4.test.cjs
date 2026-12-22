@@ -421,10 +421,12 @@ test("nit: a click on the backdrop right after the dialog opened is not a dismis
   assert.match(modal, /onClick=\{\(\) => \{ if \(!busy && Date\.now\(\) - openedAtRef\.current >= BACKDROP_GRACE_MS\) onClose\(\); \}\}/);
 });
 
-test("nit: a badge cut by its slot still tells its full label (title)", () => {
+test("nit: a long label of a badge is shown whole - the slot is a minimum, nothing is cut by an ellipsis (uz-p1d: it replaces the title of a cut label)", () => {
   const { DiagnosticStatusBadge } = chrome();
   const html = renderToStaticMarkup(React.createElement(DiagnosticStatusBadge, { tone: "x", dot: "y" }, "Ожидает подтверждения"));
-  assert.match(html, /<span class="min-w-0 truncate" title="Ожидает подтверждения">Ожидает подтверждения<\/span>/);
+  assert.match(html, /<span>Ожидает подтверждения<\/span>/);
+  assert.doesNotMatch(html, /truncate|text-ellipsis|overflow-hidden/);
+  assert.match(html, /min-w-\[9\.5rem\]/);
 });
 
 test("#102: a pending invite of an enrolled student shows «Ссылка» only; the student is reached by name and avatar, both visibly links", () => {
@@ -445,6 +447,7 @@ test("UX pack №11: the window of ONE excuse draws the block «Что изме�
   const dialog = read("src/components/attendance/excuse-decision-dialog.tsx");
   assert.match(dialog, /serverBlock=\{Boolean\(single\)\}/);
   assert.match(dialog, /primary=\{gate\.label\(decisionLabel\)\}/);          // LEDGER-FREEZE Б1: «… и подтвердить долг» when the dry run says there is a debt
-  assert.match(dialog, /const decisionLabel = count > 1 \? `\$\{verb\} \$\{count\} \$\{excusesWord\(count\)\}` : `\$\{verb\} пропуск`;/);
+  // the label is the whole phrase of `excuseDecisionLabel` (no verb is put into a template): the table decision × 1/3/21 and the debt is in uz-p1d-restore.test.cjs
+  assert.match(dialog, /const decisionLabel = excuseDecisionLabel\(decision, count\);/);
   assert.doesNotMatch(dialog, /<div className="pb-2" \/>/, "no empty block");
 });

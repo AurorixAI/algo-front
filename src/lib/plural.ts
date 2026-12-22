@@ -22,6 +22,11 @@ export function pluralRu(count: number, first: PluralForms | string, few?: strin
   return rest;
 }
 
+/** «1 вариант», «2 варианта», «5 вариантов»: the variants of an exam with their count. */
+export function variantsLabel(count: number): string {
+  return `${count} ${pluralRu(count, "вариант", "варианта", "вариантов")}`;
+}
+
 /** «день» / «дня» / «дней» for the count. */
 export function daysWord(count: number): string {
   return pluralRu(count, "день", "дня", "дней");

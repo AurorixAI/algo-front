@@ -672,7 +672,7 @@ function UploadStep({ file, dragging, setDragging, inputRef, pickFile, clearFile
             <div className="flex flex-col items-center gap-2 text-slate-500">
               <Upload className="w-8 h-8 text-slate-400" />
               <p className="text-sm font-medium">Перетащите файл сюда или нажмите для выбора</p>
-              <p data-testid="import-limits" className="text-xs text-slate-500">Только .xlsx, до 5 МБ{maxRows !== null ? `, ${rowsLimitWords(maxRows)}` : ""}</p>
+              <p data-testid="import-limits" className="text-xs text-slate-500">{maxRows !== null ? `Только .xlsx, до 5 МБ, ${rowsLimitWords(maxRows)}` : "Только .xlsx, до 5 МБ"}</p>
             </div>
           )}
         </div>

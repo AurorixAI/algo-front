@@ -1,0 +1,32 @@
+[
+ {
+  "ru": "Выйти",
+  "uz": "Chiqish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Доступ закрыт",
+  "uz": "Kirish yopiq",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Если это ошибка — свяжитесь с руководством центра или напишите на support@algolab.me.",
+  "uz": "Agar bu xato boʻlsa — markaz rahbariyatiga murojaat qiling yoki support@algolab.me manziliga yozing.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверка авторизации...",
+  "uz": "Kirish tekshirilmoqda...",
+  "where": "текст <p>",
+  "status": "edited"
+ }
+]

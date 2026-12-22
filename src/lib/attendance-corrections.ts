@@ -10,7 +10,7 @@ import type { AttendanceBackdatedInfo, AttendanceCorrectionInfo, AttendanceHisto
 export const NO_MARK_TEXT = "нет отметки";
 export const BACKDATED_LABEL = "Оформлен задним числом";
 export const CORRECTED_LABEL = "Исправлено";
-export const RETURNED_LABEL = "Возвращён";
+export const RETURNED_TO_NOT_HELD_LABEL = "Возвращён в «не проведён»";
 
 /** «Не был» / «Был» / «нет отметки» - the words of the cells. */
 export function markWord(mark: string | null | undefined): string {
@@ -24,7 +24,7 @@ export function changeLine(change: AttendanceMarkChange, nameOf: (studentId: str
 
 /** «Исправлено: Петров П., 05.11.2026 10:30» / «Возвращён в «не проведён»: …». */
 function eventHead(kind: AttendanceHistoryEvent["kind"], by: string | null, at: string | null): string {
-  const label = kind === "returned" ? `${RETURNED_LABEL} в «не проведён»` : CORRECTED_LABEL;
+  const label = kind === "returned" ? RETURNED_TO_NOT_HELD_LABEL : CORRECTED_LABEL;
   return `${label}: ${[by, formatUtcNaiveAsBusinessDateTime(at)].filter(Boolean).join(", ")}`;
 }
 

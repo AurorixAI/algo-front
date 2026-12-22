@@ -1,0 +1,32 @@
+[
+ {
+  "ru": "Верных",
+  "uz": "Toʻgʻri",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Верных: {0} · Ошибок: {1}",
+  "uz": "Toʻgʻri: {0} · Xato: {1}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибок",
+  "uz": "Xato",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Уровень",
+  "uz": "Daraja",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Уровень не определён",
+  "uz": "Daraja aniqlanmadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ }
+]

@@ -1,0 +1,128 @@
+[
+ {
+  "ru": "не знаю",
+  "ctx": "src/lib/diagnostic-not-checked.ts#константа SKIP_ANSWER",
+  "keep": true,
+  "status": "approved",
+  "where": "протокол: токен «не знаю» уходит на сервер"
+ },
+ {
+  "ru": "Экзамен {0} класс",
+  "ctx": "src/app/teacher/exams/new/page.tsx",
+  "keep": true,
+  "status": "approved",
+  "where": "название экзамена по умолчанию (данные), до П7"
+ },
+ {
+  "ru": "Русский",
+  "ctx": "src/components/layout/language-switch.tsx",
+  "keep": true,
+  "status": "approved",
+  "where": "название языка на нём самом"
+ },
+ {
+  "ru": "за период $1",
+  "ctx": "src/lib/payments-income-v2.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "замена в разборе готовой фразы сервера; в узбекской сборке разбор не срабатывает"
+ },
+ {
+  "ru": "Если урок был",
+  "ctx": "src/lib/group-archive.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "замена в разборе готовой фразы сервера; в узбекской сборке разбор не срабатывает"
+ },
+ {
+  "ru": "Проверка последствий",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "пробный запрос уходит на сервер с этой причиной (в базу не пишется)"
+ },
+ {
+  "ru": "Урок был: отмена не подтверждена",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "причина записи в журнал урока: уходит на сервер и хранится по-русски"
+ },
+ {
+  "ru": "Математика",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "предмет урока: уходит на сервер и хранится по-русски"
+ },
+ {
+  "ru": "Цена до введения цены группы",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "причина переноса цены в базе: с ней сравнивается причина строки, показ — отдельный перевод"
+ },
+ {
+  "ru": "Урока не было",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "запись преподавателя в базе без его слов: с ней сравнивается причина, показ — отдельная строка"
+ },
+ {
+  "ru": "день недели",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "название изменённого поля в автоматической причине (уходит на сервер)"
+ },
+ {
+  "ru": "время занятия",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "то же"
+ },
+ {
+  "ru": "аудиторию",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "то же"
+ },
+ {
+  "ru": "формат проведения",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "то же"
+ },
+ {
+  "ru": "тему занятия",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "то же"
+ },
+ {
+  "ru": "цветовую метку",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "то же"
+ },
+ {
+  "ru": "Изменены: {0}",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "автоматическая причина изменения расписания: уходит на сервер и хранится по-русски"
+ },
+ {
+  "ru": "Изменено постоянное расписание",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "автоматическая причина изменения расписания: уходит на сервер и хранится по-русски"
+ }
+]

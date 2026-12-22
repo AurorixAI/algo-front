@@ -3,7 +3,8 @@
  * requests, the reading of a refusal, who may ask for a substitute, whose roster comes from where.  No React and no network,
  * so node:test loads this file directly.
  */
-import { MONTHS_GENITIVE } from "./ru-calendar";
+import { dayMonthLabel } from "./ru-calendar";
+import { LANG } from "./lang";
 import type { GroupDetail, StudentInGroup } from "./api";
 import { WAITING_CANCEL_LABEL, type CancellationKind } from "./payf";
 import { payrollSheetsNote } from "./lesson-teacher";
@@ -144,9 +145,14 @@ export function lessonMinutes(startTime: string, endTime: string): number {
 
 /** «Урок уже начался» while it runs, «Урок прошёл» once its end has passed. */
 export function startedLabel(item: Pick<SubstitutionItem, "minutesToStart" | "lesson">): string {
+  return lessonIsOver(item) ? "Урок прошёл" : "Урок уже начался";
+}
+
+/** The lesson of the request has ended (its length is known and has passed since the start); false while it runs. The rows decide by this, never by the words of `startedLabel`. */
+export function lessonIsOver(item: Pick<SubstitutionItem, "minutesToStart" | "lesson">): boolean {
   const passedFor = -Math.trunc(Number(item.minutesToStart));
   const length = lessonMinutes(item.lesson.startTime, item.lesson.endTime);
-  return length > 0 && passedFor >= length ? "Урок прошёл" : "Урок уже начался";
+  return length > 0 && passedFor >= length;
 }
 
 /** A request the lesson of which has started: the administrator can only name who taught, cancel or reject. */
@@ -193,18 +199,20 @@ export function closeDateOf(lessonDate: string | null | undefined): string | nul
 /** «1 нояб.» */
 export function shortDateLabel(iso: string | null | undefined): string {
   const parts = isoDay(iso);
-  return parts ? `${parts.day} ${MONTHS_SHORT[parts.month - 1]}` : "";
+  if (!parts) return "";
+  // Russian keeps its own short months with a dot («1 дек.»); Uzbek takes the shared date format («1-dek»)
+  return LANG === "uz" ? dayMonthLabel(parts.day, parts.month, "short") : `${parts.day} ${MONTHS_SHORT[parts.month - 1]}`;
 }
 /** «1 ноября» (for a sentence). */
 export function longDateLabel(iso: string | null | undefined): string {
   const parts = isoDay(iso);
-  return parts ? `${parts.day} ${MONTHS_GENITIVE[parts.month - 1]}` : "";
+  return parts ? dayMonthLabel(parts.day, parts.month) : "";
 }
 
 export function deadlineOf(item: Pick<SubstitutionItem, "status" | "overdue" | "minutesToStart" | "lesson">): Deadline | null {
   if (item.status !== "pending") return null;
   if (item.overdue) {
-    if (startedLabel(item) === "Урок уже начался") return { text: "Урок уже начался", tone: "now" };
+    if (!lessonIsOver(item)) return { text: "Урок уже начался", tone: "now" };
     const closes = shortDateLabel(closeDateOf(item.lesson.date));
     return { text: closes ? `урок прошёл · закроется ${closes}` : "урок прошёл", tone: "past" };
   }
@@ -223,6 +231,8 @@ export function suggestedLine(item: Pick<SubstitutionItem, "suggestedTeacher">):
 
 // ── status lines ───────────────────────────────────────────────────────────────────────────────
 
+/** The screen's own words for a closing with no code and no text of the server. */
+const CLOSED_FALLBACK_TEXT = "Запрос закрыт";
 export const CLOSED_REASON_TEXT: Record<ClosedReasonCode, string> = {
   LESSON_STARTED: "Урок начат — запрос закрыт",
   LESSON_CANCELLED: "Урок отменён",
@@ -244,7 +254,7 @@ export function closedReasonText(item: Pick<SubstitutionItem, "decision">): stri
   const code = String(decision?.closedReason ?? "");
   const own = (decision?.closedReasonText ?? "").trim();
   if (own) return own;
-  return CLOSED_REASON_TEXT[code as ClosedReasonCode] ?? "Запрос закрыт";
+  return CLOSED_REASON_TEXT[code as ClosedReasonCode] ?? CLOSED_FALLBACK_TEXT;
 }
 
 // ── refusals ─────────────────────────────────────────────────────────────────────────────────────
@@ -261,9 +271,10 @@ export function alreadyDecided(error: unknown): { item: SubstitutionItem | null;
 export function alreadyDecidedText(item: SubstitutionItem | null | undefined): string {
   if (item?.status === "withdrawn") return "Учитель отозвал запрос";
   if (item?.status === "closed") {
-    // the text of the server already says «Запрос закрыт …» (or names a person: no lower case, no second prefix)
+    // the text of the server for GROUP_TEACHER_CHANGED names a person: no lower case, no second prefix; the screen's own bare «Запрос закрыт» gets no second one either
+    // (UZ P0: the start of the server's sentence no longer decides - the code does)
     const own = closedReasonText(item);
-    return item.decision?.closedReason === "GROUP_TEACHER_CHANGED" || /^Запрос закрыт/.test(own) ? own : `Запрос закрыт: ${own.toLowerCase()}`;
+    return item.decision?.closedReason === "GROUP_TEACHER_CHANGED" || own === CLOSED_FALLBACK_TEXT ? own : `Запрос закрыт: ${own.toLowerCase()}`;
   }
   return "Запрос уже решён";
 }
@@ -582,6 +593,13 @@ export function shortWhen(at: string | null | undefined): string {
   return formatUtcNaiveAsBusinessDateTime(at).replace(/^(\d{2}\.\d{2})\.\d{4}/, "$1");
 }
 
+/** «ДД.ММ в ЧЧ:ММ»: `shortWhen` with the word «в» between the date and the time («24.11 в 12:50»). */
+export function shortWhenAt(at: string | null | undefined): string {
+  const text = shortWhen(at);
+  const space = text.indexOf(" ");
+  return space < 0 ? text : `${text.slice(0, space)} в ${text.slice(space + 1)}`;
+}
+
 /** «Замена снята: 9-А — пн, 28.10, 10:00–11:30 (администратор, 26.10 09:30)» - the new event of the substitute: the assignment was taken off; by whom - by the role alone (another person's name is not for a teacher). */
 export function clearedForMeLine(entry: { groupName: string; lessonDate: string; startTime?: string | null; endTime?: string | null; clearedAt?: string | null; clearedBy?: { name?: string | null; role?: string | null } | null }): string {
   const time = entry.startTime ? `, ${entry.startTime}${entry.endTime ? `–${entry.endTime}` : ""}` : "";
@@ -759,7 +777,9 @@ export const MOVE_EXPLAIN_TEXT = "Исходный урок будет отме�
 
 export function moveExplain(groupTeacherName: string | null | undefined): string {
   const name = (groupTeacherName ?? "").trim();
-  return `${MOVE_EXPLAIN_TEXT} Новый урок проведёт преподаватель группы${name ? ` (${name})` : ""}. Замена, назначенная на исходный урок, на новый не переходит. Отменённый урок вернуть нельзя.`;
+  return name
+    ? `${MOVE_EXPLAIN_TEXT} Новый урок проведёт преподаватель группы (${name}). Замена, назначенная на исходный урок, на новый не переходит. Отменённый урок вернуть нельзя.`
+    : `${MOVE_EXPLAIN_TEXT} Новый урок проведёт преподаватель группы. Замена, назначенная на исходный урок, на новый не переходит. Отменённый урок вернуть нельзя.`;
 }
 
 /** «Урок остаётся за Ивановым И. Если он не придёт, урок попадёт в «Уроки без отметки».» - a surname that cannot be declined by rule gets the neutral wording. */
@@ -769,7 +789,9 @@ export function rejectConsequence(teacherName: string): string {
   const stop = (text: string) => (text.endsWith(".") ? text : `${text}.`);
   if (!instrumental) return `Урок остаётся за преподавателем: ${stop(teacherName.trim())} Если урок не будет проведён, он попадёт в «Уроки без отметки».`;
   const she = FEMININE.test(teacherName.trim().split(/\s+/)[0]);
-  return `Урок остаётся за ${stop(instrumental)} Если ${she ? "она" : "он"} не придёт, урок попадёт в «Уроки без отметки».`;
+  return she
+    ? `Урок остаётся за ${stop(instrumental)} Если она не придёт, урок попадёт в «Уроки без отметки».`
+    : `Урок остаётся за ${stop(instrumental)} Если он не придёт, урок попадёт в «Уроки без отметки».`;
 }
 export const examDraftText = (title: string): string => `Экзамен «${title}» вернётся в черновик — привяжите его к новому уроку.`;
 export const examDraftCancelText = (title: string): string => `Экзамен «${title}» вернётся в черновик, код доступа будет закрыт.`;

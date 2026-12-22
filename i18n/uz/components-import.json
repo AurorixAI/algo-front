@@ -1,0 +1,459 @@
+[
+ {
+  "ru": "{0} КБ",
+  "uz": "{0} KB",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Назад",
+  "uz": "{0} Orqaga",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} строка",
+  "uz": "{0}-qator",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "{0} — файл записан",
+  "uz": "{0} — fayl saqlandi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Далее",
+  "uz": "{0}Keyingi",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Импорт",
+  "uz": "{0}Import",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Будет добавлено",
+  "uz": "Qoʻshiladi",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Будет пропущено",
+  "uz": "Oʻtkazib yuboriladi",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Будут пропущены",
+  "uz": "Oʻtkazib yuboriladiganlar",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "В файле",
+  "uz": "Faylda",
+  "where": "константа FILE_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Готово",
+  "uz": "Tayyor",
+  "where": "кнопка, список",
+  "status": "edited"
+ },
+ {
+  "ru": "Группы",
+  "uz": "Guruhlar",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Данные в центре изменились, пока вы отвечали. Добавлять больше нечего.",
+  "uz": "Siz javob berayotganingizda markazdagi maʼlumotlar oʻzgardi. Qoʻshadigan narsa qolmadi.",
+  "where": "константа CHANGED_NOTHING_TO_ADD",
+  "status": "edited"
+ },
+ {
+  "ru": "Данные в центре изменились, пока окно было открыто.",
+  "uz": "Oyna ochiq turganda markazdagi maʼlumotlar oʻzgardi.",
+  "where": "константа PLAN_CHANGED_HEAD",
+  "status": "edited"
+ },
+ {
+  "ru": "Данные в центре изменились, пока окно было открыто. Проверьте ответы.",
+  "uz": "Oyna ochiq turganda markazdagi maʼlumotlar oʻzgardi. Javoblarni tekshiring.",
+  "where": "константа PLAN_CHANGED",
+  "status": "edited"
+ },
+ {
+  "ru": "Две вкладки: Группы и Ученики. Заполните и загрузите обратно.",
+  "uz": "Ikkita varaq: Guruhlar va Oʻquvchilar. Toʻldiring va qayta yuklang.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ещё",
+  "uz": "Yana",
+  "where": "константа MATCH_MORE",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузите заполненный шаблон .xlsx",
+  "uz": "Toʻldirilgan .xlsx shablonni yuklang",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка",
+  "uz": "Yuklash",
+  "where": "список",
+  "status": "edited",
+  "ctx": "src/components/import/import-modal.tsx"
+ },
+ {
+  "ru": "Закрыть",
+  "uz": "Yopish",
+  "where": "константа WRITE_CLOSE, поле confirmLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть без записи?",
+  "uz": "Saqlamasdan yopilsinmi?",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Записываем…",
+  "uz": "Saqlanmoqda…",
+  "where": "константа WRITING",
+  "status": "edited"
+ },
+ {
+  "ru": "Запись ещё идёт. Подождите и проверьте файл ещё раз",
+  "uz": "Saqlash hali davom etmoqda. Kuting va faylni yana tekshiring",
+  "where": "константа WRITE_BUSY",
+  "status": "edited"
+ },
+ {
+  "ru": "Запись закончилась. Файл проверен заново — всё уже записано.",
+  "uz": "Saqlash tugadi. Fayl qaytadan tekshirildi — hammasi allaqachon saqlangan.",
+  "where": "константа WRITE_DONE_AFTER_WAIT",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить",
+  "uz": "Oʻzgartirish",
+  "where": "константа MATCH_EDIT",
+  "status": "edited"
+ },
+ {
+  "ru": "Импорт данных",
+  "uz": "Maʼlumotlarni import qilish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Импорт завершён",
+  "uz": "Import yakunlandi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Исправили файл? Выберите его ещё раз",
+  "uz": "Faylni tuzatdingizmi? Uni qaytadan tanlang",
+  "where": "константа FILE_FIXED_HINT",
+  "status": "edited"
+ },
+ {
+  "ru": "Исправьте файл и загрузите снова",
+  "uz": "Faylni tuzatib, qayta yuklang",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "К следующему",
+  "uz": "Keyingisiga",
+  "where": "константа MATCHES_NEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Найти по имени",
+  "uz": "Ism boʻyicha topish",
+  "where": "константа MATCH_SEARCH",
+  "status": "edited"
+ },
+ {
+  "ru": "Не добавлены",
+  "uz": "Qoʻshilmaganlar",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось прочитать файл. Выберите его ещё раз",
+  "uz": "Faylni oʻqib boʻlmadi. Uni qaytadan tanlang",
+  "where": "константа FILE_UNREADABLE",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось скачать шаблон",
+  "uz": "Shablonni yuklab olib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нужен ответ",
+  "uz": "Javob kerak",
+  "where": "константа PENDING_COUNTER",
+  "status": "edited"
+ },
+ {
+  "ru": "Нужен файл .xlsx (Excel). Скачайте наш шаблон.",
+  "uz": ".xlsx (Excel) fayl kerak. Shablonimizni yuklab oling.",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Осталось ответить",
+  "uz": "Javob berish qoldi",
+  "where": "константа MATCHES_LEFT",
+  "status": "edited"
+ },
+ {
+  "ru": "Остаться",
+  "uz": "Qolish",
+  "where": "поле cancelLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Ответить",
+  "uz": "Javob berish",
+  "where": "константа MATCH_ANSWER",
+  "status": "edited"
+ },
+ {
+  "ru": "Ответы на вопросы не сохранятся",
+  "uz": "Savollarga javoblar saqlanmaydi",
+  "where": "поле message",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмена",
+  "uz": "Bekor qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить",
+  "uz": "Bekor qilish",
+  "where": "константа MATCH_UNDO",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка импорта",
+  "uz": "Import xatosi",
+  "where": "вызов importErrorText",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка проверки файла",
+  "uz": "Faylni tekshirishda xatolik",
+  "where": "вызов importErrorText",
+  "status": "edited"
+ },
+ {
+  "ru": "Перетащите файл сюда или нажмите для выбора",
+  "uz": "Faylni shu yerga sudrab olib keling yoki tanlash uchun bosing",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "константа COUNT_RETRY",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердить импорт",
+  "uz": "Importni tasdiqlash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Предупреждения",
+  "uz": "Ogohlantirishlar",
+  "where": "константа WARNINGS_FOLDED",
+  "status": "edited"
+ },
+ {
+  "ru": "Применено",
+  "uz": "Qoʻllandi",
+  "where": "константа ACTION_DONE",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверить",
+  "uz": "Tekshirish",
+  "where": "константа WRITE_RECHECK",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверка",
+  "uz": "Tekshiruv",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверьте данные перед записью",
+  "uz": "Saqlashdan oldin maʼlumotlarni tekshiring",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверьте совпадения",
+  "uz": "Oʻxshashlarni tekshiring",
+  "where": "константа MATCHES_TITLE",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверяем ваши ответы — запись откроется после проверки",
+  "uz": "Javoblaringiz tekshirilmoqda — saqlash tekshiruvdan keyin ochiladi",
+  "where": "константа COUNTING_REASON",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверяем ваши ответы…",
+  "uz": "Javoblaringiz tekshirilmoqda…",
+  "where": "константа BULK_COUNTING_REASON",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверяем…",
+  "uz": "Tekshirilmoqda…",
+  "where": "константа ROW_CHECKING, константа CHECKING",
+  "status": "edited"
+ },
+ {
+  "ru": "Связь прервалась во время записи. Файл проверен заново — всё уже записано.",
+  "uz": "Saqlash paytida aloqa uzildi. Fayl qaytadan tekshirildi — hammasi allaqachon saqlangan.",
+  "where": "константа WRITE_LOST_DONE",
+  "status": "edited"
+ },
+ {
+  "ru": "Связь прервалась во время записи. Файл проверен заново — ниже то, что ещё не записано.",
+  "uz": "Saqlash paytida aloqa uzildi. Fayl qaytadan tekshirildi — quyida hali saqlanmaganlari koʻrsatilgan.",
+  "where": "константа WRITE_LOST_CHECKED",
+  "status": "edited"
+ },
+ {
+  "ru": "Связь прервалась. Запись могла пройти — проверяем файл ещё раз",
+  "uz": "Aloqa uzildi. Maʼlumotlar saqlangan boʻlishi mumkin — fayl qayta tekshirilmoqda",
+  "where": "константа WRITE_LOST",
+  "status": "edited"
+ },
+ {
+  "ru": "Сервер занят — ничего не записано. Повторите через несколько секунд.",
+  "uz": "Server band — hech narsa saqlanmadi. Bir necha soniyadan keyin qayta urinib koʻring.",
+  "where": "константа WRITE_OVERLOAD",
+  "status": "edited"
+ },
+ {
+  "ru": "Скачать .xlsx",
+  "uz": ".xlsx yuklab olish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Сначала проверьте файл ещё раз — нажмите «Проверить»",
+  "uz": "Avval faylni yana tekshiring — «Tekshirish» tugmasini bosing",
+  "where": "константа COMMIT_WAITS_RECHECK",
+  "status": "edited"
+ },
+ {
+  "ru": "Совпадения проверены",
+  "uz": "Oʻxshashlar tekshirildi",
+  "where": "константа MATCHES_CHECKED",
+  "status": "edited"
+ },
+ {
+  "ru": "Созданы группы: {0}. Отката импорта нет: ошибочно добавленных учеников архивируйте вручную.",
+  "uz": "Yaratilgan guruhlar: {0}. Importni bekor qilib boʻlmaydi: xato qoʻshilgan oʻquvchilarni qoʻlda arxivga oʻtkazing.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Только .xlsx, до 5 МБ",
+  "uz": "Faqat .xlsx, 5 MB gacha",
+  "where": "выражение в разметке",
+  "status": "draft"
+ },
+ {
+  "ru": "Только .xlsx, до 5 МБ, {0}",
+  "uz": "Faqat .xlsx, 5 MB gacha, {0}",
+  "where": "выражение в разметке",
+  "status": "draft"
+ },
+ {
+  "ru": "Убрать файл",
+  "uz": "Faylni olib tashlash",
+  "where": "атрибут aria-label, атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Уже в группах",
+  "uz": "Allaqachon guruhlarda",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Файл .xlsx для импорта",
+  "uz": "Import uchun .xlsx fayl",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Файл не прошёл повторную проверку — исправьте его и загрузите снова",
+  "uz": "Fayl qayta tekshiruvdan oʻtmadi — uni tuzatib, qayta yuklang",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Шаг 1 — скачайте шаблон",
+  "uz": "1-qadam — shablonni yuklab oling",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Шаг 2 — загрузите заполненный файл",
+  "uz": "2-qadam — toʻldirilgan faylni yuklang",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "ещё {0}",
+  "uz": "yana {0}",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "ошибка|ошибки|ошибок",
+  "uz": "ta xato",
+  "where": "число и слово",
+  "status": "edited"
+ },
+ {
+  "ru": "строка {0}",
+  "uz": "{0}-qator",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "строка{0}{1}",
+  "uz": "qator{0}{1}",
+  "where": "условие",
+  "status": "draft"
+ }
+]

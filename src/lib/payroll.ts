@@ -1495,7 +1495,9 @@ export function sheetRateLine(sheet: Pick<PayrollSheet, "lines" | "percents">, n
   const parts = rateParts(types.map((type) => ({ type, percent: percents[type] }))).map((text, index) => {
     const current = now?.[types[index]];
     if (!current || serverPercentHundredths(current.percent) === serverPercentHundredths(percents[types[index]])) return text;
-    return `${text} (в «Сотрудниках» ${rateSinceText(current.valid_from)} ${percentShort(current.percent)} — пересчитайте)`;
+    return isRateFromStart(current.valid_from)
+      ? `${text} (в «Сотрудниках» с самого начала ${percentShort(current.percent)} — пересчитайте)`
+      : `${text} (в «Сотрудниках» с ${monthGenitive(current.valid_from)} ${percentShort(current.percent)} — пересчитайте)`;
   });
   return `Ставка: ${parts.join(" · ")}`;
 }
@@ -1505,19 +1507,28 @@ export function visitsText(count: number, forms: PluralForms = ["посещен�
   return `${count} ${pluralRu(count, forms)}`;
 }
 
-/** The one line under the total: rate · counted · unpaid (accrued).  Parts with nothing to say are left out. */
-export function sheetFactsParts(sheet: Pick<PayrollSheet, "lines" | "percents" | "counted_total" | "unpaid_total"> & { pay_basis?: PayBasis } & { undecided_total?: number; warnings?: Pick<PayrollSheetWarnings, "unpaid_students"> }, accrued: number, now?: RatesNow | null): string[] {
-  const parts: string[] = [];
+/** What a part of the line of facts IS (the screen splits the line by this kind, never by the words of the part - they differ by the language of the build). */
+export type SheetFactKind = "rate" | "counted" | "unpaid";
+export interface SheetFact { kind: SheetFactKind; text: string }
+
+/** The one line under the total: rate · counted · unpaid (accrued), every part with its kind.  Parts with nothing to say are left out. */
+export function sheetFacts(sheet: Pick<PayrollSheet, "lines" | "percents" | "counted_total" | "unpaid_total"> & { pay_basis?: PayBasis } & { undecided_total?: number; warnings?: Pick<PayrollSheetWarnings, "unpaid_students"> }, accrued: number, now?: RatesNow | null): SheetFact[] {
+  const parts: SheetFact[] = [];
   const rate = sheetRateLine(sheet, now);
-  if (rate) parts.push(rate);
-  parts.push(`засчитано ${visitsText(sheet.counted_total)}`);
+  if (rate) parts.push({ kind: "rate", text: rate });
+  parts.push({ kind: "counted", text: `засчитано ${visitsText(sheet.counted_total)}` });
   if (sheet.unpaid_total > 0 && !isHeld(sheet)) {
     const students = sheet.warnings?.unpaid_students;
     const who = students ? ` у ${students} ${pluralRu(students, ["ученика", "учеников", "учеников"])}` : "";
-    parts.push(`без оплаты ${visitsText(sheet.unpaid_total)}${who}${accrued > 0 ? ` (начислено ${accrued})` : ""}`);
+    parts.push({ kind: "unpaid", text: `без оплаты ${visitsText(sheet.unpaid_total)}${who}${accrued > 0 ? ` (начислено ${accrued})` : ""}` });
   }
   // re-audit С1: the additional lessons that wait for a decision are the block «Что нужно сделать» (with their number and «Решить»), not a tail of the line of facts
   return parts;
+}
+
+/** The texts of the facts, in the order of the line. */
+export function sheetFactsParts(sheet: Parameters<typeof sheetFacts>[0], accrued: number, now?: RatesNow | null): string[] {
+  return sheetFacts(sheet, accrued, now).map((fact) => fact.text);
 }
 
 /** #154 (the month of a teacher): «Не решено: 2 урока» - held additional lessons that wait for «Оплатить / Не оплачивать». */
@@ -1761,11 +1772,6 @@ function monthGenitive(validFrom: string): string {
   return formatIsoDateLabel(`${validFrom.slice(0, 7)}-01`, { day: "numeric", month: "long" }).replace(/^\d+\s+/, "");
 }
 
-/** «с ноября» / «с самого начала»: where a rate starts, in a line of text. */
-export function rateSinceText(validFrom: string): string {
-  return isRateFromStart(validFrom) ? "с самого начала" : `с ${monthGenitive(validFrom)}`;
-}
-
 /**
  * The line of a teacher's card in «Сотрудники»: «Ставка: Группа 50% · Индивидуально 40%», «Ставка не задана»,
  * «Ставка: Группа 50% · Индивидуально не задана»; a rate that is scheduled adds «(с ноября 45%)».
@@ -1778,7 +1784,8 @@ export function rateItemLine(item: PayrollRateItem): { text: string; missing: bo
   const parts = entries.map((entry) => {
     const label = lessonTypeLabel(entry.type);
     const base = entry.rate ? `${label} ${percentShort(entry.rate.percent)}` : `${label} не задана`;
-    return entry.next ? `${base} (${rateSinceText(entry.next.valid_from)} ${percentShort(entry.next.percent)})` : base;
+    if (!entry.next) return base;
+    return isRateFromStart(entry.next.valid_from) ? `${base} (с самого начала ${percentShort(entry.next.percent)})` : `${base} (с ${monthGenitive(entry.next.valid_from)} ${percentShort(entry.next.percent)})`;
   });
   return { text: `Ставка: ${parts.join(" · ")}`, missing: entries.some((entry) => !entry.rate && !entry.next) };
 }
@@ -1867,11 +1874,11 @@ export function ratePutBody(
 
 /** One line of «История ставки»: «Группа 50%» and «с 01.09.2026 · Иванов И. · 16.10.2026». */
 export function rateHistoryView(item: PayrollRateHistoryItem): { title: string; detail: string } {
-  const from = isRateFromStart(item.valid_from) ? "самого начала" : formatUtcNaiveAsBusinessDate(item.valid_from);
+  const from = isRateFromStart(item.valid_from) ? "с самого начала" : `с ${formatUtcNaiveAsBusinessDate(item.valid_from)}`;
   const when = formatUtcNaiveAsBusinessDate(item.set_at);
   return {
     title: `${lessonTypeLabel(item.lesson_type)} ${percentShort(item.percent)}`,
-    detail: [`с ${from}`, item.set_by_name, when, item.note].filter(Boolean).join(" · "),
+    detail: [from, item.set_by_name, when, item.note].filter(Boolean).join(" · "),
   };
 }
 

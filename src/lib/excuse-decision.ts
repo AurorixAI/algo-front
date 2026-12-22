@@ -215,6 +215,12 @@ export function excusesWord(count: number): string {
   return pluralRu(count, "пропуск", "пропуска", "пропусков");
 }
 
+/** The main button of the window: one whole phrase per decision («Подтвердить пропуск» / «Отклонить 3 пропуска»); the verb is never a substitution. */
+export function excuseDecisionLabel(decision: ExcuseDecision, count: number): string {
+  if (decision === "confirmed") return count > 1 ? `Подтвердить ${count} ${excusesWord(count)}` : "Подтвердить пропуск";
+  return count > 1 ? `Отклонить ${count} ${excusesWord(count)}` : "Отклонить пропуск";
+}
+
 export interface ExcuseDecisionCopy {
   title: string;
   /** Primary button: «Подтвердить» / «Отклонить» (the count is in the title, not on the button). */
@@ -241,7 +247,7 @@ export function excuseDecisionCopy(
   const verb = decision === "confirmed" ? "Подтвердить" : "Отклонить";
   const lines = excuseConsequenceLinesFor(decision, context.excuses ?? []);
   return {
-    title: many ? `${verb} ${count} ${excusesWord(count)}?` : `${verb} пропуск?`,
+    title: `${excuseDecisionLabel(decision, count)}?`,
     confirmLabel: verb,
     cancelLabel: "Отмена",
     consequenceLines: lines,

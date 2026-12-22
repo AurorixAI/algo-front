@@ -10,6 +10,7 @@ import { isNavActive, moreBadgeTotal } from "@/lib/bottom-nav";
 import { navBadgeText } from "@/lib/nav-badge";
 import { SUPPORT_LABEL, SUPPORT_MY_LABEL } from "@/lib/support";
 import { useDialogKeys, useScrollLock } from "@/components/ui/modal";
+import { LanguageSwitch } from "@/components/layout/language-switch";
 
 export interface BottomNavItem {
   href: string;
@@ -345,6 +346,7 @@ function MoreSheet({ open, onClose, returnFocusTo, more, pathname, quickAction, 
                     </button>
                   </li>
                 )}
+                <li><LanguageSwitch variant="menu" /></li>
                 <li>
                   <button type="button" data-sheet-row onClick={() => { onClose(); onLogout(); }} className={cn(ROW, "text-red-600 active:bg-red-50")}>
                     <LogOut className="h-5 w-5 shrink-0 text-red-500" />

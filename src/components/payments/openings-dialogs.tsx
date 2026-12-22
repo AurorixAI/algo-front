@@ -154,7 +154,7 @@ export function OpeningsReviewDialog({
   // the line over the off button says the REAL reason it is off (errors / the tick / the reason), never the wrong one
   const why = saveable ? null
     : errorIds.length > 0 ? "Исправьте строки с ошибками или уберите их"
-    : unticked > 0 ? `Отметьте «${OPENING_OVER_PAYMENTS_OK}» у ${unticked === 1 ? "строки" : "каждой строки"}`
+    : unticked > 0 ? (unticked === 1 ? `Отметьте «${OPENING_OVER_PAYMENTS_OK}» у строки` : `Отметьте «${OPENING_OVER_PAYMENTS_OK}» у каждой строки`)
     : needReason && problem ? problem
     : "Исправьте строки с ошибками или уберите их";
   const goodCount = preview ? preview.summary.changed : 0;

@@ -18,9 +18,11 @@ export const ACCESS_CLOSED_TEXT = "Доступ закрыт. Обратитес
 export function accessProblemOf(error: unknown): string | null {
   const status = (error as { status?: unknown } | null | undefined)?.status;
   const message = (error as { message?: unknown } | null | undefined)?.message;
+  const fromServer = (error as { fromServer?: unknown } | null | undefined)?.fromServer === true;
   if (status !== 403) return null;
-  // K2-2 R3 (13): the server's own Russian text is shown as it is; anything else (a proxy's «Forbidden», an empty body) becomes the standard sentence
-  return typeof message === "string" && /[а-яё]/i.test(message) ? message.trim() : ACCESS_CLOSED_TEXT;
+  // K2-2 R3 (13): the server's own text is shown as it is; anything else (a proxy's «Forbidden», an empty body) becomes the standard sentence.
+  // UZ P0: «its own» = the server marked it (`fromServer`: the header); an error without the mark is judged as before, by Cyrillic.
+  return typeof message === "string" && (fromServer || /[а-яё]/i.test(message)) ? message.trim() : ACCESS_CLOSED_TEXT;
 }
 
 interface AuthState {

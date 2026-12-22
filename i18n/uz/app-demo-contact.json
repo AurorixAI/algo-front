@@ -1,0 +1,20 @@
+[
+ {
+  "ru": "Заявка на демо",
+  "uz": "Demo uchun ariza",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Заявка на демо — ALGO",
+  "uz": "Demo uchun ariza — ALGO",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Напишите нам — менеджер ALGO свяжется с вами и покажет платформу на примере вашего центра.",
+  "uz": "Bizga yozing — ALGO menejeri siz bilan bogʻlanadi va platformani markazingiz misolida koʻrsatib beradi.",
+  "where": "текст <p>",
+  "status": "edited"
+ }
+]

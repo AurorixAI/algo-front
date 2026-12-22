@@ -94,7 +94,7 @@ export function RecordVoidModal({ target, onClose }: { target: VoidTarget | null
         <ConfirmFooter primary={null} cancelLabel={REFRESH_LABEL} onCancel={() => { target?.onStale?.(); onClose(); }} />
       ) : (
         // red: cancelling a payment / a write-off cannot be undone for the money (UX pack, rule 3); the secondary button is «Не отменять»
-        <ConfirmFooter primary={gate.label(target?.action ?? "")} submitFor="record-void-form" tone={target?.tone ?? "danger"} busy={busy} disabled={change !== null || waits || gate.unreadable} why={waits ? effectsWhyOffBesideBlock(preview) : null} whyId="record-void-why" onCancel={onClose} />
+        <ConfirmFooter primary={gate.label(target?.action ?? "")} submitFor="record-void-form" tone={target?.tone ?? "danger"} undoes={(target?.tone ?? "danger") === "danger"} busy={busy} disabled={change !== null || waits || gate.unreadable} why={waits ? effectsWhyOffBesideBlock(preview) : null} whyId="record-void-why" onCancel={onClose} />
       )}
     >
       <form id="record-void-form" onSubmit={(event) => { event.preventDefault(); event.stopPropagation(); void submit(); }} className="space-y-2 pb-2" noValidate>

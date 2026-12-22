@@ -1,7 +1,7 @@
 import { normalizeDecisions, type DecisionsPage, type DecisionsQuery } from "./payments-decisions";
 import { saveBlobAs } from "./download";
 import { encodePathId } from "./encode-id";
-import { errorMessageOf, parseErrorBody, readErrorBody } from "./error-body";
+import { errorMessageOf, hasServerMessageHeader, isOurText, parseErrorBody, readErrorBody } from "./error-body";
 import { recordClientError, resetClientErrors, type SupportCard, type SupportCreateBody, type SupportCreated, type SupportFileInfo, type SupportItem } from "./support";
 import { listQuery } from "./substitutions";
 import type { LessonRulesOut, WaitingPreview as ChangeKindPreview } from "./lesson-rules";
@@ -176,6 +176,7 @@ import type {
   SaveAttendanceResult,
 } from "./ops-b-types";
 import { normalizePeriods, type PayrollPeriods, type ReopenResult } from "./closed-period";
+import { LANG } from "./lang";
 
 /**
  * #105 audit trail of the money: `changes` of the items of `GET /org/groups/{id}/prices` (GroupPriceChange) and of
@@ -227,6 +228,8 @@ class ApiError extends Error {
   }
   /** S-Y / 56.5: the body said `nothing_written: true` (the fuse of overload refused before the request began). */
   nothingWritten?: boolean;
+  /** UZ P0: the message is the sentence OUR server wrote (header `X-Algo-Message`, or - without the header - Cyrillic text), not a phrase of the screen. */
+  fromServer?: boolean;
 }
 
 /** `Retry-After` in whole seconds ("120") or as an HTTP-date (turned into the seconds left); garbage is not used.  Read for a 429 and a 503 only. */
@@ -258,12 +261,13 @@ async function apiErrorOf(
   response: Response,
   context: { method: string; endpoint: string; fallback: string },
 ): Promise<ApiError> {
-  const parsed = parseErrorBody(await readErrorBody(response));
+  const parsed = parseErrorBody(await readErrorBody(response), hasServerMessageHeader(response));
   recordClientError(response.status, context.method, context.endpoint);
   // a sentence for people only: the server's Russian text, else the screen's own fallback, else the phrase of the status (lib/error-body.ts)
   const message = errorMessageOf(parsed, context.fallback, response.status, context.fallback !== SERVICE_UNAVAILABLE_MESSAGE);
   const failure = new ApiError(response.status, message, parsed.code, parsed.action, parsed.detail, retryAfterSeconds(response));
   if (parsed.nothingWritten) failure.nothingWritten = true;
+  failure.fromServer = isOurText(parsed, parsed.message);
   return failure;
 }
 
@@ -288,7 +292,7 @@ async function api<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
   const { method = "GET", body, noAuth = false, signal, noRepeat = false } = options;
 
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    "Content-Type": "application/json", "X-Lang": LANG,
     ...(options.headers ?? {}),
   };
 
@@ -448,7 +452,7 @@ async function requestRefresh(): Promise<RefreshOutcome> {
     // Refresh via httpOnly cookie (sent automatically with credentials: include)
     const resp = await fetch(`${AUTH_API_V1}/auth/refresh`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Lang": LANG },
       credentials: "include",
       body: JSON.stringify({}),
       signal: timeout.signal,
@@ -488,7 +492,7 @@ function endDeadSession(): Promise<void> {
       try {
         await fetch(`${AUTH_API_V1}/auth/logout`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-Lang": LANG },
           credentials: "include",
           cache: "no-store",
           signal: timeout.signal,
@@ -563,7 +567,7 @@ async function examApi<T>(endpoint: string, audience: ApiAudience, options: ApiO
   const { method = "GET", body, sessionToken, signal } = options;
 
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    "Content-Type": "application/json", "X-Lang": LANG,
   };
   if (sessionToken) {
     headers["X-Exam-Session-Token"] = sessionToken;
@@ -665,7 +669,7 @@ async function diagServiceApi<T>(endpoint: string, audience: ApiAudience, option
   const { method = "GET", body, inviteCode, signal } = options;
 
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    "Content-Type": "application/json", "X-Lang": LANG,
   };
   if (inviteCode) {
     headers["X-Diagnostic-Invite-Code"] = inviteCode;
@@ -714,6 +718,8 @@ export interface OrgInfo {
   email: string | null;
   status: string;
   created_at: string | null;
+  /** UZ P1: the language of the centre for new staff and students, `organizations.settings.default_language` (`ru` | `uz`).  Absent from a server that does not know it yet. */
+  default_language?: string | null;
 }
 
 /** The body of a sign-in: who signed in. The tokens are in the httpOnly cookies and nowhere else (K2-1, A2). */
@@ -1527,7 +1533,7 @@ export const orgApi = {
       diagnosed_count?: number;
       student_count?: number;
     }>("/auth/org/groups-overview"),
-  update: (data: { name?: string; city?: string; phone?: string }) =>
+  update: (data: { name?: string; city?: string; phone?: string; default_language?: string }) =>
     api<OrgInfo>("/auth/org", { method: "PUT", body: data }),
 
   // Invitations
@@ -2397,7 +2403,9 @@ export interface ImportCommitResult {
  * fetch with one token refresh on 401, like api(): after a successful refresh
  * the same request is repeated once; a second 401 sends the user to the login.
  */
-async function fetchAuthed(url: string, init: RequestInit): Promise<Response> {
+async function fetchAuthed(url: string, options: RequestInit): Promise<Response> {
+  // the language of the person goes with EVERY request: a file (a template, an export) and a refusal of an upload are texts of the server too (П5)
+  const init: RequestInit = { ...options, headers: { "X-Lang": LANG, ...(options.headers as Record<string, string> | undefined) } };
   let res = await fetchOrThrow(url, init);
   if (res.status !== 401) return res;
   const refresh = await tryRefreshToken();

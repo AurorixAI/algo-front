@@ -55,7 +55,8 @@ export function archiveWhy(stops: ReadonlyArray<{ code: string }>): string | nul
  * посещаемость») split in two: the consequence stays under the checkbox, the advice «Если урок был — сначала отметьте посещаемость.» goes to the amber block with the link to the journal.
  * Both end with a full stop; a text of another shape stays whole under the checkbox.
  */
-export function splitMissedConsequence(text: string | null | undefined): { effect: string | null; advice: string | null } {
+export function splitMissedConsequence(text: string | null | undefined, ours = false): { effect: string | null; advice: string | null } {
+  if (ours) return { effect: MISSED_CANCEL_PARTS.effect, advice: MISSED_CANCEL_PARTS.advice };   // our own words are not cut by their sound
   const whole = (text ?? "").trim();
   if (!whole) return { effect: null, advice: null };
   const closed = (value: string) => (/[.!?]$/.test(value) ? value : `${value}.`);
@@ -71,6 +72,11 @@ export const MISSED_LIST_LIMIT = 8;
 
 /** What cancelling the missed lessons at the archiving does to money, said BEFORE the choice - the sentence of the server; its words when an older answer has none. */
 export const MISSED_CANCEL_CONSEQUENCE = "Если отменить эти уроки при архивации, ученикам перерасчёта не будет, а в зарплату преподавателей они не войдут. Если уроки были — сначала отметьте посещаемость";
+/** The same fallback in its two parts as the window shows them: what the cancellation does (under the checkbox) and the advice (the amber block). */
+export const MISSED_CANCEL_PARTS = {
+  effect: "Ученикам перерасчёта не будет, а в зарплату преподавателей они не войдут.",
+  advice: "Если урок был — сначала отметьте посещаемость.",
+} as const;
 
 /** «пн, 12 октября · 10:00–11:30 · Каримова К.» - one missed lesson of the list (the time and the teacher only when the server names them). */
 export function missedLessonLine(lesson: { lessonDate: string; startTime?: string | null; endTime?: string | null; teacherName?: string | null }): string {
@@ -133,6 +139,8 @@ export interface ArchiveDialogView {
   /** Money-1 A6 (П8): the missed lessons (the ones the cancellation would close) and what closing them does to money; empty / null without the blocker. */
   missedLessons: string[];
   cancelConsequence: string | null;
+  /** `cancelConsequence` is OUR fallback (the answer had none): it is shown in its two ready parts, never cut by its words. */
+  cancelConsequenceOurs: boolean;
   students: Array<{ id: string; name: string; displayId?: string | null }>;
   /** Money-2 Т12: the stays with a debt or an advance (empty without the blocker). */
   balances: ArchiveBalance[];
@@ -187,6 +195,7 @@ export function archiveDialogView(impact: ArchiveImpact, cancelMissed: boolean):
     missedCount,
     missedLessons: missedLessonLines(missed?.lessons ?? [], missedCount),
     cancelConsequence: missed ? tidyMoneyText(missed.cancelConsequence?.trim() || MISSED_CANCEL_CONSEQUENCE) : null,
+    cancelConsequenceOurs: Boolean(missed && !missed.cancelConsequence?.trim()),
     students: students?.students ?? [],
     balances: balances?.balances ?? [],
     balanceTexts: (balances?.texts ?? []).filter((line) => typeof line === "string" && line.trim()).map((line) => line.trim()),

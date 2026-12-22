@@ -7,7 +7,7 @@
  */
 import { formatUtcNaiveAsBusinessDateTime } from "./business-time";
 import { MONTHS_GENITIVE, MONTHS_NOMINATIVE } from "./ru-calendar";
-import { formatMoneyInput } from "./money-format";
+import { formatMoneyInput, moneyUnitTail } from "./money-format";
 import {
   formatDateRu,
   formatMoney,
@@ -611,7 +611,7 @@ const MINUS = "−";
 export function effectText(row: Pick<StatementRow, "debit" | "credit" | "outflow">): string {
   const effect = sum(row.credit) - sum(row.debit) - sum(row.outflow);
   if (effect === 0) return "0";
-  const digits = formatMoney(Math.abs(effect)).replace(/ сум$/, "");
+  const digits = formatMoney(Math.abs(effect)).replace(moneyUnitTail(" "), "");
   return `${effect > 0 ? "+" : MINUS}${digits}`;
 }
 
@@ -743,7 +743,8 @@ export function statementStates(summary: StatementSummary | null | undefined): S
  */
 export function statementAdvanceLine(summary: StatementSummary | null | undefined): string | null {
   if (!summary || sum(summary.advance) <= 0) return null;
-  if (statementStates(summary).some((state) => /^Аванс(?=[\s\u00a0\u202f]|$)/.test(state.text) || /(^|[\s\u00a0\u202f])аванс/i.test(state.sub ?? ""))) return null;
+  // «already named»: a state whose words start with the term «Аванс» / «Oldindan toʻlov» (exactly the noun: «oldindan toʻlangan» is «вперёд оплачено», not the term), or a sub-line that holds the word (the old rule, in both languages; a field of the server for it is asked: uz-p1b report)
+  if (statementStates(summary).some((state) => /^(?:Аванс|[Oo]ldindan\s+toʻlov)(?=[\s\u00a0\u202f]|$)/.test(state.text) || /(^|[\s\u00a0\u202f])(?:аванс|oldindan\s+toʻlov(?![a-zʻ]))/i.test(state.sub ?? ""))) return null;
   return `Аванс ${formatMoney(sum(summary.advance))}`;
 }
 
@@ -1024,7 +1025,7 @@ function partWords(daysText: string): string {
 }
 
 function digitsOf(value: number): string {
-  return formatMoney(value).replace(/ сум$/, "");
+  return formatMoney(value).replace(moneyUnitTail(" "), "");
 }
 
 /** TRANSFER-PRORATION Э4: a cut period by lessons has no `days_text` (the server explains it in the row's `sub`); without that `sub` the lessons are still said: «9 уроков из 13» (the numbers of the segment). */

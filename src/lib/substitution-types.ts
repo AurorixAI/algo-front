@@ -197,6 +197,8 @@ export interface SubstitutionItem {
   canWithdraw?: boolean | null;
   /** LESSON-TAILS Э5: «Вид отмены изменён» of the manager's list: what changed into what, the server's phrase («по вине центра → праздник»); null for any other row and for a teacher. */
   kindChange?: string | null;
+  /** UZ P0: why the system opened the request again - `substitute_left` | `day_off_voided` | `other`; null / absent (an old server) - the reader falls back to the start of `comment`. */
+  outcomeCode?: "substitute_left" | "day_off_voided" | "other" | string | null;
 }
 
 /** LESSON-RULES: a cancellation that WAITS for the owner as a row of «Ждут решения» (`source: "unconfirmed"`; `id` is the id of the journal row of the lesson, not of a request). */

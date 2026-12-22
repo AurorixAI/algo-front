@@ -31,6 +31,8 @@ import {
   pastDateWarning,
   priceDateRange,
   priceLabelOf,
+  priceLabelOfAnswer,
+  individualPriceLabelOf,
   priceNotInForceText,
   priceMenuActions,
   plannedPriceOf,
@@ -222,7 +224,7 @@ export function IndividualPriceDialog({ open, row, studentName, periodMode, onCl
               <ul className="space-y-0.5">
                 {history.history.map((item) => (
                   <li key={item.id} className={item.is_current ? "font-medium text-slate-800" : ""}>
-                    {overrideRowText(item, history.price_label)}
+                    {overrideRowText(item, priceLabelOfAnswer(history))}
                     {item.is_future && <span className="ml-1.5 text-amber-700">· ожидает даты</span>}
                     {item.created_by_name && <span className="text-slate-500"> · {item.created_by_name}</span>}
                     {(item.changes ?? []).map((change, index) => (
@@ -456,14 +458,14 @@ export function AssignOverrideDialog({
       busy={busy}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={gate.label(`Сохранить цену${formCheck.request?.amount ? ` ${formatMoney(formCheck.request.amount)}` : ""}`)} submitFor="membership-price-form" busy={busy} disabled={priceButtonShut(whatIf, blocked, gate.unreadable) || (unusualText !== null && !confirmed && !whatIf.blocked)} why={null} whyId="membership-price-why" onCancel={onClose} testId="membership-price-save" />}
+      footer={<ConfirmFooter primary={gate.label(formCheck.request?.amount ? `Сохранить цену ${formatMoney(formCheck.request.amount)}` : "Сохранить цену")} submitFor="membership-price-form" busy={busy} disabled={priceButtonShut(whatIf, blocked, gate.unreadable) || (unusualText !== null && !confirmed && !whatIf.blocked)} why={null} whyId="membership-price-why" onCancel={onClose} testId="membership-price-save" />}
     >
       <form id="membership-price-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-3.5 pb-2" noValidate>
         <p data-testid="assign-others-pay" className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
           Это исключение только для этого ученика. {othersPayText(price.group_amount, label, groupPlanned)}
         </p>
         <div>
-          <MoneyField id="membership-price-amount" label={`Индивидуальная ${label.charAt(0).toLowerCase()}${label.slice(1)}`} value={amount} onChange={(text) => { setError(null); setAmount(text); }} autoFocus describedBy={teacherShare ? "membership-price-teacher-share" : undefined} />
+          <MoneyField id="membership-price-amount" label={individualPriceLabelOf(label)} value={amount} onChange={(text) => { setError(null); setAmount(text); }} autoFocus describedBy={teacherShare ? "membership-price-teacher-share" : undefined} />
           <TeacherShareNote text={teacherShare} id="membership-price-teacher-share" />
         </div>
         <div>
@@ -563,9 +565,8 @@ export function ReturnPriceDialog({
     >
       <form id="membership-price-return-form" onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-3.5 pb-2" noValidate>
         <p className="text-sm text-slate-700">
-          С выбранного дня ученик снова платит по цене группы
-          {price.group_amount !== null && price.group_amount !== undefined ? ` (${formatPrice(price.group_amount, label)})` : ""}.
-          Индивидуальная цена остаётся в истории.
+          {price.group_amount !== null && price.group_amount !== undefined ? `С выбранного дня ученик снова платит по цене группы (${formatPrice(price.group_amount, label)}).` : "С выбранного дня ученик снова платит по цене группы."}
+          {" "}Индивидуальная цена остаётся в истории.
         </p>
         <div>
           <label htmlFor="membership-price-return-from" className={PRICE_LABEL}>С какого дня</label>

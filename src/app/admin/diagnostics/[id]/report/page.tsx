@@ -733,9 +733,9 @@ export default function DiagnosticReportPage() {
             <>
               <p className="text-slate-600 font-semibold text-sm">{INVITE_CANCELLED_MESSAGE}</p>
               <p className="text-xs text-slate-500">
-                Ученик <span className="font-semibold">{invite.student_name}</span> не проходил тест
-                по коду <span className="font-mono font-bold">{invite.code}</span>.
-                {inviteCancelHint(invite) && <> Отменено: {inviteCancelHint(invite)}.</>}
+                {inviteCancelHint(invite)
+                  ? <>Ученик <span className="font-semibold">{invite.student_name}</span> не проходил тест по коду <span className="font-mono font-bold">{invite.code}</span>. Отменено: {inviteCancelHint(invite)}.</>
+                  : <>Ученик <span className="font-semibold">{invite.student_name}</span> не проходил тест по коду <span className="font-mono font-bold">{invite.code}</span>.</>}
               </p>
             </>
           ) : (
@@ -1222,13 +1222,13 @@ export default function DiagnosticReportPage() {
                   )}
                   {errorFree && (
                     <p className="text-sm text-slate-600 leading-relaxed">
-                      Дефицит по результатам диагностики не выявлен
                       {(() => {
-                        const below = [
-                          achievements.length > 0 ? achievementsTitle.toLowerCase() : null,
-                          rj.action_plan.length > 0 ? "следующий шаг развития" : null,
-                        ].filter(Boolean);
-                        return below.length > 0 ? `: ниже — ${below.join(" и ")}.` : ".";
+                        const hasAchievements = achievements.length > 0;
+                        const hasNextStep = rj.action_plan.length > 0;
+                        if (hasAchievements && hasNextStep) return `Дефицит по результатам диагностики не выявлен: ниже — ${achievementsTitle.toLowerCase()} и следующий шаг развития.`;
+                        if (hasAchievements) return `Дефицит по результатам диагностики не выявлен: ниже — ${achievementsTitle.toLowerCase()}.`;
+                        if (hasNextStep) return "Дефицит по результатам диагностики не выявлен: ниже — следующий шаг развития.";
+                        return "Дефицит по результатам диагностики не выявлен.";
                       })()}
                     </p>
                   )}

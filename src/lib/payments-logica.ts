@@ -501,9 +501,9 @@ export function pauseCalcTail(impact: ImpactMoney | null | undefined): string[] 
   const lines: string[] = [];
   // Б11.51 С3': what else moves the debt - the deductions for the lessons the centre cancelled and the forgiveness; the server's two numbers, the sentences are the screen's
   const recalc = impact?.recalc_delta ?? 0;
-  if (recalc !== 0) lines.push(`Перерасчёт за уроки, отменённые центром, стал ${recalc < 0 ? "меньше" : "больше"} на ${formatMoney(Math.abs(recalc))}.`);
+  if (recalc !== 0) lines.push(recalc < 0 ? `Перерасчёт за уроки, отменённые центром, стал меньше на ${formatMoney(Math.abs(recalc))}.` : `Перерасчёт за уроки, отменённые центром, стал больше на ${formatMoney(Math.abs(recalc))}.`);
   const forgiven = impact?.forgiven_delta ?? 0;
-  if (forgiven !== 0) lines.push(`Прощение покрывает на ${formatMoney(Math.abs(forgiven))} ${forgiven < 0 ? "меньше" : "больше"}.`);
+  if (forgiven !== 0) lines.push(forgiven < 0 ? `Прощение покрывает на ${formatMoney(Math.abs(forgiven))} меньше.` : `Прощение покрывает на ${formatMoney(Math.abs(forgiven))} больше.`);
   if (impact && impact.paid_until_after && impact.paid_until_after !== impact.paid_until_before) lines.push(`Оплачено до станет ${formatDayMonthRu(impact.paid_until_after)}.`);
   const balance = impactBalanceLine(impact, "was");
   if (balance) lines.push(balance);

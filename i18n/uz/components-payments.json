@@ -1,0 +1,3039 @@
+[
+ {
+  "ru": " · по дате оплаты",
+  "uz": " · toʻlov sanasi boʻyicha",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "(необязательно)",
+  "uz": "(majburiy emas)",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "(нужна, если у ученика уже есть оплаты)",
+  "uz": "(oʻquvchining toʻlovlari boʻlsa, majburiy)",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "(обязательно)",
+  "uz": "(majburiy)",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "(обязательно: у ученика уже есть оплаты)",
+  "uz": "(majburiy: oʻquvchining toʻlovlari allaqachon bor)",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "+ Новая пауза",
+  "uz": "+ Yangi pauza",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Вернуть",
+  "uz": "{0} Qaytarish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Долга нет",
+  "uz": "{0} Qarz yoʻq",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Индивидуальная цена остаётся в истории.",
+  "uz": "{0} Individual narx tarixda qoladi.",
+  "where": "текст <p>",
+  "status": "draft"
+ },
+ {
+  "ru": "{0} Оплачено до…",
+  "uz": "{0} Qaysi kungacha toʻlangan…",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Очистить",
+  "uz": "{0} Tozalash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Проверяем…",
+  "uz": "{0} Tekshirilmoqda…",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Читаем файл…",
+  "uz": "{0} Fayl oʻqilmoqda…",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} из {1}",
+  "uz": "{0} / {1}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} класс",
+  "uz": "{0}-sinf",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}, пауза {1}",
+  "uz": "{0}, pauza {1}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}. Показать оплаты",
+  "uz": "{0}. Toʻlovlarni koʻrsatish",
+  "where": "выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: {1} и {2}",
+  "uz": "{0}: {1} va {2}",
+  "where": "текст <li>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: {1}%. Показать оплаты",
+  "uz": "{0}: {1}%. Toʻlovlarni koʻrsatish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: {1}, {2}%. Показать оплаты",
+  "uz": "{0}: {1}, {2}%. Toʻlovlarni koʻrsatish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: {1}. Показать оплаты",
+  "uz": "{0}: {1}. Toʻlovlarni koʻrsatish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: не больше {1}",
+  "uz": "{0}: eng koʻpi — {1}",
+  "where": "выражение в разметке",
+  "status": "draft"
+ },
+ {
+  "ru": "{0}: открыть должников группы",
+  "uz": "{0}: guruh qarzdorlarini ochish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: учёт оплат идёт с {1}.",
+  "uz": "{0}: toʻlovlar hisobi {1} dan yuritiladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}; долга нет — принимать нечего",
+  "uz": "{0}; qarz yoʻq — qabul qiladigan narsa yoʻq",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "{0}Да, цена верная",
+  "uz": "{0}Ha, narx toʻgʻri",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загружаем файл…",
+  "uz": "{0}Fayl yuklanmoqda…",
+  "where": "текст <li>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузить файл",
+  "uz": "{0}Fayl yuklash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузка…",
+  "uz": "{0}Yuklanmoqda…",
+  "where": "текст <div>, текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Исправляю опечатку в цене",
+  "uz": "{0}Narxdagi xatoni tuzatyapman",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Комментарий",
+  "uz": "{0}Izoh",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Назад",
+  "uz": "{0}Orqaga",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Не нужно",
+  "uz": "{0}Kerak emas",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Обратите внимание",
+  "uz": "{0}Eʼtibor bering",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Оплаты",
+  "uz": "{0}Toʻlovlar",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Печать / Сохранить PDF",
+  "uz": "{0}Chop etish / PDF saqlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Показать отменённые",
+  "uz": "{0}Bekor qilinganlarni koʻrsatish",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Понятно, покрытие изменится",
+  "uz": "{0}Tushunarli, toʻlangan davr oʻzgaradi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Поступления",
+  "uz": "{0}Tushumlar",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Проверяем расчёты ученика…",
+  "uz": "{0}Oʻquvchining hisob-kitoblari tekshirilmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Прошлые паузы · {1}",
+  "uz": "{0}Oldingi pauzalar · {1}",
+  "where": "текст <summary>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}С заменёнными версиями исправленных оплат",
+  "uz": "{0}Tuzatilgan toʻlovlarning avvalgi versiyalari bilan",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Свой период",
+  "uz": "{0}Davrni tanlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Скачать Excel",
+  "uz": "{0}Excel yuklab olish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Скачать файл",
+  "uz": "{0}Faylni yuklab olish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Считаем последствия…",
+  "uz": "{0}Oqibatlar hisoblanmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Считаем…",
+  "uz": "{0}Hisoblanmoqda…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "· {0} без цены",
+  "uz": "· {0} ta narxsiz",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "· {0} не заполнено",
+  "uz": "· {0} ta toʻldirilmagan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "· ожидает даты",
+  "uz": "· sanasini kutmoqda",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Аванс",
+  "uz": "Oldindan toʻlov",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Аванс {0}",
+  "uz": "Oldindan toʻlov {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Аванс {0} · {1} уч.",
+  "uz": "Oldindan toʻlov {0} · {1} oʻquvchi",
+  "where": "выражение в разметке",
+  "status": "draft"
+ },
+ {
+  "ru": "Аванса больше нет",
+  "uz": "Oldindan toʻlov endi yoʻq",
+  "where": "поле emptyText",
+  "status": "edited"
+ },
+ {
+  "ru": "Без имени",
+  "uz": "Ismi koʻrsatilmagan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Без преподавателя",
+  "uz": "Oʻqituvchisiz",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Без этих строк",
+  "uz": "Bu qatorlarsiz",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Браузер заблокировал новую вкладку — разрешите всплывающие окна",
+  "uz": "Brauzer yangi oynani blokladi — qalqib chiquvchi oynalarga ruxsat bering",
+  "where": "вызов onNotify",
+  "status": "edited"
+ },
+ {
+  "ru": "Было не оплачено {0}, стало {1}",
+  "uz": "Toʻlanmagan summa {0} edi, endi {1}",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "В выписке пока нет записей",
+  "uz": "Koʻchirmada hozircha yozuvlar yoʻq",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "В пакетах можно указать, сколько уроков осталось: ALGO сам найдёт дату, до которой они оплачены.",
+  "uz": "Paketlarda nechta dars qolganini kiritish mumkin: toʻlov qaysi kungacha yetishini ALGO oʻzi hisoblaydi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "В файл попали только сохранённые остатки — ваши правки в таблице пока не сохранены",
+  "uz": "Faylga faqat saqlangan qoldiqlar kirdi — jadvaldagi oʻzgarishlaringiz hali saqlanmagan",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "В файле нет изменений: остатки такие же, как в ALGO.",
+  "uz": "Faylda oʻzgarish yoʻq: qoldiqlar ALGO tizimidagi bilan bir xil.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "В этом месяце в группах нет стоимости обучения",
+  "uz": "Bu oyda guruhlarda oʻqish haqi yoʻq",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "В этом месяце записей нет",
+  "uz": "Bu oyda yozuvlar yoʻq",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуть",
+  "uz": "Qaytarish",
+  "where": "вызов label, константа REFUND_ROW_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуть аванс",
+  "uz": "Oldindan toʻlovni qaytarish",
+  "where": "константа REFUND_ACTION_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуть деньги",
+  "uz": "Pulni qaytarish",
+  "where": "константа REFUND_WINDOW_TITLE",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуть цену группы",
+  "uz": "Guruh narxiga qaytarish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуться к месяцу",
+  "uz": "Oyga qaytish",
+  "where": "атрибут aria-label, атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуться к остаткам",
+  "uz": "Qoldiqlarga qaytish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуться к таблице",
+  "uz": "Jadvalga qaytish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Весь долг",
+  "uz": "Butun qarz",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Вид решения",
+  "uz": "Qaror turi",
+  "where": "атрибут ariaLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Внести",
+  "uz": "Kiritish",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Внести оплату",
+  "uz": "Toʻlov kiritish",
+  "where": "поле create",
+  "status": "edited"
+ },
+ {
+  "ru": "Внести оплату сейчас нельзя — причина указана выше",
+  "uz": "Hozir toʻlov kiritib boʻlmaydi — sababi yuqorida koʻrsatilgan",
+  "where": "константа REFUSED_NO_WAY_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Возврат не найден",
+  "uz": "Pul qaytarish yozuvi topilmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Возврат отменён",
+  "uz": "Pul qaytarish bekor qilindi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Возвращать нечего",
+  "uz": "Qaytariladigan pul yoʻq",
+  "where": "атрибут emptyText",
+  "status": "edited"
+ },
+ {
+  "ru": "Возвращено",
+  "uz": "Qaytarildi",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Возвращено {0}",
+  "uz": "Qaytarildi: {0}",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Возможно, ссылка устарела или возврат относится к другому центру.",
+  "uz": "Ehtimol, havola eskirgan yoki qaytarish boshqa markazga tegishli.",
+  "where": "атрибут hint",
+  "status": "edited"
+ },
+ {
+  "ru": "Восстановить оплату",
+  "uz": "Toʻlovni tiklash",
+  "where": "поле action, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Восстановить оплату?",
+  "uz": "Toʻlov tiklansinmi?",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Впереди",
+  "uz": "Oldinda",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Все",
+  "uz": "Hammasi",
+  "where": "поле label, текст <span>, вызов bucketTabLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Все версии оплаты",
+  "uz": "Toʻlovning barcha versiyalari",
+  "where": "атрибут aria-label, заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Все группы",
+  "uz": "Barcha guruhlar",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Все месяцы",
+  "uz": "Barcha oylar",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Все остатки заполнены",
+  "uz": "Barcha qoldiqlar toʻldirilgan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Всего: {0}",
+  "uz": "Jami: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите группу…",
+  "uz": "Guruhni tanlang…",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите месяц",
+  "uz": "Oyni tanlang",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбор",
+  "uz": "Tanlash",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрано: {0}",
+  "uz": "Tanlandi: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрать всех ({0})",
+  "uz": "Hammasini tanlash ({0})",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрать всю группу {0}",
+  "uz": "Butun {0} guruhini tanlash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрать: {0}",
+  "uz": "Tanlash: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Выдал(а)",
+  "uz": "Pulni berdi",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Выдана {0}",
+  "uz": "Berilgan sana: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Выписка",
+  "uz": "Koʻchirma",
+  "where": "ссылка, атрибут title, заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Выписка не найдена. Возможно, ссылка устарела.",
+  "uz": "Koʻchirma topilmadi. Ehtimol, havola eskirgan.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Выписка: {0}",
+  "uz": "Koʻchirma: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Выполнено",
+  "uz": "Bajarildi",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Главное за период",
+  "uz": "Davrdagi asosiy koʻrsatkichlar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Готово",
+  "uz": "Tayyor",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Готово — завершить запуск",
+  "uz": "Tayyor — ishga tushirishni yakunlash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Готово — остальным остаток не нужен",
+  "uz": "Tayyor — qolganlarga qoldiq kerak emas",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Готово: учёт оплат идёт с даты начала",
+  "uz": "Tayyor: toʻlovlar hisobi boshlangan sanadan yuritiladi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Групп пока нет",
+  "uz": "Hozircha guruhlar yoʻq",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа",
+  "uz": "Guruh",
+  "where": "список, поле header, поле cardLabel, условие, атрибут ariaLabel, атрибут label, ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа: {0}",
+  "uz": "Guruh: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Группы — собираемость",
+  "uz": "Guruhlar — toʻlovlarning yigʻilgan ulushi",
+  "where": "атрибут aria-label, список",
+  "status": "edited"
+ },
+ {
+  "ru": "Да, вернуть",
+  "uz": "Ha, qaytarish",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Да, готово",
+  "uz": "Ha, tayyor",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Давность долга",
+  "uz": "Qarz muddati",
+  "where": "атрибут title, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Давность: {0}{1}",
+  "uz": "Qarz muddati: {0}{1}",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Дата",
+  "uz": "Sana",
+  "where": "поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Дата · время",
+  "uz": "Sana · vaqt",
+  "where": "поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Дата долга — {0}",
+  "uz": "Qarz sanasi — {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Дата оплаты",
+  "uz": "Toʻlov sanasi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия по оплате: {0}",
+  "uz": "Toʻlov amallari: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия с выбранными",
+  "uz": "Tanlanganlar bilan amallar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия с записью",
+  "uz": "Yozuv bilan amallar",
+  "where": "атрибут tooltip",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия с записью: {0}",
+  "uz": "Yozuv bilan amallar: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия: {0}",
+  "uz": "Amallar: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Действует с",
+  "uz": "Qaysi kundan amal qiladi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Денежные решения",
+  "uz": "Pul bilan bogʻliq qarorlar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Деньги группы распределятся заново: долг, аванс и «оплачено до» пересчитаются так, будто этой оплаты не было.",
+  "uz": "Oʻquvchining shu guruhdagi toʻlovlari qayta taqsimlanadi: qarz, oldindan toʻlov va «Qaysi kungacha toʻlangan» sanasi shu toʻlov boʻlmagandek qayta hisoblanadi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Деньги снова считаются у центра: сумма вернётся в аванс ученика. Запись останется в выписке серым с этой причиной.",
+  "uz": "Pul yana markazda deb hisoblanadi: summa oʻquvchining oldindan toʻloviga qoʻshiladi. Yozuv koʻchirmada shu sabab bilan kulrang boʻlib qoladi.",
+  "where": "поле explain",
+  "status": "edited"
+ },
+ {
+  "ru": "Диаграмма: чем платили",
+  "uz": "Diagramma: qanday toʻlandi",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Дождитесь окончания загрузки предыдущего файла",
+  "uz": "Oldingi fayl yuklanishini kuting",
+  "where": "вызов onNotify",
+  "status": "edited"
+ },
+ {
+  "ru": "Долг",
+  "uz": "Qarz",
+  "where": "поле header, поле cardLabel, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Долг на начало",
+  "uz": "Boshlangʻich qarz",
+  "where": "текст <span>, подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Долг на начало — {0}",
+  "uz": "Boshlangʻich qarz — {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Долг по срокам",
+  "uz": "Muddatlar boʻyicha qarz",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Долг, к оплате и аванс учеников",
+  "uz": "Oʻquvchilarning qarzi, toʻlanishi kerak boʻlgan summa va oldindan toʻlovi",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Долг: {0}",
+  "uz": "Qarz: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Долга больше нет",
+  "uz": "Qarz endi yoʻq",
+  "where": "поле emptyText, атрибут emptyText",
+  "status": "edited"
+ },
+ {
+  "ru": "Должники{0}",
+  "uz": "Qarzdorlar{0}",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Должников",
+  "uz": "Qarzdorlar",
+  "where": "поле header, поле cardLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Должников нет",
+  "uz": "Qarzdorlar yoʻq",
+  "where": "поле debtors",
+  "status": "edited"
+ },
+ {
+  "ru": "Доступ даёт владелец центра в настройках.",
+  "uz": "Ruxsatni markaz egasi sozlamalarda beradi.",
+  "where": "атрибут hint",
+  "status": "edited"
+ },
+ {
+  "ru": "Другая дата",
+  "uz": "Boshqa sana",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Журнал оплат",
+  "uz": "Toʻlovlar jurnali",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "За дни паузы платить не нужно, место в группе сохраняется.",
+  "uz": "Pauza kunlari uchun toʻlash shart emas, guruhdagi oʻrin saqlanadi.",
+  "where": "константа PAUSE_FORM_HINT",
+  "status": "edited"
+ },
+ {
+  "ru": "Загружаем квитанцию…",
+  "uz": "Kvitansiya yuklanmoqda…",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Загружаем остаток…",
+  "uz": "Qoldiq yuklanmoqda…",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Загружаем решения…",
+  "uz": "Qarorlar yuklanmoqda…",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка оплат",
+  "uz": "Toʻlovlar yuklanmoqda",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка поступлений",
+  "uz": "Tushumlar yuklanmoqda",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Задать",
+  "uz": "Belgilash",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Задать цену",
+  "uz": "Narx belgilash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Задать цену группы",
+  "uz": "Guruh narxini belgilash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Закончить заполнение остатков?",
+  "uz": "Qoldiqlarni toʻldirish yakunlansinmi?",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Закончить паузу",
+  "uz": "Pauzani tugatish",
+  "where": "константа PAUSE_END_CONFIRM_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Закончить сегодня",
+  "uz": "Bugun tugatish",
+  "where": "константа PAUSE_END_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть",
+  "uz": "Yopish",
+  "where": "выражение в разметке, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Записи счёта",
+  "uz": "Hisob yozuvlari",
+  "where": "атрибут ariaLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Запись не удаляется: она останется в истории серым с этой причиной.",
+  "uz": "Yozuv oʻchirilmaydi: u tarixda shu sabab bilan kulrang boʻlib qoladi.",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Запланированная индивидуальная цена отменена",
+  "uz": "Rejalashtirilgan individual narx bekor qilindi",
+  "where": "вызов saved",
+  "status": "edited"
+ },
+ {
+  "ru": "Запланированная цена отменена",
+  "uz": "Rejalashtirilgan narx bekor qilindi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Запланировано",
+  "uz": "Rejalashtirilgan",
+  "where": "список, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Заполнено",
+  "uz": "Toʻldirilgan",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Заполните остаток",
+  "uz": "Qoldiqni toʻldiring",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Заполнить",
+  "uz": "Toʻldirish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Запуск учёта оплат",
+  "uz": "Toʻlovlar hisobini ishga tushirish",
+  "where": "атрибут aria-label, заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Идёт загрузка файла…",
+  "uz": "Fayl yuklanmoqda…",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменено в этой группе, ещё не сохранено",
+  "uz": "Bu guruhda oʻzgartirilgan, hali saqlanmagan",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменено: {0}",
+  "uz": "Oʻzgartirilgan: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Измените остаток, чтобы сохранить",
+  "uz": "Saqlash uchun qoldiqni oʻzgartiring",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить",
+  "uz": "Oʻzgartirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить цену",
+  "uz": "Narxni oʻzgartirish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Имя или ID ученика",
+  "uz": "Oʻquvchi ismi yoki ID",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Индивидуальная цена назначена",
+  "uz": "Individual narx belgilandi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Индивидуальная цена назначена, действует {0}",
+  "uz": "Individual narx belgilandi, {0} amal qiladi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Индивидуальные цены",
+  "uz": "Individual narxlar",
+  "where": "список, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Индивидуальных цен не было: ученик платит по цене группы.",
+  "uz": "Individual narx boʻlmagan: oʻquvchi guruh narxi boʻyicha toʻlaydi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Исправить оплату",
+  "uz": "Toʻlovni tuzatish",
+  "where": "поле replace, константа CORRECT_PAYMENT_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Исправить последнюю оплату",
+  "uz": "Oxirgi toʻlovni tuzatish",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Исправьте {0} {1} — они отмечены красным",
+  "uz": "Tuzating: {0} {1} — qizil bilan belgilangan",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Исправьте строки с ошибками или уберите их",
+  "uz": "Xatoli qatorlarni tuzating yoki olib tashlang",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "История цены",
+  "uz": "Narx tarixi",
+  "where": "атрибут title, атрибут aria-label, заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "История цены: {0}",
+  "uz": "Narx tarixi: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Исходная оплата в «{0}» снова начнёт действовать.",
+  "uz": "«{0}» guruhidagi dastlabki toʻlov yana kuchga kiradi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Итоги",
+  "uz": "Yakunlar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Итого",
+  "uz": "Jami",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "К оплате никого нет",
+  "uz": "Toʻlashi kerak boʻlganlar yoʻq",
+  "where": "поле to_pay",
+  "status": "edited"
+ },
+ {
+  "ru": "Как вернули",
+  "uz": "Qanday qaytarildi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Как вернули деньги",
+  "uz": "Pul qanday qaytarildi",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Как проверяется «Всё сходится»",
+  "uz": "«Hammasi mos keladi» qanday tekshiriladi",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Касса за день · по дню внесения",
+  "uz": "Kunlik kassa · kiritilgan kun boʻyicha",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Квитанция",
+  "uz": "Kvitansiya",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Квитанция № {0}",
+  "uz": "Kvitansiya № {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Когда",
+  "uz": "Qachon",
+  "where": "поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Кого показать",
+  "uz": "Kimni koʻrsatish",
+  "where": "атрибут ariaLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Комментарий",
+  "uz": "Izoh",
+  "where": "атрибут aria-label, заголовок, подпись, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Кто",
+  "uz": "Kim",
+  "where": "поле header, поле cardLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Кто внёс оплату",
+  "uz": "Toʻlovni kim kiritdi",
+  "where": "атрибут ariaLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Кто внёс: все",
+  "uz": "Kim kiritdi: hammasi",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Кто из учеников оплатил занятия, сколько должен и когда оплата заканчивается",
+  "uz": "Qaysi oʻquvchi darslar uchun toʻlagan, qancha qarzi bor va toʻlangan davri qachon tugaydi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Кто принял решение",
+  "uz": "Qarorni kim qabul qildi",
+  "where": "атрибут ariaLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Кто: все",
+  "uz": "Kim: hammasi",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Куда пошли деньги",
+  "uz": "Toʻlov taqsimoti",
+  "where": "атрибут aria-label, заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Куда ушли деньги",
+  "uz": "Tushum taqsimoti",
+  "where": "атрибут aria-label, заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Куда ушли деньги по видам",
+  "uz": "Tushum taqsimoti (turlar boʻyicha)",
+  "where": "поле \"aria-label\"",
+  "status": "edited"
+ },
+ {
+  "ru": "Максимум файлов: {0}",
+  "uz": "Fayllar soni koʻpi bilan: {0}",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Можно вернуть: {0}",
+  "uz": "Qaytarish mumkin: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Нажмите на день, чтобы увидеть оплаты",
+  "uz": "Toʻlovlarni koʻrish uchun kunni bosing",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Нажмите на способ, чтобы увидеть его оплаты",
+  "uz": "Usulni bossangiz, shu usuldagi toʻlovlar koʻrinadi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Нажмите на столбик, и ниже появятся оплаты этого дня",
+  "uz": "Ustunni bossangiz, pastda shu kunning toʻlovlari paydo boʻladi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Назад",
+  "uz": "Orqaga",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Название группы",
+  "uz": "Guruh nomi",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: болезнь, договорённость с родителем",
+  "uz": "Masalan: kasallik, ota-ona bilan kelishuv",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: брат и сестра, скидка по договорённости",
+  "uz": "Masalan: aka-singil, kelishuv boʻyicha chegirma",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: договорённость с родителем",
+  "uz": "Masalan: ota-ona bilan kelishuv",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: из таблицы Excel",
+  "uz": "Masalan: Excel jadvalidan",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: ошиблись в дате",
+  "uz": "Masalan: sanani adashtirdik",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: ошибся в нуле",
+  "uz": "Masalan: nolni adashtirdim",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: ошибся в сумме",
+  "uz": "Masalan: summani adashtirdim",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: сверили с тетрадью учёта",
+  "uz": "Masalan: hisob daftari bilan solishtirildi",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: уехал к родственникам",
+  "uz": "Masalan: qarindoshlarnikiga ketdi",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: ученик передумал",
+  "uz": "Masalan: oʻquvchi fikrini oʻzgartirdi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: ученик ушёл",
+  "uz": "Masalan: oʻquvchi ketdi",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Не задана",
+  "uz": "Belgilanmagan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Не заполнено: {0}",
+  "uz": "Toʻldirilmagan: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не отменять",
+  "uz": "Bekor qilmaslik",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не получится сохранить: {0} {1} с ошибкой — они отмечены в таблице",
+  "uz": "Saqlab boʻlmaydi: {0} {1} xatoli — ular jadvalda belgilangan",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Не сходится: расхождение {0}",
+  "uz": "Mos kelmaydi: farq {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось вернуть запуск учёта",
+  "uz": "Hisobni ishga tushirishni qaytarib boʻlmadi",
+  "where": "вызов classifyOpeningsError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось вернуть цену группы",
+  "uz": "Guruh narxini qaytarib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось восстановить оплату",
+  "uz": "Toʻlovni tiklab boʻlmadi",
+  "where": "поле failure",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить выписку",
+  "uz": "Koʻchirmani yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить историю цены",
+  "uz": "Narx tarixini yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить квитанцию",
+  "uz": "Kvitansiyani yuklab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить остатки",
+  "uz": "Qoldiqlarni yuklab boʻlmadi",
+  "where": "вызов classifyOpeningsError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить остаток",
+  "uz": "Qoldiqni yuklab boʻlmadi",
+  "where": "вызов probeFailureOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить отметки оплат",
+  "uz": "Toʻlov belgilarini yuklab boʻlmadi",
+  "where": "атрибут text",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить список",
+  "uz": "Roʻyxatni yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить файл",
+  "uz": "Faylni yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить цену группы",
+  "uz": "Guruh narxini yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить цены групп",
+  "uz": "Guruh narxlarini yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось изменить паузу",
+  "uz": "Pauzani oʻzgartirib boʻlmadi",
+  "where": "вызов logicaError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось открыть файл",
+  "uz": "Faylni ochib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отменить",
+  "uz": "Bekor qilib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отменить оплату",
+  "uz": "Toʻlovni bekor qilib boʻlmadi",
+  "where": "поле failure",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отменить цену",
+  "uz": "Narxni bekor qilib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось оформить возврат",
+  "uz": "Pul qaytarishni rasmiylashtirib boʻlmadi",
+  "where": "вызов payError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось поставить паузу",
+  "uz": "Pauza qoʻyib boʻlmadi",
+  "where": "вызов logicaError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось посчитать зарплату преподавателя; простить можно",
+  "uz": "Oʻqituvchi oyligini hisoblab boʻlmadi; qarzni kechirish mumkin",
+  "where": "константа FORGIVENESS_PAY_FAILED_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось посчитать паузу",
+  "uz": "Pauzani hisoblab boʻlmadi",
+  "where": "вызов logicaError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось посчитать паузу.",
+  "uz": "Pauzani hisoblab boʻlmadi.",
+  "where": "константа CALC_FAILED_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось посчитать, что изменится",
+  "uz": "Nima oʻzgarishini hisoblab boʻlmadi",
+  "where": "вызов logicaError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось посчитать, что изменится.",
+  "uz": "Nima oʻzgarishini hisoblab boʻlmadi.",
+  "where": "константа ACT_FAILED_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось применить файл",
+  "uz": "Faylni qoʻllab boʻlmadi",
+  "where": "вызов classifyOpeningsError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить дату",
+  "uz": "Sanani tekshirib boʻlmadi",
+  "where": "вызов probeFailureOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить остатки",
+  "uz": "Qoldiqlarni tekshirib boʻlmadi",
+  "where": "вызов classifyOpeningsError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось проверить расчёты ученика",
+  "uz": "Oʻquvchining hisob-kitoblarini tekshirib boʻlmadi",
+  "where": "вызов probeFailureOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось простить долг",
+  "uz": "Qarzni kechirib boʻlmadi",
+  "where": "вызов payError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось прочитать файл",
+  "uz": "Faylni oʻqib boʻlmadi",
+  "where": "вызов classifyOpeningsError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось скачать Excel",
+  "uz": "Excel faylni yuklab olib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось скачать файл",
+  "uz": "Faylni yuklab olib boʻlmadi",
+  "where": "вызов classifyOpeningsError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить",
+  "uz": "Saqlab boʻlmadi",
+  "where": "вызов classifyOpeningsError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить оплату",
+  "uz": "Toʻlovni saqlab boʻlmadi",
+  "where": "вызов payError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить остаток",
+  "uz": "Qoldiqni saqlab boʻlmadi",
+  "where": "вызов logicaError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить ответ",
+  "uz": "Javobni saqlab boʻlmadi",
+  "where": "вызов classifyOpeningsError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить ответ — попробуйте ещё раз",
+  "uz": "Javobni saqlab boʻlmadi — qayta urinib koʻring",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить цену",
+  "uz": "Narxni saqlab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось удалить файл",
+  "uz": "Faylni oʻchirib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Несохранённые правки",
+  "uz": "Saqlanmagan oʻzgarishlar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет доступа к выписке. Доступ даёт владелец центра в настройках.",
+  "uz": "Koʻchirmani koʻrishga ruxsat yoʻq. Ruxsatni markaz egasi sozlamalarda beradi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет доступа к квитанциям",
+  "uz": "Kvitansiyalarni koʻrishga ruxsat yoʻq",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет расчёта — посчитайте ещё раз",
+  "uz": "Hisob-kitob yoʻq — qayta hisoblang",
+  "where": "константа NO_CALCULATION_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет строк, которые можно применить",
+  "uz": "Qoʻllash mumkin boʻlgan qatorlar yoʻq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ничего не изменится: в этих строках уже стоят такие же значения.",
+  "uz": "Hech narsa oʻzgarmaydi: bu qatorlarda qiymatlar allaqachon shunday.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ничего не найдено",
+  "uz": "Hech narsa topilmadi",
+  "where": "текст <p>, условие, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Новая пауза",
+  "uz": "Yangi pauza",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Операция",
+  "uz": "Amal",
+  "where": "поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплата",
+  "uz": "Toʻlov",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплата вернётся новой записью — на ту же сумму, с той же датой и способом; отменённая запись останется в истории.",
+  "uz": "Toʻlov yangi yozuv sifatida qaytadi — shu summa, shu sana va shu usul bilan; bekor qilingan yozuv tarixda qoladi.",
+  "where": "поле explain",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплата восстановлена",
+  "uz": "Toʻlov tiklandi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплата исправлена",
+  "uz": "Toʻlov tuzatildi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплата отменена",
+  "uz": "Toʻlov bekor qilindi",
+  "where": "вызов showToast, вызов afterChange",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплата с {0}",
+  "uz": "Toʻlov boshlanishi: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплата сохранена.",
+  "uz": "Toʻlov saqlandi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплаты",
+  "uz": "Toʻlovlar",
+  "where": "список, заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплаты {0}–{1}.xlsx",
+  "uz": "Toʻlovlar {0}–{1}.xlsx",
+  "where": "вызов exportPaymentsJournal",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплаты остаются в истории, в выписке появится запись о возврате. Возврат можно отменить.",
+  "uz": "Toʻlovlar tarixda qoladi, koʻchirmada qaytarish haqida yozuv paydo boʻladi. Qaytarishni bekor qilish mumkin.",
+  "where": "атрибут hint",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплаты ученика",
+  "uz": "Oʻquvchi toʻlovlari",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплаты учеников",
+  "uz": "Oʻquvchilar toʻlovlari",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплаты, решения и группы",
+  "uz": "Toʻlovlar, qarorlar va guruhlar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплачено",
+  "uz": "Toʻlangan",
+  "where": "поле header, поле cardLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплачено до",
+  "uz": "Qaysi kungacha toʻlangan",
+  "where": "атрибут label, текст <span>, подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплачено до {0}: на начало учёта долга нет",
+  "uz": "{0} gacha toʻlangan: hisob boshlangan kunda qarz yoʻq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплачено до — {0}",
+  "uz": "Qaysi kungacha toʻlangan — {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплачено до…",
+  "uz": "Qaysi kungacha toʻlangan…",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Осталось уроков",
+  "uz": "Qolgan darslar",
+  "where": "текст <span>, подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Осталось уроков — {0}",
+  "uz": "Qolgan darslar — {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Остаток",
+  "uz": "Qoldiq",
+  "where": "поле header, поле cardLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Остаток на начало сохранён",
+  "uz": "Boshlangʻich qoldiq saqlandi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Остаток на начало убран",
+  "uz": "Boshlangʻich qoldiq olib tashlandi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Остаток уберём",
+  "uz": "Qoldiq olib tashlanadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть в новой вкладке",
+  "uz": "Yangi oynada ochish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть карточку ученика",
+  "uz": "Oʻquvchi kartochkasini ochish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть файл {0}",
+  "uz": "Faylni ochish: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть →",
+  "uz": "Ochish →",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмена",
+  "uz": "Bekor qilish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить",
+  "uz": "Bekor qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить возврат",
+  "uz": "Qaytarishni bekor qilish",
+  "where": "поле label, поле action",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить возврат?",
+  "uz": "Pul qaytarish bekor qilinsinmi?",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить запланированную цену?",
+  "uz": "Rejalashtirilgan narx bekor qilinsinmi?",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить оплату",
+  "uz": "Toʻlovni bekor qilish",
+  "where": "поле action, константа VOID_PAYMENT_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить оплату?",
+  "uz": "Toʻlov bekor qilinsinmi?",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить последнюю оплату",
+  "uz": "Oxirgi toʻlovni bekor qilish",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить правки",
+  "uz": "Oʻzgarishlarni bekor qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить прощение",
+  "uz": "Kechirishni bekor qilish",
+  "where": "поле label, поле action",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить прощение?",
+  "uz": "Qarzni kechirish bekor qilinsinmi?",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить цену",
+  "uz": "Narxni bekor qilish",
+  "where": "вызов label",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменять нечего",
+  "uz": "Bekor qiladigan narsa yoʻq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменённые",
+  "uz": "Bekor qilinganlar",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменённые записи",
+  "uz": "Bekor qilingan yozuvlar",
+  "where": "атрибут aria-label, заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменённых записей нет",
+  "uz": "Bekor qilingan yozuvlar yoʻq",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Отметьте «{0}» у каждой строки",
+  "uz": "Har bir qatorda «{0}» belgisini qoʻying",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "Отметьте «{0}» у строки",
+  "uz": "Qatorda «{0}» belgisini qoʻying",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "Отметьте, что покрытие изменится",
+  "uz": "Toʻlangan davr oʻzgarishini tasdiqlang",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Пакет",
+  "uz": "Paket",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Пауза будет снята целиком, как будто её не было.",
+  "uz": "Pauza butunlay olib tashlanadi, goʻyo boʻlmagandek.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Пауза закончена: с сегодняшнего дня за уроки снова нужно платить",
+  "uz": "Pauza tugadi: bugundan boshlab darslar uchun yana toʻlash kerak",
+  "where": "вызов onChanged",
+  "status": "edited"
+ },
+ {
+  "ru": "Пауза запланирована",
+  "uz": "Pauza rejalashtirilgan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Пауза не начнётся: за её дни нужно будет платить.",
+  "uz": "Pauza boshlanmaydi: uning kunlari uchun toʻlash kerak boʻladi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Пауза поставлена: {0}",
+  "uz": "Pauza qoʻyildi: {0}",
+  "where": "вызов onChanged",
+  "status": "edited"
+ },
+ {
+  "ru": "Пауза снята",
+  "uz": "Pauza olib tashlandi",
+  "where": "вызов onChanged",
+  "status": "edited"
+ },
+ {
+  "ru": "Пауза ученика",
+  "uz": "Oʻquvchi pauzasi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Пауза — в «Обучении»",
+  "uz": "Pauza — «Oʻqish» boʻlimida",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Паузы ученика",
+  "uz": "Oʻquvchi pauzalari",
+  "where": "атрибут aria-label, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Перейти",
+  "uz": "Oʻtish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Перейти к группам",
+  "uz": "Guruhlarga oʻtish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Период",
+  "uz": "Davr",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "По",
+  "uz": "Tugashi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "По какой день",
+  "uz": "Qaysi kungacha",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "кнопка, выражение",
+  "status": "edited"
+ },
+ {
+  "ru": "Подпись",
+  "uz": "Imzo",
+  "where": "атрибут signature",
+  "status": "edited"
+ },
+ {
+  "ru": "Подробнее",
+  "uz": "Batafsil",
+  "where": "кнопка, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтвердите цену: «Да, цена верная»",
+  "uz": "Narxni tasdiqlang: «Ha, narx toʻgʻri»",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск по имени или ID ученика",
+  "uz": "Oʻquvchi ismi yoki ID boʻyicha qidirish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск по названию группы",
+  "uz": "Guruh nomi boʻyicha qidirish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск по оплатам",
+  "uz": "Toʻlovlar boʻyicha qidiruv",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск ученика",
+  "uz": "Oʻquvchini qidirish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать",
+  "uz": "Koʻrsatish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать, у кого индивидуальная цена",
+  "uz": "Individual narxi borlarni koʻrsatish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Понятно",
+  "uz": "Tushunarli",
+  "where": "атрибут cancelLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Последний день паузы — вчера, {0}.",
+  "uz": "Pauzaning oxirgi kuni — kecha, {0}.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Поставить на паузу",
+  "uz": "Pauzaga qoʻyish",
+  "where": "вызов label",
+  "status": "edited"
+ },
+ {
+  "ru": "Поступило",
+  "uz": "Tushum",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Поступления",
+  "uz": "Tushumlar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Посчитать ещё раз",
+  "uz": "Qayta hisoblash",
+  "where": "константа CALC_RETRY_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Правки скрытых строк не попадут в сохранение: покажите эти строки",
+  "uz": "Yashirin qatorlardagi oʻzgarishlar saqlanmaydi: bu qatorlarni koʻrsating",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Предыдущая страница",
+  "uz": "Oldingi sahifa",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Предыдущий месяц",
+  "uz": "Oldingi oy",
+  "where": "условие, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Предыдущий период",
+  "uz": "Oldingi davr",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Прикрепить чек",
+  "uz": "Chek biriktirish",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Прикреплённые чеки",
+  "uz": "Biriktirilgan cheklar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Применить",
+  "uz": "Qoʻllash",
+  "where": "кнопка, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Примечание {0}",
+  "uz": "Izoh {0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Принял",
+  "uz": "Qabul qildi",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина",
+  "uz": "Sabab",
+  "where": "выражение, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина {0}",
+  "uz": "Sabab {0}",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина и ваше имя останутся в выписке ученика. Прощение можно отменить.",
+  "uz": "Sabab va ismingiz oʻquvchining koʻchirmasida qoladi. Kechirishni bekor qilish mumkin.",
+  "where": "атрибут hint",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина исправления",
+  "uz": "Tuzatish sababi",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина: {0}",
+  "uz": "Sabab: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Пришло по дням",
+  "uz": "Kunlar boʻyicha tushum",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Пришло по месяцам",
+  "uz": "Oylar boʻyicha tushum",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверить",
+  "uz": "Tekshirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверьте перед сохранением",
+  "uz": "Saqlashdan oldin tekshiring",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Прогресс",
+  "uz": "Bajarildi",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Простить {0}",
+  "uz": "Kechirish: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Простить сумму",
+  "uz": "Qarzni kechirish",
+  "where": "константа WRITEOFF_ACTION_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Прошлые паузы",
+  "uz": "Oldingi pauzalar",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Прощение отменено",
+  "uz": "Qarzni kechirish bekor qilindi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Прощённая сумма снова станет неоплаченной. Запись останется в выписке серым с этой причиной.",
+  "uz": "Kechirilgan summa yana toʻlanmagan boʻladi. Yozuv koʻchirmada shu sabab bilan kulrang boʻlib qoladi.",
+  "where": "поле explain",
+  "status": "edited"
+ },
+ {
+  "ru": "Расчёты при уходе",
+  "uz": "Ketishdagi hisob-kitoblar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение принял(а): {0}",
+  "uz": "Qarorni qabul qildi: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Решений: {0}",
+  "uz": "Qarorlar: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Решения",
+  "uz": "Qarorlar",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "С",
+  "uz": "Boshlanishi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "С выбранного дня ученик снова платит по цене группы ({0}).",
+  "uz": "Tanlangan kundan boshlab oʻquvchi yana guruh narxi boʻyicha toʻlaydi ({0}).",
+  "where": "выражение в разметке",
+  "status": "draft"
+ },
+ {
+  "ru": "С выбранного дня ученик снова платит по цене группы.",
+  "uz": "Tanlangan kundan boshlab oʻquvchi yana guruh narxi boʻyicha toʻlaydi.",
+  "where": "выражение в разметке",
+  "status": "draft"
+ },
+ {
+  "ru": "С какого дня",
+  "uz": "Qaysi kundan",
+  "where": "атрибут aria-label, подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Сбросить",
+  "uz": "Tozalash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Сбросить всё",
+  "uz": "Hammasini tozalash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Сбросить поиск и фильтры",
+  "uz": "Qidiruv va filtrlarni tozalash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Свернуть",
+  "uz": "Yigʻish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас",
+  "uz": "Hozir",
+  "where": "текст <span>, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас на паузе",
+  "uz": "Hozir pauzada",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас ни у кого оплата не заканчивается",
+  "uz": "Hozir hech kimning toʻlangan davri tugamayapti",
+  "where": "поле expiring",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас никто не на паузе",
+  "uz": "Hozir hech kim pauzada emas",
+  "where": "поле paused",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас: ",
+  "uz": "Hozir: ",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сколько простить",
+  "uz": "Qancha kechiriladi",
+  "where": "текст <legend>, атрибут ariaLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Сколько стоит обучение в каждой группе, что запланировано и у кого цена индивидуальная",
+  "uz": "Har bir guruhdagi oʻqish narxi, rejalashtirilgan oʻzgarishlar va narxi individual boʻlgan oʻquvchilar",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующая страница",
+  "uz": "Keyingi sahifa",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующие периоды",
+  "uz": "Keyingi davrlar",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующие периоды (ещё не начались)",
+  "uz": "Keyingi davrlar (hali boshlanmagan)",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующий месяц",
+  "uz": "Keyingi oy",
+  "where": "условие, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующий период",
+  "uz": "Keyingi davr",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сначала введите сумму долга",
+  "uz": "Avval qarz summasini kiriting",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Снять выбор",
+  "uz": "Tanlovni bekor qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Снять паузу",
+  "uz": "Pauzani olib tashlash",
+  "where": "константа PAUSE_VOID_PLANNED_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Снять паузу целиком",
+  "uz": "Pauzani butunlay olib tashlash",
+  "where": "константа PAUSE_VOID_LABEL",
+  "status": "edited"
+ },
+ {
+  "ru": "Собрано",
+  "uz": "Yigʻilgan",
+  "where": "поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Собрано за месяц",
+  "uz": "Oy uchun yigʻilgan",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Собрано: {0}",
+  "uz": "Yigʻilgan: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранено, но карточку не удалось обновить — обновите страницу",
+  "uz": "Saqlandi, lekin kartochkani yangilab boʻlmadi — sahifani yangilang",
+  "where": "вызов onNotify",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить",
+  "uz": "Saqlash",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить {0}",
+  "uz": "Saqlash {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить цену",
+  "uz": "Narxni saqlash",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "Сохранить цену {0}",
+  "uz": "Narxni saqlash: {0}",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "Сохранённый остаток будет убран",
+  "uz": "Saqlangan qoldiq olib tashlanadi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Список заполнен. Если всё внесено, можно завершить запуск учёта.",
+  "uz": "Roʻyxat toʻldirilgan. Hammasi kiritilgan boʻlsa, hisobni ishga tushirishni yakunlash mumkin.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Способ",
+  "uz": "Usul",
+  "where": "поле header, поле cardLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Способ возврата",
+  "uz": "Qaytarish usuli",
+  "where": "текст <span>, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Способ оплаты",
+  "uz": "Toʻlov usuli",
+  "where": "текст <span>, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Статус",
+  "uz": "Holat",
+  "where": "поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Стоимость",
+  "uz": "Oʻqish haqi",
+  "where": "поле cardLabel, поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Стоимость {0}",
+  "uz": "Oʻqish haqi {0}",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": "Стоимость появится, когда начнётся первый период, оплаты — после первой оплаты.",
+  "uz": "Oʻqish haqi birinchi davr boshlanganda, toʻlovlar esa birinchi toʻlovdan keyin paydo boʻladi.",
+  "where": "атрибут hint",
+  "status": "edited"
+ },
+ {
+  "ru": "Стоимость появится, когда у групп будет задана цена.",
+  "uz": "Guruhlarga narx belgilangach, oʻqish haqi shu yerda koʻrinadi.",
+  "where": "атрибут hint",
+  "status": "edited"
+ },
+ {
+  "ru": "Страницы журнала",
+  "uz": "Jurnal sahifalari",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Страницы решений",
+  "uz": "Qarorlar sahifalari",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Сумма",
+  "uz": "Summa",
+  "where": "поле header, поле cardLabel, подпись, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Сумма возврата",
+  "uz": "Qaytariladigan summa",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Сумма изменена на {0}",
+  "uz": "Summa oʻzgartirildi — endi {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сумма прощения",
+  "uz": "Kechiriladigan summa",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Сумма уменьшена до {0}",
+  "uz": "Summa kamaytirildi — endi {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Считаем…",
+  "uz": "Hisoblanmoqda…",
+  "where": "константа CALCULATING_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "У {0} {1} остаток не заполнен. Если у них до начала учёта не было ни долга, ни оплаты вперёд, можно закончить: напоминание в «Должниках» исчезнет, а долги будут считаться с даты начала учёта.",
+  "uz": "Qoldiq toʻldirilmagan: {0} {1}. Hisob boshlangunga qadar ularda qarz ham, oldindan toʻlov ham boʻlmagan boʻlsa, yakunlash mumkin: «Qarzdorlar»dagi eslatma yoʻqoladi, qarzlar esa hisob boshlangan sanadan hisoblanadi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Убрать остаток",
+  "uz": "Qoldiqni olib tashlash",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить",
+  "uz": "Oʻchirish",
+  "where": "атрибут title, атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить файл {0}",
+  "uz": "Faylni oʻchirish: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить файл?",
+  "uz": "Fayl oʻchirilsinmi?",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите причину (не короче {0} символов)",
+  "uz": "Sababni kiriting (kamida {0} belgi)",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик",
+  "uz": "Oʻquvchi",
+  "where": "поле header, условие, выражение в разметке, текст <span>, атрибут label, ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик · группа",
+  "uz": "Oʻquvchi · guruh",
+  "where": "поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик больше не в этой группе",
+  "uz": "Oʻquvchi endi bu guruhda emas",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик продолжит платить так же, как сейчас. Отмена останется в истории.",
+  "uz": "Oʻquvchi hozirgidek toʻlashda davom etadi. Bekor qilish tarixda qoladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик снова платит по цене группы",
+  "uz": "Oʻquvchi yana guruh narxi boʻyicha toʻlaydi",
+  "where": "вызов saved",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик, ID или № квитанции",
+  "uz": "Oʻquvchi, ID yoki kvitansiya №",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Учеников без долга пока нет",
+  "uz": "Qarzi yoʻq oʻquvchilar hozircha yoʻq",
+  "where": "поле active",
+  "status": "edited"
+ },
+ {
+  "ru": "Учеников в группах пока нет",
+  "uz": "Guruhlarda hozircha oʻquvchilar yoʻq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ушедшие",
+  "uz": "Ketganlar",
+  "where": "вызов bucketTabLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Файл будет удалён без возможности восстановления.",
+  "uz": "Fayl butunlay oʻchiriladi, uni tiklab boʻlmaydi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Файл не подходит",
+  "uz": "Fayl mos kelmaydi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Файл с остатками",
+  "uz": "Qoldiqlar fayli",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Файл с остатками (.xlsx)",
+  "uz": "Qoldiqlar fayli (.xlsx)",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Файл удалён",
+  "uz": "Fayl oʻchirildi",
+  "where": "вызов onNotify",
+  "status": "edited"
+ },
+ {
+  "ru": "Фамилия, имя или ID",
+  "uz": "Familiya, ism yoki ID",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена в месяц",
+  "uz": "Bir oylik narx",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена группы",
+  "uz": "Guruh narxi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена группы задана",
+  "uz": "Guruh narxi belgilandi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена группы изменена",
+  "uz": "Guruh narxi oʻzgartirildi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Цена пакета",
+  "uz": "Paket narxi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Цену нельзя отменить",
+  "uz": "Narxni bekor qilib boʻlmaydi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Цены",
+  "uz": "Narxlar",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Цены групп",
+  "uz": "Guruh narxlari",
+  "where": "заголовок, атрибут aria-label, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Часть долга",
+  "uz": "Qarzning bir qismi",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Чек прикреплён",
+  "uz": "Chek biriktirildi",
+  "where": "вызов onNotify",
+  "status": "edited"
+ },
+ {
+  "ru": "Чем платили",
+  "uz": "Qanday toʻlandi",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Чем платили{0}",
+  "uz": "Qanday toʻlandi{0}",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Что",
+  "uz": "Nima",
+  "where": "поле header",
+  "status": "edited"
+ },
+ {
+  "ru": "Что значит «{0}»",
+  "uz": "«{0}» nimani anglatadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Что значит «Стоимость»",
+  "uz": "«Oʻqish haqi» nimani anglatadi",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Что изменится",
+  "uz": "Nima oʻzgaradi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Что показано в журнале",
+  "uz": "Jurnalda nima koʻrsatilgan",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Что сделать",
+  "uz": "Nima qilish kerak",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Что сделать с долгом",
+  "uz": "Qarz bilan nima qilish kerak",
+  "where": "атрибут ariaLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Чтобы внести оплату, измените данные выше",
+  "uz": "Toʻlov kiritish uchun yuqoridagi maʼlumotlarni oʻzgartiring",
+  "where": "константа REFUSED_WAY_OUT_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "Эти строки не будут применены — исправьте их в файле и загрузите снова",
+  "uz": "Bu qatorlar qoʻllanmaydi — ularni faylda tuzatib, qayta yuklang",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Это исключение только для этого ученика. {0}",
+  "uz": "Bu faqat shu oʻquvchi uchun istisno. {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Это прощение уже внесено",
+  "uz": "Bu qarzni kechirish allaqachon kiritilgan",
+  "where": "вызов onNotify, вызов showToast, вызов afterChange",
+  "status": "edited"
+ },
+ {
+  "ru": "Этот возврат уже внесён",
+  "uz": "Bu pul qaytarish allaqachon kiritilgan",
+  "where": "вызов onNotify, вызов showToast, вызов afterChange",
+  "status": "edited"
+ },
+ {
+  "ru": "все",
+  "uz": "hammasi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "всё заполнено",
+  "uz": "hammasi toʻldirilgan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "до {0}",
+  "uz": "{0} gacha",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "до ~{0}",
+  "uz": "~{0} gacha",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "задать цену группы",
+  "uz": "guruh narxini belgilash",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "закончился",
+  "uz": "tugagan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "и ещё {0}",
+  "uz": "va yana {0} ta",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "к оплате {0}",
+  "uz": "toʻlanishi kerak: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "на",
+  "uz": "sana",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "не указана",
+  "uz": "koʻrsatilmagan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "нет",
+  "uz": "yoʻq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "нет стоимости",
+  "uz": "oʻqish haqi yoʻq",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "оплачено",
+  "uz": "toʻlangan",
+  "where": "константа PAID_TEXT",
+  "status": "edited"
+ },
+ {
+  "ru": "осталось {0}",
+  "uz": "{0} ta qoldi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "остаток убрать",
+  "uz": "qoldiq olib tashlanadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "от {0}",
+  "uz": "Sana: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "по этому периоду осталось {0}",
+  "uz": "shu davr uchun hali toʻlanmagan: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "причина не указана",
+  "uz": "sabab koʻrsatilmagan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "строка|строки|строк",
+  "uz": "ta qator",
+  "where": "число и слово",
+  "status": "edited"
+ },
+ {
+  "ru": "строку|строки|строк",
+  "uz": "ta qator",
+  "where": "число и слово",
+  "status": "edited"
+ },
+ {
+  "ru": "сум",
+  "uz": "soʻm",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "сумма",
+  "uz": "summa",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "уроков",
+  "uz": "dars",
+  "where": "атрибут placeholder",
+  "status": "edited",
+  "ctx": "src/components/payments/openings-rows.tsx"
+ },
+ {
+  "ru": "— пока не сохранено",
+  "uz": "— hali saqlanmagan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "… и ещё {0}",
+  "uz": "… va yana {0} ta",
+  "where": "текст <li>",
+  "status": "edited"
+ },
+ {
+  "ru": "→ дата появится после проверки",
+  "uz": "→ sana tekshiruvdan keyin chiqadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ }
+]

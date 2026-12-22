@@ -45,6 +45,15 @@ export const SOURCE_REQUIRED_HINT = "переведите его отдельн�
 /** Money-2 fix 5: under a chosen student of several groups in the mode «перевести» - before the button, not only in the outcome. */
 export const MANY_GROUPS_TRANSFER_HINT = "учится в нескольких группах — переведите его отдельно";
 
+/**
+ * The tag of a student of the drawer «Добавить ученика» by his group: «в «9-А»» (the name of the group is known), «в «другой группе»» (the name is not known: ONE whole phrase, not a name made of a word),
+ * «без группы» (he is in none).  `elsewhere`: the student's group is not the one of the drawer.
+ */
+export function studentGroupTag(elsewhere: boolean, groupName: string | null | undefined): string {
+  if (!elsewhere) return "без группы";
+  return groupName ? `в «${groupName}»` : "в «другой группе»";
+}
+
 /** «в 2 группах» for a student of two or more groups (the count is the server's `groups_count`); "" for one group or none. */
 export function inGroupsLabel(groupsCount: number | null | undefined): string {
   if (typeof groupsCount !== "number" || groupsCount < 2) return "";

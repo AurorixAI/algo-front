@@ -42,6 +42,12 @@ ENV NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY
 ARG CONTENT_API_URL="http://algo-content:8004"
 ENV CONTENT_API_URL=$CONTENT_API_URL
 
+# UZ P1: the language of THIS image, `ru` (default) or `uz`.  With `uz` the build translates the screens' texts from i18n/uz/*.json
+# (next.config.js adds the loader).  Two images of one source: `frontend` (ru) and `frontend-uz`.
+ARG ALGO_LANG="ru"
+ENV ALGO_LANG=$ALGO_LANG
+ENV NEXT_PUBLIC_ALGO_LANG=$ALGO_LANG
+
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 

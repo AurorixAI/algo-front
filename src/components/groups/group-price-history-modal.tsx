@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { formatUtcNaiveAsBusinessDateTime } from "@/lib/business-time";
-import { groupCancelledLine, historyViews, type GroupPrices, type HistoryItemView } from "@/lib/group-price";
+import { groupCancelledLine, historyViews, priceLabelOfAnswer, type GroupPrices, type HistoryItemView } from "@/lib/group-price";
 import { Modal } from "@/components/ui/modal";
 import { GroupPriceCancelDialog } from "./group-price-cancel-dialog";
 
@@ -18,7 +18,7 @@ const STATUS_TAG: Record<HistoryItemView["status"], { text: string; className: s
  * below.  `prices` is what `GET /org/groups/{id}/prices` sent; a cancellation answers with the same shape (`onChanged`).
  */
 export function GroupPriceHistoryModal({
-  open, groupId, groupName, prices, onClose, onChanged, onRefused, onNotify,
+  open, groupId, groupName, prices: answered, onClose, onChanged, onRefused, onNotify,
 }: {
   open: boolean;
   groupId: string;
@@ -32,6 +32,8 @@ export function GroupPriceHistoryModal({
   onNotify: (text: string) => void;
 }) {
   const [cancelTarget, setCancelTarget] = useState<HistoryItemView | null>(null);
+  // the unit of the sums (a month / a package) follows the `period_mode` of the answer, never the words of its label (UZ P1-Б А1)
+  const prices = answered ? { ...answered, price_label: priceLabelOfAnswer(answered) } : null;
   const history = prices ? historyViews(prices.history, prices.price_label, formatUtcNaiveAsBusinessDateTime) : [];
   const cancelled = prices?.cancelled ?? [];
 

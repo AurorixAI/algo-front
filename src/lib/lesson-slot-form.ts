@@ -4,7 +4,7 @@
  */
 import type { LessonEvent } from "./api";
 import { addIsoDays, businessDayOfWeek, businessWeekdayDate } from "./business-time";
-import { MONTHS_GENITIVE } from "./ru-calendar";
+import { dayMonthLabel } from "./ru-calendar";
 import { roomForSave } from "./schedule-slots";
 import { DAYS } from "./schedule-time";
 
@@ -72,8 +72,7 @@ export const FORMAT_OPTIONS = [
   { value: "online", label: "Онлайн (Zoom)" },
 ];
 
-/** ALGO schedules mathematics groups only: the stored subject is fixed, the form shows no choice of it. */
-export const LESSON_SUBJECT = "Математика";
+export { LESSON_SUBJECT } from "./server-texts";
 
 /** The group has no teacher: the weekly lesson is saved all the same, and appears in a teacher's schedule once somebody is assigned. */
 export const NO_TEACHER_SCHEDULE_HINT = "Назначьте преподавателя группе, чтобы уроки появились у него в расписании";
@@ -87,7 +86,10 @@ export const END_REQUIRED_TEXT = "Укажите время окончания";
 /** Kept for the callers that only need to know that a time is missing: the start is asked first. */
 export const TIME_REQUIRED_TEXT = START_REQUIRED_TEXT;
 /** A missing time is not a «wrong» time: the form says it at the field after the first try to save, and the button stays on. */
-export const isTimeRequiredText = (text: string | null | undefined): boolean => Boolean(text) && /Укажите время (начала|окончания)$/.test(text as string);
+export const isTimeRequiredText = (text: string | null | undefined): boolean => Boolean(text) && ((text as string).endsWith(START_REQUIRED_TEXT) || (text as string).endsWith(END_REQUIRED_TEXT));
+
+/** The same fact as a FIELD fact, for a caller that holds the times and not the words: a start or an end is empty (the screens decide by this). */
+export const timeIsMissing = (range: { startTime: string; endTime: string }): boolean => !range.startTime || !range.endTime;
 
 /** First calendar date on which a regular schedule change may take effect (tomorrow, or Monday after Sunday). */
 export function nextBusinessDate(): string {
@@ -184,7 +186,7 @@ export function dayTimeProblem(day: number, range: TimeRange, withDay: boolean):
 /** «2 ноября» for «2026-11-02». */
 export function dayMonthWords(iso: string): string {
   const [, month, day] = iso.split("-").map(Number);
-  return `${day} ${MONTHS_GENITIVE[(month || 1) - 1]}`;
+  return dayMonthLabel(day, month || 1);
 }
 
 /** The quiet note under the form: today's lesson of that weekday has gone, the weekday starts a week later. */
@@ -333,6 +335,9 @@ export function revisionPatch(snapshot: WeeklyLesson, form: RevisionForm): {
 }
 
 const ROOM_WORD = /^(?:кабинет|каб)(?:\.\s*|\s+)(\S.*)$/iu;
+// the room as a person typed it in Uzbek: «xona 5» / «5-xona» - the word is not added a second time («5-xona-xona») in either build
+const ROOM_WORD_UZ = /^xona\s+(\S.*)$/iu;
+const ROOM_SUFFIX_UZ = /^(\S.*?)\s*-\s*xona$/iu;
 
 /**
  * «каб. 12» for a room given as a number or a code, and for «Кабинет 5» / «кабинет 5» / «Каб. 5» / «каб 5» (one way of writing it on every screen);
@@ -342,6 +347,8 @@ export function roomWithPrefix(room: string): string {
   const text = room.trim();
   const word = ROOM_WORD.exec(text);
   if (word) return `каб. ${word[1]}`;
+  const uz = ROOM_WORD_UZ.exec(text) ?? ROOM_SUFFIX_UZ.exec(text);
+  if (uz) return `каб. ${uz[1]}`;
   return /^\p{L}/u.test(text) ? text : `каб. ${text}`;
 }
 

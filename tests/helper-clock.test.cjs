@@ -64,3 +64,14 @@ test("Б3: `page.clock.setFixedTime(X)` + reload on a page opened without `today
   assert.equal(seen.now.slice(0, 10), X);
   await page.close();
 });
+
+test("Б4: the timers of a page with a day of its own fire however far the world day is from the real one (22.12.2026: 24.8 days after 27.11 the timers of Playwright's clock overflowed)", async () => {
+  const { page } = await openPage(browser, "paydue.entry.tsx", () => null, { today: "2026-11-09" });
+  const seen = await page.evaluate(() => new Promise((resolve) => {
+    const giveUp = performance.now();
+    setTimeout(() => resolve({ day: new Date().toISOString().slice(0, 10), open: giveUp }), 50);
+  }));
+  assert.equal(seen.day, "2026-11-09");
+  assert.ok(seen.open < 60 * 60 * 1000, `the page thinks it has been open for ${Math.round(seen.open / 86400000)} days`);
+  await page.close();
+});

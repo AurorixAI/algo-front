@@ -1,5 +1,5 @@
 import { formatDayMonthRu } from "./business-time";
-import { formatMoney } from "./money-format";
+import { formatMoney, moneyUnitTail } from "./money-format";
 /**
  * Money-2 T3 / Э1: what a transfer, a leaving and an archiving MOVE, LEAVE BEHIND and END - read from the `effects` of the server (the dry run and the write say the same: И4).  Pure: the sections and the
  * sum of the dry run that rides back as `expected_carried` (T5), the leaving undone (`leave_undo`, T6) and the refusal «числа устарели».  Every sentence and every sum is the server's; the window adds titles only.
@@ -179,7 +179,7 @@ export function endsOnly(effects: TransferEffects): TransferEffects {
   return { ...effects, moves: [], stays: [] };
 }
 
-const digitsOnly = (value: number): string => formatMoney(value).replace(/\u00a0сум$/, "");
+const digitsOnly = (value: number): string => formatMoney(value).replace(moneyUnitTail("\\u00a0"), "");
 
 /**
  * TRANSFER-PRORATION Э3: what the window says over «Перевести» after the server refused the write (409 `BALANCE_CHANGED`) and the window read its numbers again: the sum that CARRIES OVER (`moves[code=money].amount`, the sum the server compares at 409)

@@ -1,0 +1,753 @@
+[
+ {
+  "ru": "{0} {1} уч.",
+  "uz": "{0} {1} ta oʻquvchi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Показаны последние загруженные цифры.",
+  "uz": "{0} Oxirgi yuklangan raqamlar koʻrsatilgan.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Показаны последние успешно загруженные данные.",
+  "uz": "{0} Oxirgi yuklangan maʼlumotlar koʻrsatilmoqda.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Пригласить сотрудника",
+  "uz": "{0} Xodimni taklif qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} возвращён в команду",
+  "uz": "{0} jamoaga qaytarildi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} до конца оплаты",
+  "uz": "{0} qolganda",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}. Число от 1 до 28, чтобы период не зависел от длины месяца.",
+  "uz": "{0}. Kun 1 dan 28 gacha tanlanadi — davr oyning uzunligiga bogʻliq boʻlmasligi uchun.",
+  "where": "текст <HelpToggle>",
+  "status": "draft"
+ },
+ {
+  "ru": "Администратор",
+  "uz": "Administrator",
+  "where": "поле label, текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Администратор работает с деньгами",
+  "uz": "Administrator toʻlovlar bilan ishlaydi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Администраторы",
+  "uz": "Administratorlar",
+  "where": "поле pluralLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Анализ данных организации...",
+  "uz": "Markaz maʼlumotlari tahlil qilinmoqda...",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Без имени",
+  "uz": "Ismi koʻrsatilmagan",
+  "where": "вызов staffDisplayName",
+  "status": "edited"
+ },
+ {
+  "ru": "Без почты",
+  "uz": "Elektron pochtasiz",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Безопасность",
+  "uz": "Xavfsizlik",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Бывшие",
+  "uz": "Sobiq",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Бывшие сотрудники",
+  "uz": "Sobiq xodimlar",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Бывших сотрудников нет",
+  "uz": "Sobiq xodimlar yoʻq",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Ваши личные данные. Имя и фамилия будут видны другим сотрудникам организации.",
+  "uz": "Shaxsiy maʼlumotlaringiz. Ism va familiyangiz markazning boshqa xodimlariga koʻrinadi.",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Владелец",
+  "uz": "Markaz egasi",
+  "where": "выражение в разметке, поле label, поле pluralLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Все отправленные приглашения уже были приняты или отменены.",
+  "uz": "Yuborilgan barcha takliflar allaqachon qabul qilingan yoki bekor qilingan.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Всего учеников",
+  "uz": "Jami oʻquvchilar",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы",
+  "uz": "Siz",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Город",
+  "uz": "Shahar",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Группы с высшим средним баллом",
+  "uz": "Oʻrtacha bali eng yuqori guruhlar",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Группы, требующие внимания",
+  "uz": "Eʼtibor talab qiladigan guruhlar",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Делитель",
+  "uz": "Boʻluvchi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "До какого срока можно подтвердить уважительный пропуск, прежде чем у ученика закончится оплата.",
+  "uz": "Oʻquvchining toʻlovi tugashidan oldin uzrli qoldirilgan darsni qachongacha tasdiqlash mumkin.",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Доступ к группам и диагностикам",
+  "uz": "Guruhlar va diagnostikalarga kirish",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Доступ ко всем данным школы",
+  "uz": "Markazning barcha maʼlumotlariga kirish",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Загружаем данные центра",
+  "uz": "Markaz maʼlumotlari yuklanmoqda",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка сотрудников...",
+  "uz": "Xodimlar yuklanmoqda...",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Зарплата",
+  "uz": "Oylik",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Зоны риска",
+  "uz": "Xavf zonalari",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменение пароля для доступа к вашей учетной записи. Используйте надежный пароль.",
+  "uz": "Hisobingizga kirish parolini oʻzgartirish. Ishonchli paroldan foydalaning.",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить роль",
+  "uz": "Rolni oʻzgartirish",
+  "where": "атрибут title, атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить ставку",
+  "uz": "Stavkani oʻzgartirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить ставку: {0}",
+  "uz": "Stavkani oʻzgartirish: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Имя",
+  "uz": "Ism",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "История делителя",
+  "uz": "Boʻluvchi tarixi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Каждое правило действует для учеников со своим способом оплаты: по месяцам или пакетом уроков.",
+  "uz": "Har bir qoida oʻz toʻlov usulidagi oʻquvchilarga tegishli: oyma-oy yoki darslar paketi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Как считается зарплата преподавателей. Настройка влияет на новые расчёты: сохранённые ведомости не меняются.",
+  "uz": "Oʻqituvchilar oyligi qanday hisoblanadi. Sozlama yangi hisob-kitoblarga taʼsir qiladi: saqlangan qaydnomalar oʻzgarmaydi.",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Как считать оплату{0}",
+  "uz": "Toʻlov qanday hisoblanadi{0}",
+  "where": "текст <legend>",
+  "status": "edited"
+ },
+ {
+  "ru": "Лидеры успеваемости",
+  "uz": "Oʻzlashtirish yetakchilari",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Мало данных для сравнения",
+  "uz": "Solishtirish uchun maʼlumot kam",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Москва",
+  "uz": "Toshkent",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Название организации",
+  "uz": "Markaz nomi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Например, ivan@school.com",
+  "uz": "Masalan, ivan@school.com",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например, Школа Алгоритмики",
+  "uz": "Masalan, Yulduz oʻquv markazi",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: {0} × 50 % ÷ {1} × 11 уроков = {2}.",
+  "uz": "Masalan: {0} × 50 % ÷ {1} × 11 ta dars = {2}.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Настройки",
+  "uz": "Sozlamalar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось вернуть сотрудника",
+  "uz": "Xodimni qaytarib boʻlmadi",
+  "where": "вызов errorMessageOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить данные по группам",
+  "uz": "Guruhlar boʻyicha maʼlumotlarni yuklab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить настройки зарплаты.{0}",
+  "uz": "Oylik sozlamalarini yuklab boʻlmadi.{0}",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить сводку центра",
+  "uz": "Markaz maʼlumotlarini yuklab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить сотрудников",
+  "uz": "Xodimlarni yuklab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось изменить роль",
+  "uz": "Rolni oʻzgartirib boʻlmadi",
+  "where": "вызов errorMessageOf",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось обновить сводку центра",
+  "uz": "Markaz maʼlumotlarini yangilab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось определить сотрудника. Обновите страницу.",
+  "uz": "Xodimni aniqlab boʻlmadi. Sahifani yangilang.",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отменить приглашение. Повторите попытку.",
+  "uz": "Taklifni bekor qilib boʻlmadi. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить. Повторите попытку.",
+  "uz": "Saqlab boʻlmadi. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет активных приглашений",
+  "uz": "Faol takliflar yoʻq",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет групп выше среднего уровня",
+  "uz": "Oʻrtacha darajadan yuqori guruhlar yoʻq",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет данных для анализа",
+  "uz": "Tahlil uchun maʼlumot yoʻq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет отстающих групп. Отлично!",
+  "uz": "Ortda qolgan guruhlar yoʻq. Ajoyib!",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Новые пароли не совпадают",
+  "uz": "Yangi parollar mos kelmadi",
+  "where": "поле text",
+  "status": "edited"
+ },
+ {
+  "ru": "Новый пароль",
+  "uz": "Yangi parol",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Новый сотрудник",
+  "uz": "Yangi xodim",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Обновить пароль",
+  "uz": "Parolni yangilash",
+  "where": "атрибут saveText",
+  "status": "edited"
+ },
+ {
+  "ru": "Общие данные вашей организации. Они будут отображаться в приглашениях, отчетах и квитанциях.",
+  "uz": "Markazingizning umumiy maʼlumotlari. Ular takliflar, hisobotlar va kvitansiyalarda koʻrsatiladi.",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Ожидание",
+  "uz": "Kutilmoqda",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплата по месяцам: за",
+  "uz": "Oyma-oy toʻlov: tugashiga",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Оплаты",
+  "uz": "Toʻlovlar",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Организация",
+  "uz": "Markaz",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить приглашение",
+  "uz": "Taklifni bekor qilish",
+  "where": "атрибут title, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Отправить приглашение",
+  "uz": "Taklifni yuborish",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка смены пароля",
+  "uz": "Parolni oʻzgartirishda xatolik",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка сохранения",
+  "uz": "Saqlashda xatolik",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Пакет уроков: когда осталось",
+  "uz": "Darslar paketi: qolgan darslar soni",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Пароль успешно изменён",
+  "uz": "Parol muvaffaqiyatli oʻzgartirildi",
+  "where": "поле text",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторите пароль",
+  "uz": "Parolni takrorlang",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Пока только вы",
+  "uz": "Hozircha faqat siz",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Показаны последние загруженные данные.",
+  "uz": "Oxirgi yuklangan maʼlumotlar koʻrsatilgan.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Посещаемость",
+  "uz": "Davomat",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Почта сотрудника",
+  "uz": "Xodimning elektron pochtasi",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Предупреждать за сколько дней до конца оплаты",
+  "uz": "Toʻlov tugashiga necha kun qolganda ogohlantirish",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Предупреждать, когда останется уроков",
+  "uz": "Ogohlantirish: qolgan darslar soni",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватели",
+  "uz": "Oʻqituvchilar",
+  "where": "поле pluralLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель",
+  "uz": "Oʻqituvchi",
+  "where": "поле label, текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Пригласите преподавателей и администраторов, чтобы начать совместную работу.",
+  "uz": "Birgalikda ishlashni boshlash uchun oʻqituvchilar va administratorlarni taklif qiling.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Приглашение придёт на эту почту. Принять его сможет только тот, кто получил письмо.",
+  "uz": "Taklif shu elektron pochtaga keladi. Uni faqat xatni olgan kishi qabul qila oladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Приглашение придёт сотруднику на почту",
+  "uz": "Taklif xodimning elektron pochtasiga keladi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Приглашения и ссылки для учеников открываются на этом языке. Каждый может сменить язык себе.",
+  "uz": "Taklifnomalar va oʻquvchilar uchun havolalar shu tilda ochiladi. Har kim oʻzi uchun tilni almashtirishi mumkin.",
+  "where": "текст <p>",
+  "status": "draft"
+ },
+ {
+  "ru": "Приглашения{0}",
+  "uz": "Takliflar{0}",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Принимает оплаты, исправляет и отменяет их, прощает суммы, возвращает деньги, меняет цены групп и остатки на начало. Зарплата остаётся скрытой.",
+  "uz": "Toʻlovlarni qabul qiladi, tuzatadi va bekor qiladi, qarzlarni kechiradi, pulni qaytaradi, guruh narxlarini va boshlangʻich qoldiqlarni oʻzgartiradi. Oylik yashirin qoladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Пройдено диагностик",
+  "uz": "Diagnostikalar",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Профиль",
+  "uz": "Profil",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Разделы настроек",
+  "uz": "Sozlamalar boʻlimlari",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Роль изменена: {0}",
+  "uz": "Rol oʻzgartirildi: {0}",
+  "where": "вызов onChanged",
+  "status": "edited"
+ },
+ {
+  "ru": "Роль сотрудника",
+  "uz": "Xodim roli",
+  "where": "текст <span>, атрибут ariaLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Русский",
+  "keep": true,
+  "where": "поле label",
+  "status": "approved",
+  "ctx": "src/app/owner/settings/page.tsx"
+ },
+ {
+  "ru": "Система активна",
+  "uz": "Tizim faol",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сменить роль",
+  "uz": "Rolni oʻzgartirish",
+  "where": "поле label, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Сменить роль: {0}",
+  "uz": "Rolni oʻzgartirish: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сотрудник уже в команде",
+  "uz": "Xodim allaqachon jamoada",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сотрудники",
+  "uz": "Xodimlar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Сотрудники{0}{1}",
+  "uz": "Xodimlar{0}{1}",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Сотрудников",
+  "uz": "Xodimlar",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить и подтвердить долг",
+  "uz": "Saqlash va qarzni tasdiqlash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Список сотрудников может быть неактуален",
+  "uz": "Xodimlar roʻyxati eskirgan boʻlishi mumkin",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Средний уровень (θ)",
+  "uz": "Oʻrtacha daraja (θ)",
+  "where": "поле label, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Средний уровень и списки групп не показаны.",
+  "uz": "Oʻrtacha daraja va guruhlar roʻyxati koʻrsatilmagan.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ставка сохранена",
+  "uz": "Stavka saqlandi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Сумма строки округляется до целого сума (половина — вверх), итог — сумма строк.",
+  "uz": "Qator summasi butun soʻmgacha yaxlitlanadi (yarmi — yuqoriga), yakuniy summa — qatorlar yigʻindisi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Текущий пароль",
+  "uz": "Joriy parol",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Телефон",
+  "uz": "Telefon",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить сотрудника",
+  "uz": "Xodimni oʻchirish",
+  "where": "поле label, атрибут title, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалённые сотрудники появятся здесь — отсюда их можно вернуть в команду.",
+  "uz": "Oʻchirilgan xodimlar shu yerda paydo boʻladi — bu yerdan ularni jamoaga qaytarish mumkin.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Управление доступом и сотрудниками организации",
+  "uz": "Markaz xodimlari va kirish huquqlarini boshqarish",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Управляйте данными организации и вашим личным профилем",
+  "uz": "Markaz maʼlumotlari va shaxsiy profilingizni boshqaring",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Уроков в одной оплате",
+  "uz": "Bir toʻlovdagi darslar soni",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Фамилия",
+  "uz": "Familiya",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Язык для новых сотрудников и учеников",
+  "uz": "Yangi xodimlar va oʻquvchilar uchun til",
+  "where": "текст <p>",
+  "status": "draft"
+ },
+ {
+  "ru": "Язык интерфейса",
+  "uz": "Interfeys tili",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "от {0} до {1}, по умолчанию {2}",
+  "uz": "Oraliq: {0}–{1}, standart: {2}",
+  "where": "текст <span>",
+  "status": "edited"
+ }
+]

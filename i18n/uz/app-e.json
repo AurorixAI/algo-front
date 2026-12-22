@@ -1,0 +1,467 @@
+[
+ {
+  "ru": "ID ученика",
+  "uz": "Oʻquvchi ID",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Ваши ответы сохранены на этой странице.",
+  "uz": "{0} Javoblaringiz shu sahifada saqlangan.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} каждый ответ моментально сохраняется в системе.",
+  "uz": "{0} har bir javob tizimda bir zumda saqlanadi.",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} минут",
+  "uz": "{0} daqiqa",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} отсчёт времени не останавливается при закрытии или перезагрузке вкладки.",
+  "uz": "{0} vaqt hisobi sahifa yopilsa yoki qayta yuklansa ham toʻxtamaydi.",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} экзамен сдаётся один раз, повторное прохождение недоступно.",
+  "uz": "{0} imtihon bir marta topshiriladi, qayta topshirish mumkin emas.",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} • Вопрос {1}/{2}",
+  "uz": "{0} • Savol {1}/{2}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}, ваши ответы успешно отправлены преподавателю.",
+  "uz": "{0}, javoblaringiz oʻqituvchiga muvaffaqiyatli yuborildi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Вернуться на главную",
+  "uz": "{0}Bosh sahifaga qaytish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Готов",
+  "uz": "{0}Tayyor",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}На главную",
+  "uz": "{0}Bosh sahifaga",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Оставшееся время группы",
+  "uz": "{0}Guruh uchun qolgan vaqt",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Автосохранение:",
+  "uz": "Avtosaqlash:",
+  "where": "текст <strong>",
+  "status": "edited"
+ },
+ {
+  "ru": "Введённые имя (ФИО) или Student ID не соответствуют ученику в группе «{0}». Пожалуйста, перепроверьте данные или обратитесь к преподавателю.",
+  "uz": "Kiritilgan ism (F.I.Sh.) yoki oʻquvchi ID «{0}» guruhidagi oʻquvchiga mos kelmaydi. Maʼlumotlarni qayta tekshiring yoki oʻqituvchiga murojaat qiling.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Вернуться к вопросам",
+  "uz": "Savollarga qaytish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Время идёт непрерывно для всех учеников одновременно. Таймер не останавливается при закрытии браузера.",
+  "uz": "Vaqt barcha oʻquvchilar uchun bir vaqtda va toʻxtovsiz oʻtadi. Brauzer yopilsa ham taymer toʻxtamaydi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Время экзамена истекло. Ответы отправлены.",
+  "uz": "Imtihon vaqti tugadi. Javoblar yuborildi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы в комнате ожидания",
+  "uz": "Siz kutish zalidasiz",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы не ответили на {0} из {1} вопросов",
+  "uz": "Javobsiz savollar: {0} / {1}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы подключаетесь к уже идущему тестированию. Поспешите приступить к выполнению заданий.",
+  "uz": "Siz allaqachon boshlangan testga ulanyapsiz. Masalalarni yechishga tezroq kirishing.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы уверены, что хотите закрыть страницу? Таймер экзамена продолжит идти!",
+  "uz": "Haqiqatan ham sahifani yopmoqchimisiz? Imtihon taymeri davom etadi!",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы уже завершили данный экзамен. Согласно регламенту, повторное прохождение заблокировано.",
+  "uz": "Siz bu imtihonni allaqachon yakunlagansiz. Qoidalarga koʻra, qayta topshirish bloklangan.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы уже завершили этот экзамен. Повторная сдача заблокирована.",
+  "uz": "Siz bu imtihonni allaqachon yakunlagansiz. Qayta topshirish bloklangan.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы уже завершили этот экзамен. Повторная сдача недоступна.",
+  "uz": "Siz bu imtihonni allaqachon yakunlagansiz. Qayta topshirish mumkin emas.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Далее",
+  "uz": "Keyingi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Длительность",
+  "uz": "Davomiyligi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Доступ ограничен группой",
+  "uz": "Faqat guruh oʻquvchilari uchun",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Завершить",
+  "uz": "Yakunlash",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка экзамена...",
+  "uz": "Imtihon yuklanmoqda...",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Иван Иванов",
+  "uz": "Ali Valiyev",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Имя и фамилия",
+  "uz": "Ism va familiya",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Ключ доступа к попытке не найден. Обновите страницу и войдите снова.",
+  "uz": "Kirish kaliti topilmadi. Sahifani yangilang va qaytadan kiring.",
+  "where": "ошибка",
+  "status": "edited"
+ },
+ {
+  "ru": "Назад",
+  "uz": "Orqaga",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Начать экзамен",
+  "uz": "Imtihonni boshlash",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось начать экзамен",
+  "uz": "Imtihonni boshlab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Непрерывный таймер:",
+  "uz": "Uzluksiz taymer:",
+  "where": "текст <strong>",
+  "status": "edited"
+ },
+ {
+  "ru": "Одна попытка:",
+  "uz": "Bitta urinish:",
+  "where": "текст <strong>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ожидание синхронного старта...",
+  "uz": "Hamma uchun boshlanishi kutilmoqda...",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Остались неотвеченные вопросы",
+  "uz": "Javobsiz savollar qoldi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмена",
+  "uz": "Bekor qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отправить как есть",
+  "uz": "Shundayligicha yuborish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Отправка ответов...",
+  "uz": "Javoblar yuborilmoqda...",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Отправляем ответы…",
+  "uz": "Javoblar yuborilmoqda…",
+  "where": "атрибут text",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка",
+  "uz": "Xatolik",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка отправки ответов. Попробуйте ещё раз.",
+  "uz": "Javoblarni yuborishda xatolik. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Подождите {0}",
+  "uz": "Kuting: {0}",
+  "where": "условие, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Пожалуйста, не закрывайте страницу",
+  "uz": "Iltimos, sahifani yopmang",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Правила прохождения",
+  "uz": "Topshirish qoidalari",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель",
+  "uz": "Oʻqituvchi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель запустил тестирование группы",
+  "uz": "Oʻqituvchi guruh testini boshladi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель запустит экзамен для всех участников одновременно.",
+  "uz": "Oʻqituvchi imtihonni barcha ishtirokchilar uchun bir vaqtda boshlaydi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель удалил вас из сессии.",
+  "uz": "Oʻqituvchi sizni seansdan chiqarib yubordi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Присоединиться к лобби",
+  "uz": "Kutish zaliga kirish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Приступить",
+  "uz": "Boshlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверка...",
+  "uz": "Tekshirilmoqda...",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Результаты будут доступны у вашего преподавателя.",
+  "uz": "Natijalar oʻqituvchingizda boʻladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сервер не выдал ключ доступа к попытке. Начните экзамен заново.",
+  "uz": "Server kirish kalitini bermadi. Imtihonni qaytadan boshlang.",
+  "where": "ошибка",
+  "status": "edited"
+ },
+ {
+  "ru": "Слишком много попыток",
+  "uz": "Urinishlar juda koʻp",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Спасибо за прохождение!",
+  "uz": "Ishtirokingiz uchun rahmat!",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Участник",
+  "uz": "Ishtirokchi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен",
+  "uz": "Imtihon",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен для группы",
+  "uz": "Guruh uchun imtihon",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен завершён",
+  "uz": "Imtihon yakunlandi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен завершён преподавателем до начала вашей попытки.",
+  "uz": "Siz boshlashingizdan oldin oʻqituvchi imtihonni yakunladi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен не найден. Проверьте код доступа.",
+  "uz": "Imtihon topilmadi. Kirish kodini tekshiring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен уже начался!",
+  "uz": "Imtihon allaqachon boshlangan!",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен уже сдан",
+  "uz": "Imtihon allaqachon topshirilgan",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Этот экзамен уже закрыт или недоступен",
+  "uz": "Bu imtihon yopilgan yoki unga kirib boʻlmaydi",
+  "where": "вызов setError",
+  "status": "edited"
+ },
+ {
+  "ru": "вопросов",
+  "uz": "savol",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "данной группе",
+  "uz": "bu guruh",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "завершён",
+  "keep": true,
+  "where": "список",
+  "status": "approved",
+  "ctx": "src/app/e/[code]/page.tsx"
+ },
+ {
+  "ru": "закрыт",
+  "keep": true,
+  "where": "список",
+  "status": "approved",
+  "ctx": "src/app/e/[code]/page.tsx"
+ },
+ {
+  "ru": "истекло",
+  "keep": true,
+  "where": "список",
+  "status": "approved",
+  "ctx": "src/app/e/[code]/page.tsx"
+ },
+ {
+  "ru": "мин",
+  "uz": "daq",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "минут",
+  "uz": "daqiqa",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "сек",
+  "uz": "sek",
+  "where": "текст <span>",
+  "status": "edited"
+ }
+]

@@ -462,8 +462,8 @@ function StudentProfileViewContent({ studentId: propStudentId, backHref }: Stude
                 {/* IA audit F35: the money of the student in one chip, a link to «Оплаты» */}
                 {moneyChip && paymentsVisible && (
                   <>
-                    <Link href={`${pathname}?tab=payments`} data-testid="student-money-chip" className="hover:underline">
-                      <StatusChip tone={moneyChip.tone}>{moneyChip.label}</StatusChip>
+                    <Link href={`${pathname}?tab=payments`} data-testid="student-money-chip" className="min-w-0 max-w-full hover:underline">
+                      <StatusChip tone={moneyChip.tone} wrap>{moneyChip.label}</StatusChip>
                     </Link>
                     {moneyChip.sub && <span className="text-xs text-slate-600" data-testid="student-money-sub">{moneyChip.sub}</span>}
                   </>

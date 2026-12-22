@@ -1,4 +1,5 @@
-// The case of a short name «Фамилия И.» for a sentence: one small module with no imports, so the money screens and the substitutions share it without a cycle.
+// The case of a short name «Фамилия И.» for a sentence: one small module (its only import is the language of the build), so the money screens and the substitutions share it without a cycle.
+import { LANG } from "./lang";
 
 /** The case of a short name «Фамилия И.» for a sentence («вместо Иванова А.», «за Ивановым А.»). */
 export type NameCase = "genitive" | "instrumental";
@@ -12,6 +13,7 @@ export const FEMININE = /(ова|ева|ёва|ина|ына)$/i;
  */
 export function declineShortName(name: string | null | undefined, grammarCase: NameCase): string | null {
   const text = (name ?? "").trim();
+  if (LANG === "uz") return text || null;   // Uzbek puts the ending on the word, not a case on a name: the name goes into the phrase as it is; null only when there is no name
   const match = /^(\S+)(\s.+)?$/.exec(text);
   if (!match) return null;
   const [, surname, rest = ""] = match;

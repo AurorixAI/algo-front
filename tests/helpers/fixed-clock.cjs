@@ -33,8 +33,31 @@ function shiftDate(moment) {
   });
 }
 
+/**
+ * Runs `fn` with the REAL Date of the machine.  Playwright notes the moment of every `page.clock` call by the Date of THIS process and plays it in the browser, whose Date is real: with the
+ * shifted Date the page thinks that it has been open for all the days between the world day and today, and from 2^31 ms (24.8 days: 22.12.2026 for the world day 27.11) its timers overflow
+ * and never fire - every debounce of every page with a day of its own stands still.
+ */
+const REAL_DATE = globalThis.__frontRealDate ?? (globalThis.__frontRealDate = Date);
+async function withRealClock(fn) {
+  const shifted = globalThis.Date;
+  globalThis.Date = REAL_DATE;
+  try { return await fn(); } finally { globalThis.Date = shifted; }
+}
+
+/** Every method of `page.clock` that writes down a moment works by the real clock (once for the class: every page of the process). */
+function realClockOf(page) {
+  const proto = Object.getPrototypeOf(page.clock);
+  if (proto.__frontRealClock) return;
+  proto.__frontRealClock = true;
+  for (const name of ["install", "setFixedTime", "setSystemTime", "pauseAt", "resume", "runFor", "fastForward"]) {
+    const original = proto[name];
+    if (typeof original === "function") proto[name] = function patched(...args) { return withRealClock(() => original.apply(this, args)); };
+  }
+}
+
 if (day !== "real" && !globalThis.__frontClockPinned) {
   globalThis.__frontClockPinned = true;
   shiftDate(`${day}${NOON_TASHKENT}`);
 }
-module.exports = { WORLD_TODAY: day === "real" ? null : day, shiftDate };
+module.exports = { WORLD_TODAY: day === "real" ? null : day, shiftDate, realClockOf };

@@ -1,0 +1,4426 @@
+[
+ {
+  "ru": " · можно завершить урок",
+  "uz": " · darsni yakunlash mumkin",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": " · осталось {0}",
+  "uz": " · {0} qoldi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": " · перенесено",
+  "uz": " · koʻchirilgan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": " · порог {0}%",
+  "uz": " · oʻtish chegarasi {0}%",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": " • Не завершили: {0}",
+  "uz": " • Yakunlamaganlar: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "({0} уч.)",
+  "uz": "({0} oʻquvchi)",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "1. Разобрать на доске исходное задание по теме «{0}» с фиксацией формул. 2. Разобрать ловушку и показать неверный ход мысли. 3. Провести проверку подстановкой.",
+  "uz": "1. «{0}» mavzusidagi imtihon masalasini doskada formulalarni yozib tahlil qiling. 2. Tuzoqni koʻrsatib, qayerda notoʻgʻri fikr yuritilishini tushuntiring. 3. Javobni oʻrniga qoʻyib tekshiring.",
+  "where": "поле teacher_advice",
+  "status": "edited"
+ },
+ {
+  "ru": "10 класс",
+  "uz": "10-sinf",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "10–15 мин",
+  "uz": "10–15 daq",
+  "where": "поле duration, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "11 класс",
+  "uz": "11-sinf",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "5 класс",
+  "uz": "5-sinf",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "5–7 мин",
+  "uz": "5–7 daq",
+  "where": "поле duration, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "6 класс",
+  "uz": "6-sinf",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "7 класс",
+  "uz": "7-sinf",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "8 класс",
+  "uz": "8-sinf",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "9 класс",
+  "uz": "9-sinf",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "PDF-варианты для распечатки + отдельный файл с ответами",
+  "uz": "Chop etish uchun PDF variantlar + javoblar bilan alohida fayl",
+  "where": "поле desc",
+  "status": "edited"
+ },
+ {
+  "ru": "PIN код:",
+  "uz": "PIN kod:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} ({1} кл)",
+  "uz": "{0} ({1}-sinf)",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} ({1} класс)",
+  "uz": "{0} ({1}-sinf)",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} / {1} б. ({2}%)",
+  "uz": "{0} / {1} ball ({2}%)",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Zoom класс",
+  "uz": "{0} Zoom sinfi",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} · {1} заданий · {2} мин{3}",
+  "uz": "{0} · {1} ta masala · {2} daq{3}",
+  "where": "текст <p>",
+  "status": "draft"
+ },
+ {
+  "ru": "{0} · открыть live-статус",
+  "uz": "{0} · imtihon borishini koʻrish",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Добавить",
+  "uz": "{0} Qoʻshish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Завершите экзамен после сбора работ.",
+  "uz": "{0} Ishlar yigʻib olingach, imtihonni yakunlang.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} К списку учебников",
+  "uz": "{0} Darsliklar roʻyxatiga",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Нажмите «Показать ещё», чтобы повторить.",
+  "uz": "{0} Qayta urinish uchun «Yana koʻrsatish» tugmasini bosing.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Показаны последние успешно загруженные данные недели.",
+  "uz": "{0} Haftaning oxirgi yuklangan maʼlumotlari koʻrsatilmoqda.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Показаны последние успешно загруженные данные.",
+  "uz": "{0} Oxirgi yuklangan maʼlumotlar koʻrsatilmoqda.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Показаны последние успешно загруженные данные; изменения временно недоступны.",
+  "uz": "{0} Oxirgi yuklangan maʼlumotlar koʻrsatilmoqda; hozircha oʻzgartirib boʻlmaydi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Работа сдана",
+  "uz": "{0} Ish topshirilgan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Сдано",
+  "uz": "{0} Topshirgan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} Сформирован",
+  "uz": "{0} Tayyorlandi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} в этот день уже есть урок группы «{1}» ({2} - {3}).",
+  "uz": "{0} shu kuni «{1}» guruhining darsi allaqachon bor ({2} - {3}).",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} вар.",
+  "uz": "{0} var.",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} заданий",
+  "uz": "{0} ta masala",
+  "where": "текст <span>, текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} класс",
+  "uz": "{0}-sinf",
+  "where": "условие, текст <span>, список",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} мин",
+  "uz": "{0} daq",
+  "where": "текст <span>, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} навыков",
+  "uz": "{0} ta koʻnikma",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} параграфов",
+  "uz": "{0} ta paragraf",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} сдано",
+  "uz": "{0} ta topshirgan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0} уч.",
+  "uz": "{0} oʻquvchi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}% завершили работу",
+  "uz": "{0}% oʻquvchi ishni yakunladi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}% учащихся допустили ошибки. Причина: {1}.",
+  "uz": "{0}% oʻquvchi xato qildi. Sabab: {1}.",
+  "where": "поле detail",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}% учащихся успешно справились с заданием, продемонстрировав уверенное владение базовым алгоритмом.",
+  "uz": "{0}% oʻquvchi masalani muvaffaqiyatli yechdi va asosiy algoritmni puxta egallaganini koʻrsatdi.",
+  "where": "поле detail",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}, {1}: {2}. Подробности",
+  "uz": "{0}, {1}: {2}. Batafsil",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}, доля заданий в процентах",
+  "uz": "{0}, masalalarning foizdagi ulushi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}15–20 мин",
+  "uz": "{0}15–20 daq",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}: в это время уже назначен урок группы «{1}» ({2} — {3}).",
+  "uz": "{0}: shu vaqtda «{1}» guruhining darsi bor ({2} — {3}).",
+  "where": "текст <>",
+  "status": "draft"
+ },
+ {
+  "ru": "{0}PDF: порядок ответов зафиксирован",
+  "uz": "{0}PDF: javoblar tartibi oʻzgarmaydi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}{1} вар.",
+  "uz": "{0}{1} var.",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}{1} заданий",
+  "uz": "{0}{1} ta masala",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}{1} класс",
+  "uz": "{0}{1}-sinf",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}{1} мин",
+  "uz": "{0}{1} daq",
+  "where": "текст <div>, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}{1} сдали",
+  "uz": "{0}{1} ta topshirdi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}{1} секций",
+  "uz": "{0}{1} ta boʻlim",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}{1}% ошибок класса",
+  "uz": "{0}Sinfdagi xatolar: {1}%",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Библиотека",
+  "uz": "{0}Kutubxona",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}В {1}",
+  "uz": "{0}Soat {1} da",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}В архив",
+  "uz": "{0}Arxivga",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}В ожидании старта",
+  "uz": "{0}Boshlanishi kutilmoqda",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Варианты ответов: перемешиваются",
+  "uz": "{0}Javob variantlari: aralashtiriladi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Восстановить",
+  "uz": "{0}Tiklash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Восстановить из архива",
+  "uz": "{0}Arxivdan tiklash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Время на выполнение",
+  "uz": "{0}Bajarish vaqti",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Все группы",
+  "uz": "{0}Barcha guruhlar",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Группы в фокусе",
+  "uz": "{0}Faol guruhlar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Для группы риска (отработка базы)",
+  "uz": "{0}Qiynalayotgan oʻquvchilar uchun (asosni mustahkamlash)",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Для сильных учеников (продвинутый уровень)",
+  "uz": "{0}Kuchli oʻquvchilar uchun (ilgʻor daraja)",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Добавить занятие в календарь",
+  "uz": "{0}Darsni taqvimga qoʻshish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Дополнительно",
+  "uz": "{0}Qoʻshimcha",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Завершите урок",
+  "uz": "{0}Darsni yakunlang",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Завершить досрочно",
+  "uz": "{0}Muddatidan oldin yakunlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Завершён",
+  "uz": "{0}Yakunlangan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузка библиотеки...",
+  "uz": "{0}Kutubxona yuklanmoqda...",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузка оглавления...",
+  "uz": "{0}Mundarija yuklanmoqda...",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузка программы...",
+  "uz": "{0}Dastur yuklanmoqda...",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузка учебников...",
+  "uz": "{0}Darsliklar yuklanmoqda...",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Загрузка черновика...",
+  "uz": "{0}Qoralama yuklanmoqda...",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Закрепить",
+  "uz": "{0}Mahkamlash",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Закрепить вверху",
+  "uz": "{0}Yuqoriga mahkamlash",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Занятие: {1}",
+  "uz": "{0}Dars: {1}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Идёт урок",
+  "uz": "{0}Dars davom etmoqda",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Изменить название",
+  "uz": "{0}Nomini oʻzgartirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Изменить порог",
+  "uz": "{0}Chegarani oʻzgartirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Методический совет преподавателю",
+  "uz": "{0}Oʻqituvchiga metodik maslahat",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}На сегодня уроков нет",
+  "uz": "{0}Bugun darslar yoʻq",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Назад",
+  "uz": "{0}Orqaga",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Назначить группе",
+  "uz": "{0}Guruhga tayinlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Настройки сохранены",
+  "uz": "{0}Sozlamalar saqlandi",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Начать урок",
+  "uz": "{0}Darsni boshlash",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Не завершил до закрытия",
+  "uz": "{0}Yopilguncha yakunlamagan",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Новая группа",
+  "uz": "{0}Yangi guruh",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Основные параметры",
+  "uz": "{0}Asosiy parametrlar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Открепить",
+  "uz": "{0}Yuqoridan olish",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Отменён",
+  "uz": "{0}Bekor qilingan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Отметьте посещаемость",
+  "uz": "{0}Davomatni belgilang",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Ошибка сохранения",
+  "uz": "{0}Saqlashda xatolik",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Перенести в архив",
+  "uz": "{0}Arxivga koʻchirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Поиск альтернатив...",
+  "uz": "{0}Muqobillar qidirilmoqda...",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Показать ещё",
+  "uz": "{0}Yana koʻrsatish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Порог: {1}%",
+  "uz": "{0}Oʻtish chegarasi: {1}%",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Правильный ответ",
+  "uz": "{0}Toʻgʻri javob",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Проходной порог, %",
+  "uz": "{0}Oʻtish chegarasi, %",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Расписание на сегодня",
+  "uz": "{0}Bugungi dars jadvali",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Распределение сложности",
+  "uz": "{0}Qiyinlik taqsimoti",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Скопировать ссылку для учеников",
+  "uz": "{0}Oʻquvchilar uchun havolani nusxalash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Случайная замена",
+  "uz": "{0}Tasodifiy almashtirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Сменить группу",
+  "uz": "{0}Guruhni almashtirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Содержимое зафиксировано в версии {1}; изменения исходных заданий на комплект не влияют.",
+  "uz": "{0}Mazmun {1}-versiyada qayd etilgan; asl masalalardagi oʻzgarishlar toʻplamga taʼsir qilmaydi.",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Создать копию",
+  "uz": "{0}Nusxasini yaratish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Создать копию (клон)",
+  "uz": "{0}Nusxa yaratish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Создать отчёт",
+  "uz": "{0}Hisobot yaratish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Создать первую группу",
+  "uz": "{0}Birinchi guruhni yaratish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Создать первый экзамен",
+  "uz": "{0}Birinchi imtihonni yaratish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Создать экзамен",
+  "uz": "{0}Imtihon yaratish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Сохранение…",
+  "uz": "{0}Saqlanmoqda…",
+  "where": "текст <>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Статус не проверен · Повторить",
+  "uz": "{0}Holat tekshirilmagan · Qayta urinish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Суть ошибки и когнитивная ловушка",
+  "uz": "{0}Xatoning mohiyati va fikrlash tuzogʻi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Сформирован: {1}",
+  "uz": "{0}Tayyorlangan: {1}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Только просмотр",
+  "uz": "{0}Faqat koʻrish",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Удалить навсегда",
+  "uz": "{0}Butunlay oʻchirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Урок не начат",
+  "uz": "{0}Dars boshlanmagan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Условие задания",
+  "uz": "{0}Masala sharti",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Через {1}",
+  "uz": "{0}{1} qoldi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "{0}Экзамены",
+  "uz": "{0}Imtihonlar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "· {0} класс",
+  "uz": "· {0}-sinf",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Автопроверка результатов",
+  "uz": "Natijalarni avtomatik tekshirish",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Альтернативы",
+  "uz": "Muqobillar",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Анализ ошибок",
+  "uz": "Xatolar tahlili",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Анализ типичных ошибок ({0})",
+  "uz": "Odatiy xatolar tahlili ({0})",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Аналитическое резюме",
+  "uz": "Tahliliy xulosa",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Аннулировать комплект",
+  "uz": "Toʻplamni yaroqsiz qilish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Аннулировать печатный комплект",
+  "uz": "Bosma toʻplamni yaroqsiz qilish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Архив",
+  "uz": "Arxiv",
+  "where": "поле label, поле archived",
+  "status": "edited"
+ },
+ {
+  "ru": "Базовые вычисления",
+  "uz": "Asosiy hisoblashlar",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Базовые темы усвоены в пределах нормы.",
+  "uz": "Asosiy mavzular meʼyor darajasida oʻzlashtirilgan.",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Баллы",
+  "uz": "Ball",
+  "where": "заголовок колонки",
+  "status": "edited"
+ },
+ {
+  "ru": "Без категории",
+  "uz": "Turkumsiz",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Без названия",
+  "uz": "Nomsiz",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Без ссылок, лобби и веб-сессий учеников.",
+  "uz": "Havola, kutish zali va onlayn kirishsiz.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Безопасность",
+  "uz": "Xavfsizlik",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Библиотека экзаменов",
+  "uz": "Imtihonlar kutubxonasi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Библиотека экзаменов не обновлена",
+  "uz": "Imtihonlar kutubxonasi yangilanmadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Бланки для учеников",
+  "uz": "Oʻquvchilar uchun blanklar",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Бланки и запуск печатного экзамена — у преподавателя группы.",
+  "uz": "Blanklar va bosma imtihonni boshlash — guruh oʻqituvchisida.",
+  "where": "константа SUBSTITUTE_PRINT_NOTE",
+  "status": "edited"
+ },
+ {
+  "ru": "Бланки и ключ готовы к занятию",
+  "uz": "Blanklar va javoblar darsga tayyor",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ближайшее действие",
+  "uz": "Navbatdagi amal",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ближайшее действие: {0}, {1}",
+  "uz": "Navbatdagi amal: {0}, {1}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ближайшее занятие по каждой активной группе.",
+  "uz": "Har bir faol guruhning eng yaqin darsi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ближайшие проведения и ситуации, требующие решения.",
+  "uz": "Yaqin kunlardagi va qaror kutayotgan imtihonlar.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ближайший урок: {0}, {1}",
+  "uz": "Eng yaqin dars: {0}, {1}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Браузер заблокировал окно предпросмотра. Разрешите всплывающие окна для ALGO.",
+  "uz": "Brauzer koʻrib chiqish oynasini bloklab qoʻydi. ALGO uchun qalqib chiquvchi oynalarga ruxsat bering.",
+  "where": "вызов setPrintError",
+  "status": "edited"
+ },
+ {
+  "ru": "Будет доступен после запуска отдельного отчётного контура для ученика.",
+  "uz": "Oʻquvchi uchun alohida hisobot ishga tushirilgach ochiladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Бумажный экзамен",
+  "uz": "Qogʻozdagi imtihon",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Быстрая диагностика",
+  "uz": "Tezkor diagnostika",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Быстрая оцифровка",
+  "uz": "Tez raqamlashtirish",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Быстрая проверка (диагностика)",
+  "uz": "Tezkor tekshiruv (diagnostika)",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "В архиве",
+  "uz": "Arxivda",
+  "where": "условие, поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "В архиве пока нет экзаменов",
+  "uz": "Arxivda hozircha imtihonlar yoʻq",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "В библиотеку экзаменов",
+  "uz": "Imtihonlar kutubxonasiga",
+  "where": "условие, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "В каждом варианте",
+  "uz": "Har bir variantda",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "В очереди ещё {0}",
+  "uz": "Navbatda yana {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "В проведении",
+  "uz": "Oʻtkazilmoqda",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "В процессе",
+  "uz": "Jarayonda",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "В процессе: {0} • Завершили: {1} • Ожидают: {2}",
+  "uz": "Jarayonda: {0} • Yakunlagan: {1} • Kutmoqda: {2}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "В это время уже назначен урок группы «{0}» ({1} — {2}).",
+  "uz": "Shu vaqtda «{0}» guruhining darsi bor ({1} — {2}).",
+  "where": "текст <>",
+  "status": "draft"
+ },
+ {
+  "ru": "В этом разделе нет экзаменов",
+  "uz": "Bu boʻlimda imtihonlar yoʻq",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Вар. #{0}",
+  "uz": "Var. #{0}",
+  "where": "текст <span>, текст <td>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вариант",
+  "uz": "Variant",
+  "where": "заголовок колонки, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вариант #{0}",
+  "uz": "Variant #{0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вариант {0}",
+  "uz": "{0}-variant",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Вариант {0} ({1} зад.)",
+  "uz": "{0}-variant ({1} ta masala)",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Вариант не содержит задач",
+  "uz": "Variantda masalalar yoʻq",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Варианты",
+  "uz": "Variantlar",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Варианты:",
+  "uz": "Variantlar:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ваша фамилия",
+  "uz": "Familiyangiz",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Ваше имя",
+  "uz": "Ismingiz",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Введите целое число от 1 до 100.",
+  "uz": "1 dan 100 gacha butun son kiriting.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ведёт замена",
+  "uz": "Almashtiruvchi oʻtadi",
+  "where": "условие, поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Ведёт замена: {0}",
+  "uz": "Almashtiruvchi oʻtadi: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Внимание",
+  "uz": "Diqqat",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Внимание, накладка по времени:",
+  "uz": "Diqqat, vaqt toʻqnashuvi:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Внимание: пересечение по времени!",
+  "uz": "Diqqat: vaqt toʻqnashuvi!",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Внимательная проверка знаков при переносе слагаемых через знак равенства",
+  "uz": "Hadlarni tenglikning boshqa tomoniga oʻtkazishda ishoralarni diqqat bilan tekshirish",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Возможно, его удалили или ссылка устарела.",
+  "uz": "Ehtimol, u oʻchirilgan yoki havola eskirgan.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Вот ваша сводка на сегодня, {0}",
+  "uz": "Bugungi qisqacha maʼlumot — {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Время",
+  "uz": "Vaqt",
+  "where": "текст <div>, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Время истекло",
+  "uz": "Vaqt tugadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Все ближайшие проведения и экзамены, для которых нужно принять решение.",
+  "uz": "Qaror qabul qilish kerak boʻlgan barcha yaqin imtihonlar.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Все группы ({0})",
+  "uz": "Barcha guruhlar ({0})",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Все группы {0}",
+  "uz": "Barcha guruhlar {0}",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Все занятия отмечены",
+  "uz": "Barcha darslar belgilangan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Все экзамены",
+  "uz": "Barcha imtihonlar",
+  "where": "ссылка, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Всего запланировано {0}",
+  "uz": "Jami rejalashtirilgan: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Всего участников",
+  "uz": "Jami ishtirokchilar",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы ведёте {0} · ведёт замена: {1}",
+  "uz": "Siz oʻtkazasiz: {0} · almashtiruvchi oʻtkazadi: {1}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы можете начать экзамен в любой момент, когда готовы (не обязательно ждать 100% присутствия)",
+  "uz": "Tayyor boʻlganingizda imtihonni istalgan vaqtda boshlashingiz mumkin (hamma kirishini kutish shart emas)",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Вы проводите этот экзамен на замене. Задания видит преподаватель группы.",
+  "uz": "Siz bu imtihonni almashtiruvchi sifatida oʻtkazyapsiz. Masalalarni guruh oʻqituvchisi koʻradi.",
+  "where": "константа SUBSTITUTE_EXAM_NOTE",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите группу (класс), для которой предназначен этот экзамен:",
+  "uz": "Bu imtihon moʻljallangan guruhni (sinfni) tanlang:",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите группу, которой будет доступен экзамен:",
+  "uz": "Imtihon qaysi guruhga ochiq boʻlishini tanlang:",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите замену:",
+  "uz": "Almashtirish uchun tanlang:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите класс для базы заданий",
+  "uz": "Masalalar bazasi uchun sinfni tanlang",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите класс на шаге 1",
+  "uz": "1-qadamda sinfni tanlang",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите новое занятие. Прежний код закроется, а для нового урока будет создан новый.",
+  "uz": "Yangi darsni tanlang. Eski kod yopiladi, yangi dars uchun yangi kod yaratiladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите подходящий вариант того же навыка",
+  "uz": "Shu koʻnikmaning mos variantini tanlang",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите формат и проверьте итоговые параметры экзамена",
+  "uz": "Formatni tanlang va imtihonning yakuniy parametrlarini tekshiring",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите формат ответа для каждого задания. Бланк печатается по стандарту: место для решения — в клетку, ответ — в листе ответов. Настройки сохраняются автоматически и меняют только PDF, не редактируя исходные задания, ответы или дистракторы.",
+  "uz": "Har bir masala uchun javob shaklini tanlang. Blank standart boʻyicha chop etiladi: yechim uchun joy — katakli, javob — javoblar varaqasida. Sozlamalar avtomatik saqlanadi va faqat PDF faylni oʻzgartiradi; masalalarning oʻzi, javoblar va chalgʻituvchi javoblar oʻzgarmaydi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выберите, что сделать с экзаменом, который не был проведён в назначенное занятие.",
+  "uz": "Tayinlangan darsda oʻtkazilmagan imtihon bilan nima qilishni tanlang.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрано навыков: {0}",
+  "uz": "Tanlangan koʻnikmalar: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрано параграфов: {0}",
+  "uz": "Tanlangan paragraflar: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрать группу или оставить пустым...",
+  "uz": "Guruhni tanlang yoki boʻsh qoldiring...",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрать занятие",
+  "uz": "Darsni tanlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Выбрать эту",
+  "uz": "Shuni tanlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Генерация DeepSeek...",
+  "uz": "DeepSeek yaratmoqda...",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Генерация...",
+  "uz": "Yaratilmoqda...",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Гибрид",
+  "uz": "Gibrid",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Гибридный формат",
+  "uz": "Gibrid format",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Глубокая педагогическая аналитика, анализ типичных ошибок и рекомендации по итогам сданных работ.",
+  "uz": "Topshirilgan ishlar boʻyicha chuqur pedagogik tahlil, odatiy xatolar tahlili va tavsiyalar.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Готов к печати",
+  "uz": "Chop etishga tayyor",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Готовится…",
+  "uz": "Tayyorlanmoqda…",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа",
+  "uz": "Guruh",
+  "where": "вызов classLabel, выражение в разметке, условие, подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа не выбрана",
+  "uz": "Guruh tanlanmagan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа не указана",
+  "uz": "Guruh koʻrsatilmagan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Группа — необязательно (можно назначить позже)",
+  "uz": "Guruh — ixtiyoriy (keyinroq tayinlash mumkin)",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Группу пока не выбрать — повторите загрузку; экзамен можно сохранить и без группы.",
+  "uz": "Guruhni hozircha tanlab boʻlmaydi — roʻyxatni qayta yuklang; imtihonni guruhsiz ham saqlash mumkin.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Далее",
+  "uz": "Keyingi",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Данные профиля обновлены",
+  "uz": "Profil maʼlumotlari yangilandi",
+  "where": "поле text",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия",
+  "uz": "Amallar",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия для {0}",
+  "uz": "{0} uchun amallar",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Действия с экзаменом",
+  "uz": "Imtihon amallari",
+  "where": "атрибут aria-label, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Демонстрация верного хода мысли и нейтрализация ловушек",
+  "uz": "Toʻgʻri fikr yuritishni koʻrsatish va tuzoqlarni bartaraf etish",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Детали",
+  "uz": "Tafsilotlar",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Дистрактор: {0}",
+  "uz": "Chalgʻituvchi javob: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Дифференцированное домашнее задание",
+  "uz": "Tabaqalashtirilgan uy vazifasi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Длительность экзамена",
+  "uz": "Imtihon davomiyligi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Для группы: {0}",
+  "uz": "Guruh uchun: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Для нового постоянного занятия откройте режим «Неделя»",
+  "uz": "Yangi doimiy dars uchun «Hafta» rejimini oching",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Для разового занятия выберите будущую дату из открытой недели расписания.",
+  "uz": "Bir martalik dars uchun ekrandagi haftadan kelgusi sanani tanlang.",
+  "where": "вызов setScheduleError",
+  "status": "edited"
+ },
+ {
+  "ru": "До завершения",
+  "uz": "Tugashiga",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Добавить",
+  "uz": "Qoʻshish",
+  "where": "вызов label",
+  "status": "edited"
+ },
+ {
+  "ru": "Добавить в расписание",
+  "uz": "Jadvalga qoʻshish",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Добавить вручную",
+  "uz": "Qoʻlda qoʻshish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Добавить урок",
+  "uz": "Dars qoʻshish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Добавить урок в расписание",
+  "uz": "Jadvalga dars qoʻshish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Добавьте урок, и он появится здесь.",
+  "uz": "Dars qoʻshing — u shu yerda paydo boʻladi.",
+  "where": "атрибут hint",
+  "status": "edited"
+ },
+ {
+  "ru": "Доступ в лобби будет закрыт, а экзамен вернётся в черновики без привязки к группе и занятию.",
+  "uz": "Kutish zaliga kirish yopiladi, imtihon esa guruh va darsga biriktirilmagan holda qoralamalarga qaytadi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Доступ после начала урока",
+  "uz": "Dars boshlangach ochiladi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Если ученик несколько раз ввёл код неверно",
+  "uz": "Agar oʻquvchi kodni bir necha marta xato kiritgan boʻlsa",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Завершены",
+  "uz": "Yakunlangan",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Завершить",
+  "uz": "Yakunlash",
+  "where": "атрибут primary",
+  "status": "edited"
+ },
+ {
+  "ru": "Завершить досрочно",
+  "uz": "Muddatidan oldin yakunlash",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Завершить проведение экзамена на бумаге?",
+  "uz": "Qogʻozdagi imtihon yakunlansinmi?",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Завершить экзамен на бумаге",
+  "uz": "Qogʻozdagi imtihonni yakunlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Завершён",
+  "uz": "Yakunlangan",
+  "where": "условие, поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Завершённые",
+  "uz": "Yakunlanganlar",
+  "where": "поле closed",
+  "status": "edited"
+ },
+ {
+  "ru": "Загружаем экзамены…",
+  "uz": "Imtihonlar yuklanmoqda…",
+  "where": "атрибут aria-label, текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузите файл или добавьте задания вручную",
+  "uz": "Fayl yuklang yoki masalalarni qoʻlda qoʻshing",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузить файл",
+  "uz": "Fayl yuklash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка групп...",
+  "uz": "Guruhlar yuklanmoqda...",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка педагогического отчёта...",
+  "uz": "Pedagogik hisobot yuklanmoqda...",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Загрузка экзамена...",
+  "uz": "Imtihon yuklanmoqda...",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Задание",
+  "uz": "Masala",
+  "where": "атрибут alt, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Задание {0}: {1}",
+  "uz": "{0}-masala: {1}",
+  "where": "поле task_title",
+  "status": "edited"
+ },
+ {
+  "ru": "Заданий в варианте",
+  "uz": "Variantdagi masalalar soni",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Задания",
+  "uz": "Masalalar",
+  "where": "текст <div>, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Задания и Варианты",
+  "uz": "Masalalar va variantlar",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Задания под уровень готовности учеников",
+  "uz": "Oʻquvchilarning tayyorgarlik darajasiga mos masalalar",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Задания с максимальной долей ошибок и методика устранения заблуждений",
+  "uz": "Xatolar ulushi eng yuqori boʻlgan masalalar va yanglish tushunchalarni bartaraf etish usuli",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Задача",
+  "uz": "Masala",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрытые задания выводятся с вариантами и единым листом ответов для отметок. Для открытых заданий в бланке фиксируются отдельные поля ответа и место для решения.",
+  "uz": "Yopiq masalalar javob variantlari va belgilash uchun yagona javoblar varaqasi bilan chiqariladi. Ochiq masalalar uchun blankda alohida javob maydonlari va yechim uchun joy qoldiriladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть",
+  "uz": "Yopish",
+  "where": "кнопка, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Закрыть очередь экзаменов",
+  "uz": "Imtihonlar navbatini yopish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Замена задач возможна только в режиме черновика до запуска экзамена.",
+  "uz": "Masalalarni almashtirish faqat qoralama rejimida, imtihon boshlanishidan oldin mumkin.",
+  "where": "вызов setReplaceError",
+  "status": "edited"
+ },
+ {
+  "ru": "Замена задач доступна только в режиме черновика",
+  "uz": "Masalalarni faqat qoralama rejimida almashtirish mumkin",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Замена задачи",
+  "uz": "Masalani almashtirish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Заменить задачу",
+  "uz": "Masalani almashtirish",
+  "where": "атрибут title, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Занятие не выбрано",
+  "uz": "Dars tanlanmagan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Занятие прошло",
+  "uz": "Dars vaqti oʻtgan",
+  "where": "условие, поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Занятие прошло: комната ожидания закрыта",
+  "uz": "Dars oʻtdi: kutish zali yopilgan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Занятие: {0} · {1}",
+  "uz": "Dars: {0} · {1}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Занятий в ближайшие 7 дней нет",
+  "uz": "Kelgusi 7 kunda darslar yoʻq",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Записать дано и коэффициенты",
+  "uz": "Berilganlar va koeffitsiyentlarni yozish",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Записать и проверить ответ",
+  "uz": "Javobni yozish va tekshirish",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Запланирован",
+  "uz": "Rejalashtirilgan",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Запланированы",
+  "uz": "Rejalashtirilgan",
+  "where": "поле label, поле scheduled",
+  "status": "edited"
+ },
+ {
+  "ru": "Запуск и завершение фиксируют фактическое проведение урока.",
+  "uz": "Boshlash va yakunlash darsning haqiqatda oʻtkazilganini qayd etadi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Защита от списывания",
+  "uz": "Koʻchirib yozishdan himoya",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Здесь собраны незавершённые журналы и пропущенные уроки, по которым нужно принять явное решение.",
+  "uz": "Bu yerda yakunlanmagan jurnallar va oʻtkazib yuborilgan darslar — har biri boʻyicha qaror qabul qilish kerak.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Идёт",
+  "uz": "Davom etmoqda",
+  "where": "условие, поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Идёт сейчас",
+  "uz": "Hozir davom etmoqda",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Идёт экзамен",
+  "uz": "Imtihon davom etmoqda",
+  "where": "поле label, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Из банка заданий",
+  "uz": "Masalalar bankidan",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Изменить расписание",
+  "uz": "Dars jadvalini oʻzgartirish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Имя",
+  "uz": "Ism",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Имя, фамилия и почта используются для вашей учётной записи и видны в рабочем пространстве.",
+  "uz": "Ism, familiya va elektron pochta hisobingiz uchun ishlatiladi va tizimda koʻrinadi.",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Индивидуальный отчёт",
+  "uz": "Shaxsiy hisobot",
+  "where": "атрибут label, текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Историческая запись · ID не зафиксирован",
+  "uz": "Eski yozuv · ID qayd etilmagan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Источник",
+  "uz": "Manba",
+  "where": "поле title, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Источник заданий",
+  "uz": "Masalalar manbai",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Источник заданий не обновлён",
+  "uz": "Masalalar manbai yangilanmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Итог",
+  "uz": "Natija",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Итоговые статусы зафиксированы после завершения экзамена.",
+  "uz": "Yakuniy holatlar imtihon yakunlangach qayd etilgan.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Итоговый педагогический отчёт станет доступен после завершения экзамена.",
+  "uz": "Yakuniy pedagogik hisobot imtihon yakunlangach ochiladi.",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ищем среди остальных экзаменов…",
+  "uz": "Qolgan imtihonlar orasidan qidirilmoqda…",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "К списку экзаменов",
+  "uz": "Imtihonlar roʻyxatiga",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "К текущей неделе",
+  "uz": "Joriy haftaga",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Кабинет не указан",
+  "uz": "Xona koʻrsatilmagan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Как поступить с экзаменом?",
+  "uz": "Imtihon bilan nima qilamiz?",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Кастомные",
+  "uz": "Oʻzim kiritgan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Класс группы не подставился — повторите загрузку или выберите класс сами.",
+  "uz": "Guruh sinfi avtomatik qoʻyilmadi — qayta yuklang yoki sinfni oʻzingiz tanlang.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ключ преподавателя",
+  "uz": "Oʻqituvchi uchun javoblar",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ключи для преподавателя",
+  "uz": "Oʻqituvchi uchun javoblar",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Когда владелец назначит вам группу, она появится здесь.",
+  "uz": "Markaz egasi sizga guruh biriktirganda, u shu yerda paydo boʻladi.",
+  "where": "атрибут hint",
+  "status": "edited"
+ },
+ {
+  "ru": "Комбинированная задача повышенной сложности по пройденной теме.",
+  "uz": "Oʻtilgan mavzu boʻyicha qiyinroq aralash masala.",
+  "where": "поле advanced_group",
+  "status": "edited"
+ },
+ {
+  "ru": "Комната ожидания",
+  "uz": "Kutish zali",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Комната ожидания откроется, когда начнётся урок",
+  "uz": "Kutish zali dars boshlanganda ochiladi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Комната ожидания открыта. Ученики могут подключаться; откройте лобби для контроля.",
+  "uz": "Kutish zali ochiq. Oʻquvchilar ulanishi mumkin; kuzatish uchun kutish zaliga kiring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Комплексные задачи",
+  "uz": "Murakkab masalalar",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Комплект будет аннулирован. Чтобы провести этот экзамен в другой день, создайте его копию и назначьте на новое занятие.",
+  "uz": "Toʻplam yaroqsiz qilinadi. Bu imtihonni boshqa kuni oʻtkazish uchun uning nusxasini yarating va yangi darsga tayinlang.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Комплект выпускается только для одного фактического занятия.",
+  "uz": "Toʻplam faqat bitta aniq dars uchun chiqariladi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Комплект готов",
+  "uz": "Toʻplam tayyor",
+  "where": "условие, поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Комплект готов к выдаче",
+  "uz": "Toʻplam tarqatishga tayyor",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Контрольная работа",
+  "uz": "Nazorat ishi",
+  "where": "поле label, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Контрольная работа №3: Квадратные уравнения",
+  "uz": "3-nazorat ishi: Kvadrat tenglamalar",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Копировать",
+  "uz": "Nusxalash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Критерии оценивания",
+  "uz": "Baholash mezonlari",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Критические пробелы и затруднения",
+  "uz": "Jiddiy boʻshliqlar va qiyinchiliklar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Критических системных пробелов не выявлено.",
+  "uz": "Jiddiy tizimli boʻshliqlar aniqlanmadi.",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Лимит времени",
+  "uz": "Vaqt chegarasi",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Лобби",
+  "uz": "Kutish zali",
+  "where": "поле lobby",
+  "status": "edited"
+ },
+ {
+  "ru": "Лобби / Live Комната",
+  "uz": "Kutish zali / Jonli kuzatuv",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Лобби открыто",
+  "uz": "Kutish zali ochiq",
+  "where": "условие, поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Лёгкие (A)",
+  "uz": "Oson (A)",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Лёгкие {0}%",
+  "uz": "Oson {0}%",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Математика",
+  "uz": "Matematika",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Мгновенная аналитика",
+  "uz": "Bir zumda tahlil",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Мои группы",
+  "uz": "Guruhlarim",
+  "where": "поле label, заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Мои ученики",
+  "uz": "Oʻquvchilarim",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Мониторинг сдачи",
+  "uz": "Topshirishni kuzatish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "На бумаге",
+  "uz": "Qogʻozda",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "На дату урока учеников в составе не было.",
+  "uz": "Dars sanasida guruhda oʻquvchilar boʻlmagan.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "На неделю",
+  "uz": "Haftalik",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "На сегодня все уроки завершены",
+  "uz": "Bugungi barcha darslar yakunlangan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "На сегодня занятий нет",
+  "uz": "Bugun darslar yoʻq",
+  "where": "условие, текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "На эту неделю занятий нет",
+  "uz": "Bu haftada darslar yoʻq",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Навыки с высоким процентом правильных решений",
+  "uz": "Toʻgʻri yechimlar ulushi yuqori boʻlgan koʻnikmalar",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Нажмите, чтобы скопировать ссылку",
+  "uz": "Havolani nusxalash uchun bosing",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Назад",
+  "uz": "Orqaga",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Назад в группу",
+  "uz": "Guruhga qaytish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Назад в группу «{0}»",
+  "uz": "«{0}» guruhiga qaytish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Назад к выбору",
+  "uz": "Tanlovga qaytish",
+  "where": "атрибут cancelLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Название экзамена",
+  "uz": "Imtihon nomi",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Название, группа, класс программы и тип работы",
+  "uz": "Nomi, guruh, dastur sinfi va ish turi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Назначенное занятие уже прошло, а экзамен не был запущен.",
+  "uz": "Tayinlangan dars allaqachon oʻtgan, ammo imtihon boshlanmagan.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Назначенное занятие уже прошло, а экзамен не был запущен. Перенесите его на конкретный следующий урок — старый код доступа будет закрыт и создан новый — либо отмените проведение.",
+  "uz": "Tayinlangan dars allaqachon oʻtgan, ammo imtihon boshlanmagan. Uni keyingi darslardan biriga koʻchiring — eski kirish kodi yopiladi va yangisi yaratiladi — yoki oʻtkazilishini bekor qiling.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Назначенное занятие уже прошло. Печатный комплект нельзя переназначить: сначала аннулируйте его, затем создайте копию экзамена для нового урока.",
+  "uz": "Tayinlangan dars allaqachon oʻtgan. Bosma toʻplamni qayta tayinlab boʻlmaydi: avval uni yaroqsiz qiling, soʻng yangi dars uchun imtihon nusxasini yarating.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Назначить занятие",
+  "uz": "Darsga tayinlash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Например: урок отменён, экзамен проведём на следующем занятии",
+  "uz": "Masalan: dars bekor qilindi, imtihonni keyingi darsda oʻtkazamiz",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Настройки",
+  "uz": "Sozlamalar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Настройки печатного бланка",
+  "uz": "Bosma blank sozlamalari",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Настройте параметры и сгенерируйте варианты",
+  "uz": "Parametrlarni sozlang va variantlarni yarating",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Начать на бумаге",
+  "uz": "Qogʻozda boshlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Начать урок",
+  "uz": "Darsni boshlash",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Начать экзамен",
+  "uz": "Imtihonni boshlash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Не завершил",
+  "uz": "Yakunlamagan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не отмечен",
+  "uz": "Belgilanmagan",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Не сейчас",
+  "uz": "Hozir emas",
+  "where": "атрибут cancelLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Не смогу провести несколько уроков",
+  "uz": "Bir nechta darsni oʻtkaza olmayman",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось восстановить экзамен",
+  "uz": "Imtihonni tiklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось восстановить экзамен: {0}",
+  "uz": "Imtihonni tiklab boʻlmadi: {0}",
+  "where": "вызов showToast",
+  "status": "draft"
+ },
+ {
+  "ru": "Не удалось завершить экзамен. Повторите попытку.",
+  "uz": "Imtihonni yakunlab boʻlmadi. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить альтернативные задачи",
+  "uz": "Muqobil masalalarni yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить альтернативы",
+  "uz": "Muqobillarni yuklab boʻlmadi",
+  "where": "атрибут text",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить группы",
+  "uz": "Guruhlarni yuklab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить замены",
+  "uz": "Almashtirishlarni yuklab boʻlmadi",
+  "where": "атрибут text",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить отчёт",
+  "uz": "Hisobotni yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить расписание",
+  "uz": "Dars jadvalini yuklab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить экзамен",
+  "uz": "Imtihonni yuklab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось загрузить экзамены",
+  "uz": "Imtihonlarni yuklab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось заменить задачу",
+  "uz": "Masalani almashtirib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось изменить закрепление: {0}",
+  "uz": "Mahkamlashni oʻzgartirib boʻlmadi: {0}",
+  "where": "вызов showToast",
+  "status": "draft"
+ },
+ {
+  "ru": "Не удалось изменить пароль",
+  "uz": "Parolni oʻzgartirib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось обновить состояние экзаменов",
+  "uz": "Imtihonlar holatini yangilab boʻlmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось обновить состояние экзаменов. Показано последнее подтверждённое состояние.",
+  "uz": "Imtihonlar holatini yangilab boʻlmadi. Oxirgi tasdiqlangan holat koʻrsatilmoqda.",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось обновить состояние экзаменов. Расписание и посещаемость продолжают работать.",
+  "uz": "Imtihonlar holatini yangilab boʻlmadi. Dars jadvali va davomat odatdagidek ishlayapti.",
+  "where": "вызов setLiveExamError",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось открыть экзамен",
+  "uz": "Imtihonni ochib boʻlmadi",
+  "where": "заголовок, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отменить проведение экзамена",
+  "uz": "Imtihon oʻtkazilishini bekor qilib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось отправить экзамен в архив",
+  "uz": "Imtihonni arxivga oʻtkazib boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось привязать группу: {0}",
+  "uz": "Guruhga biriktirib boʻlmadi: {0}",
+  "where": "вызов showToast",
+  "status": "draft"
+ },
+ {
+  "ru": "Не удалось привязать к группе: {0}",
+  "uz": "Guruhga biriktirib boʻlmadi: {0}",
+  "where": "вызов showToast",
+  "status": "draft"
+ },
+ {
+  "ru": "Не удалось сбросить ограничения входа. Повторите попытку.",
+  "uz": "Kirish cheklovlarini tozalab boʻlmadi. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось скачать файл. Повторите попытку.",
+  "uz": "Faylni yuklab boʻlmadi. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось скопировать экзамен: {0}",
+  "uz": "Imtihondan nusxa olib boʻlmadi: {0}",
+  "where": "вызов showToast",
+  "status": "draft"
+ },
+ {
+  "ru": "Не удалось создать копию экзамена: {0}",
+  "uz": "Imtihon nusxasini yaratib boʻlmadi: {0}",
+  "where": "вызов showToast",
+  "status": "draft"
+ },
+ {
+  "ru": "Не удалось создать урок. Расписание не изменено — повторите попытку.",
+  "uz": "Darsni yaratib boʻlmadi. Dars jadvali oʻzgarmadi — qayta urinib koʻring.",
+  "where": "вызов refusalText",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось создать экзамен. Повторите попытку.",
+  "uz": "Imtihonni yaratib boʻlmadi. Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить настройки печати",
+  "uz": "Chop etish sozlamalarini saqlab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сохранить профиль",
+  "uz": "Profilni saqlab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сформировать отчёт по экзамену",
+  "uz": "Imtihon hisobotini tayyorlab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Не удалось сформировать предпросмотр печатного комплекта",
+  "uz": "Bosma toʻplamni koʻrib chiqish uchun tayyorlab boʻlmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет альтернативных задач для этого навыка",
+  "uz": "Bu koʻnikma uchun muqobil masalalar yoʻq",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет доступа к этому экзамену",
+  "uz": "Bu imtihonga kirish huquqi yoʻq",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет доступных альтернативных задач для этого навыка.",
+  "uz": "Bu koʻnikma uchun mavjud muqobil masalalar yoʻq.",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет доступных групп",
+  "uz": "Mavjud guruhlar yoʻq",
+  "where": "текст <p>, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет доступных групп. Создайте группу в разделе «Мои группы».",
+  "uz": "Guruhlar yoʻq. «Guruhlarim» boʻlimida guruh yarating.",
+  "where": "текст <div>",
+  "status": "draft"
+ },
+ {
+  "ru": "Нет занятий",
+  "uz": "Darslar yoʻq",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет занятий для отметки",
+  "uz": "Belgilanadigan darslar yoʻq",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет тем для этого класса",
+  "uz": "Bu sinf uchun mavzular yoʻq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Нет экзаменов, требующих внимания",
+  "uz": "Eʼtibor talab qiladigan imtihonlar yoʻq",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Ничего не найдено",
+  "uz": "Hech narsa topilmadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Новые пароли не совпадают",
+  "uz": "Yangi parollar mos kelmadi",
+  "where": "поле text",
+  "status": "edited"
+ },
+ {
+  "ru": "Новый пароль",
+  "uz": "Yangi parol",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Новый экзамен можно подготовить в разделе «Экзамены».",
+  "uz": "Yangi imtihonni «Imtihonlar» boʻlimida tayyorlash mumkin.",
+  "where": "атрибут hint",
+  "status": "edited"
+ },
+ {
+  "ru": "Нужно действие",
+  "uz": "Qaror kerak",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Нужно отметить: {0}",
+  "uz": "Belgilash kerak: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Обновить отчёт",
+  "uz": "Hisobotni yangilash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Обновить пароль",
+  "uz": "Parolni yangilash",
+  "where": "атрибут saveText",
+  "status": "edited"
+ },
+ {
+  "ru": "Обновляем…",
+  "uz": "Yangilanmoqda…",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Общий отчёт по экзамену",
+  "uz": "Imtihon boʻyicha umumiy hisobot",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Общий уровень и динамика класса",
+  "uz": "Sinfning umumiy darajasi va dinamikasi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Оглавление временно недоступно. Повторите загрузку выше.",
+  "uz": "Mundarijani hozircha ochib boʻlmayapti. Yuqorida qayta yuklang.",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ограничения входа сброшены",
+  "uz": "Kirish cheklovlari bekor qilindi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Один вариант",
+  "uz": "Bitta variant",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ожидаем сервер",
+  "uz": "Server kutilmoqda",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ожидаем участников",
+  "uz": "Ishtirokchilar kutilmoqda",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ожидает старта",
+  "uz": "Boshlanishi kutilmoqda",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Ожидание подключения учеников...",
+  "uz": "Oʻquvchilar ulanishi kutilmoqda...",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Онлайн",
+  "uz": "Onlayn",
+  "where": "условие, поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Онлайн тестирование",
+  "uz": "Onlayn test",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Оперативный контроль",
+  "uz": "Kundalik nazorat",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Опции экзамена",
+  "uz": "Imtihon sozlamalari",
+  "where": "атрибут aria-label, атрибут title, атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Опции:",
+  "uz": "Sozlamalar:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Освоенная тема",
+  "uz": "Oʻzlashtirilgan mavzu",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Освоенный блок",
+  "uz": "Oʻzlashtirilgan blok",
+  "where": "поле topic",
+  "status": "edited"
+ },
+ {
+  "ru": "Основная группа (5 класс)",
+  "uz": "Asosiy guruh (5-sinf)",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Основная информация",
+  "uz": "Asosiy maʼlumotlar",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Основное",
+  "uz": "Asosiy",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Осталось",
+  "uz": "Qoldi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Отвечено",
+  "uz": "Javob berilgan",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Открытое",
+  "uz": "Ochiq",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Открытые задания печатаются с местом для решения в клетку; все ответы — в листе ответов.",
+  "uz": "Ochiq masalalar yechim uchun katakli joy bilan chop etiladi; barcha javoblar — javoblar varaqasida.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть {0}",
+  "uz": "Ochish: {0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть {0}",
+  "uz": "Ochish {0}",
+  "ctx": "src/app/teacher/dashboard/page.tsx",
+  "where": "",
+  "status": "draft"
+ },
+ {
+  "ru": "Открыть лобби",
+  "uz": "Kutish zalini ochish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть лобби {0}",
+  "uz": "Kutish zalini ochish {0}",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть отчёт",
+  "uz": "Hisobotni ochish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть подробный план недели",
+  "uz": "Haftaning batafsil rejasini ochish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть список уроков, требующих действия",
+  "uz": "Eʼtibor talab qiladigan darslar roʻyxatini ochish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Открыть экзамен «{0}»",
+  "uz": "«{0}» imtihonini ochish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Откуда брать задания для экзамена",
+  "uz": "Imtihon uchun masalalarni qayerdan olish",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмена",
+  "uz": "Bekor qilish",
+  "where": "атрибут cancelLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмена проведения",
+  "uz": "Oʻtkazilishini bekor qilish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменено",
+  "uz": "Bekor qilingan",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить урок",
+  "uz": "Darsni bekor qilish",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменить экзамен",
+  "uz": "Imtihonni bekor qilish",
+  "where": "условие, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отменён",
+  "uz": "Bekor qilingan",
+  "where": "поле label, условие, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Отметить посещаемость",
+  "uz": "Davomatni belgilash",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмечено {0} из {1}",
+  "uz": "{1} tadan {0} tasi belgilandi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Отмечено {0} из {1}{2}",
+  "uz": "{0} / {1} belgilandi{2}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Отработка аналогичных заданий в классе",
+  "uz": "Sinfda oʻxshash masalalarni mashq qilish",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Офлайн решение",
+  "uz": "Oflayn yechish",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Оценки",
+  "uz": "Baholar",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Очередь экзаменов",
+  "uz": "Imtihonlar navbati",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка загрузки",
+  "uz": "Yuklashda xatolik",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка замены",
+  "uz": "Almashtirishda xatolik",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ошибка при запуске экзамена: {0}",
+  "uz": "Imtihonni boshlashda xatolik: {0}",
+  "where": "вызов showToast",
+  "status": "draft"
+ },
+ {
+  "ru": "Ошибка при удалении ученика: {0}",
+  "uz": "Oʻquvchini chiqarishda xatolik: {0}",
+  "where": "вызов showToast",
+  "status": "draft"
+ },
+ {
+  "ru": "Ошибка:",
+  "uz": "Xatolik:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Параметры",
+  "uz": "Parametrlar",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Пароль успешно изменён",
+  "uz": "Parol muvaffaqiyatli oʻzgartirildi",
+  "where": "поле text",
+  "status": "edited"
+ },
+ {
+  "ru": "Педагогический диагноз",
+  "uz": "Pedagogik tashxis",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Перемешивание вариантов ответов включено",
+  "uz": "Javob variantlarini aralashtirish yoqilgan",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Перенесено",
+  "uz": "Koʻchirilgan",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Перенести экзамен",
+  "uz": "Imtihonni koʻchirish",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Перенесён",
+  "uz": "Koʻchirilgan",
+  "where": "поле label, текст <span>, выражение в разметке, условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Пересчитать отчёт",
+  "uz": "Hisobotni qayta hisoblash",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Печатные задания + быстрый ввод ответов через телефон",
+  "uz": "Bosma masalalar + telefon orqali javoblarni tez kiritish",
+  "where": "поле desc",
+  "status": "edited"
+ },
+ {
+  "ru": "Печатный комплект",
+  "uz": "Bosma toʻplam",
+  "where": "выражение в разметке, текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Печатный комплект аннулирован",
+  "uz": "Bosma toʻplam yaroqsiz qilindi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Печатный комплект готов к выдаче в день занятия.",
+  "uz": "Bosma toʻplam dars kuni tarqatishga tayyor.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Печатный экзамен",
+  "uz": "Bosma imtihon",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Печатный экзамен завершён",
+  "uz": "Bosma imtihon yakunlandi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Печатный экзамен проводится в аудитории. Завершите его после сбора работ.",
+  "uz": "Bosma imtihon xonada oʻtkaziladi. Ishlar yigʻib olingach, uni yakunlang.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Печать",
+  "uz": "Chop etish",
+  "where": "текст <span>, поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "План на сегодня",
+  "uz": "Bugungi reja",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "План недели",
+  "uz": "Hafta rejasi",
+  "where": "текст <p>, атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "План работы над ошибками",
+  "uz": "Xatolar ustida ishlash rejasi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Планирование уроков, аудиторий и учёт посещаемости групп",
+  "uz": "Dars va xonalarni rejalashtirish, guruhlar davomatini yuritish",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "По итогам проведённой контрольной работы сформирован предварительный анализ. Класс показал владение базовыми темами, однако отдельные типы задач требуют повторения и отработки.",
+  "uz": "Oʻtkazilgan nazorat ishi yakunlari boʻyicha dastlabki tahlil tayyorlandi. Sinf asosiy mavzularni yaxshi oʻzlashtirgan, ammo ayrim turdagi masalalar takrorlash va mustahkamlashni talab qiladi.",
+  "where": "поле summary",
+  "status": "edited"
+ },
+ {
+  "ru": "По итогам проведённой работы сформирован предварительный анализ готовности класса.",
+  "uz": "Oʻtkazilgan ish yakunlari boʻyicha sinfning tayyorgarligi haqida dastlabki tahlil tayyorlandi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "По плану",
+  "uz": "Reja boʻyicha",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "По темам",
+  "uz": "Mavzular boʻyicha",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторите пароль",
+  "uz": "Parolni takrorlang",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторите попытку.",
+  "uz": "Qayta urinib koʻring.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Повторить",
+  "uz": "Qayta urinish",
+  "where": "выражение в разметке, кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Подготовить печатный комплект",
+  "uz": "Bosma toʻplamni tayyorlash",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Поделиться",
+  "uz": "Ulashish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Подключившиеся участники",
+  "uz": "Ulangan ishtirokchilar",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Подключились",
+  "uz": "Ulandi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Подтверждаем",
+  "uz": "Tasdiqlanmoqda",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск альтернативных задач того же навыка...",
+  "uz": "Shu koʻnikmaning muqobil masalalari qidirilmoqda...",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Поиск...",
+  "uz": "Qidirish...",
+  "where": "атрибут placeholder",
+  "status": "edited"
+ },
+ {
+  "ru": "Пока нет активных групп",
+  "uz": "Hozircha faol guruhlar yoʻq",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Пока нет попыток учеников",
+  "uz": "Hozircha oʻquvchilarning urinishlari yoʻq",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Показано {0} из {1}",
+  "uz": "{1} tadan {0} tasi koʻrsatilgan",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Показано последнее подтверждённое состояние.",
+  "uz": "Oxirgi tasdiqlangan holat koʻrsatilmoqda.",
+  "where": "атрибут message",
+  "status": "edited"
+ },
+ {
+  "ru": "Показать ответы",
+  "uz": "Javoblarni koʻrsatish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Получение данных",
+  "uz": "Maʼlumotlarni olish",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Попробуйте другой запрос",
+  "uz": "Boshqacha yozib qidirib koʻring",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Пора начать",
+  "uz": "Boshlash vaqti keldi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Порядок вариантов ответа",
+  "uz": "Javob variantlari tartibi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Посещаемость сегодня",
+  "uz": "Bugungi davomat",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "После выбора учебной группы вы сможете открыть лобби и запустить тестирование для учеников класса.",
+  "uz": "Oʻquv guruhini tanlaganingizdan soʻng kutish zalini ochib, sinf oʻquvchilari uchun testni boshlashingiz mumkin.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Посмотрите причины и выберите следующий экзамен.",
+  "uz": "Sabablarni koʻring va keyingi imtihonni tanlang.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Пошаговый план работы над ошибками на следующий урок",
+  "uz": "Keyingi darsda xatolar ustida ishlashning bosqichma-bosqich rejasi",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Правильный ответ:",
+  "uz": "Toʻgʻri javob:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Предпросмотр бланка",
+  "uz": "Blankni koʻrib chiqish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Предыдущая неделя",
+  "uz": "Oldingi hafta",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Преподаватель",
+  "uz": "Oʻqituvchi",
+  "where": "вызов staffDisplayName",
+  "status": "edited"
+ },
+ {
+  "ru": "Привяжите группу для запуска лобби",
+  "uz": "Kutish zalini ishga tushirish uchun guruhni biriktiring",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Привяжите экзамен к группе, чтобы ученики могли заходить по своему логину и результаты отображались в журнале класса.",
+  "uz": "Oʻquvchilar oʻz loginlari bilan kira olishi va natijalar guruh jurnalida koʻrinishi uchun imtihonni guruhga biriktiring.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Привязать группу",
+  "uz": "Guruhga biriktirish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Привязать к группе",
+  "uz": "Guruhga biriktirish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Привязать экзамен к группе",
+  "uz": "Imtihonni guruhga biriktirish",
+  "where": "атрибут title, выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Привязка",
+  "uz": "Biriktirish",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Применить формулу с явными скобками",
+  "uz": "Formulani qavslari bilan yozib qoʻllash",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Принять решение",
+  "uz": "Qaror qabul qilish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина",
+  "uz": "Sabab",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина отмены",
+  "uz": "Bekor qilish sababi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Причина ошибки: ",
+  "uz": "Xato sababi: ",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Пробелы в понимании",
+  "uz": "Tushunishdagi boʻshliqlar",
+  "where": "поле topic",
+  "status": "edited"
+ },
+ {
+  "ru": "Проблемная тема",
+  "uz": "Muammoli mavzu",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Проблемных заданий с высоким процентом ошибок не выявлено.",
+  "uz": "Xatolar ulushi yuqori boʻlgan muammoli masalalar aniqlanmadi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Проведение",
+  "uz": "Oʻtkazish",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Проведение на бумаге.",
+  "uz": "Qogʻozda oʻtkaziladi.",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Проведение не подтверждено",
+  "uz": "Oʻtkazilgani tasdiqlanmagan",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Проведение не состоялось",
+  "uz": "Imtihon oʻtkazilmadi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Проведение отменено",
+  "uz": "Oʻtkazilishi bekor qilindi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Проведено",
+  "uz": "Oʻtkazilgan",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Проведён",
+  "uz": "Oʻtkazilgan",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Провела замена",
+  "uz": "Almashtiruvchi oʻtkazdi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверка корней подстановкой в исходное уравнение",
+  "uz": "Ildizlarni berilgan tenglamaga qoʻyib tekshirish",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "Проверьте данные перед созданием",
+  "uz": "Yaratishdan oldin maʼlumotlarni tekshiring",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Программа временно недоступна. Повторите загрузку выше.",
+  "uz": "Dasturni hozircha ochib boʻlmayapti. Yuqorida qayta yuklang.",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Проекция на экран: отсканируйте камерой телефона для входа",
+  "uz": "Ekranga chiqarish: kirish uchun telefon kamerasi bilan skanerlang",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Просмотреть отчёт",
+  "uz": "Hisobotni koʻrish",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Профиль",
+  "uz": "Profil",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Работа над ошибками варианта и 4 базовых примера на закрепление алгоритма.",
+  "uz": "Variantdagi xatolar ustida ishlash va algoritmni mustahkamlash uchun 4 ta asosiy misol.",
+  "where": "поле struggling_group",
+  "status": "edited"
+ },
+ {
+  "ru": "Работы, которые ещё не сданы, будут сданы автоматически, дальше ответы вносить нельзя.",
+  "uz": "Hali topshirilmagan ishlar avtomatik topshiriladi, keyin javob kiritib boʻlmaydi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Рабочая сводка не обновлена",
+  "uz": "Qisqacha maʼlumot yangilanmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Разблокировать вход учеников{0}",
+  "uz": "Oʻquvchilar kirishini ochish{0}",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Разбор задания: «{0}»",
+  "uz": "Masala tahlili: «{0}»",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Разбор ловушки: {0}",
+  "uz": "Tuzoq tahlili: {0}",
+  "where": "поле focus",
+  "status": "edited"
+ },
+ {
+  "ru": "Разбор проблемных заданий",
+  "uz": "Muammoli masalalar tahlili",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Разбор проблемных заданий и когнитивных ловушек",
+  "uz": "Muammoli masalalar va xato fikrlash tuzoqlari tahlili",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Раздел",
+  "uz": "Boʻlim",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Раздел {0}",
+  "uz": "{0}-boʻlim",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Расписание занятий",
+  "uz": "Darslar jadvali",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Расписание не обновлено",
+  "uz": "Dars jadvali yangilanmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Расписание пока не подтверждено сервером. Сначала повторите загрузку.",
+  "uz": "Dars jadvali hali serverda tasdiqlanmagan. Avval uni qayta yuklang.",
+  "where": "вызов setScheduleError",
+  "status": "edited"
+ },
+ {
+  "ru": "Распределение",
+  "uz": "Taqsimot",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Регулярно обновляйте пароль, чтобы защитить доступ к вашему рабочему аккаунту.",
+  "uz": "Ish hisobingizga kirishni himoya qilish uchun parolni muntazam yangilab turing.",
+  "where": "атрибут description",
+  "status": "edited"
+ },
+ {
+  "ru": "Результат",
+  "uz": "Natija",
+  "where": "заголовок колонки",
+  "status": "edited"
+ },
+ {
+  "ru": "Результаты и Аналитика",
+  "uz": "Natijalar va tahlil",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Результаты учеников",
+  "uz": "Oʻquvchilar natijalari",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Результаты экзамена не обновлены",
+  "uz": "Imtihon natijalari yangilanmadi",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Решают",
+  "uz": "Yechmoqda",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Решение 2–3 аналогичных тренировочных задач в парах с взаимопроверкой по эталону.",
+  "uz": "2–3 ta oʻxshash mashq masalasini juftlikda yechish va namuna boʻyicha oʻzaro tekshirish.",
+  "where": "поле task_recommendation",
+  "status": "edited"
+ },
+ {
+  "ru": "Самостоятельный практикум и тренажер",
+  "uz": "Mustaqil mashq va trenajyor",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Сбросить",
+  "uz": "Tozalash",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Свернуть все анализы типичных ошибок",
+  "uz": "Xatolar tahlilini toʻliq yigʻish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Свернуть всё",
+  "uz": "Hammasini yigʻish",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сводка параметров экзамена",
+  "uz": "Imtihon parametrlari",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Свои",
+  "uz": "Oʻzimniki",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Свои задания",
+  "uz": "Oʻz masalalarim",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Сгенерировать экзамен",
+  "uz": "Imtihonni yaratish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сдали",
+  "uz": "Topshirdi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сдали работы",
+  "uz": "Ishini topshirganlar",
+  "where": "текст <p>, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сдано работ: {0}{1}",
+  "uz": "Topshirilgan ishlar: {0}{1}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сегодня",
+  "uz": "Bugun",
+  "where": "текст <p>, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сейчас проводится экзамен",
+  "uz": "Hozir imtihon oʻtkazilmoqda",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Секция {0}: {1}",
+  "uz": "{0}-boʻlim: {1}",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Скачать бланк PDF",
+  "uz": "Blankni PDF sifatida yuklab olish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Скачать таблицу",
+  "uz": "Jadvalni yuklab olish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Скопировано",
+  "uz": "Nusxalandi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Скопировано!",
+  "uz": "Nusxalandi!",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Скопировать ссылку для учеников",
+  "uz": "Oʻquvchilar uchun havolani nusxalash",
+  "where": "атрибут title, атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Скоро",
+  "uz": "Tez orada",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Скоро конец",
+  "uz": "Tez orada tugaydi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Скрыть",
+  "uz": "Yashirish",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Скрыть анализ дистракторов",
+  "uz": "Xatolar tahlilini yashirish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Скрыть ответы",
+  "uz": "Javoblarni yashirish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующая неделя",
+  "uz": "Keyingi hafta",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Следующее действие",
+  "uz": "Keyingi amal",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сложности при выполнении преобразований в теме «{0}»",
+  "uz": "«{0}» mavzusidagi almashtirishlarni bajarishdagi qiyinchiliklar",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сложность:",
+  "uz": "Qiyinlik:",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сложные (C)",
+  "uz": "Qiyin (C)",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Сложные {0}%",
+  "uz": "Qiyin {0}%",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сменить группу",
+  "uz": "Guruhni almashtirish",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Смотреть исходные задания контрольной",
+  "uz": "Nazorat ishining asl masalalarini koʻrish",
+  "where": "ссылка",
+  "status": "edited"
+ },
+ {
+  "ru": "Сначала начните: {0}",
+  "uz": "Avval boshlang: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сначала подготовьте комплект для конкретного занятия",
+  "uz": "Avval darsni tanlab, toʻplamni tayyorlang",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Создавайте шаблоны и назначайте их разным группам",
+  "uz": "Shablonlar yarating va ularni turli guruhlarga tayinlang",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Создайте группу, добавьте учеников и отслеживайте их прогресс в одном месте.",
+  "uz": "Guruh yarating, oʻquvchilarni qoʻshing va ularning rivojlanishini bir joyda kuzating.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Создайте первый экзамен — он сохранится здесь как шаблон",
+  "uz": "Birinchi imtihonni yarating — u shu yerda shablon sifatida saqlanadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Создать копию для занятия",
+  "uz": "Dars uchun nusxa yaratish",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Создать экзамен",
+  "uz": "Imtihon yaratish",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранение в библиотеку и привязка к группе доступны в шапке черновика.",
+  "uz": "Kutubxonaga saqlash va guruhga biriktirish — qoralama sahifasining yuqorisida.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранение...",
+  "uz": "Saqlanmoqda...",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранено",
+  "uz": "Saqlandi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить изменения",
+  "uz": "Oʻzgarishlarni saqlash",
+  "where": "атрибут saveText",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохранить урок",
+  "uz": "Darsni saqlash",
+  "where": "вызов label",
+  "status": "edited"
+ },
+ {
+  "ru": "Сохраняем…",
+  "uz": "Saqlanmoqda…",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Список групп может быть неактуален",
+  "uz": "Guruhlar roʻyxati eskirgan boʻlishi mumkin",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Список групп не загрузился",
+  "uz": "Guruhlar roʻyxati yuklanmadi",
+  "where": "условие, атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Список групп не обновлён",
+  "uz": "Guruhlar roʻyxati yangilanmadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Способ проведения",
+  "uz": "Oʻtkazish usuli",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Среди уже загруженных экзаменов здесь пусто.",
+  "uz": "Yuklangan imtihonlar orasida bu yerda hech narsa yoʻq.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Средние (B)",
+  "uz": "Oʻrtacha (B)",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Средние {0}%",
+  "uz": "Oʻrtacha {0}%",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Средний балл",
+  "uz": "Oʻrtacha ball",
+  "where": "текст <p>, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ссылка",
+  "uz": "Havola",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ссылка на экзамен: {0}",
+  "uz": "Imtihon havolasi: {0}",
+  "where": "поле text",
+  "status": "edited"
+ },
+ {
+  "ru": "Ссылка скопирована",
+  "uz": "Havola nusxalandi",
+  "where": "вызов showToast",
+  "status": "edited"
+ },
+ {
+  "ru": "Статус",
+  "uz": "Holat",
+  "where": "текст <p>, заголовок колонки",
+  "status": "edited"
+ },
+ {
+  "ru": "Статусы обновляются по мере выполнения работы.",
+  "uz": "Holatlar ish bajarilishi bilan yangilanib boradi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Сценарий проведения урока с таймингом, разбором у доски и дифференциацией",
+  "uz": "Doskada tahlil, vaqt taqsimoti va tabaqalashtirilgan topshiriqlar bilan dars ssenariysi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Текущая",
+  "uz": "Joriy",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Текущие",
+  "uz": "Joriy",
+  "where": "поле label, поле active",
+  "status": "edited"
+ },
+ {
+  "ru": "Текущий пароль",
+  "uz": "Joriy parol",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Темы, вызвавшие наибольшее количество ошибок",
+  "uz": "Eng koʻp xatoga sabab boʻlgan mavzular",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Тестовое",
+  "uz": "Test",
+  "where": "кнопка",
+  "status": "edited"
+ },
+ {
+  "ru": "Тестовый формат недоступен: для печати нужно от 2 до 6 вариантов ответа.",
+  "uz": "Test shaklini tanlab boʻlmaydi: chop etish uchun 2 tadan 6 tagacha javob varianti kerak.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Тип работы",
+  "uz": "Ish turi",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Типичные ошибки и логика учеников",
+  "uz": "Odatiy xatolar va ularning sabablari",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Типовая ошибка",
+  "uz": "Odatiy xato",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Требует подготовки",
+  "uz": "Tayyorlash kerak",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Требуется решение",
+  "uz": "Qaror kerak",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Требуют действия",
+  "uz": "Eʼtibor talab qiladi",
+  "where": "поле label, заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "У",
+  "uz": "O",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "У вас пока нет групп",
+  "uz": "Sizda hozircha guruhlar yoʻq",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "У каждого ученика свой, но неизменный при повторном входе порядок вариантов A/B/C/D",
+  "uz": "Har bir oʻquvchida A/B/C/D variantlari har xil tartibda, qayta kirganda esa oʻzgarmaydi",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Убрать",
+  "uz": "Chiqarish",
+  "where": "поле confirmLabel",
+  "status": "edited"
+ },
+ {
+  "ru": "Убрать ученика из сессии?",
+  "uz": "Oʻquvchi seansdan chiqarilsinmi?",
+  "where": "поле title",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить из экзамена",
+  "uz": "Imtihondan chiqarish",
+  "where": "атрибут title",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалить из экзамена: {0}",
+  "uz": "Imtihondan chiqarish: {0}",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Удалённые экзамены будут сохраняться здесь",
+  "uz": "Arxivga oʻtkazilgan imtihonlar shu yerda saqlanadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите короткую причину отмены проведения.",
+  "uz": "Imtihonni bekor qilish sababini qisqacha yozing.",
+  "where": "вызов setDeliveryCancellationError",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите причину отмены",
+  "uz": "Bekor qilish sababini kiriting",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите причину. Доступ закроется, а экзамен вернётся в черновики.",
+  "uz": "Sababni kiriting. Kirish yopiladi, imtihon esa qoralamalarga qaytadi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Укажите причину. После этого можно создать копию для другого занятия.",
+  "uz": "Sababni kiriting. Shundan soʻng boshqa dars uchun nusxa yaratish mumkin.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Управляйте данными профиля и безопасностью учётной записи",
+  "uz": "Profil maʼlumotlari va hisob xavfsizligini boshqaring",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Уровень {0}",
+  "uz": "{0}-daraja",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок уже прошёл, а проведение по печатному комплекту не подтверждено. Перенесите или отмените экзамен.",
+  "uz": "Dars allaqachon oʻtgan, bosma toʻplam boʻyicha imtihon oʻtkazilgani tasdiqlanmagan. Imtihonni koʻchiring yoki bekor qiling.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок уже прошёл, но экзамен не был запущен. Перенесите или отмените проведение.",
+  "uz": "Dars allaqachon oʻtgan, ammo imtihon boshlanmagan. Imtihonni koʻchiring yoki bekor qiling.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Урок: {0}{1}",
+  "uz": "Dars: {0}{1}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Уроков сегодня",
+  "uz": "Bugungi darslar",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Успешно освоенные темы",
+  "uz": "Muvaffaqiyatli oʻzlashtirilgan mavzular",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Устная разминка и экспресс-повторение",
+  "uz": "Ogʻzaki isinish va tezkor takrorlash",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Участники ({0})",
+  "uz": "Ishtirokchilar ({0})",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Учебная программа / Класс",
+  "uz": "Oʻquv dasturi / Sinf",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Учебник",
+  "uz": "Darslik",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Учебники временно недоступны. Повторите загрузку выше.",
+  "uz": "Darsliklarni hozircha ochib boʻlmayapti. Yuqorida qayta yuklang.",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "Учебники для этого класса ещё не загружены",
+  "uz": "Bu sinf uchun darsliklar hali yuklanmagan",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик",
+  "uz": "Oʻquvchi",
+  "where": "заголовок колонки",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученик «{0}» будет убран из сессии и увидит сообщение об этом.",
+  "uz": "Oʻquvchi «{0}» seansdan chiqariladi, unga bu haqda xabar koʻrsatiladi.",
+  "where": "поле message",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики в комнате ожидания",
+  "uz": "Kutish zalidagi oʻquvchilar",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики ещё пишут. Завершить экзамен для всех?",
+  "uz": "Oʻquvchilar hali yozmoqda. Imtihon hamma uchun yakunlansinmi?",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики могут начать прохождение по коду или QR",
+  "uz": "Oʻquvchilar kod yoki QR orqali topshirishni boshlashi mumkin",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики переходят по ссылке, вводят свои ID и ФИО со смартфонов или компьютеров и сразу появятся на этом экране.",
+  "uz": "Oʻquvchilar smartfon yoki kompyuterda havolani ochadi, ID va F.I.Sh. maʼlumotini kiritadi va darhol shu ekranda paydo boʻladi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики пишут экзамен в реальном времени",
+  "uz": "Oʻquvchilar imtihonni real vaqtda topshirmoqda",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики проходят на своих устройствах по QR-коду или ссылке",
+  "uz": "Oʻquvchilar oʻz qurilmalarida QR-kod yoki havola orqali topshiradi",
+  "where": "поле desc",
+  "status": "edited"
+ },
+ {
+  "ru": "Ученики смогут войти, пока урок идёт",
+  "uz": "Dars davom etayotgan paytda oʻquvchilar kira oladi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Фамилия",
+  "uz": "Familiya",
+  "where": "подпись",
+  "status": "edited"
+ },
+ {
+  "ru": "Фиксируется один раз и одинаково отображается в бланке и ключе преподавателя.",
+  "uz": "Bir marta belgilanadi va blankda ham, oʻqituvchi javoblarida ham bir xil koʻrinadi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Фильтр по группе",
+  "uz": "Guruh boʻyicha filtr",
+  "where": "атрибут label",
+  "status": "edited"
+ },
+ {
+  "ru": "Фокус: {0}",
+  "uz": "Eʼtibor: {0}",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Формат",
+  "uz": "Format",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Формат ответа",
+  "uz": "Javob shakli",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Формирование отчёта",
+  "uz": "Hisobotni shakllantirish",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "Формирование отчёта…",
+  "uz": "Hisobot tayyorlanmoqda…",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Формулы и правила для напоминания классу:",
+  "uz": "Sinfga eslatish uchun formulalar va qoidalar:",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Фронтальный разбор ключевых заданий у доски",
+  "uz": "Asosiy masalalarni doskada umumiy tahlil qilish",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Шаблон (без группы)",
+  "uz": "Shablon (guruhsiz)",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Шаблон без группы",
+  "uz": "Guruhsiz shablon",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Шаг {0} из 3",
+  "uz": "{0}-qadam, jami 3 ta",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен",
+  "uz": "Imtihon",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен ALGO",
+  "uz": "ALGO imtihoni",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен {0} класс",
+  "uz": "{0}-sinf imtihoni",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен будет отмечен проведённым.",
+  "uz": "Imtihon oʻtkazilgan deb belgilanadi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен завершён",
+  "uz": "Imtihon yakunlandi",
+  "where": "выражение в разметке, текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен завершён; результаты доступны в карточке экзамена.",
+  "uz": "Imtihon yakunlandi; natijalar imtihon kartasida.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен закреплён вверху списка",
+  "uz": "Imtihon roʻyxatning yuqorisiga mahkamlangan",
+  "where": "атрибут aria-label",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен идёт. До завершения {0}.",
+  "uz": "Imtihon davom etmoqda. Tugashiga {0} qoldi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен не найден",
+  "uz": "Imtihon topilmadi",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен не проведён",
+  "uz": "Imtihon oʻtkazilmadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен опубликован!",
+  "uz": "Imtihon eʼlon qilindi!",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен пока не привязан к группе",
+  "uz": "Imtihon hali guruhga biriktirilmagan",
+  "where": "заголовок",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен проводится на бумаге",
+  "uz": "Imtihon qogʻozda oʻtkaziladi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен станет доступен после начала назначенного урока.",
+  "uz": "Imtihon belgilangan dars boshlangach ochiladi.",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамен уже был запущен или завершён (статус: {0}). Список задач зафиксирован для обеспечения равных условий и точности аналитики.",
+  "uz": "Imtihon allaqachon boshlangan yoki yakunlangan (holat: {0}). Sharoit hamma uchun teng, tahlil aniq boʻlishi uchun masalalar roʻyxatini endi oʻzgartirib boʻlmaydi.",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамены",
+  "uz": "Imtihonlar",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "Экзамены появятся здесь при переходе в выбранный статус",
+  "uz": "Tanlangan holatdagi imtihonlar shu yerda koʻrinadi",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "Экспресс-повторение формул и базовых определений",
+  "uz": "Formulalar va asosiy taʼriflarni tezkor takrorlash",
+  "where": "поле focus",
+  "status": "edited"
+ },
+ {
+  "ru": "Электронная статистика",
+  "uz": "Elektron statistika",
+  "where": "список",
+  "status": "edited"
+ },
+ {
+  "ru": "в варианте",
+  "uz": "bir variantda",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "вар.",
+  "uz": "var.",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "выбранная группа",
+  "uz": "tanlangan guruh",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "выбранной группе",
+  "uz": "tanlangan guruhga",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "группе «{0}»",
+  "uz": "«{0}» guruhiga",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "ещё {0} у администратора",
+  "uz": "yana {0} ta — administratorda",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "задание|задания|заданий",
+  "uz": "ta masala",
+  "where": "число и слово",
+  "status": "edited"
+ },
+ {
+  "ru": "задач",
+  "uz": "ta masala",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "из {0} чел.",
+  "uz": "/ {0} kishi",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "критический пробел",
+  "uz": "ta jiddiy boʻshliq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "критических пробела",
+  "uz": "ta jiddiy boʻshliq",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "мин",
+  "uz": "daq",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "минут",
+  "uz": "daqiqa",
+  "where": "текст <p>",
+  "status": "edited"
+ },
+ {
+  "ru": "освоенная тема",
+  "uz": "ta oʻzlashtirilgan mavzu",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "освоенные темы",
+  "uz": "ta oʻzlashtirilgan mavzu",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "по классу",
+  "uz": "sinf boʻyicha",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "порог {0}%",
+  "uz": "oʻtish chegarasi {0}%",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "с. {0}{1}",
+  "uz": "{0}{1}-bet",
+  "where": "текст <span>",
+  "status": "edited"
+ },
+ {
+  "ru": "сложности при выполнении промежуточных преобразований",
+  "uz": "oraliq almashtirishlarni bajarishdagi qiyinchiliklar",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "типичная ошибка",
+  "uz": "odatiy xato",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "урок {0}",
+  "uz": "dars: {0}",
+  "where": "условие",
+  "status": "edited"
+ },
+ {
+  "ru": "урок|урока|уроков",
+  "uz": "ta dars",
+  "where": "число и слово",
+  "status": "edited"
+ },
+ {
+  "ru": "ученик|ученика|учеников",
+  "uz": "ta oʻquvchi",
+  "where": "число и слово",
+  "status": "edited"
+ },
+ {
+  "ru": "учеников",
+  "uz": "oʻquvchi",
+  "where": "текст <span>",
+  "status": "edited",
+  "ctx": "src/app/teacher/exams/[id]/report/page.tsx"
+ },
+ {
+  "ru": "⚡ Экзамен формируется алгоритмом ALGO",
+  "uz": "⚡ Imtihonni ALGO algoritmi tuzadi",
+  "where": "текст <div>",
+  "status": "edited"
+ },
+ {
+  "ru": "✅ Экзамен назначен {0} — будет опубликован для этой группы.",
+  "uz": "✅ Imtihon {0} tayinlanadi va shu guruh uchun eʼlon qilinadi.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "✏️ Свои задания",
+  "uz": "✏️ Oʻz masalalarim",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "🎯 По темам",
+  "uz": "🎯 Mavzular boʻyicha",
+  "where": "поле label",
+  "status": "edited"
+ },
+ {
+  "ru": "📚 Без группы — экзамен сохранится в вашу Библиотеку и вы сможете назначить его любой группе позже.",
+  "uz": "📚 Guruhsiz — imtihon Kutubxonangizga saqlanadi va uni keyinroq istalgan guruhga tayinlashingiz mumkin.",
+  "where": "выражение в разметке",
+  "status": "edited"
+ },
+ {
+  "ru": "📚 По учебнику",
+  "uz": "📚 Darslik boʻyicha",
+  "where": "поле label",
+  "status": "edited"
+ }
+]

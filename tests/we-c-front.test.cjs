@@ -223,7 +223,8 @@ test("E-C/3: the teacher does not call the endpoints his page never showed (stat
 test("E-C/3: a failed load shows the error with «Повторить» (no silent redirect to the list) for every role; «Нет доступа» offers only the way back", () => {
   const view = read(VIEW);
   assert.doesNotMatch(view, /router\.push\(paths\.groups\)/);
-  assert.match(view, /onRetry=\{\/Нет доступа\/i\.test\(loadError \|\| ""\) \? undefined : \(\) => void load\(\)\}/);
+  // «Повторить» is hidden by the STATUS 403, not by the words of the message: proved on the rendered page in uz-p1d-restore.test.cjs (403 -> no button, 503 -> the button, whatever the words)
+  assert.match(view, /<DataLoadError[^>]*onRetry=\{loadForbidden \? undefined : \(\) => void load\(\)\}/s);
   assert.match(view, /isTeacher \? "К моим группам" : "К группам"/);
   assert.match(view, /Данные группы могут быть неактуальны/);
 });

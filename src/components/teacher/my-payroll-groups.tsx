@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { formatMoney } from "@/lib/payments";
-import { NBSP } from "@/lib/money-format";
+import { NBSP, moneyUnitTail } from "@/lib/money-format";
 import { lessonsText } from "@/lib/my-payroll";
 import { lessonKey } from "@/lib/lesson-remarks-view";
 import type { ProfileRemark } from "@/lib/lesson-remarks";
@@ -87,7 +87,7 @@ function GroupRow({ group, ruleText, remarks, open, onToggle }: { group: Profile
 }
 
 /** The number of a sum without its unit: «150 000» (the unit is in the header of the column from a tablet up). */
-const withoutUnit = (text: string): string => text.replace(/\s*сум$/, "");
+const withoutUnit = (text: string): string => text.replace(moneyUnitTail("\\s*"), "");
 
 /**
  * A lesson row.  From a tablet up: the columns of the table (the unit «сум» is in the header, the cells are numbers).  On a phone: «были 9 из 9»; «в расчёте …» and the reasons only when there is something to say -

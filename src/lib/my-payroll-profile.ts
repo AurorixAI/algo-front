@@ -11,7 +11,7 @@
 import { formatDayMonthRu } from "./business-time";
 import { leftTodayOf, remarksOf, type ProfileRemark } from "./lesson-remarks";
 import { pluralRu } from "./plural";
-import { tidyMoneyText } from "./money-format";
+import { tidyMoneyText, moneyUnitTail } from "./money-format";
 import { MONTH_KEY, stateOf, wholeOrNull, type MyMonthState } from "./my-payroll";
 import { monthHeading } from "./payroll";
 import { payoutMethodLabel } from "./payroll-logica";
@@ -260,7 +260,7 @@ export function groupTitle(group: Pick<ProfileGroup, "name" | "kind" | "kindLabe
 export function unitLine(unit: ProfileUnit | null, format: (value: number) => string): string | null {
   if (!unit) return null;
   if (unit.min === unit.max) return `${unit.label} — ${format(unit.max)}`;
-  return `${unit.label} — от ${format(unit.min).replace(/\s*сум$/, "")} до ${format(unit.max)}`;
+  return `${unit.label} — от ${format(unit.min).replace(moneyUnitTail("\\s*"), "")} до ${format(unit.max)}`;
 }
 
 const WEEKDAYS = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];

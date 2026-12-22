@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 /** The layout of the footer row of a window that ends with `ModalActions` (the shared `Modal` puts the footer under the divider; the line «почему» sits over the buttons, so the footer is a column). */
 export { MODAL_ACTIONS_FOOTER_CLASS } from "@/lib/modal-layout";
 
-/** What the secondary button of a window says: «Отмена» - and «Не отменять» when the main one starts with «Отменить…» (UX pack, rule 3). */
-export function cancelLabelFor(primaryLabel: string): string {
-  return /^Отменить/.test(primaryLabel) ? "Не отменять" : "Отмена";
+/** What the secondary button of a window says: «Отмена» - and «Не отменять» when the main one TAKES SOMETHING BACK («Отменить оплату», `undoes`; UX pack, rule 3).  The caller says it; the words of the label decide nothing. */
+export function cancelLabelFor(undoes: boolean): string {
+  return undoes ? "Не отменять" : "Отмена";
 }
 
 /**
@@ -18,13 +18,15 @@ export function cancelLabelFor(primaryLabel: string): string {
  * `submitFor`: the id of the `<form>` the main button sends (a window with a form); without it the button calls `onPrimary`.
  */
 export function ModalActions({
-  primary, onPrimary, submitFor, tone = "primary", disabled = false, busy = false, why = null, whyId = "confirm-why", whyStrong = false, onCancel, cancelLabel, cancelDisabled, cancelRef, testId, icon, extra, leading,
+  primary, onPrimary, submitFor, tone = "primary", undoes = false, disabled = false, busy = false, why = null, whyId = "confirm-why", whyStrong = false, onCancel, cancelLabel, cancelDisabled, cancelRef, testId, icon, extra, leading,
 }: {
   /** The main button; `null` - a window with nothing to confirm (a refusal, an information): only the secondary button, «Закрыть». */
   primary: string | null;
   onPrimary?: () => void;
   submitFor?: string;
   tone?: "primary" | "danger";
+  /** The main button takes an action back («Отменить оплату», «Отменить экзамен»): the way out is «Не отменять», not «Отмена». */
+  undoes?: boolean;
   disabled?: boolean;
   busy?: boolean;
   /** Why the main button is off (shown over the buttons while it is off). */
@@ -46,7 +48,7 @@ export function ModalActions({
   /** A control that stands at the left edge from `sm` («Вернуть группе», «Удалить файл»): a secondary way out that is not the cancel. */
   leading?: ReactNode;
 }) {
-  const cancelText = cancelLabel ?? (primary === null ? "Закрыть" : cancelLabelFor(primary));
+  const cancelText = cancelLabel ?? (primary === null ? "Закрыть" : cancelLabelFor(undoes));
   return (
     <>
       {disabled && !busy && why && <p id={whyId} data-testid={whyId} className={`text-xs sm:text-right ${whyStrong ? "text-slate-700" : "text-slate-600"}`}>{why}</p>}
