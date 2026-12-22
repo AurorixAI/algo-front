@@ -4,6 +4,7 @@
  * so node:test loads this file directly.
  */
 import { dayMonthLabel } from "./ru-calendar";
+import { LANG } from "./lang";
 import type { GroupDetail, StudentInGroup } from "./api";
 import { WAITING_CANCEL_LABEL, type CancellationKind } from "./payf";
 import { payrollSheetsNote } from "./lesson-teacher";
@@ -198,7 +199,9 @@ export function closeDateOf(lessonDate: string | null | undefined): string | nul
 /** «1 нояб.» */
 export function shortDateLabel(iso: string | null | undefined): string {
   const parts = isoDay(iso);
-  return parts ? `${parts.day} ${MONTHS_SHORT[parts.month - 1]}` : "";
+  if (!parts) return "";
+  // Russian keeps its own short months with a dot («1 дек.»); Uzbek takes the shared date format («1-dek»)
+  return LANG === "uz" ? dayMonthLabel(parts.day, parts.month, "short") : `${parts.day} ${MONTHS_SHORT[parts.month - 1]}`;
 }
 /** «1 ноября» (for a sentence). */
 export function longDateLabel(iso: string | null | undefined): string {

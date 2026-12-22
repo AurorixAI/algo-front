@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { HelpHint } from "@/components/ui/help-hint";
 import { OWNER_DECIDES_NOTE, ownerDecidesLine } from "@/lib/lesson-rules";
 import { WaitingReportedRow } from "@/components/substitutions/waiting-rows";
+import { DotLine } from "@/components/ui/dot-line";
 import { SeriesDecisionRow } from "@/components/substitutions/series-decision-row";
 import type { WaitingCancellationItem } from "@/lib/substitution-types";
 
@@ -43,7 +44,7 @@ export function PaymentRow({ item, canDecide, onPick, onReopened }: {
   return (
     <li data-testid="one-off-decision-row" data-period-closed={closed ? "true" : undefined} className="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:justify-between md:gap-4">
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-slate-900">{decisionLessonLine(item)}</p>
+        <p className="text-sm font-semibold text-slate-900"><DotLine text={decisionLessonLine(item)} /></p>
         <p className="mt-0.5 text-xs text-slate-600">{decisionWhoLine(item)}{asked ? ` · ${asked}` : ""}</p>
         {closed && (
           <PeriodClosedNotice

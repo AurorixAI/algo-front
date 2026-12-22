@@ -474,8 +474,8 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
             </div>
           </ScrollHint>
         </div>
-        <div className="flex items-center gap-2 sm:flex-wrap">
-          <div className="relative min-w-0 flex-1 sm:min-w-[200px] sm:max-w-sm 2xl:w-64 2xl:flex-none">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-0 max-sm:basis-full flex-1 sm:min-w-[200px] sm:max-w-sm 2xl:w-64 2xl:flex-none">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               value={search}

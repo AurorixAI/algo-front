@@ -1711,8 +1711,8 @@ export default function TeacherSchedulePage() {
                   className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 text-left transition-colors hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                 >
                   {/* ЭФ10: on a phone the row is two lines - the date, the time and the status, and under them the WHOLE name of the group (it wraps, nothing cuts it); from `sm` - four columns as before */}
-                  <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[116px_minmax(0,1fr)_132px]" data-testid="week-plan-row">
-                    <div className="min-w-0">
+                  <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[116px_minmax(0,1fr)_132px]" data-testid="week-plan-row">
+                    <div className="min-w-0 whitespace-nowrap">
                       <p className="text-xs font-bold text-slate-800">
                         {capitalizeFirst(formatIsoDateLabel(row.lesson.occurrenceDate, { weekday: "long", day: "numeric", month: "short" }))}
                       </p>
@@ -1724,7 +1724,7 @@ export default function TeacherSchedulePage() {
                         {[`${row.lesson.classLevel} класс`, placeText(row.lesson)].filter(Boolean).join(" · ")}
                       </p>
                     </div>
-                    <span className={`inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3 text-xs font-medium sm:col-start-3 sm:row-start-1 sm:w-[132px] ${statusClass}`} data-testid="week-plan-row-status">
+                    <span className={`inline-flex min-h-8 min-w-0 items-center justify-center justify-self-end rounded-full border px-3 py-1 text-center text-xs font-medium leading-tight max-sm:whitespace-normal sm:col-start-3 sm:row-start-1 sm:w-[132px] sm:whitespace-nowrap ${statusClass}`} data-testid="week-plan-row-status">
                       {row.label}
                     </span>
                   </div>

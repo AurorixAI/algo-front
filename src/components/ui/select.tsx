@@ -401,9 +401,9 @@ export function Select({
             buttonClassName
           )}
         >
-          <span className="truncate flex items-center gap-2">
+          <span className="flex min-w-0 items-center gap-2">
             {selectedOption?.icon}
-            {selectedOption ? selectedOption.label : placeholder}
+            <span className="min-w-0 truncate">{selectedOption ? selectedOption.label : placeholder}</span>
           </span>
           <ChevronDown
             className={cn(

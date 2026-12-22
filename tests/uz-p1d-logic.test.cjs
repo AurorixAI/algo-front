@@ -187,3 +187,12 @@ test("16: the empty list of groups of the exam sends a teacher to «Мои гр�
   assert.ok(!page.includes("«Школа»"));
   assert.ok(fs.readFileSync(path.join(__dirname, "..", "src/components/layout/sidebar.tsx"), "utf8").includes('label: "Мои группы"'), "the section of the teacher has this name");
 });
+
+test("9: the day a substitution request closes is told by the shared date format in Uzbek («1-dek»), the Russian text is as before («1 дек.»)", () => {
+  assert.equal(load("ru")("lib/substitutions.ts").shortDateLabel("2026-12-01"), "1 дек.");
+  assert.equal(load("ru")("lib/substitutions.ts").shortDateLabel("2026-05-03"), "3 мая");
+  const uz = load("uz")("lib/substitutions.ts");
+  assert.equal(uz.shortDateLabel("2026-12-01"), load("uz")("lib/ru-calendar.ts").dayMonthLabel(1, 12, "short"));
+  assert.match(uz.shortDateLabel("2026-12-01"), /^1-[a-z]+$/, "the day with a hyphen, the month in Latin letters, no Russian list");
+  assert.equal(uz.shortDateLabel(null), "");
+});

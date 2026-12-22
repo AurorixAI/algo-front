@@ -97,7 +97,7 @@ export function ReasonCell({ item, withComment = false }: { item: SubstitutionIt
   if (!label) return null;
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-left">
-      <Chip tone="neutral" testId="reason-chip" className="whitespace-nowrap">{label}</Chip>
+      <Chip tone="neutral" wrap testId="reason-chip">{label}</Chip>
       {system && system.text && <NoteMark text={system.text} icon={MessageSquare} testId="comment-mark" />}
       {!system && withComment && comment && <NoteMark text={COMMENT_HINT} icon={MessageSquare} testId="comment-mark" />}
       {suggested && <NoteMark text={suggested} icon={inactive ? AlertTriangle : UserCheck} tone={inactive ? "amber" : "grey"} testId="suggested-mark" />}

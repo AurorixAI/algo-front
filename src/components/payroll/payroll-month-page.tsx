@@ -454,13 +454,13 @@ function PayrollMonthContent() {
             </Button>
           </nav>
 
-          <div className="flex w-full items-center gap-2 sm:w-auto sm:flex-wrap" data-testid="payroll-month-actions">
+          <div className="flex w-full items-stretch gap-2 sm:w-auto sm:flex-wrap sm:items-center" data-testid="payroll-month-actions">
             <Button
               type="button"
               onClick={() => void downloadMonth()}
               disabled={savedCount === 0 || exporting}
               title={savedCount === 0 ? "Сначала сохраните зарплату хотя бы одного преподавателя" : undefined}
-              variant="secondary" size="md" className="min-w-0 flex-1 sm:flex-none"
+              variant="secondary" size="md" className="min-w-0 flex-1 whitespace-normal text-center leading-tight sm:flex-none sm:whitespace-nowrap"
             >
               {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
               Скачать Excel
@@ -471,7 +471,7 @@ function PayrollMonthContent() {
               disabled={!overview || teachers.length === 0 || busy || !gate.ready}
               aria-describedby={gate.text && !allSaved ? "payroll-calculate-hint" : undefined}
               title={allSaved ? ALL_SAVED_TEXT : undefined}
-              variant="primary" size="md" className="min-w-0 flex-1 sm:flex-none"
+              variant="primary" size="md" className="min-w-0 flex-1 whitespace-normal text-center leading-tight sm:flex-none sm:whitespace-nowrap"
             >
               {calculating === "all" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calculator className="h-4 w-4" />}
               Рассчитать всех

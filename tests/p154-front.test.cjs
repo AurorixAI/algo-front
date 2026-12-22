@@ -252,7 +252,7 @@ test("A: the row of money - the lesson, who held it, how many came; no amount; t
   const plain = text(html);
   assert.match(plain, /Дополнительные уроки ждут решения · 2/);
   assert.doesNotMatch(plain, /Дополнительный урок — оплатить преподавателю\?/, "the question is in the window, not in every row");
-  assert.match(plain, /7-А · чт, 5 ноября · 16:00⁠–⁠17:00/);
+  assert.match(plain, /7-А · \|?чт, 5 ноября · 16:00⁠–⁠17:00/);
   assert.match(plain, /преподаватель: Рахимов Т\. · пришли 3 из 10/);
   assert.equal((plain.match(/Просит включить в зарплату/g) || []).length, 1);
   assert.match(plain, /Просит включить в зарплату: Каримова Д\./);

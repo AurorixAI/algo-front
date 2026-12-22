@@ -102,7 +102,7 @@ export function takePageDraft(storage: DraftStorage | null | undefined, pathname
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { pathname?: unknown; fields?: unknown; at?: unknown };
     if (parsed.pathname !== pathname || !parsed.fields || typeof parsed.fields !== "object") return null;
-    if (typeof parsed.at !== "number" || now - parsed.at > PAGE_DRAFT_LIFETIME_MS || now < parsed.at) return null;
+    if (typeof parsed.at !== "number" || now - parsed.at > PAGE_DRAFT_LIFETIME_MS) return null;
     const out: Record<string, string> = {};
     for (const [key, value] of Object.entries(parsed.fields as Record<string, unknown>)) if (typeof value === "string") out[key] = value;
     return out;

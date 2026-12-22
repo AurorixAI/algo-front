@@ -421,10 +421,12 @@ test("nit: a click on the backdrop right after the dialog opened is not a dismis
   assert.match(modal, /onClick=\{\(\) => \{ if \(!busy && Date\.now\(\) - openedAtRef\.current >= BACKDROP_GRACE_MS\) onClose\(\); \}\}/);
 });
 
-test("nit: a badge cut by its slot still tells its full label (title)", () => {
+test("nit: a long label of a badge is shown whole - the slot is a minimum, nothing is cut by an ellipsis (uz-p1d: it replaces the title of a cut label)", () => {
   const { DiagnosticStatusBadge } = chrome();
   const html = renderToStaticMarkup(React.createElement(DiagnosticStatusBadge, { tone: "x", dot: "y" }, "Ожидает подтверждения"));
-  assert.match(html, /<span class="min-w-0 truncate" title="Ожидает подтверждения">Ожидает подтверждения<\/span>/);
+  assert.match(html, /<span>Ожидает подтверждения<\/span>/);
+  assert.doesNotMatch(html, /truncate|text-ellipsis|overflow-hidden/);
+  assert.match(html, /min-w-\[9\.5rem\]/);
 });
 
 test("#102: a pending invite of an enrolled student shows «Ссылка» only; the student is reached by name and avatar, both visibly links", () => {

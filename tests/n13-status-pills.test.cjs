@@ -49,7 +49,7 @@ test("pills: one width class for every status, text centred, h-8, text-sm font-m
     const html = renderToStaticMarkup(React.createElement(chrome.DiagnosticStatusBadge, { tone: TONE, dot: "bg-slate-300" }, label));
     const cls = /<span[^>]*class="([^"]*)"/.exec(html)[1].split(/\s+/);
     const widths = cls.filter((c) => /^(sm:|lg:)?(min-|max-)?w-/.test(c) && !/^w-\d/.test(c));
-    assert.deepEqual(widths, ["w-[9.5rem]"], label);
+    assert.deepEqual(widths, ["min-w-[9.5rem]"], label);   // the slot is a minimum: a longer label of another language widens its own pill (uz-p1d)
     for (const part of ["h-8", "rounded-full", "text-sm", "font-medium", "justify-center", "items-center", "whitespace-nowrap", "shrink-0"]) assert.ok(cls.includes(part), `${label}: ${part}`);
     classes.add(cls.join(" "));
   }
@@ -70,10 +70,10 @@ test("pills: no w-full and no flex-1 on the pill or the action (no bricks)", () 
   for (const bad of ["w-full", "flex-1", "grow"]) assert.ok(!base.includes(bad), `BADGE_BASE: ${bad}`);
 });
 
-test("pills: no label is longer than the widest real one (14 chars) - a long label is shortened, the pill is not widened", () => {
+test("pills: no Russian label is longer than the widest real one (14 chars); the badge slot is the width of an action as a minimum (a longer label of another language widens its own pill)", () => {
   for (const label of [...LABELS, "Зачислен"]) assert.ok(label.length <= 14, `${label} (${label.length})`);
   assert.equal(chrome.DIAGNOSTIC_PILL_WIDTH, "w-[9.5rem]");
-  assert.equal(chrome.DIAGNOSTIC_BADGE_WIDTH, chrome.DIAGNOSTIC_ACTION_WIDTH);
+  assert.equal(chrome.DIAGNOSTIC_BADGE_WIDTH, `min-${chrome.DIAGNOSTIC_ACTION_WIDTH}`);
 });
 
 test("row: the badge and the action sit in one non-stretching column (gap-2); under the name block below lg", () => {
