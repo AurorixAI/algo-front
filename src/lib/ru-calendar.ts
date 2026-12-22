@@ -56,7 +56,7 @@ export function monthLabel(month: string, today: string, capitalized = false): s
 }
 
 /**
- * A day and a month as a person writes them: «22 октября» (`short`: «22 окт»), in Uzbek «22-oktyabr» (the day with a
+ * A day and a month as a person writes them: «22 октября» (`short`: «22 окт»), in Uzbek «22-oktabr» (the day with a
  * hyphen, the month in the nominative).  The ONE place that knows the order and the form; the callers pass numbers.
  */
 export function dayMonthLabel(day: number | string, month: number, form: "long" | "short" = "long"): string {
@@ -64,7 +64,7 @@ export function dayMonthLabel(day: number | string, month: number, form: "long" 
   return `${day} ${(form === "short" ? MONTHS_SHORT_DATE : MONTHS_GENITIVE)[month - 1]}`;
 }
 
-/** A text with a year: «22 октября 2026», in Uzbek «2026-yil 22-oktyabr» (the year comes first). */
+/** A text with a year: «22 октября 2026», in Uzbek «2026-yil 22-oktabr» (the year comes first). */
 export function withYearLabel(text: string, year: number | string): string {
   return LANG === "uz" ? `${year}-yil ${text}` : `${text} ${year}`;
 }

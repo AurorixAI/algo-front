@@ -27,6 +27,8 @@ import {
   type LessonAttendanceStatus,
 } from "@/lib/api";
 import { addIsoDays, formatBusinessDate, formatIsoDateLabel, isoDateDayOfWeek } from "@/lib/business-time";
+import { LANG } from "@/lib/lang";
+import { withYearLabel } from "@/lib/ru-calendar";
 import { LessonTeacherDialog, type LessonTeacherTarget } from "@/components/groups/lesson-teacher-dialog";
 import { LessonChips } from "@/components/substitutions/lesson-chips";
 import { canUndoDecision, groupsBaseOf, oneOffRoleOf, purposeMarks } from "@/lib/one-off";
@@ -143,6 +145,8 @@ function presentationFor(
 
 function periodLabel(start: string, end: string): string {
   const startLabel = formatIsoDateLabel(start, { day: "numeric", month: "short" });
+  // in Uzbek the year stands first, for the whole period: «2026-yil 21-dek — 27-dek» (never in the middle of it)
+  if (LANG === "uz") return withYearLabel(`${startLabel} — ${formatIsoDateLabel(end, { day: "numeric", month: "short" })}`, end.slice(0, 4));
   const endLabel = formatIsoDateLabel(end, { day: "numeric", month: "short", year: "numeric" });
   return `${startLabel} — ${endLabel}`;
 }

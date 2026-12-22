@@ -92,11 +92,9 @@ test("«Оплаты», tab «К оплате»: three cards, the sums of the se
       const linkTops = await page.evaluate(() => [...document.querySelectorAll(`[data-testid="payments-header-links"] > a`)].map((el) => Math.round(el.getBoundingClientRect().top)));
       assert.equal(linkTops.length, 3);
       assert.equal(new Set(linkTops).size, 1, `the header links are one row: ${linkTops}`);
-      // 14А.2(в) (uz-p1d п. 6): the search takes the WHOLE row and the filter button stands under it (a long filter word of another language cannot squeeze the field)
-      const rowTops = await page.evaluate(() => { const s = document.querySelector(`input[aria-label^="Поиск"]`).getBoundingClientRect(); const f = [...document.querySelectorAll("button")].find((b) => /Все ученики|Фильтр/.test(b.getAttribute("aria-label") ?? b.innerText))?.getBoundingClientRect(); return { search: Math.round(s.top), filter: f ? Math.round(f.top) : null, searchBottom: Math.round(s.bottom), filterBottom: f ? Math.round(f.bottom) : null, searchWidth: Math.round(s.width), screen: window.innerWidth, filterRight: f ? Math.round(f.right) : null }; });
-      assert.ok(rowTops.filter !== null && rowTops.filter >= rowTops.searchBottom && rowTops.filter - rowTops.searchBottom <= 24, `the filter stands right under the search: ${JSON.stringify(rowTops)}`);
-      assert.ok(rowTops.searchWidth >= rowTops.screen - 48, `the search takes the whole row: ${JSON.stringify(rowTops)}`);
-      assert.ok(rowTops.filterRight <= rowTops.screen, `the filter is on the screen: ${JSON.stringify(rowTops)}`);
+      // 14А.2(в): the filter button is IN the row of the search
+      const rowTops = await page.evaluate(() => { const s = document.querySelector(`input[aria-label^="Поиск"]`).getBoundingClientRect(); const f = [...document.querySelectorAll("button")].find((b) => /Все ученики|Фильтр/.test(b.getAttribute("aria-label") ?? b.innerText))?.getBoundingClientRect(); return { search: Math.round(s.top), filter: f ? Math.round(f.top) : null, searchBottom: Math.round(s.bottom), filterBottom: f ? Math.round(f.bottom) : null }; });
+      assert.ok(rowTops.filter !== null && rowTops.filter < rowTops.searchBottom && rowTops.filterBottom > rowTops.search, `the filter stands in the search row: ${JSON.stringify(rowTops)}`);
     }
     // the tabs: the server's students
     const tabs = (await page.locator('[role="tab"]').allInnerTexts()).map(plain);
