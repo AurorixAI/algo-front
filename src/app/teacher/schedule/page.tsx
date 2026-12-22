@@ -18,6 +18,7 @@ import { browserVisiblePollEnv, createGuardedPoll, startVisiblePolling } from "@
 import { examsApi, orgApi, type OpenAttendanceAction, type GroupInfo, type LessonAttendanceStatus, type LessonEvent, type LiveExamDashboardSummary, type ScheduleOccurrence } from "@/lib/api";
 import { isMovedAway, movedAwayChip, outOfPlan, placeText, timeRange, WEEK_LOADING_WORD, WEEK_NOT_LOADED_WORD, WEEK_NOT_REFRESHED_WORD, WEEK_NUMBER_DASH, weekDataWord, weekPlan, weekPlanDescription } from "@/lib/schedule-plan";
 import { businessDateWithOffset, businessDayOfWeek, businessTimeMinutes, businessWeekdayDate, capitalizeFirst, formatBusinessDate, isoDateDayOfWeek, formatBusinessDateLabel, formatIsoDateLabel, formatMinutesUntil } from "@/lib/business-time";
+import { withYearLabel } from "@/lib/ru-calendar";
 import Link from "next/link";
 import { Calendar as CalendarIcon, Clock, Plus, MapPin, Video, ChevronLeft, ChevronRight, ChevronDown, Check, Sparkles, ArrowRight, X, CheckCircle2, AlertCircle, Play, CheckCheck, Radio } from "lucide-react";
 import { pluralRu } from "@/lib/payments";
@@ -738,7 +739,7 @@ export default function TeacherSchedulePage() {
     const endOfWeek = weekPeriod.end;
     const formatDayMonth = (isoDate: string) => formatIsoDateLabel(isoDate, { day: "numeric", month: "short" });
     const year = formatIsoDateLabel(endOfWeek, { year: "numeric" });
-    return `${formatDayMonth(startOfWeek)} — ${formatDayMonth(endOfWeek)} ${year}`;
+    return withYearLabel(`${formatDayMonth(startOfWeek)} — ${formatDayMonth(endOfWeek)}`, year);
   }, [weekPeriod.end, weekPeriod.start]);
 
   const todayKpi = useMemo(() => {

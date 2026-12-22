@@ -1261,8 +1261,8 @@ export default function TeacherDashboardPage() {
                             <ClipboardCheck className="h-4 w-4" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="min-w-0">
+                            <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:justify-between sm:gap-3">
+                              <div className="w-full min-w-0 sm:w-auto">
                                 <p className="truncate text-sm font-bold text-slate-900">{action.lesson.groupName}</p>
                                 <p className="mt-0.5 text-xs font-semibold text-slate-500">
                                   {formatIsoDateLabel(action.lesson.occurrenceDate || businessDate, { weekday: "long", day: "numeric", month: "long" })} · {action.lesson.startTime} — {action.lesson.endTime}

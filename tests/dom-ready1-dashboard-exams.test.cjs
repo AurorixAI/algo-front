@@ -197,3 +197,26 @@ test("LOADING of the card «Ближайшее действие»: on a day with
   assert.equal(await page.locator('[data-testid="live-exam-loading"]').count(), 0);
   await page.close();
 });
+
+// UZ (walk of 22.12): on a phone the badge «Посещаемость не отмечена» stood beside the text and left it 60 px: the name of the group was cut to «M..» and the date broke into five lines.
+test("(375) «Требуют действия»: the name of the group and the date have the width of the card, the badge stands under them; (1280) the badge is beside them", LIMIT, async () => {
+  const name = "Алгебра 9-А";
+  const day = { ...summary, openAttendanceActions: summary.openAttendanceActions.map((a) => ({ ...a, groupName: name, ageDays: 1, requiresAdmin: false, lessonDate: "2026-11-24" })) };
+  for (const width of [375, 1280]) {
+    const { page } = await open(() => ({ json: [] }), width, day);
+    await page.getByRole("button", { name: "Открыть список уроков, требующих действия" }).click();
+    const dialog = page.locator('[role="dialog"][aria-labelledby="action-centre-title"]');
+    await dialog.waitFor();
+    const seen = await dialog.evaluate((root, title) => {
+      const head = [...root.querySelectorAll("button p")].find((p) => p.textContent === title);
+      const date = head.nextElementSibling;
+      const badge = head.parentElement.nextElementSibling;
+      const lines = (el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+      return { cut: head.scrollWidth > head.clientWidth, dateLines: lines(date), badge: badge.textContent.trim(), under: badge.getBoundingClientRect().top >= date.getBoundingClientRect().bottom };
+    }, name);
+    assert.equal(seen.badge, "Посещаемость не отмечена");
+    assert.deepEqual({ cut: seen.cut, under: seen.under }, { cut: false, under: width === 375 }, `${width}: ${JSON.stringify(seen)}`);
+    assert.ok(seen.dateLines <= 2, `${width}: the date takes ${seen.dateLines} lines`);
+    await page.close();
+  }
+});
