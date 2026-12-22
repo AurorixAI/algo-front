@@ -1,15 +1,15 @@
 [
  {
-  "ru": " из «{0}»",
-  "uz": " «{0}» guruhidan",
-  "where": "условие",
-  "status": "edited"
- },
- {
   "ru": "{0} идёт пакет",
   "uz": "{0} paket davom etadi",
   "where": "текст <p>",
   "status": "edited"
+ },
+ {
+  "ru": "{0} из «{1}» {2}",
+  "uz": "«{1}» guruhidan {0}, {2}",
+  "where": "условие",
+  "status": "draft"
  },
  {
   "ru": "{0}: нажмите «Повторить»",

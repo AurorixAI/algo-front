@@ -24,12 +24,6 @@
   "status": "edited"
  },
  {
-  "ru": "{0} по времени: в это время уже назначен урок группы «{1}» ({2} — {3}).",
-  "uz": "{0}. Shu vaqtda «{1}» guruhining darsi belgilangan ({2} — {3}).",
-  "where": "текст <Problem>",
-  "status": "edited"
- },
- {
   "ru": "{0} — добавлено",
   "uz": "{0} — qoʻshildi",
   "where": "поле text",
@@ -60,10 +54,10 @@
   "status": "edited"
  },
  {
-  "ru": "{0}: пересечение",
-  "uz": "{0}: vaqt toʻqnashuvi",
-  "where": "выражение в разметке",
-  "status": "edited"
+  "ru": "{0}: пересечение по времени: в это время уже назначен урок группы «{1}» ({2} — {3}).",
+  "uz": "{0}: vaqt toʻqnashuvi: shu vaqtda «{1}» guruhining darsi bor ({2} — {3}).",
+  "where": "текст <>",
+  "status": "draft"
  },
  {
   "ru": "{0}: после изменения пересечение по времени с уроком группы «{1}» ({2} — {3}).",
@@ -267,18 +261,6 @@
   "ru": "Изменения действуют с",
   "uz": "Oʻzgarishlar amal qilish sanasi",
   "where": "подпись",
-  "status": "edited"
- },
- {
-  "ru": "Изменено постоянное расписание",
-  "uz": "Doimiy jadval oʻzgartirildi",
-  "where": "условие",
-  "status": "edited"
- },
- {
-  "ru": "Изменены: {0}",
-  "uz": "Oʻzgartirilgan: {0}",
-  "where": "условие",
   "status": "edited"
  },
  {
@@ -498,10 +480,10 @@
   "status": "edited"
  },
  {
-  "ru": "Пересечение",
-  "uz": "Vaqt toʻqnashuvi",
-  "where": "выражение в разметке",
-  "status": "edited"
+  "ru": "Пересечение по времени: в это время уже назначен урок группы «{0}» ({1} — {2}).",
+  "uz": "Vaqt toʻqnashuvi: shu vaqtda «{0}» guruhining darsi bor ({1} — {2}).",
+  "where": "текст <>",
+  "status": "draft"
  },
  {
   "ru": "Печатный",
@@ -810,30 +792,6 @@
   "status": "edited"
  },
  {
-  "ru": "аудиторию",
-  "uz": "xona",
-  "where": "поле room",
-  "status": "edited"
- },
- {
-  "ru": "время занятия",
-  "uz": "dars vaqti",
-  "where": "поле startTime, поле endTime",
-  "status": "edited"
- },
- {
-  "ru": "день недели",
-  "uz": "hafta kuni",
-  "where": "поле dayOfWeek",
-  "status": "edited"
- },
- {
-  "ru": "тему занятия",
-  "uz": "dars mavzusi",
-  "where": "поле topic",
-  "status": "edited"
- },
- {
   "ru": "укажите время начала",
   "uz": "boshlanish vaqtini kiriting",
   "where": "условие",
@@ -849,18 +807,6 @@
   "ru": "укажите время окончания",
   "uz": "tugash vaqtini kiriting",
   "where": "условие",
-  "status": "edited"
- },
- {
-  "ru": "формат проведения",
-  "uz": "oʻtkazish formati",
-  "where": "поле format",
-  "status": "edited"
- },
- {
-  "ru": "цветовую метку",
-  "uz": "rang belgisi",
-  "where": "поле color",
   "status": "edited"
  }
 ]

@@ -30,18 +30,6 @@
   "status": "edited"
  },
  {
-  "ru": " Отменено: {0}.",
-  "uz": " Bekor qilingan: {0}.",
-  "where": "текст <>",
-  "status": "edited"
- },
- {
-  "ru": " и ",
-  "uz": " va ",
-  "where": "вызов join",
-  "status": "edited"
- },
- {
   "ru": " — столько же, сколько «Ошибок» в шапке",
   "uz": " — sarlavhadagi «Xatolar» bilan bir xil",
   "where": "выражение в разметке",
@@ -105,12 +93,6 @@
   "ru": "9 класс",
   "uz": "9-sinf",
   "where": "поле label",
-  "status": "edited"
- },
- {
-  "ru": ": ниже — {0}.",
-  "uz": ": quyida — {0}.",
-  "where": "условие",
   "status": "edited"
  },
  {
@@ -422,7 +404,7 @@
  {
   "ru": "Всего",
   "uz": "Jami",
-  "where": "условие, поле label",
+  "where": "поле label",
   "status": "edited"
  },
  {
@@ -480,15 +462,33 @@
   "status": "edited"
  },
  {
+  "ru": "Дефицит по результатам диагностики не выявлен.",
+  "uz": "Diagnostika natijalari boʻyicha kamchilik aniqlanmadi.",
+  "where": "возврат",
+  "status": "draft"
+ },
+ {
+  "ru": "Дефицит по результатам диагностики не выявлен: ниже — {0} и следующий шаг развития.",
+  "uz": "Diagnostika natijalari boʻyicha kamchilik aniqlanmadi: quyida — {0} va keyingi rivojlanish qadami.",
+  "where": "возврат",
+  "status": "draft"
+ },
+ {
+  "ru": "Дефицит по результатам диагностики не выявлен: ниже — {0}.",
+  "uz": "Diagnostika natijalari boʻyicha kamchilik aniqlanmadi: quyida — {0}.",
+  "where": "возврат",
+  "status": "draft"
+ },
+ {
+  "ru": "Дефицит по результатам диагностики не выявлен: ниже — следующий шаг развития.",
+  "uz": "Diagnostika natijalari boʻyicha kamchilik aniqlanmadi: quyida — keyingi rivojlanish qadami.",
+  "where": "возврат",
+  "status": "draft"
+ },
+ {
   "ru": "Дефицит по результатам диагностики не выявлен: предлагается расширить подтверждённые навыки.",
   "uz": "Diagnostika natijalari boʻyicha kamchilik aniqlanmadi: tasdiqlangan koʻnikmalarni kengaytirish tavsiya etiladi.",
   "where": "выражение в разметке",
-  "status": "edited"
- },
- {
-  "ru": "Дефицит по результатам диагностики не выявлен{0}",
-  "uz": "Diagnostika natijalari boʻyicha kamchilik aniqlanmadi{0}",
-  "where": "текст <p>",
   "status": "edited"
  },
  {
@@ -1010,7 +1010,7 @@
  {
   "ru": "Ожидают старта",
   "uz": "Boshlanmagan",
-  "where": "условие, поле label",
+  "where": "поле label",
   "status": "edited"
  },
  {
@@ -1126,6 +1126,13 @@
   "uz": "Xatolik",
   "where": "условие",
   "status": "edited"
+ },
+ {
+  "ru": "Ошибка",
+  "uz": "Xato",
+  "ctx": "src/app/admin/diagnostics/[id]/report/page.tsx",
+  "where": "",
+  "status": "draft"
  },
  {
   "ru": "Ошибка при создании ученика",
@@ -1382,7 +1389,7 @@
  {
   "ru": "Проходят",
   "uz": "Jarayonda",
-  "where": "условие, поле label",
+  "where": "поле label",
   "status": "edited"
  },
  {
@@ -1740,10 +1747,16 @@
   "status": "edited"
  },
  {
-  "ru": "Ученик {0} не проходил тест по коду {1}.{2}",
-  "uz": "Oʻquvchi {0} test topshirmagan (kod: {1}).{2}",
-  "where": "текст <p>",
-  "status": "edited"
+  "ru": "Ученик {0} не проходил тест по коду {1}.",
+  "uz": "Oʻquvchi {0} test topshirmagan (kod: {1}).",
+  "where": "текст <>",
+  "status": "draft"
+ },
+ {
+  "ru": "Ученик {0} не проходил тест по коду {1}. Отменено: {2}.",
+  "uz": "Oʻquvchi {0} test topshirmagan (kod: {1}). Bekor qilingan: {2}.",
+  "where": "текст <>",
+  "status": "draft"
  },
  {
   "ru": "Ученик выбрал характерный ложный вариант ответа (дистрактор).",
@@ -1878,22 +1891,10 @@
   "status": "edited"
  },
  {
-  "ru": "записей",
+  "ru": "запись|записи|записей",
   "uz": "ta yozuv",
-  "where": "условие",
-  "status": "edited"
- },
- {
-  "ru": "записи",
-  "uz": "ta yozuv",
-  "where": "условие",
-  "status": "edited"
- },
- {
-  "ru": "запись",
-  "uz": "ta yozuv",
-  "where": "выражение в разметке",
-  "status": "edited"
+  "where": "число и слово",
+  "status": "draft"
  },
  {
   "ru": "и ещё {0} (в журнале)",
@@ -1929,12 +1930,6 @@
   "ru": "преподаватель {0}",
   "uz": "oʻqituvchi: {0}",
   "where": "список",
-  "status": "edited"
- },
- {
-  "ru": "следующий шаг развития",
-  "uz": "keyingi rivojlanish bosqichi",
-  "where": "условие",
   "status": "edited"
  },
  {

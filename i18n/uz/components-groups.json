@@ -36,21 +36,9 @@
   "status": "edited"
  },
  {
-  "ru": " в эту группу",
-  "uz": " shu guruhga",
-  "where": "условие",
-  "status": "edited"
- },
- {
   "ru": " и ещё {0}",
   "uz": " va yana {0} ta",
   "where": "текст <span>",
-  "status": "edited"
- },
- {
-  "ru": " из «{0}»",
-  "uz": " «{0}» guruhidan",
-  "where": "условие",
   "status": "edited"
  },
  {
@@ -141,8 +129,7 @@
   "ru": "{0} в «{1}»",
   "uz": "{0}: «{1}» guruhiga",
   "where": "условие",
-  "status": "edited",
-  "ctx": "src/components/groups/add-student-drawer.tsx"
+  "status": "edited"
  },
  {
   "ru": "{0} зад · {1} вар",
@@ -1861,10 +1848,16 @@
   "status": "edited"
  },
  {
-  "ru": "Переведён{0}{1}",
-  "uz": "Oʻtkazilgan:{0}{1}",
-  "where": "возврат",
-  "status": "edited"
+  "ru": "Переведён в эту группу",
+  "uz": "Shu guruhga oʻtkazilgan",
+  "where": "условие",
+  "status": "draft"
+ },
+ {
+  "ru": "Переведён из «{0}»",
+  "uz": "«{0}» guruhidan oʻtkazilgan",
+  "where": "условие",
+  "status": "draft"
  },
  {
   "ru": "Перевести",
@@ -2864,7 +2857,7 @@
  },
  {
   "ru": "в «{0}»",
-  "uz": "«{0}» guruhi",
+  "uz": "«{0}» guruhida",
   "where": "условие",
   "status": "edited"
  },
@@ -2995,10 +2988,10 @@
   "status": "edited"
  },
  {
-  "ru": "сейчас в",
-  "uz": "hozir shu guruhda:",
-  "where": "выражение в разметке",
-  "status": "edited"
+  "ru": "сейчас в «{0}»",
+  "uz": "hozir «{0}» guruhida",
+  "where": "текст <>",
+  "status": "draft"
  },
  {
   "ru": "скрыть",
@@ -3019,10 +3012,10 @@
   "status": "edited"
  },
  {
-  "ru": "уже занимается в",
-  "uz": "allaqachon shu guruhda:",
-  "where": "выражение в разметке",
-  "status": "edited"
+  "ru": "уже занимается в «{0}»",
+  "uz": "allaqachon «{0}» guruhida oʻqiydi",
+  "where": "текст <>",
+  "status": "draft"
  },
  {
   "ru": "ученик",

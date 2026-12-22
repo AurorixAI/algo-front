@@ -379,10 +379,16 @@
   "status": "edited"
  },
  {
-  "ru": "Только .xlsx, до 5 МБ{0}",
-  "uz": "Faqat .xlsx, 5 MB gacha{0}",
-  "where": "текст <p>",
-  "status": "edited"
+  "ru": "Только .xlsx, до 5 МБ",
+  "uz": "Faqat .xlsx, 5 MB gacha",
+  "where": "выражение в разметке",
+  "status": "draft"
+ },
+ {
+  "ru": "Только .xlsx, до 5 МБ, {0}",
+  "uz": "Faqat .xlsx, 5 MB gacha, {0}",
+  "where": "выражение в разметке",
+  "status": "draft"
  },
  {
   "ru": "Убрать файл",
@@ -433,15 +439,15 @@
   "status": "edited"
  },
  {
-  "ru": "строка",
-  "uz": "qator",
-  "where": "константа ROW_WORD",
-  "status": "edited"
- },
- {
   "ru": "строка {0}",
   "uz": "{0}-qator",
   "where": "текст <span>",
   "status": "edited"
+ },
+ {
+  "ru": "строка{0}{1}",
+  "uz": "qator{0}{1}",
+  "where": "выражение",
+  "status": "draft"
  }
 ]

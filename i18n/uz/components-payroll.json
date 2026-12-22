@@ -234,6 +234,13 @@
   "status": "edited"
  },
  {
+  "ru": "Действует с",
+  "uz": "Qaysi oydan amal qiladi",
+  "ctx": "src/components/payroll/rate-dialog.tsx",
+  "where": "",
+  "status": "draft"
+ },
+ {
   "ru": "Делитель в настройках",
   "uz": "Sozlamalardagi boʻluvchi",
   "where": "поле label",
@@ -547,7 +554,7 @@
  },
  {
   "ru": "Открыть сохранённую {0}",
-  "uz": "Saqlanganini ochish: {0}",
+  "uz": "Saqlanganini ochish {0}",
   "where": "ссылка",
   "status": "edited"
  },

@@ -127,7 +127,7 @@
  },
  {
   "ru": "Выплат за этот месяц пока нет",
-  "uz": "Bu oy uchun toʻlovlar hali yoʻq",
+  "uz": "Bu oy uchun hali pul toʻlab berilmagan",
   "where": "константа NO_PAYOUTS",
   "status": "edited"
  },
@@ -139,7 +139,7 @@
  },
  {
   "ru": "Выплаты · {0}",
-  "uz": "Toʻlovlar · {0}",
+  "uz": "Toʻlab berilgan summalar · {0}",
   "where": "условие",
   "status": "edited"
  },
@@ -388,6 +388,13 @@
   "uz": "Darsni ochish: {0}",
   "where": "кнопка",
   "status": "edited"
+ },
+ {
+  "ru": "Открыть урок {0}",
+  "uz": "Darsni ochish {0}",
+  "ctx": "src/components/teacher/next-action-card.tsx",
+  "where": "",
+  "status": "draft"
  },
  {
   "ru": "Открыть экзамен {0}",
@@ -715,7 +722,7 @@
  },
  {
   "ru": "Уроки и выплаты",
-  "uz": "Darslar va toʻlovlar",
+  "uz": "Darslar va toʻlab berilgan summalar",
   "where": "атрибут aria-label",
   "status": "edited"
  },

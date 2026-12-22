@@ -115,7 +115,7 @@
  },
  {
   "ru": "Открыть зарплату за {0}",
-  "uz": "{0} uchun oylikni ochish",
+  "uz": "Oylikni ochish: {0}",
   "where": "ссылка",
   "status": "edited"
  },

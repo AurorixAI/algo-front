@@ -132,6 +132,12 @@
   "status": "edited"
  },
  {
+  "ru": "{0} {1} · {2} заданий · {3} мин{4}",
+  "uz": "{0} {1} · {2} ta masala · {3} daq{4}",
+  "where": "текст <p>",
+  "status": "draft"
+ },
+ {
   "ru": "{0} · открыть live-статус",
   "uz": "{0} · imtihon borishini koʻrish",
   "where": "текст <p>",
@@ -210,12 +216,6 @@
   "status": "edited"
  },
  {
-  "ru": "{0} вариант{1} · {2} заданий · {3} мин{4}",
-  "uz": "{0} ta variant{1} · {2} ta masala · {3} daq{4}",
-  "where": "текст <p>",
-  "status": "edited"
- },
- {
   "ru": "{0} заданий",
   "uz": "{0} ta masala",
   "where": "текст <span>, текст <p>",
@@ -258,12 +258,6 @@
   "status": "edited"
  },
  {
-  "ru": "{0} это время уже назначен урок группы «{1}» ({2} — {3}).",
-  "uz": "{0} vaqtga «{1}» guruhining darsi allaqachon tayinlangan ({2} — {3}).",
-  "where": "текст <p>",
-  "status": "edited"
- },
- {
   "ru": "{0}% завершили работу",
   "uz": "{0}% oʻquvchi ishni yakunladi",
   "where": "текст <p>",
@@ -300,10 +294,10 @@
   "status": "edited"
  },
  {
-  "ru": "{0}: в",
-  "uz": "{0}: shu",
-  "where": "выражение в разметке",
-  "status": "edited"
+  "ru": "{0}: в это время уже назначен урок группы «{1}» ({2} — {3}).",
+  "uz": "{0}: shu vaqtda «{1}» guruhining darsi bor ({2} — {3}).",
+  "where": "текст <>",
+  "status": "draft"
  },
  {
   "ru": "{0}PDF: порядок ответов зафиксирован",
@@ -960,12 +954,6 @@
   "status": "edited"
  },
  {
-  "ru": "В",
-  "uz": "Shu",
-  "where": "выражение в разметке",
-  "status": "edited"
- },
- {
   "ru": "В архиве",
   "uz": "Arxivda",
   "where": "условие, поле label",
@@ -991,7 +979,7 @@
  },
  {
   "ru": "В очереди ещё {0}",
-  "uz": "Navbatda yana {0} ta",
+  "uz": "Navbatda yana {0}",
   "where": "текст <p>",
   "status": "edited"
  },
@@ -1012,6 +1000,12 @@
   "uz": "Jarayonda: {0} • Yakunlagan: {1} • Kutmoqda: {2}",
   "where": "условие",
   "status": "edited"
+ },
+ {
+  "ru": "В это время уже назначен урок группы «{0}» ({1} — {2}).",
+  "uz": "Shu vaqtda «{0}» guruhining darsi bor ({1} — {2}).",
+  "where": "текст <>",
+  "status": "draft"
  },
  {
   "ru": "В этом разделе нет экзаменов",
@@ -2670,6 +2664,13 @@
   "status": "edited"
  },
  {
+  "ru": "Открыть {0}",
+  "uz": "Ochish {0}",
+  "ctx": "src/app/teacher/dashboard/page.tsx",
+  "where": "",
+  "status": "draft"
+ },
+ {
   "ru": "Открыть лобби",
   "uz": "Kutish zalini ochish",
   "where": "кнопка",
@@ -4260,6 +4261,12 @@
   "status": "edited"
  },
  {
+  "ru": "вариант|вариантов|вариантов",
+  "uz": "ta variant",
+  "where": "число и слово",
+  "status": "draft"
+ },
+ {
   "ru": "выбранная группа",
   "uz": "tanlangan guruh",
   "where": "условие",
@@ -4324,13 +4331,6 @@
   "uz": "daqiqa",
   "where": "текст <p>",
   "status": "edited"
- },
- {
-  "ru": "ов",
-  "keep": true,
-  "where": "выражение в разметке",
-  "status": "approved",
-  "ctx": "src/app/teacher/exams/[id]/draft/page.tsx"
  },
  {
   "ru": "освоенная тема",

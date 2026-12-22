@@ -1,11 +1,5 @@
 [
  {
-  "ru": " · {0} уч.",
-  "uz": " · {0} oʻquvchi",
-  "where": "выражение в разметке",
-  "status": "edited"
- },
- {
   "ru": " · по дате оплаты",
   "uz": " · toʻlov sanasi boʻyicha",
   "where": "текст <span>",
@@ -42,18 +36,6 @@
   "status": "edited"
  },
  {
-  "ru": ": не больше {0}",
-  "uz": ": koʻpi bilan {0}",
-  "where": "выражение в разметке",
-  "status": "edited"
- },
- {
-  "ru": "; долга нет — принимать нечего",
-  "uz": "; qarz yoʻq — qabul qilinadigan toʻlov yoʻq",
-  "where": "условие",
-  "status": "edited"
- },
- {
   "ru": "{0} Вернуть",
   "uz": "{0} Qaytarish",
   "where": "кнопка",
@@ -64,6 +46,12 @@
   "uz": "{0} Qarz yoʻq",
   "where": "кнопка",
   "status": "edited"
+ },
+ {
+  "ru": "{0} Индивидуальная цена остаётся в истории.",
+  "uz": "{0} Individual narx tarixda qoladi.",
+  "where": "текст <p>",
+  "status": "draft"
  },
  {
   "ru": "{0} Оплачено до…",
@@ -138,6 +126,12 @@
   "status": "edited"
  },
  {
+  "ru": "{0}: не больше {1}",
+  "uz": "{0}: eng koʻpi — {1}",
+  "where": "выражение в разметке",
+  "status": "draft"
+ },
+ {
   "ru": "{0}: открыть должников группы",
   "uz": "{0}: guruh qarzdorlarini ochish",
   "where": "выражение в разметке",
@@ -148,6 +142,12 @@
   "uz": "{0}: toʻlovlar hisobi {1} dan yuritiladi.",
   "where": "текст <p>",
   "status": "edited"
+ },
+ {
+  "ru": "{0}; долга нет — принимать нечего",
+  "uz": "{0}; qarz yoʻq — qabul qiladigan narsa yoʻq",
+  "where": "условие",
+  "status": "draft"
  },
  {
   "ru": "{0}Да, цена верная",
@@ -306,10 +306,16 @@
   "status": "edited"
  },
  {
-  "ru": "Аванс {0}{1}",
-  "uz": "Oldindan toʻlov {0}{1}",
-  "where": "ссылка",
+  "ru": "Аванс {0}",
+  "uz": "Oldindan toʻlov {0}",
+  "where": "выражение в разметке",
   "status": "edited"
+ },
+ {
+  "ru": "Аванс {0} · {1} уч.",
+  "uz": "Oldindan toʻlov {0} · {1} oʻquvchi",
+  "where": "выражение в разметке",
+  "status": "draft"
  },
  {
   "ru": "Аванса больше нет",
@@ -1041,12 +1047,6 @@
   "ru": "Имя или ID ученика",
   "uz": "Oʻquvchi ismi yoki ID",
   "where": "атрибут placeholder",
-  "status": "edited"
- },
- {
-  "ru": "Индивидуальная {0}{1}",
-  "uz": "Individual {0}{1}",
-  "where": "выражение в разметке",
   "status": "edited"
  },
  {
@@ -1938,10 +1938,16 @@
   "status": "edited"
  },
  {
-  "ru": "Отметьте «{0}» у {1}",
-  "uz": "{1} uchun «{0}» belgisini qoʻying",
+  "ru": "Отметьте «{0}» у каждой строки",
+  "uz": "Har bir qatorda «{0}» belgisini qoʻying",
   "where": "условие",
-  "status": "edited"
+  "status": "draft"
+ },
+ {
+  "ru": "Отметьте «{0}» у строки",
+  "uz": "Qatorda «{0}» belgisini qoʻying",
+  "where": "условие",
+  "status": "draft"
  },
  {
   "ru": "Отметьте, что покрытие изменится",
@@ -2251,7 +2257,7 @@
  },
  {
   "ru": "Простить {0}",
-  "uz": "Qarzni kechirish: {0}",
+  "uz": "Kechirish: {0}",
   "where": "условие",
   "status": "edited"
  },
@@ -2310,10 +2316,16 @@
   "status": "edited"
  },
  {
-  "ru": "С выбранного дня ученик снова платит по цене группы{0}. Индивидуальная цена остаётся в истории.",
-  "uz": "Tanlangan kundan boshlab oʻquvchi yana guruh narxi boʻyicha toʻlaydi{0}. Individual narx tarixda qoladi.",
-  "where": "текст <p>",
-  "status": "edited"
+  "ru": "С выбранного дня ученик снова платит по цене группы ({0}).",
+  "uz": "Tanlangan kundan boshlab oʻquvchi yana guruh narxi boʻyicha toʻlaydi ({0}).",
+  "where": "выражение в разметке",
+  "status": "draft"
+ },
+ {
+  "ru": "С выбранного дня ученик снова платит по цене группы.",
+  "uz": "Tanlangan kundan boshlab oʻquvchi yana guruh narxi boʻyicha toʻlaydi.",
+  "where": "выражение в разметке",
+  "status": "draft"
  },
  {
   "ru": "С какого дня",
@@ -2910,12 +2922,6 @@
   "status": "edited"
  },
  {
-  "ru": "каждой строки",
-  "uz": "har bir qator",
-  "where": "условие",
-  "status": "edited"
- },
- {
   "ru": "на",
   "uz": "sana",
   "where": "подпись",
@@ -2979,12 +2985,6 @@
   "ru": "строка|строки|строк",
   "uz": "ta qator",
   "where": "число и слово",
-  "status": "edited"
- },
- {
-  "ru": "строки",
-  "uz": "qator",
-  "where": "условие",
   "status": "edited"
  },
  {
