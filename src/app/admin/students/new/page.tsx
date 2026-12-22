@@ -23,6 +23,8 @@ import { FULL_NAME_NEEDS_TWO_WORDS, splitFullName } from "@/lib/full-name";
 import { useToast } from "@/components/ui/toast";
 import { copyText } from "@/lib/use-copy";
 import { COPY_FAILED_TEXT } from "@/lib/exam-link";
+import { useCentreLanguage } from "@/lib/centre-language";
+import { diagnosticLink as diagnosticLinkOf, diagnosticLinkDisplay } from "@/lib/student-diagnostic";
 import { formatUzPhone, isValidUzPhone } from "@/lib/phone";
 import { RadioCard } from "@/components/ui/radio-card";
 import { Notice } from "@/components/ui/notice";
@@ -36,6 +38,7 @@ const LINK_RETRY_TEXT = "Создать ссылку ещё раз";
 
 export default function NewStudentPage() {
   const { showToast, toastNode } = useToast();
+  const centreLang = useCentreLanguage();      // UZ-C3 fix B: the link for a student carries the language of the centre
   const [step, setStep] = useState<Step>(1);
   const [copied, setCopied] = useState(false);
   const [nameTouched, setNameTouched] = useState(false);
@@ -71,7 +74,7 @@ export default function NewStudentPage() {
   ];
 
   const diagnosticLink = diagnosticCode
-    ? `${window.location.origin}/d/${diagnosticCode}`
+    ? diagnosticLinkOf(window.location.origin, diagnosticCode, centreLang)
     : "";
 
   const nameOk = splitFullName(formData.name) !== null;
@@ -294,8 +297,8 @@ export default function NewStudentPage() {
                         Ссылка для прохождения
                       </p>
                       <div className="flex flex-col sm:flex-row gap-2.5">
-                        <div className="flex-1 px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-mono text-slate-700 truncate select-all shadow-card flex items-center">
-                          {diagnosticLink}
+                        <div className="flex-1 px-4 py-3 bg-white rounded-xl border border-slate-200 text-sm font-mono text-slate-700 truncate select-all shadow-card">
+                          {diagnosticCode ? diagnosticLinkDisplay(window.location.host, diagnosticCode) : ""}
                         </div>
                         <Button
                           variant="secondary"

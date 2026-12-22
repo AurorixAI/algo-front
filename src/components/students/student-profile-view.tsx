@@ -27,6 +27,7 @@ import { defaultDiagnosticKind, diagnosticLink, diagnosticsAllowed, isShareableI
 import { type MembershipPaymentRow } from "@/lib/payments";
 import { useToast } from "@/components/ui/toast";
 import { useAuthStore } from "@/lib/store";
+import { useCentreLanguage } from "@/lib/centre-language";
 import { canManageMoney } from "@/lib/money-effects";
 import { capitalizeFirst, formatBusinessDate, formatUtcNaiveAsBusinessDate, formatUtcNaiveAsBusinessDayTime, monthYearLabelRu, shiftMonthKey } from "@/lib/business-time";
 import { DataLoadError, DataLoadLine } from "@/components/ui/data-load-error";
@@ -137,6 +138,7 @@ function StudentProfileViewContent({ studentId: propStudentId, backHref }: Stude
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [restoreOpen, setRestoreOpen] = useState(false);
   const { showToast, toastNode } = useToast();
+  const centreLang = useCentreLanguage();      // UZ-C3 fix B: the link for a student carries the language of the centre
   const [attendanceMonth, setAttendanceMonth] = useState(() => formatBusinessDate().slice(0, 7));
   const [attendanceSummary, setAttendanceSummary] = useState<StudentAttendanceSummary | null>(null);
   const [attendanceLoading, setAttendanceLoading] = useState(false);
@@ -646,7 +648,7 @@ function StudentProfileViewContent({ studentId: propStudentId, backHref }: Stude
                                 <Button
                                   type="button"
                                   data-testid="student-diagnostic-copy-link"
-                                  onClick={() => { void copy(diagnosticLink(window.location.origin, diag.code), `invite-${diag.invite_id}`).then((ok) => showToast(ok ? "Ссылка на диагностику скопирована" : "Не удалось скопировать", ok ? "success" : "error")); }}
+                                  onClick={() => { void copy(diagnosticLink(window.location.origin, diag.code, centreLang), `invite-${diag.invite_id}`).then((ok) => showToast(ok ? "Ссылка на диагностику скопирована" : "Не удалось скопировать", ok ? "success" : "error")); }}
                                   variant="secondary" size="sm"
                                 >
                                   <Copy className="h-3.5 w-3.5" aria-hidden />

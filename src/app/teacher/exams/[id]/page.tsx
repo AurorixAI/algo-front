@@ -15,6 +15,7 @@ import { askConfirm } from "@/lib/confirm-dialog";
 import { saveBlobAs } from "@/lib/download";
 import { buildExamSessionsCsv } from "@/lib/exam-sessions-csv";
 import { COPY_FAILED_TEXT, examLinkHere, examLinkDisplay } from "@/lib/exam-link";
+import { useCentreLanguage } from "@/lib/centre-language";
 import { copyText } from "@/lib/use-copy";
 import { TaskStatement } from "@/components/ui/task-statement";
 import { FloatingPanel } from "@/components/ui/floating-panel";
@@ -219,6 +220,7 @@ function safeTeacherReturnPath(value: string | null): string | null {
 }
 
 export default function ExamHubPage() {
+  const centreLang = useCentreLanguage();      // UZ-C3 fix B: the link for a student carries the language of the centre
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -775,7 +777,7 @@ export default function ExamHubPage() {
 
   const handleCopyLink = () => {
     if (!exam?.access_code) return;
-    void copyText(examLinkHere(exam.access_code)).then((ok) => {
+    void copyText(examLinkHere(exam.access_code, centreLang)).then((ok) => {
       if (!ok) { showToast(COPY_FAILED_TEXT, "error"); return; }
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
@@ -2295,7 +2297,7 @@ export default function ExamHubPage() {
         {exam.access_code && (
           <div className="space-y-5 pb-3 text-center">
             <div className="inline-block rounded-card border-2 border-slate-200 bg-white p-6">
-              <QRCode value={examLinkHere(exam.access_code)} size={260} level="Q" />
+              <QRCode value={examLinkHere(exam.access_code, centreLang)} size={260} level="Q" />
             </div>
             <div className="flex items-center justify-between rounded-control bg-slate-900 px-6 py-4 text-white">
               <span className="text-xs font-semibold text-slate-300">PIN код:</span>

@@ -3,7 +3,7 @@
 import { Select } from "@/components/ui/select";
 import { LanguageSwitch } from "@/components/layout/language-switch";
 import { UZ_ENABLED } from "@/lib/lang";
-import { normalizeLang } from "@/lib/lang-switch";
+import { knownLang, normalizeLang } from "@/lib/lang-switch";
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -675,7 +675,7 @@ function OwnerSettingsContent() {
 
   // Forms
   const [orgForm, setOrgForm] = useState({ name: "", city: "", phone: "" });
-  const [orgLanguage, setOrgLanguage] = useState<string>("ru");   // UZ P1: the centre's language for new people (settings.default_language), sent only with the choice on
+  const [orgLanguage, setOrgLanguage] = useState<string | null>(null);   // the centre's language for new people (settings.default_language); null = not chosen, and a save of the name does not write one
   const [profileForm, setProfileForm] = useState({ first_name: "", last_name: "", language: "ru" });
   const [passwordForm, setPasswordForm] = useState({ old_password: "", new_password: "", confirm: "" });
 
@@ -710,7 +710,7 @@ function OwnerSettingsContent() {
     orgBase.current = next;
     setOrgForm((draft) => reconcileDraft(draft, base, next));
   }, [org]);
-  useEffect(() => { if (org) setOrgLanguage(normalizeLang(org.default_language)); }, [org]);
+  useEffect(() => { if (org) setOrgLanguage(knownLang(org.default_language)); }, [org]);
   useEffect(() => {
     if (!user) return;
     const next = { first_name: user.first_name || "", last_name: user.last_name || "", language: user.language || "ru" };
@@ -723,7 +723,7 @@ function OwnerSettingsContent() {
     setSavingOrg(true);
     try {
       // The language of the centre is sent only with the language choice on (UZ_ENABLED); before that the body is what it always was.
-      const updated = await orgApi.update(UZ_ENABLED ? { ...orgForm, default_language: orgLanguage } : orgForm);
+      const updated = await orgApi.update(UZ_ENABLED && orgLanguage ? { ...orgForm, default_language: orgLanguage } : orgForm);
       useAuthStore.setState((state) => ({
         org: { ...state.org, ...(updated ?? orgForm) },
       }));

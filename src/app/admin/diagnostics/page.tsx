@@ -5,6 +5,8 @@ import { DIAGNOSTIC_ENROLLED, DIAGNOSTIC_STATUS } from "@/lib/status-registry";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { orgApi } from "@/lib/api";
+import { useCentreLanguage } from "@/lib/centre-language";
+import { diagnosticLink } from "@/lib/student-diagnostic";
 import { mergeFirstPage, refreshKind } from "@/lib/diagnostics-list";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { browserVisiblePollEnv, startVisiblePolling } from "@/lib/visible-polling";
@@ -60,6 +62,7 @@ interface DiagnosticInvite {
 
 export default function AdminDiagnosticsPage() {
   const { showToast, toastNode } = useToast();
+  const centreLang = useCentreLanguage();      // UZ-C3 fix B: the link for a student carries the language of the centre
   const [invites, setInvites] = useState<DiagnosticInvite[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -122,7 +125,7 @@ export default function AdminDiagnosticsPage() {
   };
 
   const copyLink = (code: string) => {
-    const url = window.location.origin + "/d/" + code;
+    const url = diagnosticLink(window.location.origin, code, centreLang);
     void copyText(url).then((ok) => {
       if (!ok) { showToast(COPY_FAILED_TEXT, "error"); return; }
       setCopiedCode("link-" + code);

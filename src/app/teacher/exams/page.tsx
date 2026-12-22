@@ -50,6 +50,7 @@ import { formatBusinessCalendarDate, formatUtcNaiveAsBusinessDate } from "@/lib/
 import { useScrollLock } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 import { COPY_FAILED_TEXT, examLinkHere, examLinkDisplay } from "@/lib/exam-link";
+import { useCentreLanguage } from "@/lib/centre-language";
 import { copyText } from "@/lib/use-copy";
 import { examStatusView, DRAFT_TAB_LABEL } from "@/lib/status-registry";
 import { Button } from "@/components/ui/button";
@@ -494,6 +495,7 @@ function libraryHref(status: StatusTab, query: string): string {
 
 export default function TeacherExamsPage() {
   const { showToast, toastNode } = useToast();
+  const centreLang = useCentreLanguage();      // UZ-C3 fix B: the link for a student carries the language of the centre
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -620,7 +622,7 @@ export default function TeacherExamsPage() {
     e.preventDefault();
     e.stopPropagation();
     if (!exam.access_code) return;
-    void copyText(examLinkHere(exam.access_code)).then((ok) => {
+    void copyText(examLinkHere(exam.access_code, centreLang)).then((ok) => {
       if (!ok) { showToast(COPY_FAILED_TEXT, "error"); return; }
       setCopiedId(exam.exam_id);
       setTimeout(() => setCopiedId(null), 2000);

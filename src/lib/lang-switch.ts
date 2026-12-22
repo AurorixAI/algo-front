@@ -25,6 +25,14 @@ export function knownLang(value: unknown): Lang | null {
   return value === "uz" || value === "ru" ? value : null;
 }
 
+/**
+ * The link of a CENTRE for a person the system does not know yet (an exam `/e/<code>`, a diagnostic `/d/<code>`): for an Uzbek centre it carries `?lang_default=uz`
+ * (it counts only while the person has no cookie of his own); for a Russian centre, or one that has not chosen, the address is returned byte for byte.
+ */
+export function withCentreLanguage(link: string, centreLang: unknown): string {
+  return centreLang === "uz" ? `${link}${link.includes("?") ? "&" : "?"}${LANG_DEFAULT_PARAM}=uz` : link;
+}
+
 /** The address of the same page in another language: the path, the query without `lang` / `lang_default`, the hash. */
 export function switchAddress(location: { pathname: string; search: string; hash?: string }, lang: Lang): string {
   const params = new URLSearchParams(location.search);

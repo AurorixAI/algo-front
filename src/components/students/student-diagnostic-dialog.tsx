@@ -6,7 +6,8 @@ import { Check, Copy, Send } from "lucide-react";
 import QRCode from "qrcode.react";
 import { orgApi } from "@/lib/api";
 import { inviteCodeNote } from "@/lib/diagnostic-invite";
-import { DIAGNOSTIC_KIND_LABEL, diagnosticLink, shareUrls, type DiagnosticKind } from "@/lib/student-diagnostic";
+import { DIAGNOSTIC_KIND_LABEL, diagnosticLink, diagnosticLinkDisplay, shareUrls, type DiagnosticKind } from "@/lib/student-diagnostic";
+import { useCentreLanguage } from "@/lib/centre-language";
 import { useCopy } from "@/lib/use-copy";
 import { Modal } from "@/components/ui/modal";
 import { ModalActions } from "@/components/ui/modal-actions";
@@ -36,8 +37,9 @@ export function StudentDiagnosticDialog({ open, studentId, studentName, classLev
   const [code, setCode] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const { copied, copy } = useCopy();
+  const centreLang = useCentreLanguage();      // UZ-C3 fix B: the link for a student carries the language of the centre
 
-  const link = code && typeof window !== "undefined" ? diagnosticLink(window.location.origin, code) : "";
+  const link = code && typeof window !== "undefined" ? diagnosticLink(window.location.origin, code, centreLang) : "";
   const share = shareUrls(link);
   const levels = CLASS_LEVELS.includes(classLevel) ? CLASS_LEVELS : [...CLASS_LEVELS, classLevel].sort((a, b) => a - b);
 
@@ -75,7 +77,7 @@ export function StudentDiagnosticDialog({ open, studentId, studentName, classLev
             <div className="shrink-0 rounded-xl border border-slate-200 bg-white p-3"><QRCode value={link} size={120} /></div>
             <div className="min-w-0 flex-1 space-y-2">
               <p className="text-xs font-semibold text-slate-500">Ссылка для прохождения</p>
-              <p className="select-all truncate rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-700">{link}</p>
+              <p className="select-all truncate rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-700">{code && link ? diagnosticLinkDisplay(window.location.host, code) : ""}</p>
               <p className="text-xs text-slate-500">{inviteCodeNote(expiresAt)}</p>
             </div>
           </div>
