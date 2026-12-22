@@ -23,6 +23,7 @@ import { examListState, lobbyBucketOf, lobbyCounts, lobbyExamLabel, monitorLobby
 import { useTodayLessonStatuses } from "@/lib/use-exam-lessons";
 import { Button } from "@/components/ui/button";
 import { pluralRu } from "@/lib/plural";
+import { shownStored } from "@/lib/shown-stored";
 
 type Period = "all" | "today" | "yesterday" | "7d" | "30d";
 /**
@@ -85,7 +86,7 @@ function rowDetails(exam: ExamSummary): { primary: string; secondary?: string; w
   if (cancellation) {
     return {
       primary: `Урок отменён · ${formatDate(cancellation.lesson_date)}`,
-      secondary: cancellation.reason ? `Причина: ${cancellation.reason}` : "Экзамен возвращён в подготовку, доступ учеников закрыт.",
+      secondary: cancellation.reason ? `Причина: ${shownStored(cancellation.reason)}` : "Экзамен возвращён в подготовку, доступ учеников закрыт.",
       warning: true,
     };
   }
@@ -96,7 +97,7 @@ function rowDetails(exam: ExamSummary): { primary: string; secondary?: string; w
     const oldTime = typeof old.startTime === "string" && typeof old.endTime === "string" ? `Было ${old.startTime}–${old.endTime}` : undefined;
     return {
       primary: `Перенесён · ${formatDate(reschedule.lesson_date)}${eventSchedule(reschedule) ? ` · ${eventSchedule(reschedule)}` : ""}`,
-      secondary: [oldTime, reschedule.reason ? `Причина: ${reschedule.reason}` : undefined].filter(Boolean).join(" · ") || "В расписании зафиксировано новое время занятия.",
+      secondary: [oldTime, reschedule.reason ? `Причина: ${shownStored(reschedule.reason)}` : undefined].filter(Boolean).join(" · ") || "В расписании зафиксировано новое время занятия.",
       warning: true,
     };
   }

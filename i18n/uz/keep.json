@@ -124,5 +124,26 @@
   "keep": true,
   "status": "approved",
   "where": "тема урока без темы: приходит из базы и уходит обратно, показ — shown-stored.ts"
+ },
+ {
+  "ru": "Урок завершён",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "причина в истории экзамена: хранится по-русски, экран узнаёт её и показывает свою"
+ },
+ {
+  "ru": "Группа архивирована",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "причина в истории экзамена: хранится по-русски, экран узнаёт её и показывает свою"
+ },
+ {
+  "ru": "Изменены: ",
+  "ctx": "src/lib/server-texts.ts",
+  "keep": true,
+  "status": "approved",
+  "where": "начало записанной причины перемены расписания: хранится по-русски"
  }
 ]
