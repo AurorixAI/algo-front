@@ -57,8 +57,8 @@ function server(o = {}) {
     // the day of the charge is AHEAD (`defaultPayFrom` after today): nothing is charged at once, the answer still says the day (`pay_from`)
     // the screen sends the day it shows ALWAYS (also the default); the server applies a sent day as it is: a day AHEAD of today charges nothing at once, just like the default does
     const aheadDay = body.pay_from || o.defaultPayFrom;
-    if (aheadDay && aheadDay > today && (!body.pay_from || body.pay_from === o.defaultPayFrom)) return { pay_from: aheadDay, explicit: false, default_pay_from: o.defaultPayFrom ?? aheadDay, first_lesson: o.defaultPayFrom ?? aheadDay, text: "Оплата с", immediate: null };
-    return p ? { pay_from: body.pay_from || today, explicit: Boolean(body.pay_from), default_pay_from: today, first_lesson: today, text: "Оплата с", immediate: { amount: sumOf(p), lessons: p.reduce((s, x) => s + x.lessons, 0), ...(() => { const lines = o.immediateLines ? o.immediateLines(id, p) : o.immediateText ? [o.immediateText(id, p)] : dueLines(sumOf(p), p.reduce((s, x) => s + x.lessons, 0), { until: o.dueUntil ? o.dueUntil(id) : "24.11" }); return { text: lines.join("\n"), lines }; })(), parts: p } } : null;
+    if (aheadDay && aheadDay > today && (!body.pay_from || body.pay_from === o.defaultPayFrom)) return { pay_from: aheadDay, explicit: false, default_pay_from: o.defaultPayFrom ?? aheadDay, first_lesson: o.defaultPayFrom ?? aheadDay, text: "Оплата с", day_reason: "ближайшее занятие группы", immediate: null };
+    return p ? { pay_from: body.pay_from || today, explicit: Boolean(body.pay_from), default_pay_from: today, first_lesson: today, text: "Оплата с", day_reason: "ближайшее занятие группы", immediate: { amount: sumOf(p), lessons: p.reduce((s, x) => s + x.lessons, 0), ...(() => { const lines = o.immediateLines ? o.immediateLines(id, p) : o.immediateText ? [o.immediateText(id, p)] : dueLines(sumOf(p), p.reduce((s, x) => s + x.lessons, 0), { until: o.dueUntil ? o.dueUntil(id) : "24.11" }); return { text: lines.join("\n"), lines }; })(), parts: p } } : null;
   };
   return (r) => {
     calls.push(r);
@@ -72,7 +72,7 @@ function server(o = {}) {
       items = items.slice(0, o.pageLimit ?? 500);
       return { json: { items, total } };
     }
-    if (r.method === "GET" && /\/pay-from-default$/.test(r.path)) return { json: { today, first_lesson: today, default_pay_from: o.defaultPayFrom ?? today, text: o.payText ?? (o.defaultPayFrom && o.defaultPayFrom > today ? `Оплата с ${o.defaultPayFrom.slice(8, 10)}.${o.defaultPayFrom.slice(5, 7)}.${o.defaultPayFrom.slice(0, 4)} — ближайшее занятие группы` : today === TODAY ? "Оплата с 19.11.2026 — сегодня у группы занятие" : `Оплата с ${today.slice(8, 10)}.${today.slice(5, 7)}.${today.slice(0, 4)} — ближайшее занятие группы`) } };
+    if (r.method === "GET" && /\/pay-from-default$/.test(r.path)) return { json: { today, first_lesson: today, default_pay_from: o.defaultPayFrom ?? today, text: o.payText ?? (o.defaultPayFrom && o.defaultPayFrom > today ? `Оплата с ${o.defaultPayFrom.slice(8, 10)}.${o.defaultPayFrom.slice(5, 7)}.${o.defaultPayFrom.slice(0, 4)} — ближайшее занятие группы` : today === TODAY ? "Оплата с 19.11.2026 — сегодня у группы занятие" : `Оплата с ${today.slice(8, 10)}.${today.slice(5, 7)}.${today.slice(0, 4)} — ближайшее занятие группы`), day_reason: o.payText ? null : (o.defaultPayFrom && o.defaultPayFrom > today) || today !== TODAY ? "ближайшее занятие группы" : "сегодня у группы занятие" } };
     if (r.method === "POST" && /\/groups\/g2\/students\/bulk$/.test(r.path)) {
       const ids = r.body.student_ids;
       if (/dry_run=true/.test(r.query)) {

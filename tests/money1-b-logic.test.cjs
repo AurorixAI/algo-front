@@ -138,7 +138,7 @@ test("Б1: «Оплата с» - without the money right there is no date and no
   assert.equal(F.payFromErrorText({ code: "PAY_FROM_RANGE", message: "" }), F.PAY_FROM_RANGE_TEXT);
   assert.equal(F.payFromErrorText({ code: "PAY_FROM_NOT_APPLICABLE", message: "Только при добавлении" }), "Только при добавлении");
   assert.equal(F.payFromErrorText({ code: "X", message: "m" }), null);
-  const billing = F.normalizeBilling({ pay_from: "2026-10-01", explicit: true, default_pay_from: "2026-11-06", first_lesson: "2026-11-06", text: "Оплата считается с 01.10.2026: так выбрал сотрудник", immediate: { amount: 300000, lessons: 14, text: "К оплате до 24.11: 300 000 сум (за 14 уроков)" } });
+  const billing = F.normalizeBilling({ pay_from: "2026-10-01", explicit: true, default_pay_from: "2026-11-06", first_lesson: "2026-11-06", text: "Оплата считается с 01.10.2026: так выбрал сотрудник", day_reason: "так выбрал сотрудник", immediate: { amount: 300000, lessons: 14, text: "К оплате до 24.11: 300 000 сум (за 14 уроков)" } });
   assert.equal(N(billing.immediate.text), "К оплате до 24.11: 300 000 сум (за 14 уроков)");
 });
 

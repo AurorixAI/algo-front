@@ -226,7 +226,7 @@ function world({
   };
   global.localStorage = { removeItem: (key) => state.removed.push(key), getItem: () => null, setItem() {} };
   Object.defineProperty(globalThis, "navigator", { value: { locks }, configurable: true, writable: true });
-  const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body, text: async () => JSON.stringify(body), blob: async () => ({ pdf: true, body }) });
+  const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, headers: new Headers(), json: async () => body, text: async () => JSON.stringify(body), blob: async () => ({ pdf: true, body }) });
   global.fetch = async (url, init = {}) => {
     const u = new URL(url);
     state.log.push(`${init.method || "GET"} ${u.pathname} cookie=${state.cookie}`);
@@ -651,7 +651,7 @@ test("print PDFs (download and preview): 401 -> refresh -> retry -> the file", a
 test("import template / upload (auth-service) refresh too", async () => {
   const state = world();
   const { orgApi } = loadApi();
-  assert.equal((await orgApi.downloadImportTemplate()).pdf, true);
+  assert.equal((await orgApi.downloadImportTemplate()).blob.pdf, true);
   assert.equal(state.refreshCalls, 1);
   state.cookie = "stale";
   state.refreshToken = "r1";

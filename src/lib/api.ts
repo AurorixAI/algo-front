@@ -1147,6 +1147,7 @@ export interface GroupAttendance {
   records: Record<string, Record<string, AttendanceStatus>>; // instance_key -> student_id -> status
   statuses?: Record<string, LessonAttendanceStatus>; // instance_key -> status
   cancellationReasons?: Record<string, string>; // instance_key -> teacher-provided reason
+  movedReasons?: Record<string, string>; // UZ-С4: instance_key -> the reason of a MOVE without its wrapper («Перенесён на …: причина») - the screen of a moved lesson says the move itself
   /** PAY-F: instance_key -> `centre` | `holiday` | `day_off` (cancelled by a day off of the centre); a cancellation without a kind (old / a move) is absent. */
   cancellationKinds?: Record<string, StoredCancellationKind>;
   /** DAYOFF-2А С7: instance_key -> the reason of the LIVE day off that cancelled the lesson (present only for `day_off`; an old cancellation of a day off that was voided is `holiday` with no name). */
@@ -2304,14 +2305,9 @@ export const orgApi = {
       .then((result) => ({ payout: normalizePayout(result.payout) as PayoutOut, state: normalizePayoutState(result.state)! })),
 
   // ── Bulk import (xlsx) ────────────────────────────────────────────────
-  downloadImportTemplate: async (): Promise<Blob> => {
-    const res = await fetchAuthed(`${AUTH_API_V1}/auth/org/import/template`, {
-      credentials: "include",
-      cache: "no-store",
-    });
-    if (!res.ok) throw await apiErrorOf(res, { method: "GET", endpoint: "/auth/org/import/template", fallback: "Не удалось скачать шаблон" });
-    return res.blob();
-  },
+  /** UZ-С4: the NAME of the file is the server's (`Content-Disposition`: it says it in the language of the person); ours is only the one for an answer that has none. */
+  downloadImportTemplate: (): Promise<{ blob: Blob; filename: string }> =>
+    fetchFile("/auth/org/import/template", IMPORT_TEMPLATE_FALLBACK_NAME, "Не удалось скачать шаблон"),
   /** `decisions`: the answers of the person (the form field `decisions`, JSON: `lib/import-questions.ts`); the server counts the whole plan again with them. `signal` drops a stale request. */
   importPreview: (file: File, decisions?: string, signal?: AbortSignal) => uploadImport<ImportPreviewResult>("/auth/org/import/preview", file, decisions, signal),
   importCommit: (file: File, decisions?: string) => uploadImport<ImportCommitResult>("/auth/org/import/commit", file, decisions, undefined, IMPORT_COMMIT_LIMIT_MS),
@@ -2473,6 +2469,9 @@ async function deleteAuthed(endpoint: string, fallback: string): Promise<void> {
   const res = await fetchAuthed(`${AUTH_API_V1}${endpoint}`, { method: "DELETE", credentials: "include", cache: "no-store" });
   if (!res.ok) throw await apiErrorOf(res, { method: "DELETE", endpoint, fallback });
 }
+
+/** The name of the template of the import when the answer has none. */
+export const IMPORT_TEMPLATE_FALLBACK_NAME = "algo_import_template.xlsx";
 
 /** The sentence for an import the server refused without a text of its own (a 422 «Field required», a gateway page). */
 export const IMPORT_FILE_FALLBACK = "Не удалось обработать файл. Проверьте, что это наш шаблон .xlsx, и загрузите его снова.";

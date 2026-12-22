@@ -62,6 +62,9 @@ function createWorld(options = {}) {
     if (state.records) j.records[k] = state.records;
     if (state.roster) j.rosterStudentIds[k] = state.roster;
     if (state.cancellationReason) j.cancellationReasons[k] = state.cancellationReason;
+    // the server (UZ-С4, `stored_texts.moved_reason_of`) hands the reason of a MOVE over without its wrapper in `movedReasons`; this stand does the same for the sentence it was given
+    const moved = /^Перенесён на \d\d\.\d\d, \d\d:\d\d–\d\d:\d\d: ([\s\S]+)$/.exec(state.cancellationReason ?? "");
+    if (moved) (j.movedReasons ??= {})[k] = moved[1];
   };
   world.openAction = (l, type = "missed") => ({ actionType: type, groupId: l.groupId, groupName: l.groupName, classLevel: 7, lessonId: l.id, lessonDate: l.occurrenceDate, subject: "math", startTime: l.startTime, endTime: l.endTime, room: l.room, format: l.format, topic: null, markedCount: 0, rosterCount: STUDENTS.length, remainingCount: STUDENTS.length, requiresAdmin: false, ageDays: 2 });
 

@@ -352,6 +352,9 @@ export interface ImportIssueB {
   message: string;
   field?: string | null;
   code?: string | null;
+  /** UZ-С4: `GROUP_NO_PRICE` - the name of the group and the words after the dash of the sentence, apart from it (the screen folds them and never cuts the sentence). */
+  group?: string | null;
+  tail_text?: string | null;
 }
 
 export interface ImportCountsB {

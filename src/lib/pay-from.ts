@@ -21,12 +21,14 @@ export interface PayFromDefault {
   default_pay_from: string;
   /** The server's one sentence: «Оплата с 09.11.2026 — ближайшее занятие группы» / «… — сегодня у группы занятие» (null from an older server). */
   text: string | null;
+  /** UZ-С4: the reason of the day apart from the sentence («ближайшее занятие группы»); null from an older server. */
+  day_reason: string | null;
 }
 
 export function normalizePayFromDefault(raw: unknown): PayFromDefault | null {
   const r = (raw ?? {}) as Partial<PayFromDefault>;
   if (!isIsoDateString(r.default_pay_from) || !isIsoDateString(r.today)) return null;
-  return { today: r.today, first_lesson: isIsoDateString(r.first_lesson) ? r.first_lesson : null, default_pay_from: r.default_pay_from, text: typeof r.text === "string" && r.text.trim() ? r.text.trim() : null };
+  return { today: r.today, first_lesson: isIsoDateString(r.first_lesson) ? r.first_lesson : null, default_pay_from: r.default_pay_from, text: typeof r.text === "string" && r.text.trim() ? r.text.trim() : null, day_reason: typeof r.day_reason === "string" && r.day_reason.trim() ? r.day_reason.trim() : null };
 }
 
 /** What the answer of adding says about the charge (`billing` of the single route; null for a transfer). */
@@ -36,6 +38,8 @@ export interface BillingBrief {
   default_pay_from: string;
   first_lesson: string | null;
   text: string;
+  /** UZ-С4: the reason of the day apart from the sentence («с первого занятия группы»); null when `text` is not a sentence about the day (the sentence of a return). */
+  day_reason: string | null;
   /** The dry run only, and only for a caller with access to money: what is charged AT ONCE. */
   /** `lines`: the sentences of the server by name - «К оплате до 24.11: 231 000 сум (за 5 уроков)» / «Долг сразу: … · срок был 03.11», two lines when the student has a debt AND a sum in term. */
   immediate: { amount: number; lessons: number; text: string; lines: string[]; parts: ImmediatePart[] } | null;
@@ -106,6 +110,7 @@ export function normalizeBilling(raw: unknown): BillingBrief | null {
     default_pay_from: isIsoDateString(r.default_pay_from) ? r.default_pay_from : r.pay_from,
     first_lesson: isIsoDateString(r.first_lesson) ? r.first_lesson : null,
     text: tidyMoneyText(String(r.text ?? "")),
+    day_reason: typeof r.day_reason === "string" && r.day_reason.trim() ? r.day_reason.trim() : null,
     immediate: now && typeof now.text === "string" && now.text ? { amount: Math.round(Number(now.amount) || 0), lessons: Math.round(Number(now.lessons) || 0), text: tidyMoneyText(now.text), lines: serverLines((now as { lines?: unknown }).lines, now.text), parts: normalizeParts((now as { parts?: unknown }).parts) } : null,
   };
 }
@@ -190,8 +195,8 @@ export function returnSentencesOfBulk(answer: unknown): Map<string, string> {
   if (!Array.isArray(list)) return out;
   list.forEach((item) => {
     const id = (item as { student_id?: unknown } | null)?.student_id;
-    const text = normalizeBilling((item as { billing?: unknown } | null)?.billing)?.text || "";
-    if (typeof id === "string" && text && !/^Оплата\s/.test(text)) out.set(id, text);
+    const billing = normalizeBilling((item as { billing?: unknown } | null)?.billing);
+    if (typeof id === "string" && billing?.text && billing.day_reason === null) out.set(id, billing.text);          // UZ-С4: a sentence about the DAY has its `day_reason`; a sentence of a return has none
   });
   return out;
 }

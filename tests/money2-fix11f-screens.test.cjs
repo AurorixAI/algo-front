@@ -434,9 +434,9 @@ test("F11c: «Оставить в обеих» - the sum at once stands in the b
 
 test("F12: the reason of the day is read from both new phrases of the server; the old one is gone from the stand", () => {
   const T = require("../src/lib/enrol-terms.ts");
-  assert.equal(T.payFromReason("Оплата с 19.11.2026 — сегодня у группы занятие"), "сегодня у группы занятие");
-  assert.equal(T.payFromReason("Оплата с 21.11.2026 — ближайшее занятие группы"), "ближайшее занятие группы");
-  assert.equal(T.payFromReason("Оплата считается с 19.11.2026: у группы нет занятий в ближайшие дни"), "у группы нет занятий в ближайшие дни");
+  assert.equal(T.payFromReason({ text: "Оплата с 19.11.2026 — сегодня у группы занятие", day_reason: "сегодня у группы занятие" }), "сегодня у группы занятие");
+  assert.equal(T.payFromReason({ text: "Оплата с 21.11.2026 — ближайшее занятие группы", day_reason: "ближайшее занятие группы" }), "ближайшее занятие группы");
+  assert.equal(T.payFromReason({ text: "Оплата считается с 19.11.2026: у группы нет занятий в ближайшие дни", day_reason: "у группы нет занятий в ближайшие дни" }), "у группы нет занятий в ближайшие дни");
   assert.equal(T.payStartsLine("2026-11-21", "2026-11-19"), "Начисление с 21 ноября");
   assert.equal(T.payStartsLine("2027-01-05", "2026-11-19"), "Начисление с 5 января 2027");
   assert.deepEqual(T.ownPriceError({ enabled: true, amount: "520 000", reason: "" }), { field: "reason", text: "Укажите причину — от 3 до 200 символов" });

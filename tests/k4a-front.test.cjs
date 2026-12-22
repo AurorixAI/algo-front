@@ -174,11 +174,14 @@ test("the screenshots: at most 3, only pictures; EVERY picture is drawn again as
 });
 
 test("[R3-13] why a screenshot did not go: the size, the format, the limit of 3, the network, a picture the browser cannot draw", () => {
-  const api = (status, message) => Object.assign(new Error(message), { status });
-  assert.equal(S.lostReason(api(413, "Снимок слишком большой (макс. 2 МБ).")), "больше 2 МБ");
-  assert.equal(S.lostReason(api(415, "Нужен снимок в формате JPEG или PNG.")), "формат не подходит (нужен JPEG или PNG)");
-  assert.equal(S.lostReason(api(415, "Изображение слишком большое.")), "слишком большое изображение");
-  assert.equal(S.lostReason(api(409, "К обращению можно приложить не больше 3 снимков.")), "уже приложено 3 снимка");
+  const api = (status, message, code) => Object.assign(new Error(message), { status, code });
+  assert.equal(S.lostReason(api(413, "Снимок слишком большой (макс. 2 МБ).", "file_too_big")), "больше 2 МБ");
+  assert.equal(S.lostReason(api(415, "Нужен снимок в формате JPEG или PNG.", "file_type")), "формат не подходит (нужен JPEG или PNG)");
+  assert.equal(S.lostReason(api(415, "Изображение слишком большое.", "file_pixels")), "слишком большое изображение");
+  assert.equal(S.lostReason(api(415, "Rasm juda katta.", "file_pixels")), "слишком большое изображение", "the code, not the words: the same in Uzbek");
+  assert.equal(S.lostReason(api(409, "К обращению можно приложить не больше 3 снимков.", "too_many_files")), "уже приложено 3 снимка");
+  assert.equal(S.lostReason(api(409, "Murojaatga 3 tadan ortiq rasm biriktirib boʻlmaydi.", "too_many_files")), "уже приложено 3 снимка");
+  assert.equal(S.lostReason(api(409, "Обращение закрыто. Создайте новое — нажмите «Поддержка».", "ticket_closed")), "обращение закрыто");
   assert.equal(S.lostReason(api(0, "Не удалось подключиться к сервису. Проверьте соединение и повторите попытку.")), "нет связи");
   assert.match(S.lostReason(api(429, "x")), /повторите позже/);
   assert.equal(S.lostReason(new Error("Не удалось прочитать снимок. Приложите JPEG или PNG.")), "не удалось прочитать снимок. Приложите JPEG или PNG");

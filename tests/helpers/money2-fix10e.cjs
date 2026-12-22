@@ -18,11 +18,11 @@ const nameOf = ([, last, first = "Ученик"]) => `${last} ${first}`;
 function server({ people, immediate = {}, past = {}, ordinary = [], undone = [], today = "2026-11-19" } = {}) {
   const base = X.drawerServer(undone, (r) => {
     if (r.method === "GET" && r.path === "/auth/org/students") return { json: { items: people.map(([id, last, first]) => X.STUDENT(id, last, first)), total: people.length } };
-    if (r.method === "GET" && r.path === "/auth/org/groups/g2/pay-from-default") return { json: { today, first_lesson: today, default_pay_from: today, text: `Оплата с 19.11.2026 — сегодня у группы занятие` } };
+    if (r.method === "GET" && r.path === "/auth/org/groups/g2/pay-from-default") return { json: { today, first_lesson: today, default_pay_from: today, text: `Оплата с 19.11.2026 — сегодня у группы занятие`, day_reason: "сегодня у группы занятие" } };
     if (r.method === "POST" && /\/students\/bulk$/.test(r.path) && X.isDry(r)) {
       const ids = r.body.student_ids;
       const from = r.body.pay_from || today;
-      const billing = (id) => (immediate[id] ? { pay_from: from, explicit: Boolean(r.body.pay_from), default_pay_from: today, first_lesson: today, text: "Оплата с выбранного дня", immediate: { amount: sumOf(immediate[id]), lessons: 5, ...(() => { const lines = dueLines(sumOf(immediate[id]), 5); return { text: lines.join("\n"), lines }; })(), parts: immediate[id] } } : null);
+      const billing = (id) => (immediate[id] ? { pay_from: from, explicit: Boolean(r.body.pay_from), default_pay_from: today, first_lesson: today, text: "Оплата с выбранного дня", day_reason: "ближайшее занятие группы", immediate: { amount: sumOf(immediate[id]), lessons: 5, ...(() => { const lines = dueLines(sumOf(immediate[id]), 5); return { text: lines.join("\n"), lines }; })(), parts: immediate[id] } } : null);
       const payers = ids.filter((id) => immediate[id]);
       const totalLines = payers.length === 0 ? null : dueLines(payers.reduce((s, id) => s + sumOf(immediate[id]), 0), 5 * payers.length, { total: true });
       return { json: { group_id: "g2", added: ids.length, skipped: 0, skipped_details: [], warnings: [], dry_run: true, immediate_total: totalLines && { amount: payers.reduce((s, id) => s + sumOf(immediate[id]), 0), lessons: 5 * payers.length, students: payers.length, text: totalLines.join("\n"), lines: totalLines }, students: ids.map((id) => ({ student_id: id, group_id: "g2", status: "added", billing: billing(id), past_balances: past[id] || [], leave_undo: undone.includes(id) ? X.undoOf(true, UNDO) : ordinary.includes(id) ? { undone: false, text: REWRITE, restored: [] } : null })) } };

@@ -153,10 +153,11 @@ scenario("MV8", "a plain cancelled lesson keeps «Урок отменён · П�
 
 test("[MV9] one text of a lesson moved away for the panel of the teacher and the sheet of the administrator", () => {
   const C = require(path.join(harness.root, "src/lib/schedule-card-actions.ts"));
-  assert.deepEqual(C.movedAwayLines({ movedToText: "пт, 06.11, 14:00", reason: REASON }), { title: "Урок перенесён на пт, 06.11, 14:00", reason: "Заболел преподаватель" });
+  // UZ-С4: the reason alone is `movedReason` of the server (the wrapper is cut there, by the function that wrote it); the stored text is shown as it is when the answer has no field
+  assert.deepEqual(C.movedAwayLines({ movedToText: "пт, 06.11, 14:00", reason: REASON, movedReason: "Заболел преподаватель" }), { title: "Урок перенесён на пт, 06.11, 14:00", reason: "Заболел преподаватель" });
+  assert.deepEqual(C.movedAwayLines({ movedToText: "пт, 06.11, 14:00", reason: "06.11 sanasiga koʻchirildi, 14:00–15:00: Заболел преподаватель", movedReason: "Заболел преподаватель" }), { title: "Урок перенесён на пт, 06.11, 14:00", reason: "Заболел преподаватель" }, "the Uzbek wrapper: the same reason");
   assert.deepEqual(C.movedAwayLines({ movedToText: null, reason: null }), { title: "Урок перенесён", reason: null });
-  assert.deepEqual(C.movedAwayLines({ movedToText: "пт, 06.11, 14:00", reason: "Перенесён на 06.11, 14:00–15:00" }), { title: "Урок перенесён на пт, 06.11, 14:00", reason: null });
-  assert.deepEqual(C.sheetNotes({ moved: true, movedToText: "пт, 06.11, 14:00", reason: REASON, cancelled: true }), ["Урок перенесён на пт, 06.11, 14:00", "Причина: Заболел преподаватель"]);
+  assert.deepEqual(C.sheetNotes({ moved: true, movedToText: "пт, 06.11, 14:00", reason: REASON, movedReason: "Заболел преподаватель", cancelled: true }), ["Урок перенесён на пт, 06.11, 14:00", "Причина: Заболел преподаватель"]);
   const sheet = fs.readFileSync(path.join(harness.root, "src/lib/schedule-card-actions.ts"), "utf8");
   assert.equal((sheet.match(/Урок перенесён/g) || []).length >= 1, true);
   const panel = fs.readFileSync(path.join(harness.root, "src/components/teacher/lesson-panel.tsx"), "utf8");

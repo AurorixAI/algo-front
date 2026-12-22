@@ -80,7 +80,7 @@ export function StudentArchiveModal({ open, studentId, studentName, groupNames, 
       if (isShownChanged(failed)) { markStale(); settle.reload(); onBalanceChanged?.(); return; }
       const message = cause instanceof Error ? cause.message : "Не удалось отправить ученика в архив";
       // 409 «Ученик уже в архиве» = a stale card; 409 «…пока идёт урок…» and the rest: the server's text, the dialog stays.
-      if ((cause as { status?: number } | null)?.status === 409 && isStaleArchiveConflict("archive", message)) onStale(message);
+      if ((cause as { status?: number } | null)?.status === 409 && isStaleArchiveConflict("archive", cause)) onStale(message);
       else setError(message);
     } finally {
       setBusy(false);

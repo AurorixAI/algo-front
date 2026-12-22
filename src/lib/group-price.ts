@@ -272,11 +272,12 @@ export const PRICE_LABEL_CALENDAR = "Цена в месяц";
 export const PRICE_LABEL_LESSONS = "Цена пакета";
 
 /**
- * The label of a package centre: the front's own label (`priceLabelOf("lessons")` - the same text in either build) or the older Russian wording of the server (it names a package too) - one wording on screen (F20).
- * The decision never rests on the words of a server label: a caller that holds the answer of the server takes `priceLabelOfAnswer` (the mode, `period_mode`).
+ * The label of a package centre: the front's own label (`priceLabelOf("lessons")` - the same text in either build).
+ * The decision never rests on the words of a server label (UZ-С4: «пакет» in a Russian label is not read): a caller that holds the answer of the server takes `priceLabelOfAnswer` (the mode, `period_mode`
+ * - every answer of the server that has `price_label` has it too).
  */
 export function isLessonsPriceLabel(label: string | null | undefined): boolean {
-  return typeof label === "string" && (label === PRICE_LABEL_LESSONS || /пакет/i.test(label));
+  return label === PRICE_LABEL_LESSONS;
 }
 
 /** The label that goes into `formatPrice` & co. from an answer of the server: by its `period_mode`; only an answer without the mode falls back to the label it carries. */

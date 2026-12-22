@@ -87,7 +87,7 @@ export function TeacherLessonPanelView<L extends TeacherPanelLesson>({ panel, us
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
   const {
-    activeLesson, setActiveLesson, requestClose, movedTarget, openMovedLesson, activeInstanceStatus, activeCancellationReason, groupStudents, attendance, excuseReasons, savedExcuses, excuseReasonInvalidId,
+    activeLesson, setActiveLesson, requestClose, movedTarget, openMovedLesson, activeInstanceStatus, activeCancellationReason, activeMovedReason, groupStudents, attendance, excuseReasons, savedExcuses, excuseReasonInvalidId,
     isMarkingAttendance, setIsMarkingAttendance, isAttendanceSaved, attendanceError, attendanceInfo, activeTeacherInfo, activeRequestMark, activeRosterSource,
     isCancellingLesson, setIsCancellingLesson, cancellationReason, setCancellationReason, cancelVariant, lessonExamBinding, setLessonExamBinding,
     loadingStudents, savingAttendance, marksOps, teacherActions, moveHoldsEscape, canFinishLesson, activeLessonDate, activeTimeStatus, banner, withdrawActiveCancellation, withdrawBusy,
@@ -132,7 +132,7 @@ export function TeacherLessonPanelView<L extends TeacherPanelLesson>({ panel, us
 
   // a lesson moved away says where it went (one text with the sheet of the administrator) instead of «Урок отменён»
   const movedOutcome = activeLesson && isMovedAway(activeLesson.substitutionOutcome) ? activeLesson.substitutionOutcome : null;
-  const movedAway = movedOutcome ? movedAwayLines({ movedToText: movedOutcome.movedTo ? movedToLabel(movedOutcome.movedTo) : null, reason: activeCancellationReason }) : null;
+  const movedAway = movedOutcome ? movedAwayLines({ movedToText: movedOutcome.movedTo ? movedToLabel(movedOutcome.movedTo) : null, reason: activeCancellationReason, movedReason: activeMovedReason }) : null;
 
   // The keyboard and the focus of the windows (shared with `Modal`): Tab stays inside the topmost window, the focus goes to the lesson window when it opens
   // and returns to the card that opened it.  Escape stays with the screen (`consumeEscape` first: a layer of the panel keeps the key), so the layers get a no-op for it.

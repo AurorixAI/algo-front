@@ -27,7 +27,7 @@ const MEMBERS = [{ id: "t1", user_id: "t1", org_role: "teacher", first_name: "Э
  * Spec 86 п.4/п.7: a window of enrolment with the right to money reads the day of «Оплата с» (`GET …/groups/:id/pay-from-default`) - the real server ALWAYS answers it, and a window that did not get the day is shut
  * with «Не удалось посчитать, сколько начислится сразу».  A stand that does not mean to test that failure answers it with `payFromDefaultOf` (null for any other request).
  */
-const PAY_FROM_DEFAULT = { json: { today: "2026-11-27", first_lesson: "2026-11-27", default_pay_from: "2026-11-27", text: "Оплата с 27.11.2026 — сегодня у группы занятие" } };
+const PAY_FROM_DEFAULT = { json: { today: "2026-11-27", first_lesson: "2026-11-27", default_pay_from: "2026-11-27", text: "Оплата с 27.11.2026 — сегодня у группы занятие", day_reason: "сегодня у группы занятие" } };
 const payFromDefaultOf = (request) => (request.method === "GET" && /\/groups\/[^/]+\/pay-from-default$/.test(request.path) ? PAY_FROM_DEFAULT : null);
 
 /** The common answers of the windows (the lists); `rest` answers the rest. */

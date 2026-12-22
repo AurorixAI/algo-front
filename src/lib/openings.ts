@@ -216,6 +216,8 @@ export interface OpeningsImportFile {
   errors: number;
   unknown: number;
   missing_in_file: number;
+  /** UZ-С4: the notes of the FILE in the server's words (`COLUMN_UNKNOWN`: a column with data that nobody reads - «Долг» instead of «Долг, сум»); shown as they came. */
+  notes: Array<{ code: string; message: string }>;
 }
 
 export interface OpeningsImportPreview extends OpeningBatchPreview {
@@ -400,6 +402,7 @@ export function normalizeImport(raw: Raw | null | undefined): OpeningsImportPrev
     file: {
       rows_read: num(file.rows_read), matched: num(file.matched), changed: num(file.changed), unchanged: num(file.unchanged),
       errors: num(file.errors), unknown: num(file.unknown), missing_in_file: num(file.missing_in_file),
+      notes: list<Raw>(file.notes).flatMap((note) => (text(note.message) ? [{ code: text(note.code) ?? "", message: text(note.message) as string }] : [])),
     },
     rows: list<Raw>(raw?.rows).map((row) => ({
       row: num(row.row),

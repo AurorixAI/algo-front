@@ -17,16 +17,11 @@ export function dayMonthWords(iso: string | null | undefined, todayIso?: string 
 }
 
 /**
- * The reason of the day, as the server states it («Оплата с 19.11.2026 — сегодня у группы занятие» -> «сегодня у группы занятие»; «… — ближайшее занятие группы» -> «ближайшее занятие группы»): the sentence
- * repeats the date that the line already says, so only its second half is shown; a sentence without a dash is shown whole.
+ * The reason of the day, as the server states it: its own field `day_reason` («сегодня у группы занятие», «ближайшее занятие группы»): the sentence («Оплата с 19.11.2026 — …») repeats the date that the line
+ * already says, so only the reason is shown (UZ-С4: the sentence is never cut by its words; an answer with no `day_reason` shows its sentence whole).
  */
-export function payFromReason(text: string | null | undefined): string | null {
-  const full = (text ?? "").trim();
-  if (!full) return null;
-  // only a sentence about the DAY («Оплата с … — причина», «Оплата считается с …: причина») is cut to its reason; any other sentence of the server (the sentence of a return) is shown whole
-  const cut = /^Оплата\s/.test(full) ? /\s[—–]\s|:\s/.exec(full) : null;
-  const tail = cut ? full.slice(cut.index + cut[0].length).trim() : full;
-  return tail || full;
+export function payFromReason(day: { text?: string | null; day_reason?: string | null } | null | undefined): string | null {
+  return (day?.day_reason ?? "").trim() || (day?.text ?? "").trim() || null;
 }
 
 const digitsOf = (text: string): number | null => {

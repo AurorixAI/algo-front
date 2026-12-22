@@ -479,7 +479,7 @@ export function AddStudentDrawer({
     } catch (e: any) {
       const failure = logicaError(e, "Ошибка добавления учеников");
       if (isReasonRequired(failure) && openingOn) setOpeningNeedsReason(true);
-      const fieldError = payFromErrorText(failure) ?? (isReasonRequired(failure) && openingOn ? reasonRefusalText(failure.message, false) : null);
+      const fieldError = payFromErrorText(failure) ?? (isReasonRequired(failure) && openingOn ? reasonRefusalText(failure.message, false, failure.reasonAsked) : null);
       if (fieldError) setTermsSignal((n) => n + 1);
       setAddError(fieldError ?? failure.message);
     } finally {

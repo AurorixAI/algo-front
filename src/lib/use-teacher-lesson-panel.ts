@@ -17,7 +17,7 @@ import {
 import { businessDayOfWeek, businessTimeMinutes, isoDateDayOfWeek } from "./business-time";
 import { askConfirm } from "./confirm-dialog";
 import { collectExcuseReasons, firstMissingExcuseReason } from "./attendance-excuses";
-import { examSyncNotice, failureLine, isLockedByServer, isRuleRefusal, lessonFailure, nobodyCameQuestion } from "./attendance-ops";
+import { examSyncNotice, failureLine, isExcuseReasonRequired, isLockedByServer, isRuleRefusal, lessonFailure, nobodyCameQuestion } from "./attendance-ops";
 import { canFinishLessonNow, lessonDateRelation, startBlockedReason } from "./lesson-actions";
 import {
   lessonCancelRef, lessonDateOf, lessonPanelKey, lessonStartBody, lessonWriteBody, planAfterWrite, useLessonPanelData, useLessonWrites,
@@ -142,6 +142,7 @@ export function useTeacherLessonPanel<L extends TeacherPanelLesson>(host: Teache
   const [activeLesson, setActiveLesson] = useState<L | null>(null);
   const [activeInstanceStatus, setActiveInstanceStatus] = useState<LessonAttendanceStatus>("scheduled");
   const [activeCancellationReason, setActiveCancellationReason] = useState<string | null>(null);
+  const [activeMovedReason, setActiveMovedReason] = useState<string | null>(null);          // UZ-С4: the reason of a move alone (`movedReasons` of the server)
   const [groupStudents, setGroupStudents] = useState<StudentInGroup[]>([]);
   const [attendance, setAttendance] = useState<Record<string, AttendanceStatus>>({});
   // Reasons for "Уважительная" typed in this dialog, and excuses the server already holds for the lesson.
@@ -198,6 +199,7 @@ export function useTeacherLessonPanel<L extends TeacherPanelLesson>(host: Teache
       setAttendanceError(null);
       setActiveInstanceStatus("scheduled");
       setActiveCancellationReason(null);
+      setActiveMovedReason(null);
       setIsCancellingLesson(false);
       setCancellationReason("");
       setLessonExamBinding(null);
@@ -233,6 +235,7 @@ export function useTeacherLessonPanel<L extends TeacherPanelLesson>(host: Teache
       setActiveTeacherInfo(snapshot.teacherInfo);
       setActiveInstanceStatus(snapshot.status);
       setActiveCancellationReason(snapshot.cancellationReason);
+      setActiveMovedReason(snapshot.movedReason);
       setSavedExcuses(snapshot.savedExcuses);
       setAttendance(snapshot.marks);
       setIsAttendanceSaved(snapshot.isSaved);
@@ -479,8 +482,7 @@ export function useTeacherLessonPanel<L extends TeacherPanelLesson>(host: Teache
 
   /** Server refused an "Уважительная" without a reason (old mark with no record): say what to do. */
   const excuseReasonHint = (err: unknown): string | null => {
-    const message = err instanceof Error ? err.message : "";
-    if (/причин/i.test(message) && /ув|уважит/i.test(message)) {
+    if (isExcuseReasonRequired(err)) {
       setIsMarkingAttendance(true);
       return "Для уважительного пропуска нужна причина. Впишите причину в поле под учеником с отметкой «Уважительная» и сохраните снова.";
     }
@@ -633,7 +635,7 @@ export function useTeacherLessonPanel<L extends TeacherPanelLesson>(host: Teache
       if (!plan.applyToPanel) { showRefusedWrite(plan.notice, refusal.text); return; }
       const failure = marksOps.refused(err, "finish", "Не удалось завершить урок. Отметки сохранены, попробуйте ещё раз.", marks);
       // a running exam / a conflict is decided in its dialog; nobody came - in the question below; anything else is the text of the panel
-      if (failure.kind === "nobody_came") askNobody = failure.text;
+      if (failure.kind === "nobody_came") askNobody = failure.question ?? "";
       else if (failure.kind !== "conflict" && failure.kind !== "live_exam") setAttendanceError(excuseReasonHint(err) ?? failureLine(failure), isRuleRefusal(failure));
     } finally {
       writes.end(target.key);
@@ -661,6 +663,7 @@ export function useTeacherLessonPanel<L extends TeacherPanelLesson>(host: Teache
       if (here) {
         setActiveInstanceStatus("cancelled");
         setActiveCancellationReason(reason);
+        setActiveMovedReason(null);
         setAttendance({});
         setIsAttendanceSaved(false);
         setIsAttendanceDirty(false);
@@ -826,7 +829,7 @@ export function useTeacherLessonPanel<L extends TeacherPanelLesson>(host: Teache
   return {
     // state
     activeLesson, setActiveLesson, openLesson, closePanel, requestClose, movedTarget, openMovedLesson,
-    activeInstanceStatus, activeCancellationReason, groupStudents, attendance, excuseReasons, savedExcuses, excuseReasonInvalidId,
+    activeInstanceStatus, activeCancellationReason, activeMovedReason, groupStudents, attendance, excuseReasons, savedExcuses, excuseReasonInvalidId,
     isMarkingAttendance, setIsMarkingAttendance, isAttendanceSaved, isAttendanceDirty, attendanceError, attendanceInfo,
     activeTeacherInfo, activeRequestMark, activeRosterSource,
     isCancellingLesson, setIsCancellingLesson, cancellationReason, setCancellationReason, cancelVariant, lessonExamBinding, setLessonExamBinding,

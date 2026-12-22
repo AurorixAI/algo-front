@@ -1,0 +1,10 @@
+{
+ "detail": {
+  "code": "REASON_REQUIRED",
+  "message": "У учеников уже есть оплаты: укажите причину изменения остатка (от 3 до 500 символов)",
+  "membership_ids": [
+   "36bf35db-ba62-4710-9f07-b5e0a69c33e8"
+  ],
+  "reasonAsked": true
+ }
+}

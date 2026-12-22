@@ -69,7 +69,7 @@ export function EnrolTerms({ idPrefix, payDef, payFrom, onPayFrom, accountingSta
   const changed = dayKnown && payFrom !== (payDef as PayFromDefault).default_pay_from;
   const range = payDef ? payFromRange(payDef.today, accountingStart) : null;
   const line = termsLine({ payFrom: dayKnown ? payFrom : "", today: payDef?.today, groupHasPrice: groupAmount !== null, ownAmount: own ? amount : "", opening: Boolean(opening?.on) });
-  const why: ReactNode = dayKnown ? (changed ? "дату выбрали вы" : whyNote ?? payFromReason(payDef?.text)) : null;
+  const why: ReactNode = dayKnown ? (changed ? "дату выбрали вы" : whyNote ?? payFromReason(payDef)) : null;
   return (
     <section aria-label="Условия" data-testid="enrol-terms" className="border-t border-slate-100 px-5 py-3 max-sm:px-4">
       <div className="flex items-start gap-3">

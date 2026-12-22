@@ -186,13 +186,15 @@ test("a clean return is a success; a skipped group is a warning that lists it; t
   assert.equal(A.restoreNeedsReading(hints), true);
 });
 
-test("409 means «the card is out of date» only for «уже в архиве» / «не в архиве»; «пока идёт урок» keeps the dialog open", () => {
-  assert.equal(A.isStaleArchiveConflict("archive", "Ученик уже в архиве"), true);
-  assert.equal(A.isStaleArchiveConflict("restore", "Ученик не в архиве"), true);
-  assert.equal(A.isStaleArchiveConflict("archive", "Нельзя изменить состав группы, пока идёт урок. Дождитесь его окончания."), false);
-  assert.equal(A.isStaleArchiveConflict("restore", "Нельзя изменить состав группы, пока идёт урок"), false);
-  assert.equal(A.isStaleArchiveConflict("archive", "Ученик не в архиве"), false);
-  assert.equal(A.isStaleArchiveConflict("restore", "Ученик уже в архиве"), false);
+test("409 means «the card is out of date» only for the CODES STUDENT_ALREADY_ARCHIVED / STUDENT_NOT_ARCHIVED; «пока идёт урок» keeps the dialog open (UZ-С4: the words are not read)", () => {
+  const err = (code, message) => Object.assign(new Error(message), { status: 409, code });
+  assert.equal(A.isStaleArchiveConflict("archive", err("STUDENT_ALREADY_ARCHIVED", "Ученик уже в архиве")), true);
+  assert.equal(A.isStaleArchiveConflict("restore", err("STUDENT_NOT_ARCHIVED", "Ученик не в архиве")), true);
+  assert.equal(A.isStaleArchiveConflict("archive", err(undefined, "Нельзя изменить состав группы, пока идёт урок. Дождитесь его окончания.")), false);
+  assert.equal(A.isStaleArchiveConflict("restore", err(undefined, "Нельзя изменить состав группы, пока идёт урок")), false);
+  assert.equal(A.isStaleArchiveConflict("archive", err("STUDENT_NOT_ARCHIVED", "Ученик не в архиве")), false, "the code of the OTHER action");
+  assert.equal(A.isStaleArchiveConflict("restore", err("STUDENT_ALREADY_ARCHIVED", "Ученик уже в архиве")), false);
+  assert.equal(A.isStaleArchiveConflict("archive", err(undefined, "Ученик уже в архиве")), false, "the same words with no code are NOT read");
   assert.equal(A.isStaleArchiveConflict("archive", null), false);
 });
 
@@ -357,7 +359,7 @@ test("the archive dialog: title, reason (≤300, optional), the note, buttons, t
   assert.match(modal, /htmlFor="student-archive-reason"/);
   assert.match(modal, /id="student-archive-reason"/);
   assert.match(modal, /role="alert"/);
-  assert.match(modal, /\.status === 409 && isStaleArchiveConflict\("archive", message\)\) onStale\(message\);\s*else setError\(message\);/);
+  assert.match(modal, /\.status === 409 && isStaleArchiveConflict\("archive", cause\)\) onStale\(message\);\s*else setError\(message\);/);
   assert.match(modal, /groupNames\.map\(\(name\) =>/);
 });
 
@@ -385,7 +387,7 @@ test("the restore dialog: a checkbox per former group, disabled with the reason,
   // the card reloading under the notice (archived_groups empties) must not wipe the notice: it is cleared only on open
   assert.match(modal, /if \(open\) \{\s*setBusy\(false\);\s*setError\(null\);\s*setDone\(null\);\s*\}\s*\}, \[open, studentId\]\);/);
   assert.match(modal, /if \(open\) setSelected\(defaultRestoreSelection\(options\)\);/);
-  assert.match(modal, /\.status === 409 && isStaleArchiveConflict\("restore", message\)\) onStale\(message\);\s*else setError\(message\);/);
+  assert.match(modal, /\.status === 409 && isStaleArchiveConflict\("restore", cause\)\) onStale\(message\);\s*else setError\(message\);/);
   assert.match(modal, /Обратите внимание:/);
 });
 

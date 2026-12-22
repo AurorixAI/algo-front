@@ -72,12 +72,13 @@ test("http-json createJsonClient reads the header of the response", async () => 
   }
 });
 
-test("store.ts:23 accessProblemOf: the server's mark shows Latin text; no mark - the old Cyrillic rule", () => {
+test("store.ts accessProblemOf: the server's mark shows the text in any language; no mark - the screen's own words, whatever the alphabet (UZ-С4)", () => {
   assert.equal(S.accessProblemOf({ status: 403, message: "Markaz faol emas", fromServer: true }), "Markaz faol emas");
   assert.equal(S.accessProblemOf({ status: 403, message: "Boshqa matn", fromServer: true }), "Boshqa matn");
   assert.equal(S.accessProblemOf({ status: 403, message: "Markaz faol emas" }), S.ACCESS_CLOSED_TEXT);
   assert.equal(S.accessProblemOf({ status: 403, message: "Forbidden", fromServer: false }), S.ACCESS_CLOSED_TEXT);
-  assert.equal(S.accessProblemOf({ status: 403, message: "Центр не активен" }), "Центр не активен");
+  assert.equal(S.accessProblemOf({ status: 403, message: "Центр не активен", fromServer: true }), "Центр не активен");
+  assert.equal(S.accessProblemOf({ status: 403, message: "Центр не активен" }), S.ACCESS_CLOSED_TEXT, "Cyrillic without the mark is not read as ours any more");
   assert.equal(S.accessProblemOf({ status: 401, message: "x", fromServer: true }), null);
 });
 

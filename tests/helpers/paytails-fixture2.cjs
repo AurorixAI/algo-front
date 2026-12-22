@@ -53,10 +53,10 @@ const UPCOMING_10 = { from: "2026-11-24", amount: 120000, lessons_text: "2 ур�
 const UPCOMING_14 = { from: "2026-11-23", amount: 160000, lessons_text: "4 урока из 13 в ноябре", due_until: "2026-11-27", text: `Начисление с 23.11: ${money(160000)}`, sub: "платить до 27.11", terms_note: "сегодня ученик ещё числился в «Математике 7»" };
 /** The single window (money2 entry, `assign`): the probe of adding «Физика 9» answers `billing` of a charge that starts on `payFrom` with `upcoming`; the write answers the same with the sentence of the message. */
 const enrolServer = ({ upcoming = UPCOMING_10, payFrom = "2026-11-24", today = "2026-11-21" } = {}) => F.baseServer((r) => {
-  if (r.method === "GET" && r.path === "/auth/org/groups/gt/pay-from-default") return { json: { today, first_lesson: payFrom, default_pay_from: payFrom, text: `Оплата с ${payFrom.slice(8, 10)}.${payFrom.slice(5, 7)}.${payFrom.slice(0, 4)} — ближайшее занятие группы` } };
+  if (r.method === "GET" && r.path === "/auth/org/groups/gt/pay-from-default") return { json: { today, first_lesson: payFrom, default_pay_from: payFrom, text: `Оплата с ${payFrom.slice(8, 10)}.${payFrom.slice(5, 7)}.${payFrom.slice(0, 4)} — ближайшее занятие группы`, day_reason: "ближайшее занятие группы" } };
   if (r.method === "POST" && r.path === "/auth/org/groups/gt/students/st1") {
     const dry = /dry_run=true/.test(r.query);
-    return { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: dry, billing: { pay_from: payFrom, explicit: false, default_pay_from: payFrom, first_lesson: payFrom, text: "Оплата с", immediate: null, upcoming } } };
+    return { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: dry, billing: { pay_from: payFrom, explicit: false, default_pay_from: payFrom, first_lesson: payFrom, text: "Оплата с", day_reason: "ближайшее занятие группы", immediate: null, upcoming } } };
   }
   return null;
 }, F.SHORT);

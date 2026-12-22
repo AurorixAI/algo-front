@@ -171,18 +171,18 @@ export const NOBODY_CAME_FALLBACK_QUESTION = "Если завершить, ур�
 export const NOBODY_CAME_OTHER_ROAD = "Если урока не было — вернитесь и нажмите «Урока\u00A0не\u00A0было».";
 
 /**
- * The question before a finish where nobody came (UX pack №21): the title says it («Никто не пришёл?»), the text does NOT repeat it - the sentence of the SERVER about the money (`message` of the 409
- * without its first words «Никто не пришёл.»; ours stands in only when the answer has none) and the other road, «Урока не было».  Buttons: «Завершить урок» / «Отмена».
+ * The question before a finish where nobody came (UX pack №21): the title says it («Никто не пришёл?»), the text does NOT repeat it - the sentence of the SERVER about the money (`question` of the 409, the
+ * message without its title; UZ-С4: it is a field, never cut from the words; ours stands in only when the answer has none) and the other road, «Урока не было».  Buttons: «Завершить урок» / «Отмена».
  */
 export function nobodyCameQuestion(serverText?: string | null, lesson?: { date: string | null | undefined; startTime?: string | null; endTime?: string | null; groupName?: string | null }): ConfirmRequest {
-  const said = (serverText ?? "").trim().replace(/^Никто не пришёл\.?\s*/i, "").replace(/^./, (c) => c.toUpperCase());
+  const said = (serverText ?? "").trim().replace(/^./, (c) => c.toUpperCase());
   const money = said ? (/[.!?]$/.test(said) ? said : `${said}.`) : NOBODY_CAME_FALLBACK_QUESTION;
   // re-audit С13: the window names the lesson it ends (group · day · time); the two sentences are two paragraphs
   const when = lesson ? formatLessonWhen(lesson) : "";
   return {
     title: "Никто не пришёл?",
     ...(when ? { subtitle: when } : {}),
-    message: /Урока не было/.test(money) ? money : `${money}\n\n${NOBODY_CAME_OTHER_ROAD}`,
+    message: said ? money : `${money}\n\n${NOBODY_CAME_OTHER_ROAD}`,          // the sentence of the server names the other road itself; ours is told once under our own words
     confirmLabel: FINISH_LESSON_ACTION,
     cancelLabel: "Отмена",
   };
@@ -227,7 +227,8 @@ export type LessonOperation = "start" | "save" | "finish" | "reconcile" | "cance
 export type LessonFailure =
   | { kind: "conflict"; text: string; detail: AttendanceConflictDetail }
   | { kind: "live_exam"; text: string; exams: LiveExamItem[] }
-  | { kind: "nobody_came"; text: string }
+  /** `question`: the sentence of the server without its title («Если завершить, …») - the field `question` of the 409; `null` from a server that sends none (UZ-С4: the words are not cut) */
+  | { kind: "nobody_came"; text: string; question: string | null }
   | { kind: "too_old"; text: string }
   /** LESSON-RULES: a lesson nobody came to is written afterwards by the administrator or the owner (409 `NOBODY_CAME_BACKDATED`). */
   | { kind: "nobody_came_backdated"; text: string }
@@ -237,6 +238,11 @@ export type LessonFailure =
   | { kind: "not_lesson_teacher"; text: string }
   | { kind: "archived"; text: string }
   | { kind: "other"; text: string };
+
+/** 400 `EXCUSE_REASON_REQUIRED`: an «Уважительная» mark was saved with no reason (UZ-С4: decided by the code of the server, never by the words of its sentence). */
+export function isExcuseReasonRequired(error: unknown): boolean {
+  return opsErrorCode(error) === "EXCUSE_REASON_REQUIRED";
+}
 
 /** A refusal that is a RULE of the centre, not a failure: the screen says it as an information (blue), without a red error. */
 export function isRuleRefusal(failure: LessonFailure): boolean {
@@ -260,7 +266,7 @@ export function lessonFailure(error: unknown, operation: LessonOperation, fallba
     case "LESSON_HAS_LIVE_EXAM":
       return { kind: "live_exam", text: errorMessageOf(error, "У урока есть незавершённый экзамен"), exams: liveExamsOf(error) };
     case "NOBODY_CAME":
-      return { kind: "nobody_came", text: errorMessageOf(error, NOBODY_CAME_TEXT) };
+      return { kind: "nobody_came", text: errorMessageOf(error, NOBODY_CAME_TEXT), question: ((opsErrorDetail(error) as { question?: unknown } | null)?.question as string | undefined)?.trim() || null };
     case "LESSON_TOO_OLD":
       // the number of days is the window of the CENTRE: the server says it in its sentence (`windowDays` of the refusal); the screen keeps no copy of it
       return { kind: "too_old", text: errorMessageOf(error, lessonTooOldText((opsErrorDetail(error) as { windowDays?: number } | null)?.windowDays)) };

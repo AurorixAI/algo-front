@@ -58,7 +58,7 @@ test("spec 85 pause: a refusal for a reason (422 with words, no retry): the word
 const props = (extra = {}) => ({ moneyAvailable: true, mode: "add", currentGroupName: F.SHORT.A, excludeGroupIds: ["ga"], groupsBasePath: "/owner/groups", ...extra });
 const pick = (page) => page.click('[data-testid="assign-group-card"][data-group="gt"] [data-testid="group-card-name"]');
 // spec 86 п.7: the stand answers the day of «Оплата с» too (the field is on the frame; without the answer the window says «не удалось посчитать» - spec 86 п.4)
-const PAY_DEFAULT = { json: { today: "2026-11-27", first_lesson: "2026-11-27", default_pay_from: "2026-11-27", text: "Оплата с 27.11.2026 — сегодня у группы занятие" } };
+const PAY_DEFAULT = { json: { today: "2026-11-27", first_lesson: "2026-11-27", default_pay_from: "2026-11-27", text: "Оплата с 27.11.2026 — сегодня у группы занятие", day_reason: "сегодня у группы занятие" } };
 const addServer = (probe) => F.baseServer((request) => (request.method === "GET" && request.path === "/auth/org/groups/gt/pay-from-default" ? PAY_DEFAULT : request.method === "POST" && request.path === "/auth/org/groups/gt/students/st1" ? (isDry(request) ? probe() : { json: { student_id: "st1", group_id: "gt", status: "added", dry_run: false } }) : null));
 
 test("spec 85 enrolment: 503 db_timeout - «Повторить», the button is shut; the retry opens it", async () => {

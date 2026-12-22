@@ -262,9 +262,9 @@ test("[F] every password field of the cabinet has autoComplete (current-password
 });
 
 test("[F] a 403 of /auth/me (the centre is not active, the access is closed) is a screen with the reason, not a loop through the sign-in", () => {
-  assert.equal(store.accessProblemOf({ status: 403, message: "Центр не активен. Обратитесь в ALGO" }), "Центр не активен. Обратитесь в ALGO");
+  assert.equal(store.accessProblemOf({ status: 403, message: "Центр не активен. Обратитесь в ALGO", fromServer: true }), "Центр не активен. Обратитесь в ALGO");
   assert.equal(store.accessProblemOf({ status: 401, message: "x" }), null);
-  assert.equal(store.accessProblemOf({ status: 403, message: "" }), "Доступ закрыт. Обратитесь к руководству центра");
+  assert.equal(store.accessProblemOf({ status: 403, message: "", fromServer: true }), "Доступ закрыт. Обратитесь к руководству центра");
   assert.equal(store.accessProblemOf({ status: 403, message: "Forbidden" }), store.ACCESS_CLOSED_TEXT);       // a proxy's English text is never shown
   assert.equal(store.accessProblemOf({ status: 403 }), store.ACCESS_CLOSED_TEXT);
   assert.equal(store.accessProblemOf(null), null);

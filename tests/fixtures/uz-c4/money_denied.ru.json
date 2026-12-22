@@ -1,0 +1,6 @@
+{
+ "detail": {
+  "code": "MONEY_ACCESS_DENIED",
+  "message": "Нет доступа к оплатам"
+ }
+}

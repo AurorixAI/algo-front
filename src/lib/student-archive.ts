@@ -320,11 +320,10 @@ export function restoreNeedsReading(outcome: Pick<RestoreOutcome, "lines" | "war
 }
 
 /**
- * 409 of «В архив» / «Вернуть» is "the card is out of date" only for «Ученик уже в архиве» / «Ученик не в архиве»:
- * the card is read again.  Any other refusal (for example a lesson of his group is in progress) leaves the
- * dialog open with the server's text.
+ * 409 of «В архив» / «Вернуть» is "the card is out of date" only for the CODES `STUDENT_ALREADY_ARCHIVED` («Ученик уже в архиве») / `STUDENT_NOT_ARCHIVED` («Ученик не в архиве»):
+ * the card is read again.  Any other refusal (for example a lesson of his group is in progress) leaves the dialog open with the server's text.  UZ-С4: the code decides, the words are not read.
  */
-export function isStaleArchiveConflict(kind: "archive" | "restore", message: string | null | undefined): boolean {
-  const text = (message ?? "").toLowerCase();
-  return kind === "archive" ? text.includes("уже в архиве") : text.includes("не в архиве");
+export function isStaleArchiveConflict(kind: "archive" | "restore", error: unknown): boolean {
+  const code = (error as { code?: unknown } | null | undefined)?.code;
+  return code === (kind === "archive" ? "STUDENT_ALREADY_ARCHIVED" : "STUDENT_NOT_ARCHIVED");
 }

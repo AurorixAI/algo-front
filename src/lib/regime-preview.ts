@@ -262,7 +262,6 @@ export const unmarkedLine = (n: number): string => `У ${studentsOf(n)} есть
 export const UNMARKED_HINT = "Начат ли пакет, решают уроки, начавшиеся до сохранения смены. Если урок отметят позже, книга пересчитается.";
 /** The note beside the day of the switch of a row whose day waits for marks. */
 export const MARKS_NOTE = "уточнится после отметки";
-export const STALE_LINE = "Расчёт ниже устарел";
 /** The code of the refusal of the server that asks for a new calculation (the day of the calculation is not today). */
 export const REGIME_STALE_CODE = "REGIME_PREVIEW_STALE";
 /** The line of the day of the calculation: the window counts by the schedule of today, the journal keeps the day of the record. */

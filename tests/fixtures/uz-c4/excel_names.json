@@ -1,0 +1,102 @@
+{
+ "sheet_info": [
+  "Инструкция",
+  "Yoʻriqnoma"
+ ],
+ "sheet_groups": [
+  "Группы",
+  "Guruhlar"
+ ],
+ "sheet_students": [
+  "Ученики",
+  "Oʻquvchilar"
+ ],
+ "sheet_openings": [
+  "Остатки",
+  "Qoldiqlar"
+ ],
+ "group_name": [
+  "Название группы*",
+  "Guruh nomi*"
+ ],
+ "class_group": [
+  "Класс (1-11)",
+  "Sinf (1-11)"
+ ],
+ "class_student": [
+  "Класс (1-11)*",
+  "Sinf (1-11)*"
+ ],
+ "teacher_email": [
+  "Почта учителя",
+  "Oʻqituvchining elektron pochtasi"
+ ],
+ "max_students": [
+  "Макс. учеников",
+  "Maksimal oʻquvchilar soni"
+ ],
+ "last": [
+  "Фамилия*",
+  "Familiya*"
+ ],
+ "first": [
+  "Имя*",
+  "Ism*"
+ ],
+ "phone": [
+  "Телефон",
+  "Telefon"
+ ],
+ "group": [
+  "Группа*",
+  "Guruh*"
+ ],
+ "comment": [
+  "Комментарий",
+  "Izoh"
+ ],
+ "paid": [
+  "Оплачено до (дата)",
+  "Qaysi kungacha toʻlangan (sana)"
+ ],
+ "debt": [
+  "Долг, сум",
+  "Qarz, soʻm"
+ ],
+ "debt_on": [
+  "Долг на дату",
+  "Qarz sanasi"
+ ],
+ "none": [
+  "Без остатка (да)",
+  "Qoldiq yoʻq (ha)"
+ ],
+ "lessons": [
+  "Осталось уроков (пакет)",
+  "Qolgan darslar (paket)"
+ ],
+ "status": [
+  "Статус",
+  "Holat"
+ ],
+ "note": [
+  "Пометка",
+  "Eslatma"
+ ],
+ "student_id": [
+  "ID ученика (не менять)",
+  "Oʻquvchi ID (oʻzgartirmang)"
+ ],
+ "membership_id": [
+  "ID членства (не менять)",
+  "Aʼzolik ID (oʻzgartirmang)"
+ ],
+ "example": [
+  "пример — удалите",
+  "namuna — oʻchiring"
+ ],
+ "total": [
+  "Итого",
+  "Jami"
+ ]
+}

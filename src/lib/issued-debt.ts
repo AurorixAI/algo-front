@@ -110,6 +110,10 @@ export const ISSUED_NEEDS_RIGHT_CODE = "RECALC_ISSUED_NEEDS_MONEY_RIGHT";
 export const ISSUED_DEBTS_CHANGED_CODE = "ISSUED_DEBTS_CHANGED";
 export const ISSUED_DEBTS_REQUIRED_CODE = "ISSUED_DEBTS_REQUIRED";
 export const ISSUED_NEEDS_MONEY_RIGHT_CODE = "ISSUED_NEEDS_MONEY_RIGHT";
+/** UZ-С4: the 403 of a role without the money right says its CODE (the bare «Нет доступа к оплатам» of every money route); the screen never reads its words. */
+export const MONEY_ACCESS_DENIED_CODE = "MONEY_ACCESS_DENIED";
+/** The bare words of that refusal: the server's own words in Russian, and OUR words (the same text) for it in any language - the card «Оплаты вам недоступны» replaces exactly this sentence (`IssuedRefusal`). */
+export const MONEY_BARE_TEXT = "Нет доступа к оплатам";
 const CONFLICT_CODES: readonly string[] = [DEBTS_CHANGED_CODE, DEBTS_REQUIRED_CODE, ISSUED_DEBTS_CHANGED_CODE, ISSUED_DEBTS_REQUIRED_CODE];
 
 /** A 409 that carries the FRESH block (the list of debts changed, or was not confirmed): the window shows the new block and the new button, nothing is closed; null for any other failure. */
@@ -123,12 +127,13 @@ export function conflictBlockOf(error: unknown): { block: IssuedBlock; message: 
 /** The refusal of a role without the money right: the debt-check code (`ISSUED_NEEDS_MONEY_RIGHT`, `RECALC_ISSUED_NEEDS_MONEY_RIGHT`) or the 403 «Нет доступа к оплатам» (a plain sentence, NO code: a 403 with a code of its own has its own words) that the money routes answer first: the sentence of the server, no sums, no «Повторить» (a repeat changes nothing). */
 export function isIssuedNeedsRight(error: unknown): boolean {
   const failure = error as { code?: unknown; status?: unknown } | null | undefined;
-  return failure?.code === ISSUED_NEEDS_RIGHT_CODE || failure?.code === ISSUED_NEEDS_MONEY_RIGHT_CODE || (failure?.status === 403 && !failure?.code);
+  return failure?.code === ISSUED_NEEDS_RIGHT_CODE || failure?.code === ISSUED_NEEDS_MONEY_RIGHT_CODE || failure?.code === MONEY_ACCESS_DENIED_CODE || (failure?.status === 403 && !failure?.code);
 }
 
 /** The sentence the server gave for a refusal of this kind (403 «Нет доступа к оплатам», `ISSUED_NEEDS_MONEY_RIGHT`): the words are the server's, ours only when the answer had none. */
-export function refusalWords(error: unknown, ours = "Нет доступа к оплатам"): string {
-  const failure = error as { message?: unknown; detail?: unknown } | null | undefined;
+export function refusalWords(error: unknown, ours = MONEY_BARE_TEXT): string {
+  const failure = error as { code?: unknown; message?: unknown; detail?: unknown } | null | undefined;
+  if (failure?.code === MONEY_ACCESS_DENIED_CODE) return MONEY_BARE_TEXT;          // the bare refusal: by its CODE, in the words of the screen (one meaning in any language)
   const detail = failure?.detail as { message?: unknown } | string | null | undefined;
   const fromDetail = typeof detail === "string" ? detail : typeof detail?.message === "string" ? detail.message : "";
   const text = fromDetail.trim() || (typeof failure?.message === "string" ? failure.message.trim() : "");

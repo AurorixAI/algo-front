@@ -1,0 +1,17 @@
+{
+ "pay_from": "2026-11-06",
+ "explicit": false,
+ "default_pay_from": "2026-11-06",
+ "first_lesson": "2026-11-06",
+ "text": "Оплата считается с 06.11.2026 — с первого занятия группы",
+ "day_reason": "с первого занятия группы",
+ "upcoming": {
+  "from": "2026-11-06",
+  "amount": null,
+  "lessons_text": null,
+  "due_until": null,
+  "text": null,
+  "sub": null,
+  "terms_note": null
+ }
+}
