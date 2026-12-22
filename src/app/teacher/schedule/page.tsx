@@ -1548,11 +1548,11 @@ export default function TeacherSchedulePage() {
                           <Clock className="w-3.5 h-3.5 text-primary-600" />
                           {l.isRescheduled && l.originalStartTime ? (
                             <>
-                              <span className="line-through text-slate-500">{timeRange(l.originalStartTime, l.originalEndTime)}</span>
-                              <span>→ {timeRange(l.startTime, l.endTime)}</span>
+                              <span className="whitespace-nowrap line-through text-slate-500">{timeRange(l.originalStartTime, l.originalEndTime)}</span>
+                              <span className="whitespace-nowrap">→ {timeRange(l.startTime, l.endTime)}</span>
                             </>
                           ) : (
-                            <>{timeRange(l.startTime, l.endTime)}</>
+                            <span className="whitespace-nowrap">{timeRange(l.startTime, l.endTime)}</span>
                           )}
                         </span>
 
