@@ -350,13 +350,17 @@ test("the write did not answer and the row read back is the OLD day: «Не со
 
 test("the write did not answer and the row CANNOT be read back: «Не удалось узнать, записалось ли» + «Повторить» at once, «Сохранить» shut; «Повторить» reads again, no second write", LIMIT, async () => {
   let count = 0;
-  const w = world({ write: () => W.B503, onRows: (state) => { count += 1; if (count === 1) return { json: state.rows }; if (count === 2) return W.B503; state.rows[0].payFrom = { ...state.rows[0].payFrom, date: "2027-01-13" }; return { json: state.rows }; } });
+  const w = world({ write: () => W.B503, onRows: (state) => { count += 1; if (count === 1) return { json: state.rows }; if (count === 2) return new Promise((resolve) => setTimeout(() => resolve(W.B503), 500)); state.rows[0].payFrom = { ...state.rows[0].payFrom, date: "2027-01-13" }; return { json: state.rows }; } });
   const run = await open(w);
   await openWindow(run);
   await typeDate(run, "13.01.2027");
   await ready(run);
   await run.page.locator(SAVE).click();
+  // the strip lives in two phases: «Проверяем, записалось ли…» while the row is read back (held for half a second here: a slow machine used to meet it by chance), then «Не удалось узнать»; «Сохранить» is shut in BOTH
   await run.page.locator('[data-testid="pay-from-unknown"]').waitFor({ timeout: 8000 });
+  assert.ok((await dialogText(run)).includes("Проверяем, записалось ли"));
+  assert.equal(await run.page.locator(SAVE).isDisabled(), true, "shut while the row is read back");
+  await run.page.locator('[data-testid="pay-from-recheck"]').waitFor({ timeout: 8000 });
   assert.ok((await dialogText(run)).includes(UNKNOWN));
   assert.equal(await run.page.locator(SAVE).isDisabled(), true);
   await run.page.locator('[data-testid="pay-from-recheck"]').click();

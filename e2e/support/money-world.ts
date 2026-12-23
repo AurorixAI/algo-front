@@ -61,6 +61,8 @@ export async function moneyWorld(label: string, opts: { payFrom?: (today: string
   const lessonIds: Record<number, string> = {};
   for (const dayOfWeek of LESSON_WEEKDAYS) lessonIds[dayOfWeek] = (await org.owner.api.post("/auth/org/schedule/lessons", { groupId: group.id, dayOfWeek, startTime: "23:00", endTime: "23:45", topic: "E2E" })).id;
   const from = opts.payFrom ? opts.payFrom(today) : today;
+  // «Оплата с» in the past: the product charges from the first LESSON of the group; on a day without a lesson nothing is charged yet («Начнётся 08.01»), and the numbers of the theory do not hold today
+  if (from < today && rest[0] !== today) throw new Error(`NEEDS_LESSON_DAY: ${today} has no lesson of the group (Mon/Wed/Fri) and «Оплата с» is ${from}: put the stand on a lesson day (E2E_CLOCK_AT=YYYY-MM-DDT10:00)`);
   if (from < today) await org.setPaymentSettings({ accounting_start_date: from });
   const student = await org.addStudent(group, "Азиз", "Каримов", undefined, from);
   const membership = await org.membershipId(student.id, group.id);
