@@ -16,6 +16,7 @@ import {
   reasonHint,
   canApplyImport,
   canSave,
+  importApplyProblem,
   errorRowIds,
   excelApplyLabel,
   excelFileLine,
@@ -268,7 +269,7 @@ export function OpeningsExcelDialog({
   const itemsById = new Map((report?.items ?? []).map((item) => [item.membership_id, item] as const));
   const missingLine = report ? excelMissingLine(report.file) : null;
   const needReason = Boolean(report && reasonNeeded(report)) || Boolean(state?.reasonForced);
-  const applyable = canApplyImport(report, reason) && !saving && (!state?.reasonForced || reasonProblem(reason) === null);
+  const applyable = canApplyImport(report, reason, Boolean(state?.reasonForced)) && !saving;
   const count = report?.batch_items.length ?? 0;
   const start = report?.accounting_start ?? "";
 
@@ -281,7 +282,7 @@ export function OpeningsExcelDialog({
       busy={saving}
       size="lg"
       footerClassName={CONFIRM_FOOTER_CLASS}
-      footer={<ConfirmFooter primary={labelWithDebt(count > 0 ? excelApplyLabel(count) : "Применить", report?.issued ?? null)} onPrimary={onApply} busy={saving} disabled={!applyable} why={applyable ? null : "Нет строк, которые можно применить"} whyId="openings-excel-why" onCancel={onClose} testId="openings-excel-apply" />}
+      footer={<ConfirmFooter primary={labelWithDebt(count > 0 ? excelApplyLabel(count) : "Применить", report?.issued ?? null)} onPrimary={onApply} busy={saving} disabled={!applyable} why={saving || !report ? null : importApplyProblem(report, reason, Boolean(state?.reasonForced))} whyId="openings-excel-why" onCancel={onClose} testId="openings-excel-apply" />}
     >
       <div className="space-y-3.5 pb-1" data-testid="openings-excel">
         {state?.phase === "loading" && <div className="flex items-center gap-2.5 py-6 text-sm text-slate-500"><Loader2 className="h-5 w-5 animate-spin text-primary-600" aria-hidden="true" /> Читаем файл…</div>}

@@ -1275,9 +1275,14 @@ export function keyForBody(previous: { sig: string; key: string } | null, body: 
 }
 
 /** Can «Применить N изменений» of the Excel report be pressed? */
-export function canApplyImport(report: OpeningsImportPreview | null | undefined, reason: string): boolean {
-  if (!report || !report.ok || report.batch_items.length === 0) return false;
-  return !reasonNeeded(report) || reasonProblem(reason) === null;
+export function canApplyImport(report: OpeningsImportPreview | null | undefined, reason: string, reasonForced = false): boolean {
+  return importApplyProblem(report, reason, reasonForced) === null;
+}
+
+/** Why the button is off, in the order a person meets it: nothing to write, then the reason («Нет строк …» over two ready rows sent him to look for an error in the file). */
+export function importApplyProblem(report: OpeningsImportPreview | null | undefined, reason: string, reasonForced = false): string | null {
+  if (!report || !report.ok || report.batch_items.length === 0) return "Нет строк, которые можно применить";
+  return reasonNeeded(report) || reasonForced ? reasonProblem(reason) : null;
 }
 
 /** The hint of the reason field: «обязательно: у 1 ученика уже есть оплаты» / «у 5 учеников …» / «у части учеников …» (no count known). */

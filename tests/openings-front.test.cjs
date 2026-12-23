@@ -514,6 +514,12 @@ test("excel: «Применить» sends batch_items with the digest of the fil
   assert.equal(O.canApplyImport({ ...report, batch_items: [] }, ""), false);
   assert.equal(O.canApplyImport({ ...report, ok: false }, ""), false);
   assert.equal(O.canApplyImport(null, ""), false);
+  // the line over the off button names the REAL reason: two ready rows and an empty «Причина» never say «Нет строк …»
+  assert.equal(O.importApplyProblem(money, ""), "Укажите причину (не короче 3 символов)");
+  assert.equal(O.importApplyProblem(money, "сверка"), null);
+  assert.equal(O.importApplyProblem(report, "", true), "Укажите причину (не короче 3 символов)", "the server asked for the reason: 422 of the write");
+  assert.equal(O.canApplyImport(report, "", true), false);
+  assert.equal(O.importApplyProblem({ ...money, batch_items: [] }, ""), "Нет строк, которые можно применить");
   // «было → станет» of a row of the file
   const item = report.items[0];
   assert.equal(`${O.valueText(item.before.opening, START)} → ${plain(O.valueText(item.target, START))}`, "не заполнено → оплачено до 30.11");
