@@ -1,0 +1,92 @@
+[
+ {
+  "file": "src/app/teacher/exams/[id]/report/page.tsx",
+  "line": "topic: l.replace(/^[•\\-]\\s*/, \"\").split(\"—\")[0]?.trim() || \"Освоенная тема\",",
+  "reason": "отчёт ИИ (markdown с русскими заголовками и тире): вне пакета, не фраза сервера"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/report/page.tsx",
+  "line": "detail: l.replace(/^[•\\-]\\s*/, \"\").split(\"—\")[1]?.trim() || l.replace(/^[•\\-]\\s*/, \"\"),",
+  "reason": "отчёт ИИ (markdown с русскими заголовками и тире): вне пакета, не фраза сервера"
+ },
+ {
+  "file": "src/app/teacher/exams/[id]/report/page.tsx",
+  "line": "topic: l.replace(/^[•\\-]\\s*/, \"\").split(\"—\")[0]?.trim() || \"Проблемная тема\",",
+  "reason": "отчёт ИИ (markdown с русскими заголовками и тире): вне пакета, не фраза сервера"
+ },
+ {
+  "file": "src/components/money/regime-outcome.tsx",
+  "line": "if (!text.includes(\" · \")) return <p data-testid={testId} className={className}>{text}</p>;",
+  "reason": "оформление: части ОДНОЙ фразы сервера склеены знаком « · » (он в обоих языках один), перенос строки между частями; ветку по языку не выбирает"
+ },
+ {
+  "file": "src/components/money/regime-outcome.tsx",
+  "line": "const parts = sentence.split(\" · \");",
+  "reason": "оформление: части ОДНОЙ фразы сервера склеены знаком « · » (он в обоих языках один), перенос строки между частями; ветку по языку не выбирает"
+ },
+ {
+  "file": "src/components/ui/dot-line.tsx",
+  "line": "const [head, ...rest] = text.split(\" · \");",
+  "reason": "оформление: части ОДНОЙ фразы сервера склеены знаком « · » (он в обоих языках один), перенос строки между частями; ветку по языку не выбирает"
+ },
+ {
+  "file": "src/components/ui/time-input.tsx",
+  "line": "const [currentHour, currentMinute] = current ? current.split(\":\") : [\"\", \"\"];",
+  "reason": "время ЧЧ:ММ из данных урока (поле ответа), а не слова сервера: разрезается по двоеточию"
+ },
+ {
+  "file": "src/lib/lesson-actions.ts",
+  "line": "const [hours, minutes] = (time || \"00:00\").split(\":\").map(Number);",
+  "reason": "время ЧЧ:ММ из данных урока (поле ответа), а не слова сервера: разрезается по двоеточию"
+ },
+ {
+  "file": "src/lib/lesson-slot-form.ts",
+  "line": "if (!start || !start.includes(\":\")) return \"\";",
+  "reason": "время ЧЧ:ММ из данных урока (поле ответа), а не слова сервера: разрезается по двоеточию"
+ },
+ {
+  "file": "src/lib/lesson-slot-form.ts",
+  "line": "const [h, m] = start.split(\":\").map(Number);",
+  "reason": "время ЧЧ:ММ из данных урока (поле ответа), а не слова сервера: разрезается по двоеточию"
+ },
+ {
+  "file": "src/lib/lesson-slot-form.ts",
+  "line": "const [h, m] = startTime.split(\":\").map(Number);",
+  "reason": "время ЧЧ:ММ из данных урока (поле ответа), а не слова сервера: разрезается по двоеточию"
+ },
+ {
+  "file": "src/lib/payments-income-v2.ts",
+  "line": "if (row.allocation_text) return row.allocation_text.split(\" · \").map(humanDestinationLine).filter(Boolean).map((text) => ({ text, dot: null }));",
+  "reason": "строки «Куда пошли деньги»: части ОДНОЙ фразы сервера (`allocation_text`) разделены знаком « · » в обоих языках; каждая часть показывается как есть"
+ },
+ {
+  "file": "src/lib/payroll-logica.ts",
+  "line": "return Boolean(line.line_key && line.line_key.includes(\":\"));",
+  "reason": "ключ строки ведомости (`line_key` вида «membership:тип»), а не слова: проверка двоеточия в ключе"
+ },
+ {
+  "file": "src/lib/schedule-time.ts",
+  "line": "const [startH, startM] = (lesson.startTime || \"00:00\").split(\":\").map(Number);",
+  "reason": "время ЧЧ:ММ из данных урока (поле ответа), а не слова сервера: разрезается по двоеточию"
+ },
+ {
+  "file": "src/lib/schedule-time.ts",
+  "line": "const [endH, endM] = (lesson.endTime || \"00:00\").split(\":\").map(Number);",
+  "reason": "время ЧЧ:ММ из данных урока (поле ответа), а не слова сервера: разрезается по двоеточию"
+ },
+ {
+  "file": "src/lib/substitutions.ts",
+  "line": "const notes = (out.results ?? []).flatMap((row) => (row.warnings ?? []).map((warning) => `${prefixOf(row.id)}${(warning.message ?? \"\").trim()}`).filter((line) => !line.en",
+  "reason": "отброшены предупреждения, у которых после приставки «<имя>: » ничего нет (пустое сообщение сервера); приставку собирает экран, текст сервера не читается"
+ },
+ {
+  "file": "src/lib/use-teacher-lesson-panel.ts",
+  "line": "const [endHour, endMinute] = (lesson.endTime || \"00:00\").split(\":\").map(Number);",
+  "reason": "время ЧЧ:ММ из данных урока (поле ответа), а не слова сервера: разрезается по двоеточию"
+ },
+ {
+  "file": "src/lib/use-teacher-lesson-panel.ts",
+  "line": "const [startHour, startMinute] = (candidate.startTime || \"00:00\").split(\":\").map(Number);",
+  "reason": "время ЧЧ:ММ из данных урока (поле ответа), а не слова сервера: разрезается по двоеточию"
+ }
+]

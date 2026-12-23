@@ -1,0 +1,130 @@
+{
+ "group_id": "cdb6be9d-266a-424f-a7a3-c9e47b497fbf",
+ "added": 2,
+ "skipped": 0,
+ "skipped_details": [],
+ "results": [
+  {
+   "student_id": "17608c52-afc5-456a-ad04-c527ab950b74",
+   "status": "added"
+  },
+  {
+   "student_id": "f1a94e16-3ad7-4b95-b25f-e9e1791cdf1e",
+   "status": "added"
+  }
+ ],
+ "warnings": [],
+ "dry_run": true,
+ "students": [
+  {
+   "student_id": "17608c52-afc5-456a-ad04-c527ab950b74",
+   "billing": {
+    "pay_from": "2026-10-07",
+    "explicit": true,
+    "default_pay_from": "2026-10-23",
+    "first_lesson": "2026-10-23",
+    "text": "Оплата считается с 07.10.2026: так выбрал сотрудник",
+    "day_reason": "так выбрал сотрудник",
+    "immediate": {
+     "amount": 300000,
+     "debt_amount": 300000,
+     "due_amount": 0,
+     "due_until": null,
+     "term_was": "2026-10-11",
+     "lessons": 14,
+     "text": "Долг сразу: 300 000 сум (за 14 уроков) · срок был 11.10",
+     "lines": [
+      "Долг сразу: 300 000 сум (за 14 уроков) · срок был 11.10"
+     ],
+     "captions": [
+      "Долг сразу · срок был 11.10"
+     ],
+     "parts": [
+      {
+       "label": "07.10–06.11",
+       "period_start": "2026-10-07",
+       "from": null,
+       "amount": 300000,
+       "lessons": 14,
+       "lessons_in_period": null,
+       "whole": true,
+       "name": "debt",
+       "due_until": null
+      }
+     ]
+    },
+    "upcoming": null
+   },
+   "individual_price_ends": false,
+   "closing_prices": [],
+   "past_balances": [],
+   "leave_undo": null,
+   "effects": null,
+   "recalc": null,
+   "others": []
+  },
+  {
+   "student_id": "f1a94e16-3ad7-4b95-b25f-e9e1791cdf1e",
+   "billing": {
+    "pay_from": "2026-10-07",
+    "explicit": true,
+    "default_pay_from": "2026-10-23",
+    "first_lesson": "2026-10-23",
+    "text": "Оплата считается с 07.10.2026: так выбрал сотрудник",
+    "day_reason": "так выбрал сотрудник",
+    "immediate": {
+     "amount": 300000,
+     "debt_amount": 300000,
+     "due_amount": 0,
+     "due_until": null,
+     "term_was": "2026-10-11",
+     "lessons": 14,
+     "text": "Долг сразу: 300 000 сум (за 14 уроков) · срок был 11.10",
+     "lines": [
+      "Долг сразу: 300 000 сум (за 14 уроков) · срок был 11.10"
+     ],
+     "captions": [
+      "Долг сразу · срок был 11.10"
+     ],
+     "parts": [
+      {
+       "label": "07.10–06.11",
+       "period_start": "2026-10-07",
+       "from": null,
+       "amount": 300000,
+       "lessons": 14,
+       "lessons_in_period": null,
+       "whole": true,
+       "name": "debt",
+       "due_until": null
+      }
+     ]
+    },
+    "upcoming": null
+   },
+   "individual_price_ends": false,
+   "closing_prices": [],
+   "past_balances": [],
+   "leave_undo": null,
+   "effects": null,
+   "recalc": null,
+   "others": []
+  }
+ ],
+ "immediate_total": {
+  "amount": 600000,
+  "debt_amount": 600000,
+  "due_amount": 0,
+  "due_until": null,
+  "lessons": 28,
+  "students": 2,
+  "text": "Всего долг сразу: 600 000 сум (за 28 уроков)",
+  "lines": [
+   "Всего долг сразу: 600 000 сум (за 28 уроков)"
+  ],
+  "captions": [
+   "Всего долг сразу"
+  ]
+ },
+ "upcoming_total": null
+}

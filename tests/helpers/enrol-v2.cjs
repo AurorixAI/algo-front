@@ -2,7 +2,7 @@
 // 5 of them from the 19th: 450 000 * 5 / 12 = 187 500 -> 188 000 (rounded up to a thousand, as the server does).
 const path = require("node:path");
 const { openPage } = require("./dom-page.cjs");
-const { dueLines } = require("./enrol-words.cjs");
+const { captionsOf, dueLines } = require("./enrol-words.cjs");
 
 const TODAY = "2026-11-19";
 const SLOT = (day, start = "16:00", end = "17:00") => ({ id: `s${day}`, dayOfWeek: day, startTime: start, endTime: end });
@@ -58,7 +58,7 @@ function server(o = {}) {
     // the screen sends the day it shows ALWAYS (also the default); the server applies a sent day as it is: a day AHEAD of today charges nothing at once, just like the default does
     const aheadDay = body.pay_from || o.defaultPayFrom;
     if (aheadDay && aheadDay > today && (!body.pay_from || body.pay_from === o.defaultPayFrom)) return { pay_from: aheadDay, explicit: false, default_pay_from: o.defaultPayFrom ?? aheadDay, first_lesson: o.defaultPayFrom ?? aheadDay, text: "Оплата с", day_reason: "ближайшее занятие группы", immediate: null };
-    return p ? { pay_from: body.pay_from || today, explicit: Boolean(body.pay_from), default_pay_from: today, first_lesson: today, text: "Оплата с", day_reason: "ближайшее занятие группы", immediate: { amount: sumOf(p), lessons: p.reduce((s, x) => s + x.lessons, 0), ...(() => { const lines = o.immediateLines ? o.immediateLines(id, p) : o.immediateText ? [o.immediateText(id, p)] : dueLines(sumOf(p), p.reduce((s, x) => s + x.lessons, 0), { until: o.dueUntil ? o.dueUntil(id) : "24.11" }); return { text: lines.join("\n"), lines }; })(), parts: p } } : null;
+    return p ? { pay_from: body.pay_from || today, explicit: Boolean(body.pay_from), default_pay_from: today, first_lesson: today, text: "Оплата с", day_reason: "ближайшее занятие группы", immediate: { amount: sumOf(p), lessons: p.reduce((s, x) => s + x.lessons, 0), ...(() => { const lines = o.immediateLines ? o.immediateLines(id, p) : o.immediateText ? [o.immediateText(id, p)] : dueLines(sumOf(p), p.reduce((s, x) => s + x.lessons, 0), { until: o.dueUntil ? o.dueUntil(id) : "24.11" }); return { text: lines.join("\n"), lines, captions: captionsOf(lines) }; })(), parts: p } } : null;
   };
   return (r) => {
     calls.push(r);
@@ -84,7 +84,7 @@ function server(o = {}) {
         const moved = (id) => { const one = people.find((x) => x.id === id); return Boolean(one && one.groups_count > 0); };
         const rows = okIds.map((id) => ({ student_id: id, group_id: "g2", status: "added", billing: transfer && moved(id) ? null : billingOf(id, r.body), past_balances: past[id] || [], leave_undo: leaveOf(id), effects: transfer && moved(id) && o.effectsOf ? o.effectsOf(id) : null }));
         const charged = rows.map((row) => row.billing && row.billing.immediate).filter(Boolean);
-        const immediateTotal = charged.length === 0 ? null : { amount: charged.reduce((sum, one) => sum + one.amount, 0), lessons: charged.reduce((sum, one) => sum + one.lessons, 0), students: charged.length, ...(() => { const until = charged.map((one) => /до (\d\d\.\d\d)/.exec(one.text)?.[1]).filter(Boolean).sort((a, b) => a.split(".").reverse().join("").localeCompare(b.split(".").reverse().join(""))); const lines = o.totalLines ? o.totalLines(charged) : dueLines(charged.reduce((sum, one) => sum + one.amount, 0), charged.reduce((sum, one) => sum + one.lessons, 0), { until: until[0] ?? null, total: true }); return { text: lines.join("\n"), lines }; })() };
+        const immediateTotal = charged.length === 0 ? null : { amount: charged.reduce((sum, one) => sum + one.amount, 0), lessons: charged.reduce((sum, one) => sum + one.lessons, 0), students: charged.length, ...(() => { const until = charged.map((one) => /до (\d\d\.\d\d)/.exec(one.text)?.[1]).filter(Boolean).sort((a, b) => a.split(".").reverse().join("").localeCompare(b.split(".").reverse().join(""))); const lines = o.totalLines ? o.totalLines(charged) : dueLines(charged.reduce((sum, one) => sum + one.amount, 0), charged.reduce((sum, one) => sum + one.lessons, 0), { until: until[0] ?? null, total: true }); return { text: lines.join("\n"), lines, captions: captionsOf(lines) }; })() };
         return { json: { group_id: "g2", added: okIds.length, skipped: ids.length - okIds.length, skipped_details: ids.filter((id) => refused[id]).map((id) => ({ student_id: id, reason: refused[id].reason, code: refused[id].code ?? "refused" })), warnings: [], dry_run: true, ...(transfer && !o.effectsOf ? { carried: o.transferCarried ?? [{ code: "payment_carried_over", message: "Из «Алгебра 7» перейдёт 555 000 сум: 188 000 — за ноябрь здесь, 367 000 — аванс" }] } : {}), students: rows, immediate_total: immediateTotal } };
       }
       const results = o.writeResults ? o.writeResults(ids, r.body) : ids.map((id) => ({ student_id: id, status: "added" }));

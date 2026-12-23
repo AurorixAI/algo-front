@@ -212,15 +212,15 @@ test("«Применить также к другим дням»: the ticked les
   assert.deepEqual(result.notices, ["Кабинет «12» занят: ср"]);
   assert.equal(F.weeklyResultText([1, ...result.done], result.failed, F.CHANGED_WORDS), "Пн и Ср изменены, Пт — преподаватель занят");
 
-  // a lesson that already is so is done without a request; the server's «no difference» refusal counts as done too
+  // a lesson that already is so is done without a request; the server's «no difference» refusal counts as done too - by its CODE (UZ-С5: the words of an older server without a code are not read: such a refusal is a failure of its day)
   calls.length = 0;
   behaviour.revise = () => { const error = new Error("Укажите хотя бы одно изменение постоянного расписания"); throw error; };
   const same = await W.reviseWeeklyLessons(
     [{ ...lessonOf("thu", 4), room: "12" }, lessonOf("sat", 6)], "2026-11-02", "Изменены: кабинет", F.sharedRevisionPatch({ room: "12" }, { startTime: "14:00", endTime: "15:30" }),
   );
   assert.deepEqual(calls.map((call) => call[1]), ["thu", "sat"], "W1 S14: no local filter - the server sees the later revisions too and decides «nothing to change» itself");
-  assert.deepEqual(same.done, [4, 6]);
-  assert.deepEqual(same.failed, []);
+  assert.deepEqual(same.done, [], "no code - not «done»");
+  assert.deepEqual(same.failed.map((item) => item.day), [4, 6], "each day names its refusal");
   // the coded refusal (400 NO_CHANGES) is the same «done»
   behaviour.revise = () => { throw Object.assign(new Error("Укажите хотя бы одно изменение постоянного расписания"), { code: "NO_CHANGES", status: 400 }); };
   const coded = await W.reviseWeeklyLessons([lessonOf("thu", 4)], "2026-11-02", "Изменены: кабинет", { room: "12" });

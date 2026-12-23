@@ -1,0 +1,38 @@
+{
+ "title": "Qarz paydo boʻladi: 300 000 soʻm",
+ "titleHead": "Qarz paydo boʻladi: 300 000 soʻm",
+ "titleCause": null,
+ "lines": [
+  {
+   "membershipId": "fec44ec1-bbe1-4c97-b502-1299ada1ea27",
+   "sourceMembershipId": "fec44ec1-bbe1-4c97-b502-1299ada1ea27",
+   "outflowId": "872fcda8-9230-4d30-87b4-40e97854eb4c",
+   "studentId": "44bec0c1-0d4c-4872-8252-5bdcf32c6347",
+   "kind": "refund",
+   "kindText": "pul qaytarish",
+   "date": "2026-11-12",
+   "amount": 300000,
+   "debt": 300000,
+   "now": 300000,
+   "later": 0,
+   "laterFrom": null,
+   "periodText": null,
+   "groupName": "5А",
+   "debtGroupName": "5А",
+   "reasonText": "12.11 kuni qaytarilgan pul oʻzgarishdan keyin qaytarish mumkin boʻlgan summadan koʻp",
+   "name": "Ученик Аля"
+  }
+ ],
+ "debts": [
+  {
+   "membershipId": "fec44ec1-bbe1-4c97-b502-1299ada1ea27",
+   "debt": 300000
+  }
+ ],
+ "total": 300000,
+ "students": 1,
+ "now": 300000,
+ "later": 0,
+ "laterFrom": null,
+ "text": "Qarz paydo boʻladi: 300 000 soʻm"
+}

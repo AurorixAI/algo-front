@@ -1,0 +1,130 @@
+{
+ "group_id": "cdb6be9d-266a-424f-a7a3-c9e47b497fbf",
+ "added": 2,
+ "skipped": 0,
+ "skipped_details": [],
+ "results": [
+  {
+   "student_id": "17608c52-afc5-456a-ad04-c527ab950b74",
+   "status": "added"
+  },
+  {
+   "student_id": "f1a94e16-3ad7-4b95-b25f-e9e1791cdf1e",
+   "status": "added"
+  }
+ ],
+ "warnings": [],
+ "dry_run": true,
+ "students": [
+  {
+   "student_id": "17608c52-afc5-456a-ad04-c527ab950b74",
+   "billing": {
+    "pay_from": "2026-10-07",
+    "explicit": true,
+    "default_pay_from": "2026-10-23",
+    "first_lesson": "2026-10-23",
+    "text": "Toʻlov boshlanishi: 07.10.2026 — xodim shunday tanlagan",
+    "day_reason": "xodim shunday tanlagan",
+    "immediate": {
+     "amount": 300000,
+     "debt_amount": 300000,
+     "due_amount": 0,
+     "due_until": null,
+     "term_was": "2026-10-11",
+     "lessons": 14,
+     "text": "Qoʻshilishi bilan qarz: 300 000 soʻm (14 ta dars uchun) · muddati 11.10 edi",
+     "lines": [
+      "Qoʻshilishi bilan qarz: 300 000 soʻm (14 ta dars uchun) · muddati 11.10 edi"
+     ],
+     "captions": [
+      "Qoʻshilishi bilan qarz · muddati 11.10 edi"
+     ],
+     "parts": [
+      {
+       "label": "07.10–06.11",
+       "period_start": "2026-10-07",
+       "from": null,
+       "amount": 300000,
+       "lessons": 14,
+       "lessons_in_period": null,
+       "whole": true,
+       "name": "debt",
+       "due_until": null
+      }
+     ]
+    },
+    "upcoming": null
+   },
+   "individual_price_ends": false,
+   "closing_prices": [],
+   "past_balances": [],
+   "leave_undo": null,
+   "effects": null,
+   "recalc": null,
+   "others": []
+  },
+  {
+   "student_id": "f1a94e16-3ad7-4b95-b25f-e9e1791cdf1e",
+   "billing": {
+    "pay_from": "2026-10-07",
+    "explicit": true,
+    "default_pay_from": "2026-10-23",
+    "first_lesson": "2026-10-23",
+    "text": "Toʻlov boshlanishi: 07.10.2026 — xodim shunday tanlagan",
+    "day_reason": "xodim shunday tanlagan",
+    "immediate": {
+     "amount": 300000,
+     "debt_amount": 300000,
+     "due_amount": 0,
+     "due_until": null,
+     "term_was": "2026-10-11",
+     "lessons": 14,
+     "text": "Qoʻshilishi bilan qarz: 300 000 soʻm (14 ta dars uchun) · muddati 11.10 edi",
+     "lines": [
+      "Qoʻshilishi bilan qarz: 300 000 soʻm (14 ta dars uchun) · muddati 11.10 edi"
+     ],
+     "captions": [
+      "Qoʻshilishi bilan qarz · muddati 11.10 edi"
+     ],
+     "parts": [
+      {
+       "label": "07.10–06.11",
+       "period_start": "2026-10-07",
+       "from": null,
+       "amount": 300000,
+       "lessons": 14,
+       "lessons_in_period": null,
+       "whole": true,
+       "name": "debt",
+       "due_until": null
+      }
+     ]
+    },
+    "upcoming": null
+   },
+   "individual_price_ends": false,
+   "closing_prices": [],
+   "past_balances": [],
+   "leave_undo": null,
+   "effects": null,
+   "recalc": null,
+   "others": []
+  }
+ ],
+ "immediate_total": {
+  "amount": 600000,
+  "debt_amount": 600000,
+  "due_amount": 0,
+  "due_until": null,
+  "lessons": 28,
+  "students": 2,
+  "text": "Qoʻshilishi bilan jami qarz: 600 000 soʻm (28 ta dars uchun)",
+  "lines": [
+   "Qoʻshilishi bilan jami qarz: 600 000 soʻm (28 ta dars uchun)"
+  ],
+  "captions": [
+   "Qoʻshilishi bilan jami qarz"
+  ]
+ },
+ "upcoming_total": null
+}

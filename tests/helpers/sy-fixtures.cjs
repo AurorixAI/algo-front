@@ -15,10 +15,14 @@ function block({ rows, reason = "деньги уже возвращены (во�
   const students = rows.length;
   const later = rows.reduce((all, row) => all + (row.later ?? 0), 0);
   const now = rows.reduce((all, row) => all + (row.now ?? row.debt), 0);
-  const head = students > 1 ? `Появится долг ${sum(total)} у ${students}${NB}учеников: ${reason}` : `Появится долг ${sum(total)}: ${reason}`;
+  // as the server does (`recalc_issued.issued_block`, UZ-С5): the head is the sum (with «у N учеников» for several); the cause (why the debt appears, and the sentence of the pause when one day is common) exists ONLY when a part of the debt is held
+  const head = students > 1 ? `Появится долг ${sum(total)} у ${students}${NB}учеников` : `Появится долг ${sum(total)}`;
   const split = common ? `. Сейчас — ${sum(now)}, с ${dm(common)}, когда кончится пауза, — ${sum(later)}` : "";
+  const cause = later > 0 ? `${reason}${split}` : null;
   return {
-    title: title ?? `${head}${split}`,
+    title: title ?? (cause ? `${head}: ${cause}` : head),
+    titleHead: head,
+    titleCause: title ? null : cause,
     lines: rows.map((row, i) => {
       const rowLater = row.later ?? 0, rowNow = row.now ?? row.debt;
       return {
@@ -29,7 +33,7 @@ function block({ rows, reason = "деньги уже возвращены (во�
       };
     }),
     debts: rows.map((row, i) => ({ membershipId: `m${i + 1}${tag}`, debt: row.debt })),
-    total, students, text: head, now, later, laterFrom: common,
+    total, students, text: title ?? (cause ? `${head}: ${cause}` : head), now, later, laterFrom: common,
   };
 }
 const ONE = (debt = 89000, name = "Каримов Фарход", extra = {}) => block({ rows: [{ name, debt, ...extra }] });

@@ -41,7 +41,7 @@ export function recalcOf(source: unknown): RecalcBlock | null {
   const lines = rawLines.flatMap((item): RecalcLine[] => {
     const entry = record(item);
     const text = clean(entry?.text);
-    return text ? [{ text, basisText: clean(entry?.basis_text), isForgiven: entry?.kind === "forgiven" || (entry?.kind === undefined && clean(entry?.label) === "Прощено") }] : [];
+    return text ? [{ text, basisText: clean(entry?.basis_text), isForgiven: entry?.kind === "forgiven" }] : [];
   });
   const more = Math.max(0, whole(raw?.more) ?? 0);
   return lines.length > 0 ? { lines, more } : null;

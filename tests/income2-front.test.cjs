@@ -531,12 +531,12 @@ test("journal paging and totals as the server gives them", () => {
 // ── empty and error states are human sentences ──────────────────────────────────────────────────
 
 test("empty states are sentences, by period and by what narrowed the list", () => {
-  const e = (kind, focusLabel = null, narrowed = false) => V.journalEmptyText({ kind, focusLabel, narrowed });
+  const e = (kind, focusLabel = null, narrowed = false, focusRange = null) => V.journalEmptyText({ kind, focusLabel, focusRange, narrowed });
   assert.equal(e("day"), "За этот день оплат не было");
   assert.equal(e("week"), "За эту неделю оплат не было");
   assert.equal(e("month"), "За этот месяц оплат не было");
   assert.equal(e("custom"), "За этот период оплат не было");
-  assert.equal(e("month", "7 октября"), "В этот день оплат не было");
+  assert.equal(e("month", "7 октября", false, { from: "2026-10-07", to: "2026-10-07" }), "В этот день оплат не было");   // UZ-С5: the width of the range says «a day», not the digit of the label
   assert.equal(e("month", null, true), "По этому запросу оплат не нашлось");
   assert.deepEqual(V.incomeErrorText({ status: 403 }), { text: "Нет доступа к поступлениям. Доступ даёт владелец центра в настройках.", denied: true });
   assert.deepEqual(V.incomeErrorText(new Error("Период не длиннее 366 дней")), { text: "Период не длиннее 366 дней", denied: false });

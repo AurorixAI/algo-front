@@ -144,6 +144,38 @@ test("ModalActions: on a desktop «Отмена» then the main button on the ri
   await phone.page.close();
 });
 
+test("ModalActions: labels too long for one row (Uzbek, the window is 448) wrap: the main one on top, both at the right padding, nothing leaves the window (UZ-С5)", async () => {
+  const { page } = await open(1280);
+  await page.click("#open-question");
+  await page.waitForSelector('[data-testid="confirm-cancel"]');
+  await page.waitForTimeout(450);
+  const facts = await page.evaluate(() => {
+    const dialog = document.querySelector('[role="dialog"]');
+    const cancel = dialog.querySelector('[data-testid="confirm-cancel"]');
+    const main = dialog.querySelector('button[data-variant="danger"], button[data-variant="primary"]');
+    main.textContent = "Qarorni olib tashlash va qarzni tasdiqlash";
+    cancel.textContent = "Bekor qilish";
+    const d = dialog.getBoundingClientRect(), c = cancel.getBoundingClientRect(), m = main.getBoundingClientRect();
+    return { mainAbove: m.bottom <= c.top + 0.5, left: Math.round(Math.min(c.left, m.left) - d.left), mainRight: Math.round(d.right - m.right), cancelRight: Math.round(d.right - c.right), oneLine: Math.round(m.height) };
+  });
+  assert.ok(facts.mainAbove, `the main button is above the way out: ${JSON.stringify(facts)}`);
+  assert.ok(facts.left >= 20, `nothing touches the left edge of the window: ${JSON.stringify(facts)}`);
+  assert.equal(facts.mainRight, facts.cancelRight, "both stand at the same right edge");
+  assert.equal(facts.oneLine, 40, "the label of the main button stays on one line");
+  // the longest RUSSIAN pair of the product stays in one row, as before the wrapping
+  const russian = await page.evaluate(() => {
+    const dialog = document.querySelector('[role="dialog"]');
+    const cancel = dialog.querySelector('[data-testid="confirm-cancel"]');
+    const main = dialog.querySelector('button[data-variant="danger"], button[data-variant="primary"]');
+    main.textContent = "Отменить цену и подтвердить долг";          // `group-price-cancel-dialog.tsx`
+    cancel.textContent = "Не отменять";
+    const d = dialog.getBoundingClientRect(), c = cancel.getBoundingClientRect(), m = main.getBoundingClientRect();
+    return { sameRow: Math.abs(c.top - m.top) < 1, gap: Math.round(m.left - c.right), left: Math.round(c.left - d.left) };
+  });
+  assert.ok(russian.sameRow && russian.gap === 8 && russian.left >= 8, `one row with the usual gap: ${JSON.stringify(russian)}`);
+  await page.close();
+});
+
 test("ModalActions: a main button that is off has the reason over the buttons and points at it (never a mute disabled button)", async () => {
   const { page } = await open(1280);
   await page.click("#open-why");

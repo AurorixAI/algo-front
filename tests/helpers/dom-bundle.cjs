@@ -28,7 +28,13 @@ function resolve(from, request) {
   return require.resolve(request, { paths: [path.dirname(from), root] });
 }
 
+// UZ-С5: `DOM_LANG=uz` bundles the screens the way the Uzbek build sees them (the real dictionary through i18n/core.cjs); without the variable nothing changes.  Used by `tests/dom/c5-shots.cjs`.
+const UZ = process.env.DOM_LANG === "uz";
+const uzLookup = UZ ? require("../../i18n/dict.cjs").loadDictionary().lookup : null;
+const uzTransform = UZ ? require("../../i18n/core.cjs").transform : null;
+
 function compile(file, source) {
+  if (UZ && /\.(ts|tsx)$/.test(file) && file.startsWith(path.join(root, "src") + path.sep)) source = uzTransform(path.relative(root, file).split(path.sep).join("/"), source, uzLookup, true).code;
   if (/\.(ts|tsx)$/.test(file)) {
     return ts.transpileModule(source, { fileName: file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019, esModuleInterop: true, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   }
@@ -57,7 +63,7 @@ function bundle(entry) {
     return id;
   };
   visit(path.resolve(entry));
-  return `(function(){var process=window.process={env:{NODE_ENV:"development"},browser:true,cwd:function(){return"/"}};var table=[${modules.map((record) => `[function(module,exports,require,process){${record.code}\n},${JSON.stringify(record.deps)}]`).join(",\n")}];var cache={};function load(id){if(cache[id])return cache[id].exports;var module=cache[id]={exports:{}};var entry=table[id];entry[0].call(module.exports,module,module.exports,function(request){var dep=entry[1][request];if(dep===-1)return{};if(dep===undefined)throw new Error("missing "+request);return load(dep)},process);return module.exports}load(0)})();`;
+  return `(function(){var process=window.process={env:{NODE_ENV:"development"${UZ ? ',NEXT_PUBLIC_ALGO_LANG:"uz"' : ""}},browser:true,cwd:function(){return"/"}};var table=[${modules.map((record) => `[function(module,exports,require,process){${record.code}\n},${JSON.stringify(record.deps)}]`).join(",\n")}];var cache={};function load(id){if(cache[id])return cache[id].exports;var module=cache[id]={exports:{}};var entry=table[id];entry[0].call(module.exports,module,module.exports,function(request){var dep=entry[1][request];if(dep===-1)return{};if(dep===undefined)throw new Error("missing "+request);return load(dep)},process);return module.exports}load(0)})();`;
 }
 
 module.exports = { bundle, root };

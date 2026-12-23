@@ -1667,6 +1667,8 @@ export interface EmptyContext {
   kind: PeriodKind;
   /** A bar was clicked: the journal is narrowed to this label. */
   focusLabel: string | null;
+  /** UZ-С5: the days of that bar (`from` / `to`, ISO): ONE day or a month is decided by the width of the range, never by the first character of the label (an Uzbek month starts with its year). */
+  focusRange?: { from: string; to: string } | null;
   /** The search, the author or a method / group / teacher is set. */
   narrowed: boolean;
   /** The year of today («2026»): a month of another year is named with it. */
@@ -1674,22 +1676,32 @@ export interface EmptyContext {
 }
 
 /**
- * The empty text of a journal narrowed by a click on the chart.  A month bar («Октябрь 2026 г.»): «В октябре оплат не было»
- * (the year only when it is not `year`); a day bar («21 октября»): «В этот день оплат не было»; any other label: the words of the period.
+ * The empty text of a journal narrowed by a click on the chart.  The width of the range decides (UZ-С5): ONE day (`from` = `to`): «В этот день оплат не было»; a whole calendar month: «В октябре оплат не было» when the label is a Russian
+ * month («Октябрь 2026 г.»; the year only when it is not `year`), else «За этот месяц оплат не было» (an Uzbek label says the month by itself); any other range: the words of the period.
  */
-export function focusEmptyText(label: string, kind: PeriodKind, year?: string): string {
+export function focusEmptyText(label: string, kind: PeriodKind, year?: string, range?: { from: string; to: string } | null): string {
+  if (range && range.from === range.to) return "В этот день оплат не было";
   const name = label.trim();
+  const whole = range ? isWholeMonth(range.from, range.to) : false;
   const month = /^(\p{L}+)(?: (\d{4}))?(?: г\.)?$/iu.exec(name);
   const declined = month ? monthPrepositional(month[1]) : undefined;
   if (month && declined) return `В ${declined}${month[2] && month[2] !== year ? ` ${month[2]}` : ""} оплат не было`;
-  if (/^\d/.test(name)) return "В этот день оплат не было";
-  return `${periodWords(kind)} оплат не было`;
+  return `${whole ? periodWords("month") : periodWords(kind)} оплат не было`;
+}
+
+/** The range is the first to the last day of ONE calendar month. */
+function isWholeMonth(from: string, to: string): boolean {
+  const start = new Date(`${from}T00:00:00Z`);
+  const end = new Date(`${to}T00:00:00Z`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return false;
+  const next = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() + 1, 1));
+  return start.getUTCDate() === 1 && start.getUTCFullYear() === end.getUTCFullYear() && start.getUTCMonth() === end.getUTCMonth() && next.getUTCDate() === 1 && end.getTime() === next.getTime() - 86400000;
 }
 
 /** The human sentence of an empty journal: never a bare table. */
 export function journalEmptyText(context: EmptyContext): string {
   if (context.narrowed) return "По этому запросу оплат не нашлось";
-  if (context.focusLabel) return focusEmptyText(context.focusLabel, context.kind, context.year);
+  if (context.focusLabel) return focusEmptyText(context.focusLabel, context.kind, context.year, context.focusRange);
   return `${periodWords(context.kind)} оплат не было`;
 }
 

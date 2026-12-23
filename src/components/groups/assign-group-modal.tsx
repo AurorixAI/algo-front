@@ -389,7 +389,7 @@ export function AssignGroupModal({
   const payWords = !dayNotRead && probeFailedAny && !failed && payPreview.status === "failed" ? effectsFailureText(payPreview.error) : null;
   const ready = sums && payPreview.status === "ready" ? payPreview : null;
   const row = ready?.immediate.rows[0];
-  const barRows = [{ id: studentId, name: studentName, amount: row?.amount ?? null, parts: row?.parts ?? [], lines: row?.lines ?? [] }];
+  const barRows = [{ id: studentId, name: studentName, amount: row?.amount ?? null, parts: row?.parts ?? [], lines: row?.lines ?? [], captions: row?.captions ?? [] }];
   const bar = ready ? enrolBarOf(barRows) : null;
   const noPrice = moneyAvailable && selectedGroup !== null && selectedGroup.price_current === null;
   const whyOff = source.needed && !source.id ? SOURCE_WHY : !transferAllowed ? (transferPreview.preview.status === "failed" ? (periodClosedOf(transferPreview.preview.error) ? closedWhyOff(periodClosedOf(transferPreview.preview.error)!) : null) : "Кнопка включится, когда будет посчитано, что изменится") : !addAllowed && refusedWords === null ? effectsWhyOff(addPreview.preview) : payProblem;

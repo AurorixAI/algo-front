@@ -27,11 +27,10 @@ test("«translate» is allowed only for a comparison with the screen's own label
   for (const entry of handled.filter((item) => item.decision === "translate")) assert.equal(entry.kind, "сравнение", `${entry.file}: ${entry.ru}`);
 });
 
-test("payroll-logica.ts: the facts line is built by the screen, so its record is not «the text of the server» (the kind of the part decides)", () => {
-  const record = handled.filter((entry) => entry.file === "src/lib/payroll-logica.ts" && entry.ru.includes("засчитано"));
-  assert.equal(record.length, 1);
-  assert.doesNotMatch(record[0].reason, /Текст сервера/);
-  assert.match(record[0].reason, /вид/);
+test("payroll-logica.ts: the facts of a saved sheet are told by the KIND of the part - the regular expression on the first words is gone, and so is its record (UZ-С5)", () => {
+  assert.deepEqual(handled.filter((entry) => entry.file === "src/lib/payroll-logica.ts" && entry.ru.includes("засчитано")), []);
+  assert.doesNotMatch(fs.readFileSync(path.join(root, "src/lib/payroll-logica.ts"), "utf8"), /SAVED_FACT_RU/);
+  assert.match(fs.readFileSync(path.join(root, "src/lib/payroll-logica.ts"), "utf8"), /SAVED_KINDS\.has\(fact\.kind\)/);
 });
 
 test("the diagnostics tiles compare no label (the other replaced comparisons are proved by behaviour: А2, А4, А7, А9, А10 of uz-p1b-logic)", () => {

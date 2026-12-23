@@ -67,6 +67,8 @@ export interface EnrolBarRow {
   parts: ImmediatePart[];
   /** the sentence of the server about THIS student by name («К оплате до 24.11: 231 000 сум (за 5 уроков)»); empty - the server said none */
   lines?: readonly string[];
+  /** UZ-С5: the words of the server over HIS big sum, one per line («К оплате до 24.11»); none - the lines stand whole */
+  captions?: readonly string[];
 }
 
 export interface EnrolBar {
@@ -79,23 +81,18 @@ export interface EnrolBar {
   line: string | null;
   /** differing sums / several periods: the line is short and the list «По ученикам» opens the details */
   expandable: boolean;
-  /** the words of the server over the sum, the sum itself cut out of them («К оплате до 24.11», «Долг сразу · срок был 03.11», two lines for a debt and a sum in term); empty - the server said none and the bar names nothing (LESSONS 151) */
+  /** the words of the server over the sum, as the server gave them apart from the sum («К оплате до 24.11», «Долг сразу · срок был 03.11», two lines for a debt and a sum in term); empty - the server said none and the bar names nothing (LESSONS 151) */
   captions: string[];
   /** the sentences of the server as they are (with the sum), for the message after the action */
   words: string[];
 }
 
-/** «К оплате до 24.11: 231 000 сум (за 5 уроков)» → «К оплате до 24.11»; «Долг сразу: 300 000 сум · срок был 03.11» → «Долг сразу · срок был 03.11».  The sum stands big under the words, the lessons are the line under it;
- * a sentence of another shape (two lines of a debt and a sum in term: «Долг 100 000 сум · срок был 03.11») stays whole - the server's words are never rewritten, only the sum that is drawn apart is not said twice. */
-const SENTENCE = /^(.+?): [\d\s]+\s?сум(?: \(за [^)]*\))?(.*)$/;
-export function captionOf(line: string): string {
-  const match = SENTENCE.exec(line.trim());
-  return match ? `${match[1]}${match[2]}` : line.trim();
-}
+/** UZ-С5: the words over the big sum of one student: the captions the SERVER gave (it knows its own sentence: no sum and no lessons in them); an answer without captions - the lines whole.  Nothing is cut out of a sentence here. */
+export const captionsOfRow = (row: Pick<EnrolBarRow, "lines" | "captions">): readonly string[] => (row.captions && row.captions.length > 0 ? row.captions : row.lines ?? []);
 
 /** The same term on every row: «К оплате до 24.11» once; different terms: each student's own is shown in the list «По ученикам». */
 export function captionsDiffer(rows: readonly EnrolBarRow[]): boolean {
-  const own = rows.filter((row) => row.amount !== null).map((row) => (row.lines ?? []).map(captionOf).join(" · "));
+  const own = rows.filter((row) => row.amount !== null).map((row) => captionsOfRow(row).join(" · "));
   return own.some((caption) => caption !== own[0]);
 }
 
@@ -111,14 +108,15 @@ const splitMoney = (value: number): { text: string; unit: string } => {
  * What the bar says about the students who pay at once: the total and ONE line.  All pay the same - «по 188 000 · 5 уроков из 12 в ноябре»; one student - the lessons only; different sums or several
  * periods - «за октябрь и ноябрь» and the list «По ученикам»; only some of the chosen pay - «троим по 188 000 · …» (or the name when it is one).
  */
-export function enrolBarOf(rows: readonly EnrolBarRow[], totalLines: readonly string[] = []): EnrolBar {
+export function enrolBarOf(rows: readonly EnrolBarRow[], totalLines: readonly string[] = [], totalCaptions: readonly string[] = []): EnrolBar {
   const payers = rows.filter((row) => row.amount !== null);
   if (payers.length === 0) return { total: null, totalText: "", unit: "", line: null, expandable: false, captions: [], words: [] };
   const total = payers.reduce((sum, row) => sum + (row.amount ?? 0), 0);
   const shown = splitMoney(total);
   // one payer - his own sentence; several - the sentence of the batch (the NEAREST term), and when the server sent none the bar names nothing
   const words = payers.length === 1 ? [...(payers[0].lines ?? [])] : [...totalLines];
-  const base = { total, totalText: shown.text, unit: shown.unit, captions: words.map(captionOf), words };
+  const captions = payers.length === 1 ? [...captionsOfRow(payers[0])] : totalCaptions.length > 0 ? [...totalCaptions] : [...totalLines];
+  const base = { total, totalText: shown.text, unit: shown.unit, captions, words };
   const firstParts = payers[0].parts;
   const identical = payers.every((row) => row.amount === payers[0].amount && sameParts(row.parts, firstParts));
   const periodLine = firstParts.length === 1 ? lessonsLine(firstParts[0]) : null;

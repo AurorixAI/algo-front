@@ -38,11 +38,12 @@ export interface BillingBrief {
   default_pay_from: string;
   first_lesson: string | null;
   text: string;
-  /** UZ-С4: the reason of the day apart from the sentence («с первого занятия группы»); null when `text` is not a sentence about the day (the sentence of a return). */
-  day_reason: string | null;
+  /** UZ-С4: the reason of the day apart from the sentence («с первого занятия группы»); an EXPLICIT null when `text` is not a sentence about the day (the sentence of a return); `undefined` - the answer has no such field at all (the sentence is shown whole and is not taken for a return, UZ-С5). */
+  day_reason?: string | null;
   /** The dry run only, and only for a caller with access to money: what is charged AT ONCE. */
   /** `lines`: the sentences of the server by name - «К оплате до 24.11: 231 000 сум (за 5 уроков)» / «Долг сразу: … · срок был 03.11», two lines when the student has a debt AND a sum in term. */
-  immediate: { amount: number; lessons: number; text: string; lines: string[]; parts: ImmediatePart[] } | null;
+  /** `captions` (UZ-С5): the words over the big sum, ONE per line («К оплате до 24.11», «Долг сразу · срок был 03.11»; two lines of a debt and a sum in term are their own captions); an answer without them - the lines whole. */
+  immediate: { amount: number; lessons: number; text: string; lines: string[]; captions: string[]; parts: ImmediatePart[] } | null;
 }
 
 /** One month (or a part of it) of what is charged at once: «Октябрь, с 27.10 — 89 000 сум · 2 урока из 9» (`from` "": the server sent none - «Ноябрь — 187 000 сум · 5 уроков из 12»).  The server adds `parts` to `immediate`; an older server sends none (the sentence alone is shown). */
@@ -100,6 +101,12 @@ function serverLines(lines: unknown, text: string): string[] {
   return list.map((line) => tidyMoneyText(line).trim()).filter(Boolean);
 }
 
+/** UZ-С5: the captions of the server, one per line; when the answer has none (or not as many as the lines) the lines stand whole - the screen never cuts a caption out of a sentence. */
+function serverCaptions(captions: unknown, lines: string[]): string[] {
+  const list = Array.isArray(captions) ? captions.filter((caption): caption is string => typeof caption === "string").map((caption) => tidyMoneyText(caption).trim()) : [];
+  return list.length === lines.length && list.every(Boolean) ? list : lines;
+}
+
 export function normalizeBilling(raw: unknown): BillingBrief | null {
   const r = (raw ?? null) as (Partial<BillingBrief> & { immediate?: Partial<NonNullable<BillingBrief["immediate"]>> | null }) | null;
   if (!r || !isIsoDateString(r.pay_from)) return null;
@@ -110,8 +117,8 @@ export function normalizeBilling(raw: unknown): BillingBrief | null {
     default_pay_from: isIsoDateString(r.default_pay_from) ? r.default_pay_from : r.pay_from,
     first_lesson: isIsoDateString(r.first_lesson) ? r.first_lesson : null,
     text: tidyMoneyText(String(r.text ?? "")),
-    day_reason: typeof r.day_reason === "string" && r.day_reason.trim() ? r.day_reason.trim() : null,
-    immediate: now && typeof now.text === "string" && now.text ? { amount: Math.round(Number(now.amount) || 0), lessons: Math.round(Number(now.lessons) || 0), text: tidyMoneyText(now.text), lines: serverLines((now as { lines?: unknown }).lines, now.text), parts: normalizeParts((now as { parts?: unknown }).parts) } : null,
+    day_reason: r.day_reason === null ? null : typeof r.day_reason === "string" && r.day_reason.trim() ? r.day_reason.trim() : undefined,
+    immediate: now && typeof now.text === "string" && now.text ? { amount: Math.round(Number(now.amount) || 0), lessons: Math.round(Number(now.lessons) || 0), text: tidyMoneyText(now.text), lines: serverLines((now as { lines?: unknown }).lines, now.text), captions: serverCaptions((now as { captions?: unknown }).captions, serverLines((now as { lines?: unknown }).lines, now.text)), parts: normalizeParts((now as { parts?: unknown }).parts) } : null,
   };
 }
 
@@ -140,10 +147,12 @@ export const PAY_FROM_NOTHING_NOW = "Сразу платить не нужно";
 export interface BulkImmediate {
   students: Array<{ studentId: string; text: string; amount: number; parts: ImmediatePart[] }>;
   /** EVERY chosen student in the order of the answer; `amount: null` - nothing to pay at once (the screen shows «—»).  The screen reads sums and periods from here, never from the sentences. */
-  rows: Array<{ studentId: string; amount: number | null; parts: ImmediatePart[]; /** his own sentence of the server (his own term) */ lines: string[] }>;
+  rows: Array<{ studentId: string; amount: number | null; parts: ImmediatePart[]; /** his own sentence of the server (his own term) */ lines: string[]; /** the words over his big sum (UZ-С5) */ captions: string[] }>;
   total: string | null;
   /** the sentence of the server for the whole batch (`immediate_total.lines`): «Всего к оплате до 24.11: …», the NEAREST term; empty on a single probe */
   totalLines: string[];
+  /** the words over the big total (`immediate_total.captions`, UZ-С5): «Всего к оплате до 24.11» */
+  totalCaptions: string[];
 }
 
 export function normalizeBulkImmediate(raw: unknown): BulkImmediate {
@@ -158,11 +167,12 @@ export function normalizeBulkImmediate(raw: unknown): BulkImmediate {
   const rows = list.map((item) => {
     const entry = item as { student_id?: unknown; billing?: unknown };
     const now = normalizeBilling(entry.billing)?.immediate;
-    return { studentId: String(entry.student_id ?? ""), amount: now?.text ? now.amount : null, parts: now?.text ? now.parts : [], lines: now?.text ? now.lines : [] };
+    return { studentId: String(entry.student_id ?? ""), amount: now?.text ? now.amount : null, parts: now?.text ? now.parts : [], lines: now?.text ? now.lines : [], captions: now?.text ? now.captions : [] };
   });
   const total = typeof r.immediate_total?.text === "string" && r.immediate_total.text ? tidyMoneyText(r.immediate_total.text) : null;
   const totalLines = typeof r.immediate_total?.text === "string" && r.immediate_total.text ? serverLines(r.immediate_total.lines, r.immediate_total.text) : [];
-  return { students, rows, total, totalLines };
+  const totalCaptions = serverCaptions((r.immediate_total as { captions?: unknown } | null | undefined)?.captions, totalLines);
+  return { students, rows, total, totalLines, totalCaptions };
 }
 
 /**
@@ -196,7 +206,7 @@ export function returnSentencesOfBulk(answer: unknown): Map<string, string> {
   list.forEach((item) => {
     const id = (item as { student_id?: unknown } | null)?.student_id;
     const billing = normalizeBilling((item as { billing?: unknown } | null)?.billing);
-    if (typeof id === "string" && billing?.text && billing.day_reason === null) out.set(id, billing.text);          // UZ-С4: a sentence about the DAY has its `day_reason`; a sentence of a return has none
+    if (typeof id === "string" && billing?.text && billing.day_reason === null) out.set(id, billing.text);          // UZ-С4: a sentence about the DAY has its `day_reason`; a sentence of a return has an explicit null (UZ-С5: no field at all - not a return)
   });
   return out;
 }

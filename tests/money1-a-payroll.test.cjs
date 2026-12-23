@@ -543,12 +543,14 @@ test("4а: a payout above the sum of the month is marked «аванс» / «с �
 
 // ── 4б: the counts belong to the saved sheet ─────────────────────────────────────────────────────────
 
+const F = (kind, text) => ({ kind, text });          // UZ-С5: a fact carries its KIND (`sheetFacts`); the screen never reads a kind off the first words of a sentence
+
 test("4б + R2-2в: in an open month the counts follow «Сохранено 03.11: 45 000 сум —», the rate stays outside, and there is no bracket inside a bracket", () => {
-  assert.equal(plain(Y.savedFactsLine("Сохранено 03.11: 45\u00a0000 сум", ["Ставка: Группа 50%", "засчитано 3 посещения"])), "Сохранено 03.11: 45 000 сум — засчитано 3 посещения · Ставка: Группа 50%");
-  assert.equal(plain(Y.savedFactsLine("Сохранено 03.11: 45\u00a0000 сум", ["Ставка: Группа 50%", "засчитано 3 посещения", "без оплаты 8 посещений у 1 ученика"])), "Сохранено 03.11: 45 000 сум — засчитано 3 посещения, без оплаты 8 посещений у 1 ученика · Ставка: Группа 50%");
-  assert.equal(Y.savedFactsLine("Сохранено: 1", ["Ставка: Группа 50%"]), "Сохранено: 1 · Ставка: Группа 50%");
+  assert.equal(plain(Y.savedFactsLine("Сохранено 03.11: 45\u00a0000 сум", [F("rate", "Ставка: Группа 50%"), F("counted", "засчитано 3 посещения")])), "Сохранено 03.11: 45 000 сум — засчитано 3 посещения · Ставка: Группа 50%");
+  assert.equal(plain(Y.savedFactsLine("Сохранено 03.11: 45\u00a0000 сум", [F("rate", "Ставка: Группа 50%"), F("counted", "засчитано 3 посещения"), F("unpaid", "без оплаты 8 посещений у 1 ученика")])), "Сохранено 03.11: 45 000 сум — засчитано 3 посещения, без оплаты 8 посещений у 1 ученика · Ставка: Группа 50%");
+  assert.equal(Y.savedFactsLine("Сохранено: 1", [F("rate", "Ставка: Группа 50%")]), "Сохранено: 1 · Ставка: Группа 50%");
   // the line of the walk: a count that carries a bracket of its own (and «начислено …» of the unpaid one) never lands inside another bracket
-  const walk = plain(Y.savedFactsLine("Сохранено 05.11: 120\u00a0834 сум", ["Ставка: Группа 50%", "засчитано 7 посещений", "без оплаты 1 посещение у 1 ученика (начислено 1)", "не решено 3 посещения (в сумму не входят)"]));
+  const walk = plain(Y.savedFactsLine("Сохранено 05.11: 120\u00a0834 сум", [F("rate", "Ставка: Группа 50%"), F("counted", "засчитано 7 посещений"), F("unpaid", "без оплаты 1 посещение у 1 ученика (начислено 1)"), F("unpaid", "не решено 3 посещения (в сумму не входят)")]));
   assert.equal(walk, "Сохранено 05.11: 120 834 сум — засчитано 7 посещений, без оплаты 1 посещение у 1 ученика (начислено 1), не решено 3 посещения (в сумму не входят) · Ставка: Группа 50%");
   let depth = 0;
   for (const char of walk) { depth += char === "(" ? 1 : char === ")" ? -1 : 0; assert.ok(depth <= 1, `a bracket inside a bracket: ${walk}`); }

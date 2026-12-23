@@ -1,0 +1,38 @@
+{
+ "title": "Qarz paydo boʻladi: 200 000 soʻm — pul allaqachon boshqa guruhga oʻtkazilgan (12.11). Hozir — 0, pauza tugagach, 21.11 dan boshlab — 200 000 soʻm",
+ "titleHead": "Qarz paydo boʻladi: 200 000 soʻm",
+ "titleCause": "pul allaqachon boshqa guruhga oʻtkazilgan (12.11). Hozir — 0, pauza tugagach, 21.11 dan boshlab — 200 000 soʻm",
+ "lines": [
+  {
+   "membershipId": "4512a4b8-441e-48ba-901f-4421c8aa6daf",
+   "sourceMembershipId": "c709a13a-1790-4dc6-a7ea-e0050287f066",
+   "outflowId": "tr:c0822dd1-0972-4588-9b15-04b835db56b4",
+   "studentId": "63d859dc-186f-4196-a07b-0fde02431fe0",
+   "kind": "transfer",
+   "kindText": "«6Б» guruhiga oʻtkazish",
+   "date": "2026-11-12",
+   "amount": 444000,
+   "debt": 200000,
+   "now": 0,
+   "later": 200000,
+   "laterFrom": "2026-11-21",
+   "periodText": null,
+   "groupName": "5А",
+   "debtGroupName": "6Б",
+   "reasonText": "12.11 kuni «6Б» guruhiga oʻtgan pul oʻzgarishdan keyin oʻtishi mumkin boʻlgan summadan koʻp",
+   "name": "Ученик Аля"
+  }
+ ],
+ "debts": [
+  {
+   "membershipId": "4512a4b8-441e-48ba-901f-4421c8aa6daf",
+   "debt": 200000
+  }
+ ],
+ "total": 200000,
+ "students": 1,
+ "now": 0,
+ "later": 200000,
+ "laterFrom": "2026-11-21",
+ "text": "Qarz paydo boʻladi: 200 000 soʻm — pul allaqachon boshqa guruhga oʻtkazilgan (12.11). Hozir — 0, pauza tugagach, 21.11 dan boshlab — 200 000 soʻm"
+}

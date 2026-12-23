@@ -38,7 +38,7 @@ test("recalc of a leaving / an archiving / a transfer / a result: a list of line
 });
 
 test("recalc cut by the server ({lines, more}): the line «Прощено: N → M» goes ABOVE the two periods and after «и ещё N периодов»; the object is the only form", () => {
-  const cut = { recalc: { lines: [{ label: "Ноябрь", text: "Ноябрь: 600 000 → 415 000 сум", basis_text: null }, { label: "Декабрь", text: "Декабрь: 600 000 → 0 сум" }, { label: "Прощено", text: "Прощено: 600 000 → 415 000 сум" }], more: 2 } };
+  const cut = { recalc: { lines: [{ label: "Ноябрь", kind: "charge", text: "Ноябрь: 600 000 → 415 000 сум", basis_text: null }, { label: "Декабрь", kind: "charge", text: "Декабрь: 600 000 → 0 сум" }, { label: "Прощено", kind: "forgiven", text: "Прощено: 600 000 → 415 000 сум" }], more: 2 } };
   const block = C.recalcOf(cut);
   assert.equal(block.lines.length, 3);
   assert.deepEqual(block.lines.map((line) => line.isForgiven), [false, false, true]);

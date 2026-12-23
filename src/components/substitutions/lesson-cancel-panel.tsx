@@ -100,7 +100,7 @@ export function LessonCancelPanel({ date, oneOff = false, autoFocus = false, bin
       </div>
       {/* the sentence of the SERVER about what happens next (it is the owner who decides the cancellation); plain text, not a muted note */}
       {hasSentence && consequence && <p data-testid="past-cancel-consequence" className="text-sm leading-6 text-slate-800">{consequence}</p>}
-      <div className={past ? "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end" : "flex justify-end gap-2"}>
+      <div className={past ? "flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap-reverse sm:justify-end" : "flex flex-wrap-reverse justify-end gap-2"}>
         <button type="button" onClick={onBack} disabled={busy} className={past ? "min-h-10 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-600 hover:bg-slate-50" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-white"}>Назад</button>
         <Button
           type="button"

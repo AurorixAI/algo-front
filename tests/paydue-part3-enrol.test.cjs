@@ -14,20 +14,33 @@ const G = require(path.join(root, "src/lib/payments-logica.ts"));
 const L = require(path.join(root, "src/lib/payments-ledger.ts"));
 const M = require(path.join(root, "src/lib/membership-actions.ts"));
 const S = require("./helpers/paydue-statement.cjs");
-const { dueLines } = require("./helpers/enrol-words.cjs");
+const { captionsOf, dueLines } = require("./helpers/enrol-words.cjs");
 const plain = (text) => String(text).replace(/ /g, " ");
 
 const PART = { label: "ноябрь", from: "2026-11-19", amount: 231000, lessons: 5, lessons_in_period: 13, whole: false };
-const row = (id, amount, lines, parts = [PART]) => ({ id, name: id, amount, parts, lines });
+const row = (id, amount, lines, parts = [PART]) => ({ id, name: id, amount, parts, lines, captions: captionsOf(lines) });
 
-test("captionOf: the sum is cut out of the server's sentence (it is drawn big under the words), the rest is the server's own", () => {
-  assert.equal(B.captionOf(plain(dueLines(231000, 5)[0])), "К оплате до 24.11");
-  assert.equal(B.captionOf(plain(dueLines(0, 0, { until: null })[0].replace("0 сум", "5 000 сум"))), "К оплате");
-  assert.equal(B.captionOf(plain(dueLines(300000, 14, { debt: true, was: "03.11" })[0])), "Долг сразу · срок был 03.11");
-  assert.equal(B.captionOf(plain(dueLines(693000, 15, { until: "24.11", total: true })[0])), "Всего к оплате до 24.11");
-  // two lines of a debt and a sum in term: another shape, stay whole
-  assert.equal(B.captionOf("Долг 100 000 сум · срок был 03.11"), "Долг 100 000 сум · срок был 03.11");
-  assert.equal(B.captionOf("К оплате 50 000 сум до 24.11"), "К оплате 50 000 сум до 24.11");
+test("captions (UZ-С5): the words over the big sum come from the SERVER, one per line; the screen cuts nothing out of a sentence", () => {
+  assert.equal(typeof B.captionOf, "undefined", "the function that cut the sum out of the sentence is gone");
+  const answer = (lines, captions) => F.normalizeBilling({ pay_from: "2026-11-19", immediate: { amount: 1, lessons: 1, text: lines.join("\n"), lines, ...(captions ? { captions } : {}), parts: [] } }).immediate;
+  // the four sentences of one line and the captions the server gives for them (the same words as the screen cut out before: «was = is»; the server's own function is proved on its grid in tests/test_uz_c5.py)
+  const cases = [
+    [dueLines(231000, 5)[0], "К оплате до 24.11"],
+    [dueLines(0, 0, { until: null })[0].replace("0 сум", "5 000 сум"), "К оплате"],
+    [dueLines(300000, 14, { debt: true, was: "03.11" })[0], "Долг сразу · срок был 03.11"],
+    [dueLines(693000, 15, { until: "24.11", total: true })[0], "Всего к оплате до 24.11"],
+  ];
+  for (const [line, caption] of cases) {
+    const imm = answer([line], [caption]);
+    assert.deepEqual(imm.captions, [caption]);
+    assert.deepEqual(imm.lines.map(plain), [plain(line)], "the words after the action stay the whole sentence");
+    assert.deepEqual(captionsOf([line]).map(plain), [caption], "the mock of the server in the tests says the same");
+    assert.deepEqual(answer([line]).captions.map(plain), [plain(line)], "no captions in the answer: the sentence stands whole, nothing is cut");
+  }
+  // two lines of a debt and a sum in term: each is its own caption
+  const two = ["Долг 100 000 сум · срок был 03.11", "К оплате 50 000 сум до 24.11"];
+  assert.deepEqual(answer(two, two).captions.map(plain), two.map(plain));
+  assert.deepEqual(captionsOf(two).map(plain), two.map(plain));
 });
 
 test("the bar: ONE student - his own sentence; a batch - the sentence of the batch; the server silent - no words, the sum alone", () => {
@@ -36,11 +49,11 @@ test("the bar: ONE student - his own sentence; a batch - the sentence of the bat
   assert.deepEqual(one.captions.map(plain), ["К оплате до 24.11"]);
   assert.deepEqual(one.words.map(plain), own.map(plain));
   const total = dueLines(693000, 15, { until: "24.11", total: true });
-  const three = B.enrolBarOf([row("a", 231000, own), row("b", 231000, own), row("c", 231000, own)], total);
+  const three = B.enrolBarOf([row("a", 231000, own), row("b", 231000, own), row("c", 231000, own)], total, captionsOf(total));
   assert.deepEqual(three.captions.map(plain), ["Всего к оплате до 24.11"]);
   assert.equal(plain(three.line).startsWith("по 231 000"), true, "the line under the sum (the fields) is as before");
   // one pays of three: his own sentence, not the batch's
-  const some = B.enrolBarOf([row("a", 231000, own), row("b", null, [], []), row("c", null, [], [])], total);
+  const some = B.enrolBarOf([row("a", 231000, own), row("b", null, [], []), row("c", null, [], [])], total, captionsOf(total));
   assert.deepEqual(some.captions.map(plain), ["К оплате до 24.11"]);
   // the server said nothing about the words: the sum stays, no word is made up
   const silent = B.enrolBarOf([row("a", 231000, []), row("b", 231000, [])]);
@@ -61,8 +74,8 @@ test("every student has his own term: the details name it only when the terms di
   assert.equal(B.captionsDiffer([a, { ...a, id: "c" }]), false);
   assert.equal(B.captionsDiffer([a, row("n", null, [], [])]), false, "somebody who pays nothing says nothing");
   // equal sums and periods but different terms: the list «По ученикам» is offered
-  assert.equal(B.enrolBarOf([a, b], dueLines(462000, 10, { until: "24.11", total: true })).expandable, true);
-  assert.equal(B.enrolBarOf([a, { ...a, id: "c" }], dueLines(462000, 10, { until: "24.11", total: true })).expandable, false);
+  assert.equal(B.enrolBarOf([a, b], dueLines(462000, 10, { until: "24.11", total: true }), captionsOf(dueLines(462000, 10, { until: "24.11", total: true }))).expandable, true);
+  assert.equal(B.enrolBarOf([a, { ...a, id: "c" }], dueLines(462000, 10, { until: "24.11", total: true }), captionsOf(dueLines(462000, 10, { until: "24.11", total: true }))).expandable, false);
 });
 
 test("the answer: `lines` of a student and of the batch are read, an answer with the sentence only is split into lines, the silent one gives none", () => {

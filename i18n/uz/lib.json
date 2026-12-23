@@ -3549,13 +3549,13 @@
  },
  {
   "ru": "За этот день",
-  "uz": "Shu kun uchun",
+  "uz": "Bu kuni",
   "where": "условие",
   "status": "edited"
  },
  {
   "ru": "За этот месяц",
-  "uz": "Shu oy uchun",
+  "uz": "Bu oyda",
   "where": "условие",
   "status": "edited"
  },
@@ -3567,7 +3567,7 @@
  },
  {
   "ru": "За этот период",
-  "uz": "Shu davr uchun",
+  "uz": "Bu davrda",
   "where": "условие",
   "status": "edited"
  },
@@ -3585,7 +3585,7 @@
  },
  {
   "ru": "За эту неделю",
-  "uz": "Shu hafta uchun",
+  "uz": "Bu haftada",
   "where": "условие",
   "status": "edited"
  },
@@ -10096,12 +10096,6 @@
   "ru": "Сейчас идёт урок «{0}». Завершите или отмените его, затем повторите.",
   "uz": "Hozir «{0}» darsi davom etmoqda. Uni yakunlang yoki bekor qiling, keyin qayta urining.",
   "where": "возврат",
-  "status": "edited"
- },
- {
-  "ru": "Сейчас формируются другие отчёты и печатные файлы",
-  "uz": "Hozir boshqa hisobotlar va chop etiladigan fayllar tayyorlanmoqda",
-  "where": "константа PRINTER_BUSY_TEXT",
   "status": "edited"
  },
  {

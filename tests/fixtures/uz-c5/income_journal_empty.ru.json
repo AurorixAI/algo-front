@@ -1,0 +1,20 @@
+{
+ "as_of": "2026-10-21",
+ "from": "2026-08-01",
+ "to": "2026-08-31",
+ "page": 1,
+ "size": 25,
+ "total": 0,
+ "pages": 0,
+ "totals": {
+  "count": 0,
+  "sum": 0,
+  "voided_count": 0,
+  "replaced_count": 0,
+  "cancelled_here_count": 0,
+  "cancelled_here_sum": 0,
+  "kind_sum": null
+ },
+ "rows": [],
+ "authors": []
+}

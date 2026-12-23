@@ -1,0 +1,143 @@
+{
+ "group_id": "74d687b5-e9c3-4a2d-958a-7d820274438c",
+ "added": 2,
+ "skipped": 0,
+ "skipped_details": [],
+ "results": [
+  {
+   "student_id": "b6a3b54e-5eb7-4d6b-973d-978fa02fe63b",
+   "status": "added"
+  },
+  {
+   "student_id": "d24dabea-51e3-4a18-85df-7715f486259f",
+   "status": "added"
+  }
+ ],
+ "warnings": [],
+ "dry_run": true,
+ "students": [
+  {
+   "student_id": "b6a3b54e-5eb7-4d6b-973d-978fa02fe63b",
+   "billing": {
+    "pay_from": "2026-11-26",
+    "explicit": false,
+    "default_pay_from": "2026-11-26",
+    "first_lesson": "2026-11-26",
+    "text": "Возврат в том же периоде: ноябрь уже в счёте и заново не считается.",
+    "day_reason": null,
+    "immediate": {
+     "amount": 100000,
+     "debt_amount": 100000,
+     "due_amount": 0,
+     "due_until": null,
+     "term_was": "2026-11-07",
+     "lessons": 0,
+     "text": "Долг сразу: 100 000 сум · срок был 07.11",
+     "lines": [
+      "Долг сразу: 100 000 сум · срок был 07.11"
+     ],
+     "captions": [
+      "Долг сразу · срок был 07.11"
+     ],
+     "parts": [
+      {
+       "label": "ноябрь",
+       "period_start": "2026-11-01",
+       "from": null,
+       "amount": 100000,
+       "lessons": 0,
+       "lessons_in_period": 12,
+       "whole": false,
+       "name": "debt",
+       "due_until": null
+      }
+     ]
+    },
+    "upcoming": {
+     "from": "2026-12-01",
+     "amount": 600000,
+     "lessons_text": null,
+     "due_until": "2026-12-05",
+     "text": "Начисление с 01.12: 600 000 сум",
+     "sub": "платить до 05.12",
+     "terms_note": null
+    }
+   },
+   "individual_price_ends": false,
+   "closing_prices": [],
+   "past_balances": [
+    {
+     "group_id": "74d687b5-e9c3-4a2d-958a-7d820274438c",
+     "group_name": "Общий",
+     "membership_id": "8dd88d30-1c0a-4b2f-a0f9-87c4f14ee2d3",
+     "left_on": "2026-11-25",
+     "kind": "debt",
+     "same_group": true,
+     "text": "Уже был в этой группе, ушёл 25.11.2026 — остался долг 450 000 сум",
+     "amount": 450000
+    }
+   ],
+   "leave_undo": {
+    "undone": false,
+    "restored": [],
+    "text": "Ученика убрали сегодня, но после этого ему прощено 50 000 сум — поэтому уход не отменяется, ученик зачисляется обычным порядком: прежние индивидуальная цена и паузы не вернутся",
+    "forgiveness_cancelled": null
+   },
+   "effects": null,
+   "recalc": null,
+   "others": []
+  },
+  {
+   "student_id": "d24dabea-51e3-4a18-85df-7715f486259f",
+   "billing": {
+    "pay_from": "2026-11-26",
+    "explicit": false,
+    "default_pay_from": "2026-11-26",
+    "first_lesson": "2026-11-26",
+    "text": "Оплата считается с 26.11.2026 — с первого занятия группы",
+    "day_reason": "с первого занятия группы",
+    "immediate": null,
+    "upcoming": {
+     "from": "2026-11-26",
+     "amount": 100000,
+     "lessons_text": "2 урока из 12 в ноябре",
+     "due_until": "2026-11-30",
+     "text": "Начисление с 26.11: 100 000 сум",
+     "sub": "платить до 30.11",
+     "terms_note": null
+    }
+   },
+   "individual_price_ends": false,
+   "closing_prices": [],
+   "past_balances": [],
+   "leave_undo": null,
+   "effects": null,
+   "recalc": null,
+   "others": []
+  }
+ ],
+ "immediate_total": {
+  "amount": 100000,
+  "debt_amount": 100000,
+  "due_amount": 0,
+  "due_until": null,
+  "lessons": 0,
+  "students": 1,
+  "text": "Всего долг сразу: 100 000 сум",
+  "lines": [
+   "Всего долг сразу: 100 000 сум"
+  ],
+  "captions": [
+   "Всего долг сразу"
+  ]
+ },
+ "upcoming_total": {
+  "from": "2026-11-26",
+  "amount": 700000,
+  "lessons_text": null,
+  "due_until": "2026-11-30",
+  "text": "Начисление с 26.11: 700 000 сум",
+  "sub": "платить до 30.11",
+  "terms_note": null
+ }
+}

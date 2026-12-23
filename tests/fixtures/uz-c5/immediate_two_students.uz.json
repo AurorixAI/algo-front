@@ -1,0 +1,99 @@
+{
+ "students": [
+  {
+   "student_id": "a",
+   "billing": {
+    "pay_from": "2026-10-21",
+    "explicit": false,
+    "default_pay_from": "2026-10-21",
+    "first_lesson": "2026-10-21",
+    "text": "Toʻlov boshlanishi: 21.10.2026 — guruhning eng yaqin darsidan",
+    "day_reason": "guruhning eng yaqin darsidan",
+    "immediate": {
+     "amount": 300000,
+     "debt_amount": 0,
+     "due_amount": 300000,
+     "due_until": "2026-10-25",
+     "term_was": null,
+     "lessons": 14,
+     "text": "25.10 gacha toʻlanishi kerak: 300 000 soʻm (14 ta dars uchun)",
+     "lines": [
+      "25.10 gacha toʻlanishi kerak: 300 000 soʻm (14 ta dars uchun)"
+     ],
+     "captions": [
+      "25.10 gacha toʻlanishi kerak"
+     ],
+     "parts": [
+      {
+       "label": "21.10–20.11",
+       "period_start": "2026-10-21",
+       "from": null,
+       "amount": 300000,
+       "lessons": 14,
+       "lessons_in_period": null,
+       "whole": true,
+       "name": "due",
+       "due_until": "2026-10-25"
+      }
+     ]
+    },
+    "upcoming": null
+   }
+  },
+  {
+   "student_id": "b",
+   "billing": {
+    "pay_from": "2026-10-21",
+    "explicit": false,
+    "default_pay_from": "2026-10-21",
+    "first_lesson": "2026-10-21",
+    "text": "Toʻlov boshlanishi: 21.10.2026 — guruhning eng yaqin darsidan",
+    "day_reason": "guruhning eng yaqin darsidan",
+    "immediate": {
+     "amount": 188000,
+     "debt_amount": 0,
+     "due_amount": 188000,
+     "due_until": "2026-10-25",
+     "term_was": null,
+     "lessons": 14,
+     "text": "25.10 gacha toʻlanishi kerak: 188 000 soʻm (14 ta dars uchun)",
+     "lines": [
+      "25.10 gacha toʻlanishi kerak: 188 000 soʻm (14 ta dars uchun)"
+     ],
+     "captions": [
+      "25.10 gacha toʻlanishi kerak"
+     ],
+     "parts": [
+      {
+       "label": "21.10–20.11",
+       "period_start": "2026-10-21",
+       "from": null,
+       "amount": 188000,
+       "lessons": 14,
+       "lessons_in_period": null,
+       "whole": true,
+       "name": "due",
+       "due_until": "2026-10-25"
+      }
+     ]
+    },
+    "upcoming": null
+   }
+  }
+ ],
+ "immediate_total": {
+  "amount": 488000,
+  "debt_amount": 0,
+  "due_amount": 488000,
+  "due_until": "2026-10-25",
+  "lessons": 28,
+  "students": 2,
+  "text": "Jami 25.10 gacha toʻlanishi kerak: 488 000 soʻm (28 ta dars uchun)",
+  "lines": [
+   "Jami 25.10 gacha toʻlanishi kerak: 488 000 soʻm (28 ta dars uchun)"
+  ],
+  "captions": [
+   "Jami 25.10 gacha toʻlanishi kerak"
+  ]
+ }
+}

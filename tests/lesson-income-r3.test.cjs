@@ -194,20 +194,22 @@ test("the journal: time only when paid_time is there; «внесена …» qui
   assert.equal(V.normalizeJournal({ ...fixture("J01_journal_page1"), rows: [{ ...timed, entered_at_text: "внесена 21.10 в 11:40" }, { ...timed, entered_at_text: "" }] }).rows.map((r) => r.entered_at_text).join("|"), "внесена 21.10 в 11:40|");
 });
 
-test("a month bar's empty journal says the month: «В октябре оплат не было»; a day: «В этот день»; anything else: the period's words", () => {
-  const e = (kind, focusLabel, year = "2026") => V.journalEmptyText({ kind, focusLabel, narrowed: false, year });
-  assert.equal(e("month", "Октябрь 2026 г."), "В октябре оплат не было");
-  assert.equal(e("custom", "Сентябрь 2026 г."), "В сентябре оплат не было");
-  assert.equal(e("custom", "Декабрь 2025 г."), "В декабре 2025 оплат не было", "another year is named");
-  assert.equal(e("month", "Октябрь 2026 г.", ""), "В октябре 2026 оплат не было", "no year known: it stays");
-  assert.equal(e("month", "7 октября"), "В этот день оплат не было");
-  assert.equal(e("month", "21 октября 2025"), "В этот день оплат не было");
-  assert.equal(e("month", "что-то своё"), "За этот месяц оплат не было");
-  assert.equal(e("custom", "что-то своё"), "За этот период оплат не было");
+test("a month bar's empty journal says the month: «В октябре оплат не было»; a day: «В этот день»; anything else: the period's words (UZ-С5: the WIDTH of the range decides)", () => {
+  const e = (kind, focusLabel, focusRange, year = "2026") => V.journalEmptyText({ kind, focusLabel, focusRange, narrowed: false, year });
+  const month = (from, to) => ({ from, to });
+  assert.equal(e("month", "Октябрь 2026 г.", month("2026-10-01", "2026-10-31")), "В октябре оплат не было");
+  assert.equal(e("custom", "Сентябрь 2026 г.", month("2026-09-01", "2026-09-30")), "В сентябре оплат не было");
+  assert.equal(e("custom", "Декабрь 2025 г.", month("2025-12-01", "2025-12-31")), "В декабре 2025 оплат не было", "another year is named");
+  assert.equal(e("month", "Октябрь 2026 г.", month("2026-10-01", "2026-10-31"), ""), "В октябре 2026 оплат не было", "no year known: it stays");
+  assert.equal(e("month", "7 октября", month("2026-10-07", "2026-10-07")), "В этот день оплат не было");
+  assert.equal(e("month", "21 октября 2025", month("2025-10-21", "2025-10-21")), "В этот день оплат не было");
+  assert.equal(e("month", "что-то своё", month("2026-10-05", "2026-10-11")), "За этот месяц оплат не было");
+  assert.equal(e("custom", "что-то своё", month("2026-10-05", "2026-10-11")), "За этот период оплат не было");
   assert.equal(V.journalEmptyText({ kind: "month", focusLabel: "Октябрь 2026 г.", narrowed: true }), "По этому запросу оплат не нашлось");
-  // the label a month bar really carries
+  // the label a month bar really carries, with the range it really carries
   const overview = V.normalizeOverview({ ...fixture("I01_income_month_october"), series_by: "month", series: [{ bucket: "2026-10", received: 5, count: 1 }] });
   const bar = V.chartBars(overview, "2026-10-21")[0];
-  assert.equal(V.journalEmptyText({ kind: "custom", focusLabel: bar.range.label, narrowed: false, year: "2026" }), "В октябре оплат не было");
+  assert.equal(V.journalEmptyText({ kind: "custom", focusLabel: bar.range.label, focusRange: { from: bar.range.from, to: bar.range.to }, narrowed: false, year: "2026" }), "В октябре оплат не было");
   assert.match(read("src/components/payments/income-page.tsx"), /year: today\.slice\(0, 4\)/);
+  assert.match(read("src/components/payments/income-page.tsx"), /focusRange: focus \? \{ from: focus\.from, to: focus\.to \} : null/);
 });

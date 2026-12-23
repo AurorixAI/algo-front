@@ -1,0 +1,37 @@
+{
+ "pay_from": "2026-10-21",
+ "explicit": false,
+ "default_pay_from": "2026-10-21",
+ "first_lesson": "2026-10-21",
+ "text": "Оплата считается с 21.10.2026 — с первого занятия группы",
+ "day_reason": "с первого занятия группы",
+ "immediate": {
+  "amount": 300000,
+  "debt_amount": 0,
+  "due_amount": 300000,
+  "due_until": "2026-10-25",
+  "term_was": null,
+  "lessons": 14,
+  "text": "К оплате до 25.10: 300 000 сум (за 14 уроков)",
+  "lines": [
+   "К оплате до 25.10: 300 000 сум (за 14 уроков)"
+  ],
+  "captions": [
+   "К оплате до 25.10"
+  ],
+  "parts": [
+   {
+    "label": "21.10–20.11",
+    "period_start": "2026-10-21",
+    "from": null,
+    "amount": 300000,
+    "lessons": 14,
+    "lessons_in_period": null,
+    "whole": true,
+    "name": "due",
+    "due_until": "2026-10-25"
+   }
+  ]
+ },
+ "upcoming": null
+}

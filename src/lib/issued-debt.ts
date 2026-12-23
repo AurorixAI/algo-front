@@ -37,6 +37,10 @@ export interface IssuedLine {
 
 export interface IssuedBlock {
   title: string;
+  /** UZ-С5: the bold head of the title («Появится долг 62 000 сум», with «(3 ученика)» for several) - the server gives it apart; the whole title when an answer has no such field */
+  titleHead: string;
+  /** UZ-С5: why the debt appears («деньги уже возвращены (возврат 19.12). Сейчас — 0, с 22.12, … — 62 000 сум»), as the server wrote it (the screen raises the first letter); null when no part of the debt is held */
+  titleCause: string | null;
   lines: IssuedLine[];
   /** «участие → долг»: what the save confirms. */
   debts: ConfirmDebt[];
@@ -59,7 +63,7 @@ export const ISSUED_UNREADABLE_TEXT = "Не удалось показать ра
 
 /** The block as the server sent it (`issued` of a dry run, of a 409), or null when there is none / it is not of this shape (checked field by field, never assumed). */
 export function issuedOf(value: unknown): IssuedBlock | null {
-  const raw = value as { title?: unknown; lines?: unknown; debts?: unknown; total?: unknown; students?: unknown; text?: unknown; now?: unknown; later?: unknown; laterFrom?: unknown } | null | undefined;
+  const raw = value as { title?: unknown; titleHead?: unknown; titleCause?: unknown; lines?: unknown; debts?: unknown; total?: unknown; students?: unknown; text?: unknown; now?: unknown; later?: unknown; laterFrom?: unknown } | null | undefined;
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.lines) || !Array.isArray(raw.debts) || !isNumber(raw.total) || raw.total <= 0 || !isText(raw.title)) return null;
   const lines: IssuedLine[] = [];
   for (const item of raw.lines as Array<Record<string, unknown>>) {
@@ -78,7 +82,7 @@ export function issuedOf(value: unknown): IssuedBlock | null {
     if (!item || !isText(item.membershipId) || !isNumber(item.debt)) return null;
     debts.push({ membershipId: item.membershipId, debt: item.debt });
   }
-  return { title: raw.title, lines, debts, total: raw.total, students: isNumber(raw.students) ? raw.students : lines.length, text: isText(raw.text) ? raw.text : raw.title, now: numberOrNull(raw.now), later: numberOrNull(raw.later), laterFrom: textOrNull(raw.laterFrom) };
+  return { title: raw.title, titleHead: isText(raw.titleHead) ? raw.titleHead : raw.title, titleCause: textOrNull(raw.titleCause), lines, debts, total: raw.total, students: isNumber(raw.students) ? raw.students : lines.length, text: isText(raw.text) ? raw.text : raw.title, now: numberOrNull(raw.now), later: numberOrNull(raw.later), laterFrom: textOrNull(raw.laterFrom) };
 }
 
 /**
@@ -151,15 +155,10 @@ export function labelWithDebt(plain: string, block: IssuedBlock | null, base = p
   return confirms ? `${base} и долг` : `${base} и подтвердить долг`;
 }
 
-/**
- * S-Z 3: the server writes the title as ONE sentence «Появится долг 62 000 сум: деньги уже возвращены (возврат 19.12). Сейчас — 0, с 22.12, … — 62 000 сум».  The screen shows what is before the FIRST «: » in bold (the debt)
- * and the rest as a plain line with a capital letter (the cause); the words are the server's, only the first letter of the rest is raised.  No «: » - the title is whole (`rest` null).
- */
-export function splitIssuedTitle(title: string): { head: string; rest: string | null } {
-  const at = title.indexOf(": ");
-  const rest = at > 0 ? title.slice(at + 2).trim() : "";
-  if (!rest) return { head: title, rest: null };
-  return { head: title.slice(0, at).trim(), rest: rest.charAt(0).toUpperCase() + rest.slice(1) };
+/** UZ-С5: the cause under the bold head - the words of the server with the first letter raised (never cut out of the title by a sign: the server gives the two parts apart). */
+export function issuedCauseLine(block: Pick<IssuedBlock, "titleCause">): string | null {
+  const cause = block.titleCause?.trim();
+  return cause ? cause.charAt(0).toUpperCase() + cause.slice(1) : null;
 }
 
 /** The row's debt on the right: «долг 50 000 сум» (the sum is one word: non-breaking spaces, the unit stays with it). */

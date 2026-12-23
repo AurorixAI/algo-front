@@ -59,7 +59,9 @@ test("№21: «Никто не пришёл?» - the text does not repeat the ti
   assert.equal(plain(await page.textContent('[role="dialog"] h2')), "Никто не пришёл?");
   const body = plain(await page.textContent('[role="dialog"] p'));
   assert.ok(!/^Никто не пришёл/.test(body), body);
-  assert.match(body, /^Если завершить, урок будет считаться проведённым и войдёт в зарплату преподавателя\. Если урока не было — вернитесь и нажмите «Урока не было»\.$/);
+  // the window shows the QUESTION of the real 409 (`detail.question`), whole, with a full stop at its end; it names the other road itself, ours is not added
+  const question = JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname, "fixtures", "uz-c4", "nobody_came.ru.json"), "utf8")).detail.question;
+  assert.equal(body, `${question}.`);
   const buttons = (await page.locator('[role="dialog"] button').allTextContents()).map(plain).filter((text) => text && text !== "Закрыть");
   assert.deepEqual(buttons.slice(-2), ["Отмена", "Завершить урок"]);
   await page.close();

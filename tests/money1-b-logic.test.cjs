@@ -131,7 +131,7 @@ test("Б1: «Оплата с» - without the money right there is no date and no
   const bulk = F.normalizeBulkImmediate({ students: [{ student_id: "a", billing: { pay_from: "2026-10-01", immediate: { amount: 300000, lessons: 14, text: "К оплате до 24.11: 300 000 сум (за 14 уроков)" } } }, { student_id: "b", billing: { pay_from: "2026-10-01" } }], immediate_total: { amount: 300000, lessons: 14, students: 1, text: "Всего к оплате до 24.11: 300 000 сум (за 14 уроков)" } });
   assert.deepEqual(bulk.students.map((x) => x.studentId), ["a"]);
   assert.equal(N(bulk.total), "Всего к оплате до 24.11: 300 000 сум (за 14 уроков)");
-  assert.deepEqual(F.normalizeBulkImmediate({ students: [{ student_id: "a", billing: { pay_from: "2026-10-01" } }], immediate_total: null }), { students: [], rows: [{ studentId: "a", amount: null, parts: [], lines: [] }], total: null, totalLines: [] }, "no money right: no sums");
+  assert.deepEqual(F.normalizeBulkImmediate({ students: [{ student_id: "a", billing: { pay_from: "2026-10-01" } }], immediate_total: null }), { students: [], rows: [{ studentId: "a", amount: null, parts: [], lines: [], captions: [] }], total: null, totalLines: [], totalCaptions: [] }, "no money right: no sums");
   assert.equal(F.payFromDefaultLine, undefined, "the sentence of the server is shown by the window as the muted reason of the day (enrol-terms.payFromReason), not rebuilt here");
   assert.equal(F.payFromIsPast("2026-10-01", def), true);
   assert.equal(F.payFromIsPast("2026-10-21", def), false);

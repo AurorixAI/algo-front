@@ -18,9 +18,10 @@ import { askConfirm } from "@/lib/confirm-dialog";
 import { gateOfConfirmRefusal, openLessonsQuestion } from "@/lib/payroll-open-lessons";
 import { useAuthStore } from "@/lib/store";
 import { nobodyCameQuestion } from "@/lib/attendance-ops";
+import nobodyCame409 from "../fixtures/uz-c4/nobody_came.ru.json";
 
-// the `question` of the real 409 NOBODY_CAME (the message without its title; UZ-С4)
-const NOBODY_CAME_QUESTION = "Если завершить, урок будет считаться проведённым: он засчитывается ученикам (у учеников с пакетом из пакета спишется 1 урок) и войдёт в зарплату преподавателя. Если урока не было, нажмите «Урока не было»";
+// the `question` of the REAL 409 NOBODY_CAME (the message without its title; UZ-С4): the answer of the route, not a text typed here (UZ-С5)
+const NOBODY_CAME_QUESTION: string = (nobodyCame409 as { detail: { question: string } }).detail.question;
 
 const w = window as any;
 const FRESH = { saved_total: 400000, fresh_total: 600000, target: 600000, paid: 475000, balance: 125000, state: "due", basis: "fresh", changed_by: 200000, change_text: null,

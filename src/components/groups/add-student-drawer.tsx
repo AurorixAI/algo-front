@@ -373,9 +373,9 @@ export function AddStudentDrawer({
   const pastOf = new Map(pastBalancesByStudent(probeAnswer).map((entry) => [entry.studentId, entry.rows]));
   const barRows: EnrolBarRow[] = Array.from(selected.values()).map((student) => {
     const row = immediateOf.get(student.id) ?? (selected.size === 1 ? shownImmediate?.immediate.rows[0] : undefined);
-    return { id: student.id, name: nameById.get(student.id) ?? "Ученик", amount: row?.amount ?? null, parts: row?.parts ?? [], lines: row?.lines ?? [] };
+    return { id: student.id, name: nameById.get(student.id) ?? "Ученик", amount: row?.amount ?? null, parts: row?.parts ?? [], lines: row?.lines ?? [], captions: row?.captions ?? [] };
   });
-  const bar = amountsState === "off" ? null : enrolBarOf(barRows, shownImmediate?.immediate.totalLines);
+  const bar = amountsState === "off" ? null : enrolBarOf(barRows, shownImmediate?.immediate.totalLines, shownImmediate?.immediate.totalCaptions);
   const notes: EnrolNote[] = Array.from(selected.values()).map((student) => ({
     id: student.id,
     name: selected.size === 1 ? null : nameOfStudent(student),
@@ -456,7 +456,7 @@ export function AddStudentDrawer({
       const skippedIds = new Set(perStudent.skipped.map((row) => row.id));
       // what the ones who got in pay at once: the sums of the probe, none for a role without money / a transfer
       const paidRows = barRows.filter((row) => !skippedIds.has(row.id));
-      const paid = bar ? enrolBarOf(paidRows, shownImmediate?.immediate.totalLines) : null;
+      const paid = bar ? enrolBarOf(paidRows, shownImmediate?.immediate.totalLines, shownImmediate?.immediate.totalCaptions) : null;
       const summary: AddStudentsResult = {
         added: result.added,
         skipped: result.skipped,

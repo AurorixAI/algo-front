@@ -1,6 +1,7 @@
 {
  "as_of": "2026-11-21",
  "billing": {
+  "day_reason": "с первого занятия группы",
   "default_pay_from": "2026-11-24",
   "explicit": false,
   "first_lesson": "2026-11-24",
@@ -26,6 +27,7 @@
  "group_id": "id-2",
  "individual_price_ends": false,
  "leave_undo": null,
+ "lessonNotMarked": null,
  "membership_id": "id-3",
  "mode": "add",
  "others": [],
@@ -33,5 +35,6 @@
  "recalc": null,
  "status": "added",
  "student_id": "id-1",
+ "transfer_explained": [],
  "warnings": []
 }

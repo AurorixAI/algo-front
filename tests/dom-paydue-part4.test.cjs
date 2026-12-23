@@ -16,6 +16,7 @@ const { launch, openPage } = require("./helpers/dom-page.cjs");
 const { layoutProbe } = require("./helpers/layout-probe.cjs");
 require("./helpers/money1-env.cjs");
 const H = require("./helpers/enrol-v2.cjs");
+const { captionsOf } = require("./helpers/enrol-words.cjs");
 const S = require("./helpers/paydue-statement.cjs");
 
 const root = path.join(__dirname, "..");
@@ -96,15 +97,15 @@ test("18Б.3 the lists: «К оплате» of a package is the server's «до 
 });
 
 test("18Б.3 the window of enrolment: «К оплате сегодня» and «К оплате до завтра, ДД.ММ» - the server's words, the sum is cut out of them and drawn apart; the lines of two names stay whole", async () => {
-  assert.equal(B.captionOf(plain("К оплате сегодня: 188 000 сум (за 4 урока)")), "К оплате сегодня");
-  assert.equal(B.captionOf(plain("К оплате до завтра, 22.11: 188 000 сум (за 4 урока)")), "К оплате до завтра, 22.11");
-  assert.equal(B.captionOf(plain("Всего к оплате сегодня: 564 000 сум")), "Всего к оплате сегодня");
-  assert.equal(B.captionOf(plain("К оплате 88 000 сум до завтра, 22.11")), "К оплате 88 000 сум до завтра, 22.11", "two names: the line stays whole");
+  const WORDS = { "К оплате сегодня: 188 000 сум (за 4 урока)": "К оплате сегодня", "К оплате до завтра, 22.11: 188 000 сум (за 4 урока)": "К оплате до завтра, 22.11" };
+  // the captions come from the SERVER now (UZ-С5; the mock of the server in the tests builds them as the server does): two names stay whole, nothing is cut by the screen
+  assert.deepEqual(captionsOf(["К оплате 88 000 сум до завтра, 22.11"]), ["К оплате 88 000 сум до завтра, 22.11"], "two names: the line stays whole");
+  assert.equal(typeof B.captionOf, "undefined");
   for (const [text, width] of [["К оплате сегодня: 188 000 сум (за 4 урока)", 1280], ["К оплате до завтра, 22.11: 188 000 сум (за 4 урока)", 375]]) {
     const run = await H.openDrawer(ctx, H.server({ people: H.PEOPLE, immediateLines: () => [text.replace(/ (?=\d{3}\b)/g, " ").replace(/(\d) (\d{3} сум)/, "$1 $2")] }), { width, props: { groupName: "М11 БС" } });
     await H.pick(run.page, "Каримов"); await H.settled(run.page);
     const labels = (await run.page.locator('[data-testid="summary-bar-label"]').allInnerTexts()).map(plain);
-    assert.deepEqual(labels, [B.captionOf(plain(text))]);
+    assert.deepEqual(labels, [WORDS[text]]);
     assert.equal(plain(await run.page.locator('[data-testid="summary-bar-sum"]').innerText()), "188 000 сум");
     await noOverflow(run.page, '[role="dialog"]', `enrol ${width}`);
     await run.page.close();

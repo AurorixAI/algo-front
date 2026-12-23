@@ -1,0 +1,61 @@
+{
+ "title": "Появится долг 200 000 сум у 2 учеников: деньги уже возвращены (возврат 12.11)",
+ "titleHead": "Появится долг 200 000 сум у 2 учеников",
+ "titleCause": "деньги уже возвращены (возврат 12.11)",
+ "lines": [
+  {
+   "membershipId": "9d7a2901-609a-4b03-bc38-7f28c9b2977e",
+   "sourceMembershipId": "9d7a2901-609a-4b03-bc38-7f28c9b2977e",
+   "outflowId": "8cf24a25-ec2e-4c87-a35c-d33dce54de5c",
+   "studentId": "cd182e09-bb03-4d69-a727-2ef73606caab",
+   "kind": "refund",
+   "kindText": "возврат",
+   "date": "2026-11-12",
+   "amount": 177000,
+   "debt": 100000,
+   "now": 0,
+   "later": 100000,
+   "laterFrom": "2026-11-21",
+   "periodText": "Сейчас — 0, с 21.11, когда кончится пауза, — 100 000 сум",
+   "groupName": "5А",
+   "debtGroupName": "5А",
+   "reasonText": "Возврат 12.11 больше, чем положено после изменения",
+   "name": "Ученик Аля"
+  },
+  {
+   "membershipId": "17b72af1-3a34-41d3-8798-395dfeca9293",
+   "sourceMembershipId": "17b72af1-3a34-41d3-8798-395dfeca9293",
+   "outflowId": "e7260cfa-2409-49de-a39f-01b5899b2dd4",
+   "studentId": "543f1ef4-ddda-4eec-818d-8783539fa208",
+   "kind": "refund",
+   "kindText": "возврат",
+   "date": "2026-11-12",
+   "amount": 177000,
+   "debt": 100000,
+   "now": 0,
+   "later": 100000,
+   "laterFrom": "2026-11-23",
+   "periodText": "Сейчас — 0, с 23.11, когда кончится пауза, — 100 000 сум",
+   "groupName": "5А",
+   "debtGroupName": "5А",
+   "reasonText": "Возврат 12.11 больше, чем положено после изменения",
+   "name": "Ученик Боря"
+  }
+ ],
+ "debts": [
+  {
+   "membershipId": "17b72af1-3a34-41d3-8798-395dfeca9293",
+   "debt": 100000
+  },
+  {
+   "membershipId": "9d7a2901-609a-4b03-bc38-7f28c9b2977e",
+   "debt": 100000
+  }
+ ],
+ "total": 200000,
+ "students": 2,
+ "now": 0,
+ "later": 200000,
+ "laterFrom": null,
+ "text": "Появится долг 200 000 сум у 2 учеников: деньги уже возвращены (возврат 12.11)"
+}
