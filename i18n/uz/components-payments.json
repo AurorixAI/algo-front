@@ -295,7 +295,7 @@
  },
  {
   "ru": "· ожидает даты",
-  "uz": "· sanasini kutmoqda",
+  "uz": "· rejalashtirilgan",
   "where": "текст <span>",
   "status": "edited"
  },
@@ -685,7 +685,7 @@
  },
  {
   "ru": "Да, вернуть",
-  "uz": "Ha, qaytarish",
+  "uz": "Ha, qaytish",
   "where": "атрибут primary",
   "status": "edited"
  },
@@ -697,13 +697,13 @@
  },
  {
   "ru": "Давность долга",
-  "uz": "Qarz muddati",
+  "uz": "Necha kunlik qarz",
   "where": "атрибут title, атрибут aria-label",
   "status": "edited"
  },
  {
   "ru": "Давность: {0}{1}",
-  "uz": "Qarz muddati: {0}{1}",
+  "uz": "Qarz: {0}{1}",
   "where": "кнопка",
   "status": "edited"
  },
@@ -1381,7 +1381,7 @@
  },
  {
   "ru": "Не удалось вернуть запуск учёта",
-  "uz": "Hisobni ishga tushirishni qaytarib boʻlmadi",
+  "uz": "Ishga tushirishga qaytib boʻlmadi",
   "where": "вызов classifyOpeningsError",
   "status": "edited"
  },

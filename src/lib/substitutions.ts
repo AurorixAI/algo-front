@@ -375,7 +375,7 @@ export function needsFreshCandidates(error: unknown): boolean {
 
 export const REQUEST_DIALOG_TITLE = "Не смогу провести урок";
 export const SUGGEST_HINT = "Решение принимает администратор. Коллега ничего не подтверждает — администратор договорится с ним сам.";
-export const REQUEST_EXPLAIN = "Администратор назначит замену, перенесёт или отменит урок. Статус запроса — на дашборде, в разделе «Запросы на замену».";
+export const REQUEST_EXPLAIN = "Администратор назначит замену, перенесёт или отменит урок. Статус запроса — на дашборде, в разделе «Запросы и изменения уроков».";
 
 export const MY_LESSON_BLOCK_TEXT: Record<MyLessonBlockReason, string> = {
   LESSON_ALREADY_STARTED: "Урок уже начался",

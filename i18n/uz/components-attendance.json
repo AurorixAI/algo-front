@@ -403,7 +403,7 @@
  },
  {
   "ru": "Решение сброшено: пропуск снова ожидает",
-  "uz": "Qaror bekor qilindi: qoldirilgan dars yana qaror kutmoqda",
+  "uz": "Qaror olib tashlandi: qoldirilgan dars yana qaror kutmoqda",
   "where": "вызов showToast",
   "status": "edited"
  },

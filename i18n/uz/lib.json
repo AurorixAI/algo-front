@@ -525,7 +525,7 @@
  },
  {
   "ru": "{0} Повторите через {1}",
-  "uz": "{0} Qayta urinib koʻring: {1}",
+  "uz": "{0} Qayta urinishgacha: {1}",
   "where": "возврат",
   "status": "edited"
  },
@@ -1182,7 +1182,7 @@
  },
  {
   "ru": "«Оплата с» {0} перенесена",
-  "uz": "«Toʻlov boshlanishi» koʻchirildi: {0}",
+  "uz": "«Toʻlov boshlanishi: {0}» yangi guruhga oʻtdi",
   "where": "условие",
   "status": "edited"
  },
@@ -1200,7 +1200,7 @@
  },
  {
   "ru": "«Оплата с» — не раньше начала учёта центра и не позже чем через 62 дня от сегодня",
-  "uz": "«Toʻlov boshlanishi» — markaz hisob boshlanishidan oldin va bugundan 62 kundan keyin boʻlmasin",
+  "uz": "«Toʻlov boshlanishi» markazda hisob boshlangan sanadan oldin boʻlmasin, koʻpi bilan bugundan 62 kun keyin boʻlsin",
   "where": "константа PAY_FROM_RANGE_TEXT",
   "status": "edited"
  },
@@ -1344,8 +1344,8 @@
   "status": "edited"
  },
  {
-  "ru": "Администратор назначит замену, перенесёт или отменит урок. Статус запроса — на дашборде, в разделе «Запросы на замену».",
-  "uz": "Administrator almashtiruvchi tayinlaydi, darsni koʻchiradi yoki bekor qiladi. Soʻrov holati — Bosh sahifadagi «Almashtirish soʻrovlari» boʻlimida.",
+  "ru": "Администратор назначит замену, перенесёт или отменит урок. Статус запроса — на дашборде, в разделе «Запросы и изменения уроков».",
+  "uz": "Administrator almashtiruvchi tayinlaydi, darsni koʻchiradi yoki bekor qiladi. Soʻrov holati — Bosh sahifadagi «Soʻrovlar va darslardagi oʻzgarishlar» boʻlimida.",
   "where": "константа REQUEST_EXPLAIN",
   "status": "edited"
  },
@@ -1766,7 +1766,7 @@
  },
  {
   "ru": "Вам назначена замена",
-  "uz": "Sizga almashtirish tayinlandi",
+  "uz": "Siz almashtiruvchi qilib tayinlandingiz",
   "where": "константа ASSIGNED_TITLE",
   "status": "edited"
  },
@@ -2061,7 +2061,7 @@
  },
  {
   "ru": "Включить урок в зарплату {0}?",
-  "uz": "Dars {0} oyligiga qoʻshilsinmi?",
+  "uz": "Dars oylikka qoʻshilsinmi ({0})?",
   "where": "условие",
   "status": "draft"
  },
@@ -3357,7 +3357,7 @@
  },
  {
   "ru": "Есть изменение с {0} — оно тоже обновлено{1}",
-  "uz": "Boshqa oʻzgarish ham bor ({0}) — u ham yangilandi{1}",
+  "uz": "{0} dan amal qiladigan oʻzgarish ham bor — u ham yangilandi{1}",
   "where": "возврат",
   "status": "edited"
  },
@@ -3807,7 +3807,7 @@
  },
  {
   "ru": "Заменена на {0}",
-  "uz": "Almashtiruvchi: {0}",
+  "uz": "Almashtiruvchi oʻzgardi: {0}",
   "where": "условие",
   "status": "edited"
  },
@@ -4611,7 +4611,7 @@
  },
  {
   "ru": "Изменить с {0}",
-  "uz": "Oʻzgartirish — {0}",
+  "uz": "{0}dan boshlab oʻzgartirish",
   "where": "условие",
   "status": "edited"
  },
@@ -4731,7 +4731,7 @@
  },
  {
   "ru": "Исключить урок из зарплаты {0}?",
-  "uz": "Dars {0} oyligidan chiqarilsinmi?",
+  "uz": "Dars oylikdan chiqarilsinmi ({0})?",
   "where": "условие",
   "status": "draft"
  },
@@ -5685,7 +5685,7 @@
  },
  {
   "ru": "Не включать урок в зарплату {0}?",
-  "uz": "Dars {0} oyligiga qoʻshilmasinmi?",
+  "uz": "Dars oylikka qoʻshilmasinmi ({0})?",
   "where": "условие",
   "status": "draft"
  },
@@ -5751,7 +5751,7 @@
  },
  {
   "ru": "Не закрыт {0} {1}",
-  "uz": "{0} {1} yopilmagan",
+  "uz": "{0} {1}dan beri yopilmagan",
   "where": "условие",
   "status": "edited"
  },
@@ -6256,7 +6256,7 @@
  },
  {
   "ru": "Не удалось проверить, изменит ли это сохранённую зарплату. После сохранения проверьте ведомости месяца.",
-  "uz": "Bu saqlangan oylikni oʻzgartirishini tekshirib boʻlmadi. Saqlagandan keyin oy qaydnomalarini tekshiring.",
+  "uz": "Bu saqlangan oylikni oʻzgartirish-oʻzgartirmasligini tekshirib boʻlmadi. Saqlagandan keyin oy qaydnomalarini tekshiring.",
   "where": "константа STALE_UNKNOWN_TEXT",
   "status": "edited"
  },
@@ -7079,7 +7079,7 @@
  },
  {
   "ru": "Основные навыки с ошибками в самом раннем классе, где были ошибки.",
-  "uz": "Xatolar boʻlgan eng quyi sinfdagi asosiy koʻnikmalar.",
+  "uz": "Xatolar boʻlgan eng quyi sinfda xato qilingan asosiy koʻnikmalar.",
   "where": "поле description",
   "status": "edited"
  },
@@ -7662,7 +7662,7 @@
  },
  {
   "ru": "Отменённые уроки считаются автоматически",
-  "uz": "Bekor qilingan darslar avtomatik hisoblanadi",
+  "uz": "Bekor qilingan darslar paketdan yechilmaydi",
   "where": "константа PACKAGE_CANCEL_HINT_TITLE",
   "status": "edited"
  },
@@ -8389,7 +8389,7 @@
  },
  {
   "ru": "Письмо может идти несколько минут.",
-  "uz": "Xat bir necha daqiqa kelishi mumkin.",
+  "uz": "Xat bir necha daqiqada yetib kelishi mumkin.",
   "where": "константа FORGOT_WAIT_TEXT",
   "status": "edited"
  },
@@ -9637,13 +9637,13 @@
  },
  {
   "ru": "Прощено {0}{1}",
-  "uz": "Qarz kechirildi {0}{1}",
+  "uz": "Qarz kechirildi: {0}{1}",
   "where": "условие, возврат",
   "status": "edited"
  },
  {
   "ru": "Прощено {0}{1}{2}",
-  "uz": "Qarz kechirildi {0}{1}{2}",
+  "uz": "Qarz kechirildi: {0}{1}{2}",
   "where": "условие",
   "status": "edited"
  },
@@ -9865,7 +9865,7 @@
  },
  {
   "ru": "Решение принято после срока (до {0})",
-  "uz": "Qaror muddatdan keyin qabul qilingan ({0} gacha)",
+  "uz": "Qaror muddatdan keyin qabul qilingan (muddati: {0})",
   "where": "условие",
   "status": "edited"
  },
@@ -9889,7 +9889,7 @@
  },
  {
   "ru": "Решено {0} из {1} {2} разной трудности",
-  "uz": "Turli qiyinlikdagi {2}: {1} tadan {0} tasi yechilgan",
+  "uz": "Turli qiyinlikdagi {1} {2}dan {0} tasi yechilgan",
   "where": "возврат",
   "status": "edited"
  },
@@ -9950,7 +9950,7 @@
  },
  {
   "ru": "С {0} у этого урока уже есть своё изменение — оно тоже обновится",
-  "uz": "Bu darsning oʻz oʻzgarishi bor ({0}) — u ham yangilanadi",
+  "uz": "Bu darsda {0} dan amal qiladigan oʻzgarish allaqachon bor — u ham yangilanadi",
   "where": "возврат",
   "status": "edited"
  },
@@ -10611,13 +10611,13 @@
  },
  {
   "ru": "Срок подтверждения пропуска в днях: от {0} до {1}",
-  "uz": "Qoldirilgan darsni tasdiqlash muddati (kun): {0}–{1}",
+  "uz": "Uzrli sababni tasdiqlash muddati (kun): {0}–{1}",
   "where": "возврат",
   "status": "edited"
  },
  {
   "ru": "Срок подтверждения пропуска в уроках: от {0} до {1}",
-  "uz": "Qoldirilgan darsni tasdiqlash muddati (dars): {0}–{1}",
+  "uz": "Uzrli sababni tasdiqlash muddati (dars): {0}–{1}",
   "where": "возврат",
   "status": "edited"
  },
@@ -11283,7 +11283,7 @@
  },
  {
   "ru": "Уважительная причина ещё не подтверждена: пока ждёт решения, урок засчитывается преподавателю. Подтверждённая причина — урок не засчитывается.",
-  "uz": "Uzrli sabab hali tasdiqlanmagan: qaror kutayotgan paytda dars oʻqituvchiga hisobga olinadi. Sabab tasdiqlansa — dars hisobga olinmaydi.",
+  "uz": "Uzrli sabab hali tasdiqlanmagan: qaror kutayotgan paytda dars oʻqituvchining oyligida hisobga olinadi. Sabab tasdiqlansa — dars hisobga olinmaydi.",
   "where": "поле pending_excused",
   "status": "edited"
  },
@@ -11631,13 +11631,13 @@
  },
  {
   "ru": "Урок {0} возвращён в «Уроки без отметки»",
-  "uz": "Dars ({0}) davomat belgilanmagan darslar roʻyxatiga qaytarildi",
+  "uz": "Dars ({0}) «Belgilanmagan darslar» roʻyxatiga qaytarildi",
   "where": "возврат",
   "status": "edited"
  },
  {
   "ru": "Урок {0} возвращён: он снова не проведён",
-  "uz": "Dars qaytarildi ({0}): u yana oʻtkazilmagan",
+  "uz": "Dars ({0}) «oʻtkazilmagan» holatiga qaytarildi",
   "where": "условие",
   "status": "edited"
  },
@@ -11655,7 +11655,7 @@
  },
  {
   "ru": "Урок {0} уже не проведён",
-  "uz": "Dars ({0}) allaqachon oʻtkazilmagan",
+  "uz": "Dars ({0}) allaqachon «oʻtkazilmagan» holatida",
   "where": "условие",
   "status": "edited"
  },
@@ -11709,7 +11709,7 @@
  },
  {
   "ru": "Урок включён в зарплату {0}",
-  "uz": "Dars {0} oyligiga qoʻshildi",
+  "uz": "Dars oylikka qoʻshildi ({0})",
   "where": "условие",
   "status": "draft"
  },
@@ -11793,7 +11793,7 @@
  },
  {
   "ru": "Урок исключён из зарплаты {0}",
-  "uz": "Dars {0} oyligidan chiqarildi",
+  "uz": "Dars oylikdan chiqarildi ({0})",
   "where": "условие",
   "status": "draft"
  },
@@ -11829,7 +11829,7 @@
  },
  {
   "ru": "Урок не включён в зарплату {0}",
-  "uz": "Dars {0} oyligiga qoʻshilmadi",
+  "uz": "Dars oylikka qoʻshilmadi ({0})",
   "where": "условие",
   "status": "draft"
  },
@@ -12129,7 +12129,7 @@
  },
  {
   "ru": "Урок, 9 учеников: 9 × 18 750 = 168 750 сум",
-  "uz": "Dars, 9 oʻquvchi: 9 × 18 750 = 168 750 soʻm",
+  "uz": "Dars, 9 ta oʻquvchi: 9 × 18 750 = 168 750 soʻm",
   "where": "поле example",
   "status": "edited"
  },
@@ -12633,13 +12633,13 @@
  },
  {
   "ru": "Цену получат {0} {1}",
-  "uz": "Bu narxni {0} {1} oladi",
+  "uz": "Bu narx {0} {1} uchun amal qiladi",
   "where": "условие",
   "status": "draft"
  },
  {
   "ru": "Цену получит {0} {1}",
-  "uz": "Bu narxni {0} {1} oladi",
+  "uz": "Bu narx {0} {1} uchun amal qiladi",
   "where": "условие",
   "status": "draft"
  },
@@ -13192,7 +13192,7 @@
  },
  {
   "ru": "без",
-  "uz": "yoʻq",
+  "uz": "oyliksiz",
   "where": "поле mark, константа NO_PAY_CELL_LABEL",
   "status": "edited"
  },
@@ -13902,7 +13902,7 @@
  },
  {
   "ru": "ещё {0}",
-  "uz": "yana {0}",
+  "uz": "yana {0} ta",
   "where": "условие",
   "status": "edited"
  },
@@ -15248,8 +15248,15 @@
   "status": "edited"
  },
  {
+  "ru": "пришёл переводом",
+  "uz": "tasi boshqa guruhdan oʻtgan",
+  "where": "список",
+  "status": "edited",
+  "ctx": "src/lib/openings.ts#список"
+ },
+ {
   "ru": "пришёл переводом: остаток вносится в группе, откуда он пришёл",
-  "uz": "boshqa guruhdan oʻtgan: qoldiq u kelgan guruhda kiritiladi",
+  "uz": "boshqa guruhdan oʻtgan: qoldiq oʻsha guruhda kiritiladi",
   "where": "поле OPENING_NOT_ALLOWED",
   "status": "edited"
  },
@@ -15732,6 +15739,13 @@
   "uz": "ta dars",
   "where": "вызов leftPhrase, условие",
   "status": "edited"
+ },
+ {
+  "ru": "урок",
+  "uz": "dars",
+  "where": "условие",
+  "status": "edited",
+  "ctx": "src/lib/lesson-panel-data.ts"
  },
  {
   "ru": "урок без отметки не попадёт|урока без отметки не попадут|уроков без отметки не попадут",

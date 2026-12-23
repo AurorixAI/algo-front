@@ -73,7 +73,7 @@
  },
  {
   "ru": "Изменить роль «{0}»?",
-  "uz": "«{0}» roli oʻzgartirilsinmi?",
+  "uz": "«{0}» xodimining roli oʻzgartirilsinmi?",
   "where": "выражение в разметке",
   "status": "edited"
  },
@@ -121,7 +121,7 @@
  },
  {
   "ru": "Отправить подтверждение",
-  "uz": "Tasdiqlashni yuborish",
+  "uz": "Tasdiqlash xatini yuborish",
   "where": "атрибут primary",
   "status": "edited"
  },

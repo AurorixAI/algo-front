@@ -31,7 +31,7 @@
  },
  {
   "ru": " — столько же, сколько «Ошибок» в шапке",
-  "uz": " — sarlavhadagi «Xatolar» bilan bir xil",
+  "uz": " — sarlavhadagi «Xato» soni bilan bir xil",
   "where": "выражение в разметке",
   "status": "edited"
  },
@@ -529,7 +529,7 @@
  },
  {
   "ru": "До завершения",
-  "uz": "Tugashiga",
+  "uz": "Qolgan vaqt",
   "where": "текст <p>",
   "status": "edited"
  },

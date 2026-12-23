@@ -43,7 +43,7 @@
  },
  {
   "ru": "Владелец центра {0} указал этот адрес как вашу новую почту для входа.",
-  "uz": "Markaz egasi {0} tizimga kirish uchun yangi elektron pochtangiz sifatida shu manzilni koʻrsatdi.",
+  "uz": "{0} markazi egasi tizimga kirish uchun yangi elektron pochtangiz sifatida shu manzilni koʻrsatdi.",
   "where": "текст <>",
   "status": "edited"
  },

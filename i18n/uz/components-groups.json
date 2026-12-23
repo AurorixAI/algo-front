@@ -73,7 +73,7 @@
  },
  {
   "ru": "{0} · урок {1}",
-  "uz": "{0} · dars {1}",
+  "uz": "{0} · {1} kungi dars",
   "where": "выражение в разметке",
   "status": "edited"
  },
@@ -655,7 +655,7 @@
  },
  {
   "ru": "Да, занималась",
-  "uz": "Ha, boʻlgan",
+  "uz": "Ha, shugʻullangan",
   "where": "вызов tile",
   "status": "edited"
  },
@@ -1705,7 +1705,7 @@
  },
  {
   "ru": "Ответьте, занималась ли группа",
-  "uz": "Javob bering: guruhda darslar boʻlganmi?",
+  "uz": "Javob bering: guruh shugʻullanganmi?",
   "where": "константа LESSONS_START_ASK_REQUIRED",
   "status": "edited"
  },
@@ -2191,7 +2191,7 @@
  },
  {
   "ru": "Решение сброшено",
-  "uz": "Qaror bekor qilindi",
+  "uz": "Qaror olib tashlandi",
   "where": "условие",
   "status": "edited"
  },
@@ -2893,7 +2893,7 @@
  },
  {
   "ru": "ещё {0}",
-  "uz": "yana {0}",
+  "uz": "yana {0} ta",
   "where": "текст <Hint>",
   "status": "edited"
  },
