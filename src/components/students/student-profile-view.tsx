@@ -957,8 +957,8 @@ function StudentProfileViewContent({ studentId: propStudentId, backHref }: Stude
           <div className="space-y-6">
             {/* Contacts and Notes */}
             <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-slate-800">Контакты и служебные заметки</h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="min-w-0 text-base font-semibold text-slate-800">Контакты и служебные заметки</h2>
                 {!isTeacher && !editingNotes && (
                   <button
                     onClick={startEdit}
