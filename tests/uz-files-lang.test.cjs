@@ -43,7 +43,7 @@ test("an upload keeps the boundary of the browser: no Content-Type is set by han
 
 test("a text the database keeps in Russian (the topic «Занятие», «Урока не было», «Урок был…») is shown in the language of the reader; the words of a person go through", () => {
   const ru = load("ru")("lib/shown-stored.ts"), uz = load("uz")("lib/shown-stored.ts");
-  for (const text of ["Занятие", "Урока не было", "Урок был: отмена не подтверждена"]) {
+  for (const text of ["Занятие", "Урока не было", "Урок был: отмена не подтверждена", "Математика"]) {
     assert.equal(ru.shownStored(text), text);
     assert.ok(!/[А-Яа-яЁё]/.test(uz.shownStored(text)), `${text} -> ${uz.shownStored(text)}`);
   }

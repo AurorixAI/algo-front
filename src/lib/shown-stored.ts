@@ -3,7 +3,7 @@
  * or sent back (`lib/server-texts`).  Anything else - what a person typed, what the server already said in the language of the reader - goes through as it is.
  */
 import {
-  CHANGED_FIELD_NAME, CHANGED_PREFIX, DAY_OFF_REASON, GROUP_ARCHIVED_REASON, LESSON_FINISHED_REASON, MOVED_REASON, SCHEDULE_CHANGED_REASON, TOPIC_STORED, WAITING_HELD_REASON,
+  CHANGED_FIELD_NAME, CHANGED_PREFIX, DAY_OFF_REASON, GROUP_ARCHIVED_REASON, LESSON_FINISHED_REASON, LESSON_SUBJECT, MOVED_REASON, SCHEDULE_CHANGED_REASON, TOPIC_STORED, WAITING_HELD_REASON,
   WAITING_REASON_STORED,
 } from "./server-texts";
 
@@ -21,6 +21,7 @@ export function shownStored(value: string): string {
   const text = value.trim();
   switch (text) {
     case TOPIC_STORED: return "Занятие";
+    case LESSON_SUBJECT: return "Математика";
     case WAITING_REASON_STORED: return "Урока не было";
     case WAITING_HELD_REASON: return "Урок был: отмена не подтверждена";
     case LESSON_FINISHED_REASON: return "Урок завершён";

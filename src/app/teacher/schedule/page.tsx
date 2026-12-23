@@ -1,6 +1,7 @@
 "use client";
 
 import { lessonHasEnded } from "@/lib/schedule-card-actions";
+import { shownStored } from "@/lib/shown-stored";
 import { Select } from "@/components/ui/select";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { lessonFromAttendanceAction, useTeacherLessonPanel } from "@/lib/use-teacher-lesson-panel";
@@ -1624,7 +1625,7 @@ export default function TeacherSchedulePage() {
                       <h3 className="font-bold text-slate-900 text-base mb-1 group-hover:text-primary-600 transition-colors">
                         {l.groupName}
                       </h3>
-                      <p className="text-xs text-slate-500 font-medium">{l.subject}</p>
+                      <p className="text-xs text-slate-500 font-medium">{shownStored(l.subject)}</p>
                       <LessonChips marks={occurrenceChips(l, user?.id, { groupsBase: groupsBaseOf(user?.org_role) })} className="mt-1.5" />
                     </div>
 
