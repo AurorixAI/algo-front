@@ -38,11 +38,14 @@ export function studentMoneyChip(rows: ReadonlyArray<CardRow> | null | undefined
   }
   // a paid student: the advance is said with the same number as the statement, next to the date it pays for
   const paidWithAdvance = (worst.state === "paid" || worst.state === "expiring") && advance > 0;
-  // a student who left: the words of the server already are the advance («Аванс 800 000 сум»), it is said once
-  if (paidWithAdvance && worst.is_active === false) return { label: advanceLabel(advance), tone: label.tone, sub: label.sub, debtGroups };
+  // the words of the server already are the advance of the group («Аванс 800 000 сум»: a student who left, an advance that pays for no day yet): it is said once
+  const saidByServer = plain(label.text) === plain(advanceLabel(rowBalance(worst).advance));
+  if (paidWithAdvance && saidByServer) return { label: advanceLabel(advance), tone: label.tone, sub: label.sub, debtGroups };
   const tail = paidWithAdvance ? ` · ${advanceLabel(advance)}` : "";
   return { label: `${label.text}${tail}`, tone: label.tone, sub: label.sub, debtGroups };
 }
+
+const plain = (text: string) => text.replace(/\s+/g, " ");
 
 /** The two names of an unpaid sum - the words of the map of tones; the server's labels carry them for one group, a sum over several groups is named with them. */
 const DEBT_WORD = "Долг";

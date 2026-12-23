@@ -46,7 +46,7 @@ export function MoneyRow({ name, statementHref, onOpenStatement, label, tone, su
       <div className="min-w-0 flex-1">
       <div className="pointer-events-none relative flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <p className="min-w-0 max-w-full truncate text-sm font-semibold text-slate-900" data-testid="money-row-name"><Words text={name} /></p>
-        {label && <Chip tone={tone} className="shrink-0" testId="pay-label">{label}</Chip>}
+        {label && <Chip tone={tone} className="ml-auto shrink-0" testId="pay-label">{label}</Chip>}
       </div>
       <div className="pointer-events-none relative mt-0.5 flex min-h-10 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <p className="min-w-[8rem] flex-1 text-sm text-slate-500 [overflow-wrap:anywhere]" data-testid="money-row-line">
