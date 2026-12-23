@@ -393,7 +393,7 @@ test("[T1] the request dialog: three reasons, the comment, «Другие мои
   const text = textOf(renderToStaticMarkup(React.createElement(RequestBody, requestProps())));
   for (const phrase of ["Причина", "Болезнь", "Личное", "Другое", "Комментарий", "Другие мои уроки", "Предложить коллегу (необязательно)", "Не выбирать",
     "Решение принимает администратор. Коллега ничего не подтверждает — администратор договорится с ним сам.",
-    "Администратор назначит замену, перенесёт или отменит урок. Статус запроса — на дашборде, в разделе «Запросы на замену»."]) {
+    "Администратор назначит замену, перенесёт или отменит урок. Статус запроса — на дашборде, в разделе «Запросы и изменения уроков»."]) {
     assert.ok(text.includes(phrase), phrase);
   }
   assert.ok(renderToStaticMarkup(React.createElement(RequestBody, requestProps())).includes('placeholder="Например: больничный до 30.10"'));

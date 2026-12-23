@@ -205,7 +205,7 @@
  },
  {
   "ru": "Занятие прошло, а экзамен не проведён.",
-  "uz": "Dars oʻtdi, ammo imtihon oʻtkazilmadi.",
+  "uz": "Imtihon oʻtkazilmadi, dars vaqti oʻtib ketdi.",
   "where": "условие",
   "status": "edited"
  },
@@ -770,7 +770,7 @@
  },
  {
   "ru": "не вошли {0} ↓",
-  "uz": "{0} ta kirmagan ↓",
+  "uz": "Oylikka kirmaganlar: {0} ↓",
   "where": "кнопка",
   "status": "edited"
  },

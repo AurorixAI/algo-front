@@ -355,7 +355,7 @@
  },
  {
   "ru": "Удалить экзамен совсем можно только из архива и только если у него нет результатов учеников.",
-  "uz": "Imtihonni butunlay oʻchirish faqat arxivdan va unda oʻquvchilar natijalari boʻlmaganda mumkin.",
+  "uz": "Faqat arxivdagi va oʻquvchilar natijalari boʻlmagan imtihonni butunlay oʻchirish mumkin.",
   "where": "список",
   "status": "edited"
  },

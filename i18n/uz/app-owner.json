@@ -553,7 +553,7 @@
  },
  {
   "ru": "Приглашения и ссылки для учеников открываются на этом языке. Каждый может сменить язык себе.",
-  "uz": "Taklifnomalar va oʻquvchilar uchun havolalar shu tilda ochiladi. Har kim oʻzi uchun tilni almashtirishi mumkin.",
+  "uz": "Takliflar va oʻquvchilar uchun havolalar shu tilda ochiladi. Har kim oʻzi uchun tilni almashtirishi mumkin.",
   "where": "текст <p>",
   "status": "draft"
  },
@@ -571,7 +571,7 @@
  },
  {
   "ru": "Пройдено диагностик",
-  "uz": "Diagnostikalar",
+  "uz": "Topshirilgan diagnostika",
   "where": "поле label",
   "status": "edited"
  },

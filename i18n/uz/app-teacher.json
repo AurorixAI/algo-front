@@ -331,7 +331,7 @@
  },
  {
   "ru": "{0}{1} сдали",
-  "uz": "{0}{1} ta topshirdi",
+  "uz": "{0}Topshirdi: {1}",
   "where": "текст <span>",
   "status": "edited"
  },
@@ -1441,7 +1441,7 @@
  },
  {
   "ru": "До завершения",
-  "uz": "Tugashiga",
+  "uz": "Qolgan vaqt",
   "where": "условие",
   "status": "edited"
  },
@@ -2359,7 +2359,7 @@
  },
  {
   "ru": "Не удалось скачать файл. Повторите попытку.",
-  "uz": "Faylni yuklab boʻlmadi. Qayta urinib koʻring.",
+  "uz": "Faylni yuklab olib boʻlmadi. Qayta urinib koʻring.",
   "where": "условие",
   "status": "edited"
  },
@@ -4016,7 +4016,7 @@
  },
  {
   "ru": "Ученики ещё пишут. Завершить экзамен для всех?",
-  "uz": "Oʻquvchilar hali yozmoqda. Imtihon hamma uchun yakunlansinmi?",
+  "uz": "Oʻquvchilar hali imtihon topshirmoqda. Imtihon hamma uchun yakunlansinmi?",
   "where": "выражение в разметке",
   "status": "edited"
  },
@@ -4160,7 +4160,7 @@
  },
  {
   "ru": "Экзамен завершён; результаты доступны в карточке экзамена.",
-  "uz": "Imtihon yakunlandi; natijalar imtihon kartasida.",
+  "uz": "Imtihon yakunlandi; natijalar imtihon kartochkasida.",
   "where": "условие",
   "status": "edited"
  },
