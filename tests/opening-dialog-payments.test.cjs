@@ -149,7 +149,8 @@ test("п.3 «Сохранить» waits for the live record: no probe, no save (
 
 test("п.3 the live record did not load (no code): OUR words «Не удалось загрузить остаток» and «Повторить», «Сохранить» is off, nothing is written; the retry brings the record", async () => {
   let fail = true;
-  const { page, calls } = await show(serverOf({ live: () => (fail ? { abort: true } : { json: LIVE }) }), { opening: ROW_OPENING, hasPayments: true }, { settled: false });
+  const again = deferred();
+  const { page, calls } = await show(serverOf({ live: () => (fail ? { abort: true } : again.promise.then(() => ({ json: LIVE }))) }), { opening: ROW_OPENING, hasPayments: true }, { settled: false });
   await page.waitForSelector('[data-testid="opening-live-failed"]');
   assert.match(plain(await page.textContent('[data-testid="opening-live-failed"]')), /^Не удалось загрузить остаток\s*Повторить$/);
   await page.locator("#opening-debt").fill("260 000");
@@ -160,8 +161,11 @@ test("п.3 the live record did not load (no code): OUR words «Не удалос
   assert.deepEqual([puts(calls, true).length, puts(calls, false).length], [0, 0]);
   fail = false;
   await page.getByRole("button", { name: "Повторить" }).click();
+  // the words of the failure go away with the CLICK, the record comes later: until it is here nothing can be saved
   await page.waitForSelector('[data-testid="opening-live-failed"]', { state: "detached" });
-  assert.equal(await page.locator("#opening-note").inputValue(), "из таблицы Excel", "the note of the record comes with the retry");
+  assert.equal(await save(page).isDisabled(), true, "the record is still on its way");
+  again.resolve();
+  await page.waitForFunction(() => document.querySelector("#opening-note")?.value === "из таблицы Excel");
   assert.equal(plain(await page.locator("#opening-debt").inputValue()), "260 000", "the typed sum stays");
   await page.close();
 });
