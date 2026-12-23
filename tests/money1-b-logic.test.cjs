@@ -256,5 +256,8 @@ test("RB З4: the card of a student with an advance says the advance next to «�
   assert.equal(N(chip.label), "Оплачено до 22.12 · Аванс 290 000 сум");
   assert.equal(chip.tone, "ok");
   assert.equal(N(SC.studentMoneyChip([row({})]).label), "Оплачено до 22.12");
+  // a student who left with an advance: the server's words already are the advance, the sum is said once; a debt of the closed group is never replaced by an advance
+  assert.equal(N(SC.studentMoneyChip([row({ is_active: false, advance: 800000, state_text: "Аванс 800 000 сум" })]).label), "Аванс 800 000 сум");
+  assert.equal(N(SC.studentMoneyChip([row({ is_active: false, state: "debt", debt_amount: 100000, state_text: "Долг 100 000 сум" }), row({ advance: 290000 })]).label), "Долг 100 000 сум");
   assert.equal(N(SC.studentMoneyChip([row({ advance: 100, paid_until: null, state_text: null, state: "none" }), row({ advance: 200, paid_until: null, state_text: null, state: "none" })]).label), "Аванс 300 сум", "the sum of the groups; no date - the advance alone");
 });

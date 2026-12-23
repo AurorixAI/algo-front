@@ -1793,7 +1793,7 @@ export function GroupAttendanceJournal({
                               {fullName[0]}
                             </span>
                             <div className="min-w-0">
-                              <div className="flex min-w-0 items-center gap-1.5">
+                              <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 sm:flex-nowrap">
                                 <p className="min-w-0 break-words text-sm font-semibold text-slate-900 sm:truncate transition-colors group-hover:text-primary-700" title={fullName}>{fullName}</p>
                                 {membershipEvent && (
                                   <Hint text={formatMembershipEvent(membershipEvent)} className="shrink-0 border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">Переведён</Hint>
@@ -1813,7 +1813,7 @@ export function GroupAttendanceJournal({
                             {fullName[0]}
                           </span>
                           <div className="min-w-0">
-                            <div className="flex min-w-0 items-center gap-1.5">
+                            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 sm:flex-nowrap">
                               <p className="min-w-0 break-words text-sm font-semibold text-slate-900 sm:truncate" title={fullName}>{fullName}</p>
                               {membershipEvent && (
                                 <Hint text={formatMembershipEvent(membershipEvent)} className="shrink-0 border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">Переведён</Hint>
@@ -2028,17 +2028,17 @@ export function GroupAttendanceJournal({
                       <td className="sticky left-0 z-10 w-[148px] max-w-[148px] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-slate-200 after:content-[''] bg-white px-3 py-3 sm:w-auto sm:max-w-none sm:px-5">
                         {studentProfileHref ? (
                           <Link href={studentProfileHref} title="Открыть профиль ученика" className="flex items-center gap-3 rounded-lg outline-none transition-colors hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-xs font-bold text-slate-600">{fullName[0]}</span>
+                            <span aria-hidden="true" className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xs font-bold text-slate-600 sm:flex">{fullName[0]}</span>
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-slate-800 transition-colors hover:text-primary-700" title={fullName}>{fullName}</p>
+                              <p className="break-words text-sm font-semibold text-slate-800 sm:truncate transition-colors hover:text-primary-700" title={fullName}>{fullName}</p>
                               <Hint text={transferDescription} className="mt-1 inline-flex border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">Переведён</Hint>
                             </div>
                           </Link>
                         ) : (
                         <div className="flex items-center gap-3">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-xs font-bold text-slate-600">{fullName[0]}</span>
+                          <span aria-hidden="true" className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xs font-bold text-slate-600 sm:flex">{fullName[0]}</span>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-slate-800" title={fullName}>{fullName}</p>
+                            <p className="break-words text-sm font-semibold text-slate-800 sm:truncate" title={fullName}>{fullName}</p>
                             <Hint text={transferDescription} className="mt-1 inline-flex border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">Переведён</Hint>
                           </div>
                         </div>

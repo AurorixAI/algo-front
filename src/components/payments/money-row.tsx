@@ -9,7 +9,7 @@ import type { ChipTone } from "@/lib/chip-tone";
 
 /**
  * PAY-TAILS Б2.8: THE compact row of a list of money on a PHONE (< 640) - one component for the tabs of «Оплаты» and for the «Оплаты» of a group (frames 20-23):
- *  line 1 - the name (one line, an ellipsis) and the label of the sum (does not shrink);
+ *  line 1 - the name and the label of the sum (does not shrink; it goes under the name when both do not fit: namesakes are told apart by the first name, so the name is cut only when it is longer than the row itself);
  *  line 2 - «the sub-line of the state · group» (it WRAPS, never cut by an ellipsis: «оплачено до 31.12» must be read whole) and the action, a 40 px button (does not shrink);
  *  line 3 (small) - only for the second sum («и к оплате 231 000 до 24.11»).
  * A press on the row opens the statement (the arrow on the right says so, PAY-TAILS Б11.22 п.8); the action does not (`stopPropagation`); the row has no «⋯».  Every word is the server's.
@@ -44,12 +44,12 @@ export function MoneyRow({ name, statementHref, onOpenStatement, label, tone, su
         className="absolute inset-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
       />
       <div className="min-w-0 flex-1">
-      <div className="pointer-events-none relative flex min-w-0 items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-sm font-semibold text-slate-900" data-testid="money-row-name"><Words text={name} /></p>
+      <div className="pointer-events-none relative flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="min-w-0 max-w-full truncate text-sm font-semibold text-slate-900" data-testid="money-row-name"><Words text={name} /></p>
         {label && <Chip tone={tone} className="shrink-0" testId="pay-label">{label}</Chip>}
       </div>
-      <div className="pointer-events-none relative mt-0.5 flex min-h-10 min-w-0 items-center justify-between gap-3">
-        <p className="min-w-0 flex-1 text-sm text-slate-500 [overflow-wrap:anywhere]" data-testid="money-row-line">
+      <div className="pointer-events-none relative mt-0.5 flex min-h-10 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="min-w-[8rem] flex-1 text-sm text-slate-500 [overflow-wrap:anywhere]" data-testid="money-row-line">
           {sub}{group && <>{sub ? " · " : ""}{group}</>}
         </p>
         {action && (
@@ -60,7 +60,7 @@ export function MoneyRow({ name, statementHref, onOpenStatement, label, tone, su
             aria-label={action.ariaLabel}
             disabled={disabled}
             data-testid={action.testId ?? "money-row-action"}
-            className="pointer-events-auto relative z-10 shrink-0"
+            className="pointer-events-auto relative z-10 ml-auto shrink-0"
             onClick={(event) => { event.stopPropagation(); action.onClick(); }}
           >
             {action.label}

@@ -59,6 +59,7 @@ import { CANCELLED_LESSON_TEXT, REGIME_HINT, paymentsSavePlan } from "@/lib/paym
 import { REGIME_CANCEL_COPY, REGIME_WINDOW, regimeChangeKind } from "@/lib/regime-preview";
 import { RegimeChangeDialog, REGIME_OUTCOME_UNKNOWN, REGIME_REFRESH_FAILED, REGIME_REFRESH_LABEL, writeOutcomeUnknown } from "@/components/settings/regime-change-dialog";
 import { PaymentsHistory } from "@/components/settings/payments-history";
+import { SectionNav } from "@/components/settings/section-nav";
 import { EFFECTS_RETRY_LABEL, effectLines, effectLineTexts, moneyEffectsOf } from "@/lib/money-effects";
 import { DivisorEffects } from "@/components/payroll/divisor-effects";
 import { PayrollBasisSetting } from "@/components/payroll/basis-setting";
@@ -71,7 +72,6 @@ import { effectiveRole } from "@/lib/role-home";
 import {
   parseSettingsSection,
   reconcileDraft,
-  SETTINGS_SECTIONS,
   settingsSectionHref,
   visibleSettingsSections,
   type SettingsSection as SectionKey,
@@ -612,33 +612,6 @@ function PayrollSettingsSection({ draft }: { draft: PayrollSettingsDraft }) {
       )}
       <DivisorEffects lines={draft.effects} />
     </SettingsSection>
-  );
-}
-
-/** Left menu on a computer, scrolling tabs on a phone; the section is in the address (`?section=`). */
-function SectionNav({ sections, active, onSelect }: { sections: SectionKey[]; active: SectionKey; onSelect: (key: SectionKey) => void }) {
-  const items = SETTINGS_SECTIONS.filter((section) => sections.includes(section.key));
-  return (
-    <nav aria-label="Разделы настроек" className="min-w-0 md:sticky md:top-6 md:self-start">
-      <ul className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 md:flex-col md:overflow-visible md:bg-transparent md:p-0">
-        {items.map(({ key, label }) => (
-          <li key={key} className="shrink-0 md:shrink">
-            <a
-              href={settingsSectionHref(key)}
-              aria-current={active === key ? "page" : undefined}
-              onClick={(event) => { event.preventDefault(); onSelect(key); }}
-              className={`block whitespace-nowrap rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors md:px-4 ${
-                active === key
-                  ? "bg-white text-slate-900 shadow-sm md:bg-slate-900 md:text-white"
-                  : "text-slate-500 hover:text-slate-800 md:hover:bg-slate-100"
-              }`}
-            >
-              {label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
 

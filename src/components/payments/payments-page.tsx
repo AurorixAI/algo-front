@@ -57,6 +57,7 @@ import { type DebtAge } from "@/lib/debt-ages";
 import { createRequestSequence } from "@/lib/request-sequence";
 import { CascadingFilter } from "@/components/ui/cascading-filter";
 import { ScrollHint } from "@/components/ui/scroll-hint";
+import { useOpenTabInView } from "@/components/ui/use-open-tab-in-view";
 import { RowMenu, type RowMenuItem } from "@/components/ui/row-menu";
 import { useToast } from "@/components/ui/toast";
 import { Chip } from "@/components/ui/chip";
@@ -162,15 +163,8 @@ function PaymentsPageContent({ studentProfileBasePath, groupsBasePath }: { stude
   const requests = useRef(createRequestSequence());
   const tabsRef = useRef<HTMLDivElement | null>(null);
 
-  // The open tab is brought into view in the sideways-scrolling tab bar of a phone (a link to the 4th tab opens scrolled to it).
-  useEffect(() => {
-    const list = tabsRef.current?.querySelector<HTMLElement>(".scroll-hint");
-    const tab = list?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    if (!list || !tab || list.scrollWidth <= list.clientWidth) return;
-    const start = tab.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
-    list.scrollLeft = Math.max(0, start - (list.clientWidth - tab.offsetWidth) / 2);
-    // the counters widen the labels once the summary has arrived
-  }, [bucket, summaryLoaded, summaryTabs]);
+  // the counters widen the labels once the summary has arrived
+  useOpenTabInView(tabsRef, '[role="tab"][aria-selected="true"]', `${bucket}|${summaryLoaded}|${JSON.stringify(summaryTabs)}`, ".scroll-hint");
 
   // The summary is read by the layout on entry (the menu badge); the page asks WITHOUT force: a read of the layout in flight (or one a moment ago) is the page's too - one request on opening «Оплаты» (ALGO-79 10.1)
   useEffect(() => { void refreshSummary(); }, [refreshSummary]);

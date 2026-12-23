@@ -37,7 +37,10 @@ export function studentMoneyChip(rows: ReadonlyArray<CardRow> | null | undefined
     return { label: `${worst.state === "debt" ? DEBT_WORD : DUE_WORD} ${formatMoney(total)}`, tone: label.tone, sub: null, debtGroups };
   }
   // a paid student: the advance is said with the same number as the statement, next to the date it pays for
-  const tail = (worst.state === "paid" || worst.state === "expiring") && advance > 0 ? ` · ${advanceLabel(advance)}` : "";
+  const paidWithAdvance = (worst.state === "paid" || worst.state === "expiring") && advance > 0;
+  // a student who left: the words of the server already are the advance («Аванс 800 000 сум»), it is said once
+  if (paidWithAdvance && worst.is_active === false) return { label: advanceLabel(advance), tone: label.tone, sub: label.sub, debtGroups };
+  const tail = paidWithAdvance ? ` · ${advanceLabel(advance)}` : "";
   return { label: `${label.text}${tail}`, tone: label.tone, sub: label.sub, debtGroups };
 }
 
