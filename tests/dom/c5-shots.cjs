@@ -102,12 +102,13 @@ async function income(browser, width) {
 
 (async () => {
   const browser = await launch();
-  const one = sample("issued_today"), pause = sample("issued_pause"), two = sample("issued_two");
+  const one = sample("issued_today"), pause = sample("issued_pause"), two = sample("issued_two"), transfer = sample("issued_transfer");
   for (const width of [1280, 375]) {
     for (const long of [false, true]) {
       await debt(browser, "one", one, width, long);
       await debt(browser, "pause", pause, width, long);
       await debt(browser, "two", two, width, long);
+      await debt(browser, "transfer", transfer, width, long);
     }
     const single21 = sample("immediate_single_21"), single07 = sample("immediate_single_07"), lines2 = sample("immediate_two_lines"), twoStudents = sample("immediate_two_students");
     for (const long of [false, true]) {

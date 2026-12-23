@@ -598,17 +598,6 @@ class PrintRefusal extends Error {
   }
 }
 
-/** The exam service's own «busy» sentence of a print (exam-service: the lock for the next document was not free in time). */
-const PRINTER_BUSY_TEXT = "Сейчас формируются другие отчёты и печатные файлы";
-
-async function isPrinterBusyBody(response: Response): Promise<boolean> {
-  try {
-    return parseErrorBody(await readErrorBody(response)).message?.includes(PRINTER_BUSY_TEXT) === true;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * A print PDF of the exam service.  One browser prints one document at a time, so a busy printer answers 503 +
  * `Retry-After: 5` (the lock wait ran out, nothing was done): the screen waits and asks again by the clock - up to
@@ -622,8 +611,8 @@ async function fetchPrintPdf(path: string, fallback: string): Promise<Response> 
       const response = await fetchAuthed(`${EXAM_API_V1}${path}`, { credentials: "include", cache: "no-store" }).catch((error: unknown) => { throw new GiveUp(error); });
       if (!response.ok) {
         const retryAfter = retryAfterSeconds(response);
-        // only the printer's own «busy» is asked again; a dead service (502/504, a bare 503 of nginx) ends at once with the old sentence
-        if (response.status === 503 && (retryAfter !== undefined || (await isPrinterBusyBody(response.clone())))) throw new PrintRefusal(response, response.status, retryAfter);
+        // only the printer's own «busy» is asked again, and `Retry-After` says it (the exam service always sends it), never the words (UZ-С5, LESSONS 352); a dead service (502/504, a bare 503 of nginx) ends at once with the old sentence
+        if (response.status === 503 && retryAfter !== undefined) throw new PrintRefusal(response, response.status, retryAfter);
         throw new GiveUp(await apiErrorOf(response, { method: "GET", endpoint: path, fallback }));
       }
       return response;

@@ -14,7 +14,7 @@ export function cancelLabelFor(undoes: boolean): string {
  *  - the MAIN button names the action (and the sum, where there is one): «Внести 400 000 сум», «Включить в зарплату»; it is `primary` (flat blue) or, for what cannot be taken back, `danger`;
  *  - the secondary one is `ghost` and says «Отмена» («Не отменять» when the main one starts with «Отменить…», «Закрыть» when there is nothing to confirm, «Назад» in a step of a wizard);
  *  - a main button that is off ALWAYS has the line «почему» over the footer (`why`) - never a mute disabled button;
- *  - from `sm` the buttons stand on the right, on a phone one under another, the main one on top, 44 px high.  Labels that do not fit into one row (Uzbek: «Qarorni olib tashlash va qarzni tasdiqlash») wrap the same way - the main one on top, never out of the window.  The ghost button gives 8 px of its invisible left padding to the row (`sm:-ml-2`): a pair that lacks a pixel or two («Сбросить решение и подтвердить долг») stays in one row.
+ *  - from `sm` the buttons stand on the right, on a phone one under another, the main one on top, 44 px high.  Labels that do not fit into one row (Uzbek: «Qarorni olib tashlash va qarzni tasdiqlash») wrap the same way - the main one on top, never out of the window.  The ghost button gives its invisible left padding (16 px) to the row (`sm:-ml-4`): the longest Russian pair («Отменить цену и подтвердить долг» / «Не отменять») stays in one row.
  * `submitFor`: the id of the `<form>` the main button sends (a window with a form); without it the button calls `onPrimary`.
  */
 export function ModalActions({
@@ -56,7 +56,7 @@ export function ModalActions({
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap-reverse sm:items-center sm:justify-end">
         {leading && <div className="flex flex-col sm:mr-auto sm:flex-row">{leading}</div>}
         {onCancel && (
-          <Button ref={cancelRef} type="button" variant="ghost" onClick={onCancel} disabled={cancelDisabled ?? busy} data-testid="confirm-cancel" className="max-md:min-h-11 sm:-ml-2">
+          <Button ref={cancelRef} type="button" variant="ghost" onClick={onCancel} disabled={cancelDisabled ?? busy} data-testid="confirm-cancel" className="max-md:min-h-11 sm:-ml-4">
             {cancelText}
           </Button>
         )}

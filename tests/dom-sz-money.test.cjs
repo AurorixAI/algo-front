@@ -42,7 +42,7 @@ for (const width of WIDTHS) {
     assert.match(rest, /^Деньги уже возвращены \(возврат 12\.11\)\. Сейчас — 0 сум, с 22\.12, когда кончится пауза, — 62 000 сум$/, "the words of the server, nothing added or lost");
     assert.ok((await weight(page, '[data-testid="issued-debt-title-rest"]')) < 600, "the rest is a plain line");
     assert.equal(await shownTitle(page), plain(one.title), "put back, it is the sentence of the server word for word");
-    assert.equal(plain(await page.getAttribute('[data-testid="issued-debt"]', "aria-label")), plain(one.title), "the reader hears the full title");
+    assert.equal(plain(await page.getAttribute('[data-testid="issued-debt"]', "aria-label")), plain(one.titleHead), "UZ-С5: the reader hears the head (translated on every route); the cause is read as the next line");
     await shot(page, "3-title-split", width);
   });
 

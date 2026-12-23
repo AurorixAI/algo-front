@@ -36,9 +36,10 @@ const render = (block) => {
 test("С5 1: the bold head says the SUM in both languages, the cause is under it with a capital letter; the answer is the same shape", () => {
   const I = lib("issued-debt.ts");
   const CASES = [
-    ["issued_today", { head: { ru: "Появится долг 300 000 сум", uz: "Qarz paydo boʻladi: 300 000 soʻm" }, cause: null, reasonLine: true }],
-    ["issued_pause", { head: { ru: "Появится долг 144 000 сум", uz: "Qarz paydo boʻladi: 144 000 soʻm" }, cause: { ru: "Деньги уже возвращены (возврат 12.11).", uz: "Pul allaqachon qaytarilgan (12.11)." }, reasonLine: false }],
-    ["issued_two", { head: { ru: "Появится долг 200 000 сум у 2 учеников", uz: "Qarz paydo boʻladi: 200 000 soʻm (2 ta oʻquvchi)" }, cause: { ru: "Деньги уже возвращены (возврат 12.11)", uz: "Pul allaqachon qaytarilgan (12.11)" }, reasonLine: null }],
+    ["issued_today", { head: { ru: "Появится долг 300 000 сум", uz: "Qarz paydo boʻladi: 300 000 soʻm" }, cause: null }],
+    ["issued_pause", { head: { ru: "Появится долг 144 000 сум", uz: "Qarz paydo boʻladi: 144 000 soʻm" }, cause: { ru: "Деньги уже возвращены (возврат 12.11).", uz: "Pul allaqachon qaytarilgan (12.11)." } }],
+    ["issued_two", { head: { ru: "Появится долг 200 000 сум у 2 учеников", uz: "Qarz paydo boʻladi: 200 000 soʻm (2 ta oʻquvchi)" }, cause: { ru: "Деньги уже возвращены (возврат 12.11)", uz: "Pul allaqachon qaytarilgan (12.11)" } }],
+    ["issued_transfer", { head: { ru: "Появится долг 200 000 сум", uz: "Qarz paydo boʻladi: 200 000 soʻm" }, cause: { ru: "Деньги уже переведены (перевод 12.11).", uz: "Pul allaqachon boshqa guruhga oʻtkazilgan (12.11)." } }],
   ];
   for (const [name, want] of CASES) {
     const shapes = {};
@@ -62,14 +63,19 @@ test("С5 1: the bold head says the SUM in both languages, the cause is under it
   }
 });
 
-test("С5 1: one student, one line, a cause under the head: the reason is NOT said twice; without a cause the reason line stays (both languages)", () => {
+test("С5 1: one student, one line: a REFUND named by the cause is not said twice; a TRANSFER keeps its line - only it names the group of the debt; no cause - the line stays (both languages)", () => {
   const I = lib("issued-debt.ts");
-  for (const lang of LANGS) {
-    const withCause = render(I.issuedOf(sample("issued_pause", lang)));
-    assert.ok(!withCause.includes('data-testid="issued-debt-kind"'), `${lang}: the cause is said under the head`);
-    const today = render(I.issuedOf(sample("issued_today", lang)));
-    assert.ok(today.includes('data-testid="issued-debt-kind"') || today.includes("issued-debt-row"), `${lang}: the reason of the row is shown when the head names none`);
-    assert.ok(textOf(today).includes(CYR.test(textOf(today)) ? "Возврат" : "qaytarilgan") || textOf(today).length > 20, lang);
+  // the whole lines, as a person reads them (the real answers of the server, `test_uz_c5_pg.py`)
+  const WANT = {
+    issued_pause: { ru: null, uz: null },
+    issued_today: { ru: "Возврат 12.11 больше, чем положено после изменения", uz: "12.11 kuni qaytarilgan pul oʻzgarishdan keyin qaytarish mumkin boʻlgan summadan koʻp" },
+    issued_transfer: { ru: "Перевод 12.11 в «6Б» больше, чем положено после изменения", uz: "12.11 kuni «6Б» guruhiga oʻtgan pul oʻzgarishdan keyin oʻtishi mumkin boʻlgan summadan koʻp" },
+  };
+  for (const [name, want] of Object.entries(WANT)) for (const lang of LANGS) {
+    const block = I.issuedOf(sample(name, lang));
+    const html = render(block);
+    assert.equal(tag(html, "issued-debt-kind"), want[lang], `${name} ${lang}`);
+    assert.ok(plain(html).includes(`aria-label="${plain(block.titleHead)}"`), `${name} ${lang}: a screen reader hears the head in the language of the window`);
   }
 });
 

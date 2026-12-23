@@ -654,7 +654,7 @@ test("Ф2: предпросмотр — занято дольше 180 с: окн
 });
 
 /** A stale service (down, or nginx in front of it) is not a busy printer: ONE request, the old error within seconds, no 180 s. */
-const downCase = async (name, answer) => {
+const downCase = async (name, answer, shown = "Не удалось сформировать печатный файл") => {
   const stamp = stamped(scripted({
     "GET /exams/E1/draft": [{ json: DRAFT }],
     [`GET ${PDF_PATH}`]: [answer],
@@ -663,7 +663,7 @@ const downCase = async (name, answer) => {
   await page.evaluate(() => window.mountHub("E1"));
   await page.waitForFunction(SHOWN, "Скачать бланк PDF", WAIT);
   await page.getByRole("button", { name: /Скачать бланк PDF/ }).click();
-  await page.waitForFunction(SHOWN, "Не удалось сформировать печатный файл", WAIT);
+  await page.waitForFunction(SHOWN, shown, WAIT);
   const took = Date.now() - stamp.marks.find((m) => m.key === `GET ${PDF_PATH}`).at;
   assert.ok(took < 2_500, `${name}: the error came ${took} real ms after the request (a wait of the 180 s window would be ~3600)`);
   await page.waitForTimeout(400);
@@ -674,20 +674,8 @@ const downCase = async (name, answer) => {
 test("Ф2: exam лежит — 502: ошибка за секунды, один запрос", { timeout: 60000 }, () => downCase("502", { status: 502, json: {} }));
 test("Ф2: exam лежит — 504: ошибка за секунды, один запрос", { timeout: 60000 }, () => downCase("504", { status: 504, json: {} }));
 test("Ф2: 503 без Retry-After и без слов сервиса (отвечает nginx): ошибка за секунды, один запрос", { timeout: 60000 }, () => downCase("bare 503", { status: 503, json: {} }));
-test("Ф2: 503 без Retry-After, но со словами сервиса про формирование файлов — это «занято» самого exam: ждёт и получает файл (запросов 3)", { timeout: 60000 }, async () => {
-  const body = { status: 503, json: { detail: SERVER_BUSY } };
-  const { page, calls } = await openPage(browser, "ready1-front.entry.tsx", scripted({
-    "GET /exams/E1/draft": [{ json: DRAFT }],
-    [`GET ${PDF_PATH}`]: [body, body, { json: { pdf: true } }],
-  }), { width: 375, height: 800, initScript: fastInit });
-  await page.evaluate(() => window.mountHub("E1"));
-  await page.waitForFunction(SHOWN, "Скачать бланк PDF", WAIT);
-  const download = page.waitForEvent("download", { timeout: 20000 });
-  await page.getByRole("button", { name: /Скачать бланк PDF/ }).click();
-  await download;
-  assert.equal(pdfCalls(calls, PDF_PATH), 3);
-  await page.close();
-});
+// UZ-С5 (LESSONS 352): «занято» says the header `Retry-After` (the exam service sends it with every such refusal, `_print_busy` and `require_heavy_staff`), never the words: they are different in Uzbek
+test("Ф2: 503 без Retry-After со словами про формирование файлов: слова ожидания не включают — один запрос, сразу видна фраза сервера", { timeout: 60000 }, () => downCase("words only", { status: 503, json: { detail: SERVER_BUSY } }, SERVER_BUSY));
 test("Ф2: предпросмотр, exam лежит (502) — ошибка за секунды, один запрос; окно закрыто", { timeout: 60000 }, async () => {
   const { page, calls } = await openDraft({ [`GET ${PREVIEW_PATH}`]: [{ status: 502, json: {} }] });
   await page.getByRole("button", { name: /Предпросмотр бланка/ }).click();

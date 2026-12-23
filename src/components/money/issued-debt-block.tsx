@@ -22,7 +22,8 @@ export function IssuedDebtBlock({ block, changedMessage, studentKnown = false }:
   const reasons = Array.from(new Set(block.lines.map(reasonOf)));
   const sharedReason = several && reasons.length === 1 ? reasons[0] : null;
   const cause = issuedCauseLine(block);
-  const reasonSaid = single && block.lines.length === 1 && cause !== null;          // S-Y2: the cause under the head names the money that went out - the reason line under it would say the same again
+  // S-Y2: the cause under the head names the REFUND («возврат 12.11») - the reason line under it would say the same again.  A TRANSFER keeps its line: only the row names the group the debt stands in («Перевод 12.11 в «6Б» …», Opus UZ-С5)
+  const reasonSaid = single && cause !== null && block.lines[0]?.kind === "refund";
   const rows = (
     <ul className="space-y-2" data-testid="issued-debt-rows">
       {block.lines.map((line) => (
@@ -40,7 +41,7 @@ export function IssuedDebtBlock({ block, changedMessage, studentKnown = false }:
     </ul>
   );
   return (
-    <section data-testid="issued-debt" aria-label={block.title} className="space-y-2.5 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-3 text-warning-900">
+    <section data-testid="issued-debt" aria-label={block.titleHead} className="space-y-2.5 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-3 text-warning-900">
       {changedMessage && <p role="status" data-testid="issued-debt-changed" className="rounded-lg bg-warning-100 px-2.5 py-1.5 text-xs font-medium text-warning-900 [overflow-wrap:anywhere]">{changedMessage}</p>}
       <h3 className="text-sm font-semibold" data-testid="issued-debt-title">{holdDateRanges(block.titleHead)}</h3>
       {!several && !studentKnown && block.lines.length > 0 && <p className="text-sm font-medium [overflow-wrap:anywhere]" data-testid="issued-debt-student">{block.lines[0].name}</p>}

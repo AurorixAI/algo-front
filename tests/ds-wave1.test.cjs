@@ -167,12 +167,12 @@ test("ModalActions: labels too long for one row (Uzbek, the window is 448) wrap:
     const dialog = document.querySelector('[role="dialog"]');
     const cancel = dialog.querySelector('[data-testid="confirm-cancel"]');
     const main = dialog.querySelector('button[data-variant="danger"], button[data-variant="primary"]');
-    main.textContent = "Сбросить решение и подтвердить долг";
-    cancel.textContent = "Отмена";
+    main.textContent = "Отменить цену и подтвердить долг";          // `group-price-cancel-dialog.tsx`
+    cancel.textContent = "Не отменять";
     const d = dialog.getBoundingClientRect(), c = cancel.getBoundingClientRect(), m = main.getBoundingClientRect();
     return { sameRow: Math.abs(c.top - m.top) < 1, gap: Math.round(m.left - c.right), left: Math.round(c.left - d.left) };
   });
-  assert.ok(russian.sameRow && russian.gap === 8 && russian.left >= 16, `one row with the usual gap: ${JSON.stringify(russian)}`);
+  assert.ok(russian.sameRow && russian.gap === 8 && russian.left >= 8, `one row with the usual gap: ${JSON.stringify(russian)}`);
   await page.close();
 });
 
