@@ -26,7 +26,8 @@ export function studentMoneyChip(rows: ReadonlyArray<CardRow> | null | undefined
   const list = rows ?? [];
   const debtGroups = list.filter((row) => (Number(row.debt_amount) || 0) > 0).length;
   const advance = list.reduce((total, row) => total + rowBalance(row).advance, 0);
-  const worst = worstRow(list);
+  // of equal states the group he learns in speaks («Оплачено до 31.12»), not the group he left with an advance
+  const worst = worstRow([...list].sort((a, b) => Number(a.is_active === false) - Number(b.is_active === false)));
   if (!worst) return advance > 0 ? { label: advanceLabel(advance), tone: "ok", sub: null, debtGroups } : null;
   const label = payLabel(worst);
   if (!label.text) return null;
