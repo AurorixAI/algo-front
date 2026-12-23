@@ -453,8 +453,8 @@ export function GroupDetailView({ workspace }: { workspace: GroupWorkspace }) {
               </div>
 
               {/* Form Action Buttons */}
-              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-2 border-t border-slate-100">
+                <div className="flex flex-wrap items-center gap-3">
                   <Button
                     onClick={handleSave}
                     disabled={!editState.name.trim() || saving || Number(editState.max_students) < group.student_count}

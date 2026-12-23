@@ -5817,7 +5817,7 @@
  },
  {
   "ru": "Не получилось узнать, есть ли в месяце уроки без отметки, поэтому «0» не показываем. Откройте «Посещаемость → Уроки без отметки» и проверьте сами, прежде чем сохранять ведомость: месяц после этого закрывается.",
-  "uz": "Oyda davomat belgilanmagan darslar bor-yoʻqligini aniqlab boʻlmadi, shuning uchun «0» koʻrsatilmayapti. Qaydnomani saqlashdan oldin «Davomat → Davomat belgilanmagan darslar»ni ochib, oʻzingiz tekshiring: saqlangandan keyin oy yopiladi.",
+  "uz": "Oyda davomat belgilanmagan darslar bor-yoʻqligini aniqlab boʻlmadi, shuning uchun «0» koʻrsatilmayapti. Qaydnomani saqlashdan oldin «Davomat → Belgilanmagan darslar»ni ochib, oʻzingiz tekshiring: saqlangandan keyin oy yopiladi.",
   "where": "константа OPEN_LESSONS_UNKNOWN_HINT",
   "status": "edited"
  },
@@ -7914,7 +7914,7 @@
  },
  {
   "ru": "Офлайн в классе",
-  "uz": "Sinfda (yuzma-yuz)",
+  "uz": "Sinfda",
   "where": "поле label",
   "status": "edited"
  },
@@ -8671,7 +8671,7 @@
  },
  {
   "ru": "Показаны уроки без отметки с {0}",
-  "uz": "{0} dan boshlab davomat belgilanmagan darslar koʻrsatilgan",
+  "uz": "{0}dan boshlab davomat belgilanmagan darslar koʻrsatilgan",
   "where": "условие",
   "status": "edited"
  },
@@ -8803,7 +8803,7 @@
  },
  {
   "ru": "Посещаемость → Уроки без отметки",
-  "uz": "Davomat → Davomat belgilanmagan darslar",
+  "uz": "Davomat → Belgilanmagan darslar",
   "where": "поле open_lessons",
   "status": "edited"
  },
@@ -11877,19 +11877,19 @@
  },
  {
   "ru": "Урок остаётся за {0} Если он не придёт, урок попадёт в «Уроки без отметки».",
-  "uz": "Dars oʻqituvchida qoladi: {0} Agar u kelmasa, dars «Davomat belgilanmagan darslar» roʻyxatiga tushadi.",
+  "uz": "Dars oʻqituvchida qoladi: {0} Agar u kelmasa, dars «Belgilanmagan darslar» roʻyxatiga tushadi.",
   "where": "условие",
   "status": "draft"
  },
  {
   "ru": "Урок остаётся за {0} Если она не придёт, урок попадёт в «Уроки без отметки».",
-  "uz": "Dars oʻqituvchida qoladi: {0} Agar u kelmasa, dars «Davomat belgilanmagan darslar» roʻyxatiga tushadi.",
+  "uz": "Dars oʻqituvchida qoladi: {0} Agar u kelmasa, dars «Belgilanmagan darslar» roʻyxatiga tushadi.",
   "where": "условие",
   "status": "draft"
  },
  {
   "ru": "Урок остаётся за преподавателем: {0} Если урок не будет проведён, он попадёт в «Уроки без отметки».",
-  "uz": "Dars oʻqituvchida qoladi: {0} Dars oʻtkazilmasa, u «Davomat belgilanmagan darslar»ga tushadi.",
+  "uz": "Dars oʻqituvchida qoladi: {0} Dars oʻtkazilmasa, u «Belgilanmagan darslar»ga tushadi.",
   "where": "возврат",
   "status": "edited"
  },
@@ -11961,7 +11961,7 @@
  },
  {
   "ru": "Урок проведён, но посещаемость не закрыта. Пока урок не закрыт, он не попадёт в расчёт. Откройте «Посещаемость → Уроки без отметки» и закройте его.",
-  "uz": "Dars oʻtkazilgan, lekin davomat yopilmagan. Dars yopilmaguncha hisob-kitobga kirmaydi. «Davomat → Davomat belgilanmagan darslar»ni ochib, uni yoping.",
+  "uz": "Dars oʻtkazilgan, lekin davomat yopilmagan. Dars yopilmaguncha hisob-kitobga kirmaydi. «Davomat → Belgilanmagan darslar»ni ochib, uni yoping.",
   "where": "поле open_lessons",
   "status": "edited"
  },
@@ -11997,7 +11997,7 @@
  },
  {
   "ru": "Урок снова появится в «Уроки без отметки»: отметьте на нём посещаемость или отмените его заново.",
-  "uz": "Dars yana «Davomat belgilanmagan darslar» roʻyxatida paydo boʻladi: unda davomatni belgilang yoki uni qaytadan bekor qiling.",
+  "uz": "Dars yana «Belgilanmagan darslar» roʻyxatida paydo boʻladi: unda davomatni belgilang yoki uni qaytadan bekor qiling.",
   "where": "константа RETURN_REVIEW_EXPLAIN",
   "status": "edited"
  },

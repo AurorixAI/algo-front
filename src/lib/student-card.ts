@@ -26,7 +26,8 @@ export function studentMoneyChip(rows: ReadonlyArray<CardRow> | null | undefined
   const list = rows ?? [];
   const debtGroups = list.filter((row) => (Number(row.debt_amount) || 0) > 0).length;
   const advance = list.reduce((total, row) => total + rowBalance(row).advance, 0);
-  const worst = worstRow(list);
+  // of equal states the group he learns in speaks («Оплачено до 31.12»), not the group he left with an advance
+  const worst = worstRow([...list].sort((a, b) => Number(a.is_active === false) - Number(b.is_active === false)));
   if (!worst) return advance > 0 ? { label: advanceLabel(advance), tone: "ok", sub: null, debtGroups } : null;
   const label = payLabel(worst);
   if (!label.text) return null;
@@ -37,9 +38,15 @@ export function studentMoneyChip(rows: ReadonlyArray<CardRow> | null | undefined
     return { label: `${worst.state === "debt" ? DEBT_WORD : DUE_WORD} ${formatMoney(total)}`, tone: label.tone, sub: null, debtGroups };
   }
   // a paid student: the advance is said with the same number as the statement, next to the date it pays for
-  const tail = (worst.state === "paid" || worst.state === "expiring") && advance > 0 ? ` · ${advanceLabel(advance)}` : "";
+  const paidWithAdvance = (worst.state === "paid" || worst.state === "expiring") && advance > 0;
+  // the words of the server already are the advance of the group («Аванс 800 000 сум»: a student who left, an advance that pays for no day yet): it is said once
+  const saidByServer = plain(label.text) === plain(advanceLabel(rowBalance(worst).advance));
+  if (paidWithAdvance && saidByServer) return { label: advanceLabel(advance), tone: label.tone, sub: label.sub, debtGroups };
+  const tail = paidWithAdvance ? ` · ${advanceLabel(advance)}` : "";
   return { label: `${label.text}${tail}`, tone: label.tone, sub: label.sub, debtGroups };
 }
+
+const plain = (text: string) => text.replace(/\s+/g, " ");
 
 /** The two names of an unpaid sum - the words of the map of tones; the server's labels carry them for one group, a sum over several groups is named with them. */
 const DEBT_WORD = "Долг";

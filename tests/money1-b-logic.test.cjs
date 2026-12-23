@@ -256,5 +256,14 @@ test("RB З4: the card of a student with an advance says the advance next to «�
   assert.equal(N(chip.label), "Оплачено до 22.12 · Аванс 290 000 сум");
   assert.equal(chip.tone, "ok");
   assert.equal(N(SC.studentMoneyChip([row({})]).label), "Оплачено до 22.12");
+  // a student who left with an advance: the server's words already are the advance, the sum is said once; a debt of the closed group is never replaced by an advance
+  assert.equal(N(SC.studentMoneyChip([row({ is_active: false, advance: 800000, state_text: "Аванс 800 000 сум" })]).label), "Аванс 800 000 сум");
+  // the same for a student who learns: the advance pays for no day yet, the server answers with the advance; two groups - the sum of both, said once
+  assert.equal(N(SC.studentMoneyChip([row({ advance: 100000, paid_until: null, state_text: "Аванс 100\u00a0000 сум" })]).label), "Аванс 100 000 сум");
+  assert.equal(N(SC.studentMoneyChip([row({ is_active: false, advance: 800000, state_text: "Аванс 800\u00a0000 сум" }), row({ advance: 100000, paid_until: null, state_text: "Аванс 100\u00a0000 сум" })]).label), "Аванс 900 000 сум");
+  // the group he learns in speaks first, in any order of the server: the day it is paid to is not hidden by the advance of the group he left
+  const gone = row({ is_active: false, advance: 800000, state_text: "Аванс 800 000 сум", paid_until: null });
+  for (const rows of [[gone, row({ advance: 100000 })], [row({ advance: 100000 }), gone]]) assert.equal(N(SC.studentMoneyChip(rows).label), "Оплачено до 22.12 · Аванс 900 000 сум");
+  assert.equal(N(SC.studentMoneyChip([row({ is_active: false, state: "debt", debt_amount: 100000, state_text: "Долг 100 000 сум" }), row({ advance: 290000 })]).label), "Долг 100 000 сум");
   assert.equal(N(SC.studentMoneyChip([row({ advance: 100, paid_until: null, state_text: null, state: "none" }), row({ advance: 200, paid_until: null, state_text: null, state: "none" })]).label), "Аванс 300 сум", "the sum of the groups; no date - the advance alone");
 });

@@ -24,7 +24,7 @@ export function PayrollHowItWorksBody({ divisor, priceLabel, held }: { divisor: 
       <p className="rounded-lg bg-slate-50 px-3 py-2 text-slate-700">
         <span className="font-semibold">Пример.</span> Цена {formatMoney(example.price)}, ставка {example.percent} %,
         делитель {example.divisor}, засчитано {example.lessons} урока:{" "}
-        <span className="whitespace-nowrap font-semibold tabular-nums">{example.text}</span>.
+        <span className="font-semibold tabular-nums sm:whitespace-nowrap">{example.text}</span>.
       </p>
     </div>
   );

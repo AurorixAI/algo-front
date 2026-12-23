@@ -290,7 +290,7 @@ function OpeningRowView({ row, lessons, ...props }: OpeningsListProps & { row: O
               />
               <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">сум</span>
             </div>
-            <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500">
               <label htmlFor={`op-debt-on-${id}`} className="shrink-0">на</label>
               <DateInput
                 id={`op-debt-on-${id}`}
@@ -302,7 +302,7 @@ function OpeningRowView({ row, lessons, ...props }: OpeningsListProps & { row: O
                 onChange={(next) => onEdit(row, { debtOn: next })}
                 aria-label={`Дата долга — ${name}`}
                 data-testid="openings-debt-on"
-                className="h-8 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-1.5 text-base text-slate-700 outline-none focus:border-primary-500 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 sm:text-xs"
+                className="h-8 min-w-[7.75rem] flex-1 rounded-md border border-slate-200 bg-white px-1.5 text-base text-slate-700 outline-none focus:border-primary-500 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 sm:text-xs"
               />
             </div>
           </div>

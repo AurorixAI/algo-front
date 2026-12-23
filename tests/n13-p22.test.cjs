@@ -141,7 +141,10 @@ test("the settings page: sections in the address, replace without scrolling, one
   assert.match(page, /<Suspense/); // useSearchParams needs it for a static page
   assert.match(page, /<SectionNav sections=\{sections\}/);
   assert.match(page, /md:grid-cols-\[220px_minmax\(0,1fr\)\]/); // menu on the left from md
-  assert.match(page, /overflow-x-auto/); // tabs scroll on a phone
+  const nav = read("src/components/settings/section-nav.tsx");
+  assert.match(nav, /overflow-x-auto/); // tabs scroll on a phone, the open one is brought into view (the same hook as the tabs of «Оплаты»)
+  assert.match(nav, /useOpenTabInView\(listRef, '\[aria-current="page"\]'/);
+  assert.match(read("src/components/payments/payments-page.tsx"), /useOpenTabInView\(tabsRef, /);
   for (const key of ["organization", "payments", "attendance", "payroll", "profile", "security"]) {
     assert.match(page, new RegExp(`section === "${key}"`), key);
   }
