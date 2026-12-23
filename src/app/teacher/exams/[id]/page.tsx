@@ -2192,7 +2192,7 @@ export default function ExamHubPage() {
             {sessions.length === 0 ? (
               <div className="p-12 text-center text-slate-500 text-sm">Пока нет попыток учеников</div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-50 text-slate-500 text-[13px] font-semibold border-b border-slate-200/80">
                     <tr>

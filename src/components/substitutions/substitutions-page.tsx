@@ -406,7 +406,7 @@ function SubstitutionsContent({ role }: { role: "owner" | "admin" }) {
       )}
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex min-w-0 gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 lg:w-fit" role="tablist">
+        <div className="relative flex min-w-0 gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 lg:w-fit" role="tablist">
           {tabs.map(({ key, label }) => (
             <button
               key={key}
