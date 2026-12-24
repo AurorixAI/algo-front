@@ -234,12 +234,15 @@ jobs:
       - name: Build the exact tested Git revision on server
         run: |
           RELEASED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          ssh -i ~/.ssh/deploy_key "$SERVER_USER@$SERVER_HOST" bash -s -- \
+          # ssh joins its arguments with spaces and the shell of the server reads the line AGAIN: "frontend frontend-uz" would become two arguments
+          # and move every one after it. Each value is quoted for that second reading.
+          ARGS="$(printf '%q ' \
             "${{ steps.t.outputs.srcdir }}" "${{ steps.t.outputs.compose }}" \
             "${{ steps.t.outputs.project }}" "${{ steps.t.outputs.envfile }}" \
             "${{ steps.t.outputs.containers }}" "${{ github.sha }}" \
             "${{ github.ref_name }}" "${{ github.run_id }}-${{ github.run_attempt }}" \
-            "$RELEASED_AT" "${{ steps.t.outputs.services }}" <<'REMOTE'
+            "$RELEASED_AT" "${{ steps.t.outputs.services }}")"
+          ssh -i ~/.ssh/deploy_key "$SERVER_USER@$SERVER_HOST" "bash -s -- $ARGS" <<'REMOTE'
           set -euo pipefail
           srcdir=$1; compose=$2; project=$3; envfile=$4; containers_arg=$5
           sha=$6; ref=$7; run_id=$8; released_at=$9; services_arg=${10}

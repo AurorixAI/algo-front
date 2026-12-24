@@ -25,15 +25,30 @@ SERVICE = "svc"
 PROJECT = "algo-staging"
 
 
-def step_body():
+RELEASED_AT = "2026-11-01T10:00:00Z"
+
+
+def step_script(**values):
+    """The whole `run` of the step as GitHub starts it: the line with ssh and its arguments included, the ${{ … }} replaced by these values."""
     lines = WORKFLOW.read_text().splitlines()
     start = lines.index("      - name: " + STEP) + 1
     end = next((i for i in range(start, len(lines)) if lines[i].startswith("      - ")), len(lines))
-    body = [line[10:] if line.startswith("          ") else line for line in lines[start:end]]
-    first = next(i for i, line in enumerate(body) if line.rstrip().endswith("<<'REMOTE'")) + 1
-    last = next(i for i in range(first, len(body)) if body[i] == "REMOTE")
-    return "\n".join(body[first:last]) + "\n"
+    first = lines.index("        run: |", start, end) + 1
+    text = "\n".join(line[10:] if line.startswith("          ") else line for line in lines[first:end]) + "\n"
+    return re.sub(r"\$\{\{ *([^}]*?) *\}\}", lambda m: values[m.group(1)], text)
 
+
+# What the real ssh does with a command: everything after the host is joined with spaces and READ AGAIN by the shell of the server. A test that hands the
+# arguments over directly does not see a value of two words fall apart (24.12: `frontend frontend-uz` moved every argument after it, the deploy died).
+FAKE_SSH = r"""#!/bin/bash
+[ "$1" = -i ] && shift 2
+echo "ssh $1" >> "$FAKE_STATE/calls.log"; shift
+exec bash -c "$*"
+"""
+
+FAKE_DATE = """#!/bin/bash
+echo "%s"
+""" % RELEASED_AT
 
 FAKE_GIT = r"""#!/bin/bash
 echo "git $*" >> "$FAKE_STATE/calls.log"
@@ -96,7 +111,7 @@ class Server:
         for d in (self.home / "algo" / SRCDIR / ".github" / "scripts", self.bin, self.state):
             d.mkdir(parents=True)
         (self.home / "algo" / SRCDIR / ".github" / "scripts" / "release_image.py").symlink_to(HERE / "release_image.py")
-        for name, text in (("git", FAKE_GIT), ("docker", FAKE_DOCKER), ("sha256sum", FAKE_SHA256SUM)):
+        for name, text in (("git", FAKE_GIT), ("docker", FAKE_DOCKER), ("sha256sum", FAKE_SHA256SUM), ("ssh", FAKE_SSH), ("date", FAKE_DATE)):
             (self.bin / name).write_text(text)
             (self.bin / name).chmod(0o755)
         with tarfile.open(self.state / "source.tar", "w") as archive:
@@ -132,13 +147,15 @@ class Server:
         return {"Id": iid, "Created": "2026-11-01T10:00:00Z", "Config": {"Labels": labels}}
 
     def run(self, services=(SERVICE,), **env):
-        base = dict(os.environ, HOME=str(self.home), PATH=f"{self.bin}:{os.environ['PATH']}", FAKE_STATE=str(self.state), FAKE_SHA=SHA,
+        base = dict(os.environ, HOME=str(self.home), PATH=f"{self.bin}:{os.environ['PATH']}", FAKE_STATE=str(self.state), FAKE_SHA=SHA, SERVER_USER="algo", SERVER_HOST="server",
                     FAKE_DIRTY="", FAKE_IMAGE_LS_FAIL="0", FAKE_CONFIG_FAIL="0", FAKE_BUILD_FAIL="0", FAKE_BUILD_FAIL_FOR="", FAKE_NO_PREVIOUS="")
         base.update(env)
-        args = [SRCDIR, "algo-infrastructure/compose/docker-compose.staging.yml", PROJECT, ".env.staging", " ".join("algo-staging-" + n for n in services), SHA, "main", "1-1",
-                "2026-11-01T10:00:00Z", " ".join(services)]
+        outputs = {"srcdir": SRCDIR, "compose": "algo-infrastructure/compose/docker-compose.staging.yml", "project": PROJECT, "envfile": ".env.staging",
+                   "containers": " ".join("algo-staging-" + n for n in services), "services": " ".join(services)}
+        script = step_script(**{"steps.t.outputs." + k: v for k, v in outputs.items()},
+                             **{"github.sha": SHA, "github.ref_name": "main", "github.run_id": "1", "github.run_attempt": "1"})
         (self.home / "algo" / ".env.staging").write_text("")
-        return subprocess.run(["bash", "-s", "--", *args], input=step_body(), text=True, capture_output=True, env=base, timeout=60)
+        return subprocess.run(["bash", "-e"], input=script, text=True, capture_output=True, env=base, timeout=60)
 
     def calls(self):
         return (self.state / "calls.log").read_text().splitlines() if (self.state / "calls.log").exists() else []
